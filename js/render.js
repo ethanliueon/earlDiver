@@ -127,6 +127,30 @@ export function subLook(P, addons) {
 // that come up at night are seen by the lamp like anything else), except now and then a deep animal come up, which
 // still carries its light
 const glowOf = (o) => { const v = o.sp.v.glow; if (!v) return 0; return o.y >= 100 || (o.sp.dmin || 0) >= 150 ? v : 0; };
+// (7.9.10, owner) living light as real deep animals show it: light organs in their own places, dim, never the whole
+// body. Each kind has a pattern: a belly strip that glows most of the time with irregular dark moments (lanternfish,
+// hatchetfish), a blink (viperfish), one small cheek lamp (dragonfish, rust-red), a lure that pulses softly (anglers), or
+// dark until startled (jellies, squid, gulpers); every one brighter when startled. Colours muted toward a greyed sea-green
+// (never bright cyan). One brightness per animal, changed smoothly at random: no per-organ work
+const BIO_KIND = { hatchet: 'belly', viper: 'blink', dragon: 'cheek', angler: 'lure', gulper: 'startle', jelly: 'startle', siphonophore: 'faint', squid: 'startle', vampire: 'startle', shark: 'belly' };
+const bioKind = (sp) => BIO_KIND[sp.v.s] || (sp.v.photo ? 'belly' : 'faint');
+const MUTED = new Map();
+function mutedGlow(hex, kind) { const key = hex + kind; let m = MUTED.get(key); if (m) return m;
+  const c = hexToRgb(hex); let o;
+  if (kind === 'cheek') o = [176, 84, 66]; // a small, dull red lamp
+  else { const t = mixRgb(c, [128, 176, 170], 0.55), gr = (t[0] + t[1] + t[2]) / 3; o = t.map((v) => Math.round((v * 0.7 + gr * 0.3) * 0.92)); }
+  m = '#' + o.map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join(''); MUTED.set(key, m); return m; }
+function bioLevel(c, t, kind) {
+  const n = fbm1(t * 0.32 + (c.wob || 0) * 13.7, 2, 41); let k;
+  if (kind === 'belly') { k = 0.32 + 0.12 * n; if (n < -0.42) k *= 0.12; }
+  else if (kind === 'blink') k = n > 0.3 ? 0.55 : 0.06;
+  else if (kind === 'cheek') k = n < -0.5 ? 0.08 : 0.42 + 0.1 * n;
+  else if (kind === 'lure') k = 0.5 + 0.12 * Math.sin(t * (0.8 + ((c.wob || 0) % 1)));
+  else if (kind === 'startle') k = 0.04;
+  else k = 0.2 + 0.08 * n;
+  if (c.fleeT > 0) k = Math.max(k, 1.0);
+  return k * (1 - 0.88 * HUSH);
+}
 // (7.0.6) The whale fall: a great whale's skeleton, about 32 m, lying on its belly on a shelf of rock, painted once into
 // a picture (40 px a metre) and laid in. As the real thing: a long low skull with its flat rostrum resting on the rock
 // and the two great jawbones splayed out beside it; the spine sagging along the shelf, its vertebrae big at the chest
@@ -556,7 +580,7 @@ export class Renderer {
       const r = s.variant ? this.drawVariant(sl, s.sp, s.variant, L, t * 0.3 + s.phase) : this.drawStatic(sl, s, L, t, this.veilFor(s.y));
       sl.restore();
       if (s.variant === 'crimson') glowPts.push([S(s.x), Sy(s.y) - L * 0.3, '#ff3018', Math.max(ppm * 0.6, L * 0.6), 1]);
-      if (r && glowOf(s)) glowPts.push([S(s.x), Sy(s.y), glowOf(s), L]);
+      if (r && glowOf(s)) { const kd = bioKind(s.sp), kk = bioLevel(s, t, kd); if (kk > 0.02) glowPts.push([S(s.x), Sy(s.y), mutedGlow(glowOf(s), kd), L * 0.5, kk]); } // (7.9.10) its own pattern, dim
     }
     if (this.slush && cam.y + cam.h / 2 > AREA2.ice - 12 && x1 > AREA2.drop2 && x0 < AREA2.cliff - 470) this.slush.drawBody(ctx, S, Sy, ppm, this.W, this.H, t, cam.y, (x) => g.world.floorAt(x)); // (7.9.1, owner) the mush becomes the ice: no floor line
     // ---- fauna ----
@@ -625,7 +649,7 @@ export class Renderer {
         fb.path.moveTo(x + Math.cos(rot) * hl, y + Math.sin(rot) * hl); fb.path.ellipse(x, y, hl, hh, rot, 0, TAU);
         if (FISHY.has(shape)) { const cx2 = Math.cos(rot), sy2 = Math.sin(rot), bx2 = x - cx2 * hl * 0.8, by2 = y - sy2 * hl * 0.8, ex = x - cx2 * hl * 1.6, ey = y - sy2 * hl * 1.6, w2 = hh * 1.15;
           fb.path.moveTo(bx2, by2); fb.path.lineTo(ex - sy2 * w2, ey + cx2 * w2); fb.path.lineTo(x - cx2 * hl * 1.35, y - sy2 * hl * 1.35); fb.path.lineTo(ex + sy2 * w2, ey - cx2 * w2); fb.path.closePath(); }
-        if (glowOf(c) && (glowSkip++ % 6 === 0)) glowPts.push([x, y, glowOf(c), Math.max(2, Ld * 0.35), 0.4, 0.7]);
+        if (glowOf(c) && (glowSkip++ % 6 === 0)) { const kd = bioKind(c.sp), kk = bioLevel(c, t, kd); if (kk > 0.02) glowPts.push([x, y, mutedGlow(glowOf(c), kd), Math.max(1.5, Ld * 0.2), 0.5 * kk, 0.6]); } // (7.9.10) dim, its own pattern
         continue;
       }
       if (SIMPLE_SMALL && Ld < 20 && !c.variant && (shape === 'fish' || shape === 'shrimp' || shape === 'hatchet')) {
@@ -657,8 +681,8 @@ export class Renderer {
         if (Ld > 9) { const ex = x + fx2 * Ld * 0.33 - px * down * hh * 0.2, ey = y + fy2 * Ld * 0.33 - py * down * hh * 0.2, er = Math.max(0.7, hh * 0.3); bt.eyes.moveTo(ex + er, ey); bt.eyes.arc(ex, ey, er, 0, TAU); }
         // school fish carry faint belly photophores, not lamps: small, dim, and they never sum to a blaze
         // (6th field: the radius of a sharp light-organ core; marks a living light the torch can wash out)
-        if (glowOf(c) && c.glimmer) glowPts.push([x, y, glowOf(c), Math.max(2, Ld * 0.4 + ppm * 0.08), 0.55 * bioPulse(c, t), Math.max(0.8, ppm * 0.05)]); // a lone one: its own light, flashing
-        else if (glowOf(c) && (glowSkip++ % 4 === 0)) glowPts.push([x, y, glowOf(c), Math.max(2, Ld * 0.35), 0.45 * bioPulse(c, t), 0.7]); // (2.3.1: every second fish, a little brighter: a school reads as a drift of blue points)
+        if (glowOf(c) && c.glimmer) { const kd = bioKind(c.sp), kk = bioLevel(c, t, kd); if (kk > 0.02) glowPts.push([x, y, mutedGlow(glowOf(c), kd), Math.max(1.5, Ld * 0.25 + ppm * 0.05), 0.7 * kk, Math.max(0.6, ppm * 0.04)]); } // a lone one: its own light, flashing
+        else if (glowOf(c) && (glowSkip++ % 4 === 0)) { const kd = bioKind(c.sp), kk = bioLevel(c, t, kd); if (kk > 0.02) glowPts.push([x, y, mutedGlow(glowOf(c), kd), Math.max(1.5, Ld * 0.2), 0.5 * kk, 0.6]); } // (2.3.1: every second fish, a little brighter: a school reads as a drift of blue points)
         continue;
       }
       const isLive = c.variant || Ld > 150 || CACHE_SKIP.has(shape);
@@ -697,11 +721,13 @@ export class Renderer {
       if (c.variant === 'crimson') glowPts.push([S(c.x), Sy(c.y), '#ff3018', Math.max(ppm * 0.6, Ld * 0.6), 0.9 + 0.3 * Math.sin(t * 1.7 + c.wob)]);
       if (glowOf(c)) {
         // living light from the real organs: a sharp core and a small halo, slowly pulsing, flaring when startled
-        const pk = bioPulse(c, t), rot = c.sp.v.hab === 'drift' ? 0 : -tilt, cr = Math.cos(rot), sr = Math.sin(rot);
-        const pts = r || [[0, 0, 1]];
-        for (const [lx, ly, sz = 1] of pts) {
+        const kind = bioKind(c.sp), pk = bioLevel(c, t, kind), col = mutedGlow(glowOf(c), kind), rot = c.sp.v.hab === 'drift' ? 0 : -tilt, cr = Math.cos(rot), sr = Math.sin(rot);
+        let pts = r || [[0, 0, 1]];
+        if (kind === 'cheek') { let best = pts[0]; for (const q of pts) if ((q[2] || 1) > (best[2] || 1)) best = q; pts = [best]; } // (7.9.10) only the cheek lamp
+        else if (kind === 'belly') pts = pts.filter((q, i) => i % 2 === 0); // a soft strip, not a row of beads
+        if (pk > 0.02) for (const [lx, ly, sz = 1] of pts) {
           const rx = lx * cr - ly * sr, ry = lx * sr + ly * cr;
-          glowPts.push([S(c.x) - rx * c.dir, Sy(c.y) + ry, glowOf(c), Math.max(2, (Ld * 0.06 + ppm * 0.1) * sz), pk, Math.max(0.7, (Ld * 0.012 + 0.4) * sz)]);
+          glowPts.push([S(c.x) - rx * c.dir, Sy(c.y) + ry, col, Math.max(1.5, (Ld * 0.035 + ppm * 0.05) * sz), pk, Math.max(0.5, (Ld * 0.008 + 0.3) * sz)]);
         }
       }
     }
