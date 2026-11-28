@@ -51,6 +51,7 @@ import { setDiverLook } from './earl_draw.js'; // (6.7.0)
 import { isTestStore } from './purchases.js';
 import { CODES, normCode } from './codes.js';
 import { achClaim, achReadyCount, ACH } from './achievements.js'; // (6.5.9)
+import { HAZARD, DEFENSIVE, TERRITORIAL, GENTLE, touchR } from './temper.js'; // (7.9.15)
 import { addXp, catchXp, photoXp, questXp, DEPTH_XP, xpNeed, MAX_LEVEL } from './levels.js'; // (7.9.14)
 import { calState, calClaimed, calWeek, giftPearls, syncServerTime } from './store.js';
 syncServerTime(); setInterval(syncServerTime, 10 * 60e3); /* (7.4.26) the daily gift's clock */
@@ -492,18 +493,21 @@ const INJURY = {
   air: [1, 1, 1, 1.2, 1.35],
   names: ['', 'Grazed', 'Wounded', 'Badly hurt', 'Critical'],
 };
-function hurt(dmg, sp, how) {
+function hurt(dmg, sp, how, Dset) { // (7.9.15) Dset: the damage given outright (stingers, a defensive bite back, a rock)
   if (g.siphon && how !== 'heat') return; // (7.6.8) mid-change, nothing touches him
   if (g.ironT > 0) { /* (7.6.32, owner) every injury, heat too; the thing's jaws, air and pressure are not injuries */ g.ironHit = { t: g.time }; for (let i = 0; i < 10; i++) g.bubbles.push({ x: g.earl.x + (Math.random() - 0.5) * 0.6, y: g.earl.y + (Math.random() - 0.5) * 0.6, r: 0.03, w: Math.random() * 6, t: 0 }); return; } // (7.6.6, owner) Ironskin
   if (g.mode !== 'play') return;
   const suit = suitOf(profile);
   if (g.earl.hardened && Math.random() < 0.15 * g.earl.hardened) dmg = Math.max(0, dmg - 1); // (2.8.0) Hardened: a bite now and then does one less
   if (dmg <= 0) return;
+  // (7.9.15, owner) every repeated effect capped: one hurt a second from each attacker (a school of stingers, a pack, a wall)
+  { const key = (sp && (sp.id ?? sp.name)) + ':' + how, HL = g.hitLog || (g.hitLog = new Map()); if (how !== 'heat' && g.time - (HL.get(key) ?? -9) < 1) return; HL.set(key, g.time); if (HL.size > 40) HL.clear(); }
   // (7.9.13, owner) health points by attacker (health.js DAMAGE); a suit that turns bites takes a share off
-  const D = how === 'heat' ? { hp: VENT_HP } : damageFor(sp, dmg);
-  if (suit.bite && how !== 'whale' && how !== 'heat') D.hp = Math.round(D.hp * Math.max(0.3, 1 - 0.25 * suit.bite));
+  const D = Dset ? { ...Dset } : how === 'heat' ? { hp: VENT_HP } : damageFor(sp, dmg);
+  if (suit.bite && how !== 'whale' && how !== 'heat' && how !== 'sting' && how !== 'rock') D.hp = Math.round(D.hp * Math.max(0.3, 1 - 0.25 * suit.bite));
   const H = g.health || tickHealth(g, 0, maxHealth(profile, suit), false);
   H.hp -= D.hp; H.hurtAt = g.time; if (D.bleed) H.bleedT = 12; if (D.stun) H.stunT = Math.max(H.stunT, D.stun); g.lastHurtBy = sp;
+  if (D.pois) { const [r, s] = D.pois; if (r * s >= (H.poisonRate || 0) * (H.poisonT || 0)) { H.poisonRate = r; H.poisonT = s; } } // (7.9.15) poison: the stronger dose holds, never added up
   g.injury = injuryLevel(H.hp, H.max, H.bleedT > 0); g.healT = 0; dmg = Math.max(1, Math.round(D.hp / Math.max(1, H.max) * 5));
   const e = g.earl;
   g.fx.redFlash = 1; g.fx.shake = Math.max(g.fx.shake, 1 + dmg * 0.4);
@@ -511,8 +515,9 @@ function hurt(dmg, sp, how) {
   for (let i = 0; i < 20; i++) g.bubbles.push({ x: e.x + (Math.random() - 0.5), y: e.y - 0.3, r: 0.04 + Math.random() * 0.12, w: Math.random() * 6, t: -Math.random() * 0.3 });
   audio.ready && audio.hit(dmg);
   if (H.hp <= 0) { dieInjury(sp); return; }
-  const verb = how === 'charge' ? 'Speared by' : how === 'lurk' ? 'Bitten by' : how === 'whale' ? 'Struck by' : how === 'heat' ? 'Scalded by' : 'Bitten by';
-  const nm = sp.name.toLowerCase();
+  if (how === 'rock') { hud.toast('Struck the rock', 'warn'); return; } // (7.9.15) too fast into stone
+  const verb = how === 'charge' ? 'Speared by' : how === 'lurk' ? 'Bitten by' : how === 'whale' ? 'Struck by' : how === 'heat' ? 'Scalded by' : how === 'sting' ? (D.stun ? 'Shocked by' : 'Stung by') : 'Bitten by';
+  const nm = sp.name.toLowerCase().replace(/^the /, '');
   hud.toast(`${verb} ${/^[aeiou]/.test(nm) ? 'an' : 'a'} ${nm}`, 'warn');
 }
 function damageSub(amt, sp) {
@@ -620,6 +625,22 @@ function legendPearls(sp, x, y) {
   if (!sp || !(LEGENDARY.has(sp.id) || (rarityOf(sp) || {}).id === 'legendary')) return;
   profile.pearls = (profile.pearls || 0) + LEGEND_PEARLS; saveProfile(profile);
   (g.obsLabels || (g.obsLabels = [])).push({ c: null, x: x ?? g.earl.x, y: (y ?? g.earl.y) - 0.6, text: `+${LEGEND_PEARLS} pearls`, rar: null, nameCol: '#e4dcc6', t: 0 });
+}
+// (7.9.15, owner) stingers and spines: touched (his body inside its drawn body), an instant sting and its poison, no
+// warning; a territorial animal strikes when he comes inside its range. Never in the tutorial, never from the sub
+function touchHazards() {
+  const e = g.earl; if (e.inSub || g.aboard || g.ashore || g.mode !== 'play' || (profile && profile.tut === 'on')) return;
+  for (const c of g.fauna.list) {
+    if (c.dead || c.companion) continue; const dx = c.x - e.x, dy = c.y - e.y; if (dx * dx + dy * dy > 30) continue;
+    const Hz = HAZARD[c.sp.id], d = Math.hypot(dx, dy);
+    if (Hz && d < touchR(c)) { hurt(1, c.sp, 'sting', Hz); continue; }
+    const T = TERRITORIAL[c.sp.id]; if (T && d < T.range && g.time - (c.terrAt ?? -99) > 6) { c.terrAt = g.time; c.tell = 0.5; setTimeout(() => { if (g.mode === 'play' && Math.hypot(c.x - g.earl.x, c.y - g.earl.y) < T.range + 0.6) hurt(1, c.sp, 'lurk', T); }, 550); } // a short tell, then the strike if he is still there
+  }
+}
+// (7.9.15, owner) a defensive animal swung at: missed, it is angrier; it may turn and bite (hunters.js runs the bite)
+function provoke(c) {
+  if (!c || GENTLE.has(c.sp.id) || !DEFENSIVE[c.sp.id] || (profile && profile.tut === 'on')) return;
+  c.anger = (c.anger || 0) + 1; if (Math.random() < Math.min(1, 0.35 + 0.25 * c.anger)) { c.aggroTmp = { kind: 'nip', dmg: 1, defend: DEFENSIVE[c.sp.id] }; c.att = { s: 'tell', t: 0, cool: 0 }; c.fleeT = 0; }
 }
 // (7.9.14, owner) experience: added to the profile; each level reached gives its pearls (flying to their counter) and a
 // note at the top; a new rank says its name. The placeholder bar shows the level and how far to the next
@@ -3031,6 +3052,7 @@ function update(dt) {
         if (!(profile.caught || []).includes(sp.id)) { profile.caught = [...(profile.caught || []), sp.id]; g.fauna.caught.add(sp.id); }
         profile.journal = [...g.journal.entries()]; saveProfile(profile);
       } else if (ev.type === 'missed') {
+        provoke(ev.c); // (7.9.15)
         if (g.tutForce === 'miss') { profile.tutMissed = true; saveProfile(profile); g.tutOops = g.time; } // (5.6.7) said once, by the quest line and beside the fish // (4.3.2) the tutorial's first swing
         else (g.missLabels || (g.missLabels = [])).push({ c: ev.c || null, x: ev.x ?? e.x, y: ev.y ?? e.y, t: 0 }); // (5.7.5) said beside the fish, not at the top of the screen
       }
@@ -3170,6 +3192,8 @@ function update(dt) {
 
     // (7.9.13, owner) health: bleeding, the stun, recovery after 30 s unhurt, full on deck (health.js); how badly hurt (0-4)
     // is read from it for the effects written against the old injury points (slower, hungrier for air, the blood trail)
+    touchHazards(); // (7.9.15)
+    { const v = e.impactV || 0; e.impactV = 0; if (v > 2 && (e.boostNow || 1) > 1.2 && !e.inSub && !g.aboard && !(profile && profile.tut === 'on')) hurt(1, { id: 'rock', name: 'rock' }, 'rock', { hp: Math.round(Math.min(30, 5 + (v - 2) * 4)) }); } // (7.9.15, owner) slamming into rock under a boost (a sprint, a dash, a speed skill): 5-30 by how fast; ordinary swimming, whatever the fins, never hurts
     g.lvl = (profile && profile.level) || 1; g.xpF = g.lvl >= MAX_LEVEL ? 1 : Math.min(1, ((profile && profile.xp) || 0) / xpNeed(g.lvl)); // (7.9.14) how far to the next level
     { const wasBleed = g.health && g.health.bleedT > 0, H = tickHealth(g, dt, maxHealth(profile, suitOf(profile)), !!g.aboard);
       g.injury = injuryLevel(H.hp, H.max, H.bleedT > 0);

@@ -48,9 +48,10 @@ export function tickHealth(g, dt, max, aboard) {
   const H = g.health || (g.health = { hp: max, max, bleedT: 0, stunT: 0, hurtAt: -1e9, regenT: 0 });
   if (H.max !== max) { const f = H.hp / (H.max || max); H.max = max; H.hp = Math.min(max, f * max); }
   if (H.stunT > 0) H.stunT = Math.max(0, H.stunT - dt);
+  if (H.poisonT > 0) { const k = Math.min(dt, H.poisonT); H.poisonT -= dt; H.hp -= (H.poisonRate || 0) * k; H.hurtAt = Math.max(H.hurtAt, g.time - 25); if (H.poisonT <= 0) { H.poisonT = 0; H.poisonRate = 0; } } // (7.9.15) poison: its own rate for its own time, fixed
   if (H.bleedT > 0) { H.bleedT = Math.max(0, H.bleedT - dt); H.hp -= 1.5 * dt; H.hurtAt = Math.max(H.hurtAt, g.time - 25); } // a slow drain; recovery waits a little after it stops
   if (aboard) H.hp = Math.min(max, H.hp + max * dt / 3);
-  else if (g.time - H.hurtAt > 30 && H.bleedT <= 0 && H.hp < max) { H.regenT += dt; while (H.regenT >= 2) { H.regenT -= 2; H.hp = Math.min(max, H.hp + max * 0.015); } }
+  else if (g.time - H.hurtAt > 30 && H.bleedT <= 0 && !(H.poisonT > 0) && H.hp < max) { H.regenT += dt; while (H.regenT >= 2) { H.regenT -= 2; H.hp = Math.min(max, H.hp + max * 0.015); } }
   else H.regenT = 0;
   return H;
 }

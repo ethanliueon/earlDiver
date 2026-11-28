@@ -257,7 +257,8 @@ export class Hud {
       ctx.save(); ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 4 * s;
       ctx.font = `700 ${11 * s}px ${HUDF}`; ctx.fillStyle = '#efe8d2'; ctx.textAlign = 'right'; ctx.fillText('HP', cx0 - bw / 2 - 6 * s, by + bh / 2);
       ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(10,12,9,0.75)'; ctx.fillRect(cx0 - bw / 2, by, bw, bh);
-      ctx.fillStyle = Hh.bleedT > 0 ? '#9a3a28' : '#a8503a'; ctx.fillRect(cx0 - bw / 2 + 1 * s, by + 1 * s, (bw - 2 * s) * f, bh - 2 * s);
+      ctx.fillStyle = Hh.poisonT > 0 ? '#76803e' : Hh.bleedT > 0 ? '#9a3a28' : '#a8503a'; // (7.9.15) poison turns it sickly green
+      ctx.fillRect(cx0 - bw / 2 + 1 * s, by + 1 * s, (bw - 2 * s) * f, bh - 2 * s);
       ctx.font = `600 ${8.5 * s}px ${HUDF}`; ctx.fillStyle = '#efe8d2'; ctx.textAlign = 'center'; ctx.fillText(`${Math.ceil(Hh.hp).toLocaleString('en-US')} / ${Math.round(Hh.max).toLocaleString('en-US')}`, cx0, by + bh / 2 + 0.5 * s);
       ctx.fillStyle = 'rgba(10,12,9,0.75)'; ctx.fillRect(cx0 - bw / 2, by + bh + 2 * s, bw, 3 * s); ctx.fillStyle = '#b8ad86'; ctx.fillRect(cx0 - bw / 2 + 0.5 * s, by + bh + 2.5 * s, (bw - s) * clamp(g.xpF || 0, 0, 1), 2 * s); // (7.9.14) experience: a thin bone line under the bar
       const up = g.lvlUpAt != null ? clamp(1 - (g.time - g.lvlUpAt) / 3, 0, 1) : 0; // a new level glows in its lettering a moment

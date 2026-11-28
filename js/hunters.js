@@ -94,8 +94,9 @@ export function updateHunters(g, dt) {
   g.threat = null;
 
   for (const c of list) {
-    const A = AGGRO[c.sp.id];
+    const A = AGGRO[c.sp.id] || c.aggroTmp; // (7.9.15) a defensive animal turned on him for the moment
     if (!A || c.dead || c.companion) continue;
+    if (c.tell > 0) c.tell = Math.max(0, c.tell - dt);
     const at = c.att || (c.att = { s: 'idle', t: 0, cool: rng.range(5, 20) });
     const d = dist(c.x, c.y, e.x, e.y);
     at.t += dt;
@@ -156,7 +157,7 @@ export function updateHunters(g, dt) {
           if (A.kind === 'shark') { at.s = 'circle'; at.ang = Math.atan2(c.y - e.y, c.x - e.x); at.r = clamp(d, 8, 14); at.loops = 0; at.dir = rng() < 0.5 ? 1 : -1; }
           else if (A.kind === 'charge') { at.s = 'line'; at.side = c.x < e.x ? -1 : 1; }
           else if (A.kind === 'whale' || A.kind === 'ram') { at.s = 'stalk'; g.events.push(A.kind === 'whale' ? 'clicks' : 'orca'); }
-          else if (A.kind === 'nip') { at.s = 'bite'; }
+          else if (A.kind === 'nip') { at.s = 'tell'; } // (7.9.15) never straight in: the tell first
           else if (A.kind === 'ambush') { at.s = 'sink'; at.side = c.x < e.x ? -1 : 1; }
         }
         break;
@@ -171,6 +172,12 @@ export function updateHunters(g, dt) {
         else if (at.t > 4 && at.bumped) { at.s = 'bite'; at.t = 0; }
         break;
       }
+      case 'tell':
+        // (7.9.15, owner) every hunter shows its tell before it strikes: it stops, turns to face him, lifts its head and
+        // stiffens (render.js reads c.tell), about a second; then the bite
+        c.ctrl = { x: c.x, y: c.y, speed: 0.2 }; c.dir = e.x > c.x ? 1 : -1; c.tell = 0.3; g.threat = c;
+        if (at.t > 0.9) { at.s = 'bite'; at.t = 0; }
+        break;
       case 'bump':
         toEarl(6);
         if (d < 1.4 + c.len * 0.2) { at.bumped = true; at.s = 'circle'; at.t = 0; g.events.push('bump'); }
@@ -209,7 +216,7 @@ export function updateHunters(g, dt) {
       case 'bite':
         toEarl(A.kind === 'nip' ? 5.5 : 9.5);
         g.threat = c;
-        if (d < 1.2 + c.len * 0.15) { g.hurt(A.dmg, c.sp, 'bite'); leave(rng.range(40, 70)); }
+        if (d < 1.2 + c.len * 0.15) { g.hurt(A.dmg, c.sp, 'bite', A.defend); leave(rng.range(40, 70)); }
         if (at.t > 6) leave(rng.range(20, 30));
         break;
       case 'stalk':
@@ -263,7 +270,7 @@ export function updateHunters(g, dt) {
         // swam into the seabed and stayed there, pressed against it (orcas breaking off near the boat sat on the floor)
         const dx = c.x - e.x, sx = Math.sign(dx) || (c.dir > 0 ? 1 : -1), floor = g.world.floorAt(c.x + sx * 20);
         c.ctrl = { x: c.x + sx * 22, y: clamp(Math.min(c.y, e.y - 2), 2, Math.max(2, floor - c.len - 3)), speed: 5 };
-        if (at.t > 6) { at.s = 'idle'; at.t = 0; c.ctrl = null; }
+        if (at.t > 6) { at.s = 'idle'; at.t = 0; c.ctrl = null; if (c.aggroTmp) { c.aggroTmp = null; c.att = null; } } // (7.9.15) a defensive animal goes back to being itself
         break;
       }
     }

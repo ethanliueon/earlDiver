@@ -695,6 +695,7 @@ export class Renderer {
       let turnK = 1, extra = 0, roll = 1;
       if (c.turnAt !== undefined) { const k = (t - c.turnAt) / (0.18 + Math.min(0.5, c.len * 0.25)); if (k >= 0 && k < 1) turnK = 0.1 + 0.9 * k * k * (3 - 2 * k); }
       if (c.startle > 0) extra += Math.sin((1 - c.startle / 0.32) * Math.PI) * 0.5;
+      if (c.tell > 0) { const tk = Math.min(1, c.tell / 0.2); extra += (-0.22 + Math.sin(t * 26 + c.wob) * 0.035) * tk; } // (7.9.15) the tell: head lifted, body stiff and trembling
       if (c.tired > 0) extra += -0.3 + Math.sin(t * 1.3 + c.wob) * 0.06;
       if (c.dazed > 0) { const dk = Math.min(1, c.dazed / 0.8); extra += Math.sin(t * 11 + c.wob) * 0.32 * dk; roll = 1 - 0.5 * dk * Math.abs(Math.sin(t * 7 + c.wob)); }
       tg.scale(c.dir > 0 ? -turnK : turnK, roll);

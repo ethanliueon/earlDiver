@@ -119,7 +119,7 @@ export function updateEarl(g, dt, inp) {
     // (7.9.0, owner) the water pushes back: denser with depth, slush and mush near the second sea's floor. Boosts lose
     // their extra in the slush first (a sprint can't be run through mush), and rising out is a quarter easier than sinking in
     const WR = waterRes(e.x, e.y), upK = (inp.y || 0) < -0.2 ? 1.25 : 1, sl = 1 + (WR.slush - 1) / upK; e.resK = Math.sqrt(WR.dens) * sl; e.slush = WR.slush;
-    const boost = Math.max(inp.sprint ? 1.5 : 1, lowO2 ? 1.5 : 1, e.abilSpeed || 1), boostEff = 1 + (boost - 1) / sl;
+    const boost = Math.max(inp.sprint ? 1.5 : 1, lowO2 ? 1.5 : 1, e.abilSpeed || 1), boostEff = 1 + (boost - 1) / sl; e.boostNow = boost; // (7.9.15) read by the impact rule
     let sp = DIVE_SPEED * e.speedMul * e.finSpeed * boostEff / e.resK; // (5.9.0). (7.6.0, owner) his own speed (fins, suit, the bag's weight) times the strongest boost running, never the boosts multiplied
     // (5.0) the camera's shutter is open: he holds still (he can still aim)
     const hold = !!g.photo;
@@ -156,7 +156,7 @@ export function updateEarl(g, dt, inp) {
     } else { if (e.ice) e.ice.sx = e.ice.sy = 0; e.x += e.vx * dt; e.y += e.vy * dt; }
     if (e.y < 0.35) { e.y = 0.35; if (e.vy < 0) e.vy = 0; }
     const c = collide(W, e.x, e.y, 0.28);
-    if (c.hit) { e.x = c.x; e.y = c.y; e.vx *= 0.7; e.vy *= 0.5; }
+    if (c.hit) { const px = c.x - e.x, py = c.y - e.y, pl = Math.hypot(px, py); if (pl > 1e-4) { const vn = -(e.vx * px + e.vy * py) / pl; if (vn > (e.impactV || 0)) e.impactV = vn; } /* (7.9.15) how fast he went into the stone, for main.js */ e.x = c.x; e.y = c.y; e.vx *= 0.7; e.vy *= 0.5; }
     e.x = clamp(e.x, SEA_X0 + 2, WORLD_W - 4);
     // never onto the beach
     if (W.floorAt(e.x) < 0.9) { e.x -= 0.6; e.vx = Math.min(0, e.vx); }
