@@ -43,6 +43,18 @@ const DEEP_FILL = { 497: { k: 5, any: true }, 370: { k: 4, any: true }, 332: { k
 // 4,000 m the trench's own animals (abyssal snailfish, grenadier, supergiant amphipod, the great pale snailfish) grow
 // commoner toward the pit, so the deepest water is the richest
 const MID_HUNTERS = new Set([447, 453, 460, 459, 334, 474]), TRENCH_KIN = new Set([491, 493, 509, 490]);
+// (7.9.12, owner) regions read from the map's profile: each kind more or less common in each, none banned. The seamount
+// (Station 7 and Dave's on its flanks) is the mid-game hunting ground; the home water eases a diver in (big animals
+// only less often); the deep plain and the trench are empty and hostile
+const regionOf = (x) => x >= 4700 ? 'shelf' : x >= 4300 ? 'slope' : x >= 3650 ? 'basin' : x >= 3350 ? 'seamount' : x >= 2970 ? 'plain' : x >= 2280 ? 'trench' : 'west';
+function regionK(sp, x) {
+  const R = regionOf(x), big = sp.len > 2.5, shark = /Shark/.test(sp.cat || ''), orca = sp.id === 187, bill = /Swordfish|Marlin|Sailfish/.test(sp.name), pel = sp.v.hab === 'pelagic';
+  if (R === 'shelf') return shark ? 0.6 : big ? 0.6 : orca ? 0.7 : 1;
+  if (R === 'slope') return shark ? 0.8 : big ? 0.8 : 1;
+  if (R === 'seamount') return shark ? 1.8 : orca ? 1.6 : bill ? 1.6 : pel ? 1.3 : 1;
+  if (R === 'plain' || R === 'trench') return (shark || big || orca) ? 0.5 : 1;
+  return 1;
+}
 function depthBoost(sp, y) {
   if (sp.id === 327 && y > 1000) return Math.max(0.2, 1 - 0.8 * (y - 1000) / 1000);
   if (MID_HUNTERS.has(sp.id)) return 1 + 3 * smoothstep(1100, 1600, y) * (1 - smoothstep(2400, 2900, y));
@@ -251,12 +263,12 @@ export class Fauna {
   targetCount(depth, dread, openWater) {
     // (2.3.1: the deep a little livelier - every animal there is small and dark, so a few more groups are
     // needed for any to pass through the lights; open water only thins the shallows)
-    let base = depth < 60 ? 9 : depth < 200 ? 7 : depth < 600 ? 6 : depth < 1200 ? 5 : depth < 2500 ? 4 : 3;
+    let base = depth < 60 ? 9 : depth < 1000 ? 7 : depth < 1800 ? 4 : depth < 3000 ? 3 : 2; // (7.9.12, owner) the twilight the busiest water, thinning below 1,000 m, sparse below 3,000 m
     if (openWater && depth < 200) base = Math.max(2, base - 1);
     return Math.round(base * (1 - dread * 0.95));
   }
   baitTarget(depth, dread) {
-    const base = depth < 150 ? 1 : depth < 1000 ? 1 : 0; // (4.12.5) one school at a time, fewer everywhere // (3.0.26) two schools through the twilight; the rest of its life comes singly
+    const base = depth < 150 ? 1 : depth < 1000 ? 2 : 0; // (4.12.5) one school at a time, fewer everywhere // (3.0.26) two schools through the twilight; the rest of its life comes singly // (7.9.12, owner) two again through the twilight
     return Math.round(base * (1 - dread));
   }
   groupCount() {
@@ -348,7 +360,7 @@ export class Fauna {
     });
     if (!cands.length) return;
     const wOf = (c) => {
-      let w = weightOf(c) * this.depthPref(c, x, y, this.night) * richK(c, y) * depthBoost(c, y); // (7.3.7)
+      let w = weightOf(c) * this.depthPref(c, x, y, this.night) * richK(c, y) * depthBoost(c, y) * regionK(c, x); // (7.3.7) (7.9.12: by region)
       if (this.bleeding && /Shark/.test(c.cat)) w *= 3;           // blood in the water
       if (this.night && /Shark/.test(c.cat)) w *= 1.6;            // sharks hunt at night
       if (c.id === 185 || c.id === 186) w *= 2.5;                 // dolphin pods are fairly common near the surface
@@ -499,9 +511,11 @@ export class Fauna {
   spawnGlimmer(cam, night) {
     // (3.0.22) the twilight's loose filler: lone lanternfish, hatchetfish, bristlemouths, firefly squid, krill
     // and shrimp scattered all through the water (not only in schools), so a rare fish is one among many
-    const k = smoothstep(150, 500, cam.y) * (cam.y > 1500 ? 0.6 : 1);
+    // (7.9.12, owner) the twilight (about 300-1,000 m) the busiest water in the sea, as in the real ocean; halved by 1,800 m,
+    // thinner again below 3,000 m; at night the whole layer rises about 150 m toward the surface (the daily migration)
+    const ye = cam.y + (night ? 150 : 0), k = smoothstep(120, 300, ye) * (1 - 0.55 * smoothstep(1000, 1800, cam.y)) * (1 - 0.6 * smoothstep(2500, 3500, cam.y));
     if (k <= 0) return;
-    const want = Math.round(60 * k); // (3.0.26: more of them, fewer in schools)
+    const want = Math.round(80 * k); // (3.0.26: more of them, fewer in schools)
     let have = 0; for (const c of this.list) if (c.glimmer && !c.dead) have++;
     if (have >= want) return;
     // anywhere about the view, but out in the dark, well away from him and his lamps (a deep fish
@@ -509,8 +523,8 @@ export class Fauna {
     const rng = this.rng, side = rng() < 0.5 ? -1 : 1;
     const x = clamp(cam.x + rng.range(-0.75, 0.75) * cam.w, SEA_X0 + 5, 4966);
     const fl = this.W.floorAt(x);
-    const y = clamp(cam.y + rng.range(-0.7, 0.7) * cam.h, 150, fl - 3);
-    if (fl - 3 < 150 || dist(x, y, cam.x, cam.y) < 12) return;
+    const ymin = night ? 60 : 150, y = clamp(cam.y + rng.range(-0.7, 0.7) * cam.h, ymin, fl - 3); // (7.9.12) higher at night
+    if (fl - 3 < ymin || dist(x, y, cam.x, cam.y) < 12) return;
     const pool = [];
     for (const sp of SPECIES) {
       const filler = FILLER.has(sp.id);
