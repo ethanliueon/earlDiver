@@ -9,7 +9,7 @@ import { coinURL, tileURL } from './coins.js';
 installFatFinger();
 import { clamp, lerp, dist, makeRng, formatTime, TAU, smoothstep } from './util.js';
 import { markOf, SUB_MARKS, BOAT_U, BOAT_LADDER, BOAT_DOOR, deckLine } from './earl_draw.js';
-import { AREA2, GATE_X, SIGN, SIGN2, waterRes } from './world.js';
+import { AREA2, AREA2_OPEN, RADIO_X, GATE_X, SIGN, SIGN2, waterRes } from './world.js';
 import { generateWorld, RESOURCES, BOAT, BOAT_HOME, BOAT_MIN, BOAT_MAX, WORLD_W, ISLE, CAVE, CANYON, WHALE_FALL, SEEP, TRENCH, boatDock, SAIL, SAIL_OFF, yardX } from './world.js';
 import { SPECIES, SPECIES_BY_ID } from './species.js';
 import { speciesIcon } from './creatures_draw.js';
@@ -1749,6 +1749,8 @@ function ashoreInput(dt, mv) {
   const A = g.ashore, walk = ui.anyOpen() ? 0 : Math.sign(Math.abs(mv.x || 0) > 0.2 ? mv.x : 0), pace = walk && mv.sprint ? ISLE_RUN : ISLE_WALK;
   A.saidT = Math.max(0, A.saidT - dt);
   let nx = e.x + walk * pace * dt;
+  // (7.9.9, owner) the radio box at the island's end: no further, whatever he has done (the second sea waits for its update)
+  if (!AREA2_OPEN && walk > 0 && nx > RADIO_X - 0.55) { nx = RADIO_X - 0.55; if (!A.saidT) { say('Area available in a future update', 'radio'); A.saidT = 4; } }
   e.x = nx; if (walk) e.facing = walk;
   // back into the sea: where the water is deep enough to swim, either way (7.8.0: east, down the beach into the second sea)
   if (walk > 0 && W.floorAt(e.x) > 0.95) { g.ashore = null; e.y = 0.8; e.vx = 1.2; e.vy = 0.4; e.angle = 0; audio.ready && audio.splash && audio.splash(0.5); return; }

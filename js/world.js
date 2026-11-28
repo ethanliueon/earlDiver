@@ -19,6 +19,9 @@ export const WORLD_W = 6040; // (7.4.17) 40 m more on the east: the coconut isla
 export const AREA2 = { beach0: 4994, edge: 5024, plain: 10935, drop2: 5284, ice: 44444, cliff: 6018, end: 6040 }; // (7.9.0) a 30 m beach; the far side ends in a cliff 5 m above the sea // (7.8.4, owner) to the owner's drawing: the deepest point 44,444 m, on ice V
 // (7.8.0, owner) the warning sign where the beach goes into the water, and the old diver who sits at its edge and turns
 // back anyone without a signed dive log (the gate stands a few metres short of the drop: the drop can be looked over)
+// (7.9.9, owner) the second sea is kept for its own update (the branch claude/alien-world); until then the coconut island
+// runs on into land past its palm and a radio box stops him: "Area available in a future update"
+export const AREA2_OPEN = false, RADIO_X = 4991.4;
 export const SIGN = { x: 5021.4 }, SIGN2 = { x: 5262 }, KEEPER = { x: 5018.4 }, GATE_X = 5016.6, WRECK2 = { x: 5251 }; // (7.8.4) the first sign at the beach's edge, the second at the plain's; (7.9.0) the crushed sub beside it // (7.8.4) the first sign at the beach's edge, the second at the plain's
 // (7.4.17, owner) the coconut island at the end of the sea: a sand bar rising 1.5 m out of the water, about 18 m long
 // above it, one coconut palm near its far end. He can wade out and walk on it (his helmet off, as on deck); the sub and
@@ -126,6 +129,7 @@ export function isleDepth(x, d0 = 4) {
   if (x < I.x0) return lerp(Math.min(d0, 4), 0.25, ss(4962, I.x0, x));
   if (x < I.top0) return lerp(0.25, -1.5, ss(I.x0, I.top0, x)) + bump * ss(I.x0, I.top0, x);
   if (x < I.top1) return -1.5 + bump;
+  if (!AREA2_OPEN) return -1.5 - 0.7 * ss(I.top1 + 6, I.top1 + 40, x) + bump; // (7.9.9) the island runs on into land, rising a little inland
   if (x < I.x1) return lerp(-1.5, 0.15, ss(I.top1, I.x1, x)) + bump * (1 - ss(I.top1, I.x1, x));
   // (7.8.0, owner) the beach past the island: 20 m of sand shelving gently, then faster, to 10 m at its edge
   const A = AREA2; if (x <= A.edge) { const u = clamp((x - I.x1) / (A.edge - I.x1), 0, 1); return lerp(0.15, 10, u * u * 0.55 + u * 0.45) + Math.sin(x * 0.9) * 0.05 * u; }
@@ -187,7 +191,7 @@ export function generateWorld(seed) {
     const big = fbm1(x / 70, 4, seed) * clamp(d * 0.05, 1.5, 60);
     const fine = fbm1(x / 6, 3, seed + 5) * clamp(d * 0.006, 0.25, 4);
     d += big + fine;
-    if (x > 4962) d = x > AREA2.edge ? area2Depth(x, seed) : isleDepth(x, d); // (7.4.17) the island and its pool, drawn exactly (no roughness out of the water); (7.8.0) and the second sea
+    if (x > 4962) d = AREA2_OPEN && x > AREA2.edge ? area2Depth(x, seed) : isleDepth(x, d); // (7.4.17) the island and its pool, drawn exactly (no roughness out of the water); (7.8.0) and the second sea
     if (x < X0) d = -60; // (7.8.0) west of the sea's west wall: solid rock
     if (x >= X0 && x < mapX(30)) d = Math.min(d, 25 + (x - X0) * 0.5);                                         // the wall's reef cap stays shallow
     if (x > mapX(60) && x < mapX(2230)) {                                // the hadal floor: gentler swells, never past ~4,990 m

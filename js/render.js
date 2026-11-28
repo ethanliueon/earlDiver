@@ -30,7 +30,8 @@ import { LEGENDARY } from './specimens.js';
 import { glint, ember, ACCENT } from './scrolls.js'; // (7.4.3) the legendary sparkle, for a legendary pet
 import { Slush } from './slush.js';
 import { IceField } from './icefloes.js';
-import { BOAT, WORLD_W, EAST, CAVE, ANGLER, CANYON, SAIL, WHALE_FALL, ISLE, yardX, SIGN, SIGN2, WRECK2, KEEPER, AREA2 } from './world.js';
+import { BOAT, WORLD_W, EAST, CAVE, ANGLER, CANYON, SAIL, WHALE_FALL, ISLE, yardX, SIGN, SIGN2, WRECK2, KEEPER, AREA2, AREA2_OPEN, RADIO_X } from './world.js';
+import { radioPicture } from './radio_art.js';
 import { bargePicture, BARGE } from './barge_draw.js';
 import { LANTERN_RADIUS } from './entity.js';
 import { Clouds } from './clouds.js';
@@ -515,7 +516,7 @@ export class Renderer {
     for (const v of g.world.vents) if (inView(v.x, v.y, 30)) this.drawVent(ctx, v, S, Sy, ppm, t);
     // (7.9.0, owner) the ice V slush of the second sea's deepest water (slush.js): before the floor, which hides what is
     // behind it, and before the light map, which shows only what a light falls on
-    if (g.mode === 'play' && g.earl && !g.earl.inSub && cam.y + cam.h / 2 > 34900 && S(AREA2.edge) < this.W) {
+    if (AREA2_OPEN && g.mode === 'play' && g.earl && !g.earl.inSub && cam.y + cam.h / 2 > 34900 && S(AREA2.edge) < this.W) {
       const S2 = this.slush || (this.slush = new Slush()), now = performance.now() / 1000, dts = Math.min(0.05, Math.max(0, now - (this.slushT || now))); this.slushT = now;
       S2.lite = !!(this.lite || this.phone); S2.update(g, dts);
       S2.draw(ctx, g, S, Sy, ppm, this.W, this.H, t, cam.x, cam.y, cam.h, g.earl.facing > 0 ? 0 : Math.PI);
@@ -531,9 +532,10 @@ export class Renderer {
     this.drawDeepPlaces(g, ctx, S, Sy, ppm, t, inView);
     // statics on the floor
     const glowPts = []; this.extraLights = [];
-    if (x1 > SIGN.x - 6 && x0 < KEEPER.x + 6) this.drawEdgeKeeper(g, ctx, S, Sy, ppm, t); // (7.8.0)
-    if (x1 > WRECK2.x - 30 && x0 < SIGN2.x + 6) { this.drawWreck2(g, ctx, S, Sy, ppm, t); this.drawSign(ctx, S, Sy, ppm, SIGN2.x, g.world.floorAt(SIGN2.x), ['WARNING', 'DROP-OFF AHEAD'], t, { reflect: true, lean: 0.03 }); } // (7.9.0)
-    if (x1 > AREA2.cliff - 4) this.drawEastCliff(g, ctx, S, Sy, ppm, t); // (7.9.0)
+    if (AREA2_OPEN && x1 > SIGN.x - 6 && x0 < KEEPER.x + 6) this.drawEdgeKeeper(g, ctx, S, Sy, ppm, t); // (7.8.0)
+    if (!AREA2_OPEN && x1 > RADIO_X - 3 && x0 < RADIO_X + 3) { const R = radioPicture(), u = ppm / 40; ctx.drawImage(R.c, S(RADIO_X) - R.ox * u, Sy(g.world.floorAt(RADIO_X) + 0.1) - R.oy * u, R.w * u, R.h * u); } // (7.9.9, owner) the radio box at the island's end
+    if (AREA2_OPEN && x1 > WRECK2.x - 30 && x0 < SIGN2.x + 6) { this.drawWreck2(g, ctx, S, Sy, ppm, t); this.drawSign(ctx, S, Sy, ppm, SIGN2.x, g.world.floorAt(SIGN2.x), ['WARNING', 'DROP-OFF AHEAD'], t, { reflect: true, lean: 0.03 }); } // (7.9.0)
+    if (AREA2_OPEN && x1 > AREA2.cliff - 4) this.drawEastCliff(g, ctx, S, Sy, ppm, t); // (7.9.0)
     // Seabed life and animals are drawn straight onto the scene with the water's tint built into
     // their stored pictures (one per depth band). Only what is still drawn live (rare forms, jellies,
     // eels, the great whales...) goes through a layer, and only when one is on screen.
@@ -2537,7 +2539,7 @@ export class Renderer {
     for (const [par, alpha, off] of [[0.35, 0.35, 70], [0.6, 0.45, 30]]) {
       ctx.fillStyle = rgbStr(sampleTable(WATER_ALBEDO, cam.y + 200), alpha);
       // (7.9.4, owner) past the edge of the second sea the far seabed fades out sideways as it falls away, so no line is left
-      { const kE = ppm * par, sxE = W / 2 + (AREA2.edge - cam.x) * kE, fw = 60 * kE; if (sxE < W + 10) { const col = sampleTable(WATER_ALBEDO, cam.y + 200), gr = ctx.createLinearGradient(sxE - fw * 0.2, 0, sxE + fw, 0); gr.addColorStop(0, rgbStr(col, alpha)); gr.addColorStop(1, rgbStr(col, 0)); ctx.fillStyle = gr; } }
+      { const kE = ppm * par, sxE = W / 2 + (AREA2.edge - cam.x) * kE, fw = 60 * kE; if (AREA2_OPEN && sxE < W + 10) { const col = sampleTable(WATER_ALBEDO, cam.y + 200), gr = ctx.createLinearGradient(sxE - fw * 0.2, 0, sxE + fw, 0); gr.addColorStop(0, rgbStr(col, alpha)); gr.addColorStop(1, rgbStr(col, 0)); ctx.fillStyle = gr; } }
       ctx.beginPath(); ctx.moveTo(-10, H + 10);
       // (7.1.1) sampled at fixed places in the world (not at fixed places on the screen): the outline no longer shimmers
       // up and down as the camera moves
@@ -2748,7 +2750,7 @@ export class Renderer {
     if (x1 > ISLE.x0 - 4 && x0 < WORLD_W + 80) {
       const top = Sy(-1.7), wl = Sy(0);
       const dg = ctx.createLinearGradient(0, top, 0, wl + ppm * 0.3); dg.addColorStop(0, '#d6c49a'); dg.addColorStop(0.7, '#c8b286'); dg.addColorStop(0.88, '#a8916a'); dg.addColorStop(1, '#8a7656');
-      ctx.fillStyle = dg; ctx.fillRect(S(ISLE.x0 - 4), top - ppm, S(ISLE.x1 + 3) - S(ISLE.x0 - 4), wl + ppm * 0.3 - top + ppm); /* (7.8.0) the dry sand only as far as the island's far shore */
+      ctx.fillStyle = dg; { const xe = AREA2_OPEN ? ISLE.x1 + 3 : WORLD_W + 80; ctx.fillRect(S(ISLE.x0 - 4), top - ppm, S(xe) - S(ISLE.x0 - 4), wl + ppm * 0.3 - top + ppm); } /* (7.8.0) the dry sand only as far as the island's far shore; (7.9.9) while the second sea is closed the island runs on into land */
     }
     // (7.4.17, owner) the painted sand itself (assets/textures/seabed.png), multiplied over the floor's colour, pinned to
     // the world; strongest in the shallows, where the bottom is seen close and lit (a phone draws it too: this is baked)
@@ -3827,7 +3829,7 @@ export class Renderer {
     { const o = g.earl && g.earl.inSub ? g.sub : g.earl; if (o) g.earlScr = [S(o.x) / this.W, Sy(o.y) / this.H, ppm / this.W]; } /* as fractions of the screen: the HUD's canvas has its own size */
     // words on the side away from the screen's nearer edge; they fade after a few seconds
     if (g.says && g.says.length && g.mode === 'play') { const ctx = this.ctx, W = this.W; let row = 0;
-      for (const m of g.says) { const o = m.at === 'sub' ? g.sub : m.at === 'pet' ? g.petC : m.at === 'keeper' ? { x: KEEPER.x, y: g.world.floorAt(KEEPER.x) - 1.1 } : g.earl, a = clamp(m.t / 0.3, 0, 1) * clamp((4 - m.t) / 0.7, 0, 1); if (a < 0.01 || !o) continue;
+      for (const m of g.says) { const o = m.at === 'sub' ? g.sub : m.at === 'pet' ? g.petC : m.at === 'keeper' ? { x: KEEPER.x, y: g.world.floorAt(KEEPER.x) - 1.1 } : m.at === 'radio' ? { x: RADIO_X, y: g.world.floorAt(RADIO_X) - 1.6 } : g.earl, a = clamp(m.t / 0.3, 0, 1) * clamp((4 - m.t) / 0.7, 0, 1); if (a < 0.01 || !o) continue;
         const hx = S(o.x), hy = Sy(o.y) - ppm * (m.at === 'sub' ? 2.2 : 0.8) - row * 22, fs = 15; row++;
         ctx.save(); ctx.font = `500 ${fs}px ${HUDF}`; const w = ctx.measureText(m.text).width, left = hx > W * 0.5, d = Math.max(30, ppm * 1.2); let tx = left ? Math.max(150, hx - d - w) : Math.min(W - w - 150, hx + d); let ty = Math.max(fs + 70, hy - Math.max(30, ppm * 1.2));
         // (7.5.0, owner) every word written just above what it is about (him, the sub, the pet), with no line to it
