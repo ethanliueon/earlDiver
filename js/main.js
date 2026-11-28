@@ -3231,6 +3231,7 @@ function update(dt) {
       if (e.inSub) { g.sub.x += cvx * dt * 0.5; g.sub.y += cvy * dt * 0.5; } else { e.x += cvx * dt; e.y += cvy * dt; }
     }
     if (g.aboard && !g.helm) { mv.x = 0; mv.y = 0; mv.sprint = false; }
+    g.earl.calm = profile && profile.tut === 'on'; // (7.9.11) no fish flees him during the tutorial
     const res = g.ashore ? null : updateEarl(g, dt, mv); // (7.4.17) on the island he walks (placeAshore)
     iceSounds(dt);
     if (g.aboard) placeOnDeck(dt);

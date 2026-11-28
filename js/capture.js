@@ -282,7 +282,7 @@ export function updateCapture(g, dt) {
         // (6.5.7) a miss sends it off about 5 m from him at half again its own pace, keeping off the surface and the floor,
         // then it settles and swims as before: no 2 m dart and a stop that let him swing again and again
         if (c && !g.tutForce && Math.random() < ambushChance(g)) { c.ambushed = true; } // (7.4.0, owner) Ambush: it holds still instead of bolting
-        else if (c) { c.tired = 0; c.dazed = 0; const fs = Math.max(0.6, (c.cruise || c.speed || 1) * 1.5); c.fleeSp = fs; c.fleeT = clamp(5 / fs, 1.2, 8.5); c.fleeFrom = { x: e.x, y: e.y }; }
+        else if (c) { c.tired = 0; c.dazed = 0; const fs = Math.max(0.8, (c.cruise || c.speed || 1) * 2); c.fleeSp = fs; c.fleeT = clamp(10 / fs, 1.5, 12); c.fleeFrom = { x: e.x, y: e.y }; } /* (7.9.11, owner) a miss sends it about 10 m off at twice its pace */
         if (g.bubbles) for (let i = 0; i < 8; i++) g.bubbles.push({ x: tgt.x + (Math.random() - 0.5) * 0.4, y: tgt.y + (Math.random() - 0.5) * 0.3, r: 0.02 + Math.random() * 0.05, w: Math.random() * 6, t: 0 });
       }
       // the commotion scares off whatever else is close

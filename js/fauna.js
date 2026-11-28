@@ -826,6 +826,14 @@ export class Fauna {
         // (5.12.2) fish no longer bolt from Earl or the sub: each swims its own fixed pace and pattern whatever he does.
         // (5.16.0) Magnetic (Gulper's Throat): exotic and legendary fish within 50 m slowly swim toward him (or the sub he is
         // in); the rest pay him no mind. Without the net they go back to their own water (their usual pull home)
+        // (7.9.11, owner) a skittish fish that notices him swims away at its own steady pace, for as long as he stays near,
+        // and never tires. Lamp on, it notices him about 4.5 m off; lamp off, only at 1.8 m, so a careful diver can sneak up.
+        // Not predators, big animals, drifters or animals hanging upright; reef residents dart into their holes instead.
+        // The tutorial's fish (earl.calm) never flee
+        if (!earl.calm && !c.predator && c.len < 1.5 && c.sp.v.hab !== 'drift' && !UPRIGHT[c.sp.id] && !c.photoFlee) {
+          const R = (earl.inSub ? 5 : earl.lampOn ? 4.5 : 1.8) + c.len * 0.5;
+          if (de < R) { if (c.home && c.hide) c.hideT = Math.max(c.hideT || 0, 2.5); else { c.fleeFrom = { x: earl.x, y: earl.y }; c.fleeSp = Math.max(c.fleeSp || 0, Math.max(0.6, (c.cruise || c.speed || 1) * 1.25)); c.fleeT = Math.max(c.fleeT, 0.8); } }
+        }
         if (c.photoFlee) { const fd = Math.sign(c.x - earl.x) || 1; c.dir = fd; ax = (fd * Math.max(3, c.len * 2.5) - c.vx) * 3; ay = (-0.3 - c.vy) * 2; } // (5.16.0) photographed: away, quickly
         const U = c.photoFlee ? null : UPRIGHT[c.sp.id];
         if (U) { const t0 = (c.uT = (c.uT || c.wob * 10) + dt); ax = -c.vx * 2.2; ay = (Math.sin(t0 * 0.22) * U[1] - c.vy) * 1.6; } // (5.16.0) hanging upright, drifting up and down
