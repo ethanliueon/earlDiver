@@ -259,8 +259,10 @@ export class Hud {
       ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(10,12,9,0.75)'; ctx.fillRect(cx0 - bw / 2, by, bw, bh);
       ctx.fillStyle = Hh.bleedT > 0 ? '#9a3a28' : '#a8503a'; ctx.fillRect(cx0 - bw / 2 + 1 * s, by + 1 * s, (bw - 2 * s) * f, bh - 2 * s);
       ctx.font = `600 ${8.5 * s}px ${HUDF}`; ctx.fillStyle = '#efe8d2'; ctx.textAlign = 'center'; ctx.fillText(`${Math.ceil(Hh.hp).toLocaleString('en-US')} / ${Math.round(Hh.max).toLocaleString('en-US')}`, cx0, by + bh / 2 + 0.5 * s);
+      ctx.fillStyle = 'rgba(10,12,9,0.75)'; ctx.fillRect(cx0 - bw / 2, by + bh + 2 * s, bw, 3 * s); ctx.fillStyle = '#b8ad86'; ctx.fillRect(cx0 - bw / 2 + 0.5 * s, by + bh + 2.5 * s, (bw - s) * clamp(g.xpF || 0, 0, 1), 2 * s); // (7.9.14) experience: a thin bone line under the bar
+      const up = g.lvlUpAt != null ? clamp(1 - (g.time - g.lvlUpAt) / 3, 0, 1) : 0; // a new level glows in its lettering a moment
       const tags = [`Lv ${g.lvl || 1}`]; if (Hh.bleedT > 0) tags.push('Bleeding'); if (Hh.stunT > 0) tags.push('Stunned'); if (Hh.poisonT > 0) tags.push('Poisoned');
-      ctx.textAlign = 'left'; ctx.font = `600 ${9.5 * s}px ${HUDF}`; ctx.shadowBlur = 4 * s; ctx.fillStyle = '#efe8d2'; ctx.fillText(tags.join('  ·  '), cx0 + bw / 2 + 6 * s, by + bh / 2);
+      ctx.textAlign = 'left'; ctx.font = `600 ${9.5 * s}px ${HUDF}`; ctx.shadowBlur = 4 * s; ctx.fillStyle = '#efe8d2'; if (up > 0) { ctx.shadowColor = `rgba(239,232,210,${0.9 * up})`; ctx.shadowBlur = 12 * s * up; } ctx.fillText(tags.join('  ·  '), cx0 + bw / 2 + 6 * s, by + bh / 2);
       ctx.restore();
     }
     const list = e.inSub ? [] : g.bag, slots = e.inSub ? 0 : bagSlots(g);

@@ -51,6 +51,7 @@ import { setDiverLook } from './earl_draw.js'; // (6.7.0)
 import { isTestStore } from './purchases.js';
 import { CODES, normCode } from './codes.js';
 import { achClaim, achReadyCount, ACH } from './achievements.js'; // (6.5.9)
+import { addXp, catchXp, photoXp, questXp, DEPTH_XP, xpNeed, MAX_LEVEL } from './levels.js'; // (7.9.14)
 import { calState, calClaimed, calWeek, giftPearls, syncServerTime } from './store.js';
 syncServerTime(); setInterval(syncServerTime, 10 * 60e3); /* (7.4.26) the daily gift's clock */
 import { hullCap } from './economy.js';
@@ -276,7 +277,9 @@ const ui = new UI({
   costOf: (k) => costOf(k),
   onOldBuy: (k) => { const ok = oldBuy(k); if (ok && g.oldShopOpen) setTimeout(showOldShop, 0); return ok; },
   questsReady: () => (profile ? questsReady(profile) + achReadyCount(profile) : 0), // (7.6.38) a star to claim counts too
-  onAchClaim: (id) => { const P = profile; if (!P) return false; const n = achClaim(P, id); if (!n) return false; saveProfile(P); hud.pearlsWon(n); audio.ready && audio.sale && audio.sale(); return true; },
+  onAchClaim: (id) => { const P = profile; if (!P) return false; const s0 = ((P.ach || {})[id]) || 0, n = achClaim(P, id); if (!n) return false;
+    if (id === 'deep') { giveXp(DEPTH_XP[s0] || 0); if (s0 === 4 && ITEMS.ab_dauntless_mythical) { const q = giveItem(P, 'ab_dauntless_mythical'); if (q) { q.gift = true; syncProfile && syncProfile(); ui.showGains([{ kind: 'item', id: 'ab_dauntless_mythical', how: '5,000 m' }]); } } } /* (7.9.14, owner) depth stars give experience; the 5,000 m star a diver's first Heart, Hadal Heart (the one Heart not combined from three legendaries) */
+    saveProfile(P); hud.pearlsWon(n); audio.ready && audio.sale && audio.sale(); return true; },
   // (3.0.0) a shop's cart, checked out at once: all of it, or nothing (cash and room in the locker)
   onCheckout: (keys) => {
     const P = profile, its = keys.map((k) => ITEMS[k.slice(5)]).filter(Boolean);
@@ -359,6 +362,7 @@ const ui = new UI({
     else if (which === 'main' && tutWas && !(mNext && mNext.id === 'sell' && !P.tutJournal)) setTimeout(() => ui.toggleQuests(false), 250); // (4.3.5) the tutorial goes straight on to the next step; (7.1.0) but after the first catch the book stays open and points at its Journal tab
     if (r.pay) { P.cash = Math.round((P.cash + r.pay) * 100) / 100; P.lifetime = Math.round((P.lifetime + r.pay) * 100) / 100; }
     if (r.pearls) P.pearls = (P.pearls || 0) + r.pearls; // (7.6.2, owner)
+    giveXp(questXp(r.pay)); // (7.9.14) a quest's experience by its pay (200-5,000)
     let gift = null; if (r.gift) gift = giveItem(P, r.gift);
     // (4.0.6) a tutorial step gives what it taught him to use: a net, a backup air tank, a trawl net, a trap
     const got = [];
@@ -616,6 +620,13 @@ function legendPearls(sp, x, y) {
   if (!sp || !(LEGENDARY.has(sp.id) || (rarityOf(sp) || {}).id === 'legendary')) return;
   profile.pearls = (profile.pearls || 0) + LEGEND_PEARLS; saveProfile(profile);
   (g.obsLabels || (g.obsLabels = [])).push({ c: null, x: x ?? g.earl.x, y: (y ?? g.earl.y) - 0.6, text: `+${LEGEND_PEARLS} pearls`, rar: null, nameCol: '#e4dcc6', t: 0 });
+}
+// (7.9.14, owner) experience: added to the profile; each level reached gives its pearls (flying to their counter) and a
+// note at the top; a new rank says its name. The placeholder bar shows the level and how far to the next
+function giveXp(n) {
+  const P = profile; if (!P || !(n > 0)) return; const ups = addXp(P, n); saveProfile(P); if (g) g.xpFlash = g.time;
+  if (!ups.length) return; const last = ups[ups.length - 1], rank = ups.map((u) => u.rank).filter(Boolean).pop(), pearls = ups.reduce((a, u) => a + u.pearls, 0); // several at once: one note, for the last
+  hud.toast(rank ? `Level ${last.level}: ${rank}` : `Level ${last.level}`, 'big'); hud.pearlsWon(pearls); audio.ready && audio.sale && audio.sale(); if (g) g.lvlUpAt = g.time;
 }
 // (7.6.2, owner) pearls for the first time at a depth: 100 m 5, 500 m 50, 1,000 m 100, then every 1,000 m 100 plus 10 for
 // each 1,000 m past the first (2,000 m 110, 3,000 m 120, 4,000 m 130), except 5,000 m, which pays 500; on into the trench
@@ -2981,6 +2992,7 @@ function update(dt) {
         audio.calmBoost && audio.calmBoost(0.08);
         hud.toast(ph.again ? `${ph.name}: this one is photographed already` : `${ph.name} · ${ph.grade}`, 'note'); // (5.10.10)
         questEvent(profile, 'photo', { id: ph.sp.id });
+        if (!ph.again) giveXp(photoXp((rarityOf(ph.sp) || {}).id, e.y, !g.journal.has(ph.sp.id))); // (7.9.14) a photo half a catch
         if (!g.journal.has(ph.sp.id)) { g.journal.set(ph.sp.id, { depth: Math.round(e.y), time: g.survival, at: Date.now() }); ui.journalDirty = true; profile.journal = [...g.journal.entries()]; saveProfile(profile); }
       }
       if (!(g.items.film > 0)) hud.hint('Out of film: the boat sells more');
@@ -2994,6 +3006,7 @@ function update(dt) {
         if (g.toolTip && g.bubbles) for (let i = 0; i < 7; i++) g.bubbles.push({ x: g.toolTip.x + (Math.random() - 0.5) * 0.5, y: g.toolTip.y + (Math.random() - 0.5) * 0.4, r: 0.02 + Math.random() * 0.06, w: Math.random() * 6, t: -Math.random() * 0.2 }); // (5.8.0) a catch stirs up a few more bubbles
         const sp = ev.sp, v = ev.spec.variant;
         questEvent(profile, 'catch', { id: sp.id, depth: ev.spec.from || e.y, alive: ev.spec.cond > 0.05 });
+        giveXp(catchXp((rarityOf(sp) || {}).id, ev.spec.from || e.y, !(profile.caught || []).includes(sp.id))); // (7.9.14) by rarity times depth, a first-time species five times
         legendPearls(sp, ev.x, ev.y);
         // (4.3.1) the Log's 'observe' step, and he netted the fish before pressing F: a fish in the net has been
         // looked at closely enough. It goes in the journal and the step is done (the net step then has a new fish)
@@ -3157,7 +3170,7 @@ function update(dt) {
 
     // (7.9.13, owner) health: bleeding, the stun, recovery after 30 s unhurt, full on deck (health.js); how badly hurt (0-4)
     // is read from it for the effects written against the old injury points (slower, hungrier for air, the blood trail)
-    g.lvl = (profile && profile.level) || 1;
+    g.lvl = (profile && profile.level) || 1; g.xpF = g.lvl >= MAX_LEVEL ? 1 : Math.min(1, ((profile && profile.xp) || 0) / xpNeed(g.lvl)); // (7.9.14) how far to the next level
     { const wasBleed = g.health && g.health.bleedT > 0, H = tickHealth(g, dt, maxHealth(profile, suitOf(profile)), !!g.aboard);
       g.injury = injuryLevel(H.hp, H.max, H.bleedT > 0);
       if (wasBleed && H.bleedT <= 0 && H.hp > 0) hud.toast('The bleeding has stopped');
