@@ -570,4 +570,8 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   drawSheen) and the floor glints where the beam falls (drawFloorGlints); the slabs drift in from 300 m above the floor,
   larger and denser toward it; near the ice floor the view sinks so the floor sits a fifth up from the screen's foot.
 - (after 7.9.8, owner) The second sea becomes an alien world reached by travel: see docs/PLAN_ALIEN.md (not built).
+- (after 7.9.8, owner) Plans agreed and written: docs/PLAN_HEALTH.md (health, statuses, damage, temperaments, the
+  Humboldt squid, levels, healing, helmets later), docs/PLAN_BEHAVIOUR.md (fleeing, glow, density, regions, routes,
+  predator and prey, animation sheets), docs/PLAN_STORY.md (Margaret's Lost Friend with Kade). Today's HUD stays; health
+  shows for now as a plain bar in the middle of the screen.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
