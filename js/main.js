@@ -10,6 +10,7 @@ installFatFinger();
 import { clamp, lerp, dist, makeRng, formatTime, TAU, smoothstep } from './util.js';
 import { markOf, SUB_MARKS, BOAT_U, BOAT_LADDER, BOAT_DOOR, deckLine } from './earl_draw.js';
 import { AREA2, AREA2_OPEN, RADIO_X, GATE_X, SIGN, SIGN2, waterRes } from './world.js';
+import { maxHealth, damageFor, injuryLevel, tickHealth, VENT_HP } from './health.js';
 import { generateWorld, RESOURCES, BOAT, BOAT_HOME, BOAT_MIN, BOAT_MAX, WORLD_W, ISLE, CAVE, CANYON, WHALE_FALL, SEEP, TRENCH, boatDock, SAIL, SAIL_OFF, yardX } from './world.js';
 import { SPECIES, SPECIES_BY_ID } from './species.js';
 import { speciesIcon } from './creatures_draw.js';
@@ -494,14 +495,18 @@ function hurt(dmg, sp, how) {
   const suit = suitOf(profile);
   if (g.earl.hardened && Math.random() < 0.15 * g.earl.hardened) dmg = Math.max(0, dmg - 1); // (2.8.0) Hardened: a bite now and then does one less
   if (dmg <= 0) return;
-  if (suit.bite && how !== 'whale' && how !== 'heat') { dmg = Math.max(0, dmg - suit.bite); if (!dmg) { g.fx.shake = Math.max(g.fx.shake, 0.8); hud.toast(`The ${suitOf(profile).name.toLowerCase()} turns the bite`, 'note'); audio.ready && audio.thud(0.3); return; } }
-  g.injury += dmg; g.healT = 0;
+  // (7.9.13, owner) health points by attacker (health.js DAMAGE); a suit that turns bites takes a share off
+  const D = how === 'heat' ? { hp: VENT_HP } : damageFor(sp, dmg);
+  if (suit.bite && how !== 'whale' && how !== 'heat') D.hp = Math.round(D.hp * Math.max(0.3, 1 - 0.25 * suit.bite));
+  const H = g.health || tickHealth(g, 0, maxHealth(profile, suit), false);
+  H.hp -= D.hp; H.hurtAt = g.time; if (D.bleed) H.bleedT = 12; if (D.stun) H.stunT = Math.max(H.stunT, D.stun); g.lastHurtBy = sp;
+  g.injury = injuryLevel(H.hp, H.max, H.bleedT > 0); g.healT = 0; dmg = Math.max(1, Math.round(D.hp / Math.max(1, H.max) * 5));
   const e = g.earl;
   g.fx.redFlash = 1; g.fx.shake = Math.max(g.fx.shake, 1 + dmg * 0.4);
   for (let i = 0; i < 14 + dmg * 6; i++) g.blood.push({ x: e.x + (Math.random() - 0.5) * 0.8, y: e.y + (Math.random() - 0.5) * 0.8, vx: (Math.random() - 0.5) * 1.2, vy: (Math.random() - 0.5) * 1.2, r: 0.15 + Math.random() * 0.35, t: 0, life: 6 + Math.random() * 4 });
   for (let i = 0; i < 20; i++) g.bubbles.push({ x: e.x + (Math.random() - 0.5), y: e.y - 0.3, r: 0.04 + Math.random() * 0.12, w: Math.random() * 6, t: -Math.random() * 0.3 });
   audio.ready && audio.hit(dmg);
-  if (g.injury >= 5) { dieInjury(sp); return; }
+  if (H.hp <= 0) { dieInjury(sp); return; }
   const verb = how === 'charge' ? 'Speared by' : how === 'lurk' ? 'Bitten by' : how === 'whale' ? 'Struck by' : how === 'heat' ? 'Scalded by' : 'Bitten by';
   const nm = sp.name.toLowerCase();
   hud.toast(`${verb} ${/^[aeiou]/.test(nm) ? 'an' : 'a'} ${nm}`, 'warn');
@@ -1674,6 +1679,7 @@ function holdingWork() { return !!(g && (g.pry || g.repair || (g.plant || 0) > 0
 function readMove() {
   if (g.kill) return { x: 0, y: 0, sprint: false }; // in its grip, nothing he does moves him
   if (g.tutFocus) return { x: 0, y: 0, sprint: false }; // (7.6.82) the first fish's moment: time stopped, he holds still
+  if (g.health && g.health.stunT > 0) return { x: 0, y: 0, sprint: false }; // (7.9.13) stunned (a sperm whale's click): the controls go dead a moment
   if (ui.tankOpen && ui.tankOpen()) return { x: 0, y: 0, sprint: false }; // in the back of the sub, the helm is left alone
   if (ui.trapSetOpen && ui.trapSetOpen()) return { x: 0, y: 0, sprint: false }; // treading water while he chooses the depth
   if (holdingWork()) return { x: 0, y: 0, sprint: false }; // (4.12.3) a long hold (welding, cutting a net free, prying, planting, fitting a tank): he stays put
@@ -2156,7 +2162,7 @@ function escapeKill(how) {
     g.sub.hull = Math.max(0, g.sub.hull - 0.35); audio.ready && audio.ram();
     hud.toast(`${how === 'tide' ? 'The water turns blue' : 'The necklace burns it'}: it lets go · hull ${Math.round(g.sub.hull * 100)} %`, 'warn');
   } else {
-    g.injury = Math.min(4, g.injury + 2); g.healT = 0; g.fx.redFlash = 1; // its teeth caught him as it turned
+    { const H = g.health; if (H) { H.hp = Math.max(1, H.hp - H.max * 0.4); H.hurtAt = g.time; H.bleedT = 12; g.injury = injuryLevel(H.hp, H.max, true); } } g.healT = 0; g.fx.redFlash = 1; // its teeth caught him as it turned (7.9.13: 40 % of his health, never the last of it)
     for (let i = 0; i < 30; i++) g.blood.push({ x: e.x + (Math.random() - 0.5) * 0.8, y: e.y + (Math.random() - 0.5) * 0.8, vx: (Math.random() - 0.5) * 1.2, vy: (Math.random() - 0.5) * 1.2, r: 0.3 + Math.random() * 0.5, t: 0, life: 6 });
     hud.toast(`${how === 'flash' ? 'The light burns it' : 'The necklace burns it'}: it turns away, but bit you`, 'warn');
   }
@@ -2283,7 +2289,7 @@ function rebirth(kind) {
   clearFx();
   spendPower('rebirth');
   if (kind === 'implode' || e.inSub) { e.inSub = false; e.x = sub.x; e.y = sub.y; }
-  e.o2 = e.o2Max; g.noAir = 0; g.injury = 0; g.kill = null; e.vx = e.vy = 0;
+  e.o2 = e.o2Max; g.noAir = 0; g.injury = 0; if (g.health) { g.health.hp = g.health.max; g.health.bleedT = 0; g.health.stunT = 0; } g.kill = null; e.vx = e.vy = 0;
   const safe = (e.pressStart || 300) - 5; if (e.y > safe) e.y = Math.max(2, safe);
   if (sub.imploded || kind === 'implode') { sub.imploded = false; g.imploded = false; sub.failing = null; sub.hull = 1; g.subTank = []; }
   sub.docked = false; sub.vx = sub.vy = 0; sub.o2 = sub.o2Max; sub.x = clamp(e.x + 9, SEA_X0 + 6, 4960); /* (6.0.1) a little off to his right, so the open water on his left is free for his words */ sub.y = Math.max(2, Math.min(e.y, g.world.floorAt(sub.x) - 3));
@@ -2316,7 +2322,7 @@ function revive(kind) {
   const e = g.earl, ent = g.entity, sub = g.sub;
   clearFx();
   if (kind === 'implode' || e.inSub) { e.inSub = false; e.x = sub.x; e.y = sub.y; }
-  e.o2 = e.o2Max * 0.3; g.noAir = 0; g.injury = 0; g.kill = null; e.vx = e.vy = 0;
+  e.o2 = e.o2Max * 0.3; g.noAir = 0; g.injury = 0; if (g.health) { g.health.hp = g.health.max * 0.5; g.health.bleedT = 0; g.health.stunT = 0; } g.kill = null; e.vx = e.vy = 0;
   const safe = (e.pressStart || 300) - 5; if (e.y > safe) e.y = Math.max(2, safe); // not straight back under the pressure that killed him
   if (sub.imploded || kind === 'implode') { sub.imploded = false; g.imploded = false; sub.failing = null; sub.hull = 1; sub.docked = false; sub.x = clamp(e.x + 9, SEA_X0 + 6, 4960); sub.y = Math.max(2, Math.min(e.y, g.world.floorAt(sub.x) - 3)); }
   if (ent) { ent.faceLock = null; ent.placeFar(e, 1000); if (ent.goAway) ent.goAway(e.x, e.y, ent.band(g)[0], 30); } // (7.7.2, owner) it is gone from beside him: back at the radar's edge, 1,000 m off and below, and it keeps off a while; the mark stays
@@ -2452,7 +2458,7 @@ function useAbility() {
   if (A.repair) { const sub = g.sub; sub.hull = 1; if (sub.patches) sub.patches.length = 0; g.fx.flash = 0.35; hud.toast(`${A.name}: the hull is whole`, 'big'); if (A.guard) g.subGuardT = A.dur; }
   // (7.6.6, owner) the second batch, as each fires
   if (A.snatch) { g.snatch = { left: A.snatch, def: A, bonus: A.snBonus || 0 }; hud.toast(`${A.name}: tap ${A.snatch} fish`, 'note'); }
-  if (A.iron) { g.injury = 0; g.ironT = A.dur; g.ironFx = { t: 0 }; }
+  if (A.iron) { g.injury = 0; if (g.health) { g.health.hp = g.health.max; g.health.bleedT = 0; } g.ironT = A.dur; g.ironFx = { t: 0 }; }
   if (A.calm) { if (g.entity) { g.entity.marked = false; g.entity.attn = 0; } g.calmT = A.dur; g.markWashFx = { t: 0 }; }
   if (A.call) callFish(A); // (7.6.7, owner) Lure, Lure+, Tidecall and Bloodmoon
   if (A.nacre) g.nacreT = A.dur;
@@ -3149,8 +3155,13 @@ function update(dt) {
       else if (r === 'docked') { /* (4.5.0) nothing said: he can see it */ }
     }
 
-    // injuries: slower, hungrier for air, heal one point every 15 s
-    if (g.injury > 0) { g.healT += dt; if (g.healT >= 15) { g.injury--; g.healT = 0; if (!g.injury) hud.toast('The bleeding has stopped'); } }
+    // (7.9.13, owner) health: bleeding, the stun, recovery after 30 s unhurt, full on deck (health.js); how badly hurt (0-4)
+    // is read from it for the effects written against the old injury points (slower, hungrier for air, the blood trail)
+    g.lvl = (profile && profile.level) || 1;
+    { const wasBleed = g.health && g.health.bleedT > 0, H = tickHealth(g, dt, maxHealth(profile, suitOf(profile)), !!g.aboard);
+      g.injury = injuryLevel(H.hp, H.max, H.bleedT > 0);
+      if (wasBleed && H.bleedT <= 0 && H.hp > 0) hud.toast('The bleeding has stopped');
+      if (H.hp <= 0 && g.mode === 'play' && !e.inSub) { H.hp = 0; dieInjury(g.lastHurtBy || { name: 'loss of blood' }); } }
     const lvl = Math.min(4, g.injury);
     const kg = loadKg(g); g.loadKg = kg;
     e.speedMul = INJURY.speed[lvl] * (g.noAir ? 1 - clamp(g.noAir / 15, 0, 1) * 0.35 : 1) * loadSpeed(kg * (e.featherK ?? 1)) * (e.suitSpeed || 1);

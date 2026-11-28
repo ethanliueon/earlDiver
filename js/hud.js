@@ -250,6 +250,19 @@ export class Hud {
         ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 5 * s; ctx.fillStyle = '#efe8d2'; ctx.fillText(v, px + sz + 8 * s, wy + 1 * s); ctx.shadowBlur = 0; px += widths[i] + gapP; });
       ctx.restore();
     }
+    // (7.9.13, owner) health, for now a plain placeholder in the middle at the foot of the screen (the HUD is decided later;
+    // nothing of today's HUD moves): "HP", the bar with its number, the level, and any status (bleeding, stunned)
+    if (!e.inSub && g.health && g.mode === 'play') {
+      const Hh = g.health, bw = 150 * s, bh = 10 * s, cx0 = W / 2, by = H - 84 * s, f = clamp(Hh.hp / Math.max(1, Hh.max), 0, 1);
+      ctx.save(); ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 4 * s;
+      ctx.font = `700 ${11 * s}px ${HUDF}`; ctx.fillStyle = '#efe8d2'; ctx.textAlign = 'right'; ctx.fillText('HP', cx0 - bw / 2 - 6 * s, by + bh / 2);
+      ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(10,12,9,0.75)'; ctx.fillRect(cx0 - bw / 2, by, bw, bh);
+      ctx.fillStyle = Hh.bleedT > 0 ? '#9a3a28' : '#a8503a'; ctx.fillRect(cx0 - bw / 2 + 1 * s, by + 1 * s, (bw - 2 * s) * f, bh - 2 * s);
+      ctx.font = `600 ${8.5 * s}px ${HUDF}`; ctx.fillStyle = '#efe8d2'; ctx.textAlign = 'center'; ctx.fillText(`${Math.ceil(Hh.hp).toLocaleString('en-US')} / ${Math.round(Hh.max).toLocaleString('en-US')}`, cx0, by + bh / 2 + 0.5 * s);
+      const tags = [`Lv ${g.lvl || 1}`]; if (Hh.bleedT > 0) tags.push('Bleeding'); if (Hh.stunT > 0) tags.push('Stunned'); if (Hh.poisonT > 0) tags.push('Poisoned');
+      ctx.textAlign = 'left'; ctx.font = `600 ${9.5 * s}px ${HUDF}`; ctx.shadowBlur = 4 * s; ctx.fillStyle = '#efe8d2'; ctx.fillText(tags.join('  ·  '), cx0 + bw / 2 + 6 * s, by + bh / 2);
+      ctx.restore();
+    }
     const list = e.inSub ? [] : g.bag, slots = e.inSub ? 0 : bagSlots(g);
     const pList = [], pSlots = 0;
     const r = 7.5 * s, step = 21 * s, rowW = (slots + (pSlots ? pSlots + 0.6 : 0)) * step;
