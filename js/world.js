@@ -34,6 +34,20 @@ export const EAST = 4000;
 // v2: a 2,000 m wide hadal trench was opened west of the old one; everything east of it moved by SH
 export const SH = 2000;
 export const FLOOR_RES = 0.5; // metres per floor sample
+// (7.9.20, owner) the west headland, from photographs of real sea cliffs: from the reef cap (25 m down) the face climbs
+// steeply (about 75 degrees), broken by three ledges (one just under the water, where the waves cut), to a lip 12 m
+// above the water; then a flat, slightly rolling top runs on west (grass over its edge, render.js paintCliff). Only as
+// high as just clears the top of the screen; the zoom skills see its finished top
+export const CLIFF_TOP = -12.2;
+const CLIFF_PTS = [[0, 25], [1.5, 19], [2.6, 18.2], [4.2, 9.2], [5.2, 8.5], [6.8, 1.6], [7.6, 0.7], [9.0, -5.0], [10.1, -5.7], [12.1, -10.9], [13.1, -11.8], [14.6, -12.2]];
+export function cliffDepth(x, seed = 1) {
+  const u = X0 + 0.5 - x; if (u <= 0) return 25;
+  if (u >= 14.6) return CLIFF_TOP + 0.35 * fbm1(x / 9, 3, seed + 31);
+  let k = 1; while (k < CLIFF_PTS.length - 1 && CLIFF_PTS[k][0] < u) k++;
+  const [u0, d0] = CLIFF_PTS[k - 1], [u1, d1] = CLIFF_PTS[k], t = (u - u0) / (u1 - u0);
+  const blocky = Math.round(fbm1(x / 2.2, 2, seed + 41) * 3) * 0.32; // the face breaks in small steps, block by block
+  return lerp(d0, d1, t) + (0.55 * fbm1(x / 1.1, 3, seed + 37) + blocky) * Math.min(1, u / 2); // rough rock, never smooth
+}
 // the Margaret: she starts 150 m from the east edge (over the kelp) and can be driven along the surface
 // anywhere between BOAT_MIN and BOAT_MAX
 export const BOAT_HOME = 4850, BOAT_MIN = X0 + 60, BOAT_MAX = 4950; // (7.4.17) up to the island's shallows // (v2: she can go anywhere on the surface)
@@ -192,7 +206,7 @@ export function generateWorld(seed) {
     const fine = fbm1(x / 6, 3, seed + 5) * clamp(d * 0.006, 0.25, 4);
     d += big + fine;
     if (x > 4962) d = AREA2_OPEN && x > AREA2.edge ? area2Depth(x, seed) : isleDepth(x, d); // (7.4.17) the island and its pool, drawn exactly (no roughness out of the water); (7.8.0) and the second sea
-    if (x < X0) d = -60; // (7.8.0) west of the sea's west wall: solid rock
+    if (x < X0 + 0.5) d = cliffDepth(x, seed); // (7.9.20, owner) west of the sea: the headland, a rock cliff leaning back to 12 m above the water, then its flat top running on west
     if (x >= X0 && x < mapX(30)) d = Math.min(d, 25 + (x - X0) * 0.5);                                         // the wall's reef cap stays shallow
     if (x > mapX(60) && x < mapX(2230)) {                                // the hadal floor: gentler swells, never past ~4,990 m
       d = lerp(d, Math.min(d, 4985 - fine), smoothstep(mapX(60), mapX(140), x) * (1 - smoothstep(mapX(2150), mapX(2230), x)));

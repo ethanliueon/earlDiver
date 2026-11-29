@@ -141,6 +141,8 @@ function mutedGlow(hex, kind) { const key = hex + kind; let m = MUTED.get(key); 
   if (kind === 'cheek') o = [176, 84, 66]; // a small, dull red lamp
   else { const t = mixRgb(c, [128, 176, 170], 0.55), gr = (t[0] + t[1] + t[2]) / 3; o = t.map((v) => Math.round((v * 0.7 + gr * 0.3) * 0.92)); }
   m = '#' + o.map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join(''); MUTED.set(key, m); return m; }
+// (7.9.20) where the headland's rock meets the reef's sand: a ragged line leaning east as it goes down
+const cliffEdgeX = (y) => SEA_X0 + 0.5 + Math.max(0, y - 24) * 0.55 + 0.6 * Math.sin(y * 1.7) + 0.35 * Math.sin(y * 4.3 + 1.1);
 // (7.9.18, owner) living light: each organ a pinprick at its place (biolight.js), pushed as [x, y, level, size, colour];
 // how bright it shows is worked out where the lights are drawn, from the light falling on it and the eye's adaptation
 const LV = [];
@@ -416,7 +418,7 @@ export class Renderer {
       const Wd = g.world, GROUND = 0.2, near = e.inSub ? 4 : 1.6;
       const under = Math.max(Wd.floorAt(e.x - near), Wd.floorAt(e.x), Wd.floorAt(e.x + near));
       ty = Math.min(ty, under - (0.5 - GROUND) * cam.h);
-      const bot = ty + cam.h / 2, cov = (x) => clamp((bot - Wd.floorAt(x)) / cam.h, 0, 1);
+      const bot = ty + cam.h / 2, cov = (x) => (x < SEA_X0 + 1 ? 0 : clamp((bot - Wd.floorAt(x)) / cam.h, 0, 1)); /* (7.9.20) the headland is something to look at: the camera does not lean away from it */
       let L = 0, R = 0; for (let i = 0; i < 4; i++) { L += cov(tx - cam.w * (0.5 - i * 0.08)); R += cov(tx + cam.w * (0.5 - i * 0.08)); }
       tx += (L - R) / 4 * cam.w * 0.22;
     }
@@ -2569,6 +2571,53 @@ export class Renderer {
     ctx.restore();
   }
 
+  // (7.9.20, owner) the west headland, from photographs of real sea cliffs: the rock face (assets/textures/cliff_rock.png,
+  // baked by tools/cliff_tex.py, its shore zones by height) laid in pinned to the world, clipped to the ground; where the
+  // cliff's rock runs down under the reef's sand the edge between them is ragged and leans, never upright; under the
+  // water the rock darkens with depth; grass and scrub roll over the lip; boulders lie at the foot. Called while the
+  // floor is clipped to the ground's outline, and only when the floor is baked
+  paintCliff(g, ctx, S, Sy, ppm, x0, x1, W, H) {
+    const im = this.cliffIm || (this.cliffIm = (() => { const i = new Image(); i.onload = () => { i.ok = true; if (this.floorCache) this.floorCache.ppm = 0; }; i.src = 'assets/textures/cliff_rock.png'; return i; })());
+    if (!im.ok) return;
+    const X = SEA_X0 + 0.5, hsh = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+    const k = ppm / 40, tw = 512 * k, top = Sy(-14), xa = Math.max(x0 - 1, SEA_X0 - 80), xb = Math.min(x1 + 1, X + 14);
+    // the rock's own region: everything west of a ragged line that leans east as it goes down (the rock under the sand)
+    ctx.save(); ctx.beginPath(); ctx.moveTo(S(xa), Sy(-16));
+    const bx = cliffEdgeX;
+    for (let y = -16; y <= 60; y += 0.5) ctx.lineTo(S(bx(y)), Sy(y));
+    ctx.lineTo(S(xa), Sy(60)); ctx.closePath(); ctx.clip();
+    const ox = ((S(0) % tw) + tw) % tw;
+    for (let px = ox - tw; px < W + tw; px += tw) ctx.drawImage(im, px, top, tw, 1600 * k);
+    // under the water the stone takes the water's colour and darkens with depth
+    const wl = Sy(0); if (wl < H) { const gd = ctx.createLinearGradient(0, wl, 0, Sy(28)); gd.addColorStop(0, 'rgba(40,78,92,0.25)'); gd.addColorStop(0.4, 'rgba(22,48,62,0.5)'); gd.addColorStop(1, 'rgba(10,22,32,0.75)'); ctx.fillStyle = gd; ctx.fillRect(0, Math.max(0, wl), W, H); }
+    ctx.restore();
+    // the soil and the grass over the lip and along the top: tufts of blades in muted olive and straw, leaning east and
+    // hanging over the edge at the lip; a few low cushions of thrift. Fixed by place (never random per frame)
+    const xg1 = Math.min(x1 + 1, X - 12.2);
+    if (xg1 > x0 - 1) {
+      ctx.save(); ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(58,44,30,0.85)'; ctx.lineWidth = Math.max(1, ppm * 0.16); ctx.beginPath();
+      for (let x = Math.max(x0 - 1, SEA_X0 - 80); x <= xg1; x += 0.25) { const y = g.world.floorAt(x) + 0.08; x === Math.max(x0 - 1, SEA_X0 - 80) ? ctx.moveTo(S(x), Sy(y)) : ctx.lineTo(S(x), Sy(y)); } ctx.stroke();
+      const COLS = ['#5f6838', '#6f7442', '#7c7848', '#8c8456', '#55603a'];
+      for (let i = Math.floor((x0 - 1) / 0.16); i * 0.16 <= xg1; i++) {
+        const x = i * 0.16 + (hsh(i) - 0.5) * 0.1; if (x < SEA_X0 - 80) continue; const fy = g.world.floorAt(x), u = X - x, lip = u < 13.6;
+        const n = 2 + Math.floor(hsh(i * 3.1) * 4);
+        for (let j = 0; j < n; j++) { const r = hsh(i * 7.3 + j * 1.9), hgt = (0.14 + 0.38 * r) * (lip ? 1.25 : 1), lean = (lip ? 0.55 + 0.4 * r : 0.15 + 0.3 * (r - 0.5)) * hgt, droop = lip ? hgt * (0.35 + 0.5 * hsh(j + i)) : 0;
+          ctx.strokeStyle = COLS[Math.floor(hsh(i + j * 5.7) * COLS.length)]; ctx.lineWidth = Math.max(0.8, ppm * 0.022);
+          const sx = S(x + (r - 0.5) * 0.12), sy = Sy(fy + 0.04);
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(sx + lean * ppm * 0.4, sy - hgt * ppm * 0.9, sx + lean * ppm, sy - (hgt - droop) * ppm); ctx.stroke(); }
+        if (hsh(i * 11.7) < 0.05 && !lip) { ctx.fillStyle = '#6a6c46'; ctx.beginPath(); ctx.ellipse(S(x), Sy(fy) - ppm * 0.08, ppm * 0.22, ppm * 0.12, 0, Math.PI, 0); ctx.fill(); }
+      }
+      ctx.restore();
+    }
+    // boulders fallen to the foot, on the reef cap: rounded, angular stones, lit on top, dark beneath
+    for (let b = 0; b < 6; b++) { const bxw = X + 0.8 + b * 1.1 + hsh(b * 5.1) * 0.6; if (bxw < x0 - 3 || bxw > x1 + 3) continue;
+      const r = 0.45 + hsh(b * 9.7) * 0.9, fy = g.world.floorAt(bxw), cx = S(bxw), cy = Sy(fy - r * 0.55), n = 9;
+      ctx.beginPath(); for (let q = 0; q < n; q++) { const a = (q / n) * TAU, rr = r * ppm * (0.78 + 0.3 * hsh(b * 13 + q)); const px = cx + Math.cos(a) * rr * 1.15, py = cy + Math.sin(a) * rr * 0.8; q ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath();
+      const gb = ctx.createLinearGradient(0, cy - r * ppm, 0, cy + r * ppm); gb.addColorStop(0, '#5c6260'); gb.addColorStop(0.55, '#3c4444'); gb.addColorStop(1, '#1e2626'); ctx.fillStyle = gb; ctx.fill();
+      ctx.save(); ctx.clip(); ctx.globalAlpha = 0.35; ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(im, 0, 1000, 160, 120, cx - r * ppm * 1.2, cy - r * ppm, r * ppm * 2.4, r * ppm * 2); ctx.restore(); }
+  }
+
   drawFar(g, S, Sy, dayEff) {
     const ctx = this.ctx, cam = this.cam, ppm = cam.ppm, W = this.W, H = this.H;
     for (const [par, alpha, off] of [[0.35, 0.35, 70], [0.6, 0.45, 30]]) {
@@ -2794,7 +2843,7 @@ export class Renderer {
     // upright strips (only when the floor is baked, so nothing of it is done per frame)
     { const ZT = this.seabedZ || (this.seabedZ = ['', '_kelp', '_slope', '_ooze', '_trench'].map((sfx) => { const im = new Image(); im.onload = () => { im.ok = true; if (this.floorCache) this.floorCache.ppm = 0; }; im.src = `assets/textures/seabed${sfx}.png`; return { im, pat: null }; }));
       const kx0 = EAST + 788, kx1 = EAST + 907, ss = smoothstep;
-      const wts = (x) => { const d = Math.max(0, g.world.floorAt(x)), kelp = ss(kx0 - 15, kx0, x) * (1 - ss(kx1, kx1 + 15, x)) * (1 - ss(40, 70, d)),
+      const wts = (x) => { if (x < SEA_X0 - 1) return [0, 0, 0, 0, 0]; /* (7.9.20) the headland is rock, painted by paintCliff */ const d = Math.max(0, g.world.floorAt(x)), kelp = ss(kx0 - 15, kx0, x) * (1 - ss(kx1, kx1 + 15, x)) * (1 - ss(40, 70, d)),
           shelf = (1 - ss(30, 70, d)) * (1 - kelp), slope = ss(30, 70, d) * (1 - ss(300, 520, d)), oz = ss(300, 520, d) * (1 - ss(2000, 2900, d)), tr = ss(2000, 2900, d), sm = shelf + kelp + slope + oz + tr || 1;
         return [shelf / sm, kelp / sm, slope / sm, oz / sm, tr / sm]; };
       const k = 3.2 * ppm / 512, alpha = 0.85 - 0.5 * smoothstep(20, 600, V ? V.midD : camY), sw = Math.max(6, Math.round(W / 90));
@@ -2847,6 +2896,7 @@ export class Renderer {
     }
     // (7.8.0, owner) the second sea's rock: the cliff, the plain's bed and the far wall painted as stone, the floor of the
     // abyss as ice, instead of the sand and silt of the first sea
+    if (x0 < SEA_X0 + 12) this.paintCliff(g, ctx, S, Sy, ppm, x0, x1, W, H); // (7.9.20, owner) the west headland, painted last so the seabed's shading never dims the sunlit stone
     if (V) this.groundDark(g, ctx, S, Sy, ppm, x0, x1, step, W, H);
     ctx.restore();
     // lit edge
@@ -2894,6 +2944,7 @@ export class Renderer {
     d.globalAlpha = 1; d.globalCompositeOperation = 'source-over';
     // the ice of the second sea's floor (and its last walls) is the mush's: no dark there
     const A = AREA2; if (x1 > A.drop2 && x0 < A.cliff - 470) { d.globalCompositeOperation = 'destination-out'; const ya = Sy(A.ice - 30); if (ya < H) { const gr = d.createLinearGradient(0, ya, 0, Sy(A.ice - 10)); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); d.fillStyle = gr; d.fillRect(S(A.drop2 + 4), ya, S(A.cliff - 470) - S(A.drop2 + 4), H - ya); } d.globalCompositeOperation = 'source-over'; }
+    if (x0 < SEA_X0 + 14) { d.globalCompositeOperation = 'destination-out'; d.globalAlpha = 1; d.beginPath(); d.moveTo(S(SEA_X0 - 90), Sy(-20)); for (let y = -20; y <= 40; y += 0.5) d.lineTo(S(cliffEdgeX(y) - 1.2), Sy(y)); d.lineTo(S(SEA_X0 - 90), Sy(40)); d.closePath(); d.fill(); d.globalCompositeOperation = 'source-over'; } // (7.9.20) the headland is seen face-on, not cut through: no dark inside it
     ctx.save(); ctx.globalAlpha = 1; ctx.imageSmoothingQuality = 'low'; ctx.drawImage(D, 0, 0, dw * 2, dh * 2); ctx.restore(); // (7.9.3, owner) fully dark: a light on it must not lift it to muddy brown
   }
   // (7.8.1, owner) the seabed on the second sea's wall, by the depth of each band of it: its colour from the same table

@@ -846,7 +846,7 @@ export class Fauna {
         // The tutorial's fish (earl.calm) never flee
         if (!earl.calm && !c.predator && c.len < 1.5 && c.sp.v.hab !== 'drift' && !UPRIGHT[c.sp.id] && !c.photoFlee) {
           const R = (earl.inSub ? 5 : earl.lampOn ? 4.5 : 1.8) + c.len * 0.5;
-          if (de < R) { if (c.home && c.hide) c.hideT = Math.max(c.hideT || 0, 2.5); else { c.fleeFrom = { x: earl.x, y: earl.y }; c.fleeSp = Math.max(c.fleeSp || 0, Math.max(0.6, (c.cruise || c.speed || 1) * 1.25)); c.fleeT = Math.max(c.fleeT, 0.8); } }
+          if (de < R) { if (c.home && c.hide) c.hideT = Math.max(c.hideT || 0, 2.5); else if (!(c.fleeT > 0.05)) { /* (7.9.20, owner) never a set amount: each flight its own pace (1.3-2x), its own distance (3-20 m) and a heading a little off straight away */ const k = rng.range(1.3, 2), dist = rng.range(3, 20); c.fleeSp = Math.max(0.6, (c.cruise || c.speed || 1) * k); c.fleeT = dist / c.fleeSp; c.fleeFrom = { x: earl.x + rng.range(-1.6, 1.6), y: earl.y + rng.range(-1.6, 1.6) }; } }
         }
         if (c.photoFlee) { const fd = Math.sign(c.x - earl.x) || 1; c.dir = fd; ax = (fd * Math.max(3, c.len * 2.5) - c.vx) * 3; ay = (-0.3 - c.vy) * 2; } // (5.16.0) photographed: away, quickly
         const U = c.photoFlee ? null : UPRIGHT[c.sp.id];
