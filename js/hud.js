@@ -649,7 +649,7 @@ e.inSub ? [
         hot(qx - qr - 6 * u, qy - qr - 6 * u, qr * 2 + 12 * u, qr * 2 + 12 * u, key); };
       const PL = drawPlate(this, ctx, g, u0, dt, { plus: plusStud }); // the plate at its own size (the owner's mock-up)
       hot(PL.cx - PL.R, PL.cy - PL.R, PL.R * 2, PL.R * 2, 'profile'); // (7.10.0, owner) the portrait opens the profile page (the pause, settings, the look, the name)
-      this.plate = PL; this.plateSeen = true; this.moneyTextX = PL.sumEnd; this.moneyRowBottom = PL.bottom; this.moneyAt = { x: (PL.sumEnd + 10 * u + this.safeL) * kx, y: (PL.rowY - 12 * u + this.safeT) * kx };
+      this.plate = PL; this.plateSeen = true; this.moneyTextX = PL.sumEnd; this.moneyRowBottom = PL.bottom; this.moneyAt = { x: (PL.x0 + 300 * PL.K + this.safeL) * kx, y: (PL.bottom + 2 * u + this.safeT) * kx }; /* (7.10.1) a sum paid shows under the money row, never over the pearls */
       const nowP = performance.now() / 1000, FL = (this.pFly || []).filter((f) => nowP - f.t0 < 1.5); this.pFly = FL;
       const pend = FL.reduce((a, f) => a + Math.round(f.n * (1 - Math.min(1, Math.max(0, (nowP - f.t0 - 0.55) / 0.7)))), 0);
       { const pr = PL.pearlAt.r, py = PL.pearlAt.y, im = hudIcon('pearl'), ptxt = String(Math.max(0, Math.floor((P.pearls || 0) - pend)).toLocaleString('en-US'));
@@ -1054,19 +1054,14 @@ e.inSub ? [
       const PA = g.profile;
       if (PA && !e.inSub && !aboard && (e.y > 1.5 || this.airTipT > 0) && !PA.tutAirSeen) { this.airTipT = (this.airTipT || 0) + dt; if (this.airTipT > 9) { PA.tutAirSeen = true; this.airTipT = 0; } }
       const AB = this.airBarAt;
-      if (this.airTipT > 0 && PA && !PA.tutAirSeen && AB && !g.paused && !this.panel) {
-        const k = Math.min(1, this.airTipT / 0.4, (9 - this.airTipT) / 0.6);
-        ctx.save(); ctx.globalAlpha = k;
-        // a chunky painted arrow, as a phone game points at a thing, nudging toward the bar in a slow ease
-        { const nud = 5 * s * (0.5 - 0.5 * Math.cos(g.time * 3.2)), tipX = (this.plate ? this.plate.right : AB.figX + 60 * UU) + 6 * UU + nud, /* just past the tail, on the air bar's line */ ty = AB.y + AB.h / 2, L = 44 * s, hw = 17 * s, sw = 7 * s;
-          const arrow = () => { ctx.beginPath(); ctx.moveTo(tipX, ty); ctx.lineTo(tipX + hw * 1.25, ty - hw); ctx.lineTo(tipX + hw * 1.1, ty - sw * 0.9); ctx.quadraticCurveTo(tipX + L * 0.75, ty - sw * 1.05, tipX + L, ty - sw * 0.75);
-            ctx.lineTo(tipX + L, ty + sw * 0.75); ctx.quadraticCurveTo(tipX + L * 0.75, ty + sw * 1.05, tipX + hw * 1.1, ty + sw * 0.9); ctx.lineTo(tipX + hw * 1.25, ty + hw); ctx.closePath(); };
-          ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 6 * s; ctx.shadowOffsetY = 2 * s; arrow(); ctx.fillStyle = '#1c1a14'; ctx.fill(); ctx.restore();
-          ctx.save(); arrow(); ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(20,18,12,0.85)'; ctx.lineWidth = 3 * s; ctx.stroke();
-          const gr = ctx.createLinearGradient(0, ty - hw, 0, ty + hw); gr.addColorStop(0, '#f6f0dc'); gr.addColorStop(0.55, '#e6dcbc'); gr.addColorStop(1, '#bfb08a'); ctx.fillStyle = gr; ctx.fill(); ctx.restore();
-          const wx = tipX + L + 14 * s;
-          ctx.font = `700 ${24 * s}px ${HUDF}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 6 * s; ctx.fillStyle = '#efe8d2';
-          ctx.fillText('Your air', wx, ty - 12 * s); ctx.font = `500 ${18 * s}px ${HUDF}`; ctx.fillStyle = 'rgba(239,232,210,0.85)'; ctx.fillText('come up before it runs out', wx, ty + 12 * s); }
+      // (7.10.1) the air bar itself glows from inside (hud_plate.js reads airTipK) and the words sit under the plate, clear of
+      // the banner's gap between the plate and the depth
+      this.airTipK = 0;
+      if (this.airTipT > 0 && PA && !PA.tutAirSeen && AB && this.plate && !g.paused && !this.panel) {
+        const k = Math.min(1, this.airTipT / 0.4, (9 - this.airTipT) / 0.6), Pl = this.plate; this.airTipK = k;
+        ctx.save(); ctx.globalAlpha = k; const wx = Pl.x0 + 280 * Pl.K, wy = Pl.bottom + 14 * UU;
+        ctx.font = `700 ${24 * s}px ${HUDF}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 6 * s; ctx.fillStyle = '#efe8d2';
+        ctx.fillText('Your air', wx, wy); ctx.font = `500 ${18 * s}px ${HUDF}`; ctx.fillStyle = 'rgba(239,232,210,0.85)'; ctx.fillText('come up before it runs out', wx, wy + 28 * s);
         ctx.restore(); }
       yy = e.inSub ? ay + lh + 18 * s : base + 18 * s;
       // (6.3.0) the pressure he is under, once he feels it: how much faster his air goes (the same curve for every suit,

@@ -100,6 +100,8 @@ export function drawPlate(hud, ctx, g, u, dt, opts) {
   const low = o2 < 0.25 && !g.aboard, bk = Math.min(1, g.breathGlow || 0);
   const airCol = bk > 0 ? [Math.round(86 + 50 * bk), Math.round(124 + 60 * bk), Math.round(138 + 60 * bk)] : low ? [176, 62, 46] : [86, 124, 138];
   { const [a0, b0, a1, b1] = PLATE.air, ym = Y((b0 + b1) / 2), pulse = low ? 0.7 + 0.3 * Math.sin(g.time * 8) : 1;
+    if (hud.airTipK > 0) { const q = 0.5 + 0.5 * Math.sin(g.time * 3), cx2 = (X(a0) + X(a1)) / 2, cy2 = ym, rx = (X(a1) - X(a0)) * 0.62, ry = 16 * K; // (7.10.1) the first dive: the bar breathes a soft bone light behind it
+      ctx.save(); ctx.globalAlpha = hud.airTipK * (0.55 + 0.35 * q); ctx.translate(cx2, cy2); ctx.scale(1, ry / rx); const lg = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); lg.addColorStop(0, 'rgba(236,226,196,0.55)'); lg.addColorStop(0.6, 'rgba(236,226,196,0.22)'); lg.addColorStop(1, 'rgba(236,226,196,0)'); ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU); ctx.fill(); ctx.restore(); }
     ctx.save(); ctx.globalAlpha *= pulse; bar(ctx, X(a0), Y(b0), X(a1), Y(b1), o2, airCol, K, 7); ctx.restore(); lab(ym, true);
     fig(g.aboard || e.atSurface || !(drain > 1e-5) ? '' : airText(left), ym, low ? '#f0a090' : '#e6dcc0');
     hud.airBarAt = { x: X(a0), y: Y(b0), w: X(a1) - X(a0), h: Y(b1) - Y(b0), figX: X(PLATE.fig) }; }
