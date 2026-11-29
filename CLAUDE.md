@@ -588,7 +588,7 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   portrait opens the profile page (the pause: the diver, rank, level and experience, Customise, settings); Customise is the
   creator on this diver, the look free, the name free once, then 20, 50, 100 pearls, then 100 each. The depth sits in the
   top right corner, weight 500, drawn 82 % wide; the radar under it nearer the edge. Every control is 12 % smaller (the
-  plate keeps its size) and nearer the edges. Worn gear's glow has its own small switch beside the lamp (P.bioOff).
+  plate keeps its size; 7.10.8: the plate 15 % smaller than the mock-up, the radar 20 % smaller, the depth 56 units tall drawn 94 % wide) and nearer the edges. Worn gear's glow has its own small switch beside the lamp (P.bioOff).
 - (7.10.1-7.10.4, owner) The banner and the tutorial's line stay centred in the gap itself between the plate and the depth (7.10.4: not on the screen, so nearly twice as wide) and
   wrap to a second line rather than run under either (hud.js bannerGap -> CSS --ban-side). Lines about him or the thing in
   front of him are written beside it in the scene (main.js say): a pearl, a resource, the belt, a trap set, the pet, the

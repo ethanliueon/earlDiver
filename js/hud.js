@@ -647,7 +647,7 @@ e.inSub ? [
         const k = qr * 0.5; ctx.lineCap = 'round'; ctx.lineWidth = 3.2 * u; ctx.strokeStyle = 'rgba(10,10,6,0.55)'; ctx.beginPath(); ctx.moveTo(qx - k, qy + oy + 0.8 * u); ctx.lineTo(qx + k, qy + oy + 0.8 * u); ctx.moveTo(qx, qy - k + oy + 0.8 * u); ctx.lineTo(qx, qy + k + oy + 0.8 * u); ctx.stroke(); // the cross's shadow
         ctx.lineWidth = 2.6 * u; ctx.strokeStyle = '#ece4cc'; ctx.beginPath(); ctx.moveTo(qx - k, qy + oy); ctx.lineTo(qx + k, qy + oy); ctx.moveTo(qx, qy - k + oy); ctx.lineTo(qx, qy + k + oy); ctx.stroke(); ctx.restore();
         hot(qx - qr - 6 * u, qy - qr - 6 * u, qr * 2 + 12 * u, qr * 2 + 12 * u, key); };
-      const PL = drawPlate(this, ctx, g, u0, dt, { plus: plusStud }); // the plate at its own size (the owner's mock-up)
+      const PL = drawPlate(this, ctx, g, u0 * 0.85, dt, { plus: plusStud }); // (7.10.8, owner) the plate 15 % smaller than the mock-up
       hot(PL.cx - PL.R, PL.cy - PL.R, PL.R * 2, PL.R * 2, 'profile'); // (7.10.0, owner) the portrait opens the profile page (the pause, settings, the look, the name)
       this.plate = PL; this.plateSeen = true; this.moneyTextX = PL.sumEnd; this.moneyRowBottom = PL.bottom; this.moneyAt = { x: (PL.x0 + 300 * PL.K + this.safeL) * kx, y: (PL.bottom + 2 * u + this.safeT) * kx }; /* (7.10.1) a sum paid shows under the money row, never over the pearls */
       const nowP = performance.now() / 1000, FL = (this.pFly || []).filter((f) => nowP - f.t0 < 1.5); this.pFly = FL;
@@ -1000,18 +1000,18 @@ e.inSub ? [
       this.bloodK = (this.bloodK || 0) + ((bloodOn ? 1 : 0) - (this.bloodK || 0)) * (1 - Math.exp(-dt / 0.6));
       const ink = (a) => warnD && e.inSub ? `rgba(240,84,72,${(a * fl).toFixed(3)})` : `rgba(${cr},${cg},${cb},${(a * lit * fl * (1 - (this.bloodK || 0))).toFixed(3)})`;
       ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'right'; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 8 * s; ctx.shadowOffsetY = 1;
-      const base = 58 * UU; // (7.10.0, owner) the taller, thinner figure in the corner
+      const base = 52 * UU; /* (7.10.8) less tall: the baseline up with it */ // (7.10.0, owner) the taller, thinner figure in the corner
       ctx.font = `500 ${20 * UU}px ${HUDT}`; ctx.fillStyle = ink(0.7); ctx.fillText(depthUnit(), rx0, base); /* (6.0.3); (6.3.0) larger */
       if (this.bloodK > 0.01) { ctx.save(); ctx.shadowColor = 'transparent'; ctx.fillStyle = `rgba(96,14,12,${(0.95 * this.bloodK).toFixed(3)})`; ctx.fillText(depthUnit(), rx0, base); ctx.restore(); }
       // (5.9.6) the figure changes calmly: a small dead zone so it does not flicker as he bobs on a metre's line, and
       // the new number slides in a little and fades up over a quarter second while the old one fades out (the last digit
       // used to snap over in the last quarter metre, and the next digit's top showed under the window)
-      { ctx.font = `500 ${64 * UU}px ${HUDT}`; /* (7.10.0, owner) not bold: lighter, taller, drawn a little narrow */
-        const v = Math.max(0, e.y) * (depthUnit() === 'ft' ? 3.28084 : 1), xr = rx0 - 18 * UU, /* (6.0.3) in feet with Imperial */ lh = 64 * UU * 0.86, nowT = performance.now();
+      { ctx.font = `500 ${56 * UU}px ${HUDT}`; /* (7.10.8, owner) less tall, as wide as before (narrowed less) */ /* (7.10.0, owner) not bold: lighter, taller, drawn a little narrow */
+        const v = Math.max(0, e.y) * (depthUnit() === 'ft' ? 3.28084 : 1), xr = rx0 - 18 * UU, /* (6.0.3) in feet with Imperial */ lh = 56 * UU * 0.86, nowT = performance.now();
         if (this.dShown == null) { this.dShown = Math.floor(v); this.dPrev = null; this.dDir = 1; }
         if (v >= this.dShown + 1.12 || v < this.dShown - 0.12) { this.dPrev = this.dShown; this.dShown = Math.floor(v); this.dT = nowT; this.dDir = this.dShown > this.dPrev ? 1 : -1; }
         const k = this.dPrev == null ? 1 : clamp((nowT - (this.dT || 0)) / 260, 0, 1), ek = k * k * (3 - 2 * k), sl = lh * 0.22;
-        const nd = Math.max(4, String(this.dShown).length, this.dPrev == null ? 0 : String(this.dPrev).length); /* (7.8.0) five figures in the second sea */ ctx.save(); ctx.beginPath(); ctx.rect(xr - nd * dwOf(ctx) - 8 * s, base - lh - 4 * s, nd * dwOf(ctx) + 12 * s, lh + 6 * s); ctx.clip(); ctx.translate(xr, 0); ctx.scale(0.82, 1); ctx.translate(-xr, 0); /* (7.10.0) narrowed toward its right edge */
+        const nd = Math.max(4, String(this.dShown).length, this.dPrev == null ? 0 : String(this.dPrev).length); /* (7.8.0) five figures in the second sea */ ctx.save(); ctx.beginPath(); ctx.rect(xr - nd * dwOf(ctx) - 8 * s, base - lh - 4 * s, nd * dwOf(ctx) + 12 * s, lh + 6 * s); ctx.clip(); ctx.translate(xr, 0); ctx.scale(0.94, 1); ctx.translate(-xr, 0); /* (7.10.0) narrowed toward its right edge */
         // (6.5.1) an odometer: each digit in its own fixed-width place from the right, and only a digit that changed rolls
         // (down as he goes deeper, up as he rises) while the rest stand still; a new leading digit fades in at the left
         { const now = String(this.dShown), was = this.dPrev == null ? now : String(this.dPrev), cw = dwOf(ctx), n2 = Math.max(now.length, was.length); ctx.fillStyle = ink(1); ctx.textAlign = 'center';
@@ -1027,7 +1027,7 @@ e.inSub ? [
           const ph = (g.time * 1.15) % 1, beat = Math.exp(-Math.pow((ph - 0.06) / 0.05, 2)) + 0.6 * Math.exp(-Math.pow((ph - 0.24) / 0.05, 2));
           if (beat > 0.02) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = this.bloodK * 0.45 * beat; ctx.drawImage(Bf.c, xr + Bf.dx, base + Bf.dy); ctx.globalCompositeOperation = 'source-over'; }
           ctx.restore(); }
-        const tw0 = ctx.measureText(String(this.dShown)).width; this.depthSeen = true; this.depthReserveX = xr - dwOf(ctx) * 5 * 0.82 - 8 * s; /* (7.10.5, owner) room for five figures always, so the banner never shifts as a digit is added */ this.depthRect = { x: xr - tw0 * 0.82 - 8 * s, y: base - lh - 18 * s, w: tw0 + 26 * s + (rx0 - xr) + 8 * s, h: lh + 34 * s }; }
+        const tw0 = ctx.measureText(String(this.dShown)).width; this.depthSeen = true; this.depthReserveX = xr - dwOf(ctx) * 5 * 0.94 - 8 * s; /* (7.10.5, owner) room for five figures always, so the banner never shifts as a digit is added */ this.depthRect = { x: xr - tw0 * 0.94 - 8 * s, y: base - lh - 18 * s, w: tw0 + 26 * s + (rx0 - xr) + 8 * s, h: lh + 34 * s }; }
       ctx.restore(); ctx.textBaseline = 'top'; ctx.textAlign = 'right';
       // a thin line with its painted icon at the left
       // (5.0) a short line with its mark in the same letters as the depth: O2 for his air, HULL for the sub's
@@ -1107,7 +1107,7 @@ e.inSub ? [
     // (5.1.1) on a touch screen the radar sits under the instrument; the bottom right is the actions'
     // (5.15.6) as large as fits between the air bar and the corner of buttons (88 at most, as the owner asked), so the two
     // never overlap whatever the phone
-    const room = this.arcTop ? (this.arcTop - (yy + 8 * s) - 10 * s) / 2 : 88 * s, rrT = Math.max(40 * s, Math.min(72 * s, room - 6 * s)), rcyT = yy + 20 * s + rrT; // (6.3.0) a little smaller, and lower // (5.6.9b) 44 to 56; (5.9.6) 66; (5.13.0) 88
+    const room = this.arcTop ? (this.arcTop - (yy + 8 * s) - 10 * s) / 2 : 88 * s, rrT = Math.max(32 * s, Math.min(57.6 * s, room - 6 * s)) /* (7.10.8, owner) the radar 20 % smaller */, rcyT = yy + 20 * s + rrT; // (6.3.0) a little smaller, and lower // (5.6.9b) 44 to 56; (5.9.6) 66; (5.13.0) 88
     const notesAt = { x: W - 8 * (this.pxPt || 1.5) * (this.U || 1) - 2 * rrT - 14 * s, y: yy + 8 * s }; // (5.15.6) on a phone the notes stand to the left of the radar, clear of the buttons
     yy = rcyT + rrT + 16 * s;
     // ---------- the words: under the instrument, centred on it ----------
