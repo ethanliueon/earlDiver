@@ -883,9 +883,9 @@ e.inSub ? [
   // Handed to the CSS as --ban-l / --ban-r (CSS pixels from each edge)
   bannerGap(sf) {
     const kx = window.innerWidth / this.c.width, P = this.plateSeen && this.plate, D = this.depthSeen && this.depthRect;
-    const l = Math.round(P ? (P.right + sf.l) * kx + 12 : 16), r = Math.round(D ? window.innerWidth - (D.x + sf.l) * kx + 12 : 16), side = Math.max(l, r);
-    if (side === this.banSide) return; this.banSide = side;
-    const st = document.documentElement.style; st.setProperty('--ban-side', side + 'px');
+    const l = Math.round(P ? (P.right + sf.l) * kx + 12 : 16), r = Math.round(D ? window.innerWidth - (D.x + sf.l) * kx + 12 : 16);
+    if (l === this.banL && r === this.banR) return; this.banL = l; this.banR = r;
+    const st = document.documentElement.style; st.setProperty('--ban-l', l + 'px'); st.setProperty('--ban-r', r + 'px'); // (7.10.4, owner) centred in the gap itself, not on the screen: nearly twice as wide, so most lines fit on one
   }
   // (6.1.9) no death screen: the whole screen goes black over everything (the radar and buttons too), one line says
   // what happened, centred, in the cream the game writes in, and fades; then he is back aboard

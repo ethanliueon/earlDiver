@@ -5,7 +5,7 @@ hud.js: the portrait (the porthole is left empty), the eye, the bars and their f
 name, the money and the pearls with their + studs. What is left is the painted skin, its rims, the lure, the porthole's
 ring and the empty belly plate under it.
 
-  angler_plate.png   the plate, translucent (the skin laid on at 0.74, its lit rims stronger), porthole hollow
+  angler_plate.png   the plate, translucent (the skin laid on at 0.6, its lit rims stronger), porthole hollow
   angler_marked.png  the marked state's red light alone (the head lit by the eye, the rim glowing), to lay on with
                      'lighter' as the mark fades in
 
@@ -87,7 +87,7 @@ clean = np.where(small[..., None] > 0, clean + mott[..., None] * 0.8, clean)
 rect = np.maximum(rect, small)
 
 # ---- translucency: the plate was painted on black, so colour = seen / alpha; the skin at 0.74, rims stronger ----
-A_SKIN = 0.74
+A_SKIN = 0.6
 cl = clean.max(axis=2)
 alpha = np.clip(A_SKIN + (cl - 40) / 260, A_SKIN, 1.0)
 rgb = np.clip(clean / alpha[..., None], 0, 255)               # the colour the paint has where it is laid on
