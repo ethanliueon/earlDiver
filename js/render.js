@@ -1185,10 +1185,11 @@ export class Renderer {
     // ---- blood (lit by the same light model, so it reads dark green-black at depth) ----
     for (const b of g.blood) {
       if (!inView(b.x, b.y, 3)) continue;
-      const a = 0.45 * (1 - b.t / b.life);
-      const r = b.r * ppm;
+      // (7.11.1, owner: too bright) dark, thin blood that spreads and thins as it drifts, never bright red clumps
+      const k = b.t / b.life, a = 0.3 * (1 - k) * (1 - k);
+      const r = b.r * ppm * (1 + k * 2.2);
       const bg = ctx.createRadialGradient(S(b.x), Sy(b.y), 0, S(b.x), Sy(b.y), r);
-      bg.addColorStop(0, `rgba(120,8,10,${a.toFixed(3)})`); bg.addColorStop(1, 'rgba(90,6,8,0)');
+      bg.addColorStop(0, `rgba(64,6,8,${a.toFixed(3)})`); bg.addColorStop(0.6, `rgba(52,5,7,${(a * 0.45).toFixed(3)})`); bg.addColorStop(1, 'rgba(40,4,6,0)');
       ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(S(b.x), Sy(b.y), r, 0, TAU); ctx.fill();
     }
     // ---- implosion: the gas in the hull crushed to a point, then the cloud it throws out ----
@@ -2182,7 +2183,9 @@ export class Renderer {
       const rg = ctx.createRadialGradient(W / 2, H / 2, Math.max(0, inner), W / 2, H / 2, Math.max(W, H) * 0.75);
       rg.addColorStop(0, 'rgba(90,0,0,0)'); rg.addColorStop(1, `rgba(110,4,6,${Math.min(0.92, edge).toFixed(3)})`);
       ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
-      if (fx.redFlash > 0) { ctx.fillStyle = `rgba(160,0,0,${(0.35 * fx.redFlash).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
+      // (7.11.1, owner: too bright) a hit is a dark blood pulse in from the edges, never a bright red sheet over the whole screen
+      if (fx.redFlash > 0) { const k = fx.redFlash, fg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.72);
+        fg.addColorStop(0, 'rgba(60,0,2,0)'); fg.addColorStop(1, `rgba(60,0,2,${(0.55 * k).toFixed(3)})`); ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H); }
       if (fx.redDeath > 0) { ctx.fillStyle = `rgba(40,0,0,${(0.55 * fx.redDeath).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
     }
     // being marked: a slow dark pulse closing in from the edges

@@ -48,7 +48,7 @@ export function squidEncounters(g, dt, SP) {
   const n = id === HUMBOLDT ? 4 + Math.floor(rng() * 5) : 1, gid = g.fauna.groupId++;
   for (let i = 0; i < n; i++) {
     const c = g.fauna.makeFish(sp, x + i * 2.2 * side, y + (i - n / 2) * 1.6, -side, gid, i === 0);
-    c.squid = { s: 'approach', t: 0, ang: Math.atan2(y - e.y, x - e.x) + i * 0.6, r: 9 + rng() * 4, dir: rng() < 0.5 ? 1 : -1, wait: 4 + rng() * 4 + i * 1.2, dart: 2 + rng() * 3 };
+    c.squid = { s: 'approach', t: 0, ang: Math.atan2(y - e.y, x - e.x) + i * 0.6, r: 9 + rng() * 4, dir: rng() < 0.5 ? 1 : -1, wait: (id === HUMBOLDT ? 8 : 4) + rng() * 4 + i * 1.2, /* (7.11.1, owner) the pack warns first: it circles him, flashing, 8-12 s before the first strike */ dart: 2 + rng() * 3 };
     c.sqFx = { reach: 0, grab: 0, flash: 0 }; c.hunting = true;
     g.fauna.list.push(c);
   }

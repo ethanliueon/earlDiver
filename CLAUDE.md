@@ -623,3 +623,5 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   (owner: never the giant's long whips). Every arm and tentacle is a tapered filled limb (creatures_draw.js squidLimb) with
   suckers on its inner edge and curling tips, never a stroked line; the mantle ends in a rounded collar. Held, the view
   leans in (render.js grabK) so the fight reads on a phone. Squids spawn only in open water (never in a wall).
+- (7.11.1, owner) The Humboldt pack warns first: it circles him, flashing, 8-12 s before the first strike. A hit is a dark
+  blood pulse in from the screen's edges (never a bright red sheet); blood is dark and thin, spreading as it drifts.
