@@ -41,12 +41,33 @@ solid = np.where(lureZone, (L >= 14) & (xx0 > 140), L >= 4).astype(np.uint8); so
 n, lab = cv2.connectedComponents(solid); body = lab == lab[P(600, 300)[1], P(600, 300)[0]]
 ff = (~body).astype(np.uint8); n, lab = cv2.connectedComponents(ff); edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
 body = ~np.isin(lab, edge) | body                         # holes (the porthole, the eye) belong to the body
-body = cv2.dilate(body.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
 body |= (np.hypot(xx0 - P(183, 224)[0], yy0 - P(183, 224)[1]) < 107 + 13) & (L >= 6)  # the porthole's ring, all round
-a = np.where(body, 0.94, np.clip(top.max(2) / 255, 0, 1))  # light on black: as much cover as it has light, so it never darkens the water
-a = cv2.GaussianBlur(a.astype(np.float32), (3, 3), 0.8)
+# (7.13.4, owner) glass, not a dark slab: the painting is glass lit on black, so over black every pixel must come out exactly
+# as painted (cover x colour = the painted value) while over water the water shows through. How much each part covers is
+# designed, by layer: the flaps along the back, the tail and the jaws' edges thin (about 30 %), the body's middle about
+# 55 %, a darker smoke behind the bars and the money row so figures read over bright water (about 80 %), and every rim,
+# ripple and highlight nearly solid (its light above the glass round it). The outermost 2 px are light only, so the black
+# the painting stood on never shows as an outline
+dist = cv2.distanceTransform(body.astype(np.uint8), cv2.DIST_L2, 5)
+sst = lambda e0, e1, x: np.clip((x - e0) / (e1 - e0), 0, 1) ** 2 * (3 - 2 * np.clip((x - e0) / (e1 - e0), 0, 1))
+flap = np.maximum(1 - sst(14, 46, dist), sst(P(985, 0)[0], P(1035, 0)[0], xx0))
+zmin = 0.55 + (0.30 - 0.55) * flap
+panel = np.zeros((H, W), np.float32)
+for x0_, y0_, x1_, y1_ in [(384, 181, 882, 213), (384, 238, 882, 271)]:   # the bars' tracks
+  (q0, r0), (q1, r1) = P(x0_, y0_), P(x1_, y1_); panel[r0:r1, q0:q1] = 1
+panel = cv2.GaussianBlur(panel, (0, 0), 4)
+belly = (body & (yy0 > P(0, 334)[1]) & (xx0 > P(262, 0)[0])).astype(np.float32)   # the money row: the belly band, in its own outline
+belly = cv2.GaussianBlur(belly, (0, 0), 6) * sst(3, 16, dist)
+panel = np.maximum(panel, belly)
+zmin = np.maximum(zmin, 0.8 * panel)
+Li, Mi = img.mean(2), img.max(2)  # the painting with its figures taken out
+base = cv2.medianBlur(np.clip(Li, 0, 255).astype(np.uint8), 31).astype(np.float32)
+hl = sst(base + 6, base + 60, Li)                           # a rim, a ripple, a highlight: brighter than the glass round it
+a = zmin + (1 - zmin) * hl * 0.92
+a = np.maximum(a, Mi / 255)                        # never less cover than its light needs (the colour stays within white)
+a = np.where(body & (dist > 2.0), a, np.clip(Mi / 255, 0, 1))  # the edge and the lure: light only
 yy, xx = np.mgrid[0:H, 0:W]; hole = np.hypot(xx - pcx, yy - pcy) < PR; a[hole] = 0
-rgb = np.clip(img / np.maximum(a[..., None], 1e-3), 0, 255); rgb[a < 0.01] = 0
+rgb = np.clip(img / np.maximum(a[..., None], 1e-3), 0, 255); rgb[a < 0.004] = 0
 Image.fromarray(np.dstack([rgb, a * 255]).astype(np.uint8), 'RGBA').save(OUT + 'angler_plate2.png', optimize=True)
 # ---- the mark: what the red adds ----
 d = np.clip(red - top, 0, 255); keep = np.ones((H, W), bool); keep[hole] = False
