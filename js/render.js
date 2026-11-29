@@ -393,7 +393,10 @@ export class Renderer {
     // them); it stops when it arrives instead of creeping on, and the scale it is heading for is known (zoomTarget), so the
     // pictures painted at the screen's scale are painted once at that and scaled smoothly while the camera gets there
     this.grabK = lerp(this.grabK || 0, g.dragged ? 1 : 0, 1 - Math.exp(-dt * 2)); // (7.11.1) seized by a squid: the view leans in on the fight, so the arms on him read on a phone
-    const wantV = targetView * (1 - 0.1 * lk) * (1 - 0.3 * this.grabK); this.viewW = lerp(this.viewW, wantV, 1 - Math.exp(-dt * 1.2)); this.zoomTarget = this.W / wantV;
+    // (7.14.0, owner) observing an animal: the view eases in toward it (about a fifth closer, most of the way to it), holds
+    // while its name shows, and eases back out, over two and a half seconds; never a snap
+    let ob = 0; { const O = g.obsFx; if (O) { O.t += dt; if (O.t > 2.5 || (O.c && O.c.dead)) g.obsFx = null; else ob = smoothstep(0, 0.6, O.t) * (1 - smoothstep(1.7, 2.5, O.t)); } } this.obsK = ob;
+    const wantV = targetView * (1 - 0.1 * lk) * (1 - 0.3 * this.grabK) * (1 - 0.18 * ob); this.viewW = lerp(this.viewW, wantV, 1 - Math.exp(-dt * 1.2)); this.zoomTarget = this.W / wantV;
     if (Math.abs(this.viewW - wantV) < 0.01) this.viewW = wantV;
     // (7.4.0, owner) home on the autopilot: the view eases in and back out once, over a second and a half
     const hf = g.homeFx, hk = hf && hf.t < 1.5 ? Math.sin(Math.PI * hf.t / 1.5) : 0;
@@ -417,6 +420,7 @@ export class Renderer {
     if (g.mode === 'menu') { const T = g.time - (g.menuT0 ?? g.time), k = smoothstep(6, 62, T); tx = BOAT.x - 7 + Math.sin(g.time * 0.05) * 3 + k * 10; ty = lerp(5.5, 78, k); }
     if (g.helm) { tx = BOAT.x + 3 * Math.cos(BOAT.yaw || 0) + clamp(g.boatV || 0, -5, 5) * 1.6; ty = -2.5; } // at the wheel: the whole Margaret and the sub in her cradle, looking a little ahead the way she goes
     if (lk > 0 && g.legend && g.legend.c) { const q = 0.35 * lk; tx = lerp(tx, g.legend.c.x, q); ty = lerp(ty, g.legend.c.y, q); this.legendAt = g.legend.c; }
+    if (ob > 0 && g.obsFx) { const O = g.obsFx, ox = O.c ? O.c.x : O.x, oy = O.c ? O.c.y : O.y, q = 0.55 * ob; tx = lerp(tx, ox, q); ty = lerp(ty, oy, q); }
     // (7.9.1, owner) the view leans toward the water: by the floor or a wall the ground never fills more than about a fifth
     // of the screen (it showed half of it, a big cut through the seabed). Up: the view is kept high enough that the floor
     // under him (the deepest of it close by, so a wall beside him never lifts the view) sits at most a fifth of the screen
@@ -786,7 +790,7 @@ export class Renderer {
       } else if (B && B.meta.proj) { const M = B.meta, k = Ld / M.L; tg.drawImage(veiledSheet(B, this.veilFor(c.y)), bCol * M.W, 0, M.W, M.H, -M.ox * k, -M.oy * k, M.W * k, M.H * k); } // (7.13.3) the drawing's own origin
       else if (B) { const M = B.meta, k = Ld / (M.ext * M.scale), img = veiledSheet(B, this.veilFor(c.y)); // (7.13.0) the baked body's frame, its drawn length matched to the animal's
         tg.drawImage(img, bCol * M.W, bRow * M.H, M.W, M.H, (-M.W / 2 - M.cx * M.scale) * k, -M.H / 2 * k, M.W * k, M.H * k); }
-      else r = c.variant ? this.drawVariant(tg, c.sp, c.variant, Ld, c.phase) : this.drawCached(tg, c.sp, Ld, c.phase, c.wob, isLive ? null : this.veilFor(c.y));
+      else r = c.variant ? this.drawVariant(tg, c.sp, c.variant, Ld, c.phase) : this.drawCached(tg, c.sp, Ld, c.phase, c.wob, isLive || this.litAt(S(c.x), Sy(c.y)) > 0.3 ? null : this.veilFor(c.y)); /* (7.14.0, owner) in a lamp's light an animal shows its own colours (a deep red animal is red only there); out of it the water's veil lies over it */
       tg.restore();
       if (Ld >= 6 && (c.variant || Ld > 150 || CACHE_SKIP.has(shape))) {
         const sx = S(c.x), sy = Sy(c.y), rr = Ld * 1.4;
@@ -4146,6 +4150,19 @@ export class Renderer {
     const l = this.lctx, LW = this.lc.width, LH = this.lc.height;
     const k = LW / this.W;
     const cam = this.cam, fx = g.fx;
+    // (7.14.0, owner) the eye adjusts to the brightest thing in view, as a diver's does. In daylight or with a lamp lit it is
+    // set for that light (eyeDark 0); with nothing bright in view it opens up over about four seconds (eyeDark 1): the faint
+    // light from above shows again and living lights come up bright. A lamp switched on closes it in a fifth of a second,
+    // with a moment's glare. A lamp in dark water is also seen at its full strength (lampGain), not at a daylight eye's
+    { const e0 = g.earl, t0 = g.time, dtE = Math.min(0.1, Math.max(0, t0 - (this.eyeT ?? t0))); this.eyeT = t0;
+      const amb0 = ambientAt(Math.max(0, cam.y), g.dayEff) * (1 - fx.darken);
+      const lampL = (e0.lampOn && !e0.inSub ? 1 : 0) + (e0.inSub && g.sub.lightsOn && !g.sub.imploded ? 1 : 0) + Math.min(1, (g.abilLight || 0) * 0.6) * (g.lightFade ?? 1) + (g.glows && g.glows.length ? 0.4 : 0) + (g.welding ? 1 : 0);
+      const want = g.mode === 'play' ? clamp(1 - (amb0 * 1.6 + lampL) / 0.5, 0, 1) : 0, cur = this.eyeDark ?? want;
+      if (want < cur - 0.3 && lampL > 0.5) this.eyeGlare = Math.max(this.eyeGlare || 0, 0.45 * cur); // the lamp comes on in adapted eyes
+      this.eyeDark = cur + (want - cur) * (1 - Math.exp(-dtE / (want > cur ? 1.7 : 0.18)));
+      this.eyeGlare = (this.eyeGlare || 0) * Math.exp(-dtE / 0.3);
+      this.lampGain = (1 + 0.8 * (1 - clamp(amb0 * 2.2, 0, 1))) * (1 + this.eyeGlare); }
+    const eyeDark = this.eyeDark || 0, lampGain = this.lampGain || 1;
     l.setTransform(1, 0, 0, 1, 0, 0);
     l.globalCompositeOperation = 'source-over';
     // ambient: vertical gradient sampled by depth
@@ -4155,6 +4172,7 @@ export class Renderer {
     const storm = g.storm || 0;
     const lit = (d) => {
       let a = ambientAt(d, g.dayEff) * dim, tint = sampleTable(LIGHT_TINT, d);
+      a = Math.min(Math.max(a, 0.5), a * (1 + 2.4 * eyeDark)); // (7.14.0) the adapted eye: the faint light from above shows (never brighter than half daylight)
       // the entity's darkness never turns the shallows fully black: it bottoms out at a grey-blue
       // storm light (the natural light of night and the deep is left alone)
       const natural = ambientAt(d, g.day.light);
@@ -4213,6 +4231,7 @@ export class Renderer {
     // light falls off fast and turns blue-green with distance as the water absorbs the red.
     const lamps = this.lamps = []; // every lamp this frame, so living lights can tell how lit they are
     const cone = (x, y, ang, range, spread, col, a, st = 0) => { // (7.11.3) st: the fraction behind the lens, left dark
+      a = Math.min(1, a * lampGain); // (7.14.0) in dark water a lamp is as bright as the eye sees it
       lamps.push({ x, y, ang, range, spread, a });
       const far = mixRgb(col, WATER_LIT, 0.65);
       // one gradient, fanned out in many thin layers from narrow to wide: the light fades smoothly
@@ -4604,6 +4623,7 @@ export class Renderer {
     // the scattered light in a beam: a feathered cone made once per beam shape and colour, then
     // turned, scaled and faded per frame (one image instead of a dozen gradient fills)
     const coneHaze = (x, y, ang, range, spread, col, a, st = 0) => {
+      a *= 1 + 1.5 * ((this.lampGain || 1) - 1); // (7.14.0) in dark water the beam's own scattered light is seen at the adapted eye's strength
       if (a <= 0.002) return;
       const c = this.coneSprite(col, spread, st);
       ctx.save(); ctx.translate(x, y); ctx.rotate(ang); const k = range / 256; ctx.scale(k, k);
@@ -4702,19 +4722,18 @@ export class Renderer {
     }
     // (7.9.18, owner) the organs: pinpricks. Light divides how bright they look: the light falling on each one (his lamp,
     // the sub's, flares, skills), and the eye adapted to the light in the scene, easing over about 2.5 s either way
-    { const e0 = g.earl, dtE = Math.min(0.1, Math.max(0, t - (this.bioT ?? t))); this.bioT = t;
-      const sceneL = (e0.lampOn && !e0.inSub ? TORCH : 0) + (e0.inSub && g.sub.lightsOn ? 1.1 : 0) + Math.min(1.5, (g.abilLight || 0) * 0.6) + (g.glows && g.glows.length ? 0.35 : 0);
-      const want = 1 / (1 + 0.9 * sceneL); this.bioEye = (this.bioEye ?? want) + (want - (this.bioEye ?? want)) * (1 - Math.exp(-dtE / 0.85));
-      const eye = this.bioEye * (1 - 0.88 * HUSH) * (g.lightFade ?? 1);
+    { // (7.14.0, owner) the eye's own adaptation (buildLightmap, this.eyeDark) sets them: with a lamp lit or in daylight
+      // they are faint; in the dark, once the eye has opened, each is a clear bright point with the smallest soft halo
+      const ed = this.eyeDark || 0, eye = (0.3 + 0.7 * ed) * (1 - 0.88 * HUSH) * (g.lightFade ?? 1), gain = 1 + 1.3 * ed;
       let bright = 0;
       for (const p of this.orgPts || []) {
         const [x, y, lv, sz, col] = p; if (x < -10 || x > this.W + 10 || y < -10 || y > this.H + 10) continue;
-        let k = lv * eye / (1 + 9 * this.litAt(x, y)); if (k < 0.02) continue;
+        let k = lv * eye * gain / (1 + 9 * this.litAt(x, y)); if (k < 0.02) continue;
         if (k > 0.6 && ++bright > 40) k = 0.6; // never a blaze: only a few bright flashes at once
-        const core = Math.max(0.7, ppm * 0.017 * sz), hr = Math.max(1.5, ppm * 0.055 * sz);
+        const core = Math.max(0.7 + 0.45 * ed, ppm * 0.017 * sz * (1 + 0.35 * ed)), hr = Math.max(1.5 + 1.2 * ed, ppm * 0.055 * sz * (1 + 0.4 * ed));
         ctx.fillStyle = rgbStr(col, Math.min(0.5, 0.42 * k)); ctx.beginPath(); ctx.arc(x, y, hr, 0, TAU); ctx.fill(); // the faintest halo
         ctx.fillStyle = rgbStr(mixRgb(col, [255, 255, 255], 0.5), Math.min(1, 1.15 * k)); ctx.beginPath(); ctx.arc(x, y, core, 0, TAU); ctx.fill(); // the point itself
-        if (k > 0.8 && sz >= 1.2) halo(x, y, ppm * 0.6, col, 0.07 * k); // only a strong flash lights the water round it
+        if (k > 0.8 && sz >= 1.2) halo(x, y, ppm * 0.6, col, 0.07 * Math.min(1.6, k)); // only a strong flash lights the water round it
       }
     }
     for (const [x, y, col, r, k = 1, core, dim = 1] of glowPts) {

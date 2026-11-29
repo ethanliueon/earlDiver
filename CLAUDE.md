@@ -583,6 +583,14 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   layers (flaps, tail and jaw edges thin, the middle half, a smoke behind the bars and the money row so figures read over
   bright water, rims solid), with no tint and no outline; over black it is exactly the painting. Squid packs: about one
   every 5-10 minutes in their water.
+- (7.14.0, owner) **The eye adjusts to the brightest thing in view** (render.js buildLightmap: eyeDark, lampGain). In daylight
+  or with a lamp lit it is set for that light; with nothing bright in view it opens over about four seconds: the faint light
+  from above shows again (never more than half daylight) and living lights come up as clear bright points (still points,
+  never blobs). A lamp switched on closes it in a fifth of a second with a moment's glare. In dark water a lamp and its
+  scattered beam are seen at the adapted eye's strength (up to 1.8 times), and an animal in a lamp's light shows its own
+  colours (no water veil: a deep red animal is red only there). Observing an animal, the view eases in on it (a fifth
+  closer, most of the way to it), holds while its name shows and eases back, over 2.5 s (g.obsFx). The animals' new
+  renderer is planned in docs/PLAN_FISH.md and tested on the branch claude/fish-lab (lab/index.html); not in the game yet.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

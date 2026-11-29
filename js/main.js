@@ -1941,7 +1941,7 @@ function tapFish(x, y) {
   { const T = g.tapNameT || (g.tapNameT = new Map()), key = best.c || best.sp.id + ':' + Math.round(best.x), last = T.get(key);
     if (last != null && g.time - last < 5 && g.journal.has(best.sp.id)) return true; T.set(key, g.time); if (T.size > 200) T.clear(); }
   if (!g.journal.has(best.sp.id) || ((QUEST_MAIN[questsOf(profile).main] || {}).id === 'firstfish' && firstFishPart(profile) <= 1)) interact(best, false);
-  else { const R = rarityOf(best.sp); (g.obsLabels || (g.obsLabels = [])).push({ c: best.c || null, x: best.x, y: best.y, text: best.sp.name, rar: null, nameCol: R ? R.col : null, t: 0 }); audio.ready && audio.uiSoft && audio.uiSoft(); }
+  else { const R = rarityOf(best.sp); (g.obsLabels || (g.obsLabels = [])).push({ c: best.c || null, x: best.x, y: best.y, text: best.sp.name, rar: null, nameCol: R ? R.col : null, t: 0 }); g.obsFx = { c: best.c || null, x: best.x, y: best.y, t: 0 }; /* (7.14.0) the view eases in on it */ audio.ready && audio.uiSoft && audio.uiSoft(); }
   return true;
 }
 function observeTarget() {
@@ -2096,7 +2096,7 @@ function interact(t, exitSub) {
       profile.journal = [...g.journal.entries()]; saveProfile(profile);
       // (5.5.3) its name written beside it in the water, faint, and gone again (no scientific name, no line at the top
       // of the screen); the rarity under it only when it is better than common
-      { const R = rarityOf(t.sp); (g.obsLabels || (g.obsLabels = [])).push({ c: t.c || null, x: t.c ? t.c.x : (t.x ?? e.x), y: t.c ? t.c.y : (t.y ?? e.y), text: t.sp.name, rar: null, nameCol: R ? R.col : null, t: 0 } /* (7.2.8) the name alone, in its rarity's colour (no rarity word under it) */); if (g.obsLabels.length > 3) g.obsLabels.shift(); }
+      { const R = rarityOf(t.sp); (g.obsLabels || (g.obsLabels = [])).push({ c: t.c || null, x: t.c ? t.c.x : (t.x ?? e.x), y: t.c ? t.c.y : (t.y ?? e.y), text: t.sp.name, rar: null, nameCol: R ? R.col : null, t: 0 } /* (7.2.8) the name alone, in its rarity's colour (no rarity word under it) */); g.obsFx = { c: t.c || null, x: t.c ? t.c.x : (t.x ?? e.x), y: t.c ? t.c.y : (t.y ?? e.y), t: 0 }; if (g.obsLabels.length > 3) g.obsLabels.shift(); }
       audio.ready && audio.note();
       ui.journalDirty = true;
     } else if (!e.inSub && (QUEST_MAIN[questsOf(profile).main] || {}).id === 'firstfish' && firstFishPart(profile) <= 1) {
