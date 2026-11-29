@@ -2473,3 +2473,15 @@ html body #title .t-gear:not(#_a):not(#_b):not(#_c) { right: 44px !important; to
 body:has(#revive:not([hidden])) #store:not([hidden]) { z-index: 85 !important; }
 
 html body .store-panel .pk-card img.pk-pic { width: 200px; height: 130px; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.35)); } /* (7.7.3, owner) the pail and the hoard */
+
+/* (7.10.0, owner) the profile page on the pause: the diver in a porthole beside the rank, the level and the experience bar,
+   and Customise under them; the name is the panel's title */
+html body #pause .pf-head { display: flex; align-items: center; gap: 16px; margin: 4px auto 14px; max-width: 380px; text-align: left; }
+html body #pause .pf-face { position: static !important; width: 96px; height: 96px; flex: none; } /* (every canvas is fixed by default: the game's layers) */
+html body #pause .pf-info { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+html body #pause .pf-rank { font: 600 18px var(--o-text, "Barlow Semi Condensed"); color: var(--o-cream, #ece4cc); }
+html body #pause .pf-xp { height: 5px; background: rgba(0, 0, 0, 0.55); }
+html body #pause .pf-xp i { display: block; height: 100%; background: #d8ccaa; }
+html body #pause .pf-xpn { font: 500 14px var(--o-text, "Barlow Semi Condensed"); color: var(--o-cream-dim, rgba(230,222,196,0.7)); }
+html body #pause .pf-edit:not(#_a):not(#_b) { min-height: 40px; font-size: 16px !important; margin-top: 2px; align-self: flex-start; padding: 0 18px; }
+html body #creator .cr-name span em { font-style: normal; opacity: 0.7; margin-left: 6px; }

@@ -4,6 +4,7 @@ import { drawBagIcon, drawTankIcon, drawChamberIcon } from './coin_art.js';
 import { parsePrompt, dymo, brassBezel, oliveNine, HUDF } from './fittings.js';
 import { lockerTexture } from './textures.js';
 import { drawCoin, drawCash, drawTile, drawBang } from './coins.js';
+import { drawPlate } from './hud_plate.js';
 import { abilityState, whyNot, cooldownLeft, minLeft, MIN_CD, fmtLeft, withSlot } from './abilities.js';
 import { drawNet3, drawCam3 } from './gear_art.js';
 import { drawHourglass, drawPowerBadge, POWER_EMBLEMS } from './coin_art.js';
@@ -252,7 +253,7 @@ export class Hud {
     }
     // (7.9.13, owner) health, for now a plain placeholder in the middle at the foot of the screen (the HUD is decided later;
     // nothing of today's HUD moves): "HP", the bar with its number, the level, and any status (bleeding, stunned)
-    if (!e.inSub && g.health && g.mode === 'play') {
+    if (false) { // (7.10.0, owner) health lives on the anglerfish plate now (hud_plate.js)
       const Hh = g.health, bw = 150 * s, bh = 10 * s, cx0 = W / 2, by = H - 84 * s, f = clamp(Hh.hp / Math.max(1, Hh.max), 0, 1);
       ctx.save(); ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 4 * s;
       ctx.font = `700 ${11 * s}px ${HUDF}`; ctx.fillStyle = '#efe8d2'; ctx.textAlign = 'right'; ctx.fillText('HP', cx0 - bw / 2 - 6 * s, by + bh / 2);
@@ -366,7 +367,7 @@ export class Hud {
     const hot = (x, y, w, h, key) => this.hots.push({ x: (x + this.safeL) * kx, y: (y + this.safeT) * kx, w: w * kx, h: h * kx, key });
     // (5.3) sized from the finger, not the screen: CSS pixels (about 0.18 mm each on a phone). The main button about
     // 2 cm across, the others about 1.4 cm, never below Apple's 44 pt
-    const u = (this.pxPt || 1.5) * (this.U || 1), pad = 13 * u, R = 41 * u; /* (7.7.0, owner) the corner a little tighter: the arc further right */ // (5.15.7) the buttons in the one unit: proportional on every screen
+    const u0 = (this.pxPt || 1.5) * (this.U || 1), u = u0 * 0.88 /* (7.10.0, owner) every control 12 % smaller */, pad = 9 * u0 /* and nearer the edges */, R = 41 * u; /* (7.7.0, owner) the corner a little tighter: the arc further right */ // (5.15.7) the buttons in the one unit: proportional on every screen
     const
       cx = W - pad - R, cy = H - pad - R; // (5.3.1) small: about 1.3 cm // (5.4) a tablet (no page scaling): 1.3x, so the small buttons reach 44 pt
     const held = this.held || new Set();
@@ -624,15 +625,20 @@ e.inSub ? [
     A.forEach((a, i) => { const ang = mid + (A.length - 1) / 2 * stepA - i * stepA; btn(a, cx + Math.cos(ang) * rho0, cy + Math.sin(ang) * rho0, r); });
     // (7.6.71, owner) in the water the lamp is a smaller coin above the arc's top one (its old place is the second skill's)
     if (A.length) { const a0 = mid + (A.length - 1) / 2 * stepA, tx = cx + Math.cos(a0) * rho0, ty = cy + Math.sin(a0) * rho0, rl = r * 0.72, ly = ty - r - 7 * u - rl;
-      btn(atHelm ? anchorBtn : light(), tx + r - rl, ly, rl); /* right-aligned with the coin under it */ this.arcTop = ly - rl; }
+      btn(atHelm ? anchorBtn : light(), tx + r - rl, ly, rl); /* right-aligned with the coin under it */ this.arcTop = ly - rl; 
+      // (7.10.0, owner) the glow's own switch, only when worn gear gives off light: much smaller than the lamp, beside it and
+      // a little lower, into the arc's gap; three pinpricks of light; on, a faint light rising inside it (no ring)
+      if (e.biolumHas && !e.inSub && !aboard && !atHelm) { const br = 8 * u0, bx = tx + r - rl - rl - br - 5 * u0, by = ly + 8 * u0, on = !!e.biolum, dn = pressFx('bio', bx, by, br);
+        ctx.save(); const gg = ctx.createRadialGradient(bx - br * 0.3, by - br * 0.4, 0.5, bx, by, br); gg.addColorStop(0, dn ? 'rgba(54,56,48,0.95)' : 'rgba(70,72,64,0.9)'); gg.addColorStop(1, 'rgba(26,28,24,0.9)');
+        ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(120,116,100,0.7)'; ctx.lineWidth = 1 * u0; ctx.stroke();
+        if (on) { const ig = ctx.createRadialGradient(bx, by, 0, bx, by, br); ig.addColorStop(0, 'rgba(150,190,200,0.34)'); ig.addColorStop(1, 'rgba(150,190,200,0)'); ctx.fillStyle = ig; ctx.fill(); }
+        for (let i = 0; i < 3; i++) { ctx.fillStyle = on ? '#e8f0f0' : 'rgba(200,204,196,0.45)'; ctx.beginPath(); ctx.arc(bx + (i - 1) * 3.2 * u0, by + (i === 1 ? -1.2 : 0.6) * u0, 0.8 * u0, 0, TAU); ctx.fill(); }
+        ctx.restore(); hot(bx - br - 6 * u0, by - br - 6 * u0, br * 2 + 12 * u0, br * 2 + 12 * u0, 'bio'); } }
     // (5.6.8) the top left is what is his: a painted stack of banknotes and the sum (no coin round it, as it is not a
     // button), the journal's coin beside it (HTML, placed by main.js at this.journalAt). The settings coin goes to the
     // top right corner, where a phone game keeps it; the depth moves left to make room (this.gearSpace)
-    { const ch = 30 * u, QR = 10.5 * u, qcx = 7 * u + QR, mx = qcx + QR + 3 * u + ch * 0.8, my = 12 * u + 19 * u; // (7.6.73, owner) a real + button at the left of each row, fixed onto the plate's edge; the money and pearls close after it
-      // (7.6.72) the + stud: a worn olive stud with a bone cross; the money's opens the shop's coins (money for pearls), the pearls' its pearl packs
-      // (7.6.73, owner) a button you want to press: larger, raised (a dark ring set into the plate's edge, a domed bronze-olive
-      // face lit from above, a soft shadow under it), a bold bone cross; pressed, it sinks and darkens
-      const plusStud = (qx, qy, key) => { const qr = QR; ctx.save(); const pd = pressFx(key, qx, qy, qr), oy = pd ? 0.9 * u : 0;
+    { const ch = 0, my = 0; // (7.10.0, owner) the anglerfish plate (hud_plate.js) in place of the money's steel plate
+      const plusStud = (qx, qy, key, QR) => { const qr = QR; ctx.save(); const pd = pressFx(key, qx, qy, qr), oy = pd ? 0.9 * u : 0;
         ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 4 * u; ctx.shadowOffsetY = (pd ? 0.6 : 1.8) * u; ctx.fillStyle = '#1b1e15'; ctx.beginPath(); ctx.arc(qx, qy + oy * 0.4, qr + 1.6 * u, 0, TAU); ctx.fill(); ctx.restore(); ctx.save();
         const sg = ctx.createRadialGradient(qx - qr * 0.35, qy - qr * 0.45 + oy, qr * 0.1, qx, qy + oy, qr); sg.addColorStop(0, pd ? '#6a6a48' : '#8f8a5e'); sg.addColorStop(0.55, pd ? '#4b4c34' : '#5f6143'); sg.addColorStop(1, '#2c2f20');
         ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(qx, qy + oy, qr, 0, TAU); ctx.fill();
@@ -641,37 +647,13 @@ e.inSub ? [
         const k = qr * 0.5; ctx.lineCap = 'round'; ctx.lineWidth = 3.2 * u; ctx.strokeStyle = 'rgba(10,10,6,0.55)'; ctx.beginPath(); ctx.moveTo(qx - k, qy + oy + 0.8 * u); ctx.lineTo(qx + k, qy + oy + 0.8 * u); ctx.moveTo(qx, qy - k + oy + 0.8 * u); ctx.lineTo(qx, qy + k + oy + 0.8 * u); ctx.stroke(); // the cross's shadow
         ctx.lineWidth = 2.6 * u; ctx.strokeStyle = '#ece4cc'; ctx.beginPath(); ctx.moveTo(qx - k, qy + oy); ctx.lineTo(qx + k, qy + oy); ctx.moveTo(qx, qy - k + oy); ctx.lineTo(qx, qy + k + oy); ctx.stroke(); ctx.restore();
         hot(qx - qr - 6 * u, qy - qr - 6 * u, qr * 2 + 12 * u, qr * 2 + 12 * u, key); };
-      // (7.6.26, owner) the money and the pearls share one plate: the olive steel with a dark well pressed into it, the
-      // banknotes and sum on its upper row, the pearl and its count under them (the pearls' own plate is gone)
-      // (7.6.26, owner) one piece, shaped as the two were: the money's row full width, the pearls' row only as wide as its
-      // own plate was, the two joined (an L, its inner corner rounded), one dark well following the same shape
-      { ctx.save(); ctx.font = `700 ${21 * u}px ${HUDF}`; const tw = ctx.measureText(moneyExact(P.cash || 0)).width; ctx.font = `700 ${15 * u}px ${HUDF}`; const pw2 = ctx.measureText(String(Math.floor(P.pearls || 0).toLocaleString('en-US'))).width; ctx.restore();
-        const pr = 8 * u, bx = qcx - QR * 0.4, top = my - ch * 0.62, /* (7.6.73) the plate begins under the buttons, which stand out past its edge */ mid = my + ch * 0.55 + 2.5 * u, bot = my + ch * 0.55 + 6 * u + pr * 2 + 6 * u;
-        const w = (mx + ch * 0.8 + 6 * u + tw + 13 * u) - bx, w2 = Math.min(w, (mx - ch * 0.8 + 3 * u + pr * 2.4 + 5 * u + pw2 + 12 * u) - bx);
-        const Lp = (x0, y0, x1, ym, x2, y1, r, ri) => { const p = new Path2D(); p.moveTo(x0 + r, y0); p.lineTo(x1 - r, y0); p.arcTo(x1, y0, x1, y0 + r, r); if (x2 < x1 - 0.5) { p.lineTo(x1, ym - r); p.arcTo(x1, ym, x1 - r, ym, r); p.lineTo(x2 + ri, ym); p.arcTo(x2, ym, x2, ym + ri, ri); } p.lineTo(x2, y1 - r); p.arcTo(x2, y1, x2 - r, y1, r); p.lineTo(x0 + r, y1); p.arcTo(x0, y1, x0, y1 - r, r); p.lineTo(x0, y0 + r); p.arcTo(x0, y0, x0 + r, y0, r); p.closePath(); return p; };
-        const outer = Lp(bx, top, bx + w, mid, bx + w2, bot, 4 * u, 3 * u), well = Lp(bx + 2.5 * u, top + 2.5 * u, bx + w - 2.5 * u, mid - 2.5 * u, bx + w2 - 2.5 * u, bot - 2.5 * u, 3 * u, 3 * u);
-        const W2 = Math.round(w), H2 = Math.round(bot - top), kk = W2 + 'x' + H2; let im = PLATES.get(kk); if (!im) { im = new Image(); im.src = lockerTexture(W2, H2, { plain: true }); PLATES.set(kk, im); }
-        ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 6 * u; ctx.shadowOffsetY = 2 * u; ctx.fillStyle = '#3b4434'; ctx.fill(outer); ctx.restore();
-        if (im.complete && im.naturalWidth) { ctx.save(); ctx.clip(outer); ctx.drawImage(im, bx, top, w, bot - top); ctx.restore(); }
-        ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill(well); ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 1; ctx.stroke(outer);
-        this.pearlRect = { r: bx + w2, y: my + ch * 0.55 + 6 * u + pr, h: bot - mid, u }; this.plusX = qcx; }
-      plusStud(this.plusX, my, 'cashshop');
-      drawCash(ctx, mx, my, ch);
-      ctx.save(); ctx.font = `700 ${21 * u}px ${HUDF}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4 * u;
-      // (5.7.5) the sum counts up to a new total (a quest paid, a sale) instead of jumping
-      const cash = P.cash || 0; if (this.cashShown == null || cash < this.cashShown || cash - this.cashShown < 0.01) this.cashShown = cash; else this.cashShown += Math.max(0.01, (cash - this.cashShown) * Math.min(1, dt * 3.2));
-      const txt = moneyExact(Math.min(cash, this.cashShown)), tx0 = mx + ch * 0.8 + 6 * u; this.moneyTextX = tx0; this.moneyRowBottom = my + ch * 0.55; /* (6.0.7) the eye hangs right under the sum */ ctx.fillStyle = cash > this.cashShown ? '#f6e7b4' : '#efe8d2'; ctx.fillText(txt, tx0, my + 1 * u);
-      { ctx.save(); ctx.font = `700 ${21 * u}px ${HUDF}`; const tw = ctx.measureText(moneyExact(cash)).width; ctx.restore(); this.moneyAt = { x: (tx0 + tw + 16 * u + this.safeL) * kx, y: (my - 16 * u + this.safeT) * kx }; } // (5.7.5) right of the sum, on its row
-      ctx.restore();
-      // (7.3.9, owner) the pearls, the premium currency, in a smaller row under the money: the painted pearl, then the count
-      // (7.3.9, owner) on its own small plate of the panels' olive steel, the pearl set at its left end and the count beside it
-      // (7.6.22, owner) pearls won show as their own: "+N" with a pearl in the middle of the screen, then the pearls rush to
-      // this counter, which counts up as they land (never "$x · +N pearls" on one line)
+      const PL = drawPlate(this, ctx, g, u0, dt, { plus: plusStud }); // the plate at its own size (the owner's mock-up)
+      hot(PL.cx - PL.R, PL.cy - PL.R, PL.R * 2, PL.R * 2, 'profile'); // (7.10.0, owner) the portrait opens the profile page (the pause, settings, the look, the name)
+      this.plate = PL; this.moneyTextX = PL.sumEnd; this.moneyRowBottom = PL.bottom; this.moneyAt = { x: (PL.sumEnd + 10 * u + this.safeL) * kx, y: (PL.rowY - 12 * u + this.safeT) * kx };
       const nowP = performance.now() / 1000, FL = (this.pFly || []).filter((f) => nowP - f.t0 < 1.5); this.pFly = FL;
       const pend = FL.reduce((a, f) => a + Math.round(f.n * (1 - Math.min(1, Math.max(0, (nowP - f.t0 - 0.55) / 0.7)))), 0);
-      { const pr = 8 * u, py = my + ch * 0.55 + 6 * u + pr, im = hudIcon('pearl'), ptxt = String(Math.max(0, Math.floor((P.pearls || 0) - pend)).toLocaleString('en-US'));
-        ctx.save(); ctx.font = `700 ${15 * u}px ${HUDF}`; const pw = ctx.measureText(ptxt).width, bx = mx - ch * 0.8, bh = pr * 2 + 4 * u, pcx = bx + 3 * u + pr * 1.2, ptx = pcx + pr * 1.2 + 5 * u, /* (7.4.0, owner) its left edge under the banknotes' */ bw = (ptx - bx) + pw + 9 * u; /* the count close after the pearl */
-        /* (7.6.26) drawn on the shared plate above; the marked eye sits beside it (this.pearlRect) */ void bw;
+      { const pr = PL.pearlAt.r, py = PL.pearlAt.y, im = hudIcon('pearl'), ptxt = String(Math.max(0, Math.floor((P.pearls || 0) - pend)).toLocaleString('en-US'));
+        ctx.save(); ctx.font = `700 ${10.5 * u}px ${HUDF}`; const pcx = PL.pearlAt.x, ptx = PL.countX;
         if (im) { const bump = FL.some((f) => { const k = nowP - f.t0; return k > 0.6 && k < 1.35; }) ? 1 + 0.12 * Math.sin(nowP * 30) : 1; ctx.drawImage(im, pcx - pr * 1.2 * bump, py - pr * 1.2 * bump, pr * 2.4 * bump, pr * 2.4 * bump); }
         if (im && FL.length) { const T = ctx.getTransform(), LW = ctx.canvas.width / (T.a || 1), LH = ctx.canvas.height / (T.d || 1), sx = LW / 2, sy = LH * 0.36;
           for (const f of FL) { const k = nowP - f.t0, ap = Math.min(1, k / 0.18), out = k > 1.15 ? Math.max(0, 1 - (k - 1.15) / 0.3) : 1;
@@ -681,13 +663,11 @@ e.inSub ? [
               const bx2 = (1 - e2) * (1 - e2) * ox + 2 * (1 - e2) * e2 * mx2 + e2 * e2 * pcx, by2 = (1 - e2) * (1 - e2) * oy + 2 * (1 - e2) * e2 * my2 + e2 * e2 * py, rr = pr * (1.1 - 0.3 * e2);
               ctx.save(); ctx.globalAlpha = out; ctx.drawImage(im, bx2 - rr, by2 - rr, rr * 2, rr * 2); ctx.restore(); } } }
         ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 3 * u; ctx.fillStyle = '#e6e0d0';
-        ctx.fillText(ptxt, ptx, py + 1 * u);
-        plusStud(this.plusX, py, 'pearlshop'); // (7.6.72, owner) the pearls' + at the row's left, under the money's
+        ctx.fillText(ptxt, ptx, PL.countY);
         ctx.restore(); }
-      this.moneyRowBottom += PEARL_ROW * u;
-      this.topLeftBottom = (my + ch * 0.55 + PEARL_ROW * u + 8 * u + this.safeT) * kx; this.topLeftX = (12 * u + this.safeL) * kx;
-      const rg = 19 * u, gx = W - 9 * u - rg, gy = 12 * u + rg; /* (7.7.0, owner) further right */ /* (5.9.4) the same size as the journal and the bag under it */
-      btn({ key: 'settings', icon: 'gear', on: true }, gx, gy, rg);
+      this.pearlRect = null;
+      this.topLeftBottom = (PL.bottom + 4 * u + this.safeT) * kx; this.topLeftX = (12 * u + this.safeL) * kx;
+      const rg = 0; /* (7.10.0, owner) no settings coin: the portrait opens the profile page, which holds them */
       // (5.6.9b) the journal and the bag (and in the sub what else is carried) hang in a column right under the settings
       // coin, at the very right edge; the depth and the radar sit to the left of that column
       // (5.15.6) the journal, the bag (and in the sub the tank room, the autopilot, the spare air) in a row under the
@@ -703,8 +683,8 @@ e.inSub ? [
       // Folded, the strip is a short stub under the money with only the chevron, and the red dot when something waits
       // (7.2.3) one column down the left again, the buttons a little smaller so it stays clear of the stick; the marked
       // eye has its own fixed place beside the column's top (where the second column stood in 7.1.3). Nothing slides.
-      const rb = 12 * u, stepB = rb * 2 + 6 * u, top = my + ch * 0.55 + PEARL_ROW * u + 10 * u, colX = 12 * u + rb, sw = rb * 2 + 12 * u, chevH = 20 * u;
-      this.eyeRow = { u, x0: colX + sw / 2 + 10 * u, y: top + 6 * u, h: stepB * 2 - 6 * u };
+      const rb = 12 * u, stepB = rb * 2 + 6 * u, top = PL.bottom + 4 * u /* (7.10.0) under the plate's jaw */, colX = 12 * u + rb, sw = rb * 2 + 12 * u, chevH = 20 * u;
+      this.eyeRow = null; // (7.10.0, owner) the marked eye lives under the radar now
       if (this.menuOpen == null) this.menuOpen = false; // (7.4.0, owner) folded when the game starts; its tab (or a tutorial step) opens it
       const tutIn = ROW.some((a) => a.key === tutKey || (a.dom && (tutKey === 'j' || tutKey === 'journal'))), open = this.menuOpen || tutIn || !!window.__tutMenu; /* (7.2.8) or any tutorial step about something in it */
       const wants = (P.bagGot || 0) > (P.bagSeenAt || 0) || !!window.__journalBadge;
@@ -721,8 +701,8 @@ e.inSub ? [
       this.journalAt = null; this.menuShown = open; window.__hudMenuRect = [(colX - sw / 2 + this.safeL) * kx, (top + this.safeT) * kx, (sw + (cols - 1) * colGap) * kx, (stripBot - top) * kx]; /* (7.6.70) the strip of buttons, in page px: the joystick never grows there */
       if (open) ROW.forEach((a, i) => btn({ ...a, tile: true }, colX + (i < rowsN ? 0 : colGap), y0 + (i % rowsN) * step, rb));
       this.underRadarH = 0;
-      this.topLeftBottom = (my + ch * 0.55 + PEARL_ROW * u + 8 * u + this.safeT) * kx; this.topLeftX = (12 * u + rb * 2 + 14 * u + (cols - 1) * colGap + this.safeL) * kx; /* (7.1.3) the words clear of both columns */
-      this.gearSpace = rg * 2 + 22 * u; }
+      this.topLeftBottom = (PL.bottom + 4 * u + this.safeT) * kx; this.topLeftX = (12 * u + rb * 2 + 14 * u + (cols - 1) * colGap + this.safeL) * kx; /* (7.1.3) the words clear of both columns */
+      this.gearSpace = 0; }
     // (5.6.8) what F does here is done by tapping the thing itself (render.js brackets it, main.js takes the tap): no tag
     // laid over the scene, and no picture that could say the wrong thing
     const rho1 = rho0;
@@ -989,7 +969,7 @@ e.inSub ? [
     // pictures under the quest board at the left (HTML, #quests-hud).
     const pad = 26 * s;
     ctx.textBaseline = 'top'; ctx.textAlign = 'right';
-    const rx0 = W - pad - (Math.max(0, (this.gearSpace || 0) - pad + 12 * s)), CW = 212 * s, cx0 = rx0 - CW, ccx = cx0 + CW / 2;
+    const UU = (this.pxPt || 1.5) * (this.U || 1), rx0 = W - 8 * UU /* (7.10.0, owner) out toward the edge: the settings coin is gone */, CW = 212 * s, cx0 = rx0 - CW, ccx = cx0 + CW / 2;
     this.colX = ccx; this.journalHot = null; this.chartHot = null;
     
     const notes = []; // [text, colour]
@@ -1009,18 +989,18 @@ e.inSub ? [
       this.bloodK = (this.bloodK || 0) + ((bloodOn ? 1 : 0) - (this.bloodK || 0)) * (1 - Math.exp(-dt / 0.6));
       const ink = (a) => warnD && e.inSub ? `rgba(240,84,72,${(a * fl).toFixed(3)})` : `rgba(${cr},${cg},${cb},${(a * lit * fl * (1 - (this.bloodK || 0))).toFixed(3)})`;
       ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'right'; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 8 * s; ctx.shadowOffsetY = 1;
-      const base = pad + 52 * s; // (6.3.0) room for the taller figure
-      ctx.font = `600 ${27 * s}px ${HUDT}`; ctx.fillStyle = ink(0.7); ctx.fillText(depthUnit(), rx0, base); /* (6.0.3); (6.3.0) larger */
+      const base = 58 * UU; // (7.10.0, owner) the taller, thinner figure in the corner
+      ctx.font = `500 ${20 * UU}px ${HUDT}`; ctx.fillStyle = ink(0.7); ctx.fillText(depthUnit(), rx0, base); /* (6.0.3); (6.3.0) larger */
       if (this.bloodK > 0.01) { ctx.save(); ctx.shadowColor = 'transparent'; ctx.fillStyle = `rgba(96,14,12,${(0.95 * this.bloodK).toFixed(3)})`; ctx.fillText(depthUnit(), rx0, base); ctx.restore(); }
       // (5.9.6) the figure changes calmly: a small dead zone so it does not flicker as he bobs on a metre's line, and
       // the new number slides in a little and fades up over a quarter second while the old one fades out (the last digit
       // used to snap over in the last quarter metre, and the next digit's top showed under the window)
-      { ctx.font = `600 ${68 * s}px ${HUDT}`; /* (6.3.0) taller and wider */
-        const v = Math.max(0, e.y) * (depthUnit() === 'ft' ? 3.28084 : 1), xr = rx0 - 27 * s, /* (6.0.3) in feet with Imperial */ lh = 68 * s * 0.86, nowT = performance.now();
+      { ctx.font = `500 ${64 * UU}px ${HUDT}`; /* (7.10.0, owner) not bold: lighter, taller, drawn a little narrow */
+        const v = Math.max(0, e.y) * (depthUnit() === 'ft' ? 3.28084 : 1), xr = rx0 - 18 * UU, /* (6.0.3) in feet with Imperial */ lh = 64 * UU * 0.86, nowT = performance.now();
         if (this.dShown == null) { this.dShown = Math.floor(v); this.dPrev = null; this.dDir = 1; }
         if (v >= this.dShown + 1.12 || v < this.dShown - 0.12) { this.dPrev = this.dShown; this.dShown = Math.floor(v); this.dT = nowT; this.dDir = this.dShown > this.dPrev ? 1 : -1; }
         const k = this.dPrev == null ? 1 : clamp((nowT - (this.dT || 0)) / 260, 0, 1), ek = k * k * (3 - 2 * k), sl = lh * 0.22;
-        const nd = Math.max(4, String(this.dShown).length, this.dPrev == null ? 0 : String(this.dPrev).length); /* (7.8.0) five figures in the second sea */ ctx.save(); ctx.beginPath(); ctx.rect(xr - nd * dwOf(ctx) - 8 * s, base - lh - 4 * s, nd * dwOf(ctx) + 12 * s, lh + 6 * s); ctx.clip();
+        const nd = Math.max(4, String(this.dShown).length, this.dPrev == null ? 0 : String(this.dPrev).length); /* (7.8.0) five figures in the second sea */ ctx.save(); ctx.beginPath(); ctx.rect(xr - nd * dwOf(ctx) - 8 * s, base - lh - 4 * s, nd * dwOf(ctx) + 12 * s, lh + 6 * s); ctx.clip(); ctx.translate(xr, 0); ctx.scale(0.82, 1); ctx.translate(-xr, 0); /* (7.10.0) narrowed toward its right edge */
         // (6.5.1) an odometer: each digit in its own fixed-width place from the right, and only a digit that changed rolls
         // (down as he goes deeper, up as he rises) while the rest stand still; a new leading digit fades in at the left
         { const now = String(this.dShown), was = this.dPrev == null ? now : String(this.dPrev), cw = dwOf(ctx), n2 = Math.max(now.length, was.length); ctx.fillStyle = ink(1); ctx.textAlign = 'center';
@@ -1054,37 +1034,30 @@ e.inSub ? [
       };
       const bk = Math.min(1, g.breathGlow || 0), oc = o2 > 0.25 || bk > 0 ? [Math.round(96 + 40 * bk), Math.round(172 + 40 * bk), Math.round(226 + 20 * bk)] : [226, 66, 52]; // (5.0) blue, then red: no orange. (7.6.5) Breath: lit brighter while it runs
       const ay = base + 16 * s;
-      const spr = !!(e.sprint && !e.inSub && !aboard && e.speedNow > 0.5); // (5.7.0) sprinting: the air is seen going
-      line('air', ay, o2, oc, o2 < 0.1 || g.noAir ? 0.55 + 0.45 * Math.sin(g.time * 10) : spr ? 0.78 + 0.22 * Math.sin(g.time * 22) : 1);
-      if (bk > 0) { // (7.6.5, owner) Breath: a slow glow running along the bar while the air comes back (filling toward the full end)
-        const fw = (lineW - 2) * clamp(o2, 0, 1), k2 = (g.time * 0.7) % 1, bx = lx + 1 + fw * k2;
-        ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gg = ctx.createRadialGradient(bx, ay + lh / 2, 0, bx, ay + lh / 2, lh * 4); gg.addColorStop(0, `rgba(170,220,250,${(0.5 * bk).toFixed(3)})`); gg.addColorStop(1, 'rgba(170,220,250,0)'); ctx.fillStyle = gg; ctx.fillRect(bx - lh * 4, ay - lh * 3, lh * 8, lh * 7); ctx.restore(); }
-      if (spr) { // a bright bead running back along the bar toward the empty end, again and again: air pouring out
-        const fw = (lineW - 2) * clamp(o2, 0, 1), k2 = (g.time * 1.6) % 1, bx = lx + 1 + fw * (1 - k2);
-        ctx.save(); ctx.globalAlpha = 0.85 * (1 - k2); ctx.fillStyle = '#eaf6ff'; ctx.shadowColor = 'rgba(200,235,255,0.9)'; ctx.shadowBlur = 8 * s; ctx.beginPath(); ctx.arc(bx, ay + lh / 2, lh * 0.55, 0, TAU); ctx.fill(); ctx.restore(); }
-      if (e.inSub) { const hi = clamp(g.sub.hull, 0, 1); line('hull', ay + 22 * s, hi, hi < 0.5 ? [226, 66, 52] : [130, 196, 164]); }
+      // (7.10.0, owner) his air lives on the anglerfish plate now (hud_plate.js); under the depth only the sub's hull
+      if (e.inSub) { const hi = clamp(g.sub.hull, 0, 1); line('hull', ay, hi, hi < 0.5 ? [226, 66, 52] : [130, 196, 164]); }
       // (6.5.1) the cabin air low with a backup tank aboard: a word under the bars, where the eye already is
       if (g.airCallout) { ctx.save(); ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.font = `600 ${15 * s}px ${HUDT}`; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 5 * s; ctx.fillStyle = `rgba(236,226,200,${(0.75 + 0.2 * Math.sin(g.time * 2.4)).toFixed(3)})`; ctx.fillText('Connect a backup tank', rx0, ay + 36 * s); ctx.restore(); }
-      // (5.9.6) the first time under, a callout on the air bar: (5.12.1) an arrow pointing at it and words to its left
+      // (5.9.6) the first time under, a callout on the air bar: (7.10.0) an arrow pointing back at the plate's air bar from
+      // just past its time, and the words after it
       const PA = g.profile;
       if (PA && !e.inSub && !aboard && (e.y > 1.5 || this.airTipT > 0) && !PA.tutAirSeen) { this.airTipT = (this.airTipT || 0) + dt; if (this.airTipT > 9) { PA.tutAirSeen = true; this.airTipT = 0; } }
-      if (this.airTipT > 0 && PA && !PA.tutAirSeen) {
-        const k = Math.min(1, this.airTipT / 0.4, (9 - this.airTipT) / 0.6), q = 0.5 + 0.5 * Math.sin(g.time * 4.5), fx0 = lx - 70 * s, fy0 = ay - 7 * s, fh = lh + 14 * s; /* (7.5.0, owner) further left: the arrow sat over the O2 mark */
+      const AB = this.airBarAt;
+      if (this.airTipT > 0 && PA && !PA.tutAirSeen && AB && !g.paused && !this.panel) {
+        const k = Math.min(1, this.airTipT / 0.4, (9 - this.airTipT) / 0.6);
         ctx.save(); ctx.globalAlpha = k;
-        // (5.12.1) not a frame round it (it read as a web outline): a chunky painted arrow, as a phone game points at a thing,
-        // nudging toward the air line in a slow ease; cream with a dark edge and a soft shadow, a little taper to the shaft
-        { const nud = 5 * s * (0.5 - 0.5 * Math.cos(g.time * 3.2)), tipX = lx - 30 * s + nud, ty = ay + lh / 2, L = 44 * s, hw = 17 * s, sw = 7 * s;
-          const arrow = () => { ctx.beginPath(); ctx.moveTo(tipX, ty); ctx.lineTo(tipX - hw * 1.25, ty - hw); ctx.lineTo(tipX - hw * 1.1, ty - sw * 0.9); ctx.quadraticCurveTo(tipX - L * 0.75, ty - sw * 1.05, tipX - L, ty - sw * 0.75);
-            ctx.lineTo(tipX - L, ty + sw * 0.75); ctx.quadraticCurveTo(tipX - L * 0.75, ty + sw * 1.05, tipX - hw * 1.1, ty + sw * 0.9); ctx.lineTo(tipX - hw * 1.25, ty + hw); ctx.closePath(); };
+        // a chunky painted arrow, as a phone game points at a thing, nudging toward the bar in a slow ease
+        { const nud = 5 * s * (0.5 - 0.5 * Math.cos(g.time * 3.2)), tipX = (this.plate ? this.plate.right : AB.figX + 60 * UU) + 6 * UU + nud, /* just past the tail, on the air bar's line */ ty = AB.y + AB.h / 2, L = 44 * s, hw = 17 * s, sw = 7 * s;
+          const arrow = () => { ctx.beginPath(); ctx.moveTo(tipX, ty); ctx.lineTo(tipX + hw * 1.25, ty - hw); ctx.lineTo(tipX + hw * 1.1, ty - sw * 0.9); ctx.quadraticCurveTo(tipX + L * 0.75, ty - sw * 1.05, tipX + L, ty - sw * 0.75);
+            ctx.lineTo(tipX + L, ty + sw * 0.75); ctx.quadraticCurveTo(tipX + L * 0.75, ty + sw * 1.05, tipX + hw * 1.1, ty + sw * 0.9); ctx.lineTo(tipX + hw * 1.25, ty + hw); ctx.closePath(); };
           ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 6 * s; ctx.shadowOffsetY = 2 * s; arrow(); ctx.fillStyle = '#1c1a14'; ctx.fill(); ctx.restore();
           ctx.save(); arrow(); ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(20,18,12,0.85)'; ctx.lineWidth = 3 * s; ctx.stroke();
-          const gr = ctx.createLinearGradient(0, ty - hw, 0, ty + hw); gr.addColorStop(0, '#f6f0dc'); gr.addColorStop(0.55, '#e6dcbc'); gr.addColorStop(1, '#bfb08a'); ctx.fillStyle = gr; ctx.fill();
-          ctx.strokeStyle = 'rgba(255,252,240,0.55)'; ctx.lineWidth = 1 * s; ctx.beginPath(); ctx.moveTo(tipX - L + 2 * s, ty - sw * 0.5); ctx.quadraticCurveTo(tipX - L * 0.7, ty - sw * 0.8, tipX - hw * 1.2, ty - sw * 0.7); ctx.stroke(); ctx.restore(); }
-        const fx0b = fx0 - 16 * s; /* the words sit left of the arrow */
-        ctx.font = `700 ${24 * s}px ${HUDF}`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 6 * s; ctx.fillStyle = '#efe8d2';
-        ctx.fillText('Your air', fx0b - 14 * s, fy0 + fh / 2 - 12 * s); ctx.font = `500 ${18 * s}px ${HUDF}`; ctx.fillStyle = 'rgba(239,232,210,0.85)'; ctx.fillText('come up before it runs out', fx0b - 14 * s, fy0 + fh / 2 + 12 * s);
+          const gr = ctx.createLinearGradient(0, ty - hw, 0, ty + hw); gr.addColorStop(0, '#f6f0dc'); gr.addColorStop(0.55, '#e6dcbc'); gr.addColorStop(1, '#bfb08a'); ctx.fillStyle = gr; ctx.fill(); ctx.restore();
+          const wx = tipX + L + 14 * s;
+          ctx.font = `700 ${24 * s}px ${HUDF}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 6 * s; ctx.fillStyle = '#efe8d2';
+          ctx.fillText('Your air', wx, ty - 12 * s); ctx.font = `500 ${18 * s}px ${HUDF}`; ctx.fillStyle = 'rgba(239,232,210,0.85)'; ctx.fillText('come up before it runs out', wx, ty + 12 * s); }
         ctx.restore(); }
-      yy = ay + (e.inSub ? 22 * s : 0) + lh + 18 * s;
+      yy = e.inSub ? ay + lh + 18 * s : base + 18 * s;
       // (6.3.0) the pressure he is under, once he feels it: how much faster his air goes (the same curve for every suit,
       // by metres past its depth). Cream at first, slowly rust as it climbs; never a warning colour
       if (!e.inSub && !aboard && (g.diverPress || 1) > 1.05) { const pm = g.diverPress, k3 = clamp((pm - 1) / 6, 0, 1);
@@ -1129,7 +1102,7 @@ e.inSub ? [
     // (5.15.6) as large as fits between the air bar and the corner of buttons (88 at most, as the owner asked), so the two
     // never overlap whatever the phone
     const room = this.arcTop ? (this.arcTop - (yy + 8 * s) - 10 * s) / 2 : 88 * s, rrT = Math.max(40 * s, Math.min(72 * s, room - 6 * s)), rcyT = yy + 20 * s + rrT; // (6.3.0) a little smaller, and lower // (5.6.9b) 44 to 56; (5.9.6) 66; (5.13.0) 88
-    const notesAt = { x: W - 12 * (this.pxPt || 1.5) * (this.U || 1) - 2 * rrT - 14 * s, y: yy + 8 * s }; // (5.15.6) on a phone the notes stand to the left of the radar, clear of the buttons
+    const notesAt = { x: W - 8 * (this.pxPt || 1.5) * (this.U || 1) - 2 * rrT - 14 * s, y: yy + 8 * s }; // (5.15.6) on a phone the notes stand to the left of the radar, clear of the buttons
     yy = rcyT + rrT + 16 * s;
     // ---------- the words: under the instrument, centred on it ----------
     {
@@ -1140,7 +1113,7 @@ e.inSub ? [
       ctx.restore();
     }
     // ---------- the radar: large, in the bottom right corner ----------
-    const rr = rrT, rcx = (W - 12 * (this.pxPt || 1.5) * (this.U || 1) - rr), rcy = rcyT; // (5.15.7) on a phone, out to the right edge under the settings coin
+    const rr = rrT, rcx = (W - 8 * (this.pxPt || 1.5) * (this.U || 1) - rr), rcy = rcyT; /* (7.10.0, owner) nearer the edge */ // (5.15.7) on a phone, out to the right edge under the settings coin
     this.radarAt = { x: rcx, y: rcy, r: rr }; // (5.6.1) the column under it hangs from here
     ctx.save();
     // (5.13.0) a real sonar scope (the owner's reference): dark green glass with a faint grid behind, four range rings, a
@@ -1281,8 +1254,8 @@ e.inSub ? [
       if (!this.wasMarked) { this.wasMarked = true; this.markT0 = g.time; }
       const mt = g.time - this.markT0, big = mt < 4.6 ? 1 : clamp(1 - (mt - 4.6) / 1.4, 0, 1), ease = (q) => q * q * (3 - 2 * q);
       // (6.2.0) back under the money, as in 6.0.7, but the larger, thicker eye: it opens at its largest, then settles
-      const E = eyePicture(), ew = this.eyeRow ? (21 + 3 * ease(big)) * this.eyeRow.u * E.ew / E.eh : (52 + 20 * ease(big)) * s, sc = ew / E.ew;
-      const ER = this.eyeRow, PR = this.pearlRect, ex = PR ? PR.r + 12 * PR.u + ew * 0.55 : ER ? ER.x0 + ew * 1.15 : 60 * s, ey = PR ? PR.y + 2 * PR.u : ER ? ER.y + ER.h * 0.5 + E.eh * sc * 0.1 : 80 * s; /* (7.6.0, owner) up beside the pearls' plate, level with it */ /* (7.2.3) its fixed place beside the top of the menu column */
+      const E = eyePicture(), RA = this.radarAt, uE = (this.pxPt || 1.5) * (this.U || 1), ew = (10.5 + 10.5 * ease(big)) * uE * E.ew / E.eh, sc = ew / E.ew; // (7.10.0, owner) half its old size, under the radar (opening at the old size when the mark lands)
+      const ex = RA ? RA.x : W - 60 * uE, ey = RA ? RA.y + RA.r + 6 * uE + E.eh * sc * 0.9 : 200 * uE;
       const close = near > 0.82, pulse = 0.5 + 0.5 * Math.sin(this.eyePh = (this.eyePh || 0) + clamp(g.time - (this.eyeT ?? g.time), 0, 0.1) * (2 + 5 * near)); this.eyeT = g.time; /* (7.2.8) the beat's phase moves by its speed each frame: the clock times a changing speed made it jump as the thing came near */
       const per = 9 - 3 * near, bt = g.time % per, blink = !close && mt > 6 && bt < 0.32 ? Math.sin(bt / 0.32 * Math.PI) : 0;
       const opening = clamp(mt / 1.3, 0, 1), rest = close ? 1 : 0.24 + 0.4 * near, open = Math.max(0.05, (1 - blink) * ease(opening) * (big * 0.92 + (1 - big) * rest));

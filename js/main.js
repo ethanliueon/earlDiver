@@ -180,7 +180,7 @@ function applyKit(e, P) {
   e.warmK = Math.max(0, 1 - 0.25 * L('warmth'));
   e.ambushLv = L('ambush'); // (7.4.0) Ambush I-IV: 25 % a level that a fish holds still (capture.js ambushChance)
   e.hardened = L('hardened'); e.composure = L('composure'); e.prospector = L('prospector');
-  e.biolum = L('biolum'); e.glows = T.glows; e.trail = T.trail; e.trailKind = T.trailKind; e.legends = T.legends;
+  e.biolumHas = !!L('biolum'); e.biolum = e.biolumHas && !P.bioOff; /* (7.10.0, owner) its own switch beside the lamp */ e.glows = T.glows; e.trail = T.trail; e.trailKind = T.trailKind; e.legends = T.legends;
   const wf = worn(P, 'fins'), wt = worn(P, 'tank'), ws = worn(P, 'suit'); e.finLook = (wf && wf.finLook) || null; e.tankLook = (wt && wt.tankLook) || null; e.suitGlow = (ws && ws.suitGlow) || null; // (2.8.1) how his special gear looks on him
   e.kelpSet = setOn(P, 'kelp'); e.nightSet = setOn(P, 'night'); e.triesteSet = setOn(P, 'trieste'); e.challengerSet = setOn(P, 'challenger');
   // (5.0) a camera comes with one roll of film, the first time he has one; after that film is bought at the boat
@@ -1629,7 +1629,7 @@ function startRun() {
 // (4.4.0) the tutorial's key gate: while it guides, the game's own actions (U, F at the ladder or door, C, T, N, P,
 // V, G, Q, E, the tools ...) are off; moving, sprinting, the net, the journal, quests, inventory, pause and mute
 // always work. The step's own action (g.tutAction, set by tutor()) runs from its key or its button: runTutAction()
-const TUT_ALWAYS = new Set(['sprint', 'sprinton', 'leavesub', 'divein', 'outdeck', 'ability', 'ability2', 'ability3', 'slotempty', 'swap', ' ', '1', 'b', 'menu', 'settings']);
+const TUT_ALWAYS = new Set(['profile', 'bio', 'sprint', 'sprinton', 'leavesub', 'divein', 'outdeck', 'ability', 'ability2', 'ability3', 'slotempty', 'swap', ' ', '1', 'b', 'menu', 'settings']);
 function tutGated(k) { if (g && g.lesson && g.frozen) return !(g.lesson.allow || new Set()).has(k) && k !== 'settings'; if (g && g.mode === 'play' && g.tutAction && g.tutAction.id === 'observe') return k !== String(g.tutAction.key).toLowerCase() && k !== 'settings'; /* (7.6.79, owner) until the fish is observed, the tap on it is the one thing that works: no net, no skill, no hand */ return !!(g && g.mode === 'play' && g.tutHidePrompts && !TUT_ALWAYS.has(k)); } // (4.7.0) a lesson lets through only what it teaches
 const deckAtDoor = () => !!g.aboard && g.aboard.x > (DECK_MIN + DECK_MAX) / 2 - (DECK_MAX - DECK_MIN) / 6 && g.aboard.x < DOOR_M + 0.7; // as deckInput's door zone
 // (4.4.1) the tutorial's actions, done directly (not through whatever the game is aiming at, which can change frame
@@ -1696,7 +1696,7 @@ hud.touchRef = touch; // (5.7.0) the HUD draws the sprint button beside the stic
 // (5.1) the HUD button under the pointer, if any
 // (5.17.0) the buttons that do nothing special make the one plain click when pressed (the light, the hand, leaving the
 // sub, the menu's tiles, the swap); a greyed one a softer click with its reason. The net, the glow stick and the skill have their own
-const PLAIN_CLICK = new Set(['l', 'f', 'g', 'v', 'u', 'leavesub', 'outdeck', 'c', 't', 'b', 'journal', 'settings', 'swap', 'menu', 'r', 'n']);
+const PLAIN_CLICK = new Set(['profile', 'bio', 'l', 'f', 'g', 'v', 'u', 'leavesub', 'outdeck', 'c', 't', 'b', 'journal', 'settings', 'swap', 'menu', 'r', 'n']);
 // (7.7.1, owner) fat fingers: a touch that just misses a HUD button still presses it, if it lands within a small margin
 // of it (the nearer button wins where two are in reach); the stick and the world keep everything further off
 function hudNear(x, y) { const pad = 12 * (window.__fingerK || 1); let best = null, bd = Infinity;
@@ -3803,6 +3803,17 @@ window.addEventListener('actdown', (ev) => {
   if (ev.key !== 'settings') return; ev.stopImmediatePropagation();
   if (g.mode !== 'play' || g.paused) return;
   g.paused = true; ui.setPaused(true);
+}, true);
+// (7.10.0, owner) the portrait on the anglerfish plate: the profile page (the pause, with the diver's look, name and settings)
+window.addEventListener('actdown', (ev) => {
+  if (ev.key !== 'profile') return; ev.stopImmediatePropagation();
+  if (g.mode !== 'play' || g.paused) return;
+  g.paused = true; ui.setPaused(true);
+}, true);
+// (7.10.0, owner) the glow's switch: worn gear's light on or off, remembered on the save
+window.addEventListener('actdown', (ev) => {
+  if (ev.key !== 'bio') return; ev.stopImmediatePropagation();
+  if (g.mode !== 'play' || !profile) return; profile.bioOff = !profile.bioOff; g.earl.biolum = !!g.earl.biolumHas && !profile.bioOff; saveProfile(profile);
 }, true);
 // (6.5.7) the menu folds itself away after 10 s untouched (7.4.0): it is back with a tap on
 // its tab. A tap anywhere along it, or any of its keys, counts as using it

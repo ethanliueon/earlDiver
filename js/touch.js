@@ -24,9 +24,9 @@ export class Touch {
   }
   get lampAt() { const L = this.lamp; return L && (L.far > 8 || performance.now() - L.t0 > 220) ? { x: L.x, y: L.y } : null; }
   key(k, down) { act(k, down); } // (7.2.4) the button's action (input.js), no longer a made-up key press
-  radius() { const k = window.__fingerK || 1; return 60 * uiUnit() * k; } // (7.7.0, owner) slightly bigger (was 53)
+  radius() { const k = window.__fingerK || 1; return 60 * 0.88 * uiUnit() * k; } // (7.10.0, owner) 12 % smaller // (7.7.0, owner) slightly bigger (was 53)
   // (7.7.0, owner) a fixed stick: its place in the lower left, a little nearer the corner than before
-  restAt() { const R = this.radius(), k = (window.__fingerK || 1) * uiUnit(); return [R + 40 * k, window.innerHeight - R - 38 * k]; } // (7.4.0, owner) a little bigger (was 46) // (5.15.7) in the one unit, as the HUD: proportional on every screen // (5.4) in real points, on a page laid out wider than the screen // (5.3.1) CSS px centre to rim: about 1.6 cm across
+  restAt() { const R = this.radius(), k = (window.__fingerK || 1) * uiUnit(); return [R + 30 * k, window.innerHeight - R - 28 * k]; /* (7.10.0, owner) nearer the corner */ } // (7.4.0, owner) a little bigger (was 46) // (5.15.7) in the one unit, as the HUD: proportional on every screen // (5.4) in real points, on a page laid out wider than the screen // (5.3.1) CSS px centre to rim: about 1.6 cm across
   start(e) {
     if (!this.active()) return;
     e.preventDefault();

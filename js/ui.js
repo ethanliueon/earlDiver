@@ -40,7 +40,8 @@ import { ITEMS, kitOf, RARITY, LEGEND, SETS, LOCKER, totals, sellValue, FREE as 
 const SLOT_NAME = { 1: 'Ability 1', 2: 'Ability 2', 3: 'Ability 3' }; // (7.6.71, owner) the three skill slots, as the bag names them
 const SIDE_TOOLS = new Set(['cam']);
 import { kit as ensureKit } from './economy.js';
-import { drawEarl } from './earl_draw.js';
+import { drawEarl, setDiverLook } from './earl_draw.js';
+import { rankOf, xpNeed } from './levels.js';
 import { SETTINGS, setSetting, uiSizeName, setUiSize } from './settings.js';
 import { aquariumOf, dailyIncome, visitors, completion, gallerySlots, GALLERY_STEPS, earnsOf, isHappy } from './aquarium.js';
 import { SUITS } from './economy.js';
@@ -423,25 +424,25 @@ export class UI {
   // (6.7.0) the creator, before a new diver's first dive: a name (12 letters, Earl if left empty) and a look, the head in
   // profile as it will be on deck. Man or woman, a face, the eyes, the hair, the skin. Skip keeps Earl as he is.
   // done({ name, look }) or done(null) for Skip
-  showCreator(done) {
+  showCreator(done, opts = {}) { // (7.10.0) opts.edit: this diver's look and name, from the profile page
     let el = document.getElementById('creator');
     if (!el) { el = document.createElement('div'); el.id = 'creator'; document.body.appendChild(el); }
-    const L = { ...DEFAULT_LOOK, beard: 1, hc: 1, eyeCol: 0 }, cyc = (arr, v, d) => arr[(arr.indexOf(v) + d + arr.length) % arr.length];
+    const L = { ...DEFAULT_LOOK, beard: 1, hc: 1, eyeCol: 0, ...(opts.look || {}) }, cyc = (arr, v, d) => arr[(arr.indexOf(v) + d + arr.length) % arr.length];
     // (7.1.5) laid out in groups: the name as the card's title; Diver (man or woman, face); Head (hair, beard, eyes, each on
     // its own small tab so every control stays large); Skin. Skip at the top right; Dive the big button at the foot. The
     // diver is painted on the card itself (no circle), his shoulders running off its foot, the water behind him fading
     // into the steel
     const pick = (k) => `<div class="cr-pick"><button data-k="${k}" data-d="-1">‹</button><b data-v="${k}"></b><button data-k="${k}" data-d="1">›</button></div>`;
     el.innerHTML = `<div class="cr-box"><div class="cr-port"><canvas width="520" height="600"></canvas></div>
-      <div class="cr-side"><button class="cr-skip">Skip</button>
-        <div class="cr-name"><span>New diver</span><div class="cr-field" role="textbox" aria-label="Name"><i class="cr-ph">Enter name</i><b class="cr-txt"></b><i class="cr-caret"></i>${PENCIL}</div></div>
+      <div class="cr-side"><button class="cr-skip">${opts.edit ? 'Cancel' : 'Skip'}</button>
+        <div class="cr-name"><span>${opts.edit ? `Name <em>${opts.price ? opts.price + ' pearls' : 'Free'}</em>` : 'New diver'}</span><div class="cr-field" role="textbox" aria-label="Name"><i class="cr-ph">Enter name</i><b class="cr-txt"></b><i class="cr-caret"></i>${PENCIL}</div></div>
         <div class="cr-grp"><h5>Diver</h5><div class="cr-seg"><button data-sex="m">Man</button><button data-sex="f">Woman</button></div><div class="cr-line"><span>Face</span>${pick('face')}</div></div>
         <div class="cr-grp"><h5>Head</h5><div class="cr-tabs"><button data-tab="hair">Hair</button><button data-tab="beard">Beard</button><button data-tab="eyes">Eyes</button></div>
           <div class="cr-tab" data-p="hair"><div class="cr-line"><span>Style</span>${pick('hair')}</div><div class="cr-skins cr-sm">${HAIR_COLS.map(([n, c], i) => `<button data-hc="${i}" style="--c0:${c[0]};--c1:${c[2]}" aria-label="${n}"></button>`).join('')}</div></div>
           <div class="cr-tab" data-p="beard"><div class="cr-line"><span>Beard</span>${pick('beard')}</div></div>
           <div class="cr-tab" data-p="eyes"><div class="cr-line"><span>Set</span>${pick('eyes')}</div><div class="cr-skins cr-sm">${EYE_COLS.map(([n, c], i) => `<button data-ec="${i}" style="--c0:${c};--c1:#0c0a08" aria-label="${n}"></button>`).join('')}</div></div></div>
         <div class="cr-grp"><h5>Skin</h5><div class="cr-skins">${SKINS.map((c, i) => `<button data-skin="${i}" style="--c0:${c[0]};--c1:${c[2]}" aria-label="Skin ${i + 1}"></button>`).join('')}</div></div>
-        <button class="cr-go">Dive</button></div></div><div class="cr-kb" hidden></div>`;
+        <button class="cr-go">${opts.edit ? 'Save' : 'Dive'}</button></div></div><div class="cr-kb" hidden></div>`;
     let tab = 'hair';
     el.hidden = false;
     const cv = el.querySelector('canvas'), x = cv.getContext('2d');
@@ -518,7 +519,7 @@ export class UI {
     // and sat badly in the turned frame): worn keys on an olive plate rising from the foot of the screen, letters with
     // Shift (twice for capitals held), a page of numbers and marks, space, delete (held, it repeats) and Done. The first
     // letter is a capital by itself. Each letter is stamped onto the plate as it is typed
-    let name = '', shift = 1, caps = false, page = 0, lastShift = 0;
+    let name = String(opts.name || ''), shift = name ? 0 : 1, caps = false, page = 0, lastShift = 0;
     const field = el.querySelector('.cr-field'), txt = el.querySelector('.cr-txt'), kb = el.querySelector('.cr-kb');
     const ROWS = [['qwertyuiop', 'asdfghjkl', '^zxcvbnm<', '#_>'], ['1234567890', "-'.,&!?", '@<', '#_>']];
     const showName = (stamp) => { txt.innerHTML = [...name].map((c, i) => `<span${stamp && i === name.length - 1 ? ' class="new"' : ''}>${c === ' ' ? '&nbsp;' : c.replace(/[<&]/g, (m) => (m === '<' ? '&lt;' : '&amp;'))}</span>`).join(''); field.classList.toggle('empty', !name); };
@@ -2061,7 +2062,38 @@ export class UI {
       this.confirm('Full screen', 'Tap the Share button, then Add to Home Screen. Opened from there, the game plays full screen and sideways, with no browser bars.', 'OK', 'Close', () => {});
     });
   }
-  setPaused(p) { $('pause').hidden = !p; }
+  setPaused(p) { $('pause').hidden = !p; if (p) this.renderProfile(); }
+  // (7.10.0, owner) the profile page, on the pause: the diver in a porthole, the name as its title, the rank, the level and
+  // the experience to the next; Customise opens the creator on this diver (the look free; the name free once, then pearls)
+  renderProfile() {
+    const P = this.h.getProfile && this.h.getProfile(), el = $('pause'); if (!P || !el) return;
+    const lv = P.level || 1, need = xpNeed(lv), xp = Math.floor(P.xp || 0);
+    el.querySelector('.pf-title').textContent = P.name || 'Profile';
+    el.querySelector('.pf-rank').textContent = rankOf(lv);
+    el.querySelector('.pf-xp i').style.width = `${Math.min(100, (xp / Math.max(1, need)) * 100).toFixed(1)}%`;
+    el.querySelector('.pf-xpn').innerHTML = `<b>Lv ${lv}</b> ${xp.toLocaleString('en-US')} / ${need.toLocaleString('en-US')} XP`;
+    const cv = el.querySelector('.pf-face'), x = cv.getContext('2d'); x.clearRect(0, 0, 200, 200); x.save(); x.beginPath(); x.arc(100, 100, 92, 0, Math.PI * 2); x.clip();
+    const wg = x.createLinearGradient(0, 8, 0, 192); wg.addColorStop(0, '#22343a'); wg.addColorStop(1, '#0a1214'); x.fillStyle = wg; x.fillRect(0, 0, 200, 200);
+    x.save(); x.translate(104, 112); x.scale(-1, 1); x.rotate(-Math.PI / 2); drawFace(x, 0, 0, 92 / 8.2, P.look); x.restore();
+    const lg = x.createRadialGradient(20, 20, 0, 20, 20, 240); lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(0.5, 'rgba(0,0,0,0.12)'); lg.addColorStop(1, 'rgba(0,0,0,0.55)'); x.fillStyle = lg; x.fillRect(0, 0, 200, 200); x.restore();
+    x.lineWidth = 6; x.strokeStyle = 'rgba(30,32,28,0.95)'; x.beginPath(); x.arc(100, 100, 94, 0, Math.PI * 2); x.stroke(); x.lineWidth = 2; x.strokeStyle = 'rgba(200,190,160,0.55)'; x.beginPath(); x.arc(100, 100, 97, 0, Math.PI * 2); x.stroke();
+    const b = el.querySelector('.pf-edit'); if (!b.__w) { b.__w = true; b.addEventListener('click', () => this.editDiver()); }
+  }
+  // (7.10.0, owner) renaming: the first free, then 20, 50 and 100 pearls, then 100 each time; changing the look is free
+  renamePrice(P) { return [0, 20, 50, 100][P.renames || 0] ?? 100; }
+  editDiver() {
+    const P = this.h.getProfile(), price = this.renamePrice(P), save = () => this.h.onSaveProfile && this.h.onSaveProfile();
+    $('pause').hidden = true;
+    this.showCreator((made) => {
+      $('pause').hidden = false;
+      if (!made) return;
+      const apply = (nm) => { P.look = made.look; setDiverLook(P.look); if (nm !== P.name) { P.name = nm; P.renames = (P.renames || 0) + 1; } save(); this.renderProfile(); };
+      const nm = made.name;
+      if (nm === P.name || !price) { apply(nm); return; }
+      if ((P.pearls || 0) < price) { this.h.toast && this.h.toast('Not enough pearls', 'warn'); apply(P.name); return; }
+      this.confirm(`Rename to ${nm}?`, `${price} pearls`, 'Rename', 'Keep the name', () => { P.pearls -= price; apply(nm); }, () => apply(P.name));
+    }, { edit: true, look: P.look, name: P.name || '', price });
+  }
 
   toggleJournal(force) {
     const el = $('journal');

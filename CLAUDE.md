@@ -578,3 +578,14 @@ last desktop build is kept on the branch `desktop-4.25.5`).
 - (7.9.20-7.9.23, owner) The west headland is a rock cliff (world.js cliffDepth; tools/cliff_tex.py; render.js paintCliff): 12 m above the water, the shore's zones by height; rocks at its foot are its own stone (secondary on primary). A steep face stops the diver. Flights are never a set amount (1.3-2x pace, 3-20 m); a miss alarms a whole school, never one fish out of it. Echo's far contacts appear anywhere in range, swim, and refresh with the sweep, smaller than the thing's mark. The water by depth as real seawater: green gone by about 100 m, deep blue at 100 m, nearly dark by 200 m (ambient light falls with exp(-depth/70)); the thing's darkness eases in over 60-260 m.
 - (7.9.24, owner) The seabed's material changes with steepness in graded steps (tools/seabed_grades.py: sand with pebbles, sand and gravel, gravel and cobbles, packed cobbles, rock with sand in its hollows, bare rock), laid in solid world-fixed patches 2.5-9.5 m wide with ragged, leaning edges (render.js floor bake); stones are volume-shaded, matte, darker than the sand, never shiny ovals.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
+- (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
+  tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png): the portrait in the open jaws, lit
+  only by the lure; air above health inside the body with their figures ("1m 52s"); the level in the tail with a very
+  small experience bar under it (no ring round the portrait); the name along the lower jaw; money and pearls on the belly
+  plate, each with its +. Money on the HUD is never wider than $999,999: from a million always two decimals ($1.07M,
+  $123.27M), rounded down (economy.js moneyShort); everywhere else the exact sum. Marked: the eye turns red and lights the
+  head, the body is never tinted; the live marked eye sits at half size under the radar. The settings coin is gone: the
+  portrait opens the profile page (the pause: the diver, rank, level and experience, Customise, settings); Customise is the
+  creator on this diver, the look free, the name free once, then 20, 50, 100 pearls, then 100 each. The depth sits in the
+  top right corner, weight 500, drawn 82 % wide; the radar under it nearer the edge. Every control is 12 % smaller (the
+  plate keeps its size) and nearer the edges. Worn gear's glow has its own small switch beside the lamp (P.bioOff).

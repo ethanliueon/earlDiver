@@ -618,6 +618,13 @@ export function spend(p, amount) {
 export function money(v, cents = v < 100) {
   return moneyExact(v, cents); // (7.3.3, owner: "I take that back") every sum shown in full, never as k or M
 }
+// (7.10.0, owner) the HUD's money, never wider than $999,999: from a million always two decimals in millions ($1.07M,
+// $123.27M), then billions; rounded down, so it never shows more than there is. Everywhere else keeps the exact sum
+export function moneyShort(v) {
+  if (Math.abs(v) < 1e6) return moneyExact(v);
+  const neg = v < 0, a = Math.abs(v), [d, u] = a >= 1e9 ? [1e9, 'B'] : [1e6, 'M'];
+  return (neg ? '−$' : '$') + (Math.floor(a / d * 100) / 100).toFixed(2) + u;
+}
 export function moneyExact(v, cents = v < 100) {
   const neg = v < 0; v = Math.abs(v);
   const s = cents ? v.toFixed(2) : Math.round(v).toString();
