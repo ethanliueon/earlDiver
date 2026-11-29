@@ -6,7 +6,7 @@ import { eyePicture } from './hud.js';
 import { bioPattern, bioLevels, bioStartle, startleAt } from './biolight.js'; // (7.9.18)
 import { X0 as SEA_X0 } from './mapx.js';
 import { UPRIGHT } from './fauna.js';
-import { clamp, lerp, smoothstep, sampleTable, rgbStr, TAU, fbm1, hexToRgb, mixRgb } from './util.js';
+import { clamp, lerp, smoothstep, sampleTable, rgbStr, TAU, fbm1, hexToRgb, mixRgb, EARL_SIZE } from './util.js';
 import { drawSpecies, squidState } from './creatures_draw.js';
 import { SPECIES } from './species.js';
 import { drawEarl, drawSub, drawBoat, drawBoatRadar, markOf, SUB_MARKS, boatRock } from './earl_draw.js';
@@ -73,9 +73,12 @@ const staticPose = (W, st) => st.pose || (st.pose = seabedPose(W, st.x, Math.max
 // (3.1.2) how long an animal is drawn in the sea, against Earl (who, fins and all, is drawn about 1.5 m long):
 // 1.2x its length, bigger than life but halfway to it (a great white about 3.5x Earl, a yellowfin about 1.4x),
 // and never under about a quarter of Earl, so the smallest (prawns, firefly squid) are still seen
-export const fishDrawLen = (len) => Math.max(0.46, len * 1.2 + 0.24 * Math.exp(-len * 5));
+// (7.11.2, owner) animals at their real length beside a real-sized diver; only the small ones a little larger, so they can be
+// seen and tapped (a 6 cm hatchetfish drawn at 18 cm, a third of his head). (owner) Every animal a little larger than life,
+// the big ones most (x1.1 to x1.2 from 0.3 to 2.5 m: a 4.3 m great white is drawn 5.2 m, three times his body)
+export const fishDrawLen = (len) => Math.max(len * (1.1 + 0.1 * smoothstep(0.3, 2.5, len)), 0.14 + len * 0.7);
 // Earl's height in metres
-export const EARL_H = 1.0;
+export const EARL_H = EARL_SIZE; // (7.11.2)
 const SPRITE_PERIOD = (Math.PI * 2) / 3, SPRITE_FRAMES = 16; // (16 frames a swim cycle: half the building of 32, and it still reads smooth)
 // seabed life that bends with the water (the rest is stone, shell or stiff)
 const SWAY = new Set(['anemone', 'plumose', 'seagrass', 'sealettuce', 'sugarkelp', 'oarweed', 'tubeworm', 'xmastree', 'basketstar', 'seasquirt']);
@@ -383,7 +386,7 @@ export class Renderer {
     // 120 m), and in the sub in the deep, where the animals are small lights (46 m across near the surface,
     // 38 m below 400 m)
     const dv = clamp((e.y - 40) / 80, 0, 1), ds = clamp((e.y - 150) / 250, 0, 1);
-    const targetView = g.debugView || (g.mode === 'menu' ? 40 : g.helm ? 36 : (e.inSub ? lerp(46, 38, ds) : lerp(22, 26, dv)) * (this.zoomMul || 1) * (this.aimZoom || 1) * (g.lookZoom || 1)); /* (7.6.5) Lookout draws the view out */ /* (5.16.0) Dash's aim opens the view by its tier */ // (3.0.0) only the wheel changes the view; on deck it is the same as in the water
+    const targetView = g.debugView || (g.mode === 'menu' ? 40 : g.helm ? 36 : (e.inSub ? 32 : lerp(19, 22, dv)) /* (7.11.2, owner) closer: 19-22 m across in the water (was 22-26), 32 m in the sub (was 46-38) */ * (this.zoomMul || 1) * (this.aimZoom || 1) * (g.lookZoom || 1)); /* (7.6.5) Lookout draws the view out */ /* (5.16.0) Dash's aim opens the view by its tier */ // (3.0.0) only the wheel changes the view; on deck it is the same as in the water
     const lk = g.legendK || 0; // (4.9.0) the legendary moment: the view leans in on it, about a tenth, and back
     // (7.6.66, owner) the view eases to where it should be (the zoom on entering, the skills' zooms: kept, the owner likes
     // them); it stops when it arrives instead of creeping on, and the scale it is heading for is known (zoomTarget), so the
@@ -723,23 +726,42 @@ export class Renderer {
       if (c.tell > 0) { const tk = Math.min(1, c.tell / 0.2); extra += (-0.22 + Math.sin(t * 26 + c.wob) * 0.035) * tk; } // (7.9.15) the tell: head lifted, body stiff and trembling
       if (c.tired > 0) extra += -0.3 + Math.sin(t * 1.3 + c.wob) * 0.06;
       if (c.dazed > 0) { const dk = Math.min(1, c.dazed / 0.8); extra += Math.sin(t * 11 + c.wob) * 0.32 * dk; roll = 1 - 0.5 * dk * Math.abs(Math.sin(t * 7 + c.wob)); }
-      { let fl = c.dir > 0 ? -turnK : turnK;
-        // (7.11.0) a squid swims mantle first, but faces him arms first while it stalks, strikes, darts or holds him (the
-        // giants are drawn arms to +x, the small squid arms to -x)
-        if (sqOn && c.squid && c.squid.s !== 'circle' && c.squid.s !== 'approach' && c.squid.s !== 'leave') { const right = g.earl.x > c.x, big = c.sp.v.sq === 'giant' || c.sp.v.sq === 'colossal'; fl = (big ? !right : right) ? -1 : 1; }
-        tg.scale(fl, roll); }
+      // (7.11.2, owner) a squid swims as a squid does: mantle first, arms trailing, tilted along its way (diving, its mantle
+      // down); arms first only while it stalks, strikes, darts or holds him, and holding him it hangs under him mantle down,
+      // jetting down (a giant leaning, never quite on end). The giants are drawn arms to +x, the small squid arms to -x.
+      let sqPose = null;
+      if (shape === 'squid') {
+        const big = c.sp.v.sq === 'giant' || c.sp.v.sq === 'colossal', st = c.squid && c.squid.s, aim = st === 'stalk' || st === 'strike' || st === 'dart' || st === 'grab';
+        let ax, ay; const sv = Math.hypot(c.vx || 0, c.vy || 0);
+        if (aim) { ax = g.earl.x - c.x; ay = g.earl.y - 0.3 - c.y; } else if (sv > 0.3) { ax = -(c.vx || 0); ay = -(c.vy || 0); } else { ax = c.dir > 0 ? -1 : 1; ay = 0; }
+        const want = Math.atan2(ay, ax), sdt = Math.min(0.1, Math.max(0, t - (c.sqT ?? t))); c.sqT = t;
+        if (c.sqA === undefined) c.sqA = want; const dA = Math.atan2(Math.sin(want - c.sqA), Math.cos(want - c.sqA)); c.sqA += dA * Math.min(1, sdt * (aim ? 7 : 3));
+        const ux = Math.cos(c.sqA), uy = Math.sin(c.sqA), lim = st === 'grab' ? (big ? 1.05 : 1.42) : aim ? (big ? 0.6 : 1.1) : (big ? 0.4 : 0.9);
+        const fl = big ? (ux > 0 ? 1 : -1) : (ux < 0 ? 1 : -1);
+        let th = big ? (fl > 0 ? Math.atan2(uy, ux) : Math.atan2(uy, -ux)) : (fl > 0 ? Math.atan2(-uy, -ux) : Math.atan2(-uy, ux));
+        th = clamp(th, -lim, lim);
+        const edge = aim ? 1 : Math.max(0.2, Math.min(1, Math.abs(ux) * 2.5)); // swinging round past upright it shows edge on
+        sqPose = { th }; tg.scale(fl * edge, roll);
+      } else { const fl = c.dir > 0 ? -turnK : turnK; tg.scale(fl, roll); }
       if (c.sp.v.hab === 'floor' && c.y > g.world.floorAt(c.x) - 0.6) {
         // a crab, an octopus, a starfish on the bottom: along the slope under it, not level
         const a = seabedPose(g.world, c.x, Math.max(0.1, c.len * 0.5), true).rot;
         tg.rotate(c.dir > 0 ? -a : a);
       } else if (UPRIGHT[c.sp.id]) tg.rotate(UPRIGHT[c.sp.id][0] * Math.PI / 2 * 0.9 + Math.sin(t * 0.4 + c.wob) * 0.07 + extra); // (5.16.0) hanging upright, a slight lean
-      else if (c.sp.v.sq === 'giant' || c.sp.v.sq === 'colossal') tg.rotate(-tilt * 0.4 + 0.12 + Math.sin(t * 0.5 + (c.wob || 0)) * 0.03 + extra * 0.5); // (7.4.17, owner) a giant squid never turns over: level or a little tilted, the mantle's tip a touch higher
+      else if (sqPose) tg.rotate(sqPose.th + Math.sin(t * 0.5 + (c.wob || 0)) * 0.03 + extra * 0.5); // (7.11.2) see above; (7.4.17) a giant never turns over
       else tg.rotate((c.sp.v.hab === 'drift' ? 0 : -tilt) + extra);
       let r;
       if (sqOn) { // (7.11.0) his place in the squid's own drawing space, for its tentacles and arms
         const M = tg.getTransform().inverse(), pd = B0.transformPoint(new DOMPoint(S(g.earl.x), Sy(g.earl.y - 0.3))), lp = M.transformPoint(pd);
-        Object.assign(squidState, { on: true, reach: c.sqFx.reach, grab: c.sqFx.grab, flash: c.sqFx.flash, tx: lp.x, ty: lp.y });
-        try { r = drawSpecies(tg, c.sp, Ld, c.phase, 1, c.wob); } finally { squidState.on = false; }
+        // (7.11.2, owner) holding him, its arms go round his body: his head-to-foot line and width in its own space (from last
+        // frame's drawing of him); the far arms drawn now, behind him, the near ones after him (heldDraw)
+        const held = !!(g.squidGrab && g.squidGrab.c === c);
+        let wrap = null; if (held) { // his frame: at (S(x), Sy(y)), mirrored by facing, turned by his angle; he lies along x, head forward
+          const E1 = g.earl, Hd = EARL_H * ppm, ca = Math.cos(E1.angle), sa = Math.sin(E1.angle), toL = (px, py) => M.transformPoint(B0.transformPoint(new DOMPoint(S(E1.x) + E1.facing * (px * ca - py * sa), Sy(E1.y) + px * sa + py * ca)));
+          const hh = toL(Hd * 0.36, 0), ff = toL(-Hd * 0.62, 0), mm = toL(-Hd * 0.1, 0), ss = toL(-Hd * 0.1, Hd * 0.15); wrap = { hx: hh.x, hy: hh.y, fx: ff.x, fy: ff.y, w: Math.hypot(ss.x - mm.x, ss.y - mm.y) }; }
+        Object.assign(squidState, { on: true, reach: c.sqFx.reach, grab: c.sqFx.grab, flash: c.sqFx.flash, tx: lp.x, ty: lp.y, wrap, part: held ? 'back' : 'all' });
+        if (held) this.heldDraw = { m: tg.getTransform(), sp: c.sp, Ld, phase: c.phase, wob: c.wob, st: { ...squidState, part: 'front' } };
+        try { r = drawSpecies(tg, c.sp, Ld, c.phase, 1, c.wob); } finally { squidState.on = false; squidState.wrap = null; squidState.part = 'all'; }
       } else r = c.variant ? this.drawVariant(tg, c.sp, c.variant, Ld, c.phase) : this.drawCached(tg, c.sp, Ld, c.phase, c.wob, isLive ? null : this.veilFor(c.y));
       tg.restore();
       if (Ld >= 6 && (c.variant || Ld > 150 || CACHE_SKIP.has(shape))) {
@@ -1314,7 +1336,7 @@ export class Renderer {
         }
         gear = { kind: tool.kind === 'trap' ? 'none' : tool.kind, tier: tool.tier, t, sweep: g.capture && g.capture.kind === tool.kind ? clamp(g.capture.t / g.capture.dur, 0, 1) : null,
           catchSp: g.netCatch, held: g.slurpHeld, bag: g.bag.map((sp) => ({ col: SPECIES_BY_ID[sp.id].v.c[0] })),
-          aimLocal, loaded: !(g.capture && g.capture.kind === 'tag'), flash: g.camFlash || 0, suit: e.suit, finLook: e.finLook, tankLook: e.tankLook, suitGlow: e.suitGlow };
+          aimLocal, loaded: !(g.capture && g.capture.kind === 'tag'), flash: g.camFlash || 0, toolK: 1 / EARL_SIZE, /* (7.11.2) the net and camera keep their size in metres */ suit: e.suit, finLook: e.finLook, tankLook: e.tankLook, suitGlow: e.suitGlow };
       }
       if (g.ashore) gear = { kind: 'none', tier: 0, t, suit: e.suit, bag: [], land: true, noTank: true, noMask: true, tankLook: e.tankLook, suitGlow: e.suitGlow, walk: g.ashore.walk || 0 }; // (7.4.17) on the island: as on deck
       if (g.aboard) { // on deck: tools stowed, boots on, no tank or mask; on the ladder: tank and mask still on, hands on the rungs
@@ -1347,6 +1369,8 @@ export class Renderer {
         this.temperDraw = { lv: T.tier === 'iron' ? 0.62 : T.tier === 'legendary' ? 0.85 : T.tier === 'exotic' ? 0.7 : 0.55, k: T.k, leg: T.tier === 'legendary' }; // laid over the scene later, after the deep's darkness (see the skill effects)
       } else this.temperDraw = null;
       ctx.restore();
+      // (7.11.2) the near arms of a squid holding him, over him
+      if (this.heldDraw) { const D = this.heldDraw; this.heldDraw = null; ctx.save(); ctx.setTransform(D.m); Object.assign(squidState, D.st, { on: true }); try { drawSpecies(ctx, D.sp, D.Ld, D.phase, 1, D.wob); } finally { squidState.on = false; squidState.wrap = null; squidState.part = 'all'; } ctx.restore(); }
       // (7.6.8, owner) Siphon: the squid of the tier where he is, mantle first along the jet, belly down whichever way
       // (never turned over, never more than 70 degrees off level); larger for the sub
       if (g.siphon && g.mode === 'play') { const Q = g.siphon, a = siphMix(Q)[1]; if (a > 0.01) { const sid = Q.A.siphon.sp, sp = sid === 'colossal' ? (this.colossalSp || (this.colossalSp = SPECIES.find((s2) => /colossal squid/i.test(s2.name)))) : SPECIES_BY_ID[sid];

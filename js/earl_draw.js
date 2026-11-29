@@ -377,9 +377,9 @@ export function drawEarl(ctx, L, kick, moving, lampCol, rim, gear) {
     if (toolA === null) toolA = gear.kind === 'net' ? lerp(hand.foreA - 0.5, Math.PI * 0.94, m) : hand.foreA;
     ctx.save(); ctx.translate(hand.hx, hand.hy); ctx.rotate(toolA);
     const r = gear.kind === 'net'
-      ? drawNet(ctx, u, gear.tier, gear.t, gear.sweep !== null && gear.sweep !== undefined ? Math.sin(gear.sweep * Math.PI) : 0, gear.catchSp)
+      ? drawNet(ctx, u * (gear.toolK || 1), gear.tier, gear.t, gear.sweep !== null && gear.sweep !== undefined ? Math.sin(gear.sweep * Math.PI) : 0, gear.catchSp)
       : gear.kind === 'tag' ? drawTagger(ctx, u, gear.tier, gear.t, pull, gear.loaded)
-      : gear.kind === 'cam' ? drawCamera(ctx, u, gear.tier, gear.t, gear.flash || 0)
+      : gear.kind === 'cam' ? drawCamera(ctx, u * (gear.toolK || 1), gear.tier, gear.t, gear.flash || 0)
       : drawSlurp(ctx, u, gear.tier, gear.t, pull, gear.held);
     ctx.restore();
     tip = { x: hand.hx + Math.cos(toolA) * r.tipX, y: hand.hy + Math.sin(toolA) * r.tipX };

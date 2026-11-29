@@ -2,7 +2,7 @@ const FAST_IDS = new Set([42, 43, 44, 39, 40, 41, 82, 52, 45, 185, 186, 187]); /
 // Catching animals alive: the net and the slurp gun, the specimen bag, the sub's tank, and what
 // happens to an animal between the catch and the sale (handling, time, coming up too fast).
 import { LEGENDARY, PROTECTED } from './specimens.js';
-import { clamp, dist } from './util.js';
+import { clamp, dist, EARL_SIZE } from './util.js';
 import { pressureTolerance } from './specimens.js';
 import { SPECIES_BY_ID } from './species.js';
 import { WEIGHT, gear, owns, statValue } from './economy.js';
@@ -91,7 +91,7 @@ export function activeTool(g) {
 export function handPos(g) {
   const e = g.earl;
   const swim = Math.abs(Math.cos(e.angle)); // 1 swimming flat, ~0.4 upright
-  return { x: e.x + e.facing * (0.17 + 0.17 * swim), y: e.y + 0.03, fx: e.facing };
+  return { x: e.x + e.facing * (0.17 + 0.17 * swim) * EARL_SIZE, y: e.y + 0.03 * EARL_SIZE, fx: e.facing }; // (7.11.2) his hand where it is drawn
 }
 
 // (7.4.0, owner) reach is a multiple of the hand net's (range 1.1 = 1x): the hoop catches what it passes over, and a

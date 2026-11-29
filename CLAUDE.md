@@ -625,3 +625,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   leans in (render.js grabK) so the fight reads on a phone. Squids spawn only in open water (never in a wall).
 - (7.11.1, owner) The Humboldt pack warns first: it circles him, flashing, 8-12 s before the first strike. A hit is a dark
   blood pulse in from the screen's edges (never a bright red sheet); blood is dark and thin, spreading as it drifts.
+- (7.11.2, owner) Sizes: the diver is drawn as a 1.6-1.7 m diver (util.js EARL_SIZE 1.4; was 1.0), what he holds keeps
+  its size in metres (gear.toolK; capture.js handPos scales with him), so the net catches what it shows. Animals are drawn a
+  little larger than life, the big ones most (render.js fishDrawLen: x1.1 to x1.2; small ones at least 0.14 m + 0.7 x, a
+  hatchetfish 18 cm): a Humboldt (220 cm listed, about 1.6 m) about his length, a great white about three times it. The view
+  is 19-22 m across in the water, 32 m in the sub. Pressure is a line centred under the radar (depth, radar, pressure in one
+  column). Squids swim as squids: mantle first, tilted along their way (render.js sqPose), arms first only to stalk, strike,
+  dart or hold; holding him a squid hangs under him mantle down (a giant leaning, never on end), its arms wrapped round his
+  body (creatures_draw.js wrapPts: up to the near edge, across him, curled behind), drawn in two passes (far arms and body
+  before him, near arms and tentacles after: render.js heldDraw). Startled squid ink (Siphon's threads, squids.js inkBurst):
+  a giant always as it lets go or is lit, a Humboldt seldom (20 % on release, 15 % on a miss).

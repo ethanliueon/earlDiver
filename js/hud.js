@@ -983,7 +983,7 @@ e.inSub ? [
     const UU = (this.pxPt || 1.5) * (this.U || 1), rx0 = W - 8 * UU /* (7.10.0, owner) out toward the edge: the settings coin is gone */, CW = 212 * s, cx0 = rx0 - CW, ccx = cx0 + CW / 2;
     this.colX = ccx; this.journalHot = null; this.chartHot = null;
     
-    const notes = []; // [text, colour]
+    const notes = []; let pressNote = null; // [text, colour]
     let yy = pad;
     if (!aboard) {
     const onTank = e.inSub && g.sub.o2 <= 0; // an empty cabin: the gauge shows his own tank
@@ -1063,11 +1063,12 @@ e.inSub ? [
         ctx.font = `700 ${24 * s}px ${HUDF}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 6 * s; ctx.fillStyle = '#efe8d2';
         ctx.fillText('Your air', wx, wy); ctx.font = `500 ${18 * s}px ${HUDF}`; ctx.fillStyle = 'rgba(239,232,210,0.85)'; ctx.fillText('come up before it runs out', wx, wy + 28 * s);
         ctx.restore(); }
+      pressNote = null; // (7.11.2, owner) the pressure stands alone, centred under the radar (depth, radar, pressure in one column)
       yy = base + 9 * 0.88 * UU - 20 * s; /* (7.10.10, owner) the radar's top always the same gap under the depth as the big button's to the small ones round it (9 of the controls' units); nothing ever moves it */
       // (6.3.0) the pressure he is under, once he feels it: how much faster his air goes (the same curve for every suit,
       // by metres past its depth). Cream at first, slowly rust as it climbs; never a warning colour
       if (!e.inSub && !aboard && (g.diverPress || 1) > 1.05) { const pm = g.diverPress, k3 = clamp((pm - 1) / 6, 0, 1); 
-        notes.unshift([`Pressure \u00d7${pm < 10 ? pm.toFixed(1) : Math.round(Math.min(pm, 1e6)).toLocaleString('en-US')}`, `rgb(${Math.round(lerp(cr, 196, k3))},${Math.round(lerp(cg, 120, k3))},${Math.round(lerp(cb, 84, k3))})`]); } /* (7.10.10) with the notes beside the radar, never under the depth (it pushed the radar down) */
+        pressNote = ([`Pressure \u00d7${pm < 10 ? pm.toFixed(1) : Math.round(Math.min(pm, 1e6)).toLocaleString('en-US')}`, `rgb(${Math.round(lerp(cr, 196, k3))},${Math.round(lerp(cg, 120, k3))},${Math.round(lerp(cb, 84, k3))})`]); } /* (7.10.10) with the notes beside the radar, never under the depth (it pushed the radar down) */
       if ((g.loadKg || 0) > 10 && !e.inSub) notes.push([`Heavy: ${Math.round(g.loadKg)} kg`, '#f06a5c']);
       const py = pad - 8 * s;
       // hidden: a small leaf at the plate's left
@@ -1109,6 +1110,7 @@ e.inSub ? [
     const room = this.arcTop ? (this.arcTop - (yy + 8 * s) - 10 * s) / 2 : 88 * s, rrT = Math.max(32 * s, Math.min(57.6 * s, room - 6 * s)) /* (7.10.8, owner) the radar 20 % smaller */, rcyT = yy + 20 * s + rrT; // (6.3.0) a little smaller, and lower // (5.6.9b) 44 to 56; (5.9.6) 66; (5.13.0) 88
     const notesAt = { x: W - 8 * (this.pxPt || 1.5) * (this.U || 1) - 2 * rrT - 14 * s, y: yy + 20 * s + (sonarOn ? 80 * s : 0) };
     if (sonarOn) this.drawSonar(ctx, g, notesAt.x, yy + 20 * s, s); // (5.15.6) on a phone the notes stand to the left of the radar, clear of the buttons
+    if (pressNote) { const rcx = W - 8 * (this.pxPt || 1.5) * (this.U || 1) - rrT; ctx.save(); ctx.font = `600 ${17 * s}px ${HUDF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 5 * s; ctx.shadowOffsetY = 1; ctx.fillStyle = pressNote[1]; ctx.fillText(pressNote[0], rcx, rcyT + rrT + 6 * s); ctx.restore(); }
     yy = rcyT + rrT + 16 * s;
     // ---------- the words: under the instrument, centred on it ----------
     {

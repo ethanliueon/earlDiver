@@ -1546,6 +1546,21 @@ function squidLimb(ctx, pts, w0, w1, col, o = {}) {
       const r = Math.max(0.3, W[i] * (onClub ? 0.13 : 0.16));
       for (const off of onClub && o.clubSuckers ? [0.12, 0.32] : [0.3]) { const x = pts[i][0] + N[i][0] * W[i] * off, y = pts[i][1] + N[i][1] * W[i] * off; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); } } }
 }
+// (7.11.2, owner) an arm round his body, not touching him: from its root (bx, by) up to the near edge of his body at a fraction
+// f of his length (head 0, feet 1), across him to the far edge, and curled round behind. W is his line and half-width in the
+// squid's own drawing space (render.js); n+1 points, like the arm's own
+function wrapPts(W, bx, by, f, n, side) {
+  const px = W.hx + (W.fx - W.hx) * f, py = W.hy + (W.fy - W.hy) * f, al = Math.hypot(W.fx - W.hx, W.fy - W.hy) || 1, ax = (W.fx - W.hx) / al, ay = (W.fy - W.hy) / al;
+  let nx = -ay, ny = ax; if (nx * (px - bx) + ny * (py - by) < 0) { nx = -nx; ny = -ny; } // pointing away from the squid: its far side
+  const w = W.w * 1.08, N = [px - nx * w, py - ny * w], F = [px + nx * w + ax * w * 0.2 * side, py + ny * w + ay * w * 0.2 * side], C = [F[0] - nx * w * 0.7 + ax * w * 0.5 * side, F[1] - ny * w * 0.7 + ay * w * 0.5 * side];
+  const M = [(bx + N[0]) / 2 - nx * w * 0.4, (by + N[1]) / 2 - ny * w * 0.4], out = [];
+  for (let i = 0; i <= n; i++) { const u = i / n; let x, y;
+    if (u < 0.55) { const q = u / 0.55; x = (1 - q) * (1 - q) * bx + 2 * q * (1 - q) * M[0] + q * q * N[0]; y = (1 - q) * (1 - q) * by + 2 * q * (1 - q) * M[1] + q * q * N[1]; }
+    else if (u < 0.82) { const q = (u - 0.55) / 0.27, bow = Math.sin(q * Math.PI) * w * 0.12; x = N[0] + (F[0] - N[0]) * q + ax * bow * side; y = N[1] + (F[1] - N[1]) * q + ay * bow * side; }
+    else { const q = (u - 0.82) / 0.18, K = [F[0] + nx * w * 0.35, F[1] + ny * w * 0.35]; x = (1 - q) * (1 - q) * F[0] + 2 * q * (1 - q) * K[0] + q * q * C[0]; y = (1 - q) * (1 - q) * F[1] + 2 * q * (1 - q) * K[1] + q * q * C[1]; }
+    out.push([x, y]); }
+  return out;
+}
 function drawGiantSquid(ctx, L, v, t) {
   const col = v.sq === 'colossal', wv = (k, a) => Math.sin(t * 1.6 - k * a);
   const P = col ? { m0: '#4a1612', m1: '#6e2418', m2: '#8e3a2a', belly: '#a86a58', fin: '#5a1c16', arm: '#5e1e16', armLit: '#8a3a2c', sucker: '#d8b8a0' }
@@ -1554,17 +1569,20 @@ function drawGiantSquid(ctx, L, v, t) {
   const mt = -0.5 * L, mh = (col ? -0.02 : -0.08) * L, H = L * (col ? 0.11 : 0.06), head = mh + L * 0.06, armEnd = head + L * (col ? 0.17 : 0.22);
   const pulse = 1 + Math.sin(t * 2.2) * 0.04; // the mantle's jet: it swells and squeezes
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // (7.11.2) holding him: 'back' pass (body and far arms, before him), 'front' (tentacles and near arms, over him)
+  const part = squidState.on && squidState.part || 'all', WR = squidState.on && squidState.grab > 0 ? squidState.wrap : null;
   // the two feeding tentacles, behind everything: long, thin, slowly waving, each ending in a club of suckers
-  for (const side of [-1, 1]) {
+  if (part !== 'back') for (const side of [-1, 1]) {
     const pts = []; const tEnd = L * 0.5 - L * 0.04;
     const SQ = squidState.on ? squidState : null, rk = SQ ? SQ.reach : 0, gx = SQ ? SQ.tx + side * H * 0.12 : 0, gy = SQ ? SQ.ty + side * H * 0.1 : 0;
     for (let i = 0; i <= 24; i++) { const u = i / 24, x0 = head + (tEnd - head) * u, y0 = side * H * 0.18 + side * H * 0.35 * u + Math.sin(t * 1.3 - u * 5 + side) * H * 0.9 * u;
       // (7.11.0) shot out at him: a straight strike along the line to him, a little sag in the middle, the club at him
       const x1 = head + (gx - head) * u, y1 = side * H * 0.12 * (1 - u) + gy * u + Math.sin(u * Math.PI) * H * 0.4 * side;
       pts.push([lerp2(x0, x1, rk), lerp2(y0, y1, rk)]); }
+    if (WR) { const wp = wrapPts(WR, head, side * H * 0.12, side > 0 ? 0.18 : 0.26, 24, side); for (let i = 0; i <= 24; i++) { const w = squidState.grab * Math.min(1, (i / 24) * 1.3); pts[i] = [lerp2(pts[i][0], wp[i][0], w), lerp2(pts[i][1], wp[i][1], w)]; } } // (7.11.2) the clubs round his chest
     squidLimb(ctx, pts, H * 0.16, H * 0.07, shade(P.arm, -0.1), { lit: rgba(P.armLit, 0.35) }); // (7.11.1) a tapered stalk, not a stroke
     const [cx, cy] = pts[pts.length - 1], [px, py] = pts[pts.length - 3], ang = Math.atan2(cy - py, cx - px);
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang); if (WR) { const k = 1 - 0.6 * squidState.grab; ctx.scale(k, k * 0.8); } // (7.11.2) wrapped round him, the club lies flat on him
     ctx.fillStyle = P.arm; ctx.beginPath(); ctx.moveTo(-L * 0.05, 0); ctx.quadraticCurveTo(-L * 0.02, -H * 0.26, L * 0.03, -H * 0.06); ctx.quadraticCurveTo(L * 0.045, 0, L * 0.03, H * 0.04); ctx.quadraticCurveTo(-L * 0.02, H * 0.2, -L * 0.05, 0); ctx.fill(); // the club
     ctx.fillStyle = P.sucker; for (let k = 0; k < 7; k++) { ctx.beginPath(); ctx.arc(-L * 0.035 + k * L * 0.01, H * 0.02 * (k % 2 ? 1 : -1), Math.max(0.5, H * 0.035 * (1 - Math.abs(k - 3) / 5)), 0, TAU); ctx.fill(); }
     ctx.restore();
@@ -1574,13 +1592,15 @@ function drawGiantSquid(ctx, L, v, t) {
     const y0 = (k - 1.5) * H * 0.2, len = (armEnd - head) * (0.9 + (k % 2) * 0.12), n = 14, pts = [];
     const SQ = squidState.on ? squidState : null, gk = SQ ? SQ.grab : 0;
     for (let i = 0; i <= n; i++) { const u = i / n; let x = head + len * u, y = y0 * (1 + u * 1.4) + wv(k, 3) * H * 0.5 * u * u + Math.sin(t * 2.4 + k * 1.7 + u * 4) * H * 0.18 * u;
-      if (gk > 0) { const w = gk * u * u, an = (k / 4) * Math.PI + (front ? 0.3 : 1.1); x = lerp2(x, SQ.tx + Math.cos(an) * H * 0.9, w); y = lerp2(y, SQ.ty + Math.sin(an) * H * 1.4, w); } /* cupped round him */ // (7.11.0) the arms closed round him
+      if (gk > 0 && !WR) { const w = gk * u * u, an = (k / 4) * Math.PI + (front ? 0.3 : 1.1); x = lerp2(x, SQ.tx + Math.cos(an) * H * 0.9, w); y = lerp2(y, SQ.ty + Math.sin(an) * H * 1.4, w); } /* cupped round him */ // (7.11.0) the arms closed round him
       pts.push([x, y]); }
+    if (WR) { const F = 0.3 + (k % 1 > 0 ? (k - 0.4) * 0.14 : k * 0.14 + 0.06), wp = wrapPts(WR, head, y0, Math.min(0.8, F), n, k < 2 ? 1 : -1); for (let i = 0; i <= n; i++) { const w = gk * Math.min(1, (i / n) * 1.6); pts[i] = [lerp2(pts[i][0], wp[i][0], w), lerp2(pts[i][1], wp[i][1], w)]; } } // (7.11.2) round his body
     const w0 = L * (col ? 0.022 : 0.016) * (front ? 1 : 0.85); // thick at the head, as a real squid's arms are
     squidLimb(ctx, pts, w0, w0 * 0.1, front ? P.arm : shade(P.arm, -0.2), front ? { sucker: P.sucker, lit: rgba(P.armLit, 0.6) } : {}); // (7.11.1) one tapered limb
     if (front) {
       if (col) { ctx.strokeStyle = '#e8dcc0'; ctx.lineWidth = Math.max(0.4, w0 * 0.08); for (let i = 3; i < n - 2; i += 3) { const u = i / n, hx = pts[i][0], hy = pts[i][1] + w0 * 0.36 * (1 - u * 0.8), hr = w0 * 0.22 * (1 - u * 0.6); ctx.beginPath(); ctx.arc(hx, hy + hr * 0.6, hr, Math.PI * 1.15, Math.PI * 1.95); ctx.stroke(); } } } // the colossal's swivelling hooks
   };
+  if (part === 'front') { for (const k of [0.4, 1.3, 2.2, 3.1]) arm(k, true); ctx.lineCap = 'butt'; return; }
   for (const k of [0, 1, 2, 3]) arm(k, false); // eight arms: four behind
   // the fins at the mantle's tip, rippling: small and rhombic on the giant, huge and rounded on the colossal
   const fl = L * (col ? 0.17 : 0.07), fw = H * (col ? 1.25 : 0.75), fx0 = mt + L * 0.01, fwave = Math.sin(t * 3) * 0.18;
@@ -1607,7 +1627,7 @@ function drawGiantSquid(ctx, L, v, t) {
   ctx.fillStyle = '#1a1612'; ctx.beginPath(); ctx.arc(ex + er * 0.05, ey, er * 0.72, 0, TAU); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,240,0.6)'; ctx.beginPath(); ctx.arc(ex - er * 0.25, ey - er * 0.3, er * 0.16, 0, TAU); ctx.fill();
   ctx.strokeStyle = 'rgba(30,6,4,0.6)'; ctx.lineWidth = Math.max(0.4, er * 0.08); ctx.beginPath(); ctx.arc(ex, ey, er, 0, TAU); ctx.stroke();
-  for (const k of [0.4, 1.3, 2.2, 3.1]) arm(k, true); // and four in front
+  if (part !== 'back') for (const k of [0.4, 1.3, 2.2, 3.1]) arm(k, true); // and four in front
   ctx.lineCap = 'butt';
 }
 function drawSquid(ctx, L, v, t, swim) {
@@ -1627,8 +1647,9 @@ function drawSquid(ctx, L, v, t, swim) {
     const an = (k / 8) * TAU + 0.4, rx = L * 0.06, ry = L * 0.12, spr = 1 - gk * 0.75; // the tips close on him in a tight ring, the arms drawn together
     for (let i = 0; i <= n; i++) { const u = i / n, c = Math.max(0, (u - 0.72) / 0.28);
       let x = hx - len * u + len * 0.1 * c * c, y = y0 + sp * H * 0.5 * u * spr + Math.sin(t * 2.4 + k * 1.3 - u * 4) * H * 0.22 * u * u - sp * H * 0.45 * c * c * spr;
-      if (gk > 0) { const w = gk * u * u * (3 - 2 * u); x = lerp2(x, SQ.tx + Math.cos(an) * rx * (0.6 + 0.4 * u), w); y = lerp2(y, SQ.ty + Math.sin(an) * ry * (0.6 + 0.4 * u), w); }
+      if (gk > 0 && !SQ.wrap) { const w = gk * u * u * (3 - 2 * u); x = lerp2(x, SQ.tx + Math.cos(an) * rx * (0.6 + 0.4 * u), w); y = lerp2(y, SQ.ty + Math.sin(an) * ry * (0.6 + 0.4 * u), w); }
       pts.push([x, y]); }
+    if (gk > 0 && SQ.wrap) { const F = front ? [0.3, 0.42, 0.54, 0.66][(k - 1) / 2] : [0.36, 0.48, 0.6, 0.72][k / 2], wp = wrapPts(SQ.wrap, hx, y0, F, n, k % 4 < 2 ? 1 : -1); for (let i = 0; i <= n; i++) { const w = gk * Math.min(1, (i / n) * 1.6); pts[i] = [lerp2(pts[i][0], wp[i][0], w), lerp2(pts[i][1], wp[i][1], w)]; } } // (7.11.2) round his body
     squidLimb(ctx, pts, H * (hum ? 0.22 : 0.17) * (front ? 1 : 0.85), H * 0.015, front ? shade(v.c[0], k % 2 ? -0.06 : 0.03) : shade(v.c[0], -0.25), front ? { sucker: rgba(v.c[1], 0.85), lit: rgba(v.c[1], 0.35) } : {});
   };
   const tentacle = (side) => {
@@ -1637,12 +1658,16 @@ function drawSquid(ctx, L, v, t, swim) {
       const x0 = hx - len * u, y0 = side * (H * 0.04 + H * 0.25 * u) + Math.sin(t * 1.7 + side - u * 3) * H * 0.3 * u;
       const x1 = hx + (gx - hx) * u, y1 = side * H * 0.04 * (1 - u) + gy * u + Math.sin(u * Math.PI) * H * 0.2 * side; // shot out at him, nearly straight
       pts.push([lerp2(x0, x1, rk), lerp2(y0, y1, rk)]); }
+    if (gk > 0 && SQ.wrap) { const wp = wrapPts(SQ.wrap, hx, side * H * 0.04, side > 0 ? 0.16 : 0.22, n, side); for (let i = 0; i <= n; i++) { const w = gk * Math.min(1, (i / n) * 1.4); pts[i] = [lerp2(pts[i][0], wp[i][0], w), lerp2(pts[i][1], wp[i][1], w)]; } } // (7.11.2) the clubs round his chest
     squidLimb(ctx, pts, H * (hum ? 0.11 : 0.08), H * 0.045, shade(v.c[0], -0.04), { club: 0.74, cw: H * 0.15 * (1 + rk * 0.35), sucker: rgba(v.c[1], 0.9), clubSuckers: true, lit: rgba(v.c[1], 0.3) });
   };
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // (7.11.2) holding him it is drawn in two passes: 'back' (its body and far arms, before him), 'front' (the near arms and the
+  // tentacles over him, with its head again so they spring from it)
+  const part = SQ && SQ.part || 'all', headEye = () => { ctx.fillStyle = shade(v.c[0], 0.05); ctx.beginPath(); ctx.ellipse(-L * 0.11, 0, L * 0.06, H * 0.42, 0, 0, TAU); ctx.fill(); eye(ctx, -L * 0.1, -H * 0.05, Math.max(1, H * (col ? 0.4 : v.giant ? 0.32 : 0.2)), col ? '#4a4a40' : '#c8c0a0'); };
+  if (part === 'front') { tentacle(-1); tentacle(1); for (const k of [1, 3, 5, 7]) arm(k, true); headEye(); ctx.lineCap = 'butt'; return; }
   for (const k of [0, 2, 4, 6]) arm(k, false); // the far arms, in shadow
-  tentacle(-1); tentacle(1);
-  for (const k of [1, 3, 5, 7]) arm(k, true);
+  if (part !== 'back') { tentacle(-1); tentacle(1); for (const k of [1, 3, 5, 7]) arm(k, true); }
   ctx.lineCap = 'butt';
   // fins at the rear
   ctx.fillStyle = rgba(v.c[0], 0.75);

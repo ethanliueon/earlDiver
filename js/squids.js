@@ -54,7 +54,17 @@ export function squidEncounters(g, dt, SP) {
   }
 }
 
+// (7.11.2, owner) a squid's ink, let out as it flees (Siphon's threads and veils, g.inkPuffs): a few puffs along the way it
+// jets off, from its mantle's end. Squid ink when startled; a Humboldt rarely is
+export function inkBurst(g, x, y, len, ang) {
+  const P = g.inkPuffs || (g.inkPuffs = []), n = 4 + Math.min(6, Math.round(len * 1.2));
+  for (let i = 0; i < n; i++) { const k = i / n; P.push({ x: x - Math.cos(ang) * len * (0.3 + k * 1.6) + (Math.random() - 0.5) * len * 0.3, y: y - Math.sin(ang) * len * (0.3 + k * 1.6) + (Math.random() - 0.5) * len * 0.3, t: -k * 0.5, r: Math.min(1.4, 0.25 + len * 0.18) * (0.7 + Math.random() * 0.6), s: Math.random() * 100, d: ang + Math.PI }); }
+}
+const inkFlee = (g, c, from) => { const a = Math.atan2(c.y - from.y, c.x - from.x); inkBurst(g, c.x, c.y, c.len, a); };
+
 export function updateSquids(g, dt) {
+  // ink from ordinary squid startled by him (fauna.js queues them: it has no g)
+  if (g.fauna.inks && g.fauna.inks.length) { for (const q of g.fauna.inks) inkBurst(g, q.x, q.y, q.len, q.a); g.fauna.inks.length = 0; }
   const e = g.earl, rng = g.rng, mv = g.lastMove || { x: 0, y: 0 };
   const protectedNow = !!(g.protection || g.hunterWard || g.homeSafe || g.siphon || (e.legends && e.legends.has('faithless')));
   const flash = g.time - (g.lampFlashT ?? -99) < 0.45;
@@ -71,7 +81,7 @@ export function updateSquids(g, dt) {
     if (Q.s !== 'grab' && Q.s !== 'strike') { fx.reach = Math.max(0, fx.reach - dt * 2.5); fx.grab = Math.max(0, fx.grab - dt * 3); }
     if (Q.s !== 'leave' && (protectedNow || e.inSub || g.aboard || g.concealed)) { Q.s = 'leave'; Q.t = 0; if (G && G.c === c) G = g.squidGrab = null; continue; }
     // the giants keep out of bright light: lit in his beam (or a flare), they back off
-    if (!hum && Q.s !== 'leave' && Q.s !== 'grab' && e.lampOn && d < 22) { Q.s = 'leave'; Q.t = 0; continue; }
+    if (!hum && Q.s !== 'leave' && Q.s !== 'grab' && e.lampOn && d < 22) { Q.s = 'leave'; Q.t = 0; inkFlee(g, c, e); continue; } // (7.11.2) startled by the light, it inks as it goes
     switch (Q.s) {
       case 'approach': {
         const R = hum ? Q.r : reachOf(c) * 1.1; /* (7.11.1) a giant comes to just past its tentacles' reach, inside where it starts to stalk */ const tx = e.x + Math.cos(Q.ang) * R, ty = e.y + Math.sin(Q.ang) * R * 0.6;
@@ -120,13 +130,14 @@ export function updateSquids(g, dt) {
       case 'leave': {
         const sx = Math.sign(c.x - e.x) || 1; c.ctrl = { x: c.x + sx * 25, y: clamp(c.y + (hum ? -2 : 6), 2, g.world.floorAt(c.x) - 4), speed: hum ? 6 : 2.5 };
         if (Q.t > 7) { c.squid = null; c.hunting = false; c.ctrl = null; }
+        c.held = false;
         break;
       }
     }
   }
   if (!G) return;
   // ---- held: dragged down; the suckers cut; the bite; fought free ----
-  const c = G.c, K = KIND[c.sp.id], fx = c.sqFx;
+  const c = G.c, K = KIND[c.sp.id], fx = c.sqFx, hum0 = c.sp.id === HUMBOLDT;
   G.t += dt; fx.reach = 1; fx.grab = Math.min(1, fx.grab + dt * 3);
   const floor = g.world.floorAt(e.x), dragged = Math.max(0, e.y - G.y0);
   const canFight = dragged > K.free || (c.sp.id === GIANT && G.t > 4);
@@ -134,10 +145,14 @@ export function updateSquids(g, dt) {
   const up = Math.max(0, -(mv.y || 0)) * Math.max(1, e.boostNow || 1);
   G.strain = Math.max(0, G.strain + dt * (up - 0.35 + (c.sp.id !== HUMBOLDT && e.lampOn ? 0.6 : 0)));
   const free = flash || (canFight && (G.strain > 1.8 * grip || rng() < dt * 0.06 * (1 - grip))) || dragged > 130 || e.y > floor - 2 || G.t > 40;
-  if (free) { g.squidGrab = null; g.dragged = false; (g.says = g.says || []).push({ text: 'Torn free', t: 0 }); leaveAll(c.gid, 60); return; }
+  if (free) { if (!hum0 || rng() < 0.2) inkFlee(g, c, e); /* (7.11.2) a giant always inks as it lets go; a Humboldt rarely */ g.squidGrab = null; g.dragged = false; (g.says = g.says || []).push({ text: 'Torn free', t: 0 }); leaveAll(c.gid, 60); return; }
   e.y = Math.min(floor - 1.5, e.y + K.pull * grip * dt); e.vy = Math.max(e.vy || 0, 0); e.vx *= 0.9;
-  // the squid on him: head end at him, its body below and to its side, arms closed round him
-  c.x = e.x + G.side * c.len * 0.55; c.y = e.y + c.len * 0.3; c.dir = G.side > 0 ? -1 : 1; c.vx = c.vy = 0;
+  // (7.11.2, owner) the squid under him, mantle down and arms up round his body, jetting down as it drags him: a Humboldt
+  // nearly upright, a giant leaning (render.js points its arms at him); its head end a little into his body, so the arms wrap
+  const phi = hum0 ? 0.28 : 0.62, D = hum0 ? c.len * 0.42 : c.len * 0.2 + 0.4;
+  const tx = e.x + G.side * Math.sin(phi) * D, ty = e.y + Math.cos(phi) * D;
+  if (G.t < 0.6) { const k = Math.min(1, dt * 6); c.x += (tx - c.x) * k; c.y += (ty - c.y) * k; } else { c.x = tx; c.y = ty; } /* swung under him as it takes hold */
+  c.dir = G.side > 0 ? -1 : 1; c.vx = 0; c.vy = K.pull * grip; c.held = true;
   G.cutT -= dt; if (G.cutT <= 0) { G.cutT = 2; g.hurt(1, c.sp, 'cut', { hp: K.cut }); }
   if (K.maw && !G.bit && G.t > 4) { G.bit = true; g.hurt(1, c.sp, 'maw', K.maw); }
   g.threat = c;

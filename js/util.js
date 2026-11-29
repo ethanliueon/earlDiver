@@ -7,6 +7,9 @@ export const smooth = (t) => t * t * (3 - 2 * t);
 export const smoothstep = (a, b, v) => smooth(invLerp(a, b, v));
 export const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
 export const TAU = Math.PI * 2;
+// (7.11.2, owner) the diver drawn at a real diver's size in the water (his figure is 1.37 of this, fins and all; was 1.0, about
+// six tenths of real). What he holds keeps its own size in metres (render.js gear.toolK), so the net catches what it shows.
+export const EARL_SIZE = 1.4; // (7.11.2, owner) a 1.6-1.7 m diver, fins beyond
 
 export function angleLerp(a, b, t) {
   let d = ((b - a + Math.PI) % TAU + TAU) % TAU - Math.PI;
