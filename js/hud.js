@@ -4,7 +4,7 @@ import { drawBagIcon, drawTankIcon, drawChamberIcon } from './coin_art.js';
 import { parsePrompt, dymo, brassBezel, oliveNine, HUDF } from './fittings.js';
 import { lockerTexture } from './textures.js';
 import { drawCoin, drawCash, drawTile, drawBang } from './coins.js';
-import { drawPlate } from './hud_plate.js';
+import { drawPlate, piece } from './hud_plate.js';
 import { abilityState, whyNot, cooldownLeft, minLeft, MIN_CD, fmtLeft, withSlot } from './abilities.js';
 import { drawNet3, drawCam3 } from './gear_art.js';
 import { drawHourglass, drawPowerBadge, POWER_EMBLEMS } from './coin_art.js';
@@ -639,6 +639,7 @@ e.inSub ? [
     // top right corner, where a phone game keeps it; the depth moves left to make room (this.gearSpace)
     { const ch = 0, my = 0; // (7.10.0, owner) the anglerfish plate (hud_plate.js) in place of the money's steel plate
       const plusStud = (qx, qy, key, QR) => { const qr = QR; ctx.save(); const pd = pressFx(key, qx, qy, qr), oy = pd ? 0.9 * u : 0;
+        { const im = piece('plus_stud'); if (im) { ctx.restore(); ctx.save(); /* (7.13.4, owner) the painted stud from the owner's picture: pressed, it sinks and brightens */ if (pd) ctx.filter = 'brightness(1.25)'; ctx.drawImage(im, qx - qr, qy - qr + oy, qr * 2, qr * 2); ctx.restore(); hot(qx - qr - 6 * u, qy - qr - 6 * u, qr * 2 + 12 * u, qr * 2 + 12 * u, key); return; } }
         ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 4 * u; ctx.shadowOffsetY = (pd ? 0.6 : 1.8) * u; ctx.fillStyle = '#1b1e15'; ctx.beginPath(); ctx.arc(qx, qy + oy * 0.4, qr + 1.6 * u, 0, TAU); ctx.fill(); ctx.restore(); ctx.save();
         const sg = ctx.createRadialGradient(qx - qr * 0.35, qy - qr * 0.45 + oy, qr * 0.1, qx, qy + oy, qr); sg.addColorStop(0, pd ? '#6a6a48' : '#8f8a5e'); sg.addColorStop(0.55, pd ? '#4b4c34' : '#5f6143'); sg.addColorStop(1, '#2c2f20');
         ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(qx, qy + oy, qr, 0, TAU); ctx.fill();
@@ -652,9 +653,9 @@ e.inSub ? [
       this.plate = PL; this.plateSeen = true; this.moneyTextX = PL.sumEnd; this.moneyRowBottom = PL.bottom; this.moneyAt = { x: (PL.x0 + 300 * PL.K + this.safeL) * kx, y: (PL.bottom + 2 * u + this.safeT) * kx }; /* (7.10.1) a sum paid shows under the money row, never over the pearls */
       const nowP = performance.now() / 1000, FL = (this.pFly || []).filter((f) => nowP - f.t0 < 1.5); this.pFly = FL;
       const pend = FL.reduce((a, f) => a + Math.round(f.n * (1 - Math.min(1, Math.max(0, (nowP - f.t0 - 0.55) / 0.7)))), 0);
-      { const pr = PL.pearlAt.r, py = PL.pearlAt.y, im = hudIcon('pearl'), ptxt = String(Math.max(0, Math.floor((P.pearls || 0) - pend)).toLocaleString('en-US'));
-        ctx.save(); ctx.font = `700 ${10.5 * u}px ${HUDF}`; const pcx = PL.pearlAt.x, ptx = PL.countX;
-        if (im) { const bump = FL.some((f) => { const k = nowP - f.t0; return k > 0.6 && k < 1.35; }) ? 1 + 0.12 * Math.sin(nowP * 30) : 1; ctx.drawImage(im, pcx - pr * 1.2 * bump, py - pr * 1.2 * bump, pr * 2.4 * bump, pr * 2.4 * bump); }
+      { const pr = PL.pearlAt.r, py = PL.pearlAt.y, im = piece('pearl_hud') || hudIcon('pearl') /* (7.13.4) the owner's painted pearl */, ptxt = String(Math.max(0, Math.floor((P.pearls || 0) - pend)).toLocaleString('en-US'));
+        ctx.save(); ctx.font = PL.sumFont || `700 ${10.5 * u}px ${HUDF}`; const pcx = PL.pearlAt.x, ptx = PL.countX, ps = piece('pearl_hud') ? 1 : 1.2;
+        if (im) { const bump = FL.some((f) => { const k = nowP - f.t0; return k > 0.6 && k < 1.35; }) ? 1 + 0.12 * Math.sin(nowP * 30) : 1; ctx.drawImage(im, pcx - pr * ps * bump, py - pr * ps * bump, pr * 2 * ps * bump, pr * 2 * ps * bump); }
         if (im && FL.length) { const T = ctx.getTransform(), LW = ctx.canvas.width / (T.a || 1), LH = ctx.canvas.height / (T.d || 1), sx = LW / 2, sy = LH * 0.36;
           for (const f of FL) { const k = nowP - f.t0, ap = Math.min(1, k / 0.18), out = k > 1.15 ? Math.max(0, 1 - (k - 1.15) / 0.3) : 1;
             if (k < 0.75) { ctx.save(); ctx.globalAlpha = ap * Math.min(1, (0.75 - k) / 0.2); const sc = 0.8 + 0.2 * ap; ctx.font = `700 ${22 * u * sc}px ${HUDF}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; const tw = ctx.measureText('+' + f.n).width, R2 = 13 * u * sc;

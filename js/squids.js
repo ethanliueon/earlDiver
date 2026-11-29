@@ -36,9 +36,9 @@ export function squidEncounters(g, dt, SP) {
   else if (e.y >= 700 && e.y < 1000) { id = GIANT; rate = lamp ? 0.04 : 0.55; }
   else if (e.y >= 1000 && e.y < 2200) { id = COLOSSAL; rate = lamp ? 0.04 : 0.45; }
   if (g.concealed || g.protection || g.hunterWard || g.homeSafe || (e.legends && e.legends.has('faithless'))) rate = 0;
-  g.squidT = (g.squidT ?? 45) - dt * rate;
+  g.squidT = (g.squidT ?? 240) - dt * rate; // (7.13.4, owner) rare: on average one encounter every 5-10 minutes in their water (was every 50-100 s)
   if (g.squidT > 0 || !id) return;
-  const rng = g.rng; g.squidT = rng.range(50, 100);
+  const rng = g.rng; g.squidT = rng.range(300, 600);
   const sp = SP[id]; if (!sp) return;
   // (7.11.1) from open water on either side: never inside the west wall, a cliff or the floor
   let side = rng() < 0.5 ? -1 : 1, x = e.x + side * rng.range(30, 38);
