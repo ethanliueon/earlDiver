@@ -4026,7 +4026,7 @@ export class Renderer {
       const sv = this.slushHalo ? this.slushHalo.v : 0; // (7.9.1) in the slush the ice scatters the beam: it reaches less far and spreads wider, its edges lost
       cone(head.x, head.y, ang, 17 * ppm * (e.nightSet ? 1.5 : 1) * (1 - 0.5 * sv), 0.32 * (e.nightSet ? 1.2 : 1) * (1 + 0.8 * sv), beamCol, 0.95 * TORCH * flick * (1 - 0.3 * sv)); // (the Night Shift set: half as far again)
       if (sv > 0.05) cone(head.x, head.y, ang, 12 * ppm, 0.32 * (1 + 2.6 * sv), mixRgb(beamCol, [196, 210, 220], 0.5), 0.4 * sv * TORCH * flick);
-      radial(head.x, head.y, 3.2 * ppm, beamCol, 0.3 * TORCH * flick); lamps.push({ x: head.x, y: head.y, r: 3.2 * ppm, a: 0.3 * TORCH * flick });
+      { const fx2 = head.x + Math.cos(ang) * 0.9 * ppm, fy2 = head.y + Math.sin(ang) * 0.9 * ppm; radial(fx2, fy2, 1.5 * ppm, beamCol, 0.14 * TORCH * flick); lamps.push({ x: fx2, y: fy2, r: 1.5 * ppm, a: 0.14 * TORCH * flick }); } radial(head.x, head.y + 0.5 * ppm, 2.2 * ppm, beamCol, 0.1 * TORCH * flick); /* (7.9.17) his own lamp's light, thrown back by the water, still shows him faintly as before; low and wide, so it is never a ball */ // (7.9.17, owner) the light only leaves the front of the lamp: a small soft spill where the beam begins, in front of the lens (was a 3.2 m pool round his head that lit behind him too)
     }
     // (5.17.1) each dropped glow stick lights the water round itself, where it was let go (warm amber, about 8 m across);
     // the last 8 s it dies down, and it fades with the thing's dark like every light but his lamp
@@ -4420,9 +4420,9 @@ export class Renderer {
       if (a <= 0.003 || r < 0.5) return;
       ctx.globalAlpha = Math.min(1, a); ctx.drawImage(this.glowSprite(col, 0), x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1;
     };
-    const glare = (x, y, col, a) => {
+    const glare = (x, y, col, a, rm = 0.5) => {
       if (a <= 0.003) return;
-      const r = ppm * 0.5;
+      const r = ppm * rm;
       ctx.globalAlpha = Math.min(1, a); ctx.drawImage(this.glowSprite(col, 1), x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1;
     };
     const e = g.earl;
@@ -4447,7 +4447,7 @@ export class Renderer {
       const ang = this.lampAngle(g, e, head);
       coneHaze(head.x, head.y, ang, 15 * ppm, 0.28, beamCol, 0.06 * TORCH * haze * lp);
       motes(head.x, head.y, ang, 15 * ppm, 0.3, beamCol, 0.8 * TORCH * haze * lp);
-      glare(head.x, head.y, beamCol, 0.5 * TORCH * lp);
+      { const ga = this.lampAngle(g, e, head); glare(head.x + Math.cos(ga) * 0.08 * ppm, head.y + Math.sin(ga) * 0.08 * ppm, beamCol, 0.22 * TORCH * lp, 0.16); } // (7.9.17, owner) the lens itself: a small soft point at its face, not a ball round his head
     }
     if (subLamps && haze > 0) {
       const sub = g.sub;
