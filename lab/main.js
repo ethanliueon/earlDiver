@@ -98,7 +98,7 @@ function sceneFrame(now) {
     const spd = turning ? 0.05 : 0.22; AN.x += Math.cos(AN.yaw) * spd * dt; AN.z += -Math.sin(AN.yaw) * spd * dt; AN.x = clamp(AN.x, -2.3, -0.6); AN.y = -0.62 + 0.07 * Math.sin(time * 0.7);
     AN.phase += dt * Math.PI * 2 * (turning ? 2.4 : 1.3);
     const m = pose(AN.x, AN.y, AN.z, AN.yaw, 0.05 * Math.sin(time * 0.9), 0, 0.82);
-    gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); drawAngelfish(R, angel, m, AN); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    AN.detail = clamp((0.82 * scv.height / (2 * Math.tan(FOV / 2) * (CAM[2] - AN.z)) - 70) / 260, 0, 1); /* its length on screen in pixels: fine relief only when it is large */ gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); drawAngelfish(R, angel, m, AN); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); drawAngelPecs(R, angel, m, AN); gl.depthMask(true); gl.disable(gl.BLEND); }
 }
 requestAnimationFrame(sceneFrame);
@@ -132,7 +132,7 @@ function benchFrame(now) {
   if (mode === 'gl' && BR) { const gl = BR.gl, Lg = LIGHTS.twilight; gl.viewport(0, 0, bg.width, bg.height); gl.clearColor(Lg.water[0], Lg.water[1], Lg.water[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND);
     const asp = bg.width / bg.height, VP = M4.mul(M4.persp(FOV, asp, 0.5, 40), M4.trans(0, 0, -6.2)), hh = Math.tan(FOV / 2) * 6.2, hw = hh * asp, size = FL / b2.clientWidth * hw * 2 / 0.9;
     BR.set({ uVP: VP, uCam: [0, 0, 6.2], uLamp: [Math.sin(t * 0.4) * hw * 0.7, 0.3, 2.2], uLampCol: Lg.lamp, uAmbTop: [0.16, 0.28, 0.4], uAmbLow: [0.03, 0.06, 0.1], uWater: Lg.water, uFog: 0.04, uCaus: 0, uTime: t });
-    for (const f of fish) { const yaw = (f.v > 0 ? 0 : Math.PI) + (f.v > 0 ? -1 : 1) * f.turn * Math.PI; drawAngelfish(BR, bAngel, pose((f.x * 2 - 1) * hw, (1 - f.y * 2) * hh, (f.z - 0.5) * 1.2, yaw, 0, 0, size), { phase: f.ph, bend: f.turn * 0.5 }); } }
+    for (const f of fish) { const yaw = (f.v > 0 ? 0 : Math.PI) + (f.v > 0 ? -1 : 1) * f.turn * Math.PI; drawAngelfish(BR, bAngel, pose((f.x * 2 - 1) * hw, (1 - f.y * 2) * hh, (f.z - 0.5) * 1.2, yaw, 0, 0, size), { phase: f.ph, bend: f.turn * 0.5, detail: 0.08 }); } }
   else { const W = b2.width, H = b2.height; bctx.fillStyle = '#04101c'; bctx.fillRect(0, 0, W, H);
     for (const f of fish) { const sp = REEF[f.sp], px = f.x * W, py = f.y * H;
       if (mode === 'live') { bctx.save(); bctx.translate(px, py); bctx.scale(f.v > 0 ? -1 : 1, 1); drawSpecies(bctx, sp, FL, f.ph * 0.4, 1, 0); bctx.restore(); }

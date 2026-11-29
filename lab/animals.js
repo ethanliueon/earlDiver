@@ -17,8 +17,8 @@ const bow = (A, B, k, off) => { const p = L3(A, B, k), s = Math.sin(k * Math.PI)
 // ---------------------------------------------------------------- the grey reef shark
 export function buildShark(R) {
   const BL = 0.8, X = (u) => 0.5 - u * BL; // nose to the tail's root is 0.8 of the whole; the tail fin makes the rest
-  const top = curve([[0, 0.005], [0.03, 0.026], [0.10, 0.056], [0.22, 0.078], [0.36, 0.086], [0.52, 0.074], [0.70, 0.048], [0.86, 0.027], [1, 0.019]]);
-  const botc = curve([[0, 0.004], [0.04, 0.020], [0.12, 0.044], [0.24, 0.064], [0.38, 0.070], [0.55, 0.054], [0.74, 0.032], [0.9, 0.02], [1, 0.016]]);
+  const top = curve([[0, 0.005], [0.03, 0.026], [0.10, 0.056], [0.22, 0.078], [0.36, 0.086], [0.52, 0.074], [0.70, 0.048], [0.86, 0.030], [1, 0.024]]);
+  const botc = curve([[0, 0.004], [0.04, 0.020], [0.12, 0.044], [0.24, 0.064], [0.38, 0.070], [0.55, 0.054], [0.74, 0.032], [0.9, 0.024], [1, 0.021]]);
   const wid = curve([[0, 0.006], [0.03, 0.036], [0.09, 0.060], [0.2, 0.074], [0.34, 0.076], [0.5, 0.062], [0.7, 0.036], [0.88, 0.017], [1, 0.010]]);
   const bot = (u) => -botc(u);
   const parts = [];
@@ -37,11 +37,11 @@ export function buildShark(R) {
   // pelvics
   for (const s of [1, -1]) { const a = 0.62, b = 0.67, A = [X(a), bot(a) * 0.8, s * wid(a) * 0.7], B = [X(b), bot(b) * 0.8, s * wid(b) * 0.7], T = [X(b + 0.035), bot(b) - 0.03, s * (wid(b) + 0.035)]; fin((k) => L3(A, T, k), (k) => bow(B, T, k, [0.01, 0, 0]), 5, [0.75, 1.0], 0); }
   // the tail: a long upper lobe with its notch near the tip, a shorter lower lobe; its whole trailing edge black
-  { const ty = (top(1) + bot(1)) / 2, R0 = [X(0.985), ty + 0.016, 0], R1 = [X(0.985), ty - 0.014, 0], TU = [-0.5, ty + 0.168, 0], TL = [X(1) - 0.07, ty - 0.092, 0], MID = [X(1) - 0.035, ty + 0.01, 0];
+  { const ty = (top(1) + bot(1)) / 2, R0 = [X(0.90), top(0.90) - 0.003, 0], R1 = [X(0.92), bot(0.92) + 0.003, 0], /* (owner) the lobes rise out of the stalk itself, well ahead of its end */ TU = [-0.5, ty + 0.168, 0], TL = [X(1) - 0.07, ty - 0.092, 0], MID = [X(1) - 0.02, ty + 0.004, 0];
     // (from photographs) the upper lobe a long narrow blade swept back, its rear edge hollow, a small notch below the tip;
     // the lower lobe short and pointed
-    fin((k) => bow(R0, TU, k, [-0.012, 0.014, 0]), (k) => { const p = bow(MID, TU, k, [0.034, 0.012, 0]); if (k > 0.78 && k < 0.98) p[0] += 0.012 * Math.sin((k - 0.78) / 0.2 * Math.PI); return p; }, 16, [0.45, 0.9], 1, 0.004);
-    fin((k) => bow(R1, TL, k, [-0.006, -0.010, 0]), (k) => bow(MID, TL, k, [0.016, -0.004, 0]), 10, [0.45, 0.9], 1, 0.004); }
+    fin((k) => bow(R0, TU, k, [-0.004, 0.006, 0]), (k) => { const p = bow(MID, TU, k, [0.040, 0.020, 0]); if (k > 0.78 && k < 0.98) p[0] += 0.012 * Math.sin((k - 0.78) / 0.2 * Math.PI); return p; }, 16, [0.45, 0.9], 1, 0.004);
+    fin((k) => bow(R1, TL, k, [-0.002, -0.004, 0]), (k) => bow(MID, TL, k, [0.020, -0.010, 0]), 10, [0.45, 0.9], 1, 0.004); }
   return { parts, back: [0.36, 0.37, 0.37], belly: [0.90, 0.89, 0.86] };
 }
 export function drawShark(R, S, model, o) {
@@ -100,7 +100,7 @@ export function drawDiver(R, D, model, kick) {
   const x = D.x; x.clearRect(0, 0, 512, 256); x.save(); x.translate(256, 128); try { D.drawEarl(x, 150, kick, 1, null, null, {}); } catch (e) { /* the game's drawing needs nothing else */ } x.restore();
   const gl = R.gl; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, D.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, D.c); gl.generateMipmap(gl.TEXTURE_2D);
   R.bindTex(D.tex, 2, 'uTex'); R.bindTex(D.nrm, 3, 'uNrm');
-  R.set({ uModel: model, uSwim: [0, 0, 0, 0], uBend: 0, uPulse: 0, uFlut: 0, uMode: 2, uTwo: 0, uAlpha: 1 }); R.draw(D.h);
+  R.set({ uModel: model, uSwim: [0, 0, 0, 0], uBend: 0, uPulse: 0, uFlut: 0, uMode: 2, uTwo: 0, uAlpha: 1, uDetail: 0 }); R.draw(D.h);
 }
 
 // ---------------------------------------------------------------- the emperor angelfish: painted once, then a solid
@@ -137,9 +137,11 @@ export function paintAngelfish() {
   x.save(); x.beginPath(); { const q = BODY.map(([u, v]) => P(u, v)), n = q.length; x.moveTo((q[0][0] + q[n - 1][0]) / 2, (q[0][1] + q[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; x.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } }
   { const q = DORSAL.map(([u, v]) => P(u, v)), n = q.length; x.moveTo((q[0][0] + q[n - 1][0]) / 2, (q[0][1] + q[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; x.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } } x.clip();
   x.lineCap = 'round';
-  for (let i = 0; i < 24; i++) { const k = i / 23, y0 = 0.835 - k * 0.60 + (rnd() - 0.5) * 0.006, rise = 0.05 + k * 0.20, wv = 0.0012 + rnd() * 0.0016;
-    for (const [col, lw] of [['rgba(226,170,20,0.55)', 9.5], ['#f1c723', 6.2], ['rgba(255,226,96,0.55)', 2.2]]) { x.strokeStyle = col; x.lineWidth = lw * (0.85 + 0.3 * Math.sin(i * 1.7));
-      x.beginPath(); for (let s = 0; s <= 40; s++) { const u = 0.30 + s / 40 * 0.60, t = s / 40, v = y0 - rise * t * t * (0.6 + 0.4 * t) + Math.sin(t * 6 + i * 2.1) * wv; if (s === 0) x.moveTo(...P(u, v)); else x.lineTo(...P(u, v)); } x.stroke(); } }
+  // (owner, from photographs) the lines slant: each rises toward the back, a little more steeply as it goes, on up into
+  // the dorsal fin; evenly spaced, each wavering only slightly
+  for (let i = 0; i < 30; i++) { const k = i / 29, y0 = 1.06 - k * 0.80 + (rnd() - 0.5) * 0.004, wv = 0.0010 + rnd() * 0.0012;
+    for (const [col, lw] of [['rgba(226,170,20,0.55)', 9.0], ['#f1c723', 5.8], ['rgba(255,226,96,0.55)', 2.0]]) { x.strokeStyle = col; x.lineWidth = lw * (0.88 + 0.24 * Math.sin(i * 1.7));
+      x.beginPath(); for (let s = 0; s <= 40; s++) { const t = s / 40, u = 0.28 + t * 0.64, v = y0 - 0.30 * t - 0.16 * t * t + Math.sin(t * 6 + i * 2.1) * wv; if (s === 0) x.moveTo(...P(u, v)); else x.lineTo(...P(u, v)); } x.stroke(); } }
   x.restore();
   // the dorsal's pale edge
   x.save(); path(DORSAL); x.clip(); x.strokeStyle = 'rgba(214,232,244,0.95)'; x.lineWidth = 7; x.beginPath(); x.moveTo(...P(0.27, 0.225)); x.bezierCurveTo(...P(0.40, 0.095), ...P(0.74, 0.03), ...P(0.878, 0.215)); x.quadraticCurveTo(...P(0.895, 0.27), ...P(0.85, 0.335)); x.stroke(); /* the outer edge only */ x.strokeStyle = 'rgba(60,140,230,0.8)'; x.lineWidth = 2; x.beginPath(); x.moveTo(...P(0.33, 0.185)); x.bezierCurveTo(...P(0.5, 0.1), ...P(0.75, 0.085), ...P(0.87, 0.24)); x.stroke(); x.restore();
@@ -226,7 +228,7 @@ export function buildAngelfish(R, small) { // small: a fish a few dozen pixels l
 export function drawAngelfish(R, S, model, o) {
   R.bindTex(S.tex, 0, 'uTex'); R.bindTex(S.nrm, 1, 'uNrm');
   // it rows with its pectorals and only wags its tail gently: the body's wave is small and mostly at the back
-  R.set({ uModel: model, uSwim: [o.phase, 0.045, 0.0, 4.2], uBend: o.bend || 0, uFlut: 0, uPulse: 0, uMode: 2, uTwo: 0, uAlpha: 1 });
+  R.set({ uModel: model, uSwim: [o.phase, 0.045, 0.0, 4.2], uBend: o.bend || 0, uFlut: 0, uPulse: 0, uMode: 2, uTwo: 0, uAlpha: 1, uDetail: o.detail ?? 1 });
   R.draw(S.h);
 }
 export function drawAngelPecs(R, S, model, o) { // drawn after the solid things, blended

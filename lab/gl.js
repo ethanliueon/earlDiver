@@ -43,7 +43,7 @@ void main() {
 const FS = `
 precision mediump float;
 varying vec3 vN, vP, vL; varying vec2 vUV; varying float vSide;
-uniform float uMode, uTime, uFlash, uTwo, uCaus, uFog, uAlpha;
+uniform float uMode, uTime, uFlash, uTwo, uCaus, uFog, uAlpha, uDetail; // uDetail: 0 a speck on screen .. 1 large (fine relief and glints only show on a large animal: small, they flicker)
 uniform vec3 uCam, uLamp, uLampCol, uAmbTop, uAmbLow, uWater, uColA, uColB, uColC;
 uniform sampler2D uTex, uNrm;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -70,9 +70,12 @@ void main() {
     alb = mix(alb, uColA * 0.3, smoothstep(0.004, 0.001, abs(u - 0.034)) * smoothstep(0.08, 0.02, abs(d - 0.60)) * 0.7);
     alb = mix(alb, uColB * 0.45, smoothstep(0.006, 0.002, abs(d - 0.90 + (u - 0.09) * 1.2)) * smoothstep(0.045, 0.06, u) * smoothstep(0.135, 0.12, u) * 0.7);
   } else if (uMode < 1.5) {     // a squid's skin: chromatophores opening and closing, red over pale
-    float cells = fbm(vec2(u * 34.0, v * 22.0) + uTime * 0.05), fine = vnoise(vec2(u * 150.0, v * 90.0));
-    float open = smoothstep(0.30, 0.75, cells + (fine - 0.5) * 0.5 + (1.0 - uFlash) * 0.9 - 0.45);
+    // (owner) not dotted: broad soft patches that open and close slowly, a fine grain only just seen; a flash washes the
+    // whole body pale and back
+    float cells = fbm(vec2(u * 9.0, v * 5.0) + uTime * 0.04), fine = vnoise(vec2(u * 70.0, v * 40.0));
+    float open = smoothstep(0.05, 0.95, cells * 0.55 + (fine - 0.5) * 0.10 + (1.0 - uFlash) * 1.15 - 0.30);
     alb = mix(uColB, uColA, clamp(open, 0.0, 1.0));
+    alb *= 0.93 + 0.07 * fine;
     alb = mix(alb, uColB, 0.22 * smoothstep(0.6, 1.0, d));     // paler underneath
     spec = 0.55; wet = 60.0;
     if (uColC.x > 0.5) {        // the head: a big eye each side
@@ -89,11 +92,11 @@ void main() {
   } else if (uMode < 2.5) {     // a painted animal: its picture, its own surface relief
     vec4 t = texture2D(uTex, vUV); if (t.a < 0.5) discard;
     alb = t.rgb; a = 1.0;
-    vec3 nm = texture2D(uNrm, vUV).xyz * 2.0 - 1.0;
+    vec3 nm = texture2D(uNrm, vUV).xyz * 2.0 - 1.0; nm.xy *= uDetail; nm = normalize(nm);
     // the relief is painted for the near side; the far side is its mirror
     vec3 T = normalize(vec3(N.z, 0.0, -N.x) * sign(vSide)), B = vec3(0.0, 1.0, 0.0);
     N = normalize(N * nm.z + T * nm.x + B * nm.y);
-    spec = 0.10 + 0.55 * texture2D(uNrm, vUV).a; wet = 42.0;
+    spec = (0.10 + 0.55 * texture2D(uNrm, vUV).a) * (0.25 + 0.75 * uDetail); wet = 42.0;
   } else if (uMode < 3.5) {     // a fin: thin, darker toward its free edge, a little light through it
     float tip = smoothstep(uColC.x, uColC.y, uColC.z > 0.5 ? u : v);  // toward the tip, or (a tail) toward the trailing edge
     alb = mix(uColA, uColB, tip);
