@@ -37,11 +37,14 @@ import { bargePicture, BARGE } from './barge_draw.js';
 import { LANTERN_RADIUS } from './entity.js';
 import { Clouds } from './clouds.js';
 
+// (7.9.23, owner) the water's colour by depth as real seawater takes the light: red gone by about 10 m, orange and yellow
+// next, green by about 100 m; below that only blue, deep blue at 100 m and nearly dark by 200 m (it stayed blue-green and
+// bright far too deep: 200 m looked like 100 m should)
 const WATER_ALBEDO = [
-  [0, [78, 172, 196]], [30, [44, 134, 176]], [120, [22, 86, 138]], [250, [12, 50, 88]], [500, [8, 32, 56]], [1000, [5, 20, 36]], [3000, [3, 13, 24]],
+  [0, [74, 166, 192]], [15, [46, 134, 176]], [60, [24, 80, 140]], [125, [12, 42, 92]], [250, [7, 24, 58]], [500, [4, 14, 34]], [1000, [3, 9, 22]], [3000, [2, 6, 14]],
 ];
 const LIGHT_TINT = [
-  [0, [1.0, 1.0, 1.0]], [10, [0.82, 0.97, 1.0]], [40, [0.55, 0.88, 1.0]], [150, [0.38, 0.72, 1.0]], [600, [0.25, 0.55, 0.95]],
+  [0, [1.0, 1.0, 1.0]], [10, [0.75, 0.97, 1.0]], [30, [0.5, 0.86, 1.0]], [80, [0.3, 0.62, 1.0]], [150, [0.22, 0.45, 0.95]], [600, [0.18, 0.36, 0.85]],
 ];
 const FLOOR_COL = [
   [0, [196, 182, 146]], [40, [178, 168, 138]], [150, [128, 122, 104]], [600, [92, 88, 80]], [3000, [70, 68, 64]],
@@ -91,7 +94,7 @@ export function dayCycle(t) {
 
 export function ambientAt(depth, dayLight) {
   if (depth < 0) return Math.sqrt(dayLight);
-  return Math.sqrt(dayLight * Math.exp(-depth / 140));
+  return Math.sqrt(dayLight * Math.exp(-depth / 70)); // (7.9.23, owner) the light falls twice as fast with depth as before: 100 m now looks as 200 m did, 200 m as 400 m
 }
 
 // how many soft layers a lamp beam is built from (more = smoother edge)

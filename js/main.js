@@ -3449,7 +3449,7 @@ function update(dt) {
   g.lightFade = clamp((g.lightFade ?? 1) + (g.entDark > 0.04 || (fx.redTint || 0) > 0.03 ? -dt / 1.5 : dt / 0.8), 0.45, 1); /* (7.7.2, owner) dimmed, never out, and back within a second once clear (a jump away no longer leaves him dark for 3 s) */ // (6.0.5) once the water round him reddens, the lights the thing ignores (Flare, Lighthouse, glow sticks) go out over a second
   fx.torchShift = Math.max(fx.torchShift, g.entDark);
   // in the safe zone you still hear and sense it (sonar, heartbeat), but the water stays the water
-  const deepK = clamp((e.y - 100) / 60, 0, 1);
+  const deepK = smoothstep(60, 260, e.y); // (7.9.23, owner) the thing's darkness eases in over 200 m (from 100 to 160 m it came on in a sudden step)
   fx.safeK = deepK;
   fx.darken = fx.dread * 0.6 * deepK;
   fx.vignette = fx.dread;
