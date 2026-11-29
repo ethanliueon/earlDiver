@@ -2706,6 +2706,7 @@ function tickAbility(dt) {
   if (!(g.echoT > 0)) { g.echoFrom = null; g.echoScanT = 0; }
   // (7.6.30) a far contact becomes the real animal once he comes near it (just past the view), swimming where it was found
   if (g.echoC && g.echoC.length) { const cm = renderer.cam; for (const C of g.echoC) { if (C.fish || !cm) continue; if (Math.abs(C.x - cm.x) < cm.w * 0.9 && Math.abs(C.y - cm.y) < cm.h * 1.2) { const f = g.fauna.makeFish(C.sp, C.x, C.y, Math.random() < 0.5 ? -1 : 1, g.fauna.groupId++, true); if (f) { f.devKeep = false; g.fauna.list.push(f); C.fish = f; } } }
+    for (const C of g.echoC) if (!C.fish && C.vx != null) { C.x += C.vx * dt; C.y += C.vy * dt; const fl = g.world.floorAt(C.x); if (C.y < 6 || C.y > fl - 6) { C.vy = -C.vy; C.y = clamp(C.y, 6, fl - 6); } if (C.x < SEA_X0 + 12 || C.x > 4940 || fl < 12) C.vx = -C.vx; } // (7.9.22, owner) a far contact swims on: the radar finds it where it is now
     for (const C of g.echoC) if (C.fish && !C.fish.dead && !g.fauna.list.includes(C.fish)) { C.x = C.fish.x; C.y = C.fish.y; C.fish = null; } // left behind: a contact again
     g.echoC = g.echoC.filter((C) => !(C.fish && C.fish.dead)); if (!(g.echoT > 0)) g.echoC = null; }
   if (g.echoSweep != null) { g.echoSweep += dt; if (g.echoSweep > 3) g.echoSweep = null; } // (5.16.0) Echo's sweep over the whole screen, 3 s

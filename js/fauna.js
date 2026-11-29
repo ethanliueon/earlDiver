@@ -468,13 +468,13 @@ export class Fauna {
   echoContacts(x, y, R, n, legP, rnd = Math.random) {
     const W = this.W, out = [];
     for (let tries = 0; out.length < n && tries < n * 8; tries++) {
-      const a = rnd() * Math.PI * 2, r = R * Math.sqrt(0.04 + 0.96 * rnd()), px = clamp(x + Math.cos(a) * r, SEA_X0 + 8, 4950), fl = W.floorAt(px), py = y + Math.sin(a) * r;
+      const a = rnd() * Math.PI * 2, r = R * Math.sqrt(0.0004 + 0.9996 * rnd()), /* (7.9.22, owner) anywhere in its reach, near ones too (it never came closer than a fifth of the range: an empty ring round him) */ px = clamp(x + Math.cos(a) * r, SEA_X0 + 8, 4950), fl = W.floorAt(px), py = y + Math.sin(a) * r;
       if (py < 4 || py > fl - 4 || (W.rockAt && W.rockAt(px, py, 1.5))) continue;
       const want = rnd() < legP ? 'legendary' : 'exotic';
       const L = SWIMMERS.filter((s) => s.len <= 4 && py >= s.dmin && py <= s.dmax && (rarityOf(s) || {}).id === want && habitatOk(s, px, py, W) && climateOk(s.id, px));
       if (!L.length) continue;
       let tot = 0; const w = L.map((s) => { const v = this.depthPref(s, px, py, this.night) + 1e-4; tot += v; return v; }); let q = rnd() * tot, sp = L[L.length - 1]; for (let i = 0; i < L.length; i++) { q -= w[i]; if (q <= 0) { sp = L[i]; break; } }
-      out.push({ x: px, y: py, sp, rk: want });
+      const ha = rnd() * Math.PI * 2, spd = 0.3 + rnd() * 0.9; out.push({ x: px, y: py, sp, rk: want, vx: Math.cos(ha) * spd, vy: Math.sin(ha) * spd * 0.25 }); // (7.9.22, owner) each swims its own way
     }
     return out;
   }

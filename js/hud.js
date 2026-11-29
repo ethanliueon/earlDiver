@@ -1175,12 +1175,18 @@ e.inSub ? [
     // main.js echoContacts), each a plain dot: one bone colour for Echo and Echo+, exotics purple and legendaries amber from
     // Fathom up. Nothing round them
     if (g.echoT > 0) { const al = Math.min(1, g.echoT / 1.5), lv = Math.max(1, Math.min(4, g.echoLv || 1)), reach = ECHO[lv].r, split = lv >= 3; /* (7.7.2, owner) 200, 500, 750, 1,000 m, and only the share it hears */
-      const dot = (x, y, R) => { const dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy); if (d > reach) return; const k = rr * Math.min(1, d / RR), px = rcx + dx / (d || 1) * k, py = rcy + dy / (d || 1) * k;
-        ctx.fillStyle = !split ? '#e6dcc0' : R === 'legendary' ? '#f2c56e' : '#b98fe0'; ctx.beginPath(); ctx.arc(px, py, (R === 'legendary' && split ? 2.8 : 2.2) * s, 0, TAU); ctx.fill(); };
+      // (7.9.22, owner) as a real radar shows a contact: where the sweep last found it, fading until it comes round again
+      // (as the thing's own blip), and smaller than the thing's mark
+      const mem = this.echoMem || (this.echoMem = new Map()), live = new Set();
+      const dot = (key, x, y, R) => { live.add(key); let M = mem.get(key); const a = Math.atan2(y - e.y, x - e.x), da = ((this.sweep - a) % TAU + TAU) % TAU;
+        if (da < dt * 1.7 + 0.001 || !M) { if (!M) { M = { life: 0 }; mem.set(key, M); } if (da < dt * 1.7 + 0.001) { M.x = x; M.y = y; M.life = 1; } }
+        if (!(M.life > 0) || M.x == null) return; const dx = M.x - e.x, dy = M.y - e.y, d = Math.hypot(dx, dy); if (d > reach) return; const k = rr * Math.min(1, d / RR), px = rcx + dx / (d || 1) * k, py = rcy + dy / (d || 1) * k;
+        ctx.globalAlpha = al * Math.min(1, M.life * 1.3); ctx.fillStyle = !split ? '#e6dcc0' : R === 'legendary' ? '#f2c56e' : '#b98fe0'; ctx.beginPath(); ctx.arc(px, py, (R === 'legendary' && split ? 1.6 : 1.3) * s, 0, TAU); ctx.fill(); };
+      for (const [key, M] of mem) { M.life -= dt * 0.28; if (!live.has(key) && M.life <= 0) mem.delete(key); }
       ctx.globalAlpha = al;
       const seen = new Set();
-      for (const C of g.echoC || []) { if (C.fish) { if (C.fish.dead) continue; seen.add(C.fish); dot(C.fish.x, C.fish.y, C.rk); } else dot(C.x, C.y, C.rk); }
-      for (const c of (g.fauna && g.fauna.list) || []) { if (c.dead || seen.has(c)) continue; const R = c.rk || (c.rk = (rarityOf(c.sp) || {}).id || 'common'); if ((R === 'exotic' || R === 'legendary') && echoHears(lv, R, (g.echoKey || 0) + ':' + (c.uid || (c.uid = Math.random().toString(36).slice(2))))) dot(c.x, c.y, R); }
+      for (const C of g.echoC || []) { if (C.fish) { if (C.fish.dead) continue; seen.add(C.fish); dot(C.fish, C.fish.x, C.fish.y, C.rk); } else dot(C, C.x, C.y, C.rk); }
+      for (const c of (g.fauna && g.fauna.list) || []) { if (c.dead || seen.has(c)) continue; const R = c.rk || (c.rk = (rarityOf(c.sp) || {}).id || 'common'); if ((R === 'exotic' || R === 'legendary') && echoHears(lv, R, (g.echoKey || 0) + ':' + (c.uid || (c.uid = Math.random().toString(36).slice(2))))) dot(c, c.x, c.y, R); }
       ctx.globalAlpha = 1; }
     const ent = g.entity;
     if (ent && ent.dist < RR && !dying && !(ent.offRadarT > 0)) { // (5.16.0) after it loses you in the dark it stays off the radar a minute
