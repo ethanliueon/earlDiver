@@ -2581,7 +2581,7 @@ export class Renderer {
       const k = ppm * par, stepW = Math.pow(2, Math.round(Math.log2(Math.max(0.25, 20 / k)))), f0 = Math.floor((cam.x + (-10 - W / 2) / k) / stepW) * stepW, f1 = cam.x + (W + 20 - W / 2) / k + stepW;
       for (let fx = f0; fx <= f1; fx += stepW) {
         const sx = W / 2 + (fx - cam.x) * k;
-        const past = Math.max(0, fx - AREA2.edge), d = g.world.floorAt(clamp(Math.min(fx, AREA2.edge), 0, WORLD_W)) - off + fbm1(fx / 40, 3, 99) * 25 + Math.pow(past, 1.3) * 0.9; // (7.9.4, owner) over the second sea the far seabed falls away in a curve into the dark (it stopped dead, leaving a straight bright line)
+        const past = Math.max(0, fx - AREA2.edge), d = g.world.floorAt(clamp(Math.min(fx, AREA2.edge), SEA_X0 + 60, WORLD_W)) - off /* (7.9.19, owner) never sampled past the west wall (solid rock above the water there made the far seabed jump to the surface: a hard vertical edge in the water) */ + fbm1(fx / 40, 3, 99) * 25 + Math.pow(past, 1.3) * 0.9; // (7.9.4, owner) over the second sea the far seabed falls away in a curve into the dark (it stopped dead, leaving a straight bright line)
         const sy = H / 2 + (d - cam.y) * ppm * par;
         ctx.lineTo(sx, Math.max(Sy(0) + 4, sy));
       }
