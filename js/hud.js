@@ -649,7 +649,7 @@ e.inSub ? [
         hot(qx - qr - 6 * u, qy - qr - 6 * u, qr * 2 + 12 * u, qr * 2 + 12 * u, key); };
       const PL = drawPlate(this, ctx, g, u0, dt, { plus: plusStud }); // the plate at its own size (the owner's mock-up)
       hot(PL.cx - PL.R, PL.cy - PL.R, PL.R * 2, PL.R * 2, 'profile'); // (7.10.0, owner) the portrait opens the profile page (the pause, settings, the look, the name)
-      this.plate = PL; this.moneyTextX = PL.sumEnd; this.moneyRowBottom = PL.bottom; this.moneyAt = { x: (PL.sumEnd + 10 * u + this.safeL) * kx, y: (PL.rowY - 12 * u + this.safeT) * kx };
+      this.plate = PL; this.plateSeen = true; this.moneyTextX = PL.sumEnd; this.moneyRowBottom = PL.bottom; this.moneyAt = { x: (PL.sumEnd + 10 * u + this.safeL) * kx, y: (PL.rowY - 12 * u + this.safeT) * kx };
       const nowP = performance.now() / 1000, FL = (this.pFly || []).filter((f) => nowP - f.t0 < 1.5); this.pFly = FL;
       const pend = FL.reduce((a, f) => a + Math.round(f.n * (1 - Math.min(1, Math.max(0, (nowP - f.t0 - 0.55) / 0.7)))), 0);
       { const pr = PL.pearlAt.r, py = PL.pearlAt.y, im = hudIcon('pearl'), ptxt = String(Math.max(0, Math.floor((P.pearls || 0) - pend)).toLocaleString('en-US'));
@@ -866,15 +866,26 @@ e.inSub ? [
   }
   // (4.17.0) the HUD is drawn inside the screen's safe area (clear of a phone's notch and rounded corners)
   draw(g, dt) {
+    this.plateSeen = false; this.depthSeen = false; // (7.10.1) set when the plate and the depth are drawn this frame
     // (7.7.0, owner) the sides use a little of the notch margin (60 % of it kept): the arc and the gear sit further right,
     // the money and pearls further left, filling the empty strips at the screen's edges, still clear of the rounded corners
     const sf0 = this.safe || { l: 0, r: 0, t: 0, b: 0 }, sf = { l: sf0.l * 0.6, r: sf0.r * 0.6, t: sf0.t, b: sf0.b }; this.safeL = sf.l; this.safeT = sf.t;
     this.ctx.clearRect(0, 0, this.c.width, this.c.height);
     this.ctx.save(); this.ctx.translate(sf.l, sf.t);
     try { this.drawIn(g, dt, this.c.width - sf.l - sf.r, this.c.height - sf.t - sf.b); } finally { this.ctx.restore(); }
+    this.bannerGap(sf);
     this.pressureFx(g, dt, sf);
     if (g && g.wake) this.wakeFx(g);
     this.drawDeath(g);
+  }
+  // (7.10.1, owner) the banner and the tutorial's line keep to the gap between the plate (top left) and the depth (top
+  // right), wrapping onto a second line rather than running under either; with neither shown they have the full width.
+  // Handed to the CSS as --ban-l / --ban-r (CSS pixels from each edge)
+  bannerGap(sf) {
+    const kx = window.innerWidth / this.c.width, P = this.plateSeen && this.plate, D = this.depthSeen && this.depthRect;
+    const l = Math.round(P ? (P.right + sf.l) * kx + 12 : 16), r = Math.round(D ? window.innerWidth - (D.x + sf.l) * kx + 12 : 16), side = Math.max(l, r);
+    if (side === this.banSide) return; this.banSide = side;
+    const st = document.documentElement.style; st.setProperty('--ban-side', side + 'px');
   }
   // (6.1.9) no death screen: the whole screen goes black over everything (the radar and buttons too), one line says
   // what happened, centred, in the cream the game writes in, and fades; then he is back aboard
@@ -1016,7 +1027,7 @@ e.inSub ? [
           const ph = (g.time * 1.15) % 1, beat = Math.exp(-Math.pow((ph - 0.06) / 0.05, 2)) + 0.6 * Math.exp(-Math.pow((ph - 0.24) / 0.05, 2));
           if (beat > 0.02) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = this.bloodK * 0.45 * beat; ctx.drawImage(Bf.c, xr + Bf.dx, base + Bf.dy); ctx.globalCompositeOperation = 'source-over'; }
           ctx.restore(); }
-        const tw0 = ctx.measureText(String(this.dShown)).width; this.depthRect = { x: xr - tw0 - 26 * s, y: base - lh - 18 * s, w: tw0 + 26 * s + (rx0 - xr) + 8 * s, h: lh + 34 * s }; }
+        const tw0 = ctx.measureText(String(this.dShown)).width; this.depthSeen = true; this.depthRect = { x: xr - tw0 * 0.82 - 8 * s, y: base - lh - 18 * s, w: tw0 + 26 * s + (rx0 - xr) + 8 * s, h: lh + 34 * s }; }
       ctx.restore(); ctx.textBaseline = 'top'; ctx.textAlign = 'right';
       // a thin line with its painted icon at the left
       // (5.0) a short line with its mark in the same letters as the depth: O2 for his air, HULL for the sub's

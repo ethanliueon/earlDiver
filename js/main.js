@@ -424,7 +424,7 @@ const ui = new UI({
     const why = canSetHere(g); if (why) { hud.toast(why, 'warn'); return true; }
     if (trapsFree(g, type) <= 0) { hud.toast('None of those left to set', 'warn'); return false; }
     const d = setTrap(g, type, depth); questEvent(profile, 'trap');
-    const left = timeLeftText(TRAPS[type].dur); hud.toast(`${TRAPS[type].name} set at ${d} m`); hud.hint(TRAPS[type].winch ? `It fishes for ${left}, even with the game closed: empty it with the Margaret's winch at its buoy, or down where it hangs` : `It fishes for ${left}, even with the game closed: empty it at its buoy, or where it hangs`); saveProfile(profile);
+    const left = timeLeftText(TRAPS[type].dur); say(`${TRAPS[type].name} set at ${d} m`); hud.hint(TRAPS[type].winch ? `It fishes for ${left}, even with the game closed: empty it with the Margaret's winch at its buoy, or down where it hangs` : `It fishes for ${left}, even with the game closed: empty it at its buoy, or where it hangs`); saveProfile(profile);
     audio.ready && audio.click(); return true;
   },
   onCaveTrade: (keys) => caveTrade(keys),
@@ -447,7 +447,7 @@ const ui = new UI({
   canChangeGear: () => !!(g && g.mode === 'play' && !g.kill), // (6.0.0) gear changes anywhere (it changes what he can do, never what he has); never in its jaws
   // (5.6.9) the belt: on (from the locker, as many as fit) or off (all of it into the locker)
   onBelt: (k, on) => { const P = profile; if (!P || !g) return; P.spare = P.spare || {};
-    if (on && (k === 'necklace' || k === 'glowAdv') && glowKind() !== k) { const cur = glowKind(); P.spare[cur] = (P.spare[cur] || 0) + (g.items[cur] || 0); g.items[cur] = 0; P.glowKind = k; hud.toast(`${SUPPLIES[k].name}s on the belt`); } /* (6.0.1) one kind on the belt: the other goes back to the locker */ if (on) { const m = Math.min(supplyMax(P, k) - (g.items[k] || 0), P.spare[k] || 0); if (m > 0) { g.items[k] = (g.items[k] || 0) + m; P.spare[k] -= m; } } else { P.spare[k] = (P.spare[k] || 0) + (g.items[k] || 0); g.items[k] = 0; } syncProfile(); saveProfile(P); audio.ready && audio.click(); },
+    if (on && (k === 'necklace' || k === 'glowAdv') && glowKind() !== k) { const cur = glowKind(); P.spare[cur] = (P.spare[cur] || 0) + (g.items[cur] || 0); g.items[cur] = 0; P.glowKind = k; say(`${SUPPLIES[k].name}s on the belt`); } /* (6.0.1) one kind on the belt: the other goes back to the locker */ if (on) { const m = Math.min(supplyMax(P, k) - (g.items[k] || 0), P.spare[k] || 0); if (m > 0) { g.items[k] = (g.items[k] || 0) + m; P.spare[k] -= m; } } else { P.spare[k] = (P.spare[k] || 0) + (g.items[k] || 0); g.items[k] = 0; } syncProfile(); saveProfile(P); audio.ready && audio.click(); },
   onMessage: (m) => hud.toast(m),
   moneyAt: () => (hud.moneyAt), // (5.7.5) where the money is on the HUD, for the quest's sum
   onEquip: (k) => { const ok = buy(k); normAbil(); return ok; },
@@ -514,7 +514,7 @@ function hurt(dmg, sp, how, Dset) { // (7.9.15) Dset: the damage given outright 
   for (let i = 0; i < 20; i++) g.bubbles.push({ x: e.x + (Math.random() - 0.5), y: e.y - 0.3, r: 0.04 + Math.random() * 0.12, w: Math.random() * 6, t: -Math.random() * 0.3 });
   audio.ready && audio.hit(dmg);
   if (H.hp <= 0) { dieInjury(sp); return; }
-  if (how === 'rock') { hud.toast('Struck the rock', 'warn'); return; } // (7.9.15) too fast into stone
+  if (how === 'rock') { say('Struck the rock', 'sub'); return; } // (7.9.15) too fast into stone
   const verb = how === 'charge' ? 'Speared by' : how === 'lurk' ? 'Bitten by' : how === 'whale' ? 'Struck by' : how === 'heat' ? 'Scalded by' : how === 'sting' ? (D.stun ? 'Shocked by' : 'Stung by') : 'Bitten by';
   const nm = sp.name.toLowerCase().replace(/^the /, '');
   hud.toast(`${verb} ${/^[aeiou]/.test(nm) ? 'an' : 'a'} ${nm}`, 'warn');
@@ -662,7 +662,7 @@ function depthPearls() {
   }
 }
 // (7.4.14) a pet he owns out with him: its size and its glow come from petshop.js (pets.js updatePet)
-function petOut(id) { const P = profile; P.pet = { id, since: Date.now() }; P.petStay = false; g.petStayAt = null; if (g.petC) { const F = g.fauna; if (F && F.list.includes(g.petC)) F.list.splice(F.list.indexOf(g.petC), 1); g.petC = null; } saveProfile(P); hud.toast(`${SPECIES_BY_ID[id].name} will follow you`, 'note'); }
+function petOut(id) { const P = profile; P.pet = { id, since: Date.now() }; P.petStay = false; g.petStayAt = null; if (g.petC) { const F = g.fauna; if (F && F.list.includes(g.petC)) F.list.splice(F.list.indexOf(g.petC), 1); g.petC = null; } saveProfile(P); say(`${SPECIES_BY_ID[id].name} will follow you`, 'pet'); }
 function openPetFeed() { const P = profile; if (!P || !P.pet) return false; return petFeedOpen({ g, P, ui, hud, audio, save: () => saveProfile(P), onGrow: () => { if (g.petC) { const F = g.fauna; if (F.list.includes(g.petC)) F.list.splice(F.list.indexOf(g.petC), 1); g.petC = null; } } }); }
 function oldBuy(what) { // (6.1.1) paid in gold coins only; the thing is replaced at once by another
   const P = profile, st = oldStock(P), it = st.items[+what.slice(5)];
@@ -1168,7 +1168,7 @@ function buy(kind) {
     }
   } else if (kind === 'patch' && !sub.imploded && sub.hull < 0.999 && spend(P, PATCH_PRICE)) {
     sub.hull = Math.min(1, sub.hull + 0.4); ok = true;
-    hud.toast(`Hull patched: ${Math.round(sub.hull * 100)} %`);
+    say(`Hull patched: ${Math.round(sub.hull * 100)} %`, 'sub');
   } else if (kind === 'replace' && sub.imploded && spend(P, replacementPrice(P))) {
     g.sub = new Sub(); applySub(g.sub, P); g.sub.o2 = g.sub.o2Max; g.sub.docked = true; g.imploded = false; ok = true;
     hud.toast(`New sub · rated ${g.sub.rated} m`, 'big');
@@ -1758,6 +1758,8 @@ export function useStation(id) {
 // (4.0.0) seconds for the anchor to go down or come up through `d` metres of water
 // (6.0.5) a message about a thing or about Earl is written beside it in the scene (render.js drawSay), not in the
 // banner; 'earl' follows him. The banner keeps what belongs to the game: quests, warnings, the tutorial's line
+// (7.10.1, owner) more of what happens to him or the thing in front of him is written here, beside it, rather than in the
+// banner (a pearl, a resource, the belt, a trap set, the pet, the sub's hull); the banner keeps quests, warnings and the tutorial
 function say(text, at) { if (!g) return; const same = (g.says || []).find((q) => q.text === text && !at); if (same) { same.t = 0; return; } /* (7.6.6) the same line again starts the shown one over, never stacks */ (g.says = g.says || []).push({ text, at, t: 0 }); if (g.says.length > 3) g.says.shift(); }
 const GLOW_SECONDS = 120; // (5.17.1) a dropped glow stick burns 2 min
 // (5.17.1) a glow stick is snapped and let go: it hangs where he was (below the sub, from the sub), lights a pool of water
@@ -1766,7 +1768,7 @@ const GLOW_SECONDS = 120; // (5.17.1) a dropped glow stick burns 2 min
 // one on the belt (profile.glowKind) is the one dropped
 const glowKind = () => (profile && profile.glowKind === 'glowAdv' ? 'glowAdv' : 'necklace');
 function dropGlow() {
-  const e = g.earl, k = glowKind(), adv = k === 'glowAdv'; if (!(g.items[k] > 0)) { hud.toast(adv ? 'No advanced glow sticks on the belt' : 'No glow sticks on the belt', 'warn'); return false; }
+  const e = g.earl, k = glowKind(), adv = k === 'glowAdv'; if (!(g.items[k] > 0)) { say(adv ? 'No advanced glow sticks on the belt' : 'No glow sticks on the belt'); return false; }
   const x = e.inSub ? g.sub.x : e.x, y = Math.max(0.6, e.inSub ? g.sub.y + 1.6 : e.y + 0.3);
   g.items[k]--; (g.glows = g.glows || []).push({ x, y, t: adv ? 180 : GLOW_SECONDS, adv, ph: Math.random() * Math.PI * 2, rot: (Math.random() - 0.5) * 1.2, rest: false });
   audio.ready && audio.click(); return true; // (6.0.1) no toast: its name shows beside it in the water for a moment (render.js)
@@ -2050,7 +2052,7 @@ function interact(t, exitSub) {
     // taking things from the deep draws its attention
     if (p.y > 200) g.entity.disturb(g, p.type === 'necklace' ? 0.3 : p.type === 'sapphire' ? 0.25 : 0.04);
     if (p.type === 'necklace') {
-      if (g.items[p.type] >= supplyMax(profile, p.type)) { hud.toast('Your belt is full of glow sticks', 'warn'); return; }
+      if (g.items[p.type] >= supplyMax(profile, p.type)) { say('Your belt is full of glow sticks'); return; }
       g.items[p.type]++;
       ui.showGains([{ kind: 'supply', id: p.type }]);
     } else if (p.type === 'sapphire') {
@@ -2059,8 +2061,8 @@ function interact(t, exitSub) {
       audio.ready && audio.sapphire();
     } else {
       g.inv[p.type] = (g.inv[p.type] || 0) + 1;
-      if (p.type === 'clam' && p.pearl) { g.inv.pearl = (g.inv.pearl || 0) + 1; hud.toast('There was a pearl inside'); }
-      else hud.toast(`+1 ${RESOURCES[p.type].name}`);
+      if (p.type === 'clam' && p.pearl) { g.inv.pearl = (g.inv.pearl || 0) + 1; say('There was a pearl inside'); }
+      else say(`+1 ${RESOURCES[p.type].name}`);
     }
     p.taken = true;
     audio.ready && audio.pickup();
@@ -2072,7 +2074,7 @@ function interact(t, exitSub) {
     if ((sub.patches || []).length) hud.toast('The sub needs repairs', 'warn'); // (4.5.0) said only on climbing in; nothing else is
     audio.ready && audio.click();
   } else if (t.kind === 'kelp') {
-    t.k.harvested = true; g.inv.kelp = (g.inv.kelp || 0) + 1; hud.toast('+1 Kelp'); audio.ready && audio.pickup();
+    t.k.harvested = true; g.inv.kelp = (g.inv.kelp || 0) + 1; say('+1 Kelp'); audio.ready && audio.pickup();
   } else if (t.kind === 'creature') {
     if (!g.journal.has(t.sp.id)) {
       g.journal.set(t.sp.id, { depth: Math.round(e.y), time: g.survival, at: Date.now() });
@@ -3867,7 +3869,7 @@ window.addEventListener('actdown', (ev) => {
 }, true);
 
 // debug hooks for automated testing
-window.__earl = { die: (c, k) => die(c, k), get g() { return g; }, get touch() { return touch; }, get profile() { return profile; }, set profile(p) { profile = p; }, newProfile, startRun, renderer, SPECIES_BY_ID, ui, step: (dt) => update(dt), keys, pressed, hud, leaveSub: () => leaveSub(), boardDeck: () => boardDeck(), tapFish: (x, y) => tapFish(x, y) };
+window.__earl = { die: (c, k) => die(c, k), get g() { return g; }, get touch() { return touch; }, get profile() { return profile; }, set profile(p) { profile = p; }, newProfile, startRun, renderer, SPECIES_BY_ID, ui, step: (dt) => update(dt), keys, pressed, hud, leaveSub: () => leaveSub(), boardDeck: () => boardDeck(), tapFish: (x, y) => tapFish(x, y), say: (t, at) => say(t, at) };
 
 // leaving the page: whatever has changed is written to the slot at once
 function saveNow() { if (!profile) return; if (g.mode === 'play') syncProfile(); saveProfile(profile); flushSave(); }

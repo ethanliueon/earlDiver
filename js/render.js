@@ -3978,7 +3978,7 @@ export class Renderer {
     { const o = g.earl && g.earl.inSub ? g.sub : g.earl; if (o) g.earlScr = [S(o.x) / this.W, Sy(o.y) / this.H, ppm / this.W]; } /* as fractions of the screen: the HUD's canvas has its own size */
     // words on the side away from the screen's nearer edge; they fade after a few seconds
     if (g.says && g.says.length && g.mode === 'play') { const ctx = this.ctx, W = this.W; let row = 0;
-      for (const m of g.says) { const o = m.at === 'sub' ? g.sub : m.at === 'pet' ? g.petC : m.at === 'keeper' ? { x: KEEPER.x, y: g.world.floorAt(KEEPER.x) - 1.1 } : m.at === 'radio' ? { x: RADIO_X, y: g.world.floorAt(RADIO_X) - 1.6 } : g.earl, a = clamp(m.t / 0.3, 0, 1) * clamp((4 - m.t) / 0.7, 0, 1); if (a < 0.01 || !o) continue;
+      for (const m of g.says) { const o = m.at === 'sub' ? g.sub : m.at === 'pet' ? (g.petC || g.earl) : m.at === 'keeper' ? { x: KEEPER.x, y: g.world.floorAt(KEEPER.x) - 1.1 } : m.at === 'radio' ? { x: RADIO_X, y: g.world.floorAt(RADIO_X) - 1.6 } : g.earl, a = clamp(m.t / 0.3, 0, 1) * clamp((4 - m.t) / 0.7, 0, 1); if (a < 0.01 || !o) continue;
         const hx = S(o.x), hy = Sy(o.y) - ppm * (m.at === 'sub' ? 2.2 : 0.8) - row * 22, fs = 15; row++;
         ctx.save(); ctx.font = `500 ${fs}px ${HUDF}`; const w = ctx.measureText(m.text).width, left = hx > W * 0.5, d = Math.max(30, ppm * 1.2); let tx = left ? Math.max(150, hx - d - w) : Math.min(W - w - 150, hx + d); let ty = Math.max(fs + 70, hy - Math.max(30, ppm * 1.2));
         // (7.5.0, owner) every word written just above what it is about (him, the sub, the pet), with no line to it
