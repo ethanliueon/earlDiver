@@ -661,3 +661,10 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   tools/webgl_test.html shows the same shark as a real WebGL model beside the baked frames (a comparison, not shipped).
   Far animals for depth (render.js drawBgAnimals): a few of the kinds about him, half a metre and up, swim across a far
   plane at 45-67 % of the camera's motion, faint in the water's colour, never caught; only where there is light.
+- (7.13.1, P10 of PLAN_BEHAVIOUR.md) Routes (js/routes.js): the signature animals follow hand-made chains of sections
+  (patrol along the slope or in a depth band, dive or climb head first, rest), chosen when they appear by where they are:
+  sperm whales near home run the slope and go down, never up; further out deeper and longer, surfacing only far out to rest
+  upright, head up (render.js c.upright); orcas loop the shelf (patrol, hunt down over the wrecks, rest). An attack
+  (hunters.js) takes over and gives the route back. While he bleeds, sharks within 80 m come in toward him. The small deep
+  hunters (anglerfish, viperfish, fangtooth, dragonfish, swallower, gulper) take smaller fish near them, as the fish
+  hunters do. Animation sheets: the baked 2.5D bodies (7.13.0) are the swim and turn sheets; attack and eat rows next.

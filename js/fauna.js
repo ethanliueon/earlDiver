@@ -127,6 +127,7 @@ const DIVE_SPEED = 1.68; // Earl's speed: fish escape at 0.55-1.5x it
 const FAST = new Set([42, 43, 44, 39, 40, 41, 82, 52, 45, 185, 186, 187]);
 
 // Predators that hunt small fish (ids from the species list).
+const DEEP_HUNTERS = new Set(['angler', 'viper', 'fangtooth', 'dragon', 'swallower', 'gulper']); // (7.13.1, P10) an anglerfish taking a lanternfish: harmless to him
 const PREDATORS = new Set([35, 36, 37, 39, 40, 41, 42, 43, 44, 45, 52, 53, 76, 78, 79, 82, 83, 148, 30, 31, 32, 34, 68, 102]);
 
 // ---- Where each animal lives ----
@@ -444,7 +445,7 @@ export class Fauna {
       phase: rng() * 100, gid, leader, wob: rng() * 1000, noted: false,
       speed: cruise, cruise, flee, fleeT: 0,
       tDepth: y, tDepthT: rng.range(4, 15), turnT: rng.range(25, 70),
-      predator: PREDATORS.has(sp.id), prey: null, huntCool: rng.range(2, 10), dead: false,
+      predator: PREDATORS.has(sp.id) || DEEP_HUNTERS.has(sp.v.s), prey: null, /* (7.13.1, P10) the small deep hunters take smaller fish near them too */ huntCool: rng.range(2, 10), dead: false,
       // (5.0) stamina: a chase wears a fish out. Sprinters (tuna, mackerel) are fast and spent quickly,
       // big cruisers hardly tire; spent, it slows and rests a few seconds (the moment to net it)
       energy: 1, drain: FAST.has(sp.id) ? 0.42 : len < 0.3 ? 0.32 : len < 1 ? 0.24 : 0.13, tired: 0, dazed: 0, startle: 0,

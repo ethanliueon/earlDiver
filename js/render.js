@@ -768,6 +768,7 @@ export class Renderer {
       } else if (UPRIGHT[c.sp.id]) tg.rotate(UPRIGHT[c.sp.id][0] * Math.PI / 2 * 0.9 + Math.sin(t * 0.4 + c.wob) * 0.07 + extra); // (5.16.0) hanging upright, a slight lean
       else if (sqPose) tg.rotate(sqPose.th + Math.sin(t * 0.5 + (c.wob || 0)) * 0.03 + extra * 0.5); // (7.11.2) see above; (7.4.17) a giant never turns over
       else tg.rotate((c.sp.v.hab === 'drift' ? 0 : -tilt) + extra);
+      if (c.upright > 0.01) tg.rotate(Math.PI / 2 * 0.85 * c.upright); // (7.13.1, P10) resting on its route, a sperm whale hangs upright, head up
       let r;
       if (sqOn) { // (7.11.0) his place in the squid's own drawing space, for its tentacles and arms
         const M = tg.getTransform().inverse(), pd = B0.transformPoint(new DOMPoint(S(g.earl.x), Sy(g.earl.y - 0.3))), lp = M.transformPoint(pd);

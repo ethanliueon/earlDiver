@@ -1,3 +1,4 @@
+import { routeStep } from './routes.js';
 // Animals that attack Earl (or the submersible). Every attack is telegraphed:
 //  - sharks circle, close in, bump, then bite
 //  - billfish line up level with Earl, hold still, then charge in a straight line (dodge it)
@@ -136,6 +137,10 @@ export function updateHunters(g, dt) {
       }
     }
 
+    // (7.13.1, P10) at rest from attacking, a signature animal follows its route (routes.js); a shark scents blood: while he
+    // bleeds, sharks within 80 m come in toward him at a cruise (the attack itself is the usual roll)
+    if (at.s === 'idle') { const rc = routeStep(g, c, dt); if (rc) c.ctrl = rc;
+      if (!rc && A.kind === 'shark' && g.health && g.health.bleedT > 0 && !e.inSub && d < 80 && d > 10) c.ctrl = { x: e.x, y: e.y, speed: 1.8 }; }
     switch (at.s) {
       case 'idle': {
         if (at.cool > 0 || d > 40 || protectedNow) break;
