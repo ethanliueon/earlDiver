@@ -949,8 +949,9 @@ export class Fauna {
         // shallow), eased away rather than snapped; one driven into a wall (fleeing, or pushed) turns and goes the other way.
         // Bottom-dwellers (crabs, rays on the sand, corals...) are left where they live.
         const bot = c.onBottom ?? (c.onBottom = livesOnBottom(c.sp));
-        if (!bot) {
-          const surfY = (this.surfY ? this.surfY(c.x) : 0), clr = Math.max(0.6, Math.min(3, (fl - surfY) / 3));
+        const hb = c.sp.v.hab; // (7.9.25, owner) the floor's own swimmers glide along the bottom (they were held exactly 3 m up: a floating line over the slope); fish of the bottom's edge keep about 1.2 m
+        if (!bot && hb !== 'floor-swim' && hb !== 'drift-low') {
+          const surfY = (this.surfY ? this.surfY(c.x) : 0), clr = Math.max(0.6, Math.min(hb === 'demersal' ? 1.2 : 3, (fl - surfY) / 3));
           const under = c.y - (fl - clr); if (under > 0) { c.vy -= Math.min(6, under * 4) * dt * 3; if (c.vy > 0) c.vy *= 0.8; c.y -= Math.min(under, 1.2 * dt); if (c.ty != null && c.ty > fl - clr) c.ty = fl - clr; }
           for (const sd of [-1, 1]) { const wx = c.x + sd * clr; if (W.floorAt(wx) < c.y + 0.5 || W.rockAt(wx, c.y, 0.3)) { c.vx -= sd * 4 * dt * 3; if (Math.sign(c.vx) === sd) c.vx *= 0.7; if (!school && (c.fleeT > 0 || c.wallT > 0) && c.dir === sd) { c.dir = -sd; c.wallT = 1.2; if (c.fleeFrom) c.fleeFrom = { x: c.x + sd * 3, y: c.y }; } } }
           if (W.rockAt(c.x, c.y + clr, 0.3)) { c.vy -= 3 * dt * 3; }

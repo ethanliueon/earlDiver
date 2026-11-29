@@ -2626,6 +2626,17 @@ export class Renderer {
       ctx.fillStyle = sh; ctx.fillRect(cx - r * ppm * 1.6, cy - r * ppm * 1.2, r * ppm * 3.2, r * ppm * 2.4); ctx.restore(); }
   }
 
+  // (7.9.25, owner) a repeating texture pinned to the world, never stretched: the tile is scaled once into a canvas of a
+  // whole number of pixels for this zoom, then repeated with whole-pixel offsets only. Safari leaves hairline gaps between
+  // the tiles of a pattern drawn through a fractional scale: a grid on the seabed that crawled as the floor was re-baked
+  pinnedPattern(ctx, holder, im, sizePx, ox, oy) {
+    const n = Math.max(4, Math.round(sizePx));
+    if (!holder.tc || holder.tn !== n) { const c = holder.tc || document.createElement('canvas'); c.width = n; c.height = n; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.clearRect(0, 0, n, n); x.drawImage(im, 0, 0, n, n); holder.tc = c; holder.tn = n; holder.tp = null; }
+    if (!holder.tp) holder.tp = ctx.createPattern(holder.tc, 'repeat');
+    holder.tp.setTransform(new DOMMatrix([1, 0, 0, 1, Math.round(((ox % n) + n) % n), Math.round(((oy % n) + n) % n)]));
+    return holder.tp;
+  }
+
   drawFar(g, S, Sy, dayEff) {
     const ctx = this.ctx, cam = this.cam, ppm = cam.ppm, W = this.W, H = this.H;
     for (const [par, alpha, off] of [[0.35, 0.35, 70], [0.6, 0.45, 30]]) {
@@ -2856,8 +2867,17 @@ export class Renderer {
         return [shelf / sm, kelp / sm, slope / sm, oz / sm, tr / sm]; };
       const k = 3.2 * ppm / 512, alpha = 0.85 - 0.5 * smoothstep(20, 600, V ? V.midD : camY), sw = Math.max(6, Math.round(W / 90));
       ctx.save(); ctx.globalCompositeOperation = 'multiply';
-      for (let zi = 0; zi < ZT.length; zi++) { const Z = ZT[zi]; if (!Z.im.ok) continue; if (!Z.pat) Z.pat = ctx.createPattern(Z.im, 'repeat'); Z.pat.setTransform(new DOMMatrix([k, 0, 0, k, S(0) % (512 * k), Sy(0)])); ctx.fillStyle = Z.pat;
-        for (let px = 0; px < W; px += sw) { const wx = x0 + (px + sw / 2) / ppm, w = wts(wx)[zi]; if (w < 0.02) continue; ctx.globalAlpha = alpha * w; ctx.fillRect(px, 0, Math.min(sw, W - px), H); } /* (7.9.1) strips meet exactly: an overlap multiplied twice drew a faint seam */ }
+      // (7.9.25, owner) each zone's texture faded in and out sideways by a smooth gradient, laid onto a scratch layer first:
+      // the narrow upright strips it was blended in drew faint vertical bands, counted from the baked picture's edge, so
+      // they shifted every time the floor was re-baked as he swam (a crawling grid on a phone)
+      void sw; const T = this.zoneTmp || (this.zoneTmp = document.createElement('canvas')); if (T.width !== W || T.height !== H) { T.width = W; T.height = H; } const tx = T.getContext('2d');
+      const xs = []; for (let wx = x0 - 2; wx <= x1 + 2; wx += 2) xs.push(wx); const WS = xs.map((wx) => wts(wx));
+      for (let zi = 0; zi < ZT.length; zi++) { const Z = ZT[zi]; if (!Z.im.ok) continue; if (!WS.some((w) => w[zi] >= 0.02)) continue;
+        tx.globalCompositeOperation = 'source-over'; tx.globalAlpha = 1; tx.clearRect(0, 0, W, H); tx.fillStyle = this.pinnedPattern(tx, Z, Z.im, 512 * k, S(0), Sy(0)); tx.fillRect(0, 0, W, H);
+        const gr = tx.createLinearGradient(S(xs[0]), 0, S(xs[xs.length - 1]), 0), span = S(xs[xs.length - 1]) - S(xs[0]) || 1;
+        xs.forEach((wx, i) => gr.addColorStop(clamp((S(wx) - S(xs[0])) / span, 0, 1), `rgba(0,0,0,${(alpha * WS[i][zi]).toFixed(3)})`));
+        tx.globalCompositeOperation = 'destination-in'; tx.fillStyle = gr; tx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = 1; ctx.drawImage(T, 0, 0); }
       ctx.restore(); }
     // (7.9.24, owner) the ground's material by how steep it is, in graded steps (tools/seabed_grades.py: sand with a few
     // pebbles, sand and gravel, gravel and cobbles, packed cobbles, rock with sand in its hollows, bare rock), laid in solid
@@ -2874,12 +2894,12 @@ export class Renderer {
         const xa = bnd(c), xb = bnd(c + 1); if (xb < SEA_X0 + 1 || xa > 4960) continue;
         const sl = slopeAt(xa, xb); let gs = 0; for (const t of STEP) if (sl > t) gs++;
         gs = Math.max(0, Math.min(6, gs + Math.round((hsh(c * 7.7 + 3) - 0.5) * 1.3))); if (gs === 0) continue;
-        const G = GT[gs - 1]; if (!G.im.ok) continue; if (!G.pat) G.pat = ctx.createPattern(G.im, 'repeat'); G.pat.setTransform(new DOMMatrix([kk, 0, 0, kk, S(0) % (512 * kk), Sy(0)]));
+        const G = GT[gs - 1]; if (!G.im.ok) continue; const GP = this.pinnedPattern(ctx, G, G.im, 512 * kk, S(0), Sy(0)); /* (7.9.25) never stretched */
         const fa = g.world.floorAt(xa), fb = g.world.floorAt(xb), edge = (x, f, y, sd) => x + Math.max(0, y - f) * 0.35 * sd + 0.45 * Math.sin(y * 1.9 + x) + 0.25 * Math.sin(y * 5.3 + x * 2.1);
         const yT = Math.min(fa, fb) - 2, yB = Math.max(fa, fb) + 40;
         ctx.beginPath(); for (let y = yT; y <= yB; y += 0.6) ctx.lineTo(S(edge(xa, fa, y, 1)), Sy(y)); for (let y = yB; y >= yT; y -= 0.6) ctx.lineTo(S(edge(xb, fb, y, 1)), Sy(y)); ctx.closePath();
         ctx.save(); ctx.clip(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
-        ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = alpha; ctx.fillStyle = G.pat; ctx.fillRect(0, 0, W, H); ctx.restore();
+        ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = alpha; ctx.fillStyle = GP; ctx.fillRect(0, 0, W, H); ctx.restore();
       }
       ctx.restore(); }
     // (7.8.1, owner) the second sea's wall is the same seabed carried down: sand at the top, turning by depth (not by
@@ -2995,7 +3015,7 @@ export class Renderer {
       const k = 3.2 * ppm / 512, bh = Math.max(4, Math.round((Y1 - Y0) / 120)), zi2 = [0, 2, 3, 4]; // sand, slope, ooze, trench (no kelp on the wall)
       const wts = (d) => { const shelf = 1 - ss(30, 70, d), slope = ss(30, 70, d) * (1 - ss(300, 520, d)), oz = ss(300, 520, d) * (1 - ss(2000, 2900, d)), tr = ss(2000, 2900, d) * (1 - ss(A.ice - 5000, A.ice - 1000, d)), sm = shelf + slope + oz + tr || 1; return [shelf / sm, slope / sm, oz / sm, tr / sm]; };
       ctx.globalCompositeOperation = 'multiply';
-      for (let n = 0; n < zi2.length; n++) { const Z = ZT[zi2[n]]; if (!Z || !Z.im.ok) continue; if (!Z.pat) Z.pat = ctx.createPattern(Z.im, 'repeat'); Z.pat.setTransform(new DOMMatrix([k, 0, 0, k, S(0) % (512 * k), Sy(0) % (512 * k)])); ctx.fillStyle = Z.pat;
+      for (let n = 0; n < zi2.length; n++) { const Z = ZT[zi2[n]]; if (!Z || !Z.im.ok) continue; ctx.fillStyle = this.pinnedPattern(ctx, Z, Z.im, 512 * k, S(0), Sy(0)); /* (7.9.25) never stretched */
         for (let py = Math.floor(Y0); py < Y1; py += bh) { const wy = ya + (py + bh / 2 - Y0) / ppm, w = wts(wy)[n]; if (w < 0.02) continue; ctx.globalAlpha = (0.85 - 0.5 * ss(20, 600, wy)) * w; ctx.fillRect(X0, py, X1 - X0, Math.min(bh, Math.ceil(Y1) - py)); } /* (7.9.1) bands meet exactly, no seams */ } }
     ctx.restore();
     if (!this.phone) this.texture(ctx, 'rock', 19, 0.22 + 0.25 * ss(30, 400, (ya + yb) / 2), 'soft-light', S(0), Sy(0), [X0, Y0, X1 - X0, Y1 - Y0]);
