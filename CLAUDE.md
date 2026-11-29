@@ -610,3 +610,7 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   sub leaks, the words are said once beside the sub, and a failing hull is a warning in the banner. Every rock is the
   ground's own stone: the floor's colour (FLOOR_COL, no grey mix) with the bare-rock grade texture multiplied as strongly as
   on the floor, only a little lighter on top.
+- (7.10.12) The creator's keyboard stops Delete's repeat on any release anywhere (each key redraws the keyboard, so the held
+  key is replaced); renaming with an empty name keeps the old one and costs nothing. Rebirth's one line sits just above
+  him, centred on him, as every word in the scene. Tested on the new HUD: death, the revive card, Rebirth, a rename through
+  the pearl prompt (20 pearls, the plate and the profile show the new name), the glow switch.

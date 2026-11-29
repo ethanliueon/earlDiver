@@ -542,6 +542,10 @@ export class UI {
       type(k); });
     const up = () => { stopRep(); kb.querySelectorAll('.down').forEach((b) => b.classList.remove('down')); };
     kb.addEventListener('pointerup', up); kb.addEventListener('pointercancel', up); kb.addEventListener('pointerleave', up);
+    // (7.10.12) every key redraws the keyboard, so the key under the finger is replaced while it is held and its release
+    // never reaches the keyboard: Delete's repeat then ran on and wiped the name. Any release anywhere stops it
+    if (!this.kbUpWired) { this.kbUpWired = true; for (const t of ['pointerup', 'pointercancel', 'touchend']) window.addEventListener(t, () => this.kbStop && this.kbStop(), true); }
+    this.kbStop = up;
     kb.addEventListener('click', (ev) => ev.stopPropagation());
     const inp = { blur: () => kbOpen(false) };
     el.onclick = (ev) => {
@@ -556,7 +560,7 @@ export class UI {
       else if (b.dataset.ec != null) L.eyeCol = +b.dataset.ec;
       else if (b.dataset.k === 'beard') L.beard = ((L.beard || 0) + +b.dataset.d + BEARDS.length) % BEARDS.length;
       else if (b.classList.contains('cr-skip')) { el.hidden = true; inp.blur(); done(null); return; }
-      else if (b.classList.contains('cr-go')) { el.hidden = true; inp.blur(); done({ name: name.trim().slice(0, 12) || 'Diver', look: { ...L } }); return; }
+      else if (b.classList.contains('cr-go')) { el.hidden = true; inp.blur(); done({ name: name.trim().slice(0, 12) || (opts.edit ? String(opts.name || '') : 'Diver'), look: { ...L } }); return; } /* (7.10.12) editing, an empty name keeps the old one */
       draw();
     };
   }
