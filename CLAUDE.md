@@ -614,3 +614,12 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   key is replaced); renaming with an empty name keeps the old one and costs nothing. Rebirth's one line sits just above
   him, centred on him, as every word in the scene. Tested on the new HUD: death, the revive card, Rebirth, a rename through
   the pearl prompt (20 pearls, the plate and the profile show the new name), the glow switch.
+- (7.11.0, owner) The squids hunt (js/squids.js, from real squid; PLAN_HEALTH.md). Humboldt packs of 4-8 at 200-700 m
+  (from 40 m at night), drawn by the lamp: they circle flashing red and white, one strikes at a time (darts close, its two
+  short tentacles shoot out, then the eight arms close), drags him down; its suckers cut, the pack bites now and then (one
+  darter at a time, a bite every 3-5 s). The first 15 m cannot be fought; then swimming up harder than it pulls tears him
+  free. Giant (700-1,000 m) and colossal (1,000-2,200 m) squid come only in the dark, slowly, and take him from far off with
+  their two long tentacles; the lamp on drives them off. A Humboldt's tentacles are only a little longer than its arms
+  (owner: never the giant's long whips). Every arm and tentacle is a tapered filled limb (creatures_draw.js squidLimb) with
+  suckers on its inner edge and curling tips, never a stroked line; the mantle ends in a rounded collar. Held, the view
+  leans in (render.js grabK) so the fight reads on a phone. Squids spawn only in open water (never in a wall).

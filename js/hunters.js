@@ -19,7 +19,7 @@ export const AGGRO = {
   82: { kind: 'shark', dmg: 3, p: 0.05 },    // shortfin mako
   83: { kind: 'nip', dmg: 1, p: 0.03, provoked: true },  // blue shark
   80: { kind: 'nip', dmg: 1, p: 0.03, provoked: true },  // blacktip reef shark
-  148: { kind: 'nip', dmg: 1, p: 0.05, night: true },    // Humboldt squid, at night
+  /* (7.11.0) the Humboldt squid hunt in packs of their own (squids.js) */
   23: { kind: 'lurk', dmg: 1, range: 1.8 },  // green moray
   24: { kind: 'lurk', dmg: 1, range: 1.8 },  // giant moray
   21: { kind: 'lurk', dmg: 1, range: 3.2 },  // titan triggerfish guarding its nest
@@ -49,7 +49,7 @@ export function directEncounters(g, dt, SPECIES_BY_ID) {
     rate = open ? 0.6 : 0.22; // (7.4.0, owner) open water is billfish and shark country
     pool = [76, 78, 82, 42, 43, 44, 83];
     if (e.y < 60) pool.push(80);
-    if (night) { rate *= 2; pool.push(148, 148); }
+    if (night) rate *= 2; /* (7.11.0) the Humboldt squid come by squids.js */
   }
   // (7.3.9, owner) the abyssal sleeper shark is no longer sent on a timer: it is met only as half a percent of what is met
   // below 3,000 m (fauna.js), and every one met hunts

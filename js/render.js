@@ -7,7 +7,7 @@ import { bioPattern, bioLevels, bioStartle, startleAt } from './biolight.js'; //
 import { X0 as SEA_X0 } from './mapx.js';
 import { UPRIGHT } from './fauna.js';
 import { clamp, lerp, smoothstep, sampleTable, rgbStr, TAU, fbm1, hexToRgb, mixRgb } from './util.js';
-import { drawSpecies } from './creatures_draw.js';
+import { drawSpecies, squidState } from './creatures_draw.js';
 import { SPECIES } from './species.js';
 import { drawEarl, drawSub, drawBoat, drawBoatRadar, markOf, SUB_MARKS, boatRock } from './earl_draw.js';
 import { keeperPicture } from './keeper_art.js';
@@ -388,7 +388,8 @@ export class Renderer {
     // (7.6.66, owner) the view eases to where it should be (the zoom on entering, the skills' zooms: kept, the owner likes
     // them); it stops when it arrives instead of creeping on, and the scale it is heading for is known (zoomTarget), so the
     // pictures painted at the screen's scale are painted once at that and scaled smoothly while the camera gets there
-    const wantV = targetView * (1 - 0.1 * lk); this.viewW = lerp(this.viewW, wantV, 1 - Math.exp(-dt * 1.2)); this.zoomTarget = this.W / wantV;
+    this.grabK = lerp(this.grabK || 0, g.dragged ? 1 : 0, 1 - Math.exp(-dt * 2)); // (7.11.1) seized by a squid: the view leans in on the fight, so the arms on him read on a phone
+    const wantV = targetView * (1 - 0.1 * lk) * (1 - 0.3 * this.grabK); this.viewW = lerp(this.viewW, wantV, 1 - Math.exp(-dt * 1.2)); this.zoomTarget = this.W / wantV;
     if (Math.abs(this.viewW - wantV) < 0.01) this.viewW = wantV;
     // (7.4.0, owner) home on the autopilot: the view eases in and back out once, over a second and a half
     const hf = g.homeFx, hk = hf && hf.t < 1.5 ? Math.sin(Math.PI * hf.t / 1.5) : 0;
@@ -708,11 +709,12 @@ export class Renderer {
         if (glowOf(c)) emitOrgans(orgPts, c, x, y, Ld, tilt, t, Ld < 12 ? 2 : 1); // (7.9.18) its organs as pinpricks, its kind's own rhythm
         continue;
       }
-      const isLive = c.variant || Ld > 150 || CACHE_SKIP.has(shape);
+      const sqOn = !!(c.sqFx && (c.squid || c.sqFx.reach > 0.01 || Math.abs(c.sqFx.flash) > 0.05)); // (7.11.0) a hunting squid is drawn live: its tentacles reach for him
+      const isLive = c.variant || Ld > 150 || CACHE_SKIP.has(shape) || sqOn;
       if (shape === 'sleeper') sleeperState.jaw = c.jaw || 0; // how far its jaw is open (see hunters.js)
       const tg = isLive && Ld >= 6 ? layer() : ctx;
       if (tg !== ctx) this.lgrow(S(c.x), Sy(c.y), Ld * 1.4);
-      tg.save(); tg.translate(S(c.x), Sy(c.y));
+      tg.save(); const B0 = sqOn ? tg.getTransform() : null; tg.translate(S(c.x), Sy(c.y));
       // (5.0) body language: a turn is a quick edge-on swing, not a flip; a startle is a flinch; a spent fish
       // hangs nose-down; a dazed one rolls and wobbles
       let turnK = 1, extra = 0, roll = 1;
@@ -721,7 +723,11 @@ export class Renderer {
       if (c.tell > 0) { const tk = Math.min(1, c.tell / 0.2); extra += (-0.22 + Math.sin(t * 26 + c.wob) * 0.035) * tk; } // (7.9.15) the tell: head lifted, body stiff and trembling
       if (c.tired > 0) extra += -0.3 + Math.sin(t * 1.3 + c.wob) * 0.06;
       if (c.dazed > 0) { const dk = Math.min(1, c.dazed / 0.8); extra += Math.sin(t * 11 + c.wob) * 0.32 * dk; roll = 1 - 0.5 * dk * Math.abs(Math.sin(t * 7 + c.wob)); }
-      tg.scale(c.dir > 0 ? -turnK : turnK, roll);
+      { let fl = c.dir > 0 ? -turnK : turnK;
+        // (7.11.0) a squid swims mantle first, but faces him arms first while it stalks, strikes, darts or holds him (the
+        // giants are drawn arms to +x, the small squid arms to -x)
+        if (sqOn && c.squid && c.squid.s !== 'circle' && c.squid.s !== 'approach' && c.squid.s !== 'leave') { const right = g.earl.x > c.x, big = c.sp.v.sq === 'giant' || c.sp.v.sq === 'colossal'; fl = (big ? !right : right) ? -1 : 1; }
+        tg.scale(fl, roll); }
       if (c.sp.v.hab === 'floor' && c.y > g.world.floorAt(c.x) - 0.6) {
         // a crab, an octopus, a starfish on the bottom: along the slope under it, not level
         const a = seabedPose(g.world, c.x, Math.max(0.1, c.len * 0.5), true).rot;
@@ -729,7 +735,12 @@ export class Renderer {
       } else if (UPRIGHT[c.sp.id]) tg.rotate(UPRIGHT[c.sp.id][0] * Math.PI / 2 * 0.9 + Math.sin(t * 0.4 + c.wob) * 0.07 + extra); // (5.16.0) hanging upright, a slight lean
       else if (c.sp.v.sq === 'giant' || c.sp.v.sq === 'colossal') tg.rotate(-tilt * 0.4 + 0.12 + Math.sin(t * 0.5 + (c.wob || 0)) * 0.03 + extra * 0.5); // (7.4.17, owner) a giant squid never turns over: level or a little tilted, the mantle's tip a touch higher
       else tg.rotate((c.sp.v.hab === 'drift' ? 0 : -tilt) + extra);
-      const r = c.variant ? this.drawVariant(tg, c.sp, c.variant, Ld, c.phase) : this.drawCached(tg, c.sp, Ld, c.phase, c.wob, isLive ? null : this.veilFor(c.y));
+      let r;
+      if (sqOn) { // (7.11.0) his place in the squid's own drawing space, for its tentacles and arms
+        const M = tg.getTransform().inverse(), pd = B0.transformPoint(new DOMPoint(S(g.earl.x), Sy(g.earl.y - 0.3))), lp = M.transformPoint(pd);
+        Object.assign(squidState, { on: true, reach: c.sqFx.reach, grab: c.sqFx.grab, flash: c.sqFx.flash, tx: lp.x, ty: lp.y });
+        try { r = drawSpecies(tg, c.sp, Ld, c.phase, 1, c.wob); } finally { squidState.on = false; }
+      } else r = c.variant ? this.drawVariant(tg, c.sp, c.variant, Ld, c.phase) : this.drawCached(tg, c.sp, Ld, c.phase, c.wob, isLive ? null : this.veilFor(c.y));
       tg.restore();
       if (Ld >= 6 && (c.variant || Ld > 150 || CACHE_SKIP.has(shape))) {
         const sx = S(c.x), sy = Sy(c.y), rr = Ld * 1.4;

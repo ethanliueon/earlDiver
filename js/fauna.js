@@ -702,7 +702,7 @@ export class Fauna {
       if (c.dead) { this.list.splice(i, 1); continue; }
       if (c.companion) continue; // (5.0) a pet: steered by pets.js
       // despawn far away
-      const busy = c.att && c.att.s !== 'idle';
+      const busy = (c.att && c.att.s !== 'idle') || !!c.squid; // (7.11.0) a hunting squid stays though it starts out in the dark
       if (!busy && !c.devKeep && (Math.abs(c.x - cam.x) > cam.w * 1.7 || Math.abs(c.y - cam.y) > cam.h * 2.4)) { this.list.splice(i, 1); continue; }
       if (c.photoFlee && (Math.abs(c.x - cam.x) > cam.w * 0.6 + c.len || Math.abs(c.y - cam.y) > cam.h * 0.6 + c.len)) { this.list.splice(i, 1); continue; } // (5.16.0) out of sight: gone
       // a newcomer that would start inside rock is lifted clear of the seabed, or not spawned at all

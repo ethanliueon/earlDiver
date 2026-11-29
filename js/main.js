@@ -1,4 +1,5 @@
 // Hatchetfish (Earl is the default diver) — game loop, state, interactions and UI glue.
+import { squidEncounters, updateSquids } from './squids.js'; // (7.11.0, owner)
 import { scrollSellPearls } from './shelf.js'; // (7.6.2) scrolls sell for pearls
 import { X0 as SEA_X0 } from './mapx.js';
 import { rarKind } from './itemcard.js'; // (7.5.5) "Legendary net" on the sale's question
@@ -492,6 +493,9 @@ const INJURY = {
   air: [1, 1, 1, 1.2, 1.35],
   names: ['', 'Grazed', 'Wounded', 'Badly hurt', 'Critical'],
 };
+// (7.11.0) a species' name inside a sentence: lower case, but a place or a person stays capitalised (Humboldt squid, Greenland shark)
+const PROPER = new Set(['Humboldt', 'Greenland', 'Pacific', 'Atlantic', 'Caribbean', 'Portuguese', 'Japanese', 'Irukandji', 'Antarctic', 'Arctic', 'Mediterranean', 'Galapagos', 'Galápagos', 'Hawaiian', 'Indian', 'Australian', 'Napoleon']);
+const properName = (n) => String(n).split(' ').map((w) => (PROPER.has(w) ? w : w.toLowerCase())).join(' ');
 function hurt(dmg, sp, how, Dset) { // (7.9.15) Dset: the damage given outright (stingers, a defensive bite back, a rock)
   if (g.siphon && how !== 'heat') return; // (7.6.8) mid-change, nothing touches him
   if (g.ironT > 0) { /* (7.6.32, owner) every injury, heat too; the thing's jaws, air and pressure are not injuries */ g.ironHit = { t: g.time }; for (let i = 0; i < 10; i++) g.bubbles.push({ x: g.earl.x + (Math.random() - 0.5) * 0.6, y: g.earl.y + (Math.random() - 0.5) * 0.6, r: 0.03, w: Math.random() * 6, t: 0 }); return; } // (7.6.6, owner) Ironskin
@@ -515,8 +519,8 @@ function hurt(dmg, sp, how, Dset) { // (7.9.15) Dset: the damage given outright 
   audio.ready && audio.hit(dmg);
   if (H.hp <= 0) { dieInjury(sp); return; }
   if (how === 'rock') { say('Struck the rock', 'sub'); return; } // (7.9.15) too fast into stone
-  const verb = how === 'charge' ? 'Speared by' : how === 'lurk' ? 'Bitten by' : how === 'whale' ? 'Struck by' : how === 'heat' ? 'Scalded by' : how === 'sting' ? (D.stun ? 'Shocked by' : 'Stung by') : 'Bitten by';
-  const nm = sp.name.toLowerCase().replace(/^the /, '');
+  const verb = how === 'charge' ? 'Speared by' : how === 'lurk' ? 'Bitten by' : how === 'whale' ? 'Struck by' : how === 'heat' ? 'Scalded by' : how === 'sting' ? (D.stun ? 'Shocked by' : 'Stung by') : how === 'cut' ? 'Cut by' : how === 'grab' ? 'Seized by' : 'Bitten by'; // (7.11.0) a squid's suckers cut, its tentacles seize
+  const nm = properName(sp.name).replace(/^the /, '');
   hud.toast(`${verb} ${/^[aeiou]/.test(nm) ? 'an' : 'a'} ${nm}`, 'warn');
 }
 function damageSub(amt, sp) {
@@ -2764,7 +2768,7 @@ function update(dt) {
     g.survival += dt;
     if (g.kill) killUpdate(dt);
     // input
-    const mv = readMove();
+    const mv = readMove(); g.lastMove = mv; // (7.11.0) the squids' drag reads his stick
     if (keys.has('f')) {
       fHeld += dt;
       if (e.inSub && fHeld > 0.6 && fHeld - dt <= 0.6) interact(null, true);
@@ -3360,7 +3364,7 @@ function update(dt) {
 
     // animals that attack
     g.fauna.bleeding = g.injury > 0;
-    if (!g.frozen) { directEncounters(g, dt, SPECIES_BY_ID); updateHunters(g, dt); }
+    if (!g.frozen) { directEncounters(g, dt, SPECIES_BY_ID); updateHunters(g, dt); squidEncounters(g, dt, SPECIES_BY_ID); updateSquids(g, dt); } // (7.11.0) the squids' own hunt (squids.js)
     // entity (during the reveal it hangs in front of him, then sinks away; it does not take him)
     let r = null;
     if (g.reveal) {
@@ -3394,6 +3398,7 @@ function update(dt) {
         g.fx.shake = Math.max(g.fx.shake, 2.6); audio.ready && audio.ram();
         for (let i = 0; i < 40; i++) g.bubbles.push({ x: g.sub.x + (Math.random() - 0.5) * 6, y: g.sub.y + 1 + Math.random() * 2, r: 0.05 + Math.random() * 0.2, w: Math.random() * 6, t: -Math.random() * 0.4 });
       }
+      else if (ev === 'seized') { g.fx.shake = Math.max(g.fx.shake, 1.1); audio.ready && audio.thud(0.45); hud.toast(`Seized by ${/^[aeiou]/i.test(g.seizedBy || '') ? 'an' : 'a'} ${properName(g.seizedBy || 'squid')}`, 'warn'); } // (7.11.0) a squid's tentacles take him
       else if (ev === 'bump') { g.fx.shake = Math.max(g.fx.shake, 0.9); audio.ready && audio.thud(0.35); hud.toast('Something bumped you', 'warn'); }
       else if (ev === 'lost') hud.toast('It lost you in the dark', 'note');
       else if (ev === 'sleeperWarn') { audio.ready && audio.farCall && audio.farCall(1); } // (7.3.9) the sleeper shark's warning: its long low call

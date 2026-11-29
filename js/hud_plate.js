@@ -126,7 +126,7 @@ export function drawPlate(hud, ctx, g, u, dt, opts) {
     ctx.textAlign = 'left'; ctx.fillText('Lv', sx, Y(ly) + 1 * u); ctx.font = `700 ${12 * u}px ${HUDF}`; ctx.fillText(n, sx + lw2 + gap, Y(ly)); ctx.restore();
     const [q0, r0, q1, r1] = PLATE.xp; ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(X(q0), Y(r0), X(q1) - X(q0), Y(r1) - Y(r0)); ctx.fillStyle = '#d8ccaa'; ctx.fillRect(X(q0), Y(r0), (X(q1) - X(q0)) * clamp(g.xpF || 0, 0, 1), Y(r1) - Y(r0)); }
   // what ails him, small, after the tail (bleeding, poisoned, stunned)
-  { const Hh = g.health; if (Hh) { const tags = []; if (Hh.bleedT > 0) tags.push('Bleeding'); if (Hh.poisonT > 0) tags.push('Poisoned'); if (Hh.stunT > 0) tags.push('Stunned');
+  { const Hh = g.health; if (Hh) { const tags = []; if (g.dragged) tags.push('Dragged'); /* (7.11.0) a squid holds him */ if (Hh.bleedT > 0) tags.push('Bleeding'); if (Hh.poisonT > 0) tags.push('Poisoned'); if (Hh.stunT > 0) tags.push('Stunned');
     if (tags.length) { ctx.save(); ctx.font = `600 ${8.5 * u}px ${HUDF}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = '#f0a090'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 3 * u;
       tags.forEach((t, i) => ctx.fillText(t, X(PLATE.status[0]) + 4 * u, Y(PLATE.status[1]) + (i - (tags.length - 1) / 2) * 11 * u)); ctx.restore(); } } }
   // ---- the name along the lower jaw, letter by letter round the porthole ----

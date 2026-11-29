@@ -1517,6 +1517,35 @@ function drawManowar(ctx, L, v, t) {
 // tip, eight thick arms lined with pale suckers and two feeding tentacles far longer than the body, each ending in a
 // broad club. The colossal: a heavier, wider mantle, darker, with very large fins, shorter arms set with hooks among the
 // suckers, and the largest eye of any animal. (Drawn facing -x: the mantle's tip at -x, the arms trailing to +x.)
+// (7.11.0, owner) a squid hunting him: set by render.js just before it is drawn (live, not from the sprite cache).
+// reach 0..1: its two feeding tentacles shot out toward (tx, ty), his place in the squid's own drawing space; grab 0..1: its
+// arms closed round him; flash -1..1: the Humboldt's skin flashing white (-) and red (+)
+export const squidState = { on: false, reach: 0, grab: 0, flash: 0, tx: 0, ty: 0 };
+const lerp2 = (a, b, k) => a + (b - a) * k;
+// (7.11.1, owner) a squid's limb drawn as one tapered, filled shape along its spine (the owner: stroked lines read as
+// rectangles): w0 wide at the head to w1 at the tip, a club swelling near the end (club = where it starts, cw its width),
+// shadow along the lower edge, a lit line along the upper, suckers along the inner (lower) edge
+function squidLimb(ctx, pts, w0, w1, col, o = {}) {
+  const n = pts.length, A = [], B = [], W = [], N = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)]; let dx = b[0] - a[0], dy = b[1] - a[1]; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+    const u = i / (n - 1); let w = w0 + (w1 - w0) * Math.pow(u, 0.8);
+    if (o.club) { const cu = (u - o.club) / (1 - o.club); if (cu > 0) w = w1 + (o.cw - w1) * Math.pow(Math.sin(Math.min(1, cu) * Math.PI * 0.92), 0.7); }
+    if (i === n - 1) w *= 0.3;
+    W.push(w); N.push([-dy, dx]);
+    A.push([pts[i][0] + dy * w * 0.5, pts[i][1] - dx * w * 0.5]); B.push([pts[i][0] - dy * w * 0.5, pts[i][1] + dx * w * 0.5]);
+  }
+  const path = () => { ctx.beginPath(); ctx.moveTo(A[0][0], A[0][1]); for (let i = 1; i < n; i++) ctx.lineTo(A[i][0], A[i][1]); for (let i = n - 1; i >= 0; i--) ctx.lineTo(B[i][0], B[i][1]); ctx.closePath(); };
+  ctx.fillStyle = col; path(); ctx.fill();
+  // the underside in shadow: the lower half of the limb, darker
+  ctx.fillStyle = 'rgba(20,4,2,0.28)'; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < n; i++) ctx.lineTo(pts[i][0] + N[i][0] * W[i] * 0.1, pts[i][1] + N[i][1] * W[i] * 0.1); for (let i = n - 1; i >= 0; i--) ctx.lineTo(B[i][0], B[i][1]); ctx.closePath(); ctx.fill();
+  if (o.lit) { ctx.strokeStyle = o.lit; ctx.lineWidth = Math.max(0.3, w0 * 0.14); ctx.beginPath(); for (let i = 0; i < n * 0.75; i++) { const q = 0.28; const x = pts[i][0] - N[i][0] * W[i] * q, y = pts[i][1] - N[i][1] * W[i] * q; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); }
+  if (o.sucker) { ctx.fillStyle = o.sucker;
+    for (let i = 1; i < n - 1; i++) { const u = i / (n - 1), onClub = o.club && u > o.club;
+      if (o.club && !onClub) continue; // a tentacle's stalk is bare; only its club carries suckers
+      const r = Math.max(0.3, W[i] * (onClub ? 0.13 : 0.16));
+      for (const off of onClub && o.clubSuckers ? [0.12, 0.32] : [0.3]) { const x = pts[i][0] + N[i][0] * W[i] * off, y = pts[i][1] + N[i][1] * W[i] * off; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); } } }
+}
 function drawGiantSquid(ctx, L, v, t) {
   const col = v.sq === 'colossal', wv = (k, a) => Math.sin(t * 1.6 - k * a);
   const P = col ? { m0: '#4a1612', m1: '#6e2418', m2: '#8e3a2a', belly: '#a86a58', fin: '#5a1c16', arm: '#5e1e16', armLit: '#8a3a2c', sucker: '#d8b8a0' }
@@ -1528,9 +1557,12 @@ function drawGiantSquid(ctx, L, v, t) {
   // the two feeding tentacles, behind everything: long, thin, slowly waving, each ending in a club of suckers
   for (const side of [-1, 1]) {
     const pts = []; const tEnd = L * 0.5 - L * 0.04;
-    for (let i = 0; i <= 24; i++) { const u = i / 24, x = head + (tEnd - head) * u, y = side * H * 0.18 + side * H * 0.35 * u + Math.sin(t * 1.3 - u * 5 + side) * H * 0.9 * u; pts.push([x, y]); }
-    ctx.strokeStyle = shade(P.arm, -0.1); ctx.lineWidth = Math.max(0.8, H * 0.09);
-    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (const q of pts) ctx.lineTo(q[0], q[1]); ctx.stroke();
+    const SQ = squidState.on ? squidState : null, rk = SQ ? SQ.reach : 0, gx = SQ ? SQ.tx + side * H * 0.12 : 0, gy = SQ ? SQ.ty + side * H * 0.1 : 0;
+    for (let i = 0; i <= 24; i++) { const u = i / 24, x0 = head + (tEnd - head) * u, y0 = side * H * 0.18 + side * H * 0.35 * u + Math.sin(t * 1.3 - u * 5 + side) * H * 0.9 * u;
+      // (7.11.0) shot out at him: a straight strike along the line to him, a little sag in the middle, the club at him
+      const x1 = head + (gx - head) * u, y1 = side * H * 0.12 * (1 - u) + gy * u + Math.sin(u * Math.PI) * H * 0.4 * side;
+      pts.push([lerp2(x0, x1, rk), lerp2(y0, y1, rk)]); }
+    squidLimb(ctx, pts, H * 0.16, H * 0.07, shade(P.arm, -0.1), { lit: rgba(P.armLit, 0.35) }); // (7.11.1) a tapered stalk, not a stroke
     const [cx, cy] = pts[pts.length - 1], [px, py] = pts[pts.length - 3], ang = Math.atan2(cy - py, cx - px);
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
     ctx.fillStyle = P.arm; ctx.beginPath(); ctx.moveTo(-L * 0.05, 0); ctx.quadraticCurveTo(-L * 0.02, -H * 0.26, L * 0.03, -H * 0.06); ctx.quadraticCurveTo(L * 0.045, 0, L * 0.03, H * 0.04); ctx.quadraticCurveTo(-L * 0.02, H * 0.2, -L * 0.05, 0); ctx.fill(); // the club
@@ -1540,11 +1572,13 @@ function drawGiantSquid(ctx, L, v, t) {
   // the eight arms: two rows (back, then front over the body), thick at the head, tapering, curling at the tips
   const arm = (k, front) => {
     const y0 = (k - 1.5) * H * 0.2, len = (armEnd - head) * (0.9 + (k % 2) * 0.12), n = 14, pts = [];
-    for (let i = 0; i <= n; i++) { const u = i / n, x = head + len * u, y = y0 * (1 + u * 1.4) + wv(k, 3) * H * 0.5 * u * u + Math.sin(t * 2.4 + k * 1.7 + u * 4) * H * 0.18 * u; pts.push([x, y]); }
+    const SQ = squidState.on ? squidState : null, gk = SQ ? SQ.grab : 0;
+    for (let i = 0; i <= n; i++) { const u = i / n; let x = head + len * u, y = y0 * (1 + u * 1.4) + wv(k, 3) * H * 0.5 * u * u + Math.sin(t * 2.4 + k * 1.7 + u * 4) * H * 0.18 * u;
+      if (gk > 0) { const w = gk * u * u, an = (k / 4) * Math.PI + (front ? 0.3 : 1.1); x = lerp2(x, SQ.tx + Math.cos(an) * H * 0.9, w); y = lerp2(y, SQ.ty + Math.sin(an) * H * 1.4, w); } /* cupped round him */ // (7.11.0) the arms closed round him
+      pts.push([x, y]); }
     const w0 = L * (col ? 0.022 : 0.016) * (front ? 1 : 0.85); // thick at the head, as a real squid's arms are
-    for (let i = 0; i < n; i++) { const u = i / n; ctx.strokeStyle = front ? (i % 2 ? P.arm : shade(P.arm, 0.04)) : shade(P.arm, -0.2); ctx.lineWidth = Math.max(0.6, w0 * (1 - u * 0.85)); ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke(); }
-    if (front) { ctx.strokeStyle = rgba(P.armLit, 0.6); ctx.lineWidth = Math.max(0.4, w0 * 0.22); ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1] - w0 * 0.3); for (let i = 1; i < n * 0.7; i++) ctx.lineTo(pts[i][0], pts[i][1] - w0 * 0.3 * (1 - i / n)); ctx.stroke();
-      ctx.fillStyle = P.sucker; for (let i = 1; i < n - 1; i++) { const u = i / n, r = Math.max(0.35, w0 * 0.16 * (1 - u)); ctx.beginPath(); ctx.arc(pts[i][0], pts[i][1] + w0 * 0.32 * (1 - u * 0.8), r, 0, TAU); ctx.fill(); }
+    squidLimb(ctx, pts, w0, w0 * 0.1, front ? P.arm : shade(P.arm, -0.2), front ? { sucker: P.sucker, lit: rgba(P.armLit, 0.6) } : {}); // (7.11.1) one tapered limb
+    if (front) {
       if (col) { ctx.strokeStyle = '#e8dcc0'; ctx.lineWidth = Math.max(0.4, w0 * 0.08); for (let i = 3; i < n - 2; i += 3) { const u = i / n, hx = pts[i][0], hy = pts[i][1] + w0 * 0.36 * (1 - u * 0.8), hr = w0 * 0.22 * (1 - u * 0.6); ctx.beginPath(); ctx.arc(hx, hy + hr * 0.6, hr, Math.PI * 1.15, Math.PI * 1.95); ctx.stroke(); } } } // the colossal's swivelling hooks
   };
   for (const k of [0, 1, 2, 3]) arm(k, false); // eight arms: four behind
@@ -1580,35 +1614,45 @@ function drawSquid(ctx, L, v, t, swim) {
   if (v.sq === 'giant' || v.sq === 'colossal') return drawGiantSquid(ctx, L, v, t); // (7.4.17)
   // A torpedo mantle speckled with chromatophores that flicker, rippling triangular fins at the
   // rear, a large eye, eight sucker-lined arms and two longer feeding tentacles with clubs.
-  const col = v.sq === 'colossal', gnt = v.sq === 'giant', H = L * (col ? 0.21 : gnt ? 0.11 : 0.15); // (5.16.0) the colossal bulky, the giant slender
+  const col = v.sq === 'colossal', gnt = v.sq === 'giant', hum = v.sq === 'humboldt', H = L * (col ? 0.21 : gnt ? 0.11 : 0.15); // (5.16.0) the colossal bulky, the giant slender
   const pulse = Math.sin(t * 3) * 0.05;
   const finWave = Math.sin(t * 4);
-  // tentacles and arms (arms at -x, the head end)
-  ctx.lineCap = 'round';
-  for (let k = 0; k < 8; k++) {
-    const y0 = (k - 3.5) * H * 0.08;
-    const len = L * (col ? 0.17 : 0.24 + (k % 3) * 0.03) * (gnt ? 1.15 : 1);
-    ctx.strokeStyle = shade(v.c[0], k % 2 ? -0.15 : 0.05); ctx.lineWidth = Math.max(1, H * (col ? 0.17 : 0.12) * (1 - Math.abs(k - 3.5) / 6));
-    ctx.beginPath(); ctx.moveTo(-L * 0.15, y0);
-    ctx.quadraticCurveTo(-L * 0.15 - len * 0.5, y0 * 1.8 + Math.sin(t * 2 + k) * H * 0.2, -L * 0.15 - len, y0 * 1.4 + Math.sin(t * 2.5 + k) * H * 0.35);
-    ctx.stroke();
-    if (col) { ctx.strokeStyle = 'rgba(214,200,170,0.75)'; ctx.lineWidth = Math.max(0.6, H * 0.025); for (let h = 1; h < 4; h++) { const hx = -L * 0.15 - len * h / 4, hy = y0 * (1 + h * 0.15) + Math.sin(t * 2 + k) * H * 0.1 * h; ctx.beginPath(); ctx.arc(hx, hy, H * 0.05, 0.2, 2.6); ctx.stroke(); } } // (5.16.0) its swivelling hooks
-  }
-  for (const side of [-1, 1]) {
-    const ex = -L * 0.15 - L * (gnt ? 0.95 : col ? 0.36 : v.giant ? 0.75 : 0.42), ey = side * H * 0.3 + Math.sin(t * 1.7 + side) * H * 0.4;
-    ctx.strokeStyle = shade(v.c[0], -0.05); ctx.lineWidth = Math.max(0.8, H * 0.06);
-    ctx.beginPath(); ctx.moveTo(-L * 0.15, side * H * 0.05); ctx.quadraticCurveTo(-L * 0.4, side * H * 0.5, ex, ey); ctx.stroke();
-    ctx.fillStyle = shade(v.c[0], 0.05); ctx.beginPath(); ctx.ellipse(ex - L * 0.02, ey, L * 0.035, H * 0.12, 0, 0, TAU); ctx.fill(); // club
-  }
+  // (7.11.1, owner) arms and tentacles as tapered, filled limbs (squidLimb), never stroked lines: eight muscular arms, thick at
+  // the head, curling at the tips, suckers along their inner edge; the two feeding tentacles thinner stalks ending in a club of
+  // suckers. A Humboldt's tentacles are only a little longer than its arms (real Dosidicus); other squid's a third longer.
+  const hx = -L * 0.15, SQ = squidState.on ? squidState : null, gk = SQ ? SQ.grab : 0, rk = SQ ? SQ.reach : 0;
+  const armLen = (k) => L * (0.24 + (k % 3) * 0.025);
+  const arm = (k, front) => {
+    const y0 = (k - 3.5) * H * 0.07, len = armLen(k), sp = (k - 3.5) / 3.5, pts = [], n = 16;
+    const an = (k / 8) * TAU + 0.4, rx = L * 0.06, ry = L * 0.12, spr = 1 - gk * 0.75; // the tips close on him in a tight ring, the arms drawn together
+    for (let i = 0; i <= n; i++) { const u = i / n, c = Math.max(0, (u - 0.72) / 0.28);
+      let x = hx - len * u + len * 0.1 * c * c, y = y0 + sp * H * 0.5 * u * spr + Math.sin(t * 2.4 + k * 1.3 - u * 4) * H * 0.22 * u * u - sp * H * 0.45 * c * c * spr;
+      if (gk > 0) { const w = gk * u * u * (3 - 2 * u); x = lerp2(x, SQ.tx + Math.cos(an) * rx * (0.6 + 0.4 * u), w); y = lerp2(y, SQ.ty + Math.sin(an) * ry * (0.6 + 0.4 * u), w); }
+      pts.push([x, y]); }
+    squidLimb(ctx, pts, H * (hum ? 0.22 : 0.17) * (front ? 1 : 0.85), H * 0.015, front ? shade(v.c[0], k % 2 ? -0.06 : 0.03) : shade(v.c[0], -0.25), front ? { sucker: rgba(v.c[1], 0.85), lit: rgba(v.c[1], 0.35) } : {});
+  };
+  const tentacle = (side) => {
+    const len = armLen(2) * (v.giant ? 2.6 : hum ? 1.12 : 1.35), pts = [], n = 22, gx = SQ ? SQ.tx + side * H * 0.1 : 0, gy = SQ ? SQ.ty + side * H * 0.1 : 0;
+    for (let i = 0; i <= n; i++) { const u = i / n;
+      const x0 = hx - len * u, y0 = side * (H * 0.04 + H * 0.25 * u) + Math.sin(t * 1.7 + side - u * 3) * H * 0.3 * u;
+      const x1 = hx + (gx - hx) * u, y1 = side * H * 0.04 * (1 - u) + gy * u + Math.sin(u * Math.PI) * H * 0.2 * side; // shot out at him, nearly straight
+      pts.push([lerp2(x0, x1, rk), lerp2(y0, y1, rk)]); }
+    squidLimb(ctx, pts, H * (hum ? 0.11 : 0.08), H * 0.045, shade(v.c[0], -0.04), { club: 0.74, cw: H * 0.15 * (1 + rk * 0.35), sucker: rgba(v.c[1], 0.9), clubSuckers: true, lit: rgba(v.c[1], 0.3) });
+  };
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const k of [0, 2, 4, 6]) arm(k, false); // the far arms, in shadow
+  tentacle(-1); tentacle(1);
+  for (const k of [1, 3, 5, 7]) arm(k, true);
   ctx.lineCap = 'butt';
   // fins at the rear
   ctx.fillStyle = rgba(v.c[0], 0.75);
   ctx.beginPath(); ctx.moveTo(L * 0.28, 0); ctx.quadraticCurveTo(L * 0.4, -H * (1.1 + finWave * 0.2), L * 0.5, 0); ctx.quadraticCurveTo(L * 0.4, H * (1.1 - finWave * 0.2), L * 0.28, 0); ctx.fill();
   // mantle
   const m = new Path2D();
-  m.moveTo(-L * 0.08, -H * 0.5);
+  m.moveTo(-L * 0.07, -H * 0.5);
   m.quadraticCurveTo(L * 0.3, -H * (0.6 + pulse), L * 0.5, 0);
-  m.quadraticCurveTo(L * 0.3, H * (0.6 + pulse), -L * 0.08, H * 0.5); m.closePath();
+  m.quadraticCurveTo(L * 0.3, H * (0.6 + pulse), -L * 0.07, H * 0.5);
+  m.bezierCurveTo(-L * 0.1, H * 0.3, -L * 0.1, -H * 0.3, -L * 0.07, -H * 0.5); m.closePath(); // (7.11.1) the mantle's rim a rounded collar round the head, never a cut edge
   const g = ctx.createLinearGradient(0, -H * 0.6, 0, H * 0.6);
   g.addColorStop(0, shade(v.c[0], -0.15)); g.addColorStop(0.5, v.c[0]); g.addColorStop(1, shade(v.c[1], 0.15));
   ctx.fillStyle = g; ctx.fill(m);
@@ -1621,6 +1665,8 @@ function drawSquid(ctx, L, v, t, swim) {
     ctx.beginPath(); ctx.arc(x, y, Math.max(0.5, H * (0.03 + open * 0.04)), 0, TAU); ctx.fill();
   }
   ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(-L, -H, L * 2, H * 0.35);
+  // (7.11.0, owner) the Humboldt's flashing: the whole mantle washing white, then blood red, fast, as it circles and strikes
+  if (squidState.on && Math.abs(squidState.flash) > 0.05) { const f = squidState.flash; ctx.fillStyle = f > 0 ? `rgba(150,18,12,${(0.6 * f).toFixed(3)})` : `rgba(238,230,218,${(-0.7 * f).toFixed(3)})`; ctx.fillRect(-L, -H * 1.2, L * 2, H * 2.4); }
   ctx.restore();
   // head with a big eye
   ctx.fillStyle = shade(v.c[0], 0.05);
