@@ -375,7 +375,7 @@ export class TankRoom {
       for (const [n, c] of G.chambers.entries()) {
         if (!(cx >= c.x - 10 && cx <= c.x + CW * c.k + 10 && cy >= c.y - 10 && cy <= c.y + CH * c.k + 10)) continue;
         if (n >= pressSlots(g)) return 'That chamber isn\'t fitted yet: the sub\'s yard fits more';
-        if (tooBig(s)) return `${the} is too big for a chamber: only the large pressure tank holds it`;
+        if (tooBig(s)) return `${the}: only the large tank holds it`;
         if (s.pressed && s.chamber === n) return null;
         if (chamberRoom(g, n, s)) return null;
         return 'That chamber is in use: drag its animal out first (two tiny ones under 20 cm can share)';

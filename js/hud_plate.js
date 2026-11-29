@@ -78,14 +78,16 @@ export function drawPlate(hud, ctx, g, u, dt, opts) {
     ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = lw; ctx.fillRect(cx - R - 3 * K, cy - R - 3 * K, R * 2 + 6 * K, R * 2 + 6 * K); ctx.restore(); }
   // ---- the painted plate, and the red of the mark over it ----
   if (ready(IMG)) ctx.drawImage(IMG, x0, y0, PLATE.w * K, PLATE.h * K);
-  if (mk > 0.01 && ready(MARK)) { ctx.save(); ctx.globalAlpha = mk * 0.9; ctx.drawImage(MARK, x0, y0, PLATE.w * K, PLATE.h * K); ctx.restore(); }
+  // (7.10.5, owner) the mark stronger: the red at full strength, and a slow heartbeat laid over it (lub, dub, rest)
+  if (mk > 0.01 && ready(MARK)) { const ph = (g.time * 0.95) % 1, beat = Math.exp(-Math.pow((ph - 0.08) / 0.06, 2)) + 0.6 * Math.exp(-Math.pow((ph - 0.28) / 0.06, 2));
+    ctx.save(); ctx.globalAlpha = mk; ctx.drawImage(MARK, x0, y0, PLATE.w * K, PLATE.h * K); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = mk * 0.45 * beat; ctx.drawImage(MARK, x0, y0, PLATE.w * K, PLATE.h * K); ctx.restore(); }
   // the lure's bulb: a soft diffused light (it lights the portrait, never the world)
   { const bx = X(PLATE.bulb[0]), by = Y(PLATE.bulb[1]), r = 70 * K; ctx.save(); ctx.globalCompositeOperation = 'screen';
     const bg = ctx.createRadialGradient(bx, by, 0, bx, by, r); bg.addColorStop(0, 'rgba(255,248,228,0.5)'); bg.addColorStop(0.15, 'rgba(240,232,206,0.28)'); bg.addColorStop(0.45, 'rgba(220,212,186,0.1)'); bg.addColorStop(1, 'rgba(200,196,172,0)');
     ctx.fillStyle = bg; ctx.fillRect(bx - r, by - r, r * 2, r * 2); ctx.restore(); }
   // ---- the eye: bone with a dark pupil; marked, red and lit, with no pupil ----
-  { const ex = X(PLATE.eye[0]), ey = Y(PLATE.eye[1]), rx = 13 * K, ry = 11 * K; ctx.save();
-    if (mk > 0.5) { ctx.fillStyle = '#d0402a'; ctx.shadowColor = 'rgba(230,60,40,1)'; ctx.shadowBlur = 9 * u * mk; ctx.beginPath(); ctx.ellipse(ex, ey, rx, ry, -0.15, 0, TAU); ctx.fill(); ctx.fill(); }
+  { const ex = X(PLATE.eye[0]), ey = Y(PLATE.eye[1]), rx = (mk > 0.5 ? 15 : 13) * K, ry = (mk > 0.5 ? 12.5 : 11) * K; ctx.save(); /* (7.10.5) marked, the eye a little larger */
+    if (mk > 0.5) { ctx.fillStyle = '#e04a30'; ctx.shadowColor = 'rgba(240,64,40,1)'; ctx.shadowBlur = 12 * u * mk; ctx.beginPath(); ctx.ellipse(ex, ey, rx, ry, -0.15, 0, TAU); ctx.fill(); ctx.fill(); }
     else { ctx.fillStyle = '#cfc4a6'; ctx.beginPath(); ctx.ellipse(ex, ey, rx, ry, -0.15, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(20,18,14,0.6)'; ctx.lineWidth = 1.2 * K; ctx.stroke();
       ctx.fillStyle = '#141412'; ctx.beginPath(); ctx.arc(ex - 2.5 * K, ey + 0.5 * K, 6 * K, 0, TAU); ctx.fill(); }
     ctx.restore(); }

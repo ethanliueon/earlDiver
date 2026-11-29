@@ -883,7 +883,7 @@ e.inSub ? [
   // Handed to the CSS as --ban-l / --ban-r (CSS pixels from each edge)
   bannerGap(sf) {
     const kx = window.innerWidth / this.c.width, P = this.plateSeen && this.plate, D = this.depthSeen && this.depthRect;
-    const l = Math.round(P ? (P.right + sf.l) * kx + 12 : 16), r = Math.round(D ? window.innerWidth - (D.x + sf.l) * kx + 12 : 16);
+    const l = Math.round(P ? (P.right + sf.l) * kx + 12 : 16), r = Math.round(D ? window.innerWidth - (Math.min(D.x, this.depthReserveX ?? D.x) + sf.l) * kx + 12 : 16);
     if (l === this.banL && r === this.banR) return; this.banL = l; this.banR = r;
     const st = document.documentElement.style; st.setProperty('--ban-l', l + 'px'); st.setProperty('--ban-r', r + 'px'); // (7.10.4, owner) centred in the gap itself, not on the screen: nearly twice as wide, so most lines fit on one
   }
@@ -1027,7 +1027,7 @@ e.inSub ? [
           const ph = (g.time * 1.15) % 1, beat = Math.exp(-Math.pow((ph - 0.06) / 0.05, 2)) + 0.6 * Math.exp(-Math.pow((ph - 0.24) / 0.05, 2));
           if (beat > 0.02) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = this.bloodK * 0.45 * beat; ctx.drawImage(Bf.c, xr + Bf.dx, base + Bf.dy); ctx.globalCompositeOperation = 'source-over'; }
           ctx.restore(); }
-        const tw0 = ctx.measureText(String(this.dShown)).width; this.depthSeen = true; this.depthRect = { x: xr - tw0 * 0.82 - 8 * s, y: base - lh - 18 * s, w: tw0 + 26 * s + (rx0 - xr) + 8 * s, h: lh + 34 * s }; }
+        const tw0 = ctx.measureText(String(this.dShown)).width; this.depthSeen = true; this.depthReserveX = xr - dwOf(ctx) * 5 * 0.82 - 8 * s; /* (7.10.5, owner) room for five figures always, so the banner never shifts as a digit is added */ this.depthRect = { x: xr - tw0 * 0.82 - 8 * s, y: base - lh - 18 * s, w: tw0 + 26 * s + (rx0 - xr) + 8 * s, h: lh + 34 * s }; }
       ctx.restore(); ctx.textBaseline = 'top'; ctx.textAlign = 'right';
       // a thin line with its painted icon at the left
       // (5.0) a short line with its mark in the same letters as the depth: O2 for his air, HULL for the sub's
@@ -1261,7 +1261,7 @@ e.inSub ? [
       const mt = g.time - this.markT0, big = mt < 4.6 ? 1 : clamp(1 - (mt - 4.6) / 1.4, 0, 1), ease = (q) => q * q * (3 - 2 * q);
       // (6.2.0) back under the money, as in 6.0.7, but the larger, thicker eye: it opens at its largest, then settles
       const E = eyePicture(), RA = this.radarAt, uE = (this.pxPt || 1.5) * (this.U || 1), ew = (10.5 + 10.5 * ease(big)) * uE * E.ew / E.eh, sc = ew / E.ew; // (7.10.0, owner) half its old size, under the radar (opening at the old size when the mark lands)
-      const ex = RA ? RA.x : W - 60 * uE, ey = RA ? RA.y + RA.r + 6 * uE + E.eh * sc * 0.9 : 200 * uE;
+      const PLm = this.plate, ex = PLm ? PLm.x0 + 1098 * PLm.K : W - 60 * uE, ey = PLm ? PLm.y0 + 348 * PLm.K : 200 * uE; // (7.10.5, owner) on the plate, under the tail, past the money and pearls: every sign of being marked together
       const close = near > 0.82, pulse = 0.5 + 0.5 * Math.sin(this.eyePh = (this.eyePh || 0) + clamp(g.time - (this.eyeT ?? g.time), 0, 0.1) * (2 + 5 * near)); this.eyeT = g.time; /* (7.2.8) the beat's phase moves by its speed each frame: the clock times a changing speed made it jump as the thing came near */
       const per = 9 - 3 * near, bt = g.time % per, blink = !close && mt > 6 && bt < 0.32 ? Math.sin(bt / 0.32 * Math.PI) : 0;
       const opening = clamp(mt / 1.3, 0, 1), rest = close ? 1 : 0.24 + 0.4 * near, open = Math.max(0.05, (1 - blink) * ease(opening) * (big * 0.92 + (1 - big) * rest));

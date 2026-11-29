@@ -594,3 +594,8 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   front of him are written beside it in the scene (main.js say): a pearl, a resource, the belt, a trap set, the pet, the
   sub's hull. The first dive's air tip: the plate's air bar breathes its own light and the words sit under the plate (never
   in the banner's gap, never in the sub); a quest's paid sum floats under the money row.
+- (7.10.5, owner) Marked: the plate's red at full strength with a slow heartbeat over it, the fish's eye larger and
+  brighter; the live watching eye sits on the plate under the tail, past the money and pearls (no longer under the radar).
+  The banner keeps room for a five-figure depth always, so it never shifts as a digit is added. Texts pass: lines the
+  player reads are terse ("Something noticed you", "It lost you", "Use it in the water", "Orca ram: hull 72 %"), never
+  chatty, never "her" for the sub or the boat; test text in screenshots is the game's own, never invented.

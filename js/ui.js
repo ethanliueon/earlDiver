@@ -1341,7 +1341,7 @@ export class UI {
     else if (tgt.kind === 'big') r = this.tankDo('press', at.where, at.i, BIG_CH);
     else {
       if (tgt.n >= pressSlots(g)) { say('That chamber isn\'t fitted yet: the sub\'s yard fits more'); return; }
-      if (tooBig(s2)) { say(`${this.theName(sp)} is too big for a chamber: only the large pressure tank holds it`); return; }
+      if (tooBig(s2)) { say(`${this.theName(sp)}: only the large tank holds it`); return; }
       const occ = g.subTank.find((q) => q.pressed && q.chamber === tgt.n);
       r = this.tankDo(occ ? 'swap' : 'press', at.where, at.i, tgt.n);
     }

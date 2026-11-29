@@ -169,7 +169,7 @@ function applyKit(e, P) {
   // (6.0.0) the air he has is kept as it is when he changes tanks: a bigger tank holds more, it does not add any; a
   // smaller one keeps only what fits (said once). At the start of a run (nothing yet) he starts full
   const was = e.o2Max || 0; e.o2Max = airMax(P);
-  if (!was) e.o2 = e.o2Max; else if ((e.o2 || 0) > e.o2Max + 0.5) { e.o2 = e.o2Max; if (g && g.mode === 'play' && hud) say(`This tank holds ${Math.round(e.o2Max)} s: the rest of the air is gone`, 'earl'); } else e.o2 = Math.min(e.o2Max, e.o2 || 0);
+  if (!was) e.o2 = e.o2Max; else if ((e.o2 || 0) > e.o2Max + 0.5) { e.o2 = e.o2Max; if (g && g.mode === 'play' && hud) say(`Tank holds ${Math.round(e.o2Max)} s`, 'earl'); } else e.o2 = Math.min(e.o2Max, e.o2 || 0);
   e.finSpeed = statValue(P, 'swim'); e.finAir = (worn(P, 'fins') || {}).airUse || 1; // (7.6.49, owner) the fins' kick: easier on air
   e.tankQuiet = !!(worn(P, 'tank') || {}).quiet;
   // (2.8.0) skills, Legendary skills and set traits, all stacked across what he has on
@@ -413,10 +413,10 @@ const ui = new UI({
   // (5.9.6) Use on a trap in the bag: at the surface the trap-setting card opens; anywhere else, why not
   // (5.17.0) a glow stick snapped from the bag, as the button does (in the water or the sub; on deck it is for later)
   // (6.6.2) a backup air tank used from the bag: the same three seconds of connecting as the sub's air button
-  onAirUse: () => { const e = g && g.earl, sub = g && g.sub; if (!e || !e.inSub || sub.imploded) { hud.toast('In the sub: it plumbs into the cabin', 'warn'); return false; }
+  onAirUse: () => { const e = g && g.earl, sub = g && g.sub; if (!e || !e.inSub || sub.imploded) { hud.toast('Use it in the sub', 'warn'); return false; }
     if (!g.items.airTank) return false; if (g.tankFit) return true; if (sub.o2 >= sub.o2Max - 1) { hud.toast('The cabin air is full'); return false; }
     g.tankFit = 0.001; g.tankClank = 0; audio.ready && audio.click(); return true; },
-  onGlowUse: () => { if (!g || g.aboard) { hud.toast('For the water: snap it once you are in', 'warn'); return false; } return dropGlow(); },
+  onGlowUse: () => { if (!g || g.aboard) { hud.toast('Use it in the water', 'warn'); return false; } return dropGlow(); },
   onTrapUse: (k) => { const e = g.earl; const why = g.aboard ? 'Traps are set from the water: jump in, at the surface' : canSetHere(g);
     if (why) { hud.toast(why === 'Traps are set from the surface: come up first' ? 'You can only set a trap at the surface' : why, 'warn'); return false; }
     void e; g.toolSel = 'trap'; setTimeout(() => ui.openTrapSet(), 0); return 'open'; },
@@ -527,7 +527,7 @@ function damageSub(amt, sp) {
   g.fx.shake = Math.max(g.fx.shake, 2.2); g.fx.flash = 0.25;
   for (let i = 0; i < 60; i++) g.bubbles.push({ x: sub.x + (Math.random() - 0.5) * 6, y: sub.y + (Math.random() - 0.5) * 2, r: 0.05 + Math.random() * 0.2, w: Math.random() * 6, t: -Math.random() * 0.4 });
   audio.ready && audio.ram();
-  hud.toast(`Rammed by ${sp.id === 187 ? 'an orca' : 'a ' + sp.name.toLowerCase()} · hull ${Math.round(sub.hull * 100)} %`, 'warn');
+  hud.toast(`${sp.id === 187 ? 'Orca' : sp.name} ram: hull ${Math.round(sub.hull * 100)} %`, 'warn');
 }
 // ---------------- the boat: selling and buying ----------------
 // Everything Earl carries (except lures and necklaces, which he keeps for use) goes in the basket.
@@ -613,7 +613,7 @@ function claimGift() {
   if (r.k === 'chest') { if (lockerFree(P) <= 0) { hud.toast('Locker full', 'warn'); return false; } giveItem(P, 'chest_' + r.v); gains.push({ kind: 'item', id: 'chest_' + r.v }); }
   else if (r.k === 'cash') { P.cash = Math.round(((P.cash || 0) + r.v) * 100) / 100; gains.push({ kind: 'cash', n: r.v }); } // (6.5.0) a gift's cash floats like the rest
   else if (r.k === 'glow') { P.spare = P.spare || {}; const gk = r.adv ? 'glowAdv' : 'necklace'; P.spare[gk] = (P.spare[gk] || 0) + r.v; gains.push({ kind: 'supply', id: gk, n: r.v }); }
-  else if (r.k === 'trap') { convertOldTraps(P); if ((P.traps[r.v] || 0) >= TRAPS[r.v].max) { P.cash += TRAPS[r.v].price; hud.toast(`You have a ${TRAPS[r.v].name.toLowerCase()} already: ${money(TRAPS[r.v].price, false)} instead`, 'note'); } else { P.traps[r.v] = (P.traps[r.v] || 0) + 1; gains.push({ kind: 'trap', id: r.v }); } } // (6.5.1) the first week's fish trap; (7.3.0) one of each: its price if he has it
+  else if (r.k === 'trap') { convertOldTraps(P); if ((P.traps[r.v] || 0) >= TRAPS[r.v].max) { P.cash += TRAPS[r.v].price; hud.toast(`${TRAPS[r.v].name} already owned: ${money(TRAPS[r.v].price, false)} instead`, 'note'); } else { P.traps[r.v] = (P.traps[r.v] || 0) + 1; gains.push({ kind: 'trap', id: r.v }); } } // (6.5.1) the first week's fish trap; (7.3.0) one of each: its price if he has it
   else if (r.k === 'coin') { if (lockerFree(P) <= 0 && (P.gold || 0) % 10 === 0) { hud.toast('Locker full', 'warn'); return false; } P.gold = (P.gold || 0) + r.v; gains.push({ kind: 'coin', n: r.v }); }
   { const n = giftPearls(st.day); P.pearls = (P.pearls || 0) + n; gains.push({ kind: 'pearl', n }); ui.showGains(gains, true); } // (7.4.12, owner) the day's pearls
   calClaimed(P); saveProfile(P); audio.ready && audio.sale(); return true;
@@ -850,7 +850,7 @@ function caveTrade(keys) {
   g.caveTraded = { lines, total, coins };
   saveProfile(profile);
   audio.ready && audio.sale();
-  hud.toast(`The old one pays ${money(total)}${coins ? ` + ${coins} coin${coins > 1 ? 's' : ''}` : ''}`, 'big');
+  hud.toast(`The Old One pays ${money(total)}${coins ? ` + ${coins} coin${coins > 1 ? 's' : ''}` : ''}`, 'big');
   return g.caveTraded;
 }
 function wareBuy(k) {
@@ -1036,7 +1036,7 @@ function resumeDive(P) {
   Object.assign(s, { x: r.sub.x, y: r.sub.y, facing: r.sub.facing, o2: Math.min(s.o2Max || r.sub.o2, r.sub.o2), docked: r.sub.docked, lightsOn: r.sub.lightsOn });
   e.inSub = r.e.inSub; e.x = r.e.inSub ? s.x : r.e.x; e.y = r.e.inSub ? s.y : r.e.y; e.o2 = Math.min(e.o2Max || r.e.o2, r.e.o2); e.facing = r.e.facing; e.vx = e.vy = 0;
   renderer.cam.x = e.x; renderer.cam.y = e.y;
-  hud.toast('Carrying on where you left off');
+  /* (7.10.5) no line: the game simply carries on */
   return true;
 }
 // buy(kind): 'tank' | 'fins' | 'sub' | 'patch' | 'replace' | 'necklace'
@@ -1102,7 +1102,7 @@ function buy(kind) {
     const q = instOf(P, kind.slice(3));
     const bagWas = ITEMS[q && q.id] && ITEMS[q.id].kind === 'bag' ? kitOf(P).on.bag : null; // (6.0.0) a smaller bag cannot take what he is carrying
     const put = !!(q && putOn(P, q.u));
-    if (put && bagWas && g.bag && bagUsed(g) > bagSlots(g)) { putOn(P, bagWas); hud.toast(`This bag holds ${bagSlots(g)}: you are carrying ${bagUsed(g)}`, 'warn'); }
+    if (put && bagWas && g.bag && bagUsed(g) > bagSlots(g)) { putOn(P, bagWas); hud.toast(`Bag holds ${bagSlots(g)}, carrying ${bagUsed(g)}`, 'warn'); }
     else if (put) { applyKit(e, P); ok = true; const key = { cam: 2 }[ITEMS[q.id].kind]; if (key && g.toolSel !== ITEMS[q.id].kind) hud.hint(`Tap the swap button by the net for the ${ITEMS[q.id].name.toLowerCase()}`); }
   } else if (kind.startsWith('sellscroll:')) { // (7.4.11, owner) a scroll is not sold on a tap: asked first. (7.6.2, owner) sold only for pearls, a quarter of its shelf price
     const q = instOf(P, kind.slice(11)); if (!q || isOn(P, q)) return false; const it = ITEMS[q.id], n = scrollSellPearls(q.id), R = RARITY[it.rarity];
@@ -1336,7 +1336,7 @@ function lessons() {
     else if (!invO) { lessonHold(true); lessonSet('A backup air tank', { key: 'b', say: 'Open your bag' }); return; }
     else { lessonHold(true); lessonSet('Use the air tank', { sel: ui.airSel ? ['#inventory [data-airuse]'] : ['#inventory [data-air]'] }); return; }
   }
-  if (P.lessonAir === 'spare') { P.lessonAir = 'done'; g.items.airTank = Math.min(2, (g.items.airTank || 0) + 1); syncProfile(); saveProfile(P); ui.showGains([{ kind: 'supply', id: 'airTank' }], true); hud.toast('A spare for next time. More backup air tanks are in the shop', 'note'); }
+  if (P.lessonAir === 'spare') { P.lessonAir = 'done'; g.items.airTank = Math.min(2, (g.items.airTank || 0) + 1); syncProfile(); saveProfile(P); ui.showGains([{ kind: 'supply', id: 'airTank' }], true); hud.toast('Spare air tank', 'note'); }
   lessonHold(false);
   if (!e.inSub || sub.docked || ui.anyOpen()) return;
   const n = g.subNet;
@@ -2025,7 +2025,7 @@ function interact(t, exitSub) {
   if (exitSub && e.inSub) return leaveSub();
   if (!t) { if (e.inSub) leaveSub(); return; }
   if (t.kind === 'trap') {
-    if (t.how === 'needboat') { hud.toast('Emptied with the Margaret\'s winch: bring her here', 'warn'); return; }
+    if (t.how === 'needboat') { hud.toast('Empty it at the Margaret\'s winch', 'warn'); return; }
     // (7.3.0, owner) from the surface: cash out (sell the whole catch there and then) or into the bag
     if (t.how === 'haul' && t.t.catch.length) { trapChoice(t.t); return; }
     // (7.3.0) whatever fits goes into the bag (the rest waits in it); with its time up and nothing left, it comes up
@@ -2105,7 +2105,7 @@ function leaveSub() {
   for (const [dx, dy] of tries) { const x = sub.x + dx * sub.facing, y = Math.max(0.4, sub.y + dy); if (open(x, y)) { ex = x; ey = y; break; } }
   e.x = ex; e.y = ey; e.vx = 0; e.vy = 0;
   // (2.5.0: leaving the sub no longer puts it in her cradle: it docks when the Margaret gets under way)
-  if (e.y > (e.pressStart || 300) * 2) { hud.toast('Outside, the pressure is immense.', 'warn'); g.pressWarned = true; } // (5.12.0) past twice the suit's depth // (3.0.0) back; (3.0.17) from the suit's own limit
+  if (e.y > (e.pressStart || 300) * 2) { hud.toast('Crushing pressure', 'warn'); g.pressWarned = true; } // (5.12.0) past twice the suit's depth // (3.0.0) back; (3.0.17) from the suit's own limit
 
   audio.ready && audio.click();
 }
@@ -2786,7 +2786,7 @@ function update(dt) {
     if (pressed.has('divein')) { pressed.delete('divein'); if (g.aboard && !ui.cabinOpen() && !g.helm) { const A = g.aboard, mid = (DECK_MIN + DECK_MAX) / 2; leaveDeck(A.x >= mid ? 1 : -1); } }
     if (pressed.has('outdeck')) { pressed.delete('outdeck'); if (ui.cabinOpen()) ui.toggleCabin(false); }
     if (pressed.has('sprinton')) { pressed.delete('sprinton'); if (!g.sprintLock) pressed.add('sprint'); } // (5.7.0) a thumb slid onto the sprint button
-    if (pressed.has('sprint')) { pressed.delete('sprint'); g.sprintLock = !g.sprintLock; g.sprintIdle = 0; if (g.sprintLock && !profile.tipSprintBtn) { profile.tipSprintBtn = true; saveProfile(profile); hud.toast('Sprinting: your air goes faster', 'note'); } }
+    if (pressed.has('sprint')) { pressed.delete('sprint'); g.sprintLock = !g.sprintLock; g.sprintIdle = 0; if (g.sprintLock && !profile.tipSprintBtn) { profile.tipSprintBtn = true; saveProfile(profile); hud.toast('Sprinting uses more airr', 'note'); } }
     if (g.sprintLock) { if (e.inSub) g.sprintLock = false; else { g.sprintIdle = touch && touch.vec.on ? 0 : (g.sprintIdle || 0) + dt; if (g.sprintIdle > 1.2) g.sprintLock = false; } }
     if (touch) touch.lock = !!g.sprintLock;
     // (5.6) the swap chip on the big button: the next tool owned into the hand (as its key would)
@@ -2951,7 +2951,7 @@ function update(dt) {
       if (e.inSub && g.homeRun) { g.homeRun = false; ap.cancel(); hud.toast('Autopilot off'); }
       else if (e.inSub && g.sub.docked) hud.toast('Already at the boat');
       else if (e.inSub) { g.homeRun = true; ap.sendHome(g); hud.toast('Autopilot: heading home'); hud.hint('It steers itself to the boat using less air. Tap the autopilot button to take the helm back'); audio.ready && audio.sonar(0.05); }
-      else if (g.sub.imploded) hud.toast('The sub is gone: come back to the surface for her', 'warn'); // (7.4.22)
+      else if (g.sub.imploded) hud.toast('The sub is lost: surface to get it back', 'warn'); // (7.4.22)
       else if (ap.state === 'coming') { ap.cancel(); g.sub.vx *= 0.5; hud.toast('Sub stopped'); }
       else { ap.call(g); hud.toast(`Calling the sub · ${Math.round(dist(e.x, e.y, g.sub.x, g.sub.y))} m`); audio.ready && audio.sonar(0.05); }
     }
@@ -2974,13 +2974,13 @@ function update(dt) {
     const pick = (sel, msg) => { if (g.toolSel === sel) { g.toolSel = 'none'; g.capture = null; hud.toast('Hands free'); } else { g.toolSel = sel; hud.toast(msg); } };
     if (pressed.has('1')) pick('net', gear(profile, 'net').name);
     const tool = activeTool(g);
-    if (keys.has(' ') && g.aboard && g.toolSel === 'trap' && !g.trapDeckSaid) { g.trapDeckSaid = true; hud.toast('Jump in first: traps are set from the water, at the surface', 'warn'); } // (claude-polish) on deck Space did nothing at all
+    if (keys.has(' ') && g.aboard && g.toolSel === 'trap' && !g.trapDeckSaid) { g.trapDeckSaid = true; hud.toast('Traps are set in the water, at the surface', 'warn'); } // (claude-polish) on deck Space did nothing at all
     if (!keys.has(' ')) g.trapDeckSaid = false;
     if (pressed.has(' ') && !e.inSub && g.toolSel === 'trap') {
       // at the surface: open the depth meter (setting happens there; the Space that set it is ignored)
       if (!ui.trapSetOpen() && performance.now() - (ui.tsClosedAt || 0) > 400) { const msg = canSetHere(g); if (msg) hud.toast(msg, 'warn'); else ui.openTrapSet(); }
     } else if (pressed.has(' ') && !e.inSub) {
-      if (tool.kind === 'cam') { if (!g.photo) { const why = startPhoto(g); if (why) hud.toast(why, 'warn'); else audio.ready && audio.click(); } } else if (tool.kind === 'none') { if (tool.noNet) { hud.toast('No net equipped: put one on from your bag', 'warn'); audio.ready && audio.uiSoft && audio.uiSoft(); } /* hands free: nothing to use */ } else { const msg = useTool(g); if (!msg && profile && !profile.tutNetUsed && tool.kind === 'net') { profile.tutNetUsed = true; saveProfile(profile); } /* (7.7.0, owner) he knows the net now */ if (msg) hud.toast(msg, 'warn'); else if (g.capture && g.capture.t === 0) audio.ready && audio.whoosh && audio.whoosh(0.25); }
+      if (tool.kind === 'cam') { if (!g.photo) { const why = startPhoto(g); if (why) hud.toast(why, 'warn'); else audio.ready && audio.click(); } } else if (tool.kind === 'none') { if (tool.noNet) { hud.toast('No net: put one on in the bag', 'warn'); audio.ready && audio.uiSoft && audio.uiSoft(); } /* hands free: nothing to use */ } else { const msg = useTool(g); if (!msg && profile && !profile.tutNetUsed && tool.kind === 'net') { profile.tutNetUsed = true; saveProfile(profile); } /* (7.7.0, owner) he knows the net now */ if (msg) hud.toast(msg, 'warn'); else if (g.capture && g.capture.t === 0) audio.ready && audio.whoosh && audio.whoosh(0.25); }
     } else if (pressed.has(' ') && e.inSub && !g.armGame && !g.homeRun) {
       if (!owns(profile, 'arm')) hud.toast('The claw needs hydraulics', 'warn');
       else { const msg = startArm(g); if (msg) hud.toast(msg, 'warn'); else audio.ready && audio.ram && audio.click(); }
@@ -2998,7 +2998,7 @@ function update(dt) {
     omens(dt); // (6.8.0)
     sailFind(); // (6.8.1)
     for (const ev of updateTraps(g, dt, renderer.cam)) {
-      if (ev.type === 'stowed') { hud.toast(`The ${TRAPS[ev.trap.type].name.toLowerCase()} is back aboard, ready to set again`); audio.ready && audio.thud && audio.thud(0.25); }
+      if (ev.type === 'stowed') { hud.toast(`${TRAPS[ev.trap.type].name} back aboard`); audio.ready && audio.thud && audio.thud(0.25); }
       else if (ev.type === 'settled') hud.toast(`${TRAPS[ev.trap.type].name} set at ${ev.trap.depth} m${ev.trap.onBottom ? ', on the bottom' : ''}`);
       else if (ev.type === 'done') { hud.toast(`Your ${TRAPS[ev.trap.type].name.toLowerCase()} is full: ${ev.trap.catch.length} waiting in it`, 'note'); saveProfile(profile); }
     }
@@ -3306,7 +3306,7 @@ function update(dt) {
       // he was inside: there is nothing to be done. (7.4.22) Not inside: she is lost, and he goes on without her; heard
       // (a dull boom through the water) wherever he is, felt only if he was near
       if (aboardSub) { audio.ready && audio.implosion(); die(`Crushed at ${Math.round(g.implodeDepth)} m when the submersible imploded`, 'implode'); }
-      else { audio.ready && (near > 0.2 ? audio.implosion() : audio.thud && audio.thud(0.7)); g.subTank = []; hud.toast(`The submersible imploded at ${Math.round(g.implodeDepth)} m`, 'warn'); say('The sub is gone. Back at the surface, the Margaret has her again', 'earl'); }
+      else { audio.ready && (near > 0.2 ? audio.implosion() : audio.thud && audio.thud(0.7)); g.subTank = []; hud.toast(`The submersible imploded at ${Math.round(g.implodeDepth)} m`, 'warn'); say('The sub is lost. It waits in the Margaret\'s cradle', 'earl'); }
     }
     // out of air: not instant death - about 15 s of air hunger, blacking out, before it is over.
     // Reaching the surface (or the sub's air) in time brings Earl back, gasping.
@@ -3378,10 +3378,10 @@ function update(dt) {
         // something has noticed him: a deep sound, a pulse through the screen, a line in the journal
         g.fx.shake = Math.max(g.fx.shake, 1.0); g.fx.markPulse = 1;
         audio.ready && (audio.tone(38, 4, 0.7, 'sine', 0, 24), audio.groan(0.18), audio.creak(0.7), setTimeout(() => audio.creak(0.5), 900)); /* (7.7.2, owner) noticed: the hull strains */
-        hud.toast('Something noticed you.', 'note'); // (2.9.1) back
+        hud.toast('Something noticed you', 'note'); // (2.9.1) back
         g.notes = (g.notes ? g.notes + '\n' : '') + `[${formatTime(g.survival)}, ${Math.round(e.y)} m] Something noticed me.`;
-      } else if (ev === 'appeased') { hud.toast('The water feels lighter.', 'note');
-      } else if (ev === 'unmarked') { hud.toast('It has lost you. The feeling of being watched fades.', 'note');
+      } else if (ev === 'appeased') { hud.toast('The water feels lighter', 'note');
+      } else if (ev === 'unmarked') { hud.toast('It lost you', 'note');
       }
       else if (ev === 'pass') {
         // it sweeps by, close: the water shoves the sub, a long low rush
@@ -3395,12 +3395,12 @@ function update(dt) {
         for (let i = 0; i < 40; i++) g.bubbles.push({ x: g.sub.x + (Math.random() - 0.5) * 6, y: g.sub.y + 1 + Math.random() * 2, r: 0.05 + Math.random() * 0.2, w: Math.random() * 6, t: -Math.random() * 0.4 });
       }
       else if (ev === 'bump') { g.fx.shake = Math.max(g.fx.shake, 0.9); audio.ready && audio.thud(0.35); hud.toast('Something bumped you', 'warn'); }
-      else if (ev === 'lost') hud.toast('It has lost you in the dark.', 'note');
+      else if (ev === 'lost') hud.toast('It lost you in the dark', 'note');
       else if (ev === 'sleeperWarn') { audio.ready && audio.farCall && audio.farCall(1); } // (7.3.9) the sleeper shark's warning: its long low call
       else if (ev === 'glare') { const lit0 = e.inSub ? g.sub.lightsOn : e.lampOn; if (lit0) hud.toast(e.inSub ? 'It is looking at the sub. Lights off, and it may lose you.' : 'It is looking at you. Your lamp off, and it may lose you.', 'warn'); } // (5.16.0)
-      else if (ev === 'fooled') hud.toast('Its eye slides off you. Keep every light off.', 'note'); // (5.16.0) the dark fooled it: 15 s to keep it so
-      else if (ev === 'notFooled') hud.toast('It is still looking at you.', 'warn'); // (5.16.0) not fooled: run for a refuge
-      else if (ev === 'turnsBack') hud.toast('Your light: it turns back.', 'warn');
+      else if (ev === 'fooled') hud.toast('It looks away. Keep the lights off', 'note'); // (5.16.0) the dark fooled it: 15 s to keep it so
+      else if (ev === 'notFooled') hud.toast('It is still watching', 'warn'); // (5.16.0) not fooled: run for a refuge
+      else if (ev === 'turnsBack') hud.toast('Your light: it turns back', 'warn');
       else if (ev === 'charge') { audio.ready && audio.whoosh(); }
       else if (ev === 'clicks') { audio.ready && audio.clicks(6); }
       else if (ev === 'orca') { audio.ready && audio.orcaCall(); }
