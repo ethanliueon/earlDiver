@@ -1085,9 +1085,10 @@ e.inSub ? [
     // (4.28) no pressure multiplier: the air line draining faster says it
     if (e.inSub) {
       const hi = clamp(g.sub.hull, 0, 1);
-      if (g.sub.failing != null) notes.push(['Hull failing!', flash('#ff4a3a', '#a02a20')]);
-      /* (5.15.5) no "near her rated depth" note: the red depth, the hull bar and the crush message say it */
-      else if (hi < 0.99) notes.push(['Hull leaking', '#f06a5c']);
+      // (7.10.11, owner) no notes beside the radar for the hull: the plate's hull bar breathes rust while it leaks; the words
+      // are said once, beside the sub, when the leak starts, and a failing hull is a warning in the banner
+      if (hi < 0.99 && !this.leakSaid) { this.leakSaid = true; (g.says = g.says || []).push({ text: 'Hull leaking', at: 'sub', t: 0 }); } else if (hi >= 0.99) this.leakSaid = false;
+      if (g.sub.failing != null && !this.failSaid) { this.failSaid = true; this.toast('Hull failing!', 'warn'); } else if (g.sub.failing == null) this.failSaid = false;
     }
     const ap = g.autopilot;
     if (ap && e.inSub && g.homeRun) notes.push(['Autopilot home', '#e6dec4']);

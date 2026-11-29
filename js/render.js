@@ -3120,11 +3120,15 @@ export class Renderer {
       const c = document.createElement('canvas'); c.width = cw; c.height = ch;
       const x = c.getContext('2d');
       const d = (rk.y0 + rk.y1) / 2;
-      const base = mixRgb(sampleTable(FLOOR_COL, d), [50, 48, 46], 0.55);
+      const base = sampleTable(FLOOR_COL, d); // (7.10.11, owner) a rock is the ground's own stone: its colour, not a paler grey
       const tile = x.createPattern(this.noiseTile('rock', 192, 11, 5, 1.3), 'repeat');
       drawRockArt(x, rk.poly.map((p) => [(p.x - ox) * bp, (p.y - oy) * bp]), rk.kind, d, rk.seed, bp, tile, base);
+      { const G6 = this.gradeT && this.gradeT[5]; // and the bare-rock texture the steep ground wears, multiplied as strongly as on the floor
+        if (G6 && G6.im.ok) { const pat = x.createPattern(G6.im, 'repeat'), sc = 3.2 * bp / 512; pat.setTransform(new DOMMatrix([sc, 0, 0, sc, (-ox * bp) % (512 * sc), (-oy * bp) % (512 * sc)]));
+          x.save(); x.beginPath(); rk.poly.forEach((p, i) => (i ? x.lineTo((p.x - ox) * bp, (p.y - oy) * bp) : x.moveTo((p.x - ox) * bp, (p.y - oy) * bp))); x.closePath(); x.clip();
+          x.globalCompositeOperation = 'multiply'; x.globalAlpha = 0.85 - 0.5 * smoothstep(20, 600, d); x.fillStyle = pat; x.fillRect(0, 0, cw, ch); x.restore(); } }
       if (Math.min(rk.x1 - rk.x0, rk.y1 - rk.y0) > 4.5) this.rockDark(x, rk, ox, oy, bp, cw, ch); // (7.9.3, owner) a big rock is not seen into either
-      C = rk._spr = { c, bp, ox, oy, cw, ch };
+      C = rk._spr = { c, bp, ox, oy, cw, ch }; if (!(this.gradeT && this.gradeT[5] && this.gradeT[5].im.ok)) C.bp = 0.01; /* (7.10.11) baked before its texture came: made again */
       const keep = this.rockSprites || (this.rockSprites = []);
       keep.push(rk); if (keep.length > 120) { const old = keep.shift(); if (old !== rk) old._spr = null; }
     }

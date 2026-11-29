@@ -110,7 +110,8 @@ export function drawPlate(hud, ctx, g, u, dt, opts) {
   // (7.10.10, owner) in the sub this bar is the hull's: a small sub instead of the heart, olive green (rust when it is
   // badly holed), its figure in per cent; out of the sub, his health
   if (e.inSub && g.sub) { const [a0, b0, a1, b1] = PLATE.hp, ym = Y((b0 + b1) / 2), hi = clamp(g.sub.hull, 0, 1);
-    bar(ctx, X(a0), Y(b0), X(a1), Y(b1), hi, hi < 0.35 ? [150, 70, 44] : [92, 128, 88], K, 13);
+    const lk = hi < 0.99 ? (0.35 + 0.3 * Math.sin(g.time * 2.2)) * (hi < 0.35 ? 1.6 : 1) : 0, mixc = (p, q, t) => p.map((v, i) => Math.round(v + (q[i] - v) * Math.min(1, t)));
+    bar(ctx, X(a0), Y(b0), X(a1), Y(b1), hi, mixc([92, 128, 88], [150, 70, 44], lk), K, 13); /* (7.10.11) leaking: it breathes slowly toward rust */
     { const sx = X(PLATE.label) - 5 * u, sy = ym + 0.3 * u, w = 5 * u, h = 2 * u; ctx.save(); ctx.fillStyle = 'rgba(214,204,176,0.78)';
       ctx.beginPath(); ctx.ellipse(sx, sy, w, h, 0, 0, TAU); ctx.fill(); ctx.fillRect(sx - 1.2 * u, sy - h - 1.6 * u, 2.6 * u, 2 * u); /* hull and sail */
       ctx.beginPath(); ctx.moveTo(sx + w - 0.4 * u, sy); ctx.lineTo(sx + w + 1.6 * u, sy - 1.6 * u); ctx.lineTo(sx + w + 1.6 * u, sy + 1.6 * u); ctx.closePath(); ctx.fill(); ctx.restore(); } /* the tail fin */

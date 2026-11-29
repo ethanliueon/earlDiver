@@ -315,7 +315,7 @@ export function drawRockArt(ctx, poly, kind, depth, seed, bp, tile, base) {
   const mix = (c, d, k) => c.map((v, i) => v + (d[i] - v) * k);
   const rgb = (c) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
   const gr = ctx.createLinearGradient(0, y0, 0, y1);
-  gr.addColorStop(0, rgb(mix(base, [205, 200, 188], 0.2))); gr.addColorStop(0.45, rgb(base)); gr.addColorStop(1, rgb(mix(base, [0, 0, 0], 0.62)));
+  gr.addColorStop(0, rgb(mix(base, [205, 200, 188], 0.08))); /* (7.10.11, owner) only a little lighter on top: rocks are the ground's own stone */ gr.addColorStop(0.45, rgb(base)); gr.addColorStop(1, rgb(mix(base, [0, 0, 0], 0.62)));
   ctx.fillStyle = gr; ctx.fill(path);
   ctx.save(); ctx.clip(path);
   // grain of the stone
@@ -329,7 +329,7 @@ export function drawRockArt(ctx, poly, kind, depth, seed, bp, tile, base) {
     ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(fx, fy); ctx.closePath(); ctx.fill();
   }
   // (6.9.3) its edge catching the light from above: a pale rim along the outline, kept to the upper half below
-  { const rimG = ctx.createLinearGradient(0, y0, 0, cy); rimG.addColorStop(0, 'rgba(232,228,212,0.32)'); rimG.addColorStop(1, 'rgba(232,228,212,0)'); ctx.strokeStyle = rimG; ctx.lineWidth = Math.max(2, m * 0.22); ctx.stroke(path); }
+  { const rimG = ctx.createLinearGradient(0, y0, 0, cy); rimG.addColorStop(0, 'rgba(232,228,212,0.16)'); rimG.addColorStop(1, 'rgba(232,228,212,0)'); ctx.strokeStyle = rimG; ctx.lineWidth = Math.max(2, m * 0.22); ctx.stroke(path); }
   // light from above, shadow pooling underneath
   const tl = ctx.createRadialGradient(cx, y0, 0, cx, y0, Math.max(x1 - x0, y1 - y0) * 0.7);
   tl.addColorStop(0, 'rgba(235,240,235,0.18)'); tl.addColorStop(1, 'rgba(235,240,235,0)');

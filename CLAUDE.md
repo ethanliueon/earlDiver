@@ -606,3 +606,7 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   controls' units) under the depth; the pressure line joins the notes beside the radar and the sonar sits there too. In the
   sub there is no hull bar under the depth: the plate's health bar is the hull's (a small sub for the heart, olive green,
   rust when badly holed, its figure in per cent).
+- (7.10.11, owner) "Hull leaking" is not a note by the radar: the plate's hull bar breathes slowly toward rust while the
+  sub leaks, the words are said once beside the sub, and a failing hull is a warning in the banner. Every rock is the
+  ground's own stone: the floor's colour (FLOOR_COL, no grey mix) with the bare-rock grade texture multiplied as strongly as
+  on the floor, only a little lighter on top.
