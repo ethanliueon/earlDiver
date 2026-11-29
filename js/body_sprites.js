@@ -6,10 +6,13 @@ export function bodyIndex() {
   if (!INDEX && !asked) { asked = true; fetch('assets/bodies/index.json').then((r) => (r.ok ? r.json() : {})).then((j) => { INDEX = j || {}; }).catch(() => { INDEX = {}; }); }
   return INDEX;
 }
+// (7.13.2) a phone's memory: at most MAX sheets kept, the least lately used let go first (a sheet decoded is a few MB)
+const MAX = 16; let tick = 0;
 export function bodySheet(id) {
   const ix = bodyIndex(); if (!ix || !ix[id]) return null;
-  let e = SHEETS.get(id); if (!e) { const im = new Image(); e = { im, ok: false, meta: ix[id], veils: new Map() }; im.onload = () => { e.ok = true; }; im.src = `assets/bodies/${id}.webp`; SHEETS.set(id, e); }
-  return e.ok ? e : null;
+  let e = SHEETS.get(id); if (!e) { const im = new Image(); e = { im, ok: false, meta: ix[id], veils: new Map(), used: 0 }; im.onload = () => { e.ok = true; }; im.src = `assets/bodies/${id}.webp`; SHEETS.set(id, e);
+    if (SHEETS.size > MAX) { let old = null; for (const [k, q] of SHEETS) if (q !== e && (!old || q.used < old[1].used)) old = [k, q]; if (old) { old[1].im.src = ''; old[1].veils.clear(); SHEETS.delete(old[0]); } } }
+  e.used = ++tick; return e.ok ? e : null;
 }
 // the sheet with the water's colour laid over it at the veil's strength (the flat drawings' veil: render.js veilFor)
 let veilUse = 0;

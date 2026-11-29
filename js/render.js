@@ -717,7 +717,7 @@ export class Renderer {
       const sqOn = !!(c.sqFx && (c.squid || c.sqFx.reach > 0.01 || Math.abs(c.sqFx.flash) > 0.05)); // (7.11.0) a hunting squid is drawn live: its tentacles reach for him
       // (7.13.0, owner) a 2.5D body, baked (js/bodies.js): side on it plays its swim stroke; when it changes direction it turns
       // through the head-on view over 0.3-0.8 s by its size, instead of the flat drawing squashing and flipping
-      const B = !c.variant && !sqOn && Ld >= 4 ? bodySheet(c.sp.id) : null; let bRow = 0, bCol = 0, bMir = c.dir > 0;
+      const B = !c.variant && !sqOn && Ld >= 24 ? bodySheet(c.sp.id) : null; /* (7.13.2) small on screen: the cheap flat sprite (a sheet costs memory) */ let bRow = 0, bCol = 0, bMir = c.dir > 0;
       const bSide = B ? Math.floor(((((c.phase || 0) % SPRITE_PERIOD) + SPRITE_PERIOD) % SPRITE_PERIOD) / SPRITE_PERIOD * 6) % 6 : 0;
       if (B && shape !== 'squid') { const dur = 0.3 + 0.5 * clamp(c.len / 5, 0, 1); if (c._yd === undefined) c._yd = c.dir;
         if (c.dir !== c._yd) { if (!(c._yt0 > t - dur)) { c._yfrom = c._yd; c._yt0 = t; } c._yd = c.dir; }

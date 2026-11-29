@@ -16,7 +16,7 @@ const OUT = path.join(__dirname, '..', 'assets', 'bodies'); fs.mkdirSync(OUT, { 
   for (const id of ids) {
     const r = await p.evaluate(async (id) => { const B = await import('/js/bodies.js'), R = await import('/js/body3d.js'), S = (await import('/js/species.js')).SPECIES_BY_ID, sp = S[id];
       const m = B.modelFor(sp); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, zz = 0; for (const v of m.V) { x0 = Math.min(x0, v[0]); x1 = Math.max(x1, v[0]); y0 = Math.min(y0, v[1]); y1 = Math.max(y1, v[1]); zz = Math.max(zz, Math.abs(v[2])); }
-      const lenPx = sp.len > 2.5 ? 384 : 256, ext = x1 - x0, scale = Math.round(lenPx / ext), pad = 0.06;
+      const lenPx = sp.len > 2.5 ? 384 : sp.len > 1 ? 256 : sp.len > 0.4 ? 192 : 128, /* (7.13.2) small fish small sheets */ ext = x1 - x0, scale = Math.round(lenPx / ext), pad = 0.06;
       const hw = Math.max(Math.abs(x0), Math.abs(x1), zz + 0.1) + pad, hh = Math.max(Math.abs(y0), Math.abs(y1)) + pad + 0.04;
       const W = Math.ceil(hw * 2 * scale / 2) * 2, H = Math.ceil(hh * 2 * scale / 2) * 2, cols = 11;
       const sheet = document.createElement('canvas'); sheet.width = W * cols; sheet.height = H * 2; const sx = sheet.getContext('2d');

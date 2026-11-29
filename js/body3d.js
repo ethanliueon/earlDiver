@@ -49,7 +49,9 @@ export function renderModel(model, opts) {
   const zb = new Float32Array(W * H).fill(-1e9), col = new Float32Array(W * H * 4);
   const back = hex(def.back), belly = hex(def.belly), fin = hex(def.fin || def.back), L = [0.25, -0.9, 0.45], ll = Math.hypot(...L); L[0] /= ll; L[1] /= ll; L[2] /= ll;
   const shadeAt = def.shade; // optional per-species skin: (u, phi, side, mat, rgb) -> rgb
-  for (const [a, b, c] of T) {
+  // (7.13.2) the body first, then the fins over it, so a fin in front can be see-through (def.finAlpha)
+  const order = def.finAlpha ? T.filter((q) => V[q[0]][5] === 0).concat(T.filter((q) => V[q[0]][5] !== 0)) : T;
+  for (const [a, b, c] of order) {
     const x0 = P[a * 3], y0 = P[a * 3 + 1], x1 = P[b * 3], y1 = P[b * 3 + 1], x2 = P[c * 3], y2 = P[c * 3 + 1];
     const den = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2); if (Math.abs(den) < 1e-9) continue;
     const mnx = Math.max(0, Math.floor(Math.min(x0, x1, x2))), mxx = Math.min(W - 1, Math.ceil(Math.max(x0, x1, x2))), mny = Math.max(0, Math.floor(Math.min(y0, y1, y2))), mxy = Math.min(H - 1, Math.ceil(Math.max(y0, y1, y2)));
@@ -73,13 +75,15 @@ export function renderModel(model, opts) {
       const hl = (nx * L[0] + ny * L[1] + nz * L[2]) * 0.5 + 0.5, up = Math.max(0, ny) * 0.12, rim = Math.pow(1 - Math.abs(nz), 3) * 0.16;
       const grain = mat === 0 ? 0.96 + 0.08 * vnoise(u * 90, phi * 14) + 0.05 * (vnoise(u * 12, phi * 3) - 0.5) : 0.95 + 0.1 * vnoise(u * 40 + phi * 3, phi * 24);
       const lit = (0.5 + 0.62 * hl * hl + up) * grain;
-      col[o * 4] = r * lit + 40 * rim; col[o * 4 + 1] = g * lit + 52 * rim; col[o * 4 + 2] = bl * lit + 60 * rim; col[o * 4 + 3] = 1;
+      const R1 = r * lit + 40 * rim, G1 = g * lit + 52 * rim, B1 = bl * lit + 60 * rim, al = mat !== 0 && def.finAlpha ? def.finAlpha(u, phi, mat) : 1;
+      if (al >= 0.999) { col[o * 4] = R1; col[o * 4 + 1] = G1; col[o * 4 + 2] = B1; col[o * 4 + 3] = 1; }
+      else { const a0 = col[o * 4 + 3]; if (a0 > 0) { col[o * 4] = mix(col[o * 4], R1, al); col[o * 4 + 1] = mix(col[o * 4 + 1], G1, al); col[o * 4 + 2] = mix(col[o * 4 + 2], B1, al); col[o * 4 + 3] = a0 + (1 - a0) * al; } else { col[o * 4] = R1; col[o * 4 + 1] = G1; col[o * 4 + 2] = B1; col[o * 4 + 3] = al; } }
     }
   }
   // features painted on the surface last: eyes, gill slits (only where that side of the body faces us)
   const out = document.createElement('canvas'); out.width = opts.W; out.height = opts.H; const ox = out.getContext('2d'), id = ox.createImageData(opts.W, opts.H), d = id.data;
   for (let y = 0; y < opts.H; y++) for (let x = 0; x < opts.W; x++) { let r = 0, g = 0, b = 0, a = 0;
-    for (let sy = 0; sy < SS; sy++) for (let sx = 0; sx < SS; sx++) { const o = (y * SS + sy) * W + x * SS + sx; if (col[o * 4 + 3]) { r += col[o * 4]; g += col[o * 4 + 1]; b += col[o * 4 + 2]; a++; } }
+    for (let sy = 0; sy < SS; sy++) for (let sx = 0; sx < SS; sx++) { const o = (y * SS + sy) * W + x * SS + sx, q = col[o * 4 + 3]; if (q) { r += col[o * 4] * q; g += col[o * 4 + 1] * q; b += col[o * 4 + 2] * q; a += q; } }
     if (a) { const k = 4 * (y * opts.W + x), n = SS * SS; d[k] = r / a; d[k + 1] = g / a; d[k + 2] = b / a; d[k + 3] = 255 * a / n; } }
   ox.putImageData(id, 0, 0);
   if (def.features) def.features(ox, { proj: (x, y, z, u) => { const zz = z + lat(u ?? x + 0.5); const X = x * cs + zz * sn, Z = -x * sn + zz * cs; return [opts.W / 2 + X * opts.scale, opts.H / 2 + y * opts.scale, Z]; }, yaw, scale: opts.scale });

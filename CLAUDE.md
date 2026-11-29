@@ -668,3 +668,10 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   (hunters.js) takes over and gives the route back. While he bleeds, sharks within 80 m come in toward him. The small deep
   hunters (anglerfish, viperfish, fangtooth, dragonfish, swallower, gulper) take smaller fish near them, as the fish
   hunters do. Animation sheets: the baked 2.5D bodies (7.13.0) are the swim and turn sheets; attack and eat rows next.
+- (7.13.2, owner) The bony fish have 2.5D bodies too (192 species baked, 8.7 MB, loaded per species): bodies.js fishModel lofts
+  each family's own side outline (creatures_draw.js FAM, exported with FINS) with a width by family (a disc fish thin as a
+  plate, a tuna nearly round), membrane fins with fine rays, see-through toward their edges (body3d.js finAlpha: the body
+  first, then the fins blended over it), the tail by its type (fork, lunate, lyre, round, truncate), the eye and the mouth's
+  line, and the species' marks (species.js v.marks: bands, dots, lines, spots, lower/upper halves, eye bands, diagonals,
+  mazes, saddles...) painted in body coordinates. A sheet is used only when the animal is 24 px or more on screen (smaller
+  ones keep their cheap flat sprites); at most 16 sheets are kept, the least lately used let go (body_sprites.js).

@@ -3,6 +3,7 @@
 // root); the tail fin reaches past it. A species gives its colours, depth and markings (species.js v); the family gives the
 // shape (the same families the flat drawings used: requiem, mackerel, thresher, cow, dogfish and sleeper sharks).
 import { buildModel, curve, finSheet } from './body3d.js';
+import { FAM, FINS } from './creatures_draw.js';
 
 const mix = (a, b, k) => a + (b - a) * k, sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
@@ -18,7 +19,7 @@ export const SHARK_FAM = {
   dogfish: { d1: 0.3, d1h: 0.07, d2: 0.055, anal: 0, pec: 0.14, tailUp: 0.22, tailLo: 0.08, snout: 1, gills: 5, spines: 1 },
   sleeper2: { d1: 0.46, d1h: 0.05, d2: 0.04, anal: 0, pec: 0.12, tailUp: 0.2, tailLo: 0.12, snout: 0.7, gills: 5, deep: 1.15 },
 };
-export const hasBody = (sp) => !!(sp && sp.v && ((sp.v.s === 'shark' && SHARK_FAM[sp.v.fam]) || sp.v.sq === 'humboldt'));
+export const hasBody = (sp) => !!(sp && sp.v && ((sp.v.s === 'shark' && SHARK_FAM[sp.v.fam]) || sp.v.sq === 'humboldt' || (sp.v.s === 'fish' && FAM[sp.v.fam] && FAM[sp.v.fam].top)));
 
 export function sharkModel(v) {
   const F = SHARK_FAM[v.fam] || SHARK_FAM.reqshark, hk = ((v.h || 0.2) / 0.146) * 0.95 * (F.deep || 1) / (F.deep ? 1.05 : 1), snout = (v.blunt ? 0.7 : 1) * F.snout;
@@ -94,5 +95,65 @@ export function squidModel(v) {
         ctx.save(); ctx.globalAlpha = Math.min(1, vis * 2); ctx.fillStyle = '#d8c8a4'; ctx.beginPath(); ctx.ellipse(px, py, er * (0.45 + 0.55 * vis), er, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#120c0a'; ctx.beginPath(); ctx.ellipse(px, py, er * 0.72 * (0.45 + 0.55 * vis), er * 0.72, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,250,236,0.65)'; ctx.beginPath(); ctx.arc(px - er * 0.25, py - er * 0.3, er * 0.2, 0, Math.PI * 2); ctx.fill(); ctx.restore(); } } });
 }
+
+// ---- the bony fish (7.13.2): the families' own side outlines (creatures_draw.js FAM: the same shapes the flat drawings used),
+// given a width by family (a disc fish thin as a plate, a tuna nearly round), membrane fins with rays, see-through toward
+// their edges, the tail by its type, and the species' markings painted onto the skin in body coordinates (bands, dots, lines,
+// spots, a pale lower half, eye bands...), so they turn with the fish
+const WIDTH = { disc: 0.24, tang: 0.26, damsel: 0.34, goby: 0.62, scorp: 0.56, parrot: 0.44, wrasse: 0.38, puffer: 0.78, trigger: 0.34, snapper: 0.42, grouper: 0.5, pike: 0.56, jack: 0.36, herring: 0.4, tuna: 0.64, salmon: 0.5, cod: 0.52, sculpin: 0.66, wolf: 0.56, squirrel: 0.44, blenny: 0.62, needle: 0.85 };
+const DISC_FINS = { dors: [{ a: 0.22, b: 0.84, s: 'lobe', h: 0.2, r: 0.4 }], anal: [{ a: 0.48, b: 0.84, s: 'lobe', h: 0.18, r: 0.38 }] };
+const rgbaOf = (c) => { if (!c) return null; if (c[0] === '#') { const q = hex(c); return [q[0], q[1], q[2], 1]; } const m = /rgba?\(([^)]+)\)/.exec(c); if (!m) return null; const p = m[1].split(',').map(Number); return [p[0], p[1], p[2], p[3] ?? 1]; };
+export function fishModel(v) {
+  const F = FAM[v.fam], body = F.body || 0.8, hb = (v.h || 0.3) / body, wk = WIDTH[v.fam] ?? 0.42;
+  const tc = curve(v.topc || F.top), bc = curve(v.botc || F.bot), top = (u) => -hb / 2 * tc(u), bot = (u) => hb / 2 * bc(u) * (v.belly ? 1.1 : 1);
+  const wid = (u) => hb / 2 * wk * Math.min(tc(u), bc(u)) * (0.6 + 0.4 * Math.sin(Math.min(1, u * 3) * Math.PI / 2));
+  const x = (u) => u - 0.5, fins = [], kinds = [];
+  const add = (f, k) => { fins.push({ ...f, mat: 1 + kinds.length }); kinds.push(k); };
+  // dorsal and anal fins: a strip along the base, each point rising to its tip (raked back), the family's own outline (FINS)
+  const strip = (d, side) => { const fn = FINS[d.s] || FINS.soft, hh = hb * d.h * (side < 0 ? v.dk || 1 : v.ak || 1), r = d.r ?? 0.28, n = d.n || 14;
+    return { lead: (k) => { const u = d.a + (d.b - d.a) * k; return [x(u), (side < 0 ? top(u) : bot(u)) * 0.92, 0]; }, trail: (k) => { const u = d.a + (d.b - d.a) * k, h = hh * fn(k); return [x(u) + h * r, (side < 0 ? top(u) : bot(u)) + side * h, 0]; }, n: Math.max(8, n) }; };
+  const FD = F.dors ? F : DISC_FINS;
+  for (const d of v.dors || FD.dors || []) add(strip(d, -1), 'dorsal');
+  for (const d of v.anal || FD.anal || []) add(strip(d, 1), 'anal');
+  // pelvics and pectorals, one each side
+  { const pu = F.pel ?? 0.3, pl = hb * (v.pelv || F.pelv || 0.22); for (const sd of [1, -1]) add({ lead: (k) => [x(pu) + k * pl * 0.5, bot(pu) * 0.9 + k * pl * 0.75, sd * (wid(pu) * 0.6 + k * pl * 0.2)], trail: (k) => [x(pu + 0.05) + k * pl * 0.55, bot(pu + 0.05) * 0.9 + k * pl * 0.7, sd * (wid(pu) * 0.5 + k * pl * 0.2)], n: 6 }, 'pelvic'); }
+  { const gu = (F.gill ?? 0.26) + 0.03, pl = hb * 0.34; for (const sd of [1, -1]) add({ lead: (k) => [x(gu) + k * pl * 0.7, (top(gu) + bot(gu)) * 0.12 + k * pl * 0.18, sd * (wid(gu) * 0.98 + k * pl * 0.32)], trail: (k) => [x(gu) + k * pl * 0.78, (top(gu) + bot(gu)) * 0.12 + hb * 0.12 + k * pl * 0.08, sd * (wid(gu) * 0.98 + k * pl * 0.28)], n: 8 }, 'pec'); }
+  // the tail: a strip from its root (the peduncle's height) out to its edge, shaped by its type
+  { const th = Math.max(v.h, 0.22) * 0.55 * (v.t === 'lunate' ? 1.15 : 1) * (v.tailk || F.tailk || 1) / body, tl = (1 / body - 1) * (v.taill || F.taill || 1) * 0.95, ty = (top(1) + bot(1)) / 2, t = v.t || 'fork';
+    const outX = (k) => { const c = Math.abs(2 * k - 1); return t === 'fork' ? tl * (0.5 + 0.5 * Math.pow(c, 0.9)) : t === 'lunate' ? tl * (0.22 + 0.78 * Math.pow(c, 0.65)) : t === 'lyre' ? tl * (0.3 + 0.95 * Math.pow(c, 1.8)) : t === 'round' || t === 'coel' ? tl * (0.2 + 0.8 * Math.sqrt(Math.max(0, 1 - c * c))) : tl * (0.86 + 0.14 * c); };
+    const outY = (k) => ty + (2 * k - 1) * th * (t === 'round' ? 0.82 : 1);
+    add({ lead: (k) => [0.48, mix(top(1), bot(1), k) * 0.9, 0], trail: (k) => [0.5 + outX(k), outY(k), 0], n: 16 }, 'tail'); }
+  // the markings, from the flat drawing's own list (species.js v.marks), painted in body coordinates
+  const MK = (v.marks || []).map((m) => ({ ...m, rgba: rgbaOf(m.c) })).filter((m) => m.rgba && m.rgba[3] > 0.02), ex = v.eyex ?? (F.eye ? F.eye[0] : 0.12), ey = v.eyey ?? (F.eye ? F.eye[1] : -0.18);
+  const shade = (u, phi, by, mat, rgb) => {
+    if (mat > 0) { const kind = kinds[mat - 1], n = kind === 'tail' ? 18 : kind === 'pec' || kind === 'pelvic' ? 7 : 22, ray = Math.abs(((u * n) % 1) - 0.5) * 2; // the fins' rays: fine darker lines along them
+      return rgb.map((c) => c * (0.84 + 0.16 * sstep(0.15, 0.6, ray))); }
+    const yn = by / hb; let c = rgb;
+    for (const m of MK) { let k = 0;
+      if (m.k === 'band') k = sstep((m.w || 0.06) * 0.6, (m.w || 0.06) * 0.4, Math.abs(u - (m.x ?? 0.5) - (m.tilt || 0) * yn));
+      else if (m.k === 'lower') k = sstep((m.y ?? 0) - (m.soft || 0.06), (m.y ?? 0) + (m.soft || 0.06), yn);
+      else if (m.k === 'upper') k = 1 - sstep((m.y ?? 0) - (m.soft || 0.06), (m.y ?? 0) + (m.soft || 0.06), yn);
+      else if (m.k === 'spot' || m.k === 'ring') { const d = Math.hypot(u - (m.x ?? 0.5), (yn - (m.y ?? 0)) * hb * 1.2), r = (m.r || 0.05) * 0.8; k = m.k === 'ring' ? sstep(r * 0.25, 0, Math.abs(d - r)) : sstep(r, r * 0.7, d); }
+      else if (m.k === 'hlines') { const n2 = m.n || 4, y0 = m.y0 ?? -0.3, y1 = m.y1 ?? 0.3; if (u > (m.from ?? 0.1) && u < (m.to ?? 1) && yn > y0 - 0.05 && yn < y1 + 0.05) { const f = (yn - y0) / Math.max(0.01, (y1 - y0)) * (n2 - 1), dl = Math.abs(f - Math.round(f)) * (y1 - y0) / Math.max(1, n2 - 1); k = sstep((m.lw || 0.03) * 0.8, (m.lw || 0.03) * 0.3, dl); } }
+      else if (m.k === 'dots') { const gu = u * 30, gy = (yn * hb) * 30 + 15, cu = Math.floor(gu), cp = Math.floor(gy), hh = hash(cu, cp); if (hh > 0.5) { const du = gu - cu - 0.5 - (hash(cp, cu) - 0.5) * 0.3, dp = gy - cp - 0.5; k = sstep(0.3, 0.18, Math.hypot(du, dp)); } } // (square cells on the body, so a dot is round)
+      else if (m.k === 'eyeband') k = sstep((m.w || 0.03) * 0.9, (m.w || 0.03) * 0.5, Math.abs(u - ex - (m.tilt || 0.6) * (yn - ey) * hb * 0.8));
+      else if (m.k === 'diag') { const ph = (u * 14 + yn * 6) % 1; k = sstep(0.3, 0.15, Math.abs(ph - 0.5)) * (u > 0.1 ? 1 : 0); }
+      else if (m.k === 'maze') k = sstep(0.06, 0.02, Math.abs(vn(u * 30, yn * 18 + 5) - 0.5));
+      else if (m.k === 'saddle') k = sstep((m.w || 0.05) * 0.7, (m.w || 0.05) * 0.4, Math.abs(u - (m.x ?? 0.9))) * (1 - sstep(-0.2, 0.1, yn));
+      else if (m.k === 'face' || m.k === 'topface') k = sstep(0.24, 0.16, u) * (m.k === 'topface' ? 1 - sstep(-0.1, 0.1, yn) : 1);
+      else if (m.k === 'rear') k = sstep(0.62, 0.72, u);
+      else if (m.k === 'blush') k = sstep(0.12, 0.04, Math.hypot(u - 0.22, yn - 0.05)) * 0.7;
+      if (k > 0) { const a = k * m.rgba[3]; c = c.map((q, i) => mix(q, m.rgba[i], a)); } }
+    return c; };
+  const eyeR = (v.bigeye ? 1.5 : 1) * (v.eyek || F.eyek || 1);
+  return buildModel({ N: 40, M: 18, prof: (u) => ({ top: top(u), bot: bot(u), w: Math.max(0.004, wid(u)) }), fins, back: v.c[0], belly: v.c[1] || v.c[0], fin: v.dfc || v.f || v.c[0], swing: 0.06 * (F.bend || 1), csLine: 0.1, shade,
+    finAlpha: (u, phi, mat) => (kinds[mat - 1] === 'tail' || kinds[mat - 1] === 'dorsal' || kinds[mat - 1] === 'anal' ? 0.95 - 0.42 * phi : 0.85 - 0.4 * phi),
+    features: (ctx, Fp) => { // the eye on the side we see (a fish's eye is big and wet: a dark pupil in a pale ring, a glint), the mouth's line
+      const yaw = Fp.yaw; for (const sd of [1, -1]) { const vis = sd > 0 ? Math.cos(yaw) : -Math.cos(yaw); if (vis < 0.15) continue; const [px, py] = Fp.proj(x(ex), ey * hb, sd * wid(ex) * 0.9, ex), r = Math.max(0.8, Fp.scale * Math.min(hb, 0.36) * 0.07 * eyeR); /* (a deep-bodied fish's eye does not grow with its depth) */
+        ctx.save(); ctx.globalAlpha = Math.min(1, vis * 2); ctx.fillStyle = v.eyec2 || '#d8ccaa'; ctx.beginPath(); ctx.ellipse(px, py, r * (0.45 + 0.55 * vis), r, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = v.eyec || '#121110'; ctx.beginPath(); ctx.ellipse(px, py, r * 0.66 * (0.45 + 0.55 * vis), r * 0.66, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,252,240,0.7)'; ctx.beginPath(); ctx.arc(px - r * 0.25, py - r * 0.3, r * 0.22, 0, Math.PI * 2); ctx.fill();
+        const [mx, my] = Fp.proj(x(0.02), (top(0.02) + bot(0.02)) * 0.5 + hb * (F.mouthy || 0.04), sd * wid(0.04), 0.02), [mx2, my2] = Fp.proj(x(0.07), bot(0.07) * 0.35, sd * wid(0.07) * 0.95, 0.07);
+        ctx.strokeStyle = 'rgba(20,16,12,0.55)'; ctx.lineWidth = Math.max(0.6, Fp.scale * 0.004); ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx2, my2); ctx.stroke(); ctx.restore(); } } });
+}
 // the model for a species, or null if its body type is not made yet (it keeps its flat drawing)
-export function modelFor(sp) { return !hasBody(sp) ? null : sp.v.sq === 'humboldt' ? squidModel(sp.v) : sharkModel(sp.v); }
+export function modelFor(sp) { return !hasBody(sp) ? null : sp.v.sq === 'humboldt' ? squidModel(sp.v) : sp.v.s === 'fish' ? fishModel(sp.v) : sharkModel(sp.v); }
