@@ -3,6 +3,7 @@
 // (ambient that fades with depth and loses red, plus lamps and bioluminescence),
 // then additive glows are layered on top.
 import { eyePicture } from './hud.js';
+import { bioPattern, bioLevels, bioStartle, startleAt } from './biolight.js'; // (7.9.18)
 import { X0 as SEA_X0 } from './mapx.js';
 import { UPRIGHT } from './fauna.js';
 import { clamp, lerp, smoothstep, sampleTable, rgbStr, TAU, fbm1, hexToRgb, mixRgb } from './util.js';
@@ -140,6 +141,24 @@ function mutedGlow(hex, kind) { const key = hex + kind; let m = MUTED.get(key); 
   if (kind === 'cheek') o = [176, 84, 66]; // a small, dull red lamp
   else { const t = mixRgb(c, [128, 176, 170], 0.55), gr = (t[0] + t[1] + t[2]) / 3; o = t.map((v) => Math.round((v * 0.7 + gr * 0.3) * 0.92)); }
   m = '#' + o.map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join(''); MUTED.set(key, m); return m; }
+// (7.9.18, owner) living light: each organ a pinprick at its place (biolight.js), pushed as [x, y, level, size, colour];
+// how bright it shows is worked out where the lights are drawn, from the light falling on it and the eye's adaptation
+const LV = [];
+function emitOrgans(out, c, x, y, Ld, tilt, t, every = 1) {
+  const P = bioPattern(c.sp), drift = c.sp.v.hab === 'drift';
+  const fx = drift ? 1 : (c.dir > 0 ? Math.cos(tilt) : -Math.cos(tilt)), fy = drift ? 0 : Math.sin(tilt), dn = fx >= 0 ? 1 : -1, bx = -fy * dn, by = fx * dn;
+  const fleeing = c.fleeT > 0; if (fleeing && !c._bf) bioStartle(c.x, c.y, t); c._bf = fleeing;
+  const st = Math.max(fleeing ? 0.8 : 0, startleAt(c.x, c.y, t));
+  bioLevels(P, c, t, st, c._lit || 0, LV);
+  // (7.9.18, owner) never a line: on a small fish only the organs that keep a clear gap on screen show (a few pixels long, a
+  // lanternfish shows two or three points, not a dash); the brightest win the place
+  const n0 = out.length, gap = 2.6;
+  for (let i = 0; i < P.pts.length; i += every) { const k = LV[i]; if (!(k > 0.015)) continue; const [u, v, sz] = P.pts[i];
+    const px = x + fx * u * Ld + bx * v * Ld, py = y + fy * u * Ld + by * v * Ld; let near = -1;
+    for (let j = n0; j < out.length; j++) { const q = out[j], dx = q[0] - px, dy = q[1] - py; if (dx * dx + dy * dy < gap * gap) { near = j; break; } }
+    if (near >= 0) { if (out[near][2] < k) out[near] = [px, py, k, sz, out[near][4]]; continue; }
+    out.push([px, py, k, sz, (P.kind === 'loosejaw' && i === 1) ? P.c1 : P.c0]); }
+}
 function bioLevel(c, t, kind) {
   const n = fbm1(t * 0.32 + (c.wob || 0) * 13.7, 2, 41); let k;
   if (kind === 'belly') { k = 0.32 + 0.12 * n; if (n < -0.42) k *= 0.12; }
@@ -555,7 +574,7 @@ export class Renderer {
     for (const rk of g.world.rocks) if (rk.kind !== 'oldone' && !rk.hidden && rk.x1 > x0 && rk.x0 < x1 && rk.y1 > y0 && rk.y0 < y1 && visible((rk.x0 + rk.x1) / 2, (rk.y0 + rk.y1) / 2, Math.max(rk.x1 - rk.x0, rk.y1 - rk.y0) * 0.6)) this.drawRock(ctx, rk, S, Sy, ppm);
     this.drawDeepPlaces(g, ctx, S, Sy, ppm, t, inView);
     // statics on the floor
-    const glowPts = []; this.extraLights = [];
+    const glowPts = [], orgPts = this.orgPts = []; this.extraLights = [];
     if (AREA2_OPEN && x1 > SIGN.x - 6 && x0 < KEEPER.x + 6) this.drawEdgeKeeper(g, ctx, S, Sy, ppm, t); // (7.8.0)
     if (!AREA2_OPEN && x1 > RADIO_X - 3 && x0 < RADIO_X + 3) { const R = radioPicture(), u = ppm / 40; ctx.drawImage(R.c, S(RADIO_X) - R.ox * u, Sy(g.world.floorAt(RADIO_X) + 0.1) - R.oy * u, R.w * u, R.h * u); } // (7.9.9, owner) the radio box at the island's end
     if (AREA2_OPEN && x1 > WRECK2.x - 30 && x0 < SIGN2.x + 6) { this.drawWreck2(g, ctx, S, Sy, ppm, t); this.drawSign(ctx, S, Sy, ppm, SIGN2.x, g.world.floorAt(SIGN2.x), ['WARNING', 'DROP-OFF AHEAD'], t, { reflect: true, lean: 0.03 }); } // (7.9.0)
@@ -580,7 +599,7 @@ export class Renderer {
       const r = s.variant ? this.drawVariant(sl, s.sp, s.variant, L, t * 0.3 + s.phase) : this.drawStatic(sl, s, L, t, this.veilFor(s.y));
       sl.restore();
       if (s.variant === 'crimson') glowPts.push([S(s.x), Sy(s.y) - L * 0.3, '#ff3018', Math.max(ppm * 0.6, L * 0.6), 1]);
-      if (r && glowOf(s)) { const kd = bioKind(s.sp), kk = bioLevel(s, t, kd); if (kk > 0.02) glowPts.push([S(s.x), Sy(s.y), mutedGlow(glowOf(s), kd), L * 0.5, kk]); } // (7.9.10) its own pattern, dim
+      if (r && glowOf(s)) emitOrgans(orgPts, s, S(s.x), Sy(s.y) - L * 0.3, L, 0, t); // (7.9.18) its organs as pinpricks
     }
     if (this.slush && cam.y + cam.h / 2 > AREA2.ice - 12 && x1 > AREA2.drop2 && x0 < AREA2.cliff - 470) this.slush.drawBody(ctx, S, Sy, ppm, this.W, this.H, t, cam.y, (x) => g.world.floorAt(x)); // (7.9.1, owner) the mush becomes the ice: no floor line
     // ---- fauna ----
@@ -649,7 +668,7 @@ export class Renderer {
         fb.path.moveTo(x + Math.cos(rot) * hl, y + Math.sin(rot) * hl); fb.path.ellipse(x, y, hl, hh, rot, 0, TAU);
         if (FISHY.has(shape)) { const cx2 = Math.cos(rot), sy2 = Math.sin(rot), bx2 = x - cx2 * hl * 0.8, by2 = y - sy2 * hl * 0.8, ex = x - cx2 * hl * 1.6, ey = y - sy2 * hl * 1.6, w2 = hh * 1.15;
           fb.path.moveTo(bx2, by2); fb.path.lineTo(ex - sy2 * w2, ey + cx2 * w2); fb.path.lineTo(x - cx2 * hl * 1.35, y - sy2 * hl * 1.35); fb.path.lineTo(ex + sy2 * w2, ey - cx2 * w2); fb.path.closePath(); }
-        if (glowOf(c) && (glowSkip++ % 6 === 0)) { const kd = bioKind(c.sp), kk = bioLevel(c, t, kd); if (kk > 0.02) glowPts.push([x, y, mutedGlow(glowOf(c), kd), Math.max(1.5, Ld * 0.2), 0.5 * kk, 0.6]); } // (7.9.10) dim, its own pattern
+        if (glowOf(c)) emitOrgans(orgPts, c, x, y, Ld, tilt, t, 3); // (7.9.18) a far fish: a few of its organs
         continue;
       }
       if (SIMPLE_SMALL && Ld < 20 && !c.variant && (shape === 'fish' || shape === 'shrimp' || shape === 'hatchet')) {
@@ -681,8 +700,7 @@ export class Renderer {
         if (Ld > 9) { const ex = x + fx2 * Ld * 0.33 - px * down * hh * 0.2, ey = y + fy2 * Ld * 0.33 - py * down * hh * 0.2, er = Math.max(0.7, hh * 0.3); bt.eyes.moveTo(ex + er, ey); bt.eyes.arc(ex, ey, er, 0, TAU); }
         // school fish carry faint belly photophores, not lamps: small, dim, and they never sum to a blaze
         // (6th field: the radius of a sharp light-organ core; marks a living light the torch can wash out)
-        if (glowOf(c) && c.glimmer) { const kd = bioKind(c.sp), kk = bioLevel(c, t, kd); if (kk > 0.02) glowPts.push([x, y, mutedGlow(glowOf(c), kd), Math.max(1.5, Ld * 0.25 + ppm * 0.05), 0.7 * kk, Math.max(0.6, ppm * 0.04)]); } // a lone one: its own light, flashing
-        else if (glowOf(c) && (glowSkip++ % 4 === 0)) { const kd = bioKind(c.sp), kk = bioLevel(c, t, kd); if (kk > 0.02) glowPts.push([x, y, mutedGlow(glowOf(c), kd), Math.max(1.5, Ld * 0.2), 0.5 * kk, 0.6]); } // (2.3.1: every second fish, a little brighter: a school reads as a drift of blue points)
+        if (glowOf(c)) emitOrgans(orgPts, c, x, y, Ld, tilt, t, Ld < 12 ? 2 : 1); // (7.9.18) its organs as pinpricks, its kind's own rhythm
         continue;
       }
       const isLive = c.variant || Ld > 150 || CACHE_SKIP.has(shape);
@@ -720,17 +738,7 @@ export class Renderer {
       }
       // a crimson animal glows: a red light that carries in the dark
       if (c.variant === 'crimson') glowPts.push([S(c.x), Sy(c.y), '#ff3018', Math.max(ppm * 0.6, Ld * 0.6), 0.9 + 0.3 * Math.sin(t * 1.7 + c.wob)]);
-      if (glowOf(c)) {
-        // living light from the real organs: a sharp core and a small halo, slowly pulsing, flaring when startled
-        const kind = bioKind(c.sp), pk = bioLevel(c, t, kind), col = mutedGlow(glowOf(c), kind), rot = c.sp.v.hab === 'drift' ? 0 : -tilt, cr = Math.cos(rot), sr = Math.sin(rot);
-        let pts = r || [[0, 0, 1]];
-        if (kind === 'cheek') { let best = pts[0]; for (const q of pts) if ((q[2] || 1) > (best[2] || 1)) best = q; pts = [best]; } // (7.9.10) only the cheek lamp
-        else if (kind === 'belly') pts = pts.filter((q, i) => i % 2 === 0); // a soft strip, not a row of beads
-        if (pk > 0.02) for (const [lx, ly, sz = 1] of pts) {
-          const rx = lx * cr - ly * sr, ry = lx * sr + ly * cr;
-          glowPts.push([S(c.x) - rx * c.dir, Sy(c.y) + ry, col, Math.max(1.5, (Ld * 0.035 + ppm * 0.05) * sz), pk, Math.max(0.5, (Ld * 0.008 + 0.3) * sz)]);
-        }
-      }
+      if (glowOf(c)) emitOrgans(orgPts, c, S(c.x), Sy(c.y), Ld, c.sp.v.hab === 'drift' ? 0 : tilt, t); // (7.9.18) the organs, pinpricks in their places
     }
     // the small fish, batched: their colours mixed with the water's, as the veil would have done
     const bv = this.veilFor(cam.y);
@@ -4471,6 +4479,23 @@ export class Renderer {
       if (lt.active > 0.01) {
         ctx.strokeStyle = rgbStr(hsl(lt.hue, 0.7, 0.7), 0.12 * lt.active);
         ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, LANTERN_RADIUS * ppm, 0, TAU); ctx.stroke();
+      }
+    }
+    // (7.9.18, owner) the organs: pinpricks. Light divides how bright they look: the light falling on each one (his lamp,
+    // the sub's, flares, skills), and the eye adapted to the light in the scene, easing over about 2.5 s either way
+    { const e0 = g.earl, dtE = Math.min(0.1, Math.max(0, t - (this.bioT ?? t))); this.bioT = t;
+      const sceneL = (e0.lampOn && !e0.inSub ? TORCH : 0) + (e0.inSub && g.sub.lightsOn ? 1.1 : 0) + Math.min(1.5, (g.abilLight || 0) * 0.6) + (g.glows && g.glows.length ? 0.35 : 0);
+      const want = 1 / (1 + 0.9 * sceneL); this.bioEye = (this.bioEye ?? want) + (want - (this.bioEye ?? want)) * (1 - Math.exp(-dtE / 0.85));
+      const eye = this.bioEye * (1 - 0.88 * HUSH) * (g.lightFade ?? 1);
+      let bright = 0;
+      for (const p of this.orgPts || []) {
+        const [x, y, lv, sz, col] = p; if (x < -10 || x > this.W + 10 || y < -10 || y > this.H + 10) continue;
+        let k = lv * eye / (1 + 9 * this.litAt(x, y)); if (k < 0.02) continue;
+        if (k > 0.6 && ++bright > 40) k = 0.6; // never a blaze: only a few bright flashes at once
+        const core = Math.max(0.7, ppm * 0.017 * sz), hr = Math.max(1.5, ppm * 0.055 * sz);
+        ctx.fillStyle = rgbStr(col, Math.min(0.5, 0.42 * k)); ctx.beginPath(); ctx.arc(x, y, hr, 0, TAU); ctx.fill(); // the faintest halo
+        ctx.fillStyle = rgbStr(mixRgb(col, [255, 255, 255], 0.5), Math.min(1, 1.15 * k)); ctx.beginPath(); ctx.arc(x, y, core, 0, TAU); ctx.fill(); // the point itself
+        if (k > 0.8 && sz >= 1.2) halo(x, y, ppm * 0.6, col, 0.07 * k); // only a strong flash lights the water round it
       }
     }
     for (const [x, y, col, r, k = 1, core, dim = 1] of glowPts) {
