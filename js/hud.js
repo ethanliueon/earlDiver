@@ -1046,7 +1046,7 @@ e.inSub ? [
       const bk = Math.min(1, g.breathGlow || 0), oc = o2 > 0.25 || bk > 0 ? [Math.round(96 + 40 * bk), Math.round(172 + 40 * bk), Math.round(226 + 20 * bk)] : [226, 66, 52]; // (5.0) blue, then red: no orange. (7.6.5) Breath: lit brighter while it runs
       const ay = base + 16 * s;
       // (7.10.0, owner) his air lives on the anglerfish plate now (hud_plate.js); under the depth only the sub's hull
-      if (e.inSub) { const hi = clamp(g.sub.hull, 0, 1); line('hull', ay, hi, hi < 0.5 ? [226, 66, 52] : [130, 196, 164]); }
+      /* (7.10.10, owner) no hull bar here: in the sub the plate's health bar is the hull's (hud_plate.js) */
       // (6.5.1) the cabin air low with a backup tank aboard: a word under the bars, where the eye already is
       if (g.airCallout) { ctx.save(); ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.font = `600 ${15 * s}px ${HUDT}`; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 5 * s; ctx.fillStyle = `rgba(236,226,200,${(0.75 + 0.2 * Math.sin(g.time * 2.4)).toFixed(3)})`; ctx.fillText('Connect a backup tank', rx0, ay + 36 * s); ctx.restore(); }
       // (5.9.6) the first time under, a callout on the air bar: (7.10.0) an arrow pointing back at the plate's air bar from
@@ -1063,13 +1063,11 @@ e.inSub ? [
         ctx.font = `700 ${24 * s}px ${HUDF}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 6 * s; ctx.fillStyle = '#efe8d2';
         ctx.fillText('Your air', wx, wy); ctx.font = `500 ${18 * s}px ${HUDF}`; ctx.fillStyle = 'rgba(239,232,210,0.85)'; ctx.fillText('come up before it runs out', wx, wy + 28 * s);
         ctx.restore(); }
-      yy = e.inSub ? ay + lh + 18 * s : base + 3 * 0.88 * UU - 20 * s; /* (7.10.9, owner) the radar's top the action wheel's gap (3 of the controls' units) under the depth */
+      yy = base + 9 * 0.88 * UU - 20 * s; /* (7.10.10, owner) the radar's top always the same gap under the depth as the big button's to the small ones round it (9 of the controls' units); nothing ever moves it */
       // (6.3.0) the pressure he is under, once he feels it: how much faster his air goes (the same curve for every suit,
       // by metres past its depth). Cream at first, slowly rust as it climbs; never a warning colour
-      if (!e.inSub && !aboard && (g.diverPress || 1) > 1.05) { const pm = g.diverPress, k3 = clamp((pm - 1) / 6, 0, 1); yy = Math.max(yy, base + 18 * s); /* room for the pressure line under the depth */
-        ctx.save(); ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 5 * s; ctx.font = `600 ${17 * s}px ${HUDT}`;
-        ctx.fillStyle = `rgba(${Math.round(lerp(cr, 196, k3))},${Math.round(lerp(cg, 120, k3))},${Math.round(lerp(cb, 84, k3))},${(0.9 * lit).toFixed(3)})`;
-        ctx.fillText(`Pressure \u00d7${pm < 10 ? pm.toFixed(1) : Math.round(Math.min(pm, 1e6)).toLocaleString('en-US')}`, rx0, yy - 6 * s); ctx.restore(); yy += 16 * s; }
+      if (!e.inSub && !aboard && (g.diverPress || 1) > 1.05) { const pm = g.diverPress, k3 = clamp((pm - 1) / 6, 0, 1); 
+        notes.unshift([`Pressure \u00d7${pm < 10 ? pm.toFixed(1) : Math.round(Math.min(pm, 1e6)).toLocaleString('en-US')}`, `rgb(${Math.round(lerp(cr, 196, k3))},${Math.round(lerp(cg, 120, k3))},${Math.round(lerp(cb, 84, k3))})`]); } /* (7.10.10) with the notes beside the radar, never under the depth (it pushed the radar down) */
       if ((g.loadKg || 0) > 10 && !e.inSub) notes.push([`Heavy: ${Math.round(g.loadKg)} kg`, '#f06a5c']);
       const py = pad - 8 * s;
       // hidden: a small leaf at the plate's left
@@ -1103,12 +1101,13 @@ e.inSub ? [
       notes.push([txt, ap.holding ? '#f06a5c' : '#e6dec4']);
     }
     // the seafloor sonar (a fitted extra): under the instrument, the bottom below and around the sub, 160 m across
-    if (e.inSub && g.addons && g.addons.sonar && !dying && !g.sub.imploded) { this.drawSonar(ctx, g, rx0, yy + 4 * s, s); yy += 88 * s; }
+    const sonarOn = e.inSub && g.addons && g.addons.sonar && !dying && !g.sub.imploded; /* (7.10.10) drawn beside the radar below, never pushing it down */
     // (5.1.1) on a touch screen the radar sits under the instrument; the bottom right is the actions'
     // (5.15.6) as large as fits between the air bar and the corner of buttons (88 at most, as the owner asked), so the two
     // never overlap whatever the phone
     const room = this.arcTop ? (this.arcTop - (yy + 8 * s) - 10 * s) / 2 : 88 * s, rrT = Math.max(32 * s, Math.min(57.6 * s, room - 6 * s)) /* (7.10.8, owner) the radar 20 % smaller */, rcyT = yy + 20 * s + rrT; // (6.3.0) a little smaller, and lower // (5.6.9b) 44 to 56; (5.9.6) 66; (5.13.0) 88
-    const notesAt = { x: W - 8 * (this.pxPt || 1.5) * (this.U || 1) - 2 * rrT - 14 * s, y: yy + 8 * s }; // (5.15.6) on a phone the notes stand to the left of the radar, clear of the buttons
+    const notesAt = { x: W - 8 * (this.pxPt || 1.5) * (this.U || 1) - 2 * rrT - 14 * s, y: yy + 20 * s + (sonarOn ? 80 * s : 0) };
+    if (sonarOn) this.drawSonar(ctx, g, notesAt.x, yy + 20 * s, s); // (5.15.6) on a phone the notes stand to the left of the radar, clear of the buttons
     yy = rcyT + rrT + 16 * s;
     // ---------- the words: under the instrument, centred on it ----------
     {

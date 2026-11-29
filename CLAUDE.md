@@ -602,3 +602,7 @@ last desktop build is kept on the branch `desktop-4.25.5`).
 - (7.10.7, owner) The water a lamp lights stops darkening at 1,000 m (render.js WATER_ALBEDO ends there): below where
   daylight ends, a lamp looks the same at every depth. 300 m stays a little brighter from its leftover daylight (real).
   Sprinting costs no air on a phone and the stick does not sprint (speed is the Sprint skill's); no tip says otherwise.
+- (7.10.10, owner) The radar never moves: its top is always the big button's gap to the small ones round it (9 of the
+  controls' units) under the depth; the pressure line joins the notes beside the radar and the sonar sits there too. In the
+  sub there is no hull bar under the depth: the plate's health bar is the hull's (a small sub for the heart, olive green,
+  rust when badly holed, its figure in per cent).
