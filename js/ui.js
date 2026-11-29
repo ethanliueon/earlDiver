@@ -1422,7 +1422,7 @@ export class UI {
       return `<div class="item-pop trap-pop med-pop"><div class="ip-box r-${R} tp-box"><button class="ip-close" aria-label="Close">×</button>
         <div class="tp-pic"><img src="${pictureOf('supply', k, 360, 216, true)}" alt=""></div>
         <div class="tp-txt"><h4 style="color:${RARITY[R].col}">${S.name}</h4><p class="tp-kind">${R[0].toUpperCase() + R.slice(1)} item, ${g.items[k]} carried</p><p class="tp-desc">${S.desc}</p>
-          ${fact('Heals', M.share >= 1 ? 'all of it' : M.share ? `${Math.round(M.share * 100)} %` : `${M.hp}`)}${fact('Bleeding', 'stopped')}${M.poison ? fact('Poison', 'cured') : ''}${fact('Again in', `${M.cd} s`)}
+          ${fact('Heals', M.share >= 1 ? 'Full' : M.share ? `${Math.round(M.share * 100)} %` : `${M.hp}`)}${fact('Cooldown', `${M.cd} s`)} <!-- (7.13.3, owner) two figures: what it heals and its cooldown (stopping the bleeding goes without saying) -->
           <div class="lk-acts"><button data-meduse="${k}" ${cdL > 0 ? 'disabled' : ''}>Use</button><small class="tp-note">${cdL > 0 ? `ready in ${Math.ceil(cdL)} s` : 'in the water'}</small></div></div></div></div>`; })();
     const airPop = this.airSel && nAir ? `<div class="item-pop trap-pop air-pop"><div class="ip-box r-uncommon tp-box"><button class="ip-close" aria-label="Close">×</button>
         <div class="tp-pic"><img src="${pictureOf('supply', 'airTank', 360, 216, true)}" alt=""></div>

@@ -675,3 +675,15 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   line, and the species' marks (species.js v.marks: bands, dots, lines, spots, lower/upper halves, eye bands, diagonals,
   mazes, saddles...) painted in body coordinates. A sheet is used only when the animal is 24 px or more on screen (smaller
   ones keep their cheap flat sprites); at most 16 sheets are kept, the least lately used let go (body_sprites.js).
+- (7.13.3, owner) The sub's lamps follow the diver's beam: straight from the lens (apex behind it, nothing lit behind), hot
+  cores near the glass, soft edges, a low flood. A medicine's card shows Heals and Cooldown only. The health family
+  (replaces 7.12.0's figures): Mend 50 % at once + 2 %/s for 30 s; Mend+ 100 % + 2 %/s 30 s, a little speed and light;
+  Lifeline health bar x1.5, 100 % + 3 %/s 30 s, speed and light; Lifeblood Heart x2, 100 % + 3 %/s 45 s, and Shoal's
+  protecting school.
+- (7.13.3, owner) **The owner's drawings stay; they turn.** Repainted 2.5D bodies looked worse than the flat drawings for most
+  animals (the anglerfish, the sperm whale, wobbly marks), so painted bodies are kept only where they beat the drawing: the
+  regular sharks, the Humboldt squid, the Atlantic mackerel (bodies.js hasBody). Every other swimming animal is its own
+  drawing made solid (js/body_proj.js): the outline inflated into a body (thin fins, tails and lures stay sheets, soft glows
+  flat), flattened by the family's width, the drawing laid on from the side; one baked row of turn frames
+  (tools/bake_bodies.cjs), shown only while it turns; side on the game draws the flat drawing itself. Before any visual
+  change: the old and the new side by side at game size, and say how the new is better; if it is not, it does not go in.

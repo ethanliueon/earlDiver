@@ -59,11 +59,11 @@ export const ABILITY_DEFS = {
   // (7.11.4, owner; docs/PLAN_HEALTH.md) the health family: heal over time (rare), more health while it runs (exotic), double
   // health (legendary), a Heart that doubles it, heals and stops bleeding. hpNow: a share of the full health at once;
   // hpSteps: [share a second, until s]; hpMul: the full health times this while it runs (main.js g.hpMul); noBleed
-  mend: {
-    rare: { name: 'Mend', dur: 30, cd: 900, hpSteps: [[0.02, 30]], line: 'For 30 s your wounds close: 2 % of your health back each second.' },
-    exotic: { name: 'Mend+', dur: 45, cd: 1800, hpMul: 1.5, hpNow: 0.15, hpSteps: [[0.02, 45]], line: 'For 45 s half as much health again: 15 % back at once, then 2 % a second.' },
-    legendary: { name: 'Lifeline', dur: 60, cd: 3600, hpMul: 2, hpNow: 0.3, hpSteps: [[0.02, 60]], noBleed: true, line: 'For 60 s twice your health: 30 % back at once, then 2 % a second, and no bleeding.' },
-    mythical: { name: 'Lifeblood Heart', dur: 90, cd: 2400, hpMul: 2, hpNow: 1, hpSteps: [[0.03, 90]], noBleed: true, line: 'For 90 s twice your health, all of it back at once, then 3 % a second. No bleeding, no poison.' },
+  mend: { // (7.13.3, owner) heal at once and over time; from exotic a small speed and light (hybrids); the Heart doubles health and brings a school
+    rare: { name: 'Mend', dur: 30, cd: 900, hpNow: 0.5, hpSteps: [[0.02, 30]], line: 'Half your health back at once, then 2 % a second for 30 s.' },
+    exotic: { name: 'Mend+', dur: 30, cd: 1800, hpNow: 1, hpSteps: [[0.02, 30]], speed: 1.2, light: 0.5, line: 'All your health back at once, then 2 % a second for 30 s. A little speed and light meanwhile.' },
+    legendary: { name: 'Lifeline', dur: 30, cd: 3600, hpMul: 1.5, hpNow: 1, hpSteps: [[0.03, 30]], speed: 1.3, light: 0.8, line: 'For 30 s half as much health again, all of it back at once, then 3 % a second. A little speed and light meanwhile.' },
+    mythical: { name: 'Lifeblood Heart', dur: 45, cd: 2400, hpMul: 2, hpNow: 1, hpSteps: [[0.03, 45]], shoal: 1, guard: 1, fish: 49, line: 'For 45 s twice your health, all of it back at once, then 3 % a second, and a school of sardines swims with you, taking a hunter\'s strike.' },
   },
   gust: {
     rare: { name: 'Gust', pure: true, dur: 15, cd: 300, speed: 1.6, line: '×1.6 speed for 15 s.' },

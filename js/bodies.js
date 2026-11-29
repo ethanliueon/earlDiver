@@ -19,7 +19,10 @@ export const SHARK_FAM = {
   dogfish: { d1: 0.3, d1h: 0.07, d2: 0.055, anal: 0, pec: 0.14, tailUp: 0.22, tailLo: 0.08, snout: 1, gills: 5, spines: 1 },
   sleeper2: { d1: 0.46, d1h: 0.05, d2: 0.04, anal: 0, pec: 0.12, tailUp: 0.2, tailLo: 0.12, snout: 0.7, gills: 5, deep: 1.15 },
 };
-export const hasBody = (sp) => !!(sp && sp.v && ((sp.v.s === 'shark' && SHARK_FAM[sp.v.fam]) || sp.v.sq === 'humboldt' || (sp.v.s === 'fish' && FAM[sp.v.fam] && FAM[sp.v.fam].top)));
+// (7.13.3, owner) painted bodies only where they beat the flat drawing: the regular sharks, the Humboldt squid, the Atlantic
+// mackerel; every other animal keeps its own drawing and turns by it (js/body_proj.js)
+const PAINT_FISH = new Set([51]);
+export const hasBody = (sp) => !!(sp && sp.v && ((sp.v.s === 'shark' && SHARK_FAM[sp.v.fam]) || sp.v.sq === 'humboldt' || (sp.v.s === 'fish' && PAINT_FISH.has(sp.id) && FAM[sp.v.fam] && FAM[sp.v.fam].top)));
 
 export function sharkModel(v) {
   const F = SHARK_FAM[v.fam] || SHARK_FAM.reqshark, hk = ((v.h || 0.2) / 0.146) * 0.95 * (F.deep || 1) / (F.deep ? 1.05 : 1), snout = (v.blunt ? 0.7 : 1) * F.snout;
@@ -128,21 +131,29 @@ export function fishModel(v) {
   const shade = (u, phi, by, mat, rgb) => {
     if (mat > 0) { const kind = kinds[mat - 1], n = kind === 'tail' ? 18 : kind === 'pec' || kind === 'pelvic' ? 7 : 22, ray = Math.abs(((u * n) % 1) - 0.5) * 2; // the fins' rays: fine darker lines along them
       return rgb.map((c) => c * (0.84 + 0.16 * sstep(0.15, 0.6, ray))); }
-    const yn = by / hb; let c = rgb;
+    // (7.13.3, owner, from photographs: a mackerel's worm-like bars, a French grunt's wandering stripes) every mark drawn in
+    // warped coordinates, so no edge is ruler-straight: bands vary in width and waver, lines wander and break, dots are fewer
+    // and of mixed sizes; edges soft
+    const yn0 = by / hb, wu = (vn(u * 9, yn0 * 5) - 0.5) * 0.035 + (vn(u * 31, yn0 * 13) - 0.5) * 0.012, wy = (vn(u * 7 + 3, yn0 * 6 + 1) - 0.5) * 0.07;
+    const uu = u + wu, yn = yn0 + wy; let c = rgb;
+    // a silvery flank's sheen: a faint brighter streak along the middle, breaking up
+    { const sh = sstep(0.16, 0.02, Math.abs(yn0 - 0.04)) * (0.5 + 0.5 * vn(u * 14, 2)) * 0.1; if (sh > 0) c = c.map((q) => q + (255 - q) * sh); }
     for (const m of MK) { let k = 0;
-      if (m.k === 'band') k = sstep((m.w || 0.06) * 0.6, (m.w || 0.06) * 0.4, Math.abs(u - (m.x ?? 0.5) - (m.tilt || 0) * yn));
+      if (m.k === 'band') { const w = (m.w || 0.06) * (0.75 + 0.5 * vn(yn0 * 4 + (m.x || 0) * 20, 7)); k = sstep(w * 0.62, w * 0.36, Math.abs(uu - (m.x ?? 0.5) - (m.tilt || 0) * yn)); }
       else if (m.k === 'lower') k = sstep((m.y ?? 0) - (m.soft || 0.06), (m.y ?? 0) + (m.soft || 0.06), yn);
       else if (m.k === 'upper') k = 1 - sstep((m.y ?? 0) - (m.soft || 0.06), (m.y ?? 0) + (m.soft || 0.06), yn);
-      else if (m.k === 'spot' || m.k === 'ring') { const d = Math.hypot(u - (m.x ?? 0.5), (yn - (m.y ?? 0)) * hb * 1.2), r = (m.r || 0.05) * 0.8; k = m.k === 'ring' ? sstep(r * 0.25, 0, Math.abs(d - r)) : sstep(r, r * 0.7, d); }
-      else if (m.k === 'hlines') { const n2 = m.n || 4, y0 = m.y0 ?? -0.3, y1 = m.y1 ?? 0.3; if (u > (m.from ?? 0.1) && u < (m.to ?? 1) && yn > y0 - 0.05 && yn < y1 + 0.05) { const f = (yn - y0) / Math.max(0.01, (y1 - y0)) * (n2 - 1), dl = Math.abs(f - Math.round(f)) * (y1 - y0) / Math.max(1, n2 - 1); k = sstep((m.lw || 0.03) * 0.8, (m.lw || 0.03) * 0.3, dl); } }
-      else if (m.k === 'dots') { const gu = u * 30, gy = (yn * hb) * 30 + 15, cu = Math.floor(gu), cp = Math.floor(gy), hh = hash(cu, cp); if (hh > 0.5) { const du = gu - cu - 0.5 - (hash(cp, cu) - 0.5) * 0.3, dp = gy - cp - 0.5; k = sstep(0.3, 0.18, Math.hypot(du, dp)); } } // (square cells on the body, so a dot is round)
-      else if (m.k === 'eyeband') k = sstep((m.w || 0.03) * 0.9, (m.w || 0.03) * 0.5, Math.abs(u - ex - (m.tilt || 0.6) * (yn - ey) * hb * 0.8));
-      else if (m.k === 'diag') { const ph = (u * 14 + yn * 6) % 1; k = sstep(0.3, 0.15, Math.abs(ph - 0.5)) * (u > 0.1 ? 1 : 0); }
-      else if (m.k === 'maze') k = sstep(0.06, 0.02, Math.abs(vn(u * 30, yn * 18 + 5) - 0.5));
-      else if (m.k === 'saddle') k = sstep((m.w || 0.05) * 0.7, (m.w || 0.05) * 0.4, Math.abs(u - (m.x ?? 0.9))) * (1 - sstep(-0.2, 0.1, yn));
-      else if (m.k === 'face' || m.k === 'topface') k = sstep(0.24, 0.16, u) * (m.k === 'topface' ? 1 - sstep(-0.1, 0.1, yn) : 1);
-      else if (m.k === 'rear') k = sstep(0.62, 0.72, u);
-      else if (m.k === 'blush') k = sstep(0.12, 0.04, Math.hypot(u - 0.22, yn - 0.05)) * 0.7;
+      else if (m.k === 'spot' || m.k === 'ring') { const d = Math.hypot(uu - (m.x ?? 0.5), (yn - (m.y ?? 0)) * hb * 1.2), r = (m.r || 0.05) * 0.8 * (0.85 + 0.3 * vn(m.x * 40, 3)); k = m.k === 'ring' ? sstep(r * 0.25, 0, Math.abs(d - r)) : sstep(r, r * 0.6, d); }
+      else if (m.k === 'hlines') { const n2 = m.n || 4, y0 = m.y0 ?? -0.3, y1 = m.y1 ?? 0.3, yl = yn + Math.sin(uu * 22 + yn0 * 9) * 0.012; // each line wavering along its length, now and then breaking
+        if (u > (m.from ?? 0.1) && u < (m.to ?? 1) && yl > y0 - 0.05 && yl < y1 + 0.05) { const f = (yl - y0) / Math.max(0.01, (y1 - y0)) * (n2 - 1), dl = Math.abs(f - Math.round(f)) * (y1 - y0) / Math.max(1, n2 - 1), lw = (m.lw || 0.03) * (0.7 + 0.6 * vn(u * 12, Math.round(f) * 3)); k = sstep(lw * 0.8, lw * 0.25, dl) * sstep(0.08, 0.2, vn(u * 14, Math.round(f) * 5 + 1)); } }
+      else if (m.k === 'dots') { const gu = uu * 26, gy = (yn * hb) * 26 + 13, cu = Math.floor(gu), cp = Math.floor(gy), hh = hash(cu, cp); if (hh > 0.62) { const du = gu - cu - 0.5 - (hash(cp, cu) - 0.5) * 0.5, dp = gy - cp - 0.5 - (hash(cu + 3, cp) - 0.5) * 0.4, r = 0.14 + 0.2 * hash(cp + 9, cu); k = sstep(r, r * 0.55, Math.hypot(du, dp)); } }
+      else if (m.k === 'eyeband') k = sstep((m.w || 0.03) * 0.9, (m.w || 0.03) * 0.5, Math.abs(uu - ex - (m.tilt || 0.6) * (yn - ey) * hb * 0.8));
+      else if (m.k === 'diag') { // the mackerel's: worm-like bars curling down from the back, fading out above the lateral line
+        const ph = (uu * 16 + Math.sin(yn * 18 + uu * 30) * 0.35 + yn * 3) % 1; k = sstep(0.22, 0.1, Math.abs(ph - 0.5) * (0.8 + 0.4 * vn(uu * 20, yn * 10))) * (u > 0.12 ? 1 : 0) * (1 - sstep(-0.12, 0.04, yn)); }
+      else if (m.k === 'maze') k = sstep(0.07, 0.025, Math.abs(vn(uu * 30, yn * 18 + 5) - 0.5));
+      else if (m.k === 'saddle') k = sstep((m.w || 0.05) * 0.7, (m.w || 0.05) * 0.35, Math.abs(uu - (m.x ?? 0.9))) * (1 - sstep(-0.2, 0.1, yn));
+      else if (m.k === 'face' || m.k === 'topface') k = sstep(0.24, 0.14, uu) * (m.k === 'topface' ? 1 - sstep(-0.1, 0.1, yn) : 1);
+      else if (m.k === 'rear') k = sstep(0.62, 0.74, uu);
+      else if (m.k === 'blush') k = sstep(0.12, 0.03, Math.hypot(uu - 0.22, yn - 0.05)) * 0.7;
       if (k > 0) { const a = k * m.rgba[3]; c = c.map((q, i) => mix(q, m.rgba[i], a)); } }
     return c; };
   const eyeR = (v.bigeye ? 1.5 : 1) * (v.eyek || F.eyek || 1);
@@ -155,5 +166,6 @@ export function fishModel(v) {
         const [mx, my] = Fp.proj(x(0.02), (top(0.02) + bot(0.02)) * 0.5 + hb * (F.mouthy || 0.04), sd * wid(0.04), 0.02), [mx2, my2] = Fp.proj(x(0.07), bot(0.07) * 0.35, sd * wid(0.07) * 0.95, 0.07);
         ctx.strokeStyle = 'rgba(20,16,12,0.55)'; ctx.lineWidth = Math.max(0.6, Fp.scale * 0.004); ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx2, my2); ctx.stroke(); ctx.restore(); } } });
 }
+
 // the model for a species, or null if its body type is not made yet (it keeps its flat drawing)
 export function modelFor(sp) { return !hasBody(sp) ? null : sp.v.sq === 'humboldt' ? squidModel(sp.v) : sp.v.s === 'fish' ? fishModel(sp.v) : sharkModel(sp.v); }

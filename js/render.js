@@ -717,7 +717,7 @@ export class Renderer {
       const sqOn = !!(c.sqFx && (c.squid || c.sqFx.reach > 0.01 || Math.abs(c.sqFx.flash) > 0.05)); // (7.11.0) a hunting squid is drawn live: its tentacles reach for him
       // (7.13.0, owner) a 2.5D body, baked (js/bodies.js): side on it plays its swim stroke; when it changes direction it turns
       // through the head-on view over 0.3-0.8 s by its size, instead of the flat drawing squashing and flipping
-      const B = !c.variant && !sqOn && Ld >= 24 ? bodySheet(c.sp.id) : null; /* (7.13.2) small on screen: the cheap flat sprite (a sheet costs memory) */ let bRow = 0, bCol = 0, bMir = c.dir > 0;
+      let B = !c.variant && !sqOn && !(c.jaw > 0.05) && Ld >= 24 ? bodySheet(c.sp.id) : null; /* (7.13.3) a jaw opening in an attack: the flat drawing, which draws it, until the bodies have attack rows */ /* (7.13.2) small on screen: the cheap flat sprite (a sheet costs memory) */ let bRow = 0, bCol = 0, bMir = c.dir > 0;
       const bSide = B ? Math.floor(((((c.phase || 0) % SPRITE_PERIOD) + SPRITE_PERIOD) % SPRITE_PERIOD) / SPRITE_PERIOD * 6) % 6 : 0;
       if (B && shape !== 'squid') { const dur = 0.3 + 0.5 * clamp(c.len / 5, 0, 1); if (c._yd === undefined) c._yd = c.dir;
         if (c.dir !== c._yd) { if (!(c._yt0 > t - dur)) { c._yfrom = c._yd; c._yt0 = t; } c._yd = c.dir; }
@@ -725,6 +725,8 @@ export class Renderer {
         if (tk < 1) { const yaw = 180 * tk * tk * (3 - 2 * tk), fi = Math.round(yaw / 15); bMir = c._yfrom > 0;
           if (fi <= 0) { bRow = 0; bCol = sideF; } else if (fi >= 12) { bRow = 0; bCol = sideF; bMir = !bMir; } else { bRow = 1; bCol = fi - 1; } }
         else { bRow = 0; bCol = sideF; } }
+      // (7.13.3, owner) a turned drawing (js/body_proj.js) is shown only through the turn; side on, the flat drawing itself
+      const bP = !!(B && B.meta.proj); if (bP && bRow !== 1) B = null;
       const isLive = !B && (c.variant || Ld > 150 || CACHE_SKIP.has(shape) || sqOn);
       if (shape === 'sleeper') sleeperState.jaw = c.jaw || 0; // how far its jaw is open (see hunters.js)
       const tg = isLive && Ld >= 6 ? layer() : ctx;
@@ -760,7 +762,7 @@ export class Renderer {
           else { bRow = 0; bCol = bSide; sqPose = { th }; tg.scale(fl, roll); } }
         else { const edge = aim ? 1 : Math.max(0.2, Math.min(1, Math.abs(ux) * 2.5)); // swinging round past upright it shows edge on
           sqPose = { th }; tg.scale(fl * edge, roll); }
-      } else { const fl = B ? (bMir ? -1 : 1) : c.dir > 0 ? -turnK : turnK; tg.scale(fl, roll); }
+      } else { const fl = B || bP ? (bMir ? -1 : 1) : c.dir > 0 ? -turnK : turnK; tg.scale(fl, roll); }
       if (c.sp.v.hab === 'floor' && c.y > g.world.floorAt(c.x) - 0.6) {
         // a crab, an octopus, a starfish on the bottom: along the slope under it, not level
         const a = seabedPose(g.world, c.x, Math.max(0.1, c.len * 0.5), true).rot;
@@ -781,7 +783,8 @@ export class Renderer {
         Object.assign(squidState, { on: true, reach: c.sqFx.reach, grab: c.sqFx.grab, flash: c.sqFx.flash, tx: lp.x, ty: lp.y, wrap, part: held ? 'back' : 'all' });
         if (held) this.heldDraw = { m: tg.getTransform(), sp: c.sp, Ld, phase: c.phase, wob: c.wob, st: { ...squidState, part: 'front' } };
         try { r = drawSpecies(tg, c.sp, Ld, c.phase, 1, c.wob); } finally { squidState.on = false; squidState.wrap = null; squidState.part = 'all'; }
-      } else if (B) { const M = B.meta, k = Ld / (M.ext * M.scale), img = veiledSheet(B, this.veilFor(c.y)); // (7.13.0) the baked body's frame, its drawn length matched to the animal's
+      } else if (B && B.meta.proj) { const M = B.meta, k = Ld / M.L; tg.drawImage(veiledSheet(B, this.veilFor(c.y)), bCol * M.W, 0, M.W, M.H, -M.ox * k, -M.oy * k, M.W * k, M.H * k); } // (7.13.3) the drawing's own origin
+      else if (B) { const M = B.meta, k = Ld / (M.ext * M.scale), img = veiledSheet(B, this.veilFor(c.y)); // (7.13.0) the baked body's frame, its drawn length matched to the animal's
         tg.drawImage(img, bCol * M.W, bRow * M.H, M.W, M.H, (-M.W / 2 - M.cx * M.scale) * k, -M.H / 2 * k, M.W * k, M.H * k); }
       else r = c.variant ? this.drawVariant(tg, c.sp, c.variant, Ld, c.phase) : this.drawCached(tg, c.sp, Ld, c.phase, c.wob, isLive ? null : this.veilFor(c.y));
       tg.restore();
@@ -4323,9 +4326,12 @@ export class Renderer {
       const rt = sub.tilt * Math.sign(sxs), cr = Math.cos(rt), sr = Math.sin(rt), lp = (p) => { const px = p[0] * sxs, py = p[1]; return [sx + px * cr - py * sr, sy + px * sr + py * cr]; }; // (7.7.0, owner) turned with the hull as it is drawn (rotate, then mirror): unturned, the lamp slid about on the bow as she pitched
       const [ax, ay] = lp(subLamps.lampA), [bx, by] = lp(subLamps.lampB);
       const lc = mixRgb([235, 238, 245], BEAM_DREAD, fx.torchShift);
-      cone(ax, ay, ang, 32 * ppm, 0.34, lc, 1.15 * flick * vis);
-      cone(ax, ay, ang, 15 * ppm, 0.95, lc, 0.4 * flick * vis); // diffuse flood around the main beam
-      cone(bx, by, ang + 0.35 * Math.sign(sxs), 18 * ppm, 0.45, lc, 0.75 * flick * vis);
+      // (7.13.3, owner) the sub's lamps as his own (7.11.3): straighter beams leaving the lamp already its width (the cone's apex
+      // behind the lens, nothing lit behind it), a hot core in their first metres, soft-edged; a faint flood round them
+      { const bk = 1.4 * ppm, sb = (x, y, a, rng, sp, c, al) => { const ox = x - Math.cos(a) * bk, oy = y - Math.sin(a) * bk; cone(ox, oy, a, rng + bk, sp, c, al, bk / (rng + bk)); };
+        sb(ax, ay, ang, 32 * ppm, 0.24, lc, 1.15 * flick * vis); sb(ax, ay, ang, 8 * ppm, 0.12, mixRgb(lc, [250, 250, 248], 0.4), 0.55 * flick * vis);
+        cone(ax, ay, ang, 13 * ppm, 0.85, lc, 0.26 * flick * vis); // diffuse flood around the main beam
+        const bA = ang + 0.35 * Math.sign(sxs); sb(bx, by, bA, 18 * ppm, 0.3, lc, 0.75 * flick * vis); sb(bx, by, bA, 6 * ppm, 0.12, mixRgb(lc, [250, 250, 248], 0.4), 0.4 * flick * vis); }
       // light spilling around the hull: a soft neutral fill, the warm portholes, a dim stern lamp
       radial(sx, sy, 14 * ppm, [140, 165, 175], 0.2 * fx.lightPulse); lamps.push({ x: sx, y: sy, r: 14 * ppm, a: 0.2 * fx.lightPulse });
       radial(sx + 0.5 * sxs * ppm, sy + 0.9 * ppm, 5 * ppm, [255, 190, 120], 0.4 * fx.lightPulse);
@@ -4677,9 +4683,11 @@ export class Renderer {
       // soft volumetric glow around the whole sub, and the little stern lamp itself
       halo(S(sub.x), Sy(sub.y), ppm * 9, [150, 175, 185], 0.06 * haze * lp);
       halo(S(sub.x) - 4.8 * sxs * ppm, Sy(sub.y) - 0.4 * ppm, ppm * 0.7, [255, 175, 110], 0.22 * lp);
-      coneHaze(lx, ly, ang, 28 * ppm, 0.32, beamCol, 0.07 * haze * lp * vis);
-      coneHaze(lx, ly, ang, 14 * ppm, 0.9, beamCol, 0.035 * haze * lp * vis);
-      motes(lx, ly, ang, 28 * ppm, 0.34, beamCol, 0.8 * haze * lp * vis);
+      { const bk = 1.4 * ppm, ox = lx - Math.cos(ang) * bk, oy = ly - Math.sin(ang) * bk; // (7.13.3) the same straighter beam in the haze, and its hot core
+        coneHaze(ox, oy, ang, 28 * ppm + bk, 0.22, beamCol, 0.07 * haze * lp * vis, Math.round(bk / (28 * ppm + bk) * 50) / 50);
+        coneHaze(ox, oy, ang, 7 * ppm + bk, 0.1, mixRgb(beamCol, [240, 242, 240], 0.4), 0.09 * haze * lp * vis, Math.round(bk / (7 * ppm + bk) * 50) / 50); }
+      coneHaze(lx, ly, ang, 12 * ppm, 0.8, beamCol, 0.025 * haze * lp * vis);
+      motes(lx, ly, ang, 28 * ppm, 0.24, beamCol, 0.8 * haze * lp * vis);
       glare(lx, ly, beamCol, (0.6 + (1 - vis) * 0.8) * lp);
       if (this.netLamp && g.subNet) { const [nx, ny, na, nl] = this.netLamp; coneHaze(nx, ny, na, nl, 0.4, beamCol, 0.06 * haze * lp); motes(nx, ny, na, nl, 0.42, beamCol, 0.6 * haze * lp); glare(nx, ny, beamCol, 0.45 * lp); }
     }

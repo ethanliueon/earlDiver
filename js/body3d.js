@@ -40,8 +40,9 @@ export function renderModel(model, opts) {
   // the swim: a wave down the body, growing toward the tail, never moving the head; a turn: the body curved into a C
   const lat = (u) => sw * Math.pow(u, 1.6) * Math.sin(ph - u * 4.2) + bd * 0.16 * Math.pow(u, 2) - bd * 0.03;
   const P = new Float32Array(V.length * 3), Nn = new Float32Array(V.length * 3);
-  for (let i = 0; i < V.length; i++) { const [x, y, z, u] = V[i], mat = V[i][5]; const zz = z + (mat === 3 ? 0 : lat(mat === 0 ? u : clamp(x + 0.5, 0, 1)));
-    const X = x * cs + zz * sn, Z = -x * sn + zz * cs; P[i * 3] = cx0 + X * sc; P[i * 3 + 1] = cy0 + y * sc; P[i * 3 + 2] = Z * sc; }
+  // (7.13.3) a whale's stroke is up and down (def.swimY): its flukes lie flat; a fish's is side to side
+  for (let i = 0; i < V.length; i++) { const [x, y, z, u] = V[i], mat = V[i][5]; const w = lat(mat === 0 ? u : clamp(x + 0.5, 0, 1)), zz = z + (def.swimY ? 0 : w), yy = y + (def.swimY ? w : 0);
+    const X = x * cs + zz * sn, Z = -x * sn + zz * cs; P[i * 3] = cx0 + X * sc; P[i * 3 + 1] = cy0 + yy * sc; P[i * 3 + 2] = Z * sc; }
   // vertex normals from the triangles (smooth shading)
   for (const [a, b, c] of T) { const ax = P[b * 3] - P[a * 3], ay = P[b * 3 + 1] - P[a * 3 + 1], az = P[b * 3 + 2] - P[a * 3 + 2], bx = P[c * 3] - P[a * 3], by = P[c * 3 + 1] - P[a * 3 + 1], bz = P[c * 3 + 2] - P[a * 3 + 2];
     const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx; for (const k of [a, b, c]) { Nn[k * 3] += nx; Nn[k * 3 + 1] += ny; Nn[k * 3 + 2] += nz; } }
@@ -86,7 +87,7 @@ export function renderModel(model, opts) {
     for (let sy = 0; sy < SS; sy++) for (let sx = 0; sx < SS; sx++) { const o = (y * SS + sy) * W + x * SS + sx, q = col[o * 4 + 3]; if (q) { r += col[o * 4] * q; g += col[o * 4 + 1] * q; b += col[o * 4 + 2] * q; a += q; } }
     if (a) { const k = 4 * (y * opts.W + x), n = SS * SS; d[k] = r / a; d[k + 1] = g / a; d[k + 2] = b / a; d[k + 3] = 255 * a / n; } }
   ox.putImageData(id, 0, 0);
-  if (def.features) def.features(ox, { proj: (x, y, z, u) => { const zz = z + lat(u ?? x + 0.5); const X = x * cs + zz * sn, Z = -x * sn + zz * cs; return [opts.W / 2 + X * opts.scale, opts.H / 2 + y * opts.scale, Z]; }, yaw, scale: opts.scale });
+  if (def.features) def.features(ox, { proj: (x, y, z, u) => { const w = lat(u ?? x + 0.5), zz = z + (def.swimY ? 0 : w), yy = y + (def.swimY ? w : 0); const X = x * cs + zz * sn, Z = -x * sn + zz * cs; return [opts.W / 2 + X * opts.scale, opts.H / 2 + yy * opts.scale, Z]; }, yaw, scale: opts.scale });
   return out;
 }
 
