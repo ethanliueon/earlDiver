@@ -1226,7 +1226,7 @@ function afterTips(dt) {
   const P = profile, e = g.earl; if (!P || P.tut === 'on' || !P.tut || P.tut === 'skip') return;
   if (!P.tipSprint) {
     if (!e.inSub && !g.aboard && e.y > 1.5 && !((touch && touch.vec.sprint) || g.sprintLock)) g.noSprintT = (g.noSprintT || 0) + dt; else g.noSprintT = 0;
-    if (g.noSprintT > 60) { P.tipSprint = true; saveProfile(P); hud.toast('Push the stick to its rim to sprint', 'note'); }
+    if (g.noSprintT > 60) { P.tipSprint = true; saveProfile(P); } /* (7.10.6, owner) no tip: the stick no longer sprints on a phone; speed is the Sprint skill's, and it costs no air */
   }
 }
 function tipEquip() { const P = profile; if (!P || P.tut === 'on' || P.tut === 'skip' || P.tipEquip) return; P.tipEquip = true; saveProfile(P); setTimeout(() => messages.show('Open your bag to put it on', 'note', 3.5), 3000); } // (4.12.0) up for 3.5 s
@@ -2786,7 +2786,7 @@ function update(dt) {
     if (pressed.has('divein')) { pressed.delete('divein'); if (g.aboard && !ui.cabinOpen() && !g.helm) { const A = g.aboard, mid = (DECK_MIN + DECK_MAX) / 2; leaveDeck(A.x >= mid ? 1 : -1); } }
     if (pressed.has('outdeck')) { pressed.delete('outdeck'); if (ui.cabinOpen()) ui.toggleCabin(false); }
     if (pressed.has('sprinton')) { pressed.delete('sprinton'); if (!g.sprintLock) pressed.add('sprint'); } // (5.7.0) a thumb slid onto the sprint button
-    if (pressed.has('sprint')) { pressed.delete('sprint'); g.sprintLock = !g.sprintLock; g.sprintIdle = 0; if (g.sprintLock && !profile.tipSprintBtn) { profile.tipSprintBtn = true; saveProfile(profile); hud.toast('Sprinting uses more airr', 'note'); } }
+    if (pressed.has('sprint')) { pressed.delete('sprint'); g.sprintLock = !g.sprintLock; g.sprintIdle = 0; if (g.sprintLock && !profile.tipSprintBtn) { profile.tipSprintBtn = true; saveProfile(profile); /* (7.10.6) no line: sprinting costs no air on a phone */ void 0; } }
     if (g.sprintLock) { if (e.inSub) g.sprintLock = false; else { g.sprintIdle = touch && touch.vec.on ? 0 : (g.sprintIdle || 0) + dt; if (g.sprintIdle > 1.2) g.sprintLock = false; } }
     if (touch) touch.lock = !!g.sprintLock;
     // (5.6) the swap chip on the big button: the next tool owned into the hand (as its key would)
