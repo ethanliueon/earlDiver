@@ -1057,7 +1057,7 @@ e.inSub ? [
       // (7.10.1) the air bar itself glows from inside (hud_plate.js reads airTipK) and the words sit under the plate, clear of
       // the banner's gap between the plate and the depth
       this.airTipK = 0;
-      if (this.airTipT > 0 && PA && !PA.tutAirSeen && AB && this.plate && !g.paused && !this.panel) {
+      if (this.airTipT > 0 && PA && !PA.tutAirSeen && AB && this.plate && !g.paused && !this.panel && !e.inSub && !aboard) { /* his own air only, not the sub's */
         const k = Math.min(1, this.airTipT / 0.4, (9 - this.airTipT) / 0.6), Pl = this.plate; this.airTipK = k;
         ctx.save(); ctx.globalAlpha = k; const wx = Pl.x0 + 280 * Pl.K, wy = Pl.bottom + 14 * UU;
         ctx.font = `700 ${24 * s}px ${HUDF}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 6 * s; ctx.fillStyle = '#efe8d2';
