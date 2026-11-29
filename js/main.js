@@ -269,7 +269,6 @@ for (const k of WAKE_EV) window.addEventListener(k, wakeAudio, true);
 // the slot a fresh "Dive" goes into when none was chosen: the first empty one, else the last played
 function firstFreeSlot() { for (let n = 1; n <= SLOTS; n++) if (readSlot(n).state === 'empty') return n; return lastSlot() || 1; }
 const ui = new UI({
-  onPlay: () => withLoading(() => startRun()),
   getGame: () => g,
   onQuit: () => die('Ended the dive', 'quit'),
   onBuy: (k) => guardBuy(costOf(k), () => buy(k)),

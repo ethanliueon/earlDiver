@@ -221,7 +221,6 @@ export class UI {
     this.h = h;
     this.journalDirty = true;
     this.iconCache = new Map();
-    $('play').addEventListener('click', () => h.onPlay());
     this.tab = 'species';
     document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
       this.tab = b.dataset.tab;
@@ -297,18 +296,6 @@ export class UI {
       else if (act === 'sellitem') { const sale = h.onSellItem(arg); if (sale) this.showLedger(sale); }
       this.renderWorkshop();
     });
-    $('show-log').addEventListener('click', () => { const l = $('runlog'); l.hidden = !l.hidden; });
-    $('fullscreen').addEventListener('click', () => {
-      const d = document;
-      if (d.fullscreenElement) d.exitFullscreen && d.exitFullscreen();
-      else (d.documentElement.requestFullscreen ? d.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})) : Promise.reject()).catch(() => {
-        // (5.3) an iPhone's browser has no full screen for a page: the way is Add to Home Screen
-        const ios = /iPhone|iPod/.test(navigator.userAgent);
-        if (ios) this.confirm('Full screen on iPhone', 'Tap the Share button, then Add to Home Screen. Opened from there, the game plays full screen and sideways, with no browser bars.', 'OK', 'Close', () => {});
-        else $('fullscreen').textContent = 'Full screen: add the game to your home screen';
-      });
-    });
-    document.addEventListener('fullscreenchange', () => { $('fullscreen').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
     $('restart').addEventListener('click', () => this.confirm('Start a new game?', 'A new diver, from nothing: no cash, no gear, an empty journal. This save is replaced.', 'Start over', 'Keep playing', () => { const g = h.getGame(); g.paused = false; this.setPaused(false); h.onNewGame(); }));
     // the title screen: Continue, the three slots, controls, full screen
     $('continue').addEventListener('click', () => { const n = lastSlot(); if (n) h.onSlot(n); });
@@ -332,8 +319,7 @@ export class UI {
       if (card.classList.contains('damaged') && !card.classList.contains('sure')) { card.classList.add('sure'); card.querySelector('.info span').textContent = 'tap again to start a new game here'; return; }
       h.onSlot(n);
     });
-    $('title-fullscreen').addEventListener('click', () => $('fullscreen').click());
-    $('to-title').addEventListener('click', () => h.onTitle());
+    $('title-fullscreen').addEventListener('click', () => this.toggleFullscreen());
     $('savequit').addEventListener('click', () => { const g = h.getGame(); g.paused = false; this.setPaused(false); h.onTitle(true); });
     // a tooltip for anything with a data-tip: what an upgrade or a piece of gear does
     const tip = $('tip');
@@ -341,7 +327,7 @@ export class UI {
     // close buttons (buying and selling play their own coins)
     let hovered = null;
     document.addEventListener('mouseover', (ev) => {
-      const b = ev.target.closest && ev.target.closest('.shop button, .book button, .tankroom button, .btag, #pause button, #menu button');
+      const b = ev.target.closest && ev.target.closest('.shop button, .book button, .tankroom button, .btag, #pause button');
       if (b && b !== hovered) { const g0 = this.h.getGame(); g0 && g0.audio && g0.audio.ready && g0.audio.uiHover(); }
       hovered = b;
     });
@@ -362,10 +348,6 @@ export class UI {
       tip.style.left = Math.min(window.innerWidth - w - 8, ev.clientX + 14) + 'px';
       tip.style.top = (ev.clientY + 18 + h > window.innerHeight ? ev.clientY - h - 10 : ev.clientY + 18) + 'px';
     });
-    $('newgame').addEventListener('click', () => {
-      if (!this.confirmNew) { this.confirmNew = true; $('newgame').textContent = 'Start over with nothing?'; return; }
-      this.confirmNew = false; h.onNewGame();
-    });
     $('resume').addEventListener('click', () => { const g = h.getGame(); g.paused = false; this.setPaused(false); });
     // reduce flashing: the monster's lights stutter slowly and its blue flash is softened
     $('flashing').addEventListener('click', () => { const g = h.getGame(); g.reduceFlash = !g.reduceFlash; try { localStorage.setItem('earl.reduceFlash', g.reduceFlash ? '1' : '0'); } catch (e) { /* not saved */ } this.renderSettings(); });
@@ -378,7 +360,7 @@ export class UI {
     $('set-graphics').addEventListener('click', () => { setSetting('fast', !SETTINGS.fast); this.renderSettings(); });
     $('set-units').addEventListener('click', () => { setUnits(imperial() ? 'metric' : 'imperial'); this.renderSettings(); }); // (6.0.3)
     $('set-uisize').addEventListener('click', () => { const order = ['small', 'normal', 'large'], i = order.indexOf(uiSizeName()); setUiSize(order[(i + 1) % 3]); this.renderSettings(); }); // (5.15.7)
-    $('set-fullscreen').addEventListener('click', () => { $('fullscreen').click(); setTimeout(() => this.renderSettings(), 250); });
+    $('set-fullscreen').addEventListener('click', () => { this.toggleFullscreen(); setTimeout(() => this.renderSettings(), 250); });
     document.addEventListener('fullscreenchange', () => { if (this.settingsOpen()) this.renderSettings(); });
     // the gear (title screen, journal, pause menu) opens the settings and controls
     document.addEventListener('click', (ev) => { if (ev.target.closest('[data-settings]')) this.toggleSettings(true); });
@@ -387,8 +369,6 @@ export class UI {
     this.renderSettings();
     $('quit').addEventListener('click', () => this.confirm('End this dive?', 'Whatever you have not sold is lost, and the next dive is a new sea. Your cash, gear and journal are kept.', 'End the dive', 'Keep diving', () => { const g = h.getGame(); g.paused = false; this.setPaused(false); h.onQuit(); }));
     $('notes').addEventListener('input', (e) => { h.getGame().notes = e.target.value; });
-    this.renderRuns();
-    this.renderSave();
     document.querySelectorAll('.version').forEach((el) => { el.textContent = 'v' + VERSION; });
   }
   // "Name her": the brass plate. done(name) is called with what was stamped (EARL if left empty).
@@ -1990,7 +1970,6 @@ export class UI {
     startTitleArt(document.querySelector('#title .t-plate h1')); // (7.0.0)
     this.closeAll(); this.setPaused(false); setTimeout(() => this.fitTitle(), 0); requestAnimationFrame(() => this.fitTitle());
     if (!this.fitBound) { this.fitBound = true; window.addEventListener('resize', () => this.fitTitle()); document.fonts && document.fonts.ready.then(() => this.fitTitle()); }
-    $('menu').classList.add('gone');
     const ago = (ms) => { const m = (Date.now() - ms) / 60000; return m < 2 ? 'just now' : m < 60 ? `${Math.round(m)} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
     // (5.2) the save select: three large diver panels across the screen, each with what that diver has done (cash,
     // how deep, how much of the sea is in the book), the one played last ringed; an empty one is a big + New diver
@@ -2070,32 +2049,17 @@ export class UI {
   }
   showGame() {
     $('title').classList.add('gone'); $('title').classList.remove('select', 'attract'); // (5.3.6) the divers' tags must not stay live (invisible) over the game
-    $('menu').classList.add('gone');
     $('notes').value = '';
     this.journalDirty = true;
   }
-  showMenu(last) {
-    setTimeout(() => this.fitTitle(), 0);
-    this.closeAll();
-    $('menu').classList.remove('gone');
-    this.setPaused(false);
-    this.renderRuns(last);
-    this.renderSave(last);
-  }
-  // the home screen: what is saved, and what the last death cost
-  renderSave(last) {
-    const p = this.h.getProfile && this.h.getProfile();
-    const el = $('menu-save');
-    $('play').textContent = p ? 'Dive again' : 'Dive';
-    $('newgame').hidden = !p; $('newgame').textContent = 'New game'; this.confirmNew = false;
-    const best = loadBest();
-    if (!p) { el.innerHTML = best ? `<div class="save-line"><span>deepest ever ${best} m</span></div>` : ''; return; }
-    let html = `<div class="save-line"><b>${moneyExact(p.cash, false)}</b><span>${p.runs || 1} dive${(p.runs || 1) > 1 ? 's' : ''}</span><span>deepest ${p.deepest || 0} m${best > (p.deepest || 0) ? ` (ever ${best} m)` : ''}</span><span>${(p.journal || []).length} species recorded</span>${p.aquarium && Object.keys(p.aquarium.display || {}).length ? `<span>aquarium: ${completion(p).species} species, ${completion(p).rare} rare</span>` : ''}</div>`;
-    if (last && last.bill !== undefined) {
-      const lost = last.lost && last.lost.length ? `Lost: ${last.lost.join(', ')}.` : '';
-      html += `<div class="save-death">${last.cause}. ${last.bill > 0 ? `Hospital bill ${money(last.bill)}.` : ''} ${lost}</div>`;
-    }
-    el.innerHTML = html;
+  // (7.9.16, owner) full screen, from the title and from Settings (the old desktop home screen that held this button is gone)
+  toggleFullscreen() {
+    const d = document;
+    if (d.fullscreenElement) { d.exitFullscreen && d.exitFullscreen(); return; }
+    (d.documentElement.requestFullscreen ? d.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})) : Promise.reject()).catch(() => {
+      // (5.3) an iPhone's browser has no full screen for a page: the way is Add to Home Screen
+      this.confirm('Full screen', 'Tap the Share button, then Add to Home Screen. Opened from there, the game plays full screen and sideways, with no browser bars.', 'OK', 'Close', () => {});
+    });
   }
   setPaused(p) { $('pause').hidden = !p; }
 
@@ -2717,20 +2681,6 @@ export class UI {
     try { localStorage.setItem(RUNLOG(), JSON.stringify(runs)); } catch (e) { /* storage unavailable */ }
     this.runs = runs;
   }
-  renderRuns(last) {
-    let runs = this.runs;
-    if (!runs) { try { runs = JSON.parse(localStorage.getItem(RUNLOG()) || '[]'); } catch (e) { runs = []; } }
-    this.runs = runs;
-    const el = $('runlog');
-    $('show-log').hidden = !runs.length; // the log is folded away behind its link
-    if (!runs.length) { el.innerHTML = ''; return; }
-    const rows = runs.slice(0, 6).map((r, i) => `
-      <tr class="${i === 0 && last ? 'latest' : ''}">
-        <td>${formatTime(r.survived)}</td><td>${r.cause}</td><td>${r.maxDepth} m</td><td>${r.earned !== undefined ? money(r.earned) : '—'}</td>
-      </tr>`).join('');
-    el.innerHTML = `<h2>Dive log</h2><table><thead><tr><th>Lasted</th><th>Ended</th><th>Deepest</th><th>Sold</th></tr></thead><tbody>${rows}</tbody></table>`;
-  }
-
   // (4.4.1) the time into the dive, at the top of the journal: kept ticking while it is open (it froze when opened)
   journalCount(g) {
     const t = `${g.journal.size} of ${SPECIES_COUNT} met`; // (5.1) one line: how much of the sea is in the book; (5.7.4) pencilled

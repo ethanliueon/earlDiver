@@ -17,12 +17,6 @@ canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block;
 button { font: inherit; cursor: pointer; }
 
 /* ---------- home ---------- */
-#menu {
-  position: fixed; inset: 0; display: flex; align-items: center; justify-content: flex-start;
-  padding: 0 8vw; transition: opacity 1.2s ease;
-  background: linear-gradient(90deg, rgba(2, 8, 12, 0.72) 0%, rgba(2, 8, 12, 0.35) 45%, rgba(2, 8, 12, 0) 70%);
-}
-#menu.gone { opacity: 0; pointer-events: none; }
 /* ---------- the title screen: save slots on brass-and-steel plates ---------- */
 #title {
   position: fixed; inset: 0; display: flex; align-items: center; justify-content: flex-start;
@@ -56,24 +50,8 @@ button { font: inherit; cursor: pointer; }
 #loading span { font: italic 22px var(--game, Georgia); color: #ddd6bc; letter-spacing: 0.04em; }
 #loading span::after { content: '...'; display: inline-block; width: 1.2em; text-align: left; animation: dots 1.2s steps(4) infinite; overflow: hidden; vertical-align: bottom; }
 @keyframes dots { from { width: 0; } to { width: 1.2em; } }
-.menu-inner { max-width: 560px; }
-#menu h1 {
-  font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 7vw, 92px); letter-spacing: 0.02em;
-  margin: 0 0 8px; color: #f1efe6; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.5);
-}
 .tag { font-family: var(--serif); font-style: italic; font-size: 20px; color: rgba(236, 236, 228, 0.8); margin: 0 0 34px; line-height: 1.4; }
-#play {
-  background: rgba(240, 238, 228, 0.92); color: #0b1418; border: 0; padding: 14px 46px; font-size: 18px;
-  letter-spacing: 0.25em; text-transform: uppercase; border-radius: 2px; transition: background 0.2s, transform 0.2s;
-}
-#play:hover { background: #fff; transform: translateY(-1px); }
-.controls { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 30px 0 0; font-size: 12px; color: var(--muted); }#runlog { margin-top: 30px; }
-#runlog h2 { font-family: var(--serif); font-weight: 400; font-size: 20px; margin: 0 0 8px; }
-#runlog table { border-collapse: collapse; font-size: 12px; color: var(--muted); }
-#runlog th { text-align: left; font-weight: 400; padding: 3px 14px 3px 0; color: rgba(220, 230, 228, 0.4); }
-#runlog td { padding: 3px 14px 3px 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
-#runlog tr.latest td { color: #e8b8a8; }
-.hint { font-size: 11px; color: rgba(220, 230, 228, 0.35); margin-top: 26px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 30px 0 0; font-size: 12px; color: var(--muted); }.hint { font-size: 11px; color: rgba(220, 230, 228, 0.35); margin-top: 26px; }
 
 /* ---------- journal ---------- */
 .book {
@@ -136,11 +114,9 @@ button { font: inherit; cursor: pointer; }
 #pause { text-align: center; }
 
 /* ---------- home: the save ---------- */
-.menu-save { margin: -14px 0 22px; min-height: 1px; }
 .save-line { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; font-size: 12px; color: var(--muted); }
 .save-line b { font: 500 22px var(--mono); color: #f1efe6; letter-spacing: 0.02em; }
 .save-death { margin-top: 10px; font-family: var(--serif); font-style: italic; font-size: 16px; color: #e8b8a8; max-width: 520px; line-height: 1.35; }
-.menu-buttons { display: flex; align-items: center; gap: 22px; }
 button.link { background: none; border: 0; padding: 4px 0; color: rgba(220, 230, 228, 0.45); font-size: 12px; letter-spacing: 0.08em; border-bottom: 1px solid rgba(220, 230, 228, 0.2); }
 button.link:hover { color: #f1efe6; }
 
@@ -459,10 +435,8 @@ button.disp:hover { background: rgba(150, 210, 190, 0.12) !important; }
 .shop .up-group h4 { font-family: var(--game-sc); letter-spacing: 0.12em; font-size: 17px; text-transform: none; }
 #tip { font-family: var(--game); font-size: 15px; line-height: 1.35; }
 .menu-links button.link, #newgame, .hint, .controls span, .save-line span { font-family: var(--game); font-size: 15px; letter-spacing: 0.02em; }
-#play { font-family: var(--game-sc); letter-spacing: 0.3em; font-size: 22px; }
 #pause button { font-family: var(--game-sc); letter-spacing: 0.12em; font-size: 17px; }
 #pause .small { font-family: var(--game); font-size: 15px; }
-#runlog table { font-family: var(--game); font-size: 14px; }
 /* a small picture of the animal beside its name */
 .shop img.mini { width: 54px; height: 30px; object-fit: contain; vertical-align: middle; margin-right: 8px;
   background: radial-gradient(ellipse at center, rgba(70,120,140,0.35), transparent 70%); border-radius: 3px; }
