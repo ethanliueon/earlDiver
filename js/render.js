@@ -2859,6 +2859,29 @@ export class Renderer {
       for (let zi = 0; zi < ZT.length; zi++) { const Z = ZT[zi]; if (!Z.im.ok) continue; if (!Z.pat) Z.pat = ctx.createPattern(Z.im, 'repeat'); Z.pat.setTransform(new DOMMatrix([k, 0, 0, k, S(0) % (512 * k), Sy(0)])); ctx.fillStyle = Z.pat;
         for (let px = 0; px < W; px += sw) { const wx = x0 + (px + sw / 2) / ppm, w = wts(wx)[zi]; if (w < 0.02) continue; ctx.globalAlpha = alpha * w; ctx.fillRect(px, 0, Math.min(sw, W - px), H); } /* (7.9.1) strips meet exactly: an overlap multiplied twice drew a faint seam */ }
       ctx.restore(); }
+    // (7.9.24, owner) the ground's material by how steep it is, in graded steps (tools/seabed_grades.py: sand with a few
+    // pebbles, sand and gravel, gravel and cobbles, packed cobbles, rock with sand in its hollows, bare rock), laid in solid
+    // patches fixed to the world (about 2.5-9.5 m wide, each its own step from the ground's smoothed slope and a small nudge
+    // of its own, so they never form even bands), each patch repainted in the floor's colour and its step's texture over it.
+    // The edges between patches are ragged and lean as they go down: never an upright line, never a blend
+    { const GT = this.gradeT || (this.gradeT = [1, 2, 3, 4, 5, 6].map((n) => { const im = new Image(); im.onload = () => { im.ok = true; if (this.floorCache) this.floorCache.ppm = 0; }; im.src = `assets/textures/seabed_g${n}.png`; return { im, pat: null }; }));
+      const hsh = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }, CW = 6;
+      const bnd = (c) => c * CW + (hsh(c) - 0.5) * 3.5, kk = 3.2 * ppm / 512, alpha = 0.85 - 0.5 * smoothstep(20, 600, V ? V.midD : camY);
+      const slopeAt = (xa, xb) => { let s0 = 0, n = 0; for (let x = xa - 3; x <= xb + 3; x += 0.75) { s0 += Math.abs(g.world.floorAt(x + 0.75) - g.world.floorAt(x - 0.75)) / 1.5; n++; } return s0 / Math.max(1, n); };
+      const STEP = [0.18, 0.34, 0.52, 0.74, 1.05, 1.6];
+      ctx.save();
+      for (let c = Math.floor((x0 - 6) / CW); bnd(c) < x1 + 6; c++) {
+        const xa = bnd(c), xb = bnd(c + 1); if (xb < SEA_X0 + 1 || xa > 4960) continue;
+        const sl = slopeAt(xa, xb); let gs = 0; for (const t of STEP) if (sl > t) gs++;
+        gs = Math.max(0, Math.min(6, gs + Math.round((hsh(c * 7.7 + 3) - 0.5) * 1.3))); if (gs === 0) continue;
+        const G = GT[gs - 1]; if (!G.im.ok) continue; if (!G.pat) G.pat = ctx.createPattern(G.im, 'repeat'); G.pat.setTransform(new DOMMatrix([kk, 0, 0, kk, S(0) % (512 * kk), Sy(0)]));
+        const fa = g.world.floorAt(xa), fb = g.world.floorAt(xb), edge = (x, f, y, sd) => x + Math.max(0, y - f) * 0.35 * sd + 0.45 * Math.sin(y * 1.9 + x) + 0.25 * Math.sin(y * 5.3 + x * 2.1);
+        const yT = Math.min(fa, fb) - 2, yB = Math.max(fa, fb) + 40;
+        ctx.beginPath(); for (let y = yT; y <= yB; y += 0.6) ctx.lineTo(S(edge(xa, fa, y, 1)), Sy(y)); for (let y = yB; y >= yT; y -= 0.6) ctx.lineTo(S(edge(xb, fb, y, 1)), Sy(y)); ctx.closePath();
+        ctx.save(); ctx.clip(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
+        ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = alpha; ctx.fillStyle = G.pat; ctx.fillRect(0, 0, W, H); ctx.restore();
+      }
+      ctx.restore(); }
     // (7.8.1, owner) the second sea's wall is the same seabed carried down: sand at the top, turning by depth (not by
     // the floor below, which there is 11 km down) to the slope's silt, the ooze and the trench's rock, from the same
     // painted textures; the ice only at the very bottom
