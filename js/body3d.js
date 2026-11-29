@@ -64,7 +64,7 @@ export function renderModel(model, opts) {
       const u = w0 * V[a][3] + w1 * V[b][3] + w2 * V[c][3], phi = w0 * V[a][4] + w1 * V[b][4] + w2 * V[c][4], by = w0 * V[a][1] + w1 * V[b][1] + w2 * V[c][1];
       let r, g, bl;
       if (mat === 0) { // the body: countershaded along its own girth (dark above, pale below, a soft line between)
-        const prof = def.prof(clamp(u, 0, 1)), mid = (prof.top + prof.bot) / 2 + (prof.bot - prof.top) * (def.csLine ?? 0.05), k = sstep(-0.02, 0.05, by - mid);
+        const prof = def.prof(clamp(u, 0, 1)), mid = (prof.top + prof.bot) / 2 + (prof.bot - prof.top) * (def.csLine ?? 0.05), k = def.csSharp ? sstep(-0.004, 0.008, by - mid) : sstep(-0.02, 0.05, by - mid); // (a sharp line where the species has one)
         r = mix(back[0], belly[0], k); g = mix(back[1], belly[1], k); bl = mix(back[2], belly[2], k);
       } else { r = fin[0]; g = fin[1]; bl = fin[2]; const edge = phi; if (def.finEdge) { const k = sstep(0.55, 1, edge) * 0.35; r = mix(r, 236, k * 0.4); g = mix(g, 230, k * 0.4); bl = mix(bl, 220, k * 0.4); } }
       if (shadeAt) [r, g, bl] = shadeAt(u, phi, by, mat, [r, g, bl], nz);

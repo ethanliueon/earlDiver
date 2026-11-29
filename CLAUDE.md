@@ -648,3 +648,16 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   seam. Breath gives 10/15/25 % health back; every Heart 5 %/s for its first 10 s. While one heals, the plate's health bar
   warms and breathes and fine warm slivers rise off him (no glow round him). A suit's health is on its card and Health is
   in the bag's figures (Pressure resistance left them: six to a panel).
+- (7.13.0, owner) **2.5D animals**: the world plays in 2D but an animal is a solid body. js/body3d.js lofts a body (sections
+  along its length from its side outline, a width, fins as curved sheets fixed to it) and paints it pixel by pixel (soft
+  light from above, light thrown up so a pale belly reads pale, countershading, markings and grain in surface coordinates,
+  z-buffered, drawn at 2x). js/bodies.js holds the types (the regular sharks by family, the Humboldt squid); a species gives
+  colours, depth and markings (species.js v). tools/bake_bodies.cjs bakes each into assets/bodies/<id>.webp (row 0 the swim
+  stroke, 6 frames; row 1 the turn, yaw 15-165 in 15s, the body curved into a C) and index.json; js/body_sprites.js loads a
+  sheet the first time its species is met (made in advance, loaded as needed). render.js plays them: side on the stroke; a
+  change of direction is a turn through the head-on view over 0.3-0.8 s by size (squids: their pose flipping sides; a
+  hunting squid stays live-drawn for its arms). Until a sheet loads the flat drawing stands in. Re-bake after changing
+  bodies.js. Hammerheads, carpet and filter sharks, the whale shark, goblin and sawfish keep their flat drawings for now.
+  tools/webgl_test.html shows the same shark as a real WebGL model beside the baked frames (a comparison, not shipped).
+  Far animals for depth (render.js drawBgAnimals): a few of the kinds about him, half a metre and up, swim across a far
+  plane at 45-67 % of the camera's motion, faint in the water's colour, never caught; only where there is light.

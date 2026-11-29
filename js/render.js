@@ -8,6 +8,7 @@ import { X0 as SEA_X0 } from './mapx.js';
 import { UPRIGHT } from './fauna.js';
 import { clamp, lerp, smoothstep, sampleTable, rgbStr, TAU, fbm1, hexToRgb, mixRgb, EARL_SIZE } from './util.js';
 import { drawSpecies, squidState } from './creatures_draw.js';
+import { bodySheet, veiledSheet } from './body_sprites.js';
 import { SPECIES } from './species.js';
 import { drawEarl, drawSub, drawBoat, drawBoatRadar, markOf, SUB_MARKS, boatRock } from './earl_draw.js';
 import { keeperPicture } from './keeper_art.js';
@@ -542,6 +543,7 @@ export class Renderer {
     }
     // distant parallax silhouettes (slope / cliffs far behind)
     this.drawFar(g, S, Sy, dayEff);
+    this.drawBgAnimals(g, ppm, t); // (7.13.0, owner) far animals for depth
     // something very large, very far away
     if (g.farShadow && g.farShadow.fade > 0) {
       // a real place in the water: drawn where it is, about 30 m long, dim and soft
@@ -713,7 +715,17 @@ export class Renderer {
         continue;
       }
       const sqOn = !!(c.sqFx && (c.squid || c.sqFx.reach > 0.01 || Math.abs(c.sqFx.flash) > 0.05)); // (7.11.0) a hunting squid is drawn live: its tentacles reach for him
-      const isLive = c.variant || Ld > 150 || CACHE_SKIP.has(shape) || sqOn;
+      // (7.13.0, owner) a 2.5D body, baked (js/bodies.js): side on it plays its swim stroke; when it changes direction it turns
+      // through the head-on view over 0.3-0.8 s by its size, instead of the flat drawing squashing and flipping
+      const B = !c.variant && !sqOn && Ld >= 4 ? bodySheet(c.sp.id) : null; let bRow = 0, bCol = 0, bMir = c.dir > 0;
+      const bSide = B ? Math.floor(((((c.phase || 0) % SPRITE_PERIOD) + SPRITE_PERIOD) % SPRITE_PERIOD) / SPRITE_PERIOD * 6) % 6 : 0;
+      if (B && shape !== 'squid') { const dur = 0.3 + 0.5 * clamp(c.len / 5, 0, 1); if (c._yd === undefined) c._yd = c.dir;
+        if (c.dir !== c._yd) { if (!(c._yt0 > t - dur)) { c._yfrom = c._yd; c._yt0 = t; } c._yd = c.dir; }
+        const tk = c._yt0 != null ? (t - c._yt0) / dur : 2, sideF = Math.floor(((((c.phase || 0) % SPRITE_PERIOD) + SPRITE_PERIOD) % SPRITE_PERIOD) / SPRITE_PERIOD * 6) % 6;
+        if (tk < 1) { const yaw = 180 * tk * tk * (3 - 2 * tk), fi = Math.round(yaw / 15); bMir = c._yfrom > 0;
+          if (fi <= 0) { bRow = 0; bCol = sideF; } else if (fi >= 12) { bRow = 0; bCol = sideF; bMir = !bMir; } else { bRow = 1; bCol = fi - 1; } }
+        else { bRow = 0; bCol = sideF; } }
+      const isLive = !B && (c.variant || Ld > 150 || CACHE_SKIP.has(shape) || sqOn);
       if (shape === 'sleeper') sleeperState.jaw = c.jaw || 0; // how far its jaw is open (see hunters.js)
       const tg = isLive && Ld >= 6 ? layer() : ctx;
       if (tg !== ctx) this.lgrow(S(c.x), Sy(c.y), Ld * 1.4);
@@ -736,13 +748,19 @@ export class Renderer {
         if (aim) { ax = g.earl.x - c.x; ay = g.earl.y - 0.3 - c.y; } else if (sv > 0.3) { ax = -(c.vx || 0); ay = -(c.vy || 0); } else { ax = c.dir > 0 ? -1 : 1; ay = 0; }
         const want = Math.atan2(ay, ax), sdt = Math.min(0.1, Math.max(0, t - (c.sqT ?? t))); c.sqT = t;
         if (c.sqA === undefined) c.sqA = want; const dA = Math.atan2(Math.sin(want - c.sqA), Math.cos(want - c.sqA)); c.sqA += dA * Math.min(1, sdt * (aim ? 7 : 3));
+        if (B) { const wu = Math.cos(want), wf = big ? (wu > 0 ? 1 : -1) : (wu < 0 ? 1 : -1); if (c._sqf !== undefined && wf !== c._sqf) c.sqA = want; } // (7.13.0) a baked body turns by its frames: its heading snaps to the new side, never swung through upright
         const ux = Math.cos(c.sqA), uy = Math.sin(c.sqA), lim = st === 'grab' ? (big ? 1.05 : 1.42) : aim ? (big ? 0.6 : 1.1) : (big ? 0.4 : 0.9);
         const fl = big ? (ux > 0 ? 1 : -1) : (ux < 0 ? 1 : -1);
         let th = big ? (fl > 0 ? Math.atan2(uy, ux) : Math.atan2(uy, -ux)) : (fl > 0 ? Math.atan2(-uy, -ux) : Math.atan2(-uy, ux));
         th = clamp(th, -lim, lim);
-        const edge = aim ? 1 : Math.max(0.2, Math.min(1, Math.abs(ux) * 2.5)); // swinging round past upright it shows edge on
-        sqPose = { th }; tg.scale(fl * edge, roll);
-      } else { const fl = c.dir > 0 ? -turnK : turnK; tg.scale(fl, roll); }
+        if (B) { // (7.13.0) the baked body: its pose flipping sides is a turn through the head-on view (frames canonical with fl 1)
+          const dur = 0.3 + 0.5 * clamp(c.len / 5, 0, 1); if (c._sqf === undefined) c._sqf = fl; if (fl !== c._sqf) { if (!(c._sqt0 > t - dur)) { c._sqfrom = c._sqf; c._sqt0 = t; } c._sqf = fl; }
+          const tk = c._sqt0 != null ? (t - c._sqt0) / dur : 2;
+          if (tk < 1) { const fi = Math.round(180 * tk * tk * (3 - 2 * tk) / 15); if (fi > 0 && fi < 12) { bRow = 1; bCol = fi - 1; th *= Math.abs(1 - 2 * tk); sqPose = { th }; tg.scale(c._sqfrom, roll); } else { bRow = 0; bCol = bSide; sqPose = { th }; tg.scale(fi >= 12 ? -c._sqfrom : c._sqfrom, roll); } }
+          else { bRow = 0; bCol = bSide; sqPose = { th }; tg.scale(fl, roll); } }
+        else { const edge = aim ? 1 : Math.max(0.2, Math.min(1, Math.abs(ux) * 2.5)); // swinging round past upright it shows edge on
+          sqPose = { th }; tg.scale(fl * edge, roll); }
+      } else { const fl = B ? (bMir ? -1 : 1) : c.dir > 0 ? -turnK : turnK; tg.scale(fl, roll); }
       if (c.sp.v.hab === 'floor' && c.y > g.world.floorAt(c.x) - 0.6) {
         // a crab, an octopus, a starfish on the bottom: along the slope under it, not level
         const a = seabedPose(g.world, c.x, Math.max(0.1, c.len * 0.5), true).rot;
@@ -762,7 +780,9 @@ export class Renderer {
         Object.assign(squidState, { on: true, reach: c.sqFx.reach, grab: c.sqFx.grab, flash: c.sqFx.flash, tx: lp.x, ty: lp.y, wrap, part: held ? 'back' : 'all' });
         if (held) this.heldDraw = { m: tg.getTransform(), sp: c.sp, Ld, phase: c.phase, wob: c.wob, st: { ...squidState, part: 'front' } };
         try { r = drawSpecies(tg, c.sp, Ld, c.phase, 1, c.wob); } finally { squidState.on = false; squidState.wrap = null; squidState.part = 'all'; }
-      } else r = c.variant ? this.drawVariant(tg, c.sp, c.variant, Ld, c.phase) : this.drawCached(tg, c.sp, Ld, c.phase, c.wob, isLive ? null : this.veilFor(c.y));
+      } else if (B) { const M = B.meta, k = Ld / (M.ext * M.scale), img = veiledSheet(B, this.veilFor(c.y)); // (7.13.0) the baked body's frame, its drawn length matched to the animal's
+        tg.drawImage(img, bCol * M.W, bRow * M.H, M.W, M.H, (-M.W / 2 - M.cx * M.scale) * k, -M.H / 2 * k, M.W * k, M.H * k); }
+      else r = c.variant ? this.drawVariant(tg, c.sp, c.variant, Ld, c.phase) : this.drawCached(tg, c.sp, Ld, c.phase, c.wob, isLive ? null : this.veilFor(c.y));
       tg.restore();
       if (Ld >= 6 && (c.variant || Ld > 150 || CACHE_SKIP.has(shape))) {
         const sx = S(c.x), sy = Sy(c.y), rr = Ld * 1.4;
@@ -2368,6 +2388,24 @@ export class Renderer {
     return cache[band];
   }
   // an animation frame with the water's tint laid over it (made on first use, kept with the frame)
+  // (7.13.0, owner) depth round him: a few animals of the kinds about him swim far behind the scene, smaller, slower to
+  // scroll (a far plane at 45-67 % of the camera's motion), kinds of half a metre and up, sunk into the water's colour; never caught, never in the way.
+  // Only where there is light to see them (the deep's dark hides them, as it should)
+  drawBgAnimals(g, ppm, t) {
+    const ctx = this.ctx, cam = this.cam, W = this.W, H = this.H, L = this.bgA || (this.bgA = []), dt = Math.min(0.1, Math.max(0, t - (this.bgT ?? t))); this.bgT = t;
+    if (g.mode !== 'play' || g.aboard || cam.y < 4) { L.length = 0; return; }
+    const amb = ambientAt(cam.y, g.dayEff || 1); if (amb < 0.06) { L.length = 0; return; }
+    const maxN = this.phone ? 3 : 4;
+    if (L.length < maxN && Math.random() < dt * 0.5) { const pool = g.fauna.list.filter((c) => !c.dead && !c.pet && (c.len || 0) >= 0.5 && c.sp.v.hab !== 'floor' && c.sp.v.hab !== 'drift' && !UPRIGHT[c.sp.id]);
+      if (pool.length) { const c = pool[Math.floor(Math.random() * pool.length)], p = 0.45 + Math.random() * 0.22, dir = Math.random() < 0.5 ? -1 : 1, half = W / 2 / (ppm * p) + 4;
+        const n = c.sp.v.sch ? 1 + Math.floor(Math.random() * Math.min(5, c.sp.v.sch)) : 1, fx0 = cam.x - dir * half, fy0 = cam.y + (Math.random() - 0.5) * H / (ppm * p) * 0.7;
+        for (let i = 0; i < n; i++) L.push({ sp: c.sp, len: c.len, p, dir, fx: fx0 - dir * i * c.len * 1.6 + (Math.random() - 0.5), fy: fy0 + (Math.random() - 0.5) * c.len * 2, v: Math.max(0.6, c.cruise || 0.8) * (0.7 + Math.random() * 0.4), ph: Math.random() * 10, wob: Math.random() }); } }
+    for (let i = L.length - 1; i >= 0; i--) { const a = L[i]; a.fx += a.dir * a.v * dt; a.ph += dt * 3;
+      const sx = W / 2 + (a.fx - cam.x) * ppm * a.p, sy = H / 2 + (a.fy - cam.y) * ppm * a.p, Ld = fishDrawLen(a.len) * ppm * a.p;
+      if ((a.dir > 0 && sx > W + Ld * 2) || (a.dir < 0 && sx < -Ld * 2) || Math.abs(sy - H / 2) > H) { L.splice(i, 1); continue; }
+      if (sx < -Ld * 2 || sx > W + Ld * 2 || Ld < 3) continue;
+      ctx.save(); ctx.globalAlpha = 0.42 * Math.min(1, amb * 4) * (0.7 + a.p * 0.5); ctx.translate(sx, sy); ctx.scale(a.dir > 0 ? -1 : 1, 1); this.drawCached(ctx, a.sp, Ld, a.ph, a.wob, null); ctx.restore(); }
+  }
   veiled(e, f, veil) {
     if (!veil.a) return e.frames[f];
     const v = e.veil || (e.veil = {});

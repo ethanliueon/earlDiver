@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- (7.13.0, owner) a one-off comparison, not part of the game: the same shark (js/bodies.js) as a real 3D model drawn by the
+     phone's graphics chip (WebGL, through three.js), turning, lit live, beside the game's baked 2.5D frames. Open
+     tools/webgl_test.html?id=76 from the game's server. -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebGL body test</title>
+<style>html,body{margin:0;background:#16283a;color:#d8d4c4;font:14px sans-serif;overflow:hidden}#row{display:flex;gap:8px;padding:8px}canvas{background:#1d3448;display:block}.lab{padding:4px 8px}</style>
+</head><body>
+<div id="row"><div><div class="lab">WebGL: a real 3D model, lit live</div><div id="gl"></div></div><div><div class="lab">2.5D: the game's baked frames</div><canvas id="b25" width="560" height="320"></canvas></div></div>
+<script type="module">
+import * as THREE from 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js';
+import { modelFor } from '../js/bodies.js';
+import { SPECIES_BY_ID } from '../js/species.js';
+import { renderModel } from '../js/body3d.js';
+const id = +(new URLSearchParams(location.search).get('id') || 76), sp = SPECIES_BY_ID[id], m = modelFor(sp), D = m.def;
+const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const back = hex(D.back), belly = hex(D.belly), fin = hex(D.fin || D.back), mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// the geometry: the model's own vertices and triangles; its colours by the same countershading and markings, per vertex
+const pos = new Float32Array(m.V.length * 3), col = new Float32Array(m.V.length * 3);
+m.V.forEach((v, i) => { pos[i * 3] = v[0]; pos[i * 3 + 1] = -v[1]; pos[i * 3 + 2] = v[2]; const [x, y, z, u, phi, mat] = v; let c;
+  if (mat === 0) { const P = D.prof(Math.max(0, Math.min(1, u))), mid = (P.top + P.bot) / 2 + (P.bot - P.top) * (D.csLine ?? 0.05), k = D.csSharp ? ss(-0.004, 0.008, y - mid) : ss(-0.02, 0.05, y - mid); c = back.map((q, j) => mix(q, belly[j], k)); }
+  else c = fin.slice();
+  if (D.shade) c = D.shade(u, phi, y, mat, c, 1);
+  { const q = new THREE.Color().setRGB(c[0] / 255, c[1] / 255, c[2] / 255, THREE.SRGBColorSpace); col[i * 3] = q.r; col[i * 3 + 1] = q.g; col[i * 3 + 2] = q.b; } });
+const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+geo.setIndex(m.T.flat()); geo.computeVertexNormals();
+const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0, side: THREE.DoubleSide });
+const mesh = new THREE.Mesh(geo, mat), group = new THREE.Group(); group.add(mesh);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1d3448); scene.fog = new THREE.Fog(0x1d3448, 2.2, 5);
+scene.add(new THREE.HemisphereLight(0x9ab4c4, 0x7a8c94, 1.25)); const sun = new THREE.DirectionalLight(0xe8eef0, 1.6); sun.position.set(0.3, 1, 0.5); scene.add(sun); scene.add(group);
+const W = 560, H = 320, cam = new THREE.OrthographicCamera(-0.8, 0.8, 0.8 * H / W, -0.8 * H / W, 0.1, 10); cam.position.set(0, 0, 3);
+const rnd = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); rnd.setSize(W, H); document.getElementById('gl').appendChild(rnd.domElement);
+// the 2.5D side: the same model through the game's own baker, played as the game plays it
+const bx = document.getElementById('b25').getContext('2d'), frames = []; for (let f = 0; f <= 12; f++) frames.push(renderModel(m, { yaw: f * 15 * Math.PI / 180, phase: 0, swing: 0.4, bend: 0.35 * Math.sin(f * 15 * Math.PI / 180), W: 520, H: 300, scale: 330 }));
+window.__set = (deg) => { group.rotation.y = -deg * Math.PI / 180; rnd.render(scene, cam); bx.fillStyle = '#1d3448'; bx.fillRect(0, 0, 560, 320); bx.drawImage(frames[Math.round(deg / 15)], 20, 10); };
+let t0 = performance.now(); function loop(now) { if (window.__hold == null) { const k = ((now - t0) / 4000) % 2, deg = (k < 1 ? k : 2 - k) * 180; window.__set(deg); } requestAnimationFrame(loop); } requestAnimationFrame(loop);
+window.__ready = true;
+</script></body></html>
