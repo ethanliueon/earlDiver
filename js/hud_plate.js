@@ -39,15 +39,27 @@ function portrait(look, R) {
   FACES.set(key, c); if (FACES.size > 6) FACES.delete(FACES.keys().next().value);
   return c;
 }
-// (7.13.4) a bar: the painted rope from the owner's picture shown up to its fill, its torn front kept at the end; up to its
-// own painted length it is shown as painted, longer it is drawn out. Another colour (low air, poison, the hull) is laid on
-// with 'color', which keeps the rope's light and strands
+// (7.13.4) a bar: the painted rope from the owner's picture shown up to its fill, its torn front at the end; another colour
+// (low air, poison, the hull) is laid on with 'color', which keeps the rope's light and strands.
+// (7.13.5, owner) never stretched (it smeared into a papery look): the rope is repeated at its painted size, each join
+// crossfaded, into one long rope made once; full, it fills the whole track, the torn front fading out over the last few per cent
+const ROPE = {};
+function rope(name) {
+  const im = piece(name); if (!im) return null; let r = ROPE[name]; if (r) return r;
+  const sh = im.naturalHeight, front = Math.min(im.naturalWidth * 0.08, 22), body = im.naturalWidth - front, ov = Math.round(body * 0.18), step = body - ov, n = 5;
+  const c = document.createElement('canvas'); c.width = Math.ceil(step * n + ov); c.height = sh; const x = c.getContext('2d');
+  const t = document.createElement('canvas'); t.width = Math.ceil(body); t.height = sh; const tx = t.getContext('2d');
+  for (let i = 0; i < n; i++) { tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, t.width, sh); tx.drawImage(im, 0, 0, body, sh, 0, 0, body, sh);
+    if (i > 0) { const gr = tx.createLinearGradient(0, 0, t.width, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(ov / t.width, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); tx.globalCompositeOperation = 'destination-in'; tx.fillStyle = gr; tx.fillRect(0, 0, t.width, sh); } /* (one fill: 'destination-in' clears whatever it does not cover) */
+    x.drawImage(t, i * step, 0); }
+  r = ROPE[name] = { c, im, sh, front, body }; return r;
+}
 function bar(ctx, x0, y0, x1, y1, f, name, tint, tk) {
-  const im = piece(name), w = x1 - x0, fw = w * clamp(f, 0, 1); if (!im || fw < 1) return;
-  const sh = im.naturalHeight, front = Math.min(im.naturalWidth * 0.08, 22), body = im.naturalWidth - front, k = (y1 - y0) / sh, F = front * k, dw = Math.max(0, fw - F);
+  const R = rope(name), w = x1 - x0, fw = w * clamp(f, 0, 1); if (!R || fw < 1) return;
+  const k = (y1 - y0) / R.sh, F = R.front * k, capA = 1 - clamp((f - 0.93) / 0.07, 0, 1), dw = Math.max(0, fw - F * capA);
   ctx.save();
-  if (dw > 0) { const nat = body * k; if (dw <= nat) ctx.drawImage(im, 0, 0, dw / k, sh, x0, y0, dw, y1 - y0); else ctx.drawImage(im, 0, 0, body, sh, x0, y0, dw, y1 - y0); }
-  ctx.drawImage(im, body, 0, front, sh, x0 + dw, y0, Math.min(F, fw), y1 - y0);
+  if (dw > 0) ctx.drawImage(R.c, 0, 0, Math.min(R.c.width, dw / k), R.sh, x0, y0, Math.min(dw, R.c.width * k), y1 - y0);
+  if (capA > 0.01) { ctx.globalAlpha *= capA; ctx.drawImage(R.im, R.body, 0, R.front, R.sh, x0 + dw, y0, Math.min(F, fw), y1 - y0); ctx.globalAlpha /= capA; }
   if (tint && tk > 0.01) { ctx.globalCompositeOperation = 'color'; ctx.globalAlpha = Math.min(1, tk); ctx.fillStyle = `rgb(${tint.join(',')})`; ctx.fillRect(x0, y0 - 1, fw + 1, y1 - y0 + 2); }
   ctx.restore();
 }

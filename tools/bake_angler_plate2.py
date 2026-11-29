@@ -68,6 +68,13 @@ a = np.maximum(a, Mi / 255)                        # never less cover than its l
 a = np.where(body & (dist > 2.0), a, np.clip(Mi / 255, 0, 1))  # the edge and the lure: light only
 yy, xx = np.mgrid[0:H, 0:W]; hole = np.hypot(xx - pcx, yy - pcy) < PR; a[hole] = 0
 rgb = np.clip(img / np.maximum(a[..., None], 1e-3), 0, 255); rgb[a < 0.004] = 0
+# (7.13.5, owner) the glass's rims and ripples were near white (in the deep they stood out like neon): olive bone and a little
+# quieter, on the body only (the O2, the Lv, the notes and the lure keep their own colours)
+keepc = np.zeros((H, W), bool)
+for x0_, y0_, x1_, y1_ in [(330, 180, 380, 220), (1060, 196, 1096, 228), (368, 344, 462, 398)]:
+  (q0, r0), (q1, r1) = P(x0_, y0_), P(x1_, y1_); keepc[r0:r1, q0:q1] = True
+lum_ = rgb.mean(2); rimw = (np.clip((lum_ - 70) / 90, 0, 1) * body * ~keepc)[..., None]
+rgb = rgb * (1 - rimw) + rgb * np.array([0.80, 0.81, 0.64]) * rimw
 Image.fromarray(np.dstack([rgb, a * 255]).astype(np.uint8), 'RGBA').save(OUT + 'angler_plate2.png', optimize=True)
 # ---- the mark: what the red adds ----
 d = np.clip(red - top, 0, 255); keep = np.ones((H, W), bool); keep[hole] = False
