@@ -1063,10 +1063,10 @@ e.inSub ? [
         ctx.font = `700 ${24 * s}px ${HUDF}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 6 * s; ctx.fillStyle = '#efe8d2';
         ctx.fillText('Your air', wx, wy); ctx.font = `500 ${18 * s}px ${HUDF}`; ctx.fillStyle = 'rgba(239,232,210,0.85)'; ctx.fillText('come up before it runs out', wx, wy + 28 * s);
         ctx.restore(); }
-      yy = e.inSub ? ay + lh + 18 * s : base + 18 * s;
+      yy = e.inSub ? ay + lh + 18 * s : base + 3 * 0.88 * UU - 20 * s; /* (7.10.9, owner) the radar's top the action wheel's gap (3 of the controls' units) under the depth */
       // (6.3.0) the pressure he is under, once he feels it: how much faster his air goes (the same curve for every suit,
       // by metres past its depth). Cream at first, slowly rust as it climbs; never a warning colour
-      if (!e.inSub && !aboard && (g.diverPress || 1) > 1.05) { const pm = g.diverPress, k3 = clamp((pm - 1) / 6, 0, 1);
+      if (!e.inSub && !aboard && (g.diverPress || 1) > 1.05) { const pm = g.diverPress, k3 = clamp((pm - 1) / 6, 0, 1); yy = Math.max(yy, base + 18 * s); /* room for the pressure line under the depth */
         ctx.save(); ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 5 * s; ctx.font = `600 ${17 * s}px ${HUDT}`;
         ctx.fillStyle = `rgba(${Math.round(lerp(cr, 196, k3))},${Math.round(lerp(cg, 120, k3))},${Math.round(lerp(cb, 84, k3))},${(0.9 * lit).toFixed(3)})`;
         ctx.fillText(`Pressure \u00d7${pm < 10 ? pm.toFixed(1) : Math.round(Math.min(pm, 1e6)).toLocaleString('en-US')}`, rx0, yy - 6 * s); ctx.restore(); yy += 16 * s; }
