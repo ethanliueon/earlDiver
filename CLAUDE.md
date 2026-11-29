@@ -599,3 +599,6 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   The banner keeps room for a five-figure depth always, so it never shifts as a digit is added. Texts pass: lines the
   player reads are terse ("Something noticed you", "It lost you", "Use it in the water", "Orca ram: hull 72 %"), never
   chatty, never "her" for the sub or the boat; test text in screenshots is the game's own, never invented.
+- (7.10.7, owner) The water a lamp lights stops darkening at 1,000 m (render.js WATER_ALBEDO ends there): below where
+  daylight ends, a lamp looks the same at every depth. 300 m stays a little brighter from its leftover daylight (real).
+  Sprinting costs no air on a phone and the stick does not sprint (speed is the Sprint skill's); no tip says otherwise.

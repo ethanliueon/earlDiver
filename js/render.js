@@ -41,8 +41,8 @@ import { Clouds } from './clouds.js';
 // next, green by about 100 m; below that only blue, deep blue at 100 m and nearly dark by 200 m (it stayed blue-green and
 // bright far too deep: 200 m looked like 100 m should)
 const WATER_ALBEDO = [
-  [0, [74, 166, 192]], [15, [46, 134, 176]], [60, [24, 80, 140]], [125, [12, 42, 92]], [250, [7, 24, 58]], [500, [4, 14, 34]], [1000, [3, 9, 22]], [3000, [2, 6, 14]],
-];
+  [0, [74, 166, 192]], [15, [46, 134, 176]], [60, [24, 80, 140]], [125, [12, 42, 92]], [250, [7, 24, 58]], [500, [4, 14, 34]], [1000, [3, 9, 22]],
+]; // (7.10.7, owner) no darker below 1,000 m: past where daylight ends the water a lamp lights is the same at every depth (it was still darkening to 3,000 m, so the beam looked weaker the deeper he went)
 const LIGHT_TINT = [
   [0, [1.0, 1.0, 1.0]], [10, [0.75, 0.97, 1.0]], [30, [0.5, 0.86, 1.0]], [80, [0.3, 0.62, 1.0]], [150, [0.22, 0.45, 0.95]], [600, [0.18, 0.36, 0.85]],
 ];
