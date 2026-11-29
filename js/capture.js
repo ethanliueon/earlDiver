@@ -282,6 +282,7 @@ export function updateCapture(g, dt) {
         // (6.5.7) a miss sends it off about 5 m from him at half again its own pace, keeping off the surface and the floor,
         // then it settles and swims as before: no 2 m dart and a stop that let him swing again and again
         if (c && !g.tutForce && Math.random() < ambushChance(g)) { c.ambushed = true; } // (7.4.0, owner) Ambush: it holds still instead of bolting
+        else if (c && g.fauna.schools && g.fauna.schools.get(c.gid)) { const S0 = g.fauna.schools.get(c.gid), dx = S0.x - e.x, dy = S0.y - e.y, dd = Math.hypot(dx, dy) + 0.01, k = 1.2 + Math.random() * 1.6; S0.threat = Math.min(1.5, 0.5 + Math.random() * 0.8); S0.vx += dx / dd * k; S0.vy += dy / dd * k * 0.6; } /* (7.9.21, owner) a school never breaks ranks: a miss alarms the whole school, which moves off together, at its own pace and for its own distance */
         else if (c) { c.tired = 0; c.dazed = 0; const fs = Math.max(0.8, (c.cruise || c.speed || 1) * (1.3 + Math.random() * 0.7)); c.fleeSp = fs; c.fleeT = clamp((3 + Math.random() * 17) / fs, 1.2, 14); c.fleeFrom = { x: e.x + (Math.random() - 0.5) * 3, y: e.y + (Math.random() - 0.5) * 3 }; } /* (7.9.20, owner) a miss: its own pace (1.3-2x) and its own distance (3-20 m), never a set amount */
         if (g.bubbles) for (let i = 0; i < 8; i++) g.bubbles.push({ x: tgt.x + (Math.random() - 0.5) * 0.4, y: tgt.y + (Math.random() - 0.5) * 0.3, r: 0.02 + Math.random() * 0.05, w: Math.random() * 6, t: 0 });
       }

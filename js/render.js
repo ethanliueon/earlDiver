@@ -573,7 +573,7 @@ export class Renderer {
     this.drawFloorLife(g, ctx, S, Sy, ppm, x0, x1, t);
     if (x1 > ISLE.x0 - 10) this.drawIsland(g, ctx, S, Sy, ppm, t, dayEff); // (7.4.17)
     { const L = g.world.lip; if (L && x1 > L.x0 && x0 < L.x1 && y1 > L.y0 && y0 < L.y1) { ctx.save(); ctx.beginPath(); L.poly.forEach((p, i) => (i ? ctx.lineTo(S(p.x), Sy(p.y)) : ctx.moveTo(S(p.x), Sy(p.y)))); ctx.closePath(); ctx.clip(); this.paintWallSeabed(ctx, S, Sy, ppm, L.x0 - 1, L.x1 + 1, L.y0 - 1, L.y1, true); ctx.restore(); } } // (7.8.1) the wall's overhanging lip: the same seabed as the wall
-    for (const rk of g.world.rocks) if (rk.kind !== 'oldone' && !rk.hidden && rk.x1 > x0 && rk.x0 < x1 && rk.y1 > y0 && rk.y0 < y1 && visible((rk.x0 + rk.x1) / 2, (rk.y0 + rk.y1) / 2, Math.max(rk.x1 - rk.x0, rk.y1 - rk.y0) * 0.6)) this.drawRock(ctx, rk, S, Sy, ppm);
+    for (const rk of g.world.rocks) if (rk.kind !== 'oldone' && !rk.hidden && rk.x1 > x0 && rk.x0 < x1 && rk.y1 > y0 && rk.y0 < y1 && visible((rk.x0 + rk.x1) / 2, (rk.y0 + rk.y1) / 2, Math.max(rk.x1 - rk.x0, rk.y1 - rk.y0) * 0.6)) { if ((rk.x0 + rk.x1) / 2 < SEA_X0 + 16 && this.cliffIm && this.cliffIm.ok) this.drawCliffRock(ctx, rk, S, Sy, ppm); else this.drawRock(ctx, rk, S, Sy, ppm); } // (7.9.21, owner) a rock at the headland's foot is the headland's own stone
     this.drawDeepPlaces(g, ctx, S, Sy, ppm, t, inView);
     // statics on the floor
     const glowPts = [], orgPts = this.orgPts = []; this.extraLights = [];
@@ -2610,12 +2610,17 @@ export class Renderer {
       }
       ctx.restore();
     }
-    // boulders fallen to the foot, on the reef cap: rounded, angular stones, lit on top, dark beneath
+    // boulders fallen to the foot, on the reef cap: secondary to the face, so made of the face's own stone (the same
+    // texture, pinned to the world as the face is) and darkened by the same water; only their rounded shape is their
+    // own: a lit top, a shadowed foot (7.9.21, owner: they were a lighter grey of their own, not the cliff's rock)
+    const gd2 = ctx.createLinearGradient(0, Sy(0), 0, Sy(28)); gd2.addColorStop(0, 'rgba(40,78,92,0.25)'); gd2.addColorStop(0.4, 'rgba(22,48,62,0.5)'); gd2.addColorStop(1, 'rgba(10,22,32,0.75)');
     for (let b = 0; b < 6; b++) { const bxw = X + 0.8 + b * 1.1 + hsh(b * 5.1) * 0.6; if (bxw < x0 - 3 || bxw > x1 + 3) continue;
       const r = 0.45 + hsh(b * 9.7) * 0.9, fy = g.world.floorAt(bxw), cx = S(bxw), cy = Sy(fy - r * 0.55), n = 9;
-      ctx.beginPath(); for (let q = 0; q < n; q++) { const a = (q / n) * TAU, rr = r * ppm * (0.78 + 0.3 * hsh(b * 13 + q)); const px = cx + Math.cos(a) * rr * 1.15, py = cy + Math.sin(a) * rr * 0.8; q ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath();
-      const gb = ctx.createLinearGradient(0, cy - r * ppm, 0, cy + r * ppm); gb.addColorStop(0, '#5c6260'); gb.addColorStop(0.55, '#3c4444'); gb.addColorStop(1, '#1e2626'); ctx.fillStyle = gb; ctx.fill();
-      ctx.save(); ctx.clip(); ctx.globalAlpha = 0.35; ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(im, 0, 1000, 160, 120, cx - r * ppm * 1.2, cy - r * ppm, r * ppm * 2.4, r * ppm * 2); ctx.restore(); }
+      ctx.save(); ctx.beginPath(); for (let q = 0; q < n; q++) { const a = (q / n) * TAU, rr = r * ppm * (0.78 + 0.3 * hsh(b * 13 + q)); const px = cx + Math.cos(a) * rr * 1.15, py = cy + Math.sin(a) * rr * 0.8; q ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath(); ctx.clip();
+      const ox2 = ((S(0) % tw) + tw) % tw; for (let px = ox2 - tw; px < W + tw; px += tw) if (px < cx + r * ppm * 2 && px + tw > cx - r * ppm * 2) ctx.drawImage(im, px, top, tw, 1600 * k);
+      ctx.fillStyle = gd2; ctx.fillRect(cx - r * ppm * 1.6, cy - r * ppm * 1.2, r * ppm * 3.2, r * ppm * 2.4);
+      const sh = ctx.createLinearGradient(0, cy - r * ppm * 0.8, 0, cy + r * ppm * 0.8); sh.addColorStop(0, 'rgba(255,250,235,0.10)'); sh.addColorStop(0.45, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.45)');
+      ctx.fillStyle = sh; ctx.fillRect(cx - r * ppm * 1.6, cy - r * ppm * 1.2, r * ppm * 3.2, r * ppm * 2.4); ctx.restore(); }
   }
 
   drawFar(g, S, Sy, dayEff) {
@@ -3048,6 +3053,18 @@ export class Renderer {
 
   // Rocks and ledges are drawn once into a picture (see drawRockArt) and reused; the ones that have
   // not been seen for a while are let go, so memory stays small however far Earl wanders.
+  // (7.9.21, owner) a secondary rock (fallen or jutting at the headland's foot) is made of the primary's stone: the cliff's
+  // texture pinned to the world exactly as on the face, the same water darkening, only its own rounded shading
+  drawCliffRock(ctx, rk, S, Sy, ppm) {
+    const im = this.cliffIm, k = ppm / 40, tw = 512 * k, top = Sy(-14), W = this.W;
+    const xs = rk.poly.map((p) => S(p.x)), ys = rk.poly.map((p) => Sy(p.y)), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    ctx.save(); ctx.beginPath(); rk.poly.forEach((p, i) => (i ? ctx.lineTo(S(p.x), Sy(p.y)) : ctx.moveTo(S(p.x), Sy(p.y)))); ctx.closePath(); ctx.clip();
+    const ox = ((S(0) % tw) + tw) % tw; for (let px = ox - tw; px < W + tw; px += tw) if (px < x1 && px + tw > x0) ctx.drawImage(im, px, top, tw, 1600 * k);
+    const gd = ctx.createLinearGradient(0, Sy(0), 0, Sy(28)); gd.addColorStop(0, 'rgba(40,78,92,0.25)'); gd.addColorStop(0.4, 'rgba(22,48,62,0.5)'); gd.addColorStop(1, 'rgba(10,22,32,0.75)');
+    ctx.fillStyle = gd; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    const sh = ctx.createLinearGradient(0, y0, 0, y1); sh.addColorStop(0, 'rgba(255,250,235,0.08)'); sh.addColorStop(0.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.4)');
+    ctx.fillStyle = sh; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); ctx.restore();
+  }
   drawRock(ctx, rk, S, Sy, ppm) {
     let C = rk._spr;
     if (!C || ppm > C.bp * 1.3) {
