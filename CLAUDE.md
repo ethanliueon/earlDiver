@@ -589,3 +589,8 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   creator on this diver, the look free, the name free once, then 20, 50, 100 pearls, then 100 each. The depth sits in the
   top right corner, weight 500, drawn 82 % wide; the radar under it nearer the edge. Every control is 12 % smaller (the
   plate keeps its size) and nearer the edges. Worn gear's glow has its own small switch beside the lamp (P.bioOff).
+- (7.10.1-7.10.3, owner) The banner and the tutorial's line stay centred in the gap between the plate and the depth and
+  wrap to a second line rather than run under either (hud.js bannerGap -> CSS --ban-side). Lines about him or the thing in
+  front of him are written beside it in the scene (main.js say): a pearl, a resource, the belt, a trap set, the pet, the
+  sub's hull. The first dive's air tip: the plate's air bar breathes its own light and the words sit under the plate (never
+  in the banner's gap, never in the sub); a quest's paid sum floats under the money row.
