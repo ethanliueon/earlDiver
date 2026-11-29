@@ -1783,6 +1783,13 @@ export class Renderer {
         if (al < 0.02) continue; ctx.strokeStyle = `rgba(200,226,236,${al.toFixed(3)})`; ctx.lineWidth = Math.max(0.6, ppm * 0.03); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(a) * ln, y - Math.sin(a) * ln * 0.8); ctx.stroke(); }
       ctx.restore();
       if (g.breathFx && g.breathFx.t < 0.05 && g.bubbles) for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; g.bubbles.push({ x: e.x + Math.cos(a) * 0.5, y: e.y + Math.sin(a) * 0.5, r: 0.04 + Math.random() * 0.08, w: Math.random() * 6, t: 0 }); } }
+    // (7.11.4, PLAN_HEALTH) mending: no glow round him. Fine warm slivers rise off his body and fade, as heat leaves a wound
+    // dressed; a burst of them as a skill fires or a dressing goes on, a slow trickle while a health skill runs
+    if (g.mode === 'play' && (g.mendGlow > 0 || g.mendFx) && !g.earl.inSub) { const e = g.earl, t = g.time, k = Math.min(1, g.mendGlow || 0), burst = g.mendFx ? Math.max(0, 1 - g.mendFx.t / 1.6) : 0, nM = 18;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      for (let i = 0; i < nM; i++) { const cyc = ((t * (0.4 + burst * 0.6) + i * 0.173) % 1), along = ((i * 0.618) % 1 - 0.5) * 1.2 * EARL_H, x = S(e.x + along * (e.facing || 1) * Math.abs(Math.cos(e.angle || 0)) + Math.sin(i * 3.1 + t) * 0.06), y = Sy(e.y - 0.05 - cyc * (0.9 + burst * 0.6)), ln = ppm * (0.1 + 0.12 * (1 - cyc)), al = Math.max(k * 0.45, burst * 0.8) * Math.sin(cyc * Math.PI);
+        if (al < 0.02) continue; ctx.strokeStyle = `rgba(232,176,148,${al.toFixed(3)})`; ctx.lineWidth = Math.max(0.6, ppm * 0.025); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(i + t) * ppm * 0.03, y + ln); ctx.stroke(); }
+      ctx.restore(); }
     // (7.6.6, owner) Cast: the net flying out in an arc, opening as it goes, a weighted rim and its mesh; on landing it
     // draws shut. Snatch: a thin line whipped out to the fish and back
     if (g.mode === 'play' && g.castNet) { const N = g.castNet, k = Math.min(1, N.t / N.dur), x = N.x0 + (N.x1 - N.x0) * k, y = N.y0 + (N.y1 - N.y0) * k - Math.sin(k * Math.PI) * 1.6, open = N.landed ? Math.max(0.25, 1 - (N.t - N.dur) * 1.5) : 0.3 + 0.7 * k, rr = N.r * open * ppm, cx = S(x), cy = Sy(y);
@@ -4065,7 +4072,7 @@ export class Renderer {
     // the seabed's line on screen, a column every 24 px, once a frame
     const step = 24, cols = Math.ceil(W / step) + 1, floorY = this.snowFloor || (this.snowFloor = new Float32Array(cols + 1));
     for (let i = 0; i <= cols; i++) { const fx = clamp(cam.x + (i * step - W / 2) / ppm, 0, WORLD_W - 1), fy = g.world.floorAt(fx); floorY[i] = Sy(fy > AREA2.ice - 40 && fx > AREA2.drop2 ? fy + 1e4 : fy); } // (7.9.1) at the ice the snow goes on into the mush
-    const sz = clamp(ppm / 24, 0.8, 1.1) * 0.6; /* (6.1.9) never swelling with the zoom. (7.6.0, owner) smaller: specks, not discs */
+    const sz = clamp(ppm / 24, 0.8, 1.1) * 0.36; /* (7.11.3, owner: smaller still, as in deep footage) (6.1.9) never swelling with the zoom. (7.6.0, owner) smaller: specks, not discs */
     ctx.save(); ctx.fillStyle = '#dfe6e8';
     this.snowL.forEach((L, li) => {
       const n = Math.floor(L.length * dens); if (!n) return;
@@ -4085,7 +4092,7 @@ export class Renderer {
         if (y < surf || x < -4 || x > W + 4) continue;
         const fy = floorY[clamp(Math.round(x / step), 0, cols)]; if (y > fy) continue;
         const s2 = f.s * sz; ctx.globalAlpha = f.a * (0.35 + 0.65 * dens);
-        { const w2 = Math.max(0.7, s2 * (0.8 + ((f.ph * 7) % 1) * 0.6)), h2 = Math.max(0.7, s2 * (0.7 + ((f.ph * 13) % 1) * 0.7)); ctx.fillRect(x, y, w2, h2); } // (7.6.0, owner) every flake a small uneven speck (the near layer's round discs read as big circles)
+        { const w2 = Math.max(0.5, s2 * (0.8 + ((f.ph * 7) % 1) * 0.6)), h2 = Math.max(0.5, s2 * (0.7 + ((f.ph * 13) % 1) * 0.7)); ctx.fillRect(x, y, w2, h2); } // (7.6.0, owner) every flake a small uneven speck (the near layer's round discs read as big circles)
       } });
     ctx.restore();
   }
@@ -4163,15 +4170,16 @@ export class Renderer {
     // A lamp in seawater: three nested cones give a soft edge instead of a hard wedge, and the
     // light falls off fast and turns blue-green with distance as the water absorbs the red.
     const lamps = this.lamps = []; // every lamp this frame, so living lights can tell how lit they are
-    const cone = (x, y, ang, range, spread, col, a) => {
+    const cone = (x, y, ang, range, spread, col, a, st = 0) => { // (7.11.3) st: the fraction behind the lens, left dark
       lamps.push({ x, y, ang, range, spread, a });
       const far = mixRgb(col, WATER_LIT, 0.65);
       // one gradient, fanned out in many thin layers from narrow to wide: the light fades smoothly
       // and widely toward the edges (diffused), with no visible wedge edges or streaks
       // (2.9.2: back to the 2.5.3 beams, as the player preferred them)
       const gg = l.createRadialGradient(x * k, y * k, 0, x * k, y * k, range * k);
-      gg.addColorStop(0, rgbStr(col, a)); gg.addColorStop(0.12, rgbStr(col, a * 0.85));
-      gg.addColorStop(0.4, rgbStr(far, a * 0.4)); gg.addColorStop(0.75, rgbStr(WATER_LIT, a * 0.1));
+      if (st > 0) { gg.addColorStop(0, rgbStr(col, 0)); gg.addColorStop(st, rgbStr(col, 0)); gg.addColorStop(st + 0.02, rgbStr(col, a)); gg.addColorStop(Math.max(st + 0.05, 0.12 + st * 0.88), rgbStr(col, a * 0.85)); }
+      else { gg.addColorStop(0, rgbStr(col, a)); gg.addColorStop(0.12, rgbStr(col, a * 0.85)); }
+      gg.addColorStop(0.4 + st * 0.3, rgbStr(far, a * 0.4)); gg.addColorStop(0.75, rgbStr(WATER_LIT, a * 0.1));
       gg.addColorStop(1, rgbStr(WATER_LIT, 0));
       l.fillStyle = gg;
       for (let i = 0; i < FEATHER; i++) {
@@ -4188,7 +4196,11 @@ export class Renderer {
     if (head && e.lampOn) {
       const ang = this.lampAngle(g, e, head);
       const sv = this.slushHalo ? this.slushHalo.v : 0; // (7.9.1) in the slush the ice scatters the beam: it reaches less far and spreads wider, its edges lost
-      cone(head.x, head.y, ang, 17 * ppm * (e.nightSet ? 1.5 : 1) * (1 - 0.5 * sv), 0.32 * (e.nightSet ? 1.2 : 1) * (1 + 0.8 * sv), beamCol, 0.95 * TORCH * flick * (1 - 0.3 * sv)); // (the Night Shift set: half as far again)
+      // (7.11.3, owner, from deep-dive footage) a straighter beam: its cone starts behind the lens, so it leaves the lamp
+      // already the lens's width and widens slowly; a soft edge from the feather; a hot core in its first few metres
+      { const bk = 0.9 * ppm, bx = head.x - Math.cos(ang) * bk, by = head.y - Math.sin(ang) * bk, rng = 17 * ppm * (e.nightSet ? 1.5 : 1) * (1 - 0.5 * sv);
+        cone(bx, by, ang, rng + bk, 0.22 * (e.nightSet ? 1.2 : 1) * (1 + 1.2 * sv), beamCol, 0.95 * TORCH * flick * (1 - 0.3 * sv), bk / (rng + bk)); // (the Night Shift set: half as far again)
+        cone(bx, by, ang, 5.5 * ppm + bk, 0.1, mixRgb(beamCol, [236, 240, 238], 0.35), 0.5 * TORCH * flick * (1 - 0.5 * sv), bk / (5.5 * ppm + bk)); }
       if (sv > 0.05) cone(head.x, head.y, ang, 12 * ppm, 0.32 * (1 + 2.6 * sv), mixRgb(beamCol, [196, 210, 220], 0.5), 0.4 * sv * TORCH * flick);
       { const fx2 = head.x + Math.cos(ang) * 0.9 * ppm, fy2 = head.y + Math.sin(ang) * 0.9 * ppm; radial(fx2, fy2, 1.5 * ppm, beamCol, 0.14 * TORCH * flick); lamps.push({ x: fx2, y: fy2, r: 1.5 * ppm, a: 0.14 * TORCH * flick }); } radial(head.x, head.y + 0.5 * ppm, 2.2 * ppm, beamCol, 0.1 * TORCH * flick); /* (7.9.17) his own lamp's light, thrown back by the water, still shows him faintly as before; low and wide, so it is never a ball */ // (7.9.17, owner) the light only leaves the front of the lamp: a small soft spill where the beam begins, in front of the lens (was a 3.2 m pool round his head that lit behind him too)
     }
@@ -4384,15 +4396,17 @@ export class Renderer {
     return c;
   }
   // a beam's haze, pointing along +x from the middle of a 512 px square (range 256 px)
-  coneSprite(col, spread) {
-    const q = (v) => Math.round(v / 12) * 12, key = `${spread}:${q(col[0])},${q(col[1])},${q(col[2])}`;
+  coneSprite(col, spread, st = 0) { // (7.11.3) st: the fraction of its length behind the lens, left dark (a straighter beam)
+    const q = (v) => Math.round(v / 12) * 12, key = `${spread}:${st.toFixed(2)}:${q(col[0])},${q(col[1])},${q(col[2])}`;
     const m = this.coneSprites || (this.coneSprites = new Map());
     let c = m.get(key);
     if (!c) {
       c = document.createElement('canvas'); c.width = c.height = 512;
       const x = c.getContext('2d'), cc = [q(col[0]), q(col[1]), q(col[2])], far = mixRgb(cc, WATER_LIT, 0.7);
       const gg = x.createRadialGradient(256, 256, 0, 256, 256, 256);
-      gg.addColorStop(0, rgbStr(cc, 1)); gg.addColorStop(0.3, rgbStr(far, 0.45)); gg.addColorStop(1, rgbStr(WATER_LIT, 0));
+      if (st > 0) { gg.addColorStop(0, rgbStr(cc, 0)); gg.addColorStop(st, rgbStr(cc, 0)); gg.addColorStop(Math.min(0.98, st + 0.03), rgbStr(cc, 1)); gg.addColorStop(Math.min(0.99, st + 0.3 * (1 - st)), rgbStr(far, 0.45)); }
+      else { gg.addColorStop(0, rgbStr(cc, 1)); gg.addColorStop(0.3, rgbStr(far, 0.45)); }
+      gg.addColorStop(1, rgbStr(WATER_LIT, 0));
       x.fillStyle = gg;
       const n = FEATHER;
       for (let i = 0; i < n; i++) {
@@ -4544,14 +4558,14 @@ export class Renderer {
     // faint scattered light inside the beam (soft-edged), plus the particles it catches
     // the scattered light in a beam: a feathered cone made once per beam shape and colour, then
     // turned, scaled and faded per frame (one image instead of a dozen gradient fills)
-    const coneHaze = (x, y, ang, range, spread, col, a) => {
+    const coneHaze = (x, y, ang, range, spread, col, a, st = 0) => {
       if (a <= 0.002) return;
-      const c = this.coneSprite(col, spread);
+      const c = this.coneSprite(col, spread, st);
       ctx.save(); ctx.translate(x, y); ctx.rotate(ang); const k = range / 256; ctx.scale(k, k);
       ctx.globalAlpha = Math.min(1, a); ctx.drawImage(c, -256, -256); ctx.restore();
     };
     const motes = (x, y, ang, range, spread, col, a) => {
-      if (this.lite) return;
+      // (7.11.3, owner) on phones too (half as many): the specks the beam catches are what show the water is there
       // the same deterministic particle field as the marine snow, but finer, lit only inside the cone
       a *= 1 + 1.3 * clamp((cam.y - 250) / 900, 0, 1); // (4.28) in the dark the light catches more: the beam is what there is to see
       const rm = range / ppm, cell = 0.9;
@@ -4561,7 +4575,7 @@ export class Renderer {
       const ca = Math.cos(ang), sa = Math.sin(ang), cosS = Math.cos(spread);
       for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
         const h = Math.abs(Math.sin(i * 91.7 + j * 47.3) * 24634.6345) % 1;
-        if (h > (this.quality < 0.85 ? 0.3 : 0.5)) continue; // fewer specks when frames run slow
+        if (h > (this.lite ? 0.25 : this.quality < 0.85 ? 0.3 : 0.5)) continue; // fewer specks when frames run slow, and on phones
         const h2 = Math.abs(Math.sin(i * 12.9 + j * 78.2) * 43758.5453) % 1;
         const px = i * cell + h * cell + Math.sin(t * 0.4 + h * 20) * 0.25;
         const py = j * cell + ((h2 * cell + t * 0.04 * (0.4 + h)) % cell);
@@ -4572,10 +4586,10 @@ export class Renderer {
         const edge = (c - cosS) / (1 - cosS);
         const fall = (1 - d / rm); 
         const tw = 0.55 + 0.45 * Math.sin(t * (1.5 + h * 3) + h2 * 30);
-        const al = a * fall * fall * Math.min(1, edge * 2.5) * tw;
+        const al = a * fall * fall * Math.min(1, edge * 2.5) * tw * (1 + 1.4 * Math.max(0, 1 - d / 3.5)); // (7.11.3) brightest by the lens
         if (al < 0.02) continue;
         ctx.fillStyle = rgbStr(d < rm * 0.35 ? col : mixRgb(col, WATER_LIT, 0.5), al);
-        const sz = Math.max(1, ppm * (0.025 + h2 * 0.035));
+        const sz = Math.max(0.8, ppm * (0.012 + h2 * 0.016)); // (7.11.3, owner) tiny, as in deep footage
         ctx.fillRect(S(px), Sy(py), sz, sz);
       }
     };
@@ -4609,8 +4623,10 @@ export class Renderer {
     }
     if (head && e.lampOn && haze > 0) {
       const ang = this.lampAngle(g, e, head);
-      coneHaze(head.x, head.y, ang, 15 * ppm, 0.28, beamCol, 0.06 * TORCH * haze * lp);
-      motes(head.x, head.y, ang, 15 * ppm, 0.3, beamCol, 0.8 * TORCH * haze * lp);
+      { const bk = 0.9 * ppm, bx = head.x - Math.cos(ang) * bk, by = head.y - Math.sin(ang) * bk; // (7.11.3) the same straighter beam, and its hot core
+        coneHaze(bx, by, ang, 15 * ppm + bk, 0.2, beamCol, 0.06 * TORCH * haze * lp, Math.round(bk / (15 * ppm + bk) * 50) / 50);
+        coneHaze(bx, by, ang, 4.5 * ppm + bk, 0.1, mixRgb(beamCol, [236, 240, 238], 0.4), 0.09 * TORCH * haze * lp, Math.round(bk / (4.5 * ppm + bk) * 50) / 50); }
+      motes(head.x, head.y, ang, 15 * ppm, 0.22, beamCol, 0.8 * TORCH * haze * lp);
       { const ga = this.lampAngle(g, e, head); glare(head.x + Math.cos(ga) * 0.08 * ppm, head.y + Math.sin(ga) * 0.08 * ppm, beamCol, 0.22 * TORCH * lp, 0.16); } // (7.9.17, owner) the lens itself: a small soft point at its face, not a ball round his head
     }
     if (subLamps && haze > 0) {

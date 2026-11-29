@@ -117,7 +117,8 @@ export function drawPlate(hud, ctx, g, u, dt, opts) {
       ctx.beginPath(); ctx.moveTo(sx + w - 0.4 * u, sy); ctx.lineTo(sx + w + 1.6 * u, sy - 1.6 * u); ctx.lineTo(sx + w + 1.6 * u, sy + 1.6 * u); ctx.closePath(); ctx.fill(); ctx.restore(); } /* the tail fin */
     fig(`${Math.round(hi * 100)} %`, ym); }
   else { const Hh = g.health, [a0, b0, a1, b1] = PLATE.hp, ym = Y((b0 + b1) / 2), f = Hh ? clamp(Hh.hp / Math.max(1, Hh.max), 0, 1) : 1;
-    const col = Hh && Hh.poisonT > 0 ? [104, 118, 52] : Hh && Hh.bleedT > 0 ? [122, 40, 30] : [140, 52, 40]; // (7.9.15) poison sickly green, a bleed darker
+    const mk = Math.min(1, g.mendGlow || 0), c0 = Hh && Hh.poisonT > 0 ? [104, 118, 52] : Hh && Hh.bleedT > 0 ? [122, 40, 30] : [140, 52, 40]; // (7.9.15) poison sickly green, a bleed darker
+    const col = mk > 0 ? c0.map((v, i) => Math.round(v + ([196, 112, 88][i] - v) * mk * (0.7 + 0.3 * Math.sin(g.time * 3)))) : c0; // (7.11.4) a health skill running: the bar warms and breathes, as Breath lights the air's
     bar(ctx, X(a0), Y(b0), X(a1), Y(b1), f, col, K, 13); lab(ym, false); fig(Hh ? Math.ceil(Hh.hp).toLocaleString('en-US') : '', ym); }
   // ---- the level in the tail, a very small experience bar under it; a new level glows a moment in its lettering ----
   { const [lx, ly] = PLATE.lv, up = g.lvlUpAt != null ? clamp(1 - (g.time - g.lvlUpAt) / 3, 0, 1) : 0, n = String(g.lvl || 1);

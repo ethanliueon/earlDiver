@@ -479,7 +479,9 @@ export function pocketsBonus(P) { const K = kitOf(P); let n = 0; for (const u of
 // "pressure barely matters", "pressure hardly reaches him"): its depth, then what sets it apart
 for (const it of Object.values(ITEMS)) {
   if (it.kind !== 'suit') continue;
-  const bits = [`Safe to ${it.press} m`];
+  // (7.11.4, PLAN_HEALTH) a suit's health set here once (health.js suitHealth reads it): by rarity, a little more the deeper it is rated
+  if (it.health == null) it.health = it.id === 'wet' ? 20 : Math.round(({ common: 20, uncommon: 60, rare: 150, exotic: 320, legendary: 800, mythical: 1200 }[it.rarity] || 20) * (0.8 + 0.4 * Math.min(1, (it.press || 0) / 1300)) / 10) * 10;
+  const bits = [`Safe to ${it.press} m`, `${it.health} health`];
   if (it.air < 1) bits.push(`air lasts ×${+(1 / it.air).toFixed(2)}`);
   if (it.bite) bits.push('turns a bite'); if (it.warm) bits.push('keeps out the cold'); if (it.quiet) bits.push('no bubbles');
   if (it.arch === 'skin' && bits.length === 1) bits.push('light and cheap');

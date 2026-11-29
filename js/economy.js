@@ -161,6 +161,11 @@ export const SUPPLIES = {
   // (6.0.1) the advanced glow stick: a separate stack (rare), whiter and twice the reach; one kind sits on the belt at a time
   glowAdv: { name: 'Advanced glow stick', price: 1700, max: 3, rarity: 'exotic', desc: 'A heavier stick in a steel-capped tube. Snap it and let it go: it hangs where you leave it, lighting the water 32 m round in a pale, bone-white light for 3 min, and slowly sinks. The thing in the deep does not mind it. Used up once snapped.' },
   film: { name: 'Film', price: 5, max: 5, needs: 'camera', desc: 'One exposure. The camera holds as many as it takes; spare film, up to 36, waits in the bag and loads at the surface.' }, // (6.5.1) like rounds: the camera's load and a spare stack
+  // (7.11.4, PLAN_HEALTH) field medicine, used from the bag; each its own cooldown and carry limit by rarity, priced as minutes
+  // of income where it is wanted (a bandage 10 min of the shallows, a field kit 20 min at 450 m, a surgeon's case an hour at 750 m)
+  bandage: { name: 'Bandage', price: 70, max: 5, rarity: 'uncommon', med: { hp: 40, bleed: true, cd: 15 }, desc: 'A roll of linen gauze. Wound tight over a cut, it stops the bleeding and gives back 40 health. 15 s before the next.' },
+  fieldKit: { name: 'Field kit', price: 750, max: 3, rarity: 'rare', med: { share: 0.35, bleed: true, cd: 45 }, desc: 'A canvas pouch of dressings, clamps and a syringe. Stops the bleeding and gives back a third of your health. 45 s before the next.' },
+  surgeon: { name: "Surgeon's case", price: 4800, max: 1, rarity: 'exotic', med: { share: 1, bleed: true, poison: true, guard: 60, cd: 180 }, desc: 'A steel case of instruments and antivenom. Every wound closed: full health, no poison, and no bleeding for a minute after. 3 min before the next.' },
   airTank: { name: 'Backup air tank', price: 800, max: 3, slots: 'airTanks', desc: 'Kept in the sub: three seconds to connect, then it refills the cabin air to full. The sub carries two.' },
 };
 // how many of a supply can be carried (some depend on an upgrade)

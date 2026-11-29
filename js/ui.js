@@ -1414,6 +1414,16 @@ export class UI {
     // (6.6.2) the backup air tanks live in the bag too: a tile with their number; its card's Use plumbs one into the sub's
     // cabin (three seconds, bubbles at the valve) and fills its air. Only in the sub
     const nAir = (g.items && g.items.airTank) || 0, airTiles = nAir ? `<div class="lk-tile r-uncommon sup air" data-air title="Backup air tank: tap to use"><img src="${pictureOf('supply', 'airTank', 120, 72, true)}" alt=""><b class="belt-n">×${nAir}</b></div>` : '';
+    // (7.11.4, PLAN_HEALTH) field medicine: a tile each kind carried, its card with Use (in the water, its own cooldown)
+    const MEDS = ['bandage', 'fieldKit', 'surgeon'].filter((k) => ((g.items && g.items[k]) || 0) > 0);
+    const medTiles = MEDS.map((k) => `<div class="lk-tile r-${SUPPLIES[k].rarity} sup med" data-med="${k}" title="${SUPPLIES[k].name}: tap to use"><img src="${pictureOf('supply', k, 120, 72, true)}" alt=""><b class="belt-n">×${g.items[k]}</b></div>`).join('');
+    const medPop = (() => { const k = this.medSel, S = k && SUPPLIES[k]; if (!S || !((g.items && g.items[k]) || 0)) return ''; const M = S.med, cdL = Math.max(0, ((g.medReady && g.medReady[k]) || 0) - g.time), R = S.rarity;
+      const fact = (a, b) => `<div class="tp-row"><span>${a}</span><b>${b}</b></div>`;
+      return `<div class="item-pop trap-pop med-pop"><div class="ip-box r-${R} tp-box"><button class="ip-close" aria-label="Close">×</button>
+        <div class="tp-pic"><img src="${pictureOf('supply', k, 360, 216, true)}" alt=""></div>
+        <div class="tp-txt"><h4 style="color:${RARITY[R].col}">${S.name}</h4><p class="tp-kind">${R[0].toUpperCase() + R.slice(1)} item, ${g.items[k]} carried</p><p class="tp-desc">${S.desc}</p>
+          ${fact('Heals', M.share >= 1 ? 'all of it' : M.share ? `${Math.round(M.share * 100)} %` : `${M.hp}`)}${fact('Bleeding', 'stopped')}${M.poison ? fact('Poison', 'cured') : ''}${fact('Again in', `${M.cd} s`)}
+          <div class="lk-acts"><button data-meduse="${k}" ${cdL > 0 ? 'disabled' : ''}>Use</button><small class="tp-note">${cdL > 0 ? `ready in ${Math.ceil(cdL)} s` : 'in the water'}</small></div></div></div></div>`; })();
     const airPop = this.airSel && nAir ? `<div class="item-pop trap-pop air-pop"><div class="ip-box r-uncommon tp-box"><button class="ip-close" aria-label="Close">×</button>
         <div class="tp-pic"><img src="${pictureOf('supply', 'airTank', 360, 216, true)}" alt=""></div>
         <div class="tp-txt"><h4 style="color:${RARITY.uncommon.col}">Backup air tank</h4><p class="tp-kind">Uncommon item, ${nAir} aboard</p><p class="tp-desc">A steel bottle plumbed into the sub's cabin by hand. The valve hisses for a while, then the air is full.</p>
@@ -1451,7 +1461,7 @@ export class UI {
     const petGear = `<div class="eq-slot sq petg${pet ? ` r-${pTier}` : ' empty'}" data-petslot title="${pet ? psp.name : 'Pet: empty'}">${pet ? `<img src="${fit(psp)}" alt="">` : ''}${!pet && nOwned ? '<i class="badge-x">!</i>' : ''}<small class="slot-nm">Pet</small></div>`;
     const petPick = (this.petPick ? this.petsPanel(P, g, fit) : '') + (this.scenePick ? this.scenesPanel(P) : '');
     const helmetSlot = `<div class="eq-slot sq empty helmet" data-helmet title="Helmet: none yet"><small class="slot-nm">Helmet</small></div>`;
-    const nSpare = ['necklace', 'glowAdv'].filter((k) => (SP[k] || 0) > 0).length + trapKinds.length + Math.ceil(nGold / 10);
+    const nSpare = ['necklace', 'glowAdv'].filter((k) => (SP[k] || 0) > 0).length + trapKinds.length + Math.ceil(nGold / 10) + MEDS.length;
     const pop = this.lkSel ? this.itemPop(P, g, free) : '';
     return `<div class="inv-sec wide eq inv-split${free ? '' : ' locked'}"><div class="inv-left"><div class="cash-plate"><span>CASH</span><b>${moneyExact(P.cash)}</b></div>`
       + `<div class="eq-stage"><div class="eq-deep"></div>${(() => { const S = BAG_SCENES[P.bagScene] || BAG_SCENES.reef; return `<button class="eq-scene${S.red ? ' red' : ''}" data-scene title="Change the scene behind your diver"><span>Scene:</span> <b>${S.name}</b></button>`; })()}<div class="eq-col">${SLOTS.slice(0, 5).map(slot).join('')}</div><canvas class="eq-earl" width="360" height="520"></canvas><div class="eq-pouch">${beltSlot()}${petGear}</div><div class="eq-col">${helmetSlot}${SLOTS.slice(5, 7).map(slot).join('')}${SLOTS.slice(7).map(slot).join('')}</div>`
@@ -1459,7 +1469,7 @@ export class UI {
       /* (7.6.26, owner) Ability 2 at the foot of its column, level with Ability: the two scrolls on one row; the pet moved up */ + `</div>`
       /* (6.0.0) no lock note: gear changes anywhere */
       /* (5.11.7) no tank panel under him: the tank's slot already shows it */
-      + `</div><div class="inv-right"><div class="lk-head"><h4>Locker</h4><small>by rarity</small><span class="${list.length + Math.ceil(nGold / 10) >= LOCKER ? 'full' : ''}">(${list.length + Math.ceil(nGold / 10)}/${LOCKER})</span></div><div class="lk-grid">${spare}${airTiles}${trapTiles}${goldTiles}${tiles}${'<div class="lk-tile empty"></div>'.repeat(Math.max(0, LOCKER - list.length - nSpare))}</div>${this.statsHtml()}</div></div>${pop}${trapPop}${airPop}${glowPop}${goldPop}${petPick}${this.petSel ? this.petPop(P) : ''}`;
+      + `</div><div class="inv-right"><div class="lk-head"><h4>Locker</h4><small>by rarity</small><span class="${list.length + Math.ceil(nGold / 10) >= LOCKER ? 'full' : ''}">(${list.length + Math.ceil(nGold / 10)}/${LOCKER})</span></div><div class="lk-grid">${spare}${airTiles}${medTiles}${trapTiles}${goldTiles}${tiles}${'<div class="lk-tile empty"></div>'.repeat(Math.max(0, LOCKER - list.length - nSpare))}</div>${this.statsHtml()}</div></div>${pop}${trapPop}${airPop}${medPop}${glowPop}${goldPop}${petPick}${this.petSel ? this.petPop(P) : ''}`;
   }
   // (7.6.48, owner) the diver's figures under the locker, everything he wears counted in. A figure that changes (gear put
   // on or taken off) counts to its new value, swelling a little and tinted moss for better or rust for worse, then
@@ -1663,6 +1673,10 @@ export class UI {
     root.querySelectorAll('[data-sup]').forEach((el) => el.addEventListener('click', () => { if (!this.h.canChangeGear()) return beltMsg(); if (this.h.onBelt) { this.h.onBelt(el.dataset.sup, true); this.renderInventory(); } }));
     root.querySelectorAll('[data-trap]').forEach((el) => el.addEventListener('click', () => { this.trapSel = el.dataset.trap; this.renderInventory(); }));
     root.querySelectorAll('[data-air]').forEach((el) => el.addEventListener('click', () => { this.airSel = true; this.renderInventory(); })); // (6.6.2)
+    root.querySelectorAll('[data-med]').forEach((el) => el.addEventListener('click', () => { this.medSel = el.dataset.med; this.renderInventory(); })); // (7.11.4)
+    { const mp = box.querySelector('.med-pop'); if (mp) mp.addEventListener('click', (ev) => { const u3 = ev.target.closest('[data-meduse]');
+      if (u3) { const k = u3.dataset.meduse; this.medSel = null; if (this.h.onMedUse && this.h.onMedUse(k)) { this.toggleInventory(false); return; } this.renderInventory(); return; }
+      if (ev.target === mp || ev.target.closest('.ip-close')) { this.medSel = null; this.renderInventory(); } }); }
     { const ap = box.querySelector('.air-pop'); if (ap) ap.addEventListener('click', (ev) => {
       if (ev.target.closest('[data-airuse]')) { this.airSel = false; if (this.h.onAirUse && this.h.onAirUse()) { this.toggleInventory(false); return; } this.renderInventory(); return; }
       if (ev.target === ap || ev.target.closest('.ip-close')) { this.airSel = false; this.renderInventory(); } }); }

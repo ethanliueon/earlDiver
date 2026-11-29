@@ -145,3 +145,65 @@ export function drawFilm3(x, w, h) {
   x.strokeStyle = 'rgba(80,76,68,0.35)'; x.lineWidth = 1; for (const f of [0.08, 0.92]) { const X = x0 + (x1 - x0) * f; x.beginPath(); x.moveTo(X, top(f) + sw * 0.2); x.lineTo(X, bot(f) - sw * 0.2); x.stroke(); }
   x.strokeStyle = 'rgba(230,224,210,0.45)'; x.lineWidth = 1.2; x.beginPath(); for (let i = 0; i <= 20; i++) { const f = i / 20, X = x0 + (x1 - x0) * f; i ? x.lineTo(X, top(f) + 0.6) : x.moveTo(X, top(f) + 0.6); } x.stroke();
 }
+
+// (7.11.4, PLAN_HEALTH) the field medicine, drawn as worn, lit things like the rest of the kit (no crosses, no symbols):
+// a linen bandage roll with its tail unwound across the floor; an olive canvas field pouch, its flap strapped down; a
+// surgeon's steel case with its latches and handle
+export function drawMed3(x, w, h, k) {
+  x.save(); x.lineJoin = 'round'; x.lineCap = 'round';
+  if (k === 'bandage') {
+    const cx = w * 0.4, cy = h * 0.42, rx = h * 0.2, ry = h * 0.09, H = h * 0.3;
+    floorShadow(x, w * 0.5, cy + H + ry * 0.6, w * 0.36, h * 0.06);
+    // the tail, unrolled across the floor in a lazy S, its end frayed
+    const tl = (f) => [cx + rx * 0.7 + f * w * 0.42, cy + H + ry * 0.2 + Math.sin(f * 5) * h * 0.035 - f * h * 0.02], tw = h * 0.1;
+    x.beginPath(); for (let i = 0; i <= 24; i++) { const [a, b] = tl(i / 24); i ? x.lineTo(a, b - tw * 0.3) : x.moveTo(a, b - tw * 0.3); } for (let i = 24; i >= 0; i--) { const [a, b] = tl(i / 24); x.lineTo(a, b + tw * 0.25); } x.closePath();
+    x.fillStyle = lin(x, 0, cy + H - tw, 0, cy + H + tw, [[0, '#d6cfbd'], [1, '#a59d88']]); x.fill();
+    x.strokeStyle = 'rgba(80,72,58,0.35)'; x.lineWidth = 0.8; for (let i = 2; i < 24; i += 2) { const [a, b] = tl(i / 24); x.beginPath(); x.moveTo(a, b - tw * 0.28); x.lineTo(a + 1, b + tw * 0.22); x.stroke(); } // the weave
+    { const [a, b] = tl(1); for (let j = 0; j < 5; j++) { x.strokeStyle = 'rgba(206,198,180,0.8)'; x.beginPath(); x.moveTo(a, b - tw * 0.25 + j * tw * 0.12); x.lineTo(a + w * 0.025 + (j % 2) * 2, b - tw * 0.2 + j * tw * 0.13); x.stroke(); } } // frayed threads
+    // the roll's body: a short cylinder on its end
+    x.beginPath(); x.moveTo(cx - rx, cy); x.lineTo(cx - rx, cy + H); x.ellipse(cx, cy + H, rx, ry, 0, Math.PI, 0, true); x.lineTo(cx + rx, cy); x.closePath();
+    x.fillStyle = lin(x, cx - rx, 0, cx + rx, 0, [[0, '#8f8774'], [0.3, '#d9d2bf'], [0.6, '#c9c1ad'], [1, '#7d7563']]); x.fill();
+    x.strokeStyle = 'rgba(70,62,50,0.25)'; x.lineWidth = 0.7; for (let i = 1; i < 9; i++) { const yy = cy + H * i / 9; x.beginPath(); x.ellipse(cx, yy, rx, ry, 0, 0.15, Math.PI - 0.15); x.stroke(); } // the layers' edges
+    // its top: the spiral of wound linen round a small dark core
+    x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, TAU); x.fillStyle = '#e4ddcb'; x.fill();
+    x.strokeStyle = 'rgba(96,88,72,0.55)'; x.lineWidth = 0.8; x.beginPath(); for (let a = 0; a < TAU * 5.5; a += 0.15) { const r = 0.18 + a / (TAU * 5.5) * 0.8; const px = cx + Math.cos(a) * rx * r, py = cy + Math.sin(a) * ry * r; a ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke();
+    x.beginPath(); x.ellipse(cx, cy, rx * 0.17, ry * 0.17, 0, 0, TAU); x.fillStyle = '#3a342a'; x.fill();
+    x.fillStyle = 'rgba(120,92,60,0.18)'; x.beginPath(); x.ellipse(cx + rx * 0.35, cy + H * 0.6, rx * 0.25, H * 0.18, 0.3, 0, TAU); x.fill(); // an old stain
+  } else if (k === 'fieldKit') {
+    const x0 = w * 0.24, y0 = h * 0.3, W = w * 0.46, H = h * 0.44, D = h * 0.16, F = boxFaces(x0, y0, W, H, D, 0.5);
+    floorShadow(x, x0 + W * 0.55, y0 + H + h * 0.04, W * 0.7, h * 0.06);
+    const soft = (P, fill) => { x.beginPath(); const n = P.length; for (let i = 0; i < n; i++) { const p = P[i], q = P[(i + 1) % n], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; i ? x.quadraticCurveTo(p[0], p[1], m[0], m[1]) : x.moveTo(m[0], m[1]); } const p = P[0], q = P[1]; x.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); x.fillStyle = fill; x.fill(); }; // canvas sags: soft corners
+    soft(F.side, lin(x, x0 + W, 0, x0 + W + F.dx, 0, [[0, '#3c3f2b'], [1, '#2c2e20']]));
+    soft(F.top, lin(x, 0, y0 + F.dy, 0, y0, [[0, '#727654'], [1, '#61654a']]));
+    soft(F.front, lin(x, 0, y0, 0, y0 + H, [[0, '#5e6247'], [0.6, '#50543c'], [1, '#3e412e']]));
+    // the flap over the top and down the front, its edge stitched
+    const fy = y0 + H * 0.42; x.beginPath(); x.moveTo(x0 + 2, y0 + 1); x.lineTo(x0 + W - 2, y0 + 1); x.lineTo(x0 + W - 3, fy - 6); x.quadraticCurveTo(x0 + W - 4, fy, x0 + W - 12, fy); x.lineTo(x0 + 12, fy); x.quadraticCurveTo(x0 + 4, fy, x0 + 3, fy - 6); x.closePath();
+    x.fillStyle = lin(x, 0, y0, 0, fy, [[0, '#686c4f'], [1, '#575b41']]); x.fill(); x.strokeStyle = 'rgba(20,22,14,0.55)'; x.lineWidth = 1.2; x.stroke();
+    x.save(); x.setLineDash([2.4, 2]); x.strokeStyle = 'rgba(206,200,170,0.45)'; x.lineWidth = 0.8; x.beginPath(); x.moveTo(x0 + 6, y0 + 4); x.lineTo(x0 + 6, fy - 6); x.quadraticCurveTo(x0 + 7, fy - 3, x0 + 13, fy - 3); x.lineTo(x0 + W - 13, fy - 3); x.quadraticCurveTo(x0 + W - 7, fy - 3, x0 + W - 6, fy - 6); x.lineTo(x0 + W - 6, y0 + 4); x.stroke(); x.restore();
+    // the leather strap down the middle and its brass buckle
+    const sx = x0 + W * 0.5, sw2 = W * 0.11; x.fillStyle = lin(x, sx - sw2, 0, sx + sw2, 0, [[0, '#4a3020'], [0.5, '#6e4a30'], [1, '#422a1c']]); x.fillRect(sx - sw2 / 2, y0 - 1, sw2, H * 0.72);
+    const by = fy + H * 0.08, bw = sw2 * 1.5, bh = sw2 * 1.1; x.strokeStyle = '#9a8248'; x.lineWidth = 2.4; x.strokeRect(sx - bw / 2, by, bw, bh); x.strokeStyle = 'rgba(240,226,180,0.5)'; x.lineWidth = 0.8; x.beginPath(); x.moveTo(sx - bw / 2 + 1, by + 1); x.lineTo(sx + bw / 2 - 1, by + 1); x.stroke();
+    x.strokeStyle = '#8a7240'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(sx, by); x.lineTo(sx, by + bh); x.stroke(); // its tongue
+    // wear: rubbed lighter on the edges, a dark water mark low on the front
+    x.strokeStyle = 'rgba(170,172,130,0.3)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(x0 + 3, y0 + H - 2); x.lineTo(x0 + W - 3, y0 + H - 2); x.stroke();
+    x.fillStyle = 'rgba(20,24,16,0.25)'; x.beginPath(); x.ellipse(x0 + W * 0.3, y0 + H * 0.85, W * 0.14, H * 0.07, 0, 0, TAU); x.fill();
+  } else { // surgeon's case
+    const x0 = w * 0.2, y0 = h * 0.36, W = w * 0.5, H = h * 0.34, D = h * 0.2, F = boxFaces(x0, y0, W, H, D, 0.46);
+    floorShadow(x, x0 + W * 0.58, y0 + H + h * 0.04, W * 0.72, h * 0.06);
+    poly(x, F.side); x.fillStyle = lin(x, x0 + W, 0, x0 + W + F.dx, 0, [[0, '#4e5459'], [1, '#3a3f43']]); x.fill();
+    poly(x, F.top); x.fillStyle = lin(x, 0, y0 + F.dy, 0, y0, [[0, '#a7adb0'], [1, '#8e9498']]); x.fill();
+    poly(x, F.front); x.fillStyle = lin(x, 0, y0, 0, y0 + H, [[0, '#878d91'], [0.5, '#737a7e'], [1, '#5c6266']]); x.fill();
+    frameEdges(x, F, 'rgba(30,34,36,0.6)', 1.1);
+    x.strokeStyle = 'rgba(220,228,230,0.5)'; x.lineWidth = 1; x.beginPath(); x.moveTo(x0, y0 + 0.5); x.lineTo(x0 + W, y0 + 0.5); x.lineTo(x0 + W + F.dx, y0 + F.dy + 0.5); x.stroke(); // light along the top edges
+    const ly = y0 + H * 0.3; x.strokeStyle = 'rgba(26,30,32,0.7)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(x0, ly); x.lineTo(x0 + W, ly); x.lineTo(x0 + W + F.dx, ly + F.dy); x.stroke(); // the lid's seam
+    for (const fx of [0.22, 0.78]) { const lx = x0 + W * fx; x.fillStyle = lin(x, lx - 5, 0, lx + 5, 0, [[0, '#55595c'], [0.5, '#c4c8c8'], [1, '#55595c']]); x.fillRect(lx - 5, ly - 5, 10, 11); x.strokeStyle = 'rgba(20,22,24,0.7)'; x.lineWidth = 0.8; x.strokeRect(lx - 5, ly - 5, 10, 11); x.fillStyle = '#2a2e30'; x.fillRect(lx - 1.5, ly + 1, 3, 3); } // the latches
+    // the handle on the lid, on two lugs
+    const hx = x0 + W * 0.5 + F.dx * 0.5, hy = y0 + F.dy * 0.5; x.strokeStyle = '#3a3e40'; x.lineWidth = 3.2; x.beginPath(); x.moveTo(hx - W * 0.16, hy); x.quadraticCurveTo(hx, hy - h * 0.12, hx + W * 0.16, hy); x.stroke();
+    x.strokeStyle = 'rgba(200,206,208,0.5)'; x.lineWidth = 1; x.beginPath(); x.moveTo(hx - W * 0.14, hy - 1.5); x.quadraticCurveTo(hx, hy - h * 0.125, hx + W * 0.12, hy - 2); x.stroke();
+    for (const s of [-1, 1]) { x.fillStyle = '#4a4e50'; x.beginPath(); x.ellipse(hx + s * W * 0.16, hy, 3, 1.8, 0, 0, TAU); x.fill(); }
+    // wear: scuffs and a dent's dark crescent, a little rust at a corner
+    x.strokeStyle = 'rgba(210,214,214,0.25)'; x.lineWidth = 0.7; for (const [a, b, c] of [[0.3, 0.6, 0.12], [0.55, 0.75, 0.08], [0.15, 0.85, 0.1]]) { x.beginPath(); x.moveTo(x0 + W * a, y0 + H * b); x.lineTo(x0 + W * (a + c), y0 + H * (b - 0.04)); x.stroke(); }
+    x.fillStyle = 'rgba(120,62,34,0.35)'; x.beginPath(); x.ellipse(x0 + W - 4, y0 + H - 4, 6, 4, 0.4, 0, TAU); x.fill();
+  }
+  x.restore();
+}

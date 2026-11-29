@@ -635,3 +635,16 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   body (creatures_draw.js wrapPts: up to the near edge, across him, curled behind), drawn in two passes (far arms and body
   before him, near arms and tentacles after: render.js heldDraw). Startled squid ink (Siphon's threads, squids.js inkBurst):
   a giant always as it lets go or is lit, a Humboldt seldom (20 % on release, 15 % on a miss).
+- (7.11.3, owner, from deep-dive footage) His beam is straighter: it leaves the lens already the lens's width (its cone's
+  apex 0.9 m behind the lens, nothing lit behind it), half-angle 0.22, a hot core in its first 5 m, soft-edged. Marine snow
+  is tiny specks (0.36 of the old size), shown by the light; the beam's own specks show on phones too (half as many), tiny,
+  brightest by the lens. Overall brightness unchanged (owner: not darker).
+- (7.12.0, owner; P9 of PLAN_HEALTH.md) Field medicine, used from the bag (a tile each kind, its card with Use, in the water
+  only), each its own cooldown, sold in the shop's supplies: Bandage (uncommon, $70, carry 5, +40 health, stops bleeding,
+  15 s), Field kit (rare, $750, carry 3, a third of health, stops bleeding, 45 s), Surgeon's case (exotic, $4,800, carry 1,
+  full health, cures poison, no bleeding for a minute, 3 min); drawn as worn objects in kit_art.js drawMed3 (linen roll,
+  canvas pouch, steel case; no crosses). The health family (abilities.js mend): Mend (2 %/s for 30 s), Mend+ (x1.5 health),
+  Lifeline (x2, no bleeding), Lifeblood Heart (x2, all back, no bleeding or poison); emblem a curved surgeon's needle and its
+  seam. Breath gives 10/15/25 % health back; every Heart 5 %/s for its first 10 s. While one heals, the plate's health bar
+  warms and breathes and fine warm slivers rise off him (no glow round him). A suit's health is on its card and Health is
+  in the bag's figures (Pressure resistance left them: six to a panel).

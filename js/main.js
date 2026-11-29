@@ -158,8 +158,9 @@ function airWith(P, swap) { // swap: an item instance tried on in place of what 
 function statRows(P) { if (!P) return []; const S = suitOf(P), tk = worn(P, 'tank') || {}, nt = worn(P, 'net'), res = Math.max(0.4, 1 - 0.15 * skillLv(P, 'resilience'));
   return [
     ['air', 'Air', airWith(P, null), (v) => (v >= 60 ? `${Math.floor(v / 60)} min ${String(Math.round(v % 60)).padStart(2, '0')} s` : `${Math.round(v)} s`), 1],
+    ['hp', 'Health', maxHealth(P, S), (v) => `${Math.round(v)}`, 1], // (7.11.4) base, level and suit
     ['press', 'Safe depth', S.press || 0, (v) => `${Math.round(v)} m`, 1],
-    ['resist', 'Pressure resistance', Math.round((1 - res) * 100), (v) => `${Math.round(v)} %`, 1],
+    /* (7.11.4) Pressure resistance left the bag's figures for Health (six to a panel); the skill's own card says it */
     ['swim', 'Swim speed', statValue(P, 'swim') * (S.speed || 1) * (tk.speed || 1), (v) => v.toFixed(2), 1],
     ['catch', 'Catch rate', Math.round(((nt && nt.success) || 0) * 100), (v) => `${Math.round(v)} %`, 1], // (7.7.0, owner) in place of the bag's spaces
     ['reach', 'Net reach', nt ? nt.range || 0 : 0, (v) => `${v.toFixed(1)} m`, 1],
@@ -223,7 +224,7 @@ function newGame(mode) {
     fauna: new Fauna(world, rng),
     bubbles: [], events: [], debris: [],
     fx: { dread: 0, torchShift: 0, darken: 0, vignette: 0, disorient: 0, ghost: 0, shake: 0, flash: 0, black: 0, pressure: 0, lightPulse: 1, bioPulse: 1 },
-    items: { necklace: P.items ? P.items.necklace || 0 : 0, glowAdv: P.items ? P.items.glowAdv || 0 : 0, airTank: P.items && P.items.airTank !== undefined ? P.items.airTank : 0, sealant: P.items ? P.items.sealant || 0 : 0, plate: P.items ? P.items.plate || 0 : 0, film: P.items && P.items.film != null ? P.items.film : null, net: P.items && P.items.net !== undefined ? P.items.net : null, nets: P.items && P.items.nets ? Object.assign({}, P.items.nets) : null }, inv: {}, // a new diver starts with one backup air tank
+    items: { necklace: P.items ? P.items.necklace || 0 : 0, glowAdv: P.items ? P.items.glowAdv || 0 : 0, airTank: P.items && P.items.airTank !== undefined ? P.items.airTank : 0, bandage: P.items ? P.items.bandage || 0 : 0, fieldKit: P.items ? P.items.fieldKit || 0 : 0, surgeon: P.items ? P.items.surgeon || 0 : 0, /* (7.11.4) */ sealant: P.items ? P.items.sealant || 0 : 0, plate: P.items ? P.items.plate || 0 : 0, film: P.items && P.items.film != null ? P.items.film : null, net: P.items && P.items.net !== undefined ? P.items.net : null, nets: P.items && P.items.nets ? Object.assign({}, P.items.nets) : null }, inv: {}, // a new diver starts with one backup air tank
     journal: new Map(P.journal || []), notes: P.notes || '', sapphires: 0, earned: 0,
     necklaceT: 0, glows: [], protection: null, prompt: null,
     waveBoost: 0, dayEff: 1, day: dayCycle(0), diverDrain: 1, subDrain: 1,
@@ -414,6 +415,15 @@ const ui = new UI({
   // (5.9.6) Use on a trap in the bag: at the surface the trap-setting card opens; anywhere else, why not
   // (5.17.0) a glow stick snapped from the bag, as the button does (in the water or the sub; on deck it is for later)
   // (6.6.2) a backup air tank used from the bag: the same three seconds of connecting as the sub's air button
+  // (7.11.4, PLAN_HEALTH) field medicine from the bag: in the water (not in the sub, not aboard: there he heals by himself),
+  // each kind on its own cooldown; it stops the bleeding and gives health back, a surgeon's case all of it, no poison and no
+  // bleeding for a minute. Said beside him, terse
+  onMedUse: (k) => { const S = SUPPLIES[k], M = S && S.med, e = g && g.earl, H = g && g.health; if (!M || !H || !((g.items[k] || 0) > 0)) return false;
+    if (e.inSub || g.aboard) { hud.toast('Use it in the water', 'warn'); return false; }
+    const R = g.medReady || (g.medReady = {}), left = (R[k] || 0) - g.time; if (left > 0) { hud.toast(`Ready in ${Math.ceil(left)} s`, 'note'); return false; }
+    const before = H.hp; H.hp = Math.min(H.max, H.hp + (M.share ? H.max * M.share : M.hp)); if (M.bleed) H.bleedT = 0; if (M.poison) { H.poisonT = 0; H.poisonRate = 0; } if (M.guard) g.noBleedT = Math.max(g.noBleedT || 0, M.guard);
+    g.items[k]--; R[k] = g.time + M.cd; g.mendFx = { t: 0, tier: S.rarity }; g.mendGlow = 1.2; syncProfile(); saveProfile(profile);
+    audio.ready && audio.uiSoft && audio.uiSoft(); say(`+${Math.round(H.hp - before)}`, 'earl'); return true; },
   onAirUse: () => { const e = g && g.earl, sub = g && g.sub; if (!e || !e.inSub || sub.imploded) { hud.toast('Use it in the sub', 'warn'); return false; }
     if (!g.items.airTank) return false; if (g.tankFit) return true; if (sub.o2 >= sub.o2Max - 1) { hud.toast('The cabin air is full'); return false; }
     g.tankFit = 0.001; g.tankClank = 0; audio.ready && audio.click(); return true; },
@@ -508,8 +518,8 @@ function hurt(dmg, sp, how, Dset) { // (7.9.15) Dset: the damage given outright 
   // (7.9.13, owner) health points by attacker (health.js DAMAGE); a suit that turns bites takes a share off
   const D = Dset ? { ...Dset } : how === 'heat' ? { hp: VENT_HP } : damageFor(sp, dmg);
   if (suit.bite && how !== 'whale' && how !== 'heat' && how !== 'sting' && how !== 'rock') D.hp = Math.round(D.hp * Math.max(0.3, 1 - 0.25 * suit.bite));
-  const H = g.health || tickHealth(g, 0, maxHealth(profile, suit), false);
-  H.hp -= D.hp; H.hurtAt = g.time; if (D.bleed) H.bleedT = 12; if (D.stun) H.stunT = Math.max(H.stunT, D.stun); g.lastHurtBy = sp;
+  const H = g.health || tickHealth(g, 0, maxHealth(profile, suit) * (g.hpMul || 1), false);
+  H.hp -= D.hp; H.hurtAt = g.time; if (D.bleed && !(g.noBleedT > 0)) H.bleedT = 12; /* (7.11.4) Lifeline, a surgeon's case: no bleeding */ if (D.stun) H.stunT = Math.max(H.stunT, D.stun); g.lastHurtBy = sp;
   if (D.pois) { const [r, s] = D.pois; if (r * s >= (H.poisonRate || 0) * (H.poisonT || 0)) { H.poisonRate = r; H.poisonT = s; } } // (7.9.15) poison: the stronger dose holds, never added up
   g.injury = injuryLevel(H.hp, H.max, H.bleedT > 0); g.healT = 0; dmg = Math.max(1, Math.round(D.hp / Math.max(1, H.max) * 5));
   const e = g.earl;
@@ -1015,7 +1025,7 @@ function spawnReleased(r) {
 function syncProfile() {
   const P = profile;
   P.hull = g.sub.hull; P.subLost = !!g.sub.imploded;
-  P.items = { necklace: g.items.necklace, glowAdv: g.items.glowAdv || 0, airTank: g.items.airTank, nets: Object.assign({}, netsOf(g.items)), film: g.items.film };
+  P.items = { necklace: g.items.necklace, glowAdv: g.items.glowAdv || 0, airTank: g.items.airTank, bandage: g.items.bandage || 0, fieldKit: g.items.fieldKit || 0, surgeon: g.items.surgeon || 0, nets: Object.assign({}, netsOf(g.items)), film: g.items.film };
   P.roll = g.photos.slice(); // (5.0) the pictures he carries, kept with the save
   P.journal = [...g.journal.entries()]; P.notes = g.notes;
   P.deepest = Math.max(P.deepest || 0, Math.round(g.earl.maxDepth));
@@ -2486,6 +2496,10 @@ function useAbility() {
   coolAfter(P, A.dur + A.cd); // (5.16.0) real time
   fireBurst(A); // (7.6.7, owner)
   if (A.airNow) { if (e.inSub) g.sub.o2 = Math.min(g.sub.o2Max, g.sub.o2 + g.sub.o2Max * A.airNow); else e.o2 = Math.min(e.o2Max, e.o2 + e.o2Max * A.airNow); g.breathFx = { t: 0, tier: A.tier }; } // (7.6.5, owner) Breath: air back at once
+  // (7.11.4, PLAN_HEALTH) health back at once (after the skill's extra health, if any, has come in: next frame), no bleeding
+  if (A.hpNow && !e.inSub) g.hpPending = Math.max(g.hpPending || 0, A.hpNow);
+  if (A.noBleed && !e.inSub) { g.noBleedT = Math.max(g.noBleedT || 0, A.dur); if (g.health) { g.health.bleedT = 0; if (A.tier === 'mythical') { g.health.poisonT = 0; g.health.poisonRate = 0; } } }
+  if (A.fam === 'mend') g.mendFx = { t: 0, tier: A.tier };
   saveProfile(P);
   if (A.tier === 'mythical') mythFire(A);
   audio.ready && audio.click && audio.click();
@@ -2658,6 +2672,15 @@ function tickAbility(dt) {
   const rate1 = (D, SS, o) => { if (!o) return 0; const el = D.dur - SS.activeT; if (D.airSteps) { for (const [r, until] of D.airSteps) if (el < until) return r; return 0; } return D.airBack && !e.inSub && el < D.airBack[1] ? D.airBack[0] : 0; }, dRate = Math.max(rate1(A, S, on), on2 ? rate1(A2, S2, on2) : 0, on3 ? rate1(A3, S3, on3) : 0);
   if (dRate > 0 && !(g.mythT > 0 && MYTH.air >= dRate)) { if (e.inSub) g.sub.o2 = Math.min(g.sub.o2Max, g.sub.o2 + g.sub.o2Max * dRate * dt); else e.o2 = Math.min(e.o2Max, e.o2 + e.o2Max * dRate * dt); }
   g.breathGlow = anyW((D) => D.airSteps) ? 1 : Math.max(0, (g.breathGlow || 0) - dt); // (7.6.5) the air bar lit while Breath runs
+  // (7.11.4, PLAN_HEALTH) the health family: health a second while it runs (the strongest running; a Heart's first 10 s give
+  // 5 % a second too), the full health raised while it runs, the health bar lit meanwhile
+  { const hr1 = (D, SS, o) => { if (!o || !D.hpSteps) return 0; const el = D.dur - SS.activeT; for (const [r, until] of D.hpSteps) if (el < until) return r; return 0; };
+    const hRate = Math.max(hr1(A, S, on), on2 ? hr1(A2, S2, on2) : 0, on3 ? hr1(A3, S3, on3) : 0, g.mythT > 0 ? MYTH.hp : 0), H = g.health;
+    if (hRate > 0 && H && !e.inSub) H.hp = Math.min(H.max, H.hp + H.max * hRate * dt);
+    g.hpMul = e.inSub ? 1 : best('hpMul', 1);
+    g.mendGlow = hRate > 0 || g.hpMul > 1 ? 1 : Math.max(0, (g.mendGlow || 0) - dt);
+    if (g.noBleedT > 0) g.noBleedT = Math.max(0, g.noBleedT - dt);
+    if (g.mendFx) { g.mendFx.t += dt; if (g.mendFx.t > 1.6) g.mendFx = null; } }
   if (g.breathFx) { g.breathFx.t += dt; if (g.breathFx.t > 1.4) g.breathFx = null; }
   // (7.6.5, owner) Plunge: the anchor's pull (player.js), the strongest running; Lookout: the view drawn out
   e.abilSink = best('sink', 0); g.sinkDef = firstW('sink'); if (g.sinkDef) { g.sinkK = 1; g.sinkLast = g.sinkDef; } else g.sinkK = Math.max(0, (g.sinkK || 0) - dt / 0.8); /* (7.6.29) the anchor's look fades as it lets go */
@@ -3201,7 +3224,7 @@ function update(dt) {
     touchHazards(); // (7.9.15)
     { const v = e.impactV || 0; e.impactV = 0; if (v > 2 && (e.boostNow || 1) > 1.2 && !e.inSub && !g.aboard && !(profile && profile.tut === 'on')) hurt(1, { id: 'rock', name: 'rock' }, 'rock', { hp: Math.round(Math.min(30, 5 + (v - 2) * 4)) }); } // (7.9.15, owner) slamming into rock under a boost (a sprint, a dash, a speed skill): 5-30 by how fast; ordinary swimming, whatever the fins, never hurts
     g.lvl = (profile && profile.level) || 1; g.xpF = g.lvl >= MAX_LEVEL ? 1 : Math.min(1, ((profile && profile.xp) || 0) / xpNeed(g.lvl)); // (7.9.14) how far to the next level
-    { const wasBleed = g.health && g.health.bleedT > 0, H = tickHealth(g, dt, maxHealth(profile, suitOf(profile)), !!g.aboard);
+    { const wasBleed = g.health && g.health.bleedT > 0, H = tickHealth(g, dt, maxHealth(profile, suitOf(profile)) * (g.hpMul || 1), !!g.aboard); if (g.hpPending) { H.hp = Math.min(H.max, H.hp + H.max * g.hpPending); g.hpPending = 0; } /* (7.11.4) a skill's health back at once */
       g.injury = injuryLevel(H.hp, H.max, H.bleedT > 0);
       if (wasBleed && H.bleedT <= 0 && H.hp > 0) hud.toast('The bleeding has stopped');
       if (H.hp <= 0 && g.mode === 'play' && !e.inSub) { H.hp = 0; dieInjury(g.lastHurtBy || { name: 'loss of blood' }); } }

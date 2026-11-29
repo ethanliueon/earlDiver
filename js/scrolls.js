@@ -6,8 +6,8 @@
 // bands. Painted once per size and kept.
 const TAU = Math.PI * 2;
 
-export const ABILITY_FAMILIES = ['sprint', 'vigor', 'dash', 'flare', 'echo', 'ironhull', 'tidewarden', 'dauntless', 'breath', 'gust', 'temper', 'plunge', 'lookout', 'cast', 'snatch', 'ironskin', 'calm', 'tidecall', 'nacre', 'bloodmoon', 'shoal', 'revel', 'siphon']; // (7.6.5, 7.6.6) the new families
-export const ACCENT = { sprint: '#a6e6f2', vigor: '#9ad690', dash: '#efe0b8', flare: '#f6b45c', echo: '#f0c8a8', ironhull: '#c6cfd4', tidewarden: '#8cc2f4', dauntless: '#c8d2d6', breath: '#b8dcea', gust: '#d8e2e0', temper: '#c8c0b0', plunge: '#a8b0a8', lookout: '#e8c890', cast: '#c8d0a8', snatch: '#d8c8a0', ironskin: '#b8bcc0', calm: '#a8c0c8', tidecall: '#a8d0c8', nacre: '#e8e0d0', bloodmoon: '#c84838', shoal: '#d0d8dc', revel: '#e0b870', siphon: '#d89a86' };
+export const ABILITY_FAMILIES = ['sprint', 'vigor', 'dash', 'flare', 'echo', 'ironhull', 'tidewarden', 'dauntless', 'breath', 'gust', 'temper', 'plunge', 'lookout', 'cast', 'snatch', 'ironskin', 'calm', 'tidecall', 'nacre', 'bloodmoon', 'shoal', 'revel', 'siphon', 'mend']; // (7.6.5, 7.6.6) the new families; (7.11.4) mend
+export const ACCENT = { sprint: '#a6e6f2', vigor: '#9ad690', dash: '#efe0b8', flare: '#f6b45c', echo: '#f0c8a8', ironhull: '#c6cfd4', tidewarden: '#8cc2f4', dauntless: '#c8d2d6', breath: '#b8dcea', gust: '#d8e2e0', temper: '#c8c0b0', plunge: '#a8b0a8', lookout: '#e8c890', cast: '#c8d0a8', snatch: '#d8c8a0', ironskin: '#b8bcc0', calm: '#a8c0c8', tidecall: '#a8d0c8', nacre: '#e8e0d0', bloodmoon: '#c84838', shoal: '#d0d8dc', revel: '#e0b870', siphon: '#d89a86', mend: '#d8b0a0' };
 const BODY = {
   rare: { mid: '#2e4c70', dark: '#15253a', light: '#4d739c' },
   exotic: { mid: '#4c2d58', dark: '#25142c', light: '#714b83' },
@@ -493,6 +493,21 @@ function emblemTier(x, fam, tier) {
       bub(15, -11, 3.6, 0.8); bub(19, -18, 2.6, 0.6); bub(12, -20, 1.8, 0.5); }
     x.restore(); return;
   }
+  // (7.11.4) Mend: a curved surgeon's needle and its thread, the seam it closes richer by tier (field medicine, no symbols)
+  const needle = (sc = 1, rot = 0) => { x.save(); x.rotate(rot); x.scale(sc, sc);
+    const nd = P(); nd.arc(0, 4, 15, Math.PI * 1.08, Math.PI * 1.92); nd.arc(0, 4, 12.6, Math.PI * 1.9, Math.PI * 1.12, true); nd.closePath(); F(nd); // the curved shaft, thick to its eye
+    const tp = P(); tp.moveTo(-13.4, -2); tp.lineTo(-17.2, 1.6); tp.lineTo(-14.2, 1.2); tp.closePath(); F(tp); // the point
+    const ey = P(); ey.ellipse(12.4, -2.6, 1.2, 2.2, 0.6, 0, TAU); x.fillStyle = K; x.fill(ey); // the eye
+    x.restore(); };
+  const seam = (n, len, w) => { const ln = P(); ln.moveTo(-len / 2, 0); ln.bezierCurveTo(-len / 6, -2, len / 6, 2, len / 2, 0); D(ln, 1.2);
+    for (let i = 0; i < n; i++) { const sx = -len / 2 + (i + 0.5) * len / n, st = P(); st.moveTo(sx - 2, -w); st.lineTo(sx + 2, w); S(st, 1.8); } };
+  if (fam === 'mend' && tier !== 'mythical') {
+    if (tier === 'rare') { needle(1.25, 0); const th = P(); th.moveTo(15.5, -3); th.bezierCurveTo(22, 4, 10, 12, 2, 10); th.bezierCurveTo(-6, 8, -10, 16, -4, 20); S(th, 1.6); }
+    else if (exo) { ring(); x.save(); x.translate(0, 9); seam(4, 30, 3.6); x.restore(); x.save(); x.translate(0, -2); needle(0.95, -0.15); x.restore(); const th = P(); th.moveTo(13.5, -6); th.bezierCurveTo(19, -1, 17, 6, 14, 9); S(th, 1.2); }
+    else { medallion(); x.save(); x.translate(0, 8); x.rotate(-0.12); seam(6, 36, 4); x.restore(); x.save(); x.translate(2, -6); needle(0.9, -0.2); x.restore();
+      const th = P(); th.moveTo(13, -10); th.bezierCurveTo(22, -4, 20, 4, 18, 8); D(th, 1); for (const [bx, by] of [[-14, -14], [-19, -4]]) { const dr = P(); dr.moveTo(bx, by - 2.4); dr.bezierCurveTo(bx - 1.8, by, bx - 1.2, by + 1.8, bx, by + 1.8); dr.bezierCurveTo(bx + 1.2, by + 1.8, bx + 1.8, by, bx, by - 2.4); F(dr); } } // and the drops it stopped
+    x.restore(); return;
+  }
   if (fam === 'gust') {
     if (tier === 'rare') { streak(-9, 34, 4, 3.2); streak(1, 40, 5, 3.6); streak(11, 30, 3.5, 2.8); }
     else if (exo) { ring(); streak(-10, 30, 4, 2.6); streak(0, 38, 5, 3); streak(10, 28, 3.5, 2.4); const sp = P(); for (let a = 0; a < TAU * 1.2; a += 0.15) { const rr = 7 - a * 0.9, px = 12 + Math.cos(a) * rr, py = -2 + Math.sin(a) * rr; a ? sp.lineTo(px, py) : sp.moveTo(px, py); } S(sp, 1.4); }
@@ -618,6 +633,9 @@ function emblemTier(x, fam, tier) {
       x.translate(0, 2); for (const rr of [21, 17]) { const pr = P(); pr.arc(0, 0, rr, 0, TAU); x.setLineDash([3.5, 2.6]); S(pr, 1.3); x.setLineDash([]); }
       F(tri(15)); const ck = P(); ck.moveTo(-6, -7.5); ck.lineTo(-1, -2); ck.lineTo(-3, 3); ck.lineTo(1, 8); ck.moveTo(-1, -2); ck.lineTo(5, -5); ck.moveTo(-3, 3); ck.lineTo(3, 2.5); D(ck, 1.4);
       for (let i = 0; i < 12; i++) press(i / 12 * TAU, 22.5, 2.2, 1.4); }
+    else if (fam === 'mend') { // Lifeblood Heart: the seam closed tight in a ring of stitches, the needle through it, drops drawn back in
+      for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, st = P(); st.moveTo(Math.cos(a) * 18, Math.sin(a) * 18); st.lineTo(Math.cos(a + 0.12) * 22, Math.sin(a + 0.12) * 22); S(st, 1.5); }
+      x.save(); x.translate(0, 4); seam(5, 26, 3.4); x.restore(); x.save(); x.translate(1, -6); needle(0.75, -0.25); x.restore(); }
     else { x.save(); x.scale(0.8, 0.8); emblemTier(x, fam, 'legendary'); x.restore(); }
     x.restore(); return;
   }

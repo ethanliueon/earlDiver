@@ -16,7 +16,7 @@ import { TAU } from './util.js';
 import { chestsOf, oddsText, chestPicture } from './chests.js';
 import { rarKind } from './itemcard.js';
 import { drawCash } from './coins.js';
-import { drawTrawl3, drawTrap3, drawFilm3 } from './kit_art.js'; // (6.5.1) the trawl nets, traps and small supplies, drawn solid
+import { drawTrawl3, drawTrap3, drawFilm3 , drawMed3 } from './kit_art.js'; // (6.5.1) the trawl nets, traps and small supplies, drawn solid
 
 // the shops with a website: their names, look and stock. cats: the categories in the side bar (null: a gap)
 export const WEBSHOPS = {
@@ -281,6 +281,7 @@ export function pictureOf(kind, v, w, h, plain = false) {
     if (kind === 'trawl') { drawTrawl3(ctx, w, h, v); const url = c.toDataURL(); PICS.set(key, url); return url; }
     if (kind === 'trap' && typeof v === 'string') { drawTrap3(ctx, w, h, v); const url = c.toDataURL(); PICS.set(key, url); return url; }
     if (kind === 'supply' && v === 'film') { drawFilm3(ctx, w, h); const url = c.toDataURL(); PICS.set(key, url); return url; }
+    if (kind === 'supply' && (v === 'bandage' || v === 'fieldKit' || v === 'surgeon')) { drawMed3(ctx, w, h, v); const url = c.toDataURL(); PICS.set(key, url); return url; } // (7.11.4)
     if (kind === 'supply' && v === 'airTank') { drawTank3(ctx, w, h, { id: 'airTank', arch: 'al', rarity: 'common', air: 70, name: 'Backup air tank' }); const url = c.toDataURL(); PICS.set(key, url); return url; }
     const tool = { net: 'net', slurp: 'slurp', tag: 'tag', cam: 'cam', trap: 'trap' }[kind];
     if (tool) {

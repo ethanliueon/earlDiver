@@ -52,9 +52,18 @@ export const ABILITY_DEFS = {
   // (7.6.5, owner) the pure families (docs/PLAN_SKILLS.md): one number each, pushed further than any Heart in that lane;
   // rarer (a third as likely anywhere) and stopping at legendary. pure: true marks them
   breath: {
-    rare: { name: 'Breath', pure: true, dur: 20, cd: 600, airNow: 0.25, airSteps: [[0.01, 20]], line: 'A quarter of your air back at once, then a little more each second for 20 s.' },
-    exotic: { name: 'Breath+', pure: true, dur: 30, cd: 1200, airNow: 0.5, airSteps: [[0.02, 30]], line: 'Half your air back at once, then 2 % a second for 30 s.' },
-    legendary: { name: 'Bellows', pure: true, dur: 90, cd: 3600, airNow: 1, airSteps: [[0.05, 60], [0.02, 90]], line: 'Your air full at once, then 5 % a second for a minute and 2 % a second for half a minute more.' },
+    rare: { name: 'Breath', pure: true, dur: 20, cd: 600, airNow: 0.25, airSteps: [[0.01, 20]], hpNow: 0.1, line: 'A quarter of your air back at once, then a little more each second for 20 s. A tenth of your health back.' },
+    exotic: { name: 'Breath+', pure: true, dur: 30, cd: 1200, airNow: 0.5, airSteps: [[0.02, 30]], hpNow: 0.15, line: 'Half your air back at once, then 2 % a second for 30 s. 15 % of your health back.' },
+    legendary: { name: 'Bellows', pure: true, dur: 90, cd: 3600, airNow: 1, airSteps: [[0.05, 60], [0.02, 90]], hpNow: 0.25, line: 'Your air full at once, then 5 % a second for a minute and 2 % a second for half a minute more. A quarter of your health back.' },
+  },
+  // (7.11.4, owner; docs/PLAN_HEALTH.md) the health family: heal over time (rare), more health while it runs (exotic), double
+  // health (legendary), a Heart that doubles it, heals and stops bleeding. hpNow: a share of the full health at once;
+  // hpSteps: [share a second, until s]; hpMul: the full health times this while it runs (main.js g.hpMul); noBleed
+  mend: {
+    rare: { name: 'Mend', dur: 30, cd: 900, hpSteps: [[0.02, 30]], line: 'For 30 s your wounds close: 2 % of your health back each second.' },
+    exotic: { name: 'Mend+', dur: 45, cd: 1800, hpMul: 1.5, hpNow: 0.15, hpSteps: [[0.02, 45]], line: 'For 45 s half as much health again: 15 % back at once, then 2 % a second.' },
+    legendary: { name: 'Lifeline', dur: 60, cd: 3600, hpMul: 2, hpNow: 0.3, hpSteps: [[0.02, 60]], noBleed: true, line: 'For 60 s twice your health: 30 % back at once, then 2 % a second, and no bleeding.' },
+    mythical: { name: 'Lifeblood Heart', dur: 90, cd: 2400, hpMul: 2, hpNow: 1, hpSteps: [[0.03, 90]], noBleed: true, line: 'For 90 s twice your health, all of it back at once, then 3 % a second. No bleeding, no poison.' },
   },
   gust: {
     rare: { name: 'Gust', pure: true, dur: 15, cd: 300, speed: 1.6, line: '×1.6 speed for 15 s.' },
@@ -135,7 +144,7 @@ export const ABILITY_DEFS = {
 export const ECHO = [null, { r: 200, ex: 0.4, leg: 0 }, { r: 500, ex: 0.4, leg: 0.3 }, { r: 750, ex: 0.7, leg: 0.6 }, { r: 1000, ex: 0.85, leg: 0.85 }];
 // the same animal is either heard or not for the whole ping (no marks blinking in and out): a hash of the animal
 export const echoHears = (lv, rk, key) => { const E = ECHO[Math.max(1, Math.min(4, lv || 1))]; const p = rk === 'legendary' ? E.leg : rk === 'exotic' ? E.ex : 0; if (p <= 0) return false; let h = 2166136261; const s2 = String(key); for (let i = 0; i < s2.length; i++) { h ^= s2.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000 < p; };
-export const MYTH = { t: 10, light: 1.6, speed: 2, air: 0.05 };
+export const MYTH = { t: 10, light: 1.6, speed: 2, air: 0.05, hp: 0.05 }; // (7.11.4, PLAN_HEALTH) and health back too, 5 % a second for its first 10 s
 export const NEXT_TIER = { rare: 'exotic', exotic: 'legendary', legendary: 'mythical' };
 export const abilityId = (fam, tier) => `ab_${fam}_${tier}`;
 // the definition behind an item id, with its family and tier
