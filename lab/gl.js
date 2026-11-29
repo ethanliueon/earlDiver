@@ -1,0 +1,206 @@
+// (lab) The animal renderer's core for the phone test (docs/PLAN_FISH.md): WebGL 1 (every iPhone's web view has it),
+// one shader for every animal, bodies as meshes that swim by bending along their own length in the vertex shader, lit
+// per pixel by the water's light from above and by the diver's lamp. Not part of the game yet.
+
+// ---- small matrix helpers (column-major, as WebGL wants) ----
+export const M4 = {
+  ident: () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+  mul: (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; },
+  persp: (fovy, asp, n, f) => { const t = 1 / Math.tan(fovy / 2); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; },
+  trans: (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1],
+  scale: (s) => [s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1],
+  rotY: (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; },
+  rotZ: (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; },
+  rotX: (a) => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]; },
+};
+// position, heading (yaw about the vertical, 0 = facing +x), pitch (nose up), roll, size
+export const pose = (x, y, z, yaw, pitch, roll, s) => M4.mul(M4.trans(x, y, z), M4.mul(M4.rotY(yaw), M4.mul(M4.rotZ(pitch), M4.mul(M4.rotX(roll || 0), M4.scale(s)))));
+
+const VS = `
+attribute vec3 aPos; attribute vec3 aNrm; attribute vec2 aUV; attribute vec2 aAux; // aAux: x = place along the body 0 nose .. 1 tail (for the swim wave), y = flutter weight (a fin's free edge)
+uniform mat4 uModel, uVP; uniform vec4 uSwim; // phase, amplitude at the tail, at the head, wave number
+uniform float uBend, uFlut, uPulse; uniform mediump float uTime;    // a turn's curl; time; fin flutter; a squid mantle's breathing
+varying vec3 vN, vP, vL; varying vec2 vUV; varying float vSide;
+void main() {
+  vec3 p = aPos, n = aNrm; float u = aAux.x;
+  // (squid) the mantle draws in as it jets
+  p.yz *= 1.0 - uPulse * sin(3.14159 * clamp(u, 0.0, 1.0));
+  // the swim: a wave travelling tailward, small at the head, large at the tail; and the C of a turn
+  float amp = uSwim.z + (uSwim.y - uSwim.z) * u * u;
+  float ph = uSwim.w * u - uSwim.x;
+  float dz = amp * sin(ph) + uBend * (u - 0.3) * abs(u - 0.3) * 1.6;
+  float sl = -(2.0 * (uSwim.y - uSwim.z) * u * sin(ph) + amp * uSwim.w * cos(ph) + uBend * 3.2 * abs(u - 0.3)); // d(dz)/dx
+  p.z += dz;
+  n = normalize(vec3(n.x - sl * n.z, n.y, n.z + sl * n.x));
+  // a fin's free edge ripples
+  float fl = aAux.y * uFlut * sin(uTime * 7.0 + aPos.x * 9.0 + aPos.y * 5.0);
+  p += aNrm * fl;
+  vec4 w = uModel * vec4(p, 1.0);
+  vP = w.xyz; vN = mat3(uModel) * n; vL = aPos; vUV = aUV; vSide = aNrm.z;
+  gl_Position = uVP * w;
+}`;
+
+const FS = `
+precision mediump float;
+varying vec3 vN, vP, vL; varying vec2 vUV; varying float vSide;
+uniform float uMode, uTime, uFlash, uTwo, uCaus, uFog, uAlpha;
+uniform vec3 uCam, uLamp, uLampCol, uAmbTop, uAmbLow, uWater, uColA, uColB, uColC;
+uniform sampler2D uTex, uNrm;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p) { return vnoise(p) * 0.55 + vnoise(p * 2.3 + 7.1) * 0.3 + vnoise(p * 5.1 + 3.3) * 0.15; }
+void main() {
+  vec3 N = normalize(vN), V = normalize(uCam - vP);
+  vec3 alb = uColA; float spec = 0.25, a = 1.0, wet = 36.0;
+  float u = vUV.x, v = vUV.y, d = v < 0.5 ? v * 2.0 : (1.0 - v) * 2.0; // d: 0 along the back, 1 along the belly
+  if (uMode < 0.5) {            // a shark's skin: countershaded, the line between back and belly soft and uneven
+    float line = 0.56 + 0.05 * sin(u * 9.0) + (fbm(vec2(u * 14.0, v * 6.0)) - 0.5) * 0.10;
+    float k = smoothstep(line - 0.07, line + 0.07, d);
+    vec3 back = uColA * (0.86 + 0.28 * fbm(vec2(u * 26.0, v * 14.0)));  // faint mottling, never a pattern
+    alb = mix(back, uColB, k);
+    alb *= 1.0 - 0.10 * smoothstep(0.75, 1.0, d);                         // the belly's own shadow line
+    // five gill slits, short dark curves ahead of the pectoral fin
+    for (int i = 0; i < 5; i++) { float gu = 0.195 + float(i) * 0.0125 + (d - 0.5) * 0.012; float g = smoothstep(0.0022, 0.0006, abs(u - gu)) * smoothstep(0.30, 0.36, d) * smoothstep(0.66, 0.60, d); alb = mix(alb, uColA * 0.35, g * 0.8); }
+    // the eye: round, dark, a pale ring and a wet glint
+    vec2 e = vec2((u - 0.082) / 0.011, (d - 0.47) / 0.060); float er = length(e);
+    alb = mix(alb, vec3(0.74, 0.72, 0.62), smoothstep(1.25, 1.05, er) * 0.8);
+    alb = mix(alb, vec3(0.02, 0.025, 0.03), smoothstep(0.95, 0.8, er));
+    if (er < 1.0) { spec = 1.2; wet = 90.0; }
+    // nostril and the mouth's line under the snout
+    alb = mix(alb, uColA * 0.3, smoothstep(0.004, 0.001, abs(u - 0.034)) * smoothstep(0.08, 0.02, abs(d - 0.60)) * 0.7);
+    alb = mix(alb, uColB * 0.45, smoothstep(0.006, 0.002, abs(d - 0.90 + (u - 0.09) * 1.2)) * smoothstep(0.045, 0.06, u) * smoothstep(0.135, 0.12, u) * 0.7);
+  } else if (uMode < 1.5) {     // a squid's skin: chromatophores opening and closing, red over pale
+    float cells = fbm(vec2(u * 34.0, v * 22.0) + uTime * 0.05), fine = vnoise(vec2(u * 150.0, v * 90.0));
+    float open = smoothstep(0.30, 0.75, cells + (fine - 0.5) * 0.5 + (1.0 - uFlash) * 0.9 - 0.45);
+    alb = mix(uColB, uColA, clamp(open, 0.0, 1.0));
+    alb = mix(alb, uColB, 0.22 * smoothstep(0.6, 1.0, d));     // paler underneath
+    spec = 0.55; wet = 60.0;
+    if (uColC.x > 0.5) {        // the head: a big eye each side
+      vec2 e = vec2((u - uColC.y) / 0.16, (d - 0.5) / 0.20); float er = length(e);
+      alb = mix(alb, vec3(0.86, 0.84, 0.74), smoothstep(1.2, 1.0, er));
+      alb = mix(alb, vec3(0.015, 0.015, 0.02), smoothstep(0.72, 0.6, er));
+      if (er < 1.05) { spec = 1.6; wet = 120.0; }
+    }
+    if (uColC.z > 0.5) {        // an arm: two rows of pale suckers down its inner face
+      float inner = smoothstep(0.16, 0.06, abs(v - 0.5));
+      float row = smoothstep(0.42, 0.2, length(vec2(fract(u * 26.0) - 0.5, (abs(v - 0.5) - 0.045) * 12.0)));
+      alb = mix(alb, vec3(0.90, 0.82, 0.76), inner * 0.55 + row * inner * 0.45);
+    }
+  } else if (uMode < 2.5) {     // a painted animal: its picture, its own surface relief
+    vec4 t = texture2D(uTex, vUV); if (t.a < 0.5) discard;
+    alb = t.rgb; a = 1.0;
+    vec3 nm = texture2D(uNrm, vUV).xyz * 2.0 - 1.0;
+    // the relief is painted for the near side; the far side is its mirror
+    vec3 T = normalize(vec3(N.z, 0.0, -N.x) * sign(vSide)), B = vec3(0.0, 1.0, 0.0);
+    N = normalize(N * nm.z + T * nm.x + B * nm.y);
+    spec = 0.10 + 0.55 * texture2D(uNrm, vUV).a; wet = 42.0;
+  } else if (uMode < 3.5) {     // a fin: thin, darker toward its free edge, a little light through it
+    float tip = smoothstep(uColC.x, uColC.y, uColC.z > 0.5 ? u : v);  // toward the tip, or (a tail) toward the trailing edge
+    alb = mix(uColA, uColB, tip);
+    if (uFlash < 0.5) alb *= 0.92 + 0.08 * sin(u * 40.0 + v * 6.0);  // fine rays (a bony fish's fins; a shark's are skin)
+    else alb *= 0.9 + 0.2 * fbm(vec2(u * 9.0, v * 14.0));
+    spec = 0.2;
+  } else {                      // plain matte (the stand-in diver)
+    alb = uColA * (0.9 + 0.2 * fbm(vUV * 40.0)); spec = 0.12; wet = 12.0;
+  }
+  if (uTwo > 0.5 && dot(N, V) < 0.0) N = -N;
+  // the water's light: more from above than below
+  vec3 hemi = mix(uAmbLow, uAmbTop, uTwo > 0.5 ? 0.62 : N.y * 0.5 + 0.5);  // a thin fin lets the light through: never as dark underneath as a body
+  // the lamp: a point of light, falling off with distance, wrapping a little round the body
+  vec3 Ld = uLamp - vP; float dist = length(Ld); Ld /= dist;
+  float att = 1.0 / (1.0 + 0.11 * dist * dist);
+  float dif = max(0.0, (dot(N, Ld) + 0.25) / 1.25);
+  vec3 H = normalize(Ld + V); float sp = pow(max(dot(N, H), 0.0), wet) * spec;
+  // light through the surface: a slow net of brighter lines on what faces up
+  float c1 = vnoise(vP.xz * 6.3 + vec2(uTime * 0.35, uTime * 0.21)), c2 = vnoise(vP.xz * 8.9 - vec2(uTime * 0.27, uTime * 0.33) + 4.0);
+  float caus = uCaus * max(N.y, 0.0) * smoothstep(0.80, 1.0, 1.0 - abs(c1 - c2) * 2.2) * 0.55;
+  float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+  vec3 col = alb * (hemi * (1.0 + caus * 1.6) + uLampCol * dif * att) + uLampCol * sp * att + uAmbTop * rim * 0.35 * max(N.y * 0.5 + 0.5, 0.0);
+  float fog = 1.0 - exp(-uFog * length(uCam - vP));
+  col = mix(col, uWater, clamp(fog, 0.0, 1.0));
+  gl_FragColor = vec4(col, a * uAlpha);
+}`;
+
+export function makeGL(canvas) {
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+  if (!gl) return null;
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+  gl.useProgram(pr);
+  const U = {}, n = gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const inf = gl.getActiveUniform(pr, i); U[inf.name] = gl.getUniformLocation(pr, inf.name); }
+  const A = { aPos: gl.getAttribLocation(pr, 'aPos'), aNrm: gl.getAttribLocation(pr, 'aNrm'), aUV: gl.getAttribLocation(pr, 'aUV'), aAux: gl.getAttribLocation(pr, 'aAux') };
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+  const R = { gl, U, A, pr, draws: 0 };
+  // a mesh on the card: interleaved pos(3) nrm(3) uv(2) aux(2)
+  R.mesh = (m, dynamic) => { const vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, m.v, dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.i, gl.STATIC_DRAW); return { vb, ib, n: m.i.length }; };
+  R.update = (h, m) => { gl.bindBuffer(gl.ARRAY_BUFFER, h.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.v); };
+  R.set = (o) => { for (const k in o) { const v = o[k], l = U[k]; if (l == null) continue; if (typeof v === 'number') gl.uniform1f(l, v); else if (v.length === 3) gl.uniform3fv(l, v); else if (v.length === 4) gl.uniform4fv(l, v); else if (v.length === 16) gl.uniformMatrix4fv(l, false, v); } };
+  R.draw = (h) => { gl.bindBuffer(gl.ARRAY_BUFFER, h.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, h.ib); const S = 40;
+    gl.enableVertexAttribArray(A.aPos); gl.vertexAttribPointer(A.aPos, 3, gl.FLOAT, false, S, 0); gl.enableVertexAttribArray(A.aNrm); gl.vertexAttribPointer(A.aNrm, 3, gl.FLOAT, false, S, 12);
+    gl.enableVertexAttribArray(A.aUV); gl.vertexAttribPointer(A.aUV, 2, gl.FLOAT, false, S, 24); gl.enableVertexAttribArray(A.aAux); gl.vertexAttribPointer(A.aAux, 2, gl.FLOAT, false, S, 32);
+    gl.drawElements(gl.TRIANGLES, h.n, gl.UNSIGNED_SHORT, 0); R.draws++; };
+  R.tex = (src, unit) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+  R.bindTex = (t, unit, name) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(U[name], unit); };
+  return R;
+}
+
+// ---- mesh builders. A vertex: x y z, nx ny nz, u v, along flutter ----
+function finish(P, UV, AUX, idx, flip) { // normals from the faces round each vertex
+  const n = P.length / 3, Nn = new Float32Array(n * 3);
+  for (let k = 0; k < idx.length; k += 3) { const a = idx[k] * 3, b = idx[k + 1] * 3, c = idx[k + 2] * 3;
+    const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    for (const q of [a, b, c]) { Nn[q] += nx; Nn[q + 1] += ny; Nn[q + 2] += nz; } }
+  const v = new Float32Array(n * 10);
+  for (let i = 0; i < n; i++) { let x = Nn[i * 3], y = Nn[i * 3 + 1], z = Nn[i * 3 + 2]; const l = (Math.hypot(x, y, z) || 1) * (flip ? -1 : 1);
+    v.set([P[i * 3], P[i * 3 + 1], P[i * 3 + 2], x / l, y / l, z / l, UV[i * 2], UV[i * 2 + 1], AUX[i * 2], AUX[i * 2 + 1]], i * 10); }
+  return { v, i: new Uint16Array(idx) };
+}
+// a body lofted along x from its side outline: top(u) above the line, bot(u) below it (negative), wid(u) its half width;
+// x0 the nose's place, len its length; the ring starts along the back (v 0), the belly at v 0.5
+export function loft({ N = 40, M = 20, top, bot, wid, x0 = 0.5, len = 1, alongFn, flat = 0 }) {
+  const P = [], UV = [], AUX = [], idx = [];
+  for (let i = 0; i <= N; i++) { const u = i / N, t = top(u), b = bot(u), w = wid(u), cy = (t + b) / 2, ry = (t - b) / 2;
+    for (let j = 0; j <= M; j++) { const a = j / M * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      // a little flatter underneath than above, as real bodies are
+      const yy = cy + ry * ca * (ca < 0 ? 1 - flat * 0.25 : 1), zz = w * sa * (1 + flat * 0.18 * Math.max(0, -ca));
+      P.push(x0 - u * len, yy, zz); UV.push(u, j / M); AUX.push(alongFn ? alongFn(u) : u, 0); } }
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  return finish(P, UV, AUX, idx, false);
+}
+// a fin: a thin sheet between its leading and trailing edges (each a curve k 0..1 from root to tip), n steps out, 3 across
+export function sheet(lead, trail, n = 10, alongOf = (x) => 0.5 - x, flutter = 0) {
+  const P = [], UV = [], AUX = [], idx = [], m = 3;
+  for (let i = 0; i <= n; i++) { const k = i / n, A = lead(k), B = trail(k);
+    for (let j = 0; j <= m; j++) { const q = j / m, x = A[0] + (B[0] - A[0]) * q, y = A[1] + (B[1] - A[1]) * q, z = A[2] + (B[2] - A[2]) * q;
+      P.push(x, y, z); UV.push(q, k); AUX.push(Math.max(0, Math.min(1.25, alongOf(x))), flutter * k); } }
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = a + m + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  return finish(P, UV, AUX, idx, false);
+}
+// a limb along a moving line (an arm, a tentacle): rings carried along it without twisting; rebuilt every frame
+export function tube(pts, rad, M = 7, out) {
+  const n = pts.length, V = out || new Float32Array(n * (M + 1) * 10); let nx = 0, ny = 1, nz = 0, o = 0;
+  for (let i = 0; i < n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)]; let tx = b[0] - a[0], ty = b[1] - a[1], tz = b[2] - a[2]; const tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
+    const dn = nx * tx + ny * ty + nz * tz; nx -= dn * tx; ny -= dn * ty; nz -= dn * tz; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+    const bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx, r = rad(i / (n - 1));
+    for (let j = 0; j <= M; j++) { const ang = j / M * Math.PI * 2, c = Math.cos(ang), s = Math.sin(ang), ox = nx * c + bx * s, oy = ny * c + by * s, oz = nz * c + bz * s;
+      V[o++] = pts[i][0] + ox * r; V[o++] = pts[i][1] + oy * r; V[o++] = pts[i][2] + oz * r; V[o++] = ox; V[o++] = oy; V[o++] = oz; V[o++] = i / (n - 1); V[o++] = j / M; V[o++] = 0; V[o++] = 0; } }
+  return V;
+}
+export function tubeIndex(n, M = 7) { const idx = []; for (let i = 0; i < n - 1; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); } return new Uint16Array(idx); }
+// a painted animal as a thin solid: a grid over its picture, each point pushed out by the picture's own depth, the far
+// side its mirror; cells with nothing painted in them are left out
+export function shell(depthAt, alphaAt, { gw = 44, gh = 34, w = 1, h = 0.75, alongOf = (ux) => ux }) {
+  const P = [], UV = [], AUX = [], idx = [], NN = [];
+  for (const side of [1, -1]) { const base = P.length / 3;
+    for (let j = 0; j <= gh; j++) for (let i = 0; i <= gw; i++) { const ux = i / gw, uy = j / gh, z = depthAt(ux, uy) * side;
+      P.push((0.5 - ux) * w, (0.5 - uy) * h, z); UV.push(ux, uy); AUX.push(alongOf(ux), 0); NN.push(0, 0, side); }
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { if (alphaAt((i + 0.5) / gw, (j + 0.5) / gh) < 0.02 && alphaAt(i / gw, j / gh) < 0.02 && alphaAt((i + 1) / gw, (j + 1) / gh) < 0.02) continue;
+      const a = base + j * (gw + 1) + i, b = a + gw + 1; if (side > 0) idx.push(a, b, a + 1, a + 1, b, b + 1); else idx.push(a, a + 1, b, a + 1, b + 1, b); } }
+  const m = finish(P, UV, AUX, idx, false);
+  // the shader takes the surface relief from the picture's normal map; here the normal only says which side it is
+  for (let i = 0; i < NN.length / 3; i++) { m.v[i * 10 + 3] = 0; m.v[i * 10 + 4] = 0; m.v[i * 10 + 5] = NN[i * 3 + 2]; }
+  return m;
+}

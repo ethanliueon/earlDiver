@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hatchetfish: animal test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #0b1114; --plate: #1a211c; --line: #2c3529; --ink: #e2dac4; --dim: #9aa08c; --olive: #5f6a43; --rust: #b0563a; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.4 'Barlow Semi Condensed', system-ui, sans-serif; padding: 12px 16px calc(28px + env(safe-area-inset-bottom)); }
+  h1 { font-weight: 600; font-size: 22px; margin: 6px 0 2px; letter-spacing: 0.02em; }
+  h2 { font-weight: 600; font-size: 17px; margin: 22px 0 6px; letter-spacing: 0.03em; text-transform: uppercase; color: var(--dim); }
+  p { margin: 4px 0 8px; color: var(--dim); max-width: 60ch; }
+  canvas { display: block; width: 100%; border-radius: 6px; background: #05080a; touch-action: none; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; align-items: center; }
+  button { font: 500 15px 'Barlow Semi Condensed', system-ui, sans-serif; color: var(--ink); background: var(--plate); border: 1px solid var(--line); border-radius: 5px; padding: 9px 14px; min-height: 40px; }
+  button.on { background: var(--olive); border-color: #7d8a58; color: #f2ecd8; }
+  button:active { transform: translateY(1px); filter: brightness(1.2); }
+  .read { font-variant-numeric: tabular-nums; background: var(--plate); border: 1px solid var(--line); border-radius: 5px; padding: 8px 12px; min-width: 9.5em; }
+  .read b { display: block; font-weight: 600; font-size: 22px; color: var(--ink); }
+  .read span { font-size: 13px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.05em; }
+  .cap { font-size: 13px; color: var(--dim); margin: 4px 0 0; }
+  .warn { color: var(--rust); }
+  table { border-collapse: collapse; margin: 8px 0; font-variant-numeric: tabular-nums; }
+  td, th { padding: 4px 12px 4px 0; text-align: left; border-bottom: 1px solid var(--line); font-weight: 400; }
+  th { color: var(--dim); font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
+</style>
+</head>
+<body>
+<h1>Animal test</h1>
+<p>Three animals rebuilt as solid, lit bodies, beside the same three as the game draws them now. Hold the phone sideways. Drag on the water to move the lamp.</p>
+
+<h2>New</h2>
+<canvas id="scene"></canvas>
+<div class="row" id="lights">
+  <button data-l="shallow">Shallow</button><button data-l="twilight" class="on">Twilight</button><button data-l="deep">Deep, lamp only</button>
+  <button id="strike">Squid: strike now</button>
+</div>
+<p class="cap" id="glinfo"></p>
+
+<h2>In the game now</h2>
+<canvas id="now"></canvas>
+
+<h2>Speed</h2>
+<p>The same number of fish drawn three ways. Leave each running for two minutes and feel the phone's back. Frames a second is what matters; 60 is perfect, under 45 shows.</p>
+<div class="row" id="modes">
+  <button data-m="live">Game drawing, live</button><button data-m="cache">Game pictures, cached</button><button data-m="gl">New, on the graphics chip</button><button data-m="off" class="on">Stop</button>
+</div>
+<div class="row" id="counts"><button data-n="60">60 fish</button><button data-n="150" class="on">150 fish</button><button data-n="300">300 fish</button></div>
+<div class="row">
+  <div class="read"><span>Frames a second</span><b id="fps">–</b></div>
+  <div class="read"><span>Slowest frame</span><b id="worst">–</b></div>
+  <div class="read"><span>Work a frame</span><b id="work">–</b></div>
+</div>
+<canvas id="bench2d"></canvas>
+<canvas id="benchgl" hidden></canvas>
+<table id="log"><tr><th>Way</th><th>Fish</th><th>Frames a second</th><th>Slowest</th><th>Work</th></tr></table>
+<p class="cap">Each run adds a row after ten seconds, so the three can be compared.</p>
+<script type="module" src="main.js"></script>
+</body>
+</html>
