@@ -803,6 +803,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   False Catshark 466, Bramble Shark 468, Bluntnose Sixgill 89, Greenland Shark 85. Helpers: `sharkFin` (a shark's fin is
   solid flesh, never rays), `gillSlits`, `sharkSkin`. Still to do among the deep sharks: Pocket 463, Ninja 464, Dwarf
   548, Kitefin 341, Portuguese Dogfish 342, Prickly 343, Gulper Shark 467, Birdbeak 551, Pygmy 552, Pacific Sleeper 315.
+- (7.18.10) The game's own undocumented deep fish, each built from the real animals nearest to it and from its journal
+  line (named in each painter's note): Silvered Mirrorfish 498 (large quiet silver facets with hairline joints; high-
+  contrast panes read as stained glass), Banded Glow Eel 499 (each band a collar of small organs), Canyon Ember-lure
+  Angler 500, Glassbone Hatchetfish 501 (its keel organs dark slits of glass: pale ones read as teeth), Crowned Hagfish
+  504, Brine-shore Cusk-eel 505 (salt crystals on its underside), Silt-walking Tripodfish 507, Steadylight Dragonfish
+  508, Great Pale Snailfish 509. A pale fish with high gloss shows upright bands of glare: keep its gloss near 0.55-0.7
+  and its relief's scale strength low. The Vent Skate 503 and the rays wait for a flat body of their own.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
