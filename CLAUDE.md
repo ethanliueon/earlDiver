@@ -1158,6 +1158,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   from descriptions (the lookup gave other things) Harp Sponge 429 and Abyssal Sea Pen 494. **PAINTED's `spanK`** sizes
   a painting that is wider or narrower than the old drawing's box (a clump of tubes where one tube stood; a3d.js): check
   every new floor painting's size against the old drawing on lab/statb.cjs. Still old drawings: kelps, grasses, algae.
+- (7.29.2) The sea's plants painted (sheet scen3; `frond`, `bendLine`, `tuft`): Sugar Kelp 120, Oarweed 121, Eelgrass 123,
+  Turtle Grass 124, Sea Lettuce 125, Neptune Grass 430, Feather Boa Kelp 431, Cactus Alga 432; the Giant Tube Worm 180
+  redone (a stand of white tubes, each with its red plume). **A blade or leaf goes in the relief's `also`**: as a loose
+  sheet outside the body it took a fin's ridges and a pale striped shine. `bendLine`'s length is in picture widths.
+  Every static species is painted now except the giant and bull kelp (118, 119: drawn by their own code, world.js
+  W.kelp), sargassum (122, at the surface), basket and feather stars and garden eels on the floor (FLOOR_OLD).
+  **Not built, waiting for the owner's word (a design change):** depth layers behind the reef, a lamp-lit seabed texture.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

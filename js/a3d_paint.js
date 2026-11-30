@@ -8238,3 +8238,79 @@ scen(494, 560, 1100, (K, glow) => { const { x, P, fill, lin, rnd } = K, asp = 56
   fill(ST, lin(0.4, 0.6, 0.6, 0.6, [[0, '#c8b8b0'], [0.4, '#f0e6dc'], [1, '#8c7a74']]));
   for (const a of [-3.0, -2.3, -1.57, -0.8, -0.1, 0.5, 2.6]) polyp(a, 0.17 + rnd() * 0.05, false);
   return { body: ST, z: 0.04, gloss: 0.35 }; }, { mot: [3, 0.014, 0.1], spanK: 1.8 });
+
+// (7.29.2) The sea's plants, each from its photograph (sheet scen3 in the scratchpad's refs/). A plant is a small solid
+// foot and loose blades: in the rooms the blades ripple by themselves, on the floor the whole plant leans with the swell.
+// `frond`: one blade along a centre line, its width w(k), its edge ruffled (ruf: how far, how many waves), a midrib
+const frond = (K, line, w, cols, o = {}) => { const { x, P, fill, lin, inside } = K, asp = K.W / K.H, ruf = o.ruf || [0, 0], B = tubePoly(line, (k) => Math.max(0.0015, w(k) * (1 + ruf[0] * Math.sin(k * ruf[1] * 6.28 + (o.ph || 0)))), asp), a = line[0], b = line[line.length - 1], m = line[Math.floor(line.length / 2)];
+  fill(B, lin(m[0] - 0.08, m[1], m[0] + 0.08, m[1] + 0.02, [[0, cols[0]], [0.5, cols[1]], [1, cols[2]]])); inside(B, () => { x.fillStyle = lin(a[0], a[1], b[0], b[1], [[0, 'rgba(20,20,10,0.35)'], [0.3, 'rgba(20,20,10,0)'], [1, o.tip || 'rgba(255,250,200,0.12)']]); x.fillRect(0, 0, K.W, K.H); if (o.rib) { x.strokeStyle = o.rib; x.lineWidth = o.ribW || 2; x.beginPath(); smooth(x, line.map(([u, v]) => P(u, v)), false); x.stroke(); } });
+  return B; };
+const bendLine = (u, v, a, len, bend, n = 9, asp = 1) => { const pts = []; let aa = a, cu = u, cv = v; for (let i = 0; i < n; i++) { pts.push([cu, cv]); aa += bend / n; cu += Math.cos(aa) * len / (n - 1); cv += Math.sin(aa) * len / (n - 1) * asp; } return pts; };
+
+//   Sugar Kelp (120): one long broad strap on a short stalk; its middle puckered in a band of dimples, its margins
+//   thin and deeply frilled; golden olive brown, wet and leathery
+scen(120, 620, 1000, (K) => { const { x, P, fill, inside, rnd } = K, HF = [[0.380, 0.985, 1], [0.420, 0.940], [0.500, 0.925], [0.580, 0.940], [0.620, 0.985, 1]], line = bendLine(0.5, 0.93, -1.57, 1.40, 0.45, 13, 0.62).map(([u, v], i) => [u + Math.sin(i * 0.9) * 0.03, v]);
+  const B = frond(K, line, (k) => k < 0.08 ? 0.012 : 0.02 + 0.15 * Math.pow(Math.sin(Math.min(1, (k - 0.08) / 0.92) * 3.1416), 0.55), ['#6c5418', '#b0903c', '#5c4614'], { ruf: [0.16, 9] });
+  inside(B, () => { for (let i = 0; i < 80; i++) { const k = 0.12 + rnd() * 0.8, c = line[Math.round(k * 12)], [cx, cy] = P(c[0] + (rnd() - 0.5) * 0.12, c[1] + (rnd() - 0.5) * 0.06); x.fillStyle = 'rgba(60,44,10,0.3)'; x.beginPath(); x.ellipse(cx + 2, cy + 3, 13, 9, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(220,190,110,0.3)'; x.beginPath(); x.ellipse(cx - 1, cy - 2, 10, 6, 0, 0, 7); x.fill(); } for (let i = 0; i < 60; i++) { const k = 0.1 + rnd() * 0.85, c = line[Math.round(k * 12)], sd = rnd() < 0.5 ? -1 : 1; strokeQ(K, [c[0] + sd * 0.10, c[1]], [c[0] + sd * 0.15, c[1] + 0.01], [c[0] + sd * 0.21, c[1] + (rnd() - 0.5) * 0.03], 'rgba(50,36,8,0.3)', 2.5); } grain(K, 900, 0.6); });
+  fill(HF, '#4c3a14'); for (let i = 0; i < 9; i++) strokeQ(K, [0.5, 0.94], [0.5 + (i - 4) * 0.02, 0.96], [0.5 + (i - 4) * 0.034, 0.99], '#5c4818', 5);
+  return { body: HF, also: [B], z: 0.014, gloss: 0.25 }; }, { spanK: 3.0 });
+
+//   Oarweed (121): a stiff round stalk, then a broad leathery hand split nearly to its base into long straps that hang
+//   and trail; glossy golden brown
+scen(121, 860, 1000, (K) => { const { fill, lin, rnd } = K, asp = 0.86, HF = [[0.400, 0.985, 1], [0.440, 0.945], [0.500, 0.930], [0.560, 0.945], [0.600, 0.985, 1]], stalk = tubePoly([[0.5, 0.95], [0.495, 0.80], [0.505, 0.62]], () => 0.017, asp);
+  const straps = []; for (const back of [true, false]) for (let i = 0; i < (back ? 5 : 7); i++) { const n = back ? 5 : 7, t = (i + 0.5) / n - 0.5, a = -1.57 + t * (back ? 1.5 : 2.3), line = bendLine(0.5 + t * 0.07, 0.63, a, 0.50 + rnd() * 0.16, (t < 0 ? -1 : 1) * (0.9 + rnd() * 0.8), 10, asp); straps.push(frond(K, line, (k) => 0.012 + 0.036 * Math.pow(Math.sin(Math.min(1, k * 1.05) * 3.1416), 0.5) * (1 - k * 0.3), back ? ['#4c3810', '#7c5c1c', '#3c2c0c'] : ['#7c5c1c', '#c89c3c', '#5c4414'], { ruf: [0.08, 5], ph: i, rib: 'rgba(60,40,10,0.25)' })); }
+  const palm = [[0.455, 0.650], [0.440, 0.590], [0.500, 0.560], [0.560, 0.590], [0.545, 0.650]]; fill(palm, lin(0.44, 0.6, 0.56, 0.6, [[0, '#8c6820'], [0.5, '#c0943a'], [1, '#5c4414']]));
+  fill(stalk, lin(0.48, 0.8, 0.52, 0.8, [[0, '#6c5018'], [0.4, '#a47c30'], [1, '#3c2c0c']])); fill(HF, '#4c3812'); for (let i = 0; i < 9; i++) strokeQ(K, [0.5, 0.945], [0.5 + (i - 4) * 0.018, 0.965], [0.5 + (i - 4) * 0.03, 0.992], '#5c4416', 5);
+  return { body: HF, also: [stalk, palm, ...straps], z: 0.014, gloss: 0.25 }; }, { spanK: 2.6 });
+
+// a tuft of grass: n ribbon leaves from one foot, each its own length, lean and curve; the far ones darker
+const tuft = (K, o) => { const { rnd } = K, asp = K.W / K.H, L = [], out = []; for (let i = 0; i < o.n; i++) { const t = (i + rnd() * 0.8) / o.n - 0.5; L.push([t, rnd()]); } L.sort((p, q) => p[1] - q[1]);
+  L.forEach(([t, z], i) => { const back = i < o.n * 0.45, len = o.len * (0.6 + rnd() * 0.4), line = bendLine(0.5 + t * o.spread, o.v0, -1.57 + t * o.fan + (rnd() - 0.5) * 0.15, len, (t < 0 ? -1 : 1) * o.bend * (0.3 + rnd()) + (o.set || 0), 9, asp), c = back ? o.back : o.front; out.push(frond(K, line, (k) => o.w * (o.round ? Math.min(1, (1 - k) * 9) : (1 - k * 0.55)) * (0.8 + z * 0.4), c, { rib: o.rib, ribW: 1.4, tip: o.tip })); }); return out; /* (7.29.2) the blades go in the relief's `also`: as loose sheets they took a fin's ridges and a pale striped shine */ };
+//   Eelgrass (123): a tuft of very long narrow ribbons, bright grass green, all leaning one way with the water
+scen(123, 700, 1000, (K) => { const { fill } = K, F = [[0.420, 0.985, 1], [0.450, 0.950], [0.550, 0.950], [0.580, 0.985, 1]];
+  const also = tuft(K, { n: 22, v0: 0.96, len: 1.2, spread: 0.12, fan: 0.5, bend: 0.5, set: 0.35, w: 0.011, back: ['#2c5c1c', '#3c7c24', '#1c4414'], front: ['#4c9428', '#7cc43c', '#2c6c1c'], rib: 'rgba(30,70,20,0.35)', tip: 'rgba(240,255,170,0.2)' }); fill(F, '#5c5430');
+  return { body: F, also, z: 0.012, gloss: 0.2 }; }, { spanK: 2.2 });
+//   Turtle Grass (124): short broad flat straps with round ends, green, their tips browned and furred with pale growth
+scen(124, 800, 700, (K) => { const { fill } = K, F = [[0.400, 0.985, 1], [0.440, 0.940], [0.560, 0.940], [0.600, 0.985, 1]];
+  const also = tuft(K, { n: 13, v0: 0.95, len: 0.80, spread: 0.2, fan: 1.3, bend: 0.7, w: 0.024, round: true, back: ['#3c6424', '#4c8430', '#2c4c1c'], front: ['#5c9c34', '#8cc44c', '#3c6c24'], rib: 'rgba(40,80,24,0.3)', tip: 'rgba(190,170,120,0.55)' }); fill(F, '#6c6038');
+  return { body: F, also, z: 0.012, gloss: 0.2 }; }, { spanK: 1.3 });
+//   Neptune Grass (430): a thick clump of long dull-green ribbons with round tips, rising out of a shaggy brown sheath of
+//   old leaf bases
+scen(430, 800, 1000, (K) => { const { fill, lin, rnd } = K, F = [[0.360, 0.985, 1], [0.380, 0.900], [0.420, 0.840], [0.580, 0.840], [0.620, 0.900], [0.640, 0.985, 1]];
+  const also = tuft(K, { n: 30, v0: 0.86, len: 1.0, spread: 0.2, fan: 1.0, bend: 0.8, w: 0.014, round: true, back: ['#2c4c2c', '#3c6438', '#1c3820'], front: ['#4c7c40', '#74a858', '#2c5430'], rib: 'rgba(30,60,30,0.3)', tip: 'rgba(200,220,170,0.25)' });
+  fill(F, lin(0.36, 0.9, 0.64, 0.9, [[0, '#6c5030'], [0.5, '#8c6c40'], [1, '#3c2c1c']])); for (let i = 0; i < 46; i++) { const u = 0.37 + rnd() * 0.26; strokeQ(K, [u, 0.84 + rnd() * 0.04], [u + (rnd() - 0.5) * 0.03, 0.92], [u + (rnd() - 0.5) * 0.06, 0.985], rnd() < 0.5 ? '#4c3820' : '#a48454', 2.6); }
+  return { body: F, also, z: 0.014, gloss: 0.2 }; }, { spanK: 1.7 });
+
+//   Sea Lettuce (125): a rosette of thin crumpled sheets, bright clear green, their edges ruffled and torn, the light
+//   coming through where one sheet lies alone
+scen(125, 900, 700, (K) => { const { x, P, fill, rad, inside, rnd } = K, F = [[0.440, 0.985, 1], [0.460, 0.940], [0.540, 0.940], [0.560, 0.985, 1]], S = []; for (let i = 0; i < 11; i++) S.push([(i + 0.5) / 11 - 0.5, rnd()]); S.sort((p, q) => p[1] - q[1]);
+  for (const [t, z] of S) { const a = -1.57 + t * 2.5, len = 0.30 + rnd() * 0.12, cu = 0.5 + Math.cos(a) * len * 0.62, cv = 0.92 + Math.sin(a) * len * 0.62 * 1.29, wd = 0.13 + rnd() * 0.05, L = []; for (let i = 0; i < 22; i++) { const b = i / 22 * 6.28, r = 1 + Math.sin(b * 5 + z * 9) * 0.18 + Math.sin(b * 9 + z * 5) * 0.1 + (rnd() - 0.5) * 0.12; L.push([cu + (Math.cos(b) * Math.cos(a) * len * 0.62 - Math.sin(b) * Math.sin(a) * wd) * r, cv + (Math.cos(b) * Math.sin(a) * len * 0.62 + Math.sin(b) * Math.cos(a) * wd) * r * 1.29]); }
+    fill(L, rad(cu, cv, 0.2, [[0, `rgba(170,224,70,${0.74 + z * 0.14})`], [0.7, `rgba(110,184,50,${0.7 + z * 0.14})`], [1, `rgba(70,140,40,${0.78})`]])); inside(L, () => { for (let q = 0; q < 7; q++) { const b = a + (q - 3) * 0.2; strokeQ(K, [0.5, 0.93], [0.5 + Math.cos(b) * len * 0.5, 0.93 + Math.sin(b) * len * 0.6], [0.5 + Math.cos(b + 0.1) * len * 1.2, 0.93 + Math.sin(b + 0.1) * len * 1.5], q % 2 ? 'rgba(40,100,30,0.2)' : 'rgba(230,255,160,0.25)', 5); } }); x.strokeStyle = 'rgba(210,244,130,0.5)'; x.lineWidth = 2; x.beginPath(); smooth(x, L.map(([u, v]) => P(u, v))); x.stroke(); }
+  fill(F, '#3c6c24');
+  return { body: F, z: 0.02, gloss: 0.3 }; });
+
+//   Feather Boa Kelp (431): long flat straps from one holdfast, each fringed down both edges with small narrow blades and
+//   set with olive-shaped floats, like a feather boa; dark chocolate olive, the floats amber
+scen(431, 820, 1000, (K) => { const { x, P, fill, rnd } = K, asp = 0.82, boa = [], HF = [[0.400, 0.985, 1], [0.430, 0.950], [0.570, 0.950], [0.600, 0.985, 1]];
+  for (const [a, len, bend] of [[-2.0, 0.84, -0.5], [-1.2, 0.80, 0.6], [-1.6, 0.94, 0.25]]) { const line = bendLine(0.5, 0.955, a, len, bend, 26, asp); for (let i = 2; i < 26; i++) { const c = line[i], p = line[i - 1], ang = Math.atan2((c[1] - p[1]) / asp, c[0] - p[0]); for (const sd of [-1, 1]) { const l = 0.05 + rnd() * 0.04, aa = ang + sd * (1.0 + rnd() * 0.5), e = [c[0] + Math.cos(aa) * l, c[1] + Math.sin(aa) * l * asp]; if (i % 4 === (sd > 0 ? 1 : 3)) { const [cx, cy] = P((c[0] + e[0]) / 2, (c[1] + e[1]) / 2); x.fillStyle = '#6c4c14'; x.beginPath(); x.ellipse(cx + 1, cy + 2, 13, 6.5, aa, 0, 7); x.fill(); x.fillStyle = '#c8962c'; x.beginPath(); x.ellipse(cx, cy, 12, 6, aa, 0, 7); x.fill(); x.fillStyle = 'rgba(255,236,170,0.6)'; x.beginPath(); x.ellipse(cx - 2, cy - 2, 5, 2, aa, 0, 7); x.fill(); } else frond(K, [c, [(c[0] + e[0]) / 2 + 0.004, (c[1] + e[1]) / 2], e], (k) => 0.007 * (1 - k * 0.7), ['#3c2c10', '#6c5020', '#2c200c']); } }
+    boa.push(frond(K, line, (k) => 0.014 * (1 - k * 0.5), ['#4c3814', '#7c5c24', '#2c200c'], { rib: 'rgba(30,20,6,0.4)' })); }
+  fill(HF, '#3c2c10');
+  return { body: HF, also: boa, z: 0.014, gloss: 0.25 }; }, { spanK: 3.4 });
+
+//   Cactus Alga (432): a low clump of branching chains of flat round chalky pads, each joined to the next by a narrow
+//   waist, like a tiny prickly pear; deep green, the old pads bleached pale
+scen(432, 900, 700, (K) => { const { x, P, fill, rnd } = K, F = [[0.380, 0.985, 1], [0.410, 0.930], [0.590, 0.930], [0.620, 0.985, 1]], also = [];
+  const pad = (u, v, a, r, d) => { const cu = u + Math.cos(a) * r, cv = v + Math.sin(a) * r * 1.29, [cx, cy] = P(cu, cv), R = r * 900, old = rnd() < 0.14; x.save(); x.translate(cx, cy); x.rotate(a + 1.57); x.fillStyle = 'rgba(14,40,20,0.5)'; x.beginPath(); x.ellipse(3, 4, R * 1.05, R * 0.9, 0, 0, 7); x.fill(); const g = x.createRadialGradient(-R * 0.3, -R * 0.3, 1, 0, 0, R * 1.2); g.addColorStop(0, old ? '#e4e8d4' : '#6cb468'); g.addColorStop(0.7, old ? '#b4bca0' : '#2c7c44'); g.addColorStop(1, old ? '#7c846c' : '#184c2c'); x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, R * 1.05, R * 0.88, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(210,240,200,0.3)'; x.lineWidth = 1.5; x.beginPath(); x.ellipse(0, 0, R * 0.7, R * 0.55, 0, 3.4, 5.6); x.stroke(); x.restore(); also.push(ell(cu, cv, r, r * 1.1, 10));
+    if (d < 5) { const n = rnd() < 0.45 ? 2 : 1; for (let q = 0; q < n; q++) pad(cu + Math.cos(a) * r * 0.8, cv + Math.sin(a) * r * 0.8 * 1.29, a + (rnd() - 0.5) * 1.3, r * (0.8 + rnd() * 0.25), d + 1); } };
+  for (let i = 0; i < 9; i++) pad(0.5 + (i - 4) * 0.022, 0.93, -1.57 + (i - 4) * 0.3 + (rnd() - 0.5) * 0.2, 0.042, 0);
+  fill(F, '#2c4c2c');
+  return { body: F, also, z: 0.04, gloss: 0.25 }; });
+
+//   Giant Tube Worm (180), redone from the photograph: a crowded stand of tall white tubes, flecked brown, leaning this way
+//   and that, and out of each a soft blood-red plume, long as a finger, with fine cross lines
+scen(180, 860, 1000, (K) => { const { x, P, fill, lin, inside, rnd } = K, asp = 0.86, F = [[0.300, 0.985, 1], [0.330, 0.930], [0.670, 0.930], [0.700, 0.985, 1]], also = [], T = []; for (let i = 0; i < 11; i++) T.push([(i + 0.5) / 11 - 0.5, rnd()]); T.sort((p, q) => p[1] - q[1]);
+  for (const [t, z] of T) { const len = 0.5 + rnd() * 0.26, line = bendLine(0.5 + t * 0.3, 0.95, -1.57 + t * 0.9 + (rnd() - 0.5) * 0.2, len, (rnd() - 0.5) * 0.5, 8, asp), w = 0.024 + z * 0.01, B = tubePoly(line, () => w, asp), e = line[7], p = line[6], ang = Math.atan2((e[1] - p[1]) / asp, e[0] - p[0]);
+    const pl = bendLine(e[0], e[1], ang, 0.10 + rnd() * 0.05, (rnd() - 0.5) * 0.4, 6, asp), PB = tubePoly(pl, (k) => w * (0.7 + 0.35 * Math.sin(k * 3.14)) * (1 - k * 0.35), asp); fill(PB, lin(e[0] - w, e[1], e[0] + w, e[1], [[0, '#7c1418'], [0.4, '#e03c34'], [1, '#6c1014']])); inside(PB, () => { for (let q = 0; q < 16; q++) { const c = pl[Math.min(5, Math.floor(q / 16 * 6))]; x.strokeStyle = 'rgba(90,10,14,0.5)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(...P(c[0] - 0.05, c[1] + q * 0.002)); x.lineTo(...P(c[0] + 0.05, c[1] + q * 0.002 - 0.01)); x.stroke(); } }); also.push(PB);
+    fill(B, lin(line[3][0] - w, 0.5, line[3][0] + w, 0.5, [[0, '#b8b0a0'], [0.35, '#f6f2e6'], [1, '#7c7468']])); inside(B, () => { for (let q = 0; q < 26; q++) { const c = line[Math.floor(rnd() * 8)]; x.fillStyle = 'rgba(110,70,40,0.5)'; x.fillRect(...P(c[0] + (rnd() - 0.5) * 0.05, c[1] + (rnd() - 0.5) * 0.08), 3, 4); } for (let q = 1; q < 7; q++) { const c = line[q]; x.strokeStyle = 'rgba(120,110,96,0.4)'; x.lineWidth = 2; x.beginPath(); x.moveTo(...P(c[0] - 0.05, c[1])); x.lineTo(...P(c[0] + 0.05, c[1] - 0.006)); x.stroke(); } }); also.push(B); }
+  fill(F, '#5c5448');
+  return { body: F, also, z: 0.06, gloss: 0.35 }; }, { spanK: 2.5 });
