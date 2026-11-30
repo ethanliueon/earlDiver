@@ -789,6 +789,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   447, Snaggletooth 488. Helpers: `esca` (an angler's bulb: it goes in the glow list, so it shines in the rooms and is
   the animal's light in the sea), `fingerTail` (a deep angler's thick separate tail rays). Wet-skin highlights are
   thin and faint; thick bright strokes read as worms.
+- (7.18.8) Thirteen more, one at a time: the ordinary kinds beside the legends (West Indian Ocean Coelacanth 515 with
+  lobed fins on fleshy stalks, Smooth-head Blobfish 514 as it is in the water, Blob Sculpin 451, Tripod Fish 110 on its
+  three stilts, Pelican Eel 512, Whiptail Gulper 524, Black Dragonfish 103), Ribbon Sawtail Fish 529, Shortnose
+  Lancetfish 521, Tube-eye 328, Abyssal Snailfish 491, Dealfish 481, Smooth Oreo 337. Still on old drawings and each
+  needing its own fantastical painting: the legends the Swallower 2106, the Tripod 2110, the Coelacanth 108, the
+  Blobfish 107, the Oarfish 54, the Gulper Eel 105 and the Grenadier 2109 (the last two still on the rushed painters),
+  and the Barreleye 104 (on the wrong first painter).
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
