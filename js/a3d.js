@@ -74,7 +74,7 @@ function seqStep() { while (PEND.length && (!MODELS.has(PEND[0].id) || MODELS.ge
 function seqFrame(M, o, t) { const Q = M.seq; let N = Q.names[o.seq] || Q.names.rest || Q.names.swim, T = o.seqT ?? t; if (N[3] && T * N[2] >= N[1]) { N = Q.names.swim; T = t; }
   let k = N[0] + (N[3] ? Math.min(N[1] - 1, Math.floor(T * N[2])) : ((Math.floor(T * N[2]) % N[1]) + N[1]) % N[1]); while (k > 0 && !Q.fr[k]) k--; return Q.fr[k]; }
 const NO_BAKE = typeof location !== 'undefined' && /[?&]nobake\b/.test(location.search); let BLANK = null; if (typeof document !== 'undefined') { BLANK = document.createElement('canvas'); BLANK.width = BLANK.height = 2; }
-export const seqCell = (sp) => ((sp.len || 1) >= 0.5 ? 384 : 256); /* a frame's width on the sheet: a small animal's is smaller */
+export const seqCell = (sp) => ((sp.len || 1) >= 0.5 ? 384 : (sp.len || 1) >= 0.15 ? 256 : 192); /* (7.26.3) a small floor animal's frames are small: lit like the rest (plain, unlit frames were not worth a second way of drawing) */ /* a frame's width on the sheet: a small animal's is smaller */
 function dropModel(id, q) { R.free(q.h); if (q.hFar !== q.h) R.free(q.hFar); R.freeTex(q.tex); R.freeTex(q.nrm); if (q.seq) q.seq.fr.forEach((f) => f && f.h !== q.h && R.free(f.h)); if (q.pec) q.pec.forEach(R.free); if (q.planes) q.planes.forEach((pl) => pl.m.forEach(R.free)); MODELS.delete(id); }
 function model(sp) {
   let M = MODELS.get(sp.id); if (M && M.wait && M.wait.ready) { dropModel(sp.id, M); M = null; } /* its baked sequence has come: built again from it */ if (M) { M.used = ++tick; return M; }

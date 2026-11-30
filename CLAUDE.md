@@ -1080,6 +1080,14 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   they are now part of the one soft body (`relief`'s `also`), and their gloss is no higher than 0.6. `pic(...)`'s painter
   is handed the pose as its third argument. 34 animals baked, 11 MB. Next, one at a time: crabs, lobsters and shrimps
   (plain frames for the small ones: not built), jellies, stars, slugs, worms, seahorses, turtles; an octopus's crawl.
+- (7.26.3, owner: "don't ask for my feedback, you have full control ... keep going with your plan, don't stop, keep making and
+  doing the next step every time"; everything can be reverted) **Standing order: carry the agreed plan on, step after step,
+  without stopping to ask**; show the result of each step and go to the next. **The walkers are posed and baked** (`crab`'s
+  paint(pose): w the walk, cl the claws raised; `lobster`'s (shrimps, krill, mantis shrimps too): w, curl the tail snapped
+  under, cl; WALK_SEQ, CRAB_SEQ, LOB_SEQ: a walk of eight, a rest of four, a startle played once): legs step in turn,
+  neighbours half a step apart, swimmerets beat in a wave down the tail. **No plain (unlit) frames**: a small animal's
+  frames are simply small (seqCell: 192 px under 15 cm) and lit like the rest; a second way of drawing was not worth it.
+  70 animals baked, 16 MB. The hermit crab, isopods and sea spider still walk by the shader of 7.25.0.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
