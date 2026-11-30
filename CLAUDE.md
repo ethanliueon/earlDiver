@@ -1036,6 +1036,16 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   **Not built yet:** the surge is only drawn (the game still moves the animal at a steady pace); an octopus crawling on the
   floor on its arms; a lobster's tail flip when it flees; a tube worm's plume snapping in when he is close; legs are
   moved by where they are along the body, not as real jointed limbs.
+- (7.25.1, owner: "literally make an animation sequence for almost every animal, especially squids and octopuses ... an
+  image will never work"; then his own idea: each baked frame its own animal, the game alternating between them) **Agreed
+  direction: posed frame sequences.** An animal with arms or legs is painted in real poses (the painter takes a pose), the
+  frames shown one after another; a frame may go through the renderer like any animal (so it keeps the lamp's live light)
+  or be shown plain. Fish, sharks, rays and dolphins stay on the shader (a fish is a body with a wave through it). In the
+  game the frames of one animal are to share one sheet (so it counts as one animal in memory), baked to files and loaded by
+  depth; sequences: swim 12-14, rest 6-8, startle 6-7, a crawl for floor walkers. **The pilot is the Common Octopus**
+  (`octo`'s paint(pose): g arms spread .. streamed together, sq the mantle's squeeze, flare, t): bench lab/pilot.cjs shows
+  today's bent picture, the posed frames plain, and the posed frames lit by the renderer. Nothing of this is in the game
+  yet: it waits for the owner's word on the pilot (and plain or lit), then squids, then the rest one animal at a time.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
