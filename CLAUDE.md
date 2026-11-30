@@ -1192,6 +1192,12 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   animal standing on the floor), dark sand in shade with dark soft reef along its crest. Each has a slow swell of its
   own that slides at its layer's pace (0.55 and 1.45). Reef only (inReef); the 7.30.1 once promised for moving floor
   animals is now the next version after this.
+- (7.30.2, owner, on a marked screenshot: "the light part is a bit too tall ... the bottom layer doesn't exist yet and looks
+  like a void ... red are layers of coral") The far ground is a low rise just behind the floor's crest (0.12-0.7 m). The
+  dark near bank is gone (a plain dark ground read as a void): **the near layer is a row of real reef on the sand in
+  front of the crest**: the baked pieces, in shade, their feet 0.7-1.2 m below the floor's line and scaled never taller
+  than that drop, passing at 1.25 of the camera's pace. Layers are rows of coral with their feet on lines close to the
+  floor's own line, not invented masses of land.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
