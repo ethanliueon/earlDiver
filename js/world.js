@@ -506,18 +506,16 @@ export function generateWorld(seed) {
     } else sp = rng.pick(cands);
     if (W.rockAt(x, d - 0.3)) continue;
     const scale = rng.range(0.85, 1.15); // (6.2.0) within about 15 %
-    if (sp.decor && d < REEF_D && d >= 1.5) continue; /* (7.30.0) the reef's own scenery is its baked pieces (below) */
+    if (sp.decor) continue; /* (7.32.0) all fixed life is in the baked pieces of its water (below); none stands singly */
     put({ sp, x, y: d, scale, phase: rng() * 6, flip: rng() < 0.5 ? -1 : 1 });
   }
   // Tube worm colonies around vents
   for (const v of W.vents) for (let i = 0; i < 9; i++) {
     const x = v.x + rng.range(-6, 6);
-    put({ sp: ALL_SPECIES.find((s) => s.id === 180), x, y: W.floorAt(x), scale: rng.range(0.6, 1.2), phase: rng() * 6, flip: 1 });
   }
   // and at the seep
   for (let i = 0; i < 10; i++) {
     const x = SEEP.x + rng.range(-8, 8);
-    put({ sp: ALL_SPECIES.find((s) => s.id === 180), x, y: W.floorAt(x), scale: rng.range(0.5, 1), phase: rng() * 6, flip: 1 });
   }
   // coral heads: a real reef is built of them (the shallow reef by the beach, and the wall's cap)
   {
@@ -545,7 +543,11 @@ export function generateWorld(seed) {
   // (7.30.0) the reef's baked pieces: every 5-11 m where the floor is 1.5-REEF_D m deep, one of the prepared pictures
   // (assets/reef, tools/bake_reef.cjs), fixed by the world's seed; they stand on the floor, their feet in the sand
   W.reef = [];
-  for (let x = X0 + 3; x < SEA_END; x += rng.range(5, 11)) { const d = W.floorAt(x); if (d < 1.5 || d > REEF_D || W.rockAt(x, d - 0.3)) continue; W.reef.push({ x, y: d, k: Math.floor(rng() * 64), scale: rng.range(0.68, 0.95), flip: rng() < 0.5 ? -1 : 1 }); }
+  // (7.32.0) which water a place is: the vents' own ground, the warm reef, cold shallows, the slope, the deep
+  W.zoneAt = (x, d) => { for (const v of W.vents) if (Math.abs(v.x - x) < 9) return 'vent'; if (Math.abs(SEEP.x - x) < 10) return 'vent'; return d <= REEF_D ? (climateOk(1, x) ? 'reef' : 'cold') : d <= 260 ? 'slope' : 'deep'; };
+  { const GAP = { reef: [5, 11], cold: [6, 13], slope: [9, 20], deep: [16, 40], vent: [3, 5] };
+    for (let x = X0 + 3; x < SEA_END;) { const d = W.floorAt(x), z = W.zoneAt(x, d), gp = GAP[z]; if (d >= 1.5 && !W.rockAt(x, d - 0.3) && Math.abs(W.floorAt(x + 2) - W.floorAt(x - 2)) < 9 /* on faces too, up to about 65 degrees: the piece leans with the ground */) W.reef.push({ x, y: d, z, k: Math.floor(rng() * 64), scale: rng.range(0.68, 0.95), flip: rng() < 0.5 ? -1 : 1 }); x += rng.range(gp[0], gp[1]); }
+    for (const vx of [...W.vents.map((v) => v.x), SEEP.x]) { W.reef = W.reef.filter((p) => Math.abs(p.x - vx) > 9); for (const dx of [-5.5, -1.5, 2.5, 6]) { const x = vx + dx + rng.range(-0.8, 0.8); W.reef.push({ x, y: W.floorAt(x), z: 'vent', k: Math.floor(rng() * 64), scale: rng.range(0.7, 1), flip: rng() < 0.5 ? -1 : 1 }); } } /* every vent and the seep: its own colony, set by hand */ }
   const clear = (s) => !(s.x > BRINE.x0 && s.x < BRINE.x1) && !(s.x > DAVE.x - DAVE.half - 3 && s.x < DAVE.x + DAVE.half + 3) /* (2.7.0) nothing grows on Dave's terrace */ && !(s.x > STATION.x - 3 && s.x < STATION.x + 3); /* (3.0.0) the tower's foot */
   W.statics = W.statics.filter(clear); W.decor = W.decor.filter(clear); W.reef = W.reef.filter(clear);
   W.statics.sort((a, b) => a.x - b.x); W.decor.sort((a, b) => a.x - b.x);

@@ -1231,6 +1231,17 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   all of a kind's frames on one foot line (measured on each, the animal bobbed). Checked by positions over time and on
   a bench of frames (lab/statw.cjs, floortest.cjs), not yet watched in motion on a phone. Seahorses, flatfish,
   stonefish and frogfish stay still (they do, in life).
+- (7.32.0, owner: go) **Every water has its baked scenery, and the foreground its own pieces.** tools/bake_reef.cjs
+  `ZONES`: reef (warm, to 40 m), cold (cold shallows: oarweed, sugar and feather boa kelp, eelgrass, plumose and green
+  anemones, mussels), slope (40-260 m: sponges, sea fans, black coral, sea pens), deep (below 260 m: Lophelia,
+  bubblegum and bamboo coral, Venus' flower basket, harp sponge, sea pens, sea lilies), vent (tube worms, Pompeii
+  worms, deep mussels on black rock); each zone its ground's tones (`g`, `rb`), its floor pieces (`r`) and the
+  foreground's own (`n`, never shared with the floor). assets/reef/<zone>_r<k>.webp, <zone>_n<k>.webp, index.json's
+  `z`; 47 pictures, 2 MB, each loaded when first in view. world.js `W.zoneAt(x, depth)` names the water; pieces stand
+  every 5-11 m (reef) to 16-40 m (deep), on faces too (they lean with the ground), and four at every vent and the seep,
+  set by hand. No fixed life stands singly any more, but the clownfish's host anemones. Seen in shots: reef, cold,
+  slope; **the deep and the vents are placed but were dark in their shots (the lamp pointed away): not judged lit.**
+  Most of the deep floor is steep rock, so its pieces are few.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

@@ -4,7 +4,7 @@
 // Nothing here can be caught, tapped or met: it is the sea floor. Pictures load once, the first time the reef is in view.
 import { REEF_D } from './world.js';
 const IMG = {}; let INDEX = null, asked = false;
-const img = (name) => { let e = IMG[name]; if (!e) { e = IMG[name] = { im: new Image(), ok: false, tint: new Map() }; e.im.onload = () => { e.ok = true; }; e.im.src = 'assets/reef/' + name + '.webp?v=' + INDEX.v; } return e.ok ? e : null; };
+const img = (name) => { if (!name) return null; let e = IMG[name]; if (!e) { e = IMG[name] = { im: new Image(), ok: false, tint: new Map() }; e.im.onload = () => { e.ok = true; }; e.im.src = 'assets/reef/' + name + '.webp?v=' + INDEX.v; } return e.ok ? e : null; };
 const ready = () => { if (!asked) { asked = true; fetch('assets/reef/index.json').then((r) => r.json()).then((j) => { INDEX = j; }).catch(() => {}); } return !!INDEX; };
 // a picture with the water's colour laid over it (how much: a), kept per depth band
 function tinted(e, key, col, a) { let c = e.tint.get(key); if (c) return c; c = document.createElement('canvas'); c.width = e.im.width; c.height = e.im.height; const x = c.getContext('2d'); x.drawImage(e.im, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${a})`; x.fillRect(0, 0, c.width, c.height); e.tint.set(key, c); if (e.tint.size > 6) e.tint.delete(e.tint.keys().next().value); return c; }
@@ -13,7 +13,7 @@ const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return
 
 // the pieces on the floor: each stands at its place, turned a little with the slope, its foot melting into the sand
 export function drawPieces(ctx, W, S, Sy, ppm, x0, x1, veilFor) { if (!W.reef || !W.reef.length || !ready()) return;
-  for (const p of W.reef) { if (p.x < x0 - 6 || p.x > x1 + 6) continue; const k = p.k % INDEX.r.length, m = INDEX.r[k], e = img('r' + k); if (!e) continue;
+  for (const p of W.reef) { if (p.x < x0 - 6 || p.x > x1 + 6) continue; const Z = INDEX.z[p.z || 'reef']; if (!Z || !Z.r.length) continue; const k = p.k % Z.r.length, m = Z.r[k], e = img((p.z || 'reef') + '_r' + k); if (!e) continue;
     const V = veilFor(p.y), c = tinted(e, V.band, V.col, V.a), u = ppm / INDEX.px * p.scale, sl = Math.atan2(W.floorAt(p.x + 2) - W.floorAt(p.x - 2), 4) * 0.8;
     ctx.save(); ctx.translate(S(p.x), Sy(p.y)); ctx.rotate(sl); ctx.scale(p.flip, 1); ctx.drawImage(c, -m.w / 2 * u, -m.gy * u, m.w * u, m.h * u); ctx.restore(); } }
 
@@ -25,7 +25,8 @@ export function drawPieces(ctx, W, S, Sy, ppm, x0, x1, veilFor) { if (!W.reef ||
 // camera's, near 1.45), and with reef standing along its crest.
 const noise = (x) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash(i) * (1 - u) + hash(i + 1) * u; };
 const sstep2 = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const inReef = (d) => sstep2(1, 3, d) * (1 - sstep2(REEF_D, REEF_D + 8, d));
+const inReef = (d) => sstep2(1, 3, d); /* (7.32.0) every water has its scenery now, not the reef alone */
+const NEAR_GAP = { reef: 1, cold: 1.15, slope: 1.7, deep: 2.6, vent: 1.2 }; /* how much wider apart the foreground stands in each water */
 const mix3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 // one ground: its line across the screen (every 16 px), from the play floor's line moved by off(layer x, depth) metres
 function ground(W, cam, ppm, Wpx, par, off) { const pts = []; for (let sx = -16; sx <= Wpx + 16; sx += 16) { const xw = cam.x + (sx - Wpx / 2) / ppm, lx = cam.x + (sx - Wpx / 2) / (ppm * par), d = (W.floorAt(xw - 3) + W.floorAt(xw) + W.floorAt(xw + 3)) / 3; pts.push([sx, d + off(lx, d), d]); } return pts; }
@@ -43,7 +44,7 @@ export function drawNear(ctx, g, cam, S, Sy, ppm, Wpx, Hpx, veilFor) { const W =
   const want = Math.min(6, Math.max(1.3, (Hpx * 0.87 - Sy(dc)) / ppm)); nearD += (want - nearD) * 0.08; /* how far under the floor's line the foreground lies: wherever puts it a tenth up from the screen's foot, eased so it never jumps */
   const top = Hpx * 0.8, pts = ground(W, cam, ppm, Wpx, par, (lx, d) => nearD + 0.5 * noise(lx / 8) - 0.25 + 0.18 * noise(lx / 2.9) + (1 - inReef(d)) * 9).map((q) => [q[0], Math.max(Sy(q[1]), top), q[2]]); if (!pts.some((q) => q[1] < Hpx)) return;
   const V = veilFor(Math.max(2, dc)), rock = mix3(mix3([112, 122, 100], V.col, 0.3), [8, 16, 16], 0.24) /* the floor's own sand, a little in shade: darker it read as a void */, sh = mix3(V.col, [10, 20, 22], 0.62), yAt = (sx) => { const k = Math.min(pts.length - 2, Math.max(0, Math.floor((sx + 16) / 16))), a = pts[k], b = pts[k + 1], t = (sx - a[0]) / 16; return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
-  const put = (step, salt, kMul, lift) => along(cam, ppm, Wpx, par, step, (i, lx) => { if (hash(i * 3.7 + salt) < 0.1) return; const sx = Wpx / 2 + (lx - cam.x) * ppm * par, L = yAt(Math.max(-16, Math.min(Wpx + 15, sx))); if (inReef(L[1]) < 0.5) return; const k = Math.floor(hash(i * 1.9 + salt) * INDEX.r.length), m = INDEX.r[k], e = img('r' + k); if (!e) return;
+  const put = (step, salt, kMul, lift) => along(cam, ppm, Wpx, par, step, (i, lx) => { if (hash(i * 3.7 + salt) < 0.1) return; const sx = Wpx / 2 + (lx - cam.x) * ppm * par, L = yAt(Math.max(-16, Math.min(Wpx + 15, sx))); if (inReef(L[1]) < 0.5) return; const zn = W.zoneAt ? W.zoneAt(cam.x + (lx - cam.x) * par, L[1]) : 'reef', Z = INDEX.z[zn]; if (!Z || !Z.n.length || hash(i * 5.9 + salt) > 1 / NEAR_GAP[zn]) return; const k = Math.floor(hash(i * 1.9 + salt) * Z.n.length), m = Z.n[k], e = img(zn + '_n' + k); if (!e) return; /* the foreground's own pieces, of the water it stands in */
     const tall = m.gy / INDEX.px, room = (L[0] - Sy(L[1])) / ppm, u = ppm / INDEX.px * Math.min(1.45, Math.max(0.7, (room + 0.3) / tall)) * kMul, fy = L[0] + lift * ppm; if (u <= 0 || fy - m.gy * u > Hpx) return; const c = tinted(e, 'n' + V.band, sh, 0.36); seen.near++; ctx.save(); ctx.translate(sx, fy); if (hash(i * 7.1 + salt) < 0.5) ctx.scale(-1, 1); ctx.drawImage(c, -m.w / 2 * u, -m.gy * u, m.w * u, m.h * u); ctx.restore(); });
   put(3.0, 0, 0.8, -0.05); /* a back row of the foreground, a little smaller, standing just behind its rise */
   ctx.fillStyle = `rgb(${rock[0] | 0},${rock[1] | 0},${rock[2] | 0})`; ctx.beginPath(); ctx.moveTo(-16, Hpx + 4); for (const q of pts) ctx.lineTo(q[0], q[1]); ctx.lineTo(Wpx + 16, Hpx + 4); ctx.closePath(); ctx.fill(); ctx.save(); ctx.clip(); const off = ((cam.x * ppm * par) % 128 + 128) % 128, oy = ((cam.y * ppm) % 128 + 128) % 128; ctx.translate(-off, -oy); ctx.fillStyle = ctx.createPattern(sandTile(), 'repeat'); ctx.fillRect(0, 0, Wpx + 256, Hpx + 256); ctx.restore(); /* the rise itself: sand with its own speckle that slides with it, most of it under the reef that stands on it */
