@@ -557,7 +557,7 @@ function paintFangtooth(o = {}) {
   const back = (u) => leg ? (u < 0.42 ? 0.150 : 0.150 + (u - 0.42) * (u < 0.55 ? 0.58 : 0.94) - (u < 0.55 ? 0 : 0.047)) : (u < 0.45 ? 0.200 - (0.45 - u) * 0.06 : 0.200 + (u - 0.45) * (u < 0.57 ? 0.52 : 0.86) - (u < 0.57 ? 0 : 0.041));
   const TAIL = leg ? [[0.848, 0.482], [0.925, 0.350], [0.998, 0.235], [0.968, 0.400], [0.990, 0.468], [0.948, 0.525], [0.992, 0.590], [0.965, 0.670], [0.996, 0.820], [0.920, 0.700], [0.848, 0.570]]
     : [[0.848, 0.488], [0.935, 0.380], [0.990, 0.345], [0.962, 0.455], [0.985, 0.500], [0.950, 0.528], [0.984, 0.560], [0.960, 0.605], [0.990, 0.700], [0.930, 0.670], [0.848, 0.570]];
-  const ANAL = [[0.672, 0.700], [0.705, 0.790], [0.770, 0.745], [0.792, 0.612]], PELV = [[0.455, 0.800], [0.470, 0.890], [0.530, 0.868], [0.522, 0.770]];
+  const ANAL = [[0.650, 0.660], [0.705, 0.790], [0.770, 0.745], [0.785, 0.585]], PELV = [[0.445, 0.760], [0.470, 0.890], [0.530, 0.868], [0.530, 0.730]]; /* (7.17.7) roots well inside the body */
   const FIN = leg ? '#2a1c18' : '#3a2620', RAY = leg ? '#9a8674' : '#8a705c';
   for (const [f, a0, a1, b0, b1, n] of [[TAIL, [0.85, 0.495], [0.85, 0.56], [0.99, 0.25], [0.99, 0.80], 20], [ANAL, [0.68, 0.70], [0.79, 0.615], [0.71, 0.785], [0.77, 0.745], 8], [PELV, [0.46, 0.80], [0.52, 0.775], [0.475, 0.885], [0.53, 0.865], 6]]) { fill(f, FIN); rays(f, a0, a1, b0, b1, n, 'rgba(150,120,98,0.45)', 1.5); }
   // the dorsal fin: a low web, each ray's tip standing free of it (the legend's: long bare spines, none alike, the web torn low between them)
@@ -628,8 +628,8 @@ function paintHumpback() {
   const K = canvasKit(127), { x, P, path, fill, lin, rad, inside, rays, rnd, W, H } = K, glow = [];
   const BODY = [[0.150, 0.330], [0.200, 0.215], [0.300, 0.140], [0.430, 0.125], [0.545, 0.180], [0.640, 0.300], [0.720, 0.420], [0.790, 0.470], [0.826, 0.484],
     [0.826, 0.548], [0.770, 0.580], [0.690, 0.680], [0.580, 0.800], [0.440, 0.880], [0.290, 0.905], [0.160, 0.870], [0.070, 0.770], [0.030, 0.620], [0.034, 0.470], [0.060, 0.385], [0.100, 0.420]];
-  const DORSAL = [[0.585, 0.230], [0.640, 0.130], [0.740, 0.170], [0.790, 0.300], [0.778, 0.455]], ANAL = [[0.660, 0.700], [0.700, 0.800], [0.770, 0.760], [0.790, 0.585]];
-  const TAIL = [[0.812, 0.478], [0.900, 0.340], [0.972, 0.330], [0.994, 0.450], [0.990, 0.590], [0.965, 0.700], [0.895, 0.690], [0.812, 0.556]];
+  const DORSAL = [[0.560, 0.290], [0.640, 0.130], [0.740, 0.170], [0.790, 0.300], [0.760, 0.490]], ANAL = [[0.640, 0.660], [0.700, 0.800], [0.770, 0.760], [0.780, 0.560]]; /* (7.17.7) every fin's root lies well inside the body's outline */
+  const TAIL = [[0.790, 0.492], [0.900, 0.340], [0.972, 0.330], [0.994, 0.450], [0.990, 0.590], [0.965, 0.700], [0.895, 0.690], [0.790, 0.540]];
   // thin smoky fins: a brown film, darker at the root, every ray a clear pale line
   for (const [f, a0, a1, b0, b1, n, g0, g1] of [[TAIL, [0.815, 0.49], [0.815, 0.55], [0.992, 0.34], [0.985, 0.69], 10, [0.81, 0.5], [0.99, 0.5]], [DORSAL, [0.60, 0.24], [0.775, 0.45], [0.645, 0.135], [0.79, 0.30], 14, [0.70, 0.42], [0.70, 0.14]], [ANAL, [0.665, 0.70], [0.785, 0.59], [0.70, 0.795], [0.77, 0.76], 5, [0.72, 0.62], [0.74, 0.80]]]) {
     fill(f, lin(g0[0], g0[1], g1[0], g1[1], [[0, '#2a1f1a'], [0.35, '#5e4a3c'], [1, '#8a735e']])); rays(f, a0, a1, b0, b1, n, 'rgba(206,184,160,0.75)', 2.2); rays(f, a0, a1, b0, b1, n * 2 - 1, 'rgba(30,20,16,0.35)', 1.0); }
@@ -712,4 +712,21 @@ function paintAnglerLegend() {
   { const [ex, ey] = P(0.350, 0.300); x.fillStyle = '#050404'; x.beginPath(); x.arc(ex, ey, 14, 0, 7); x.fill(); x.fillStyle = '#b8b09a'; x.beginPath(); x.arc(ex, ey, 10, 0, 7); x.fill(); x.fillStyle = '#0a0a0a'; x.beginPath(); x.arc(ex, ey, 5, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,0.85)'; x.beginPath(); x.arc(ex - 3, ey - 3.5, 2, 0, 7); x.fill(); }
   return relief(K.c, BODY, { zmax: 0.105, zedge: 0.007, thick: 0.58, eye: [0.350, 0.300], scales: [0.5, 0.3, 0.02, 0.02, 0.0], gloss: 0.82, glow });
 }
-PAINTED[100] = { paint: paintAnglerLegend, swim: 'tail', pec: [0.600, 0.560, [0.34, 0.29, 0.24]] };
+// (7.17.7, owner) NOT used: the Anglerfish goes back to its own old drawing (its shape and teeth as they were; the app's
+// icon is that animal). This painter stays only as a record of what was tried and turned down.
+// PAINTED[100] = { paint: paintAnglerLegend, swim: 'tail', pec: [0.600, 0.560, [0.34, 0.29, 0.24]] };
+
+// (7.17.7, owner) An old drawing kept as it is, its skin worked over: SKINS[id](x, W, H, rnd) paints fine detail over the
+// drawing, and a3d.js lays it only on the animal's own dark hide (never on its teeth, eye, fins' pale rays, lights or
+// glow), so the shape, the teeth and the lights stay exactly the drawing's.
+export const SKINS = {
+  // the Anglerfish: a lumpy, wet black hide (after the owner's photograph of a humpback anglerfish): soft swellings, warts
+  // each with its own small light on top, lines of pale pores, short folds, fine scratches
+  100: (x, W, H, rnd) => {
+    for (let i = 0; i < 70; i++) { const u = rnd() * W, v = rnd() * H, r = W * (0.02 + rnd() * 0.035), g = x.createRadialGradient(u, v, 0, u, v, r); g.addColorStop(0, 'rgba(96,82,74,0.26)'); g.addColorStop(1, 'rgba(96,82,74,0)'); x.fillStyle = g; x.beginPath(); x.arc(u, v, r, 0, 7); x.fill(); }
+    for (let i = 0; i < 1500; i++) { const u = rnd() * W, v = rnd() * H, r = 1.6 + rnd() * 3.4; x.fillStyle = 'rgba(0,0,0,0.55)'; x.beginPath(); x.arc(u + 1.2, v + 1.8, r, 0, 7); x.fill(); x.fillStyle = 'rgba(104,90,80,0.55)'; x.beginPath(); x.arc(u, v, r * 0.8, 0, 7); x.fill(); x.fillStyle = 'rgba(170,156,142,0.24)'; x.beginPath(); x.arc(u - r * 0.25, v - r * 0.3, r * 0.3, 0, 7); x.fill(); }
+    x.lineCap = 'round'; for (let i = 0; i < 46; i++) { const u = rnd() * W, v = rnd() * H, l = W * (0.03 + rnd() * 0.06), a = 1.0 + rnd() * 1.2; x.strokeStyle = 'rgba(0,0,0,0.45)'; x.lineWidth = 3 + rnd() * 3; x.beginPath(); x.moveTo(u, v); x.quadraticCurveTo(u + Math.cos(a) * l * 0.5 + 8, v + Math.sin(a) * l * 0.5, u + Math.cos(a) * l, v + Math.sin(a) * l); x.stroke(); x.strokeStyle = 'rgba(120,104,92,0.3)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(u + 3, v); x.quadraticCurveTo(u + Math.cos(a) * l * 0.5 + 11, v + Math.sin(a) * l * 0.5, u + Math.cos(a) * l + 3, v + Math.sin(a) * l); x.stroke(); }
+    for (let k = 0; k < 9; k++) { const u0 = rnd() * W, v0 = rnd() * H, a = rnd() * 6.28, n = 7 + (rnd() * 8 | 0); for (let i = 0; i < n; i++) { const d = i * (9 + rnd() * 5); x.fillStyle = 'rgba(176,164,150,0.30)'; x.beginPath(); x.arc(u0 + Math.cos(a) * d + Math.sin(i * 0.5) * 6, v0 + Math.sin(a) * d + Math.cos(i * 0.4) * 6, 1.4 + rnd() * 1.2, 0, 7); x.fill(); } }
+    x.strokeStyle = 'rgba(150,136,122,0.22)'; x.lineWidth = 0.9; for (let i = 0; i < 260; i++) { const u = rnd() * W, v = rnd() * H; x.beginPath(); x.moveTo(u, v); x.lineTo(u + 6 + rnd() * 16, v + (rnd() - 0.5) * 6); x.stroke(); }
+  },
+};

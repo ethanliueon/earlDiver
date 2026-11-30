@@ -686,6 +686,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   pale bone green, never electric blue. A lure is a real light: it is in the painting's glow list, so it shines by itself in
   the rooms and is the animal's point of light in the sea; the humpback's bulb is larger than before, the legend's smaller
   than the old pearl.
+- (7.17.7, owner) **The Anglerfish (legend, 100) is its old drawing again**: its shape and teeth exactly as they were (the app's
+  icon is that animal); the repaint was turned down (paintAnglerLegend is kept unused). Only its hide is worked over
+  (a3d_paint.js SKINS[100], laid by a3d.js only on the drawing's own solid dark pixels: swellings, warts, short folds, pore
+  lines, fine scratches). SKINS is the way to add detail to any old drawing the owner wants kept. **Fins join the body**:
+  every fin's root points lie well inside the body's outline (not on it), checked on the sheet; this fault has come back
+  several times. Owner on the deep fish so far: too alike in shape; wanted: more exaggerated, more defined, more realistic
+  features, each from its reference. docs: the reference list of 257 deep animals was sent as a PDF (names only).
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

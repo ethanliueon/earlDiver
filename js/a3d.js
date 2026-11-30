@@ -5,7 +5,7 @@
 // its old drawing (flatter, but it turns and is lit all the same). If WebGL is missing or fails, canDraw says no and the
 // room draws the old way; nothing depends on it.
 import { makeGL, M4, pose, shell, sheet } from './a3d_gl.js';
-import { PAINTED, SWIM, swimOf } from './a3d_paint.js';
+import { PAINTED, SWIM, swimOf, SKINS } from './a3d_paint.js';
 import { drawSpecies, speciesBox, setIconHook } from './creatures_draw.js';
 import { projected, widthOf } from './body_proj.js';
 import { setPainted } from './biolight.js';
@@ -28,6 +28,11 @@ function artFromDrawing(sp) {
   const B = speciesBox(sp), pad = 0.04, W = 1024, L = W / (B.w + pad * 2), H = Math.min(1024, Math.max(64, Math.ceil((B.h + pad * 2) * L / 2) * 2));
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   x.translate(W / 2 - (B.x0 + B.w / 2) * L, H / 2 - (B.y0 + B.h / 2) * L); drawSpecies(x, sp, L, 1.3, 0, 0);
+  if (SKINS[sp.id]) { // (7.17.7, owner) the old drawing kept, its hide worked over: the detail goes only where the drawing is solid and dark
+    const d = document.createElement('canvas'); d.width = W; d.height = H; const dx = d.getContext('2d'); let sd = 7 + sp.id; SKINS[sp.id](dx, W, H, () => ((sd = (sd * 16807) % 2147483647) / 2147483647));
+    const A0 = x.getImageData(0, 0, W, H), D0 = dx.getImageData(0, 0, W, H), a = A0.data, q = D0.data;
+    for (let i = 0; i < a.length; i += 4) { const lum = a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11; if (a[i + 3] < 240 || lum > 62) { q[i + 3] = 0; continue; } q[i + 3] = q[i + 3] * Math.min(1, (62 - lum) / 22); }
+    dx.putImageData(D0, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(d, 0, 0); }
   const dw = 256, dh = Math.max(16, Math.round(256 * H / W)), m = document.createElement('canvas'); m.width = dw; m.height = dh; const mx = m.getContext('2d'); mx.drawImage(c, 0, 0, dw, dh);
   const md = mx.getImageData(0, 0, dw, dh).data, N = dw * dh, A = new Float32Array(N), D = new Float32Array(N); for (let i = 0; i < N; i++) { A[i] = md[i * 4 + 3] / 255; D[i] = A[i] > 0.55 ? 1e6 : 0; }
   for (let pass = 0; pass < 2; pass++) { for (let yy = 0; yy < dh; yy++) for (let xx = 0; xx < dw; xx++) { const i = yy * dw + xx; let d = D[i]; if (xx > 0) d = Math.min(d, D[i - 1] + 1); if (yy > 0) d = Math.min(d, D[i - dw] + 1); if (xx > 0 && yy > 0) d = Math.min(d, D[i - dw - 1] + 1.414); if (xx < dw - 1 && yy > 0) d = Math.min(d, D[i - dw + 1] + 1.414); D[i] = d; }
@@ -127,7 +132,7 @@ export function frameBlit(ctx, cell) { const dw = cell.w / cell.k, dh = cell.h /
 
 // (7.16.0, owner) a repainted animal's still picture (journal, cards, tables): the new painting, facing left as the old
 // pictures do, turned a little toward us so it reads as a solid, lit from above
-setIconHook((sp, w, h, pad) => { if (!PAINTED[sp.id] || !ready()) return null;
+setIconHook((sp, w, h, pad) => { if (!(PAINTED[sp.id] || SKINS[sp.id]) || !ready()) return null;
   let M; try { M = model(sp); } catch (e) { return null; }
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), L = Math.min(w * (1 - pad * 2), h * (1 - pad * 2) / Math.max(0.2, M.aspect * 0.86)) / M.span; /* fitted to the painting itself */
   x.translate(w / 2, h / 2); return draw(x, sp, L, { face: -0.9, side: -1, phase: 0.6, vit: 0.6, time: 1.3, lod: 0 }) ? c : null; });
