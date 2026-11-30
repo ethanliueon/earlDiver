@@ -950,6 +950,17 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   eagle and bat rays (92, 318), stingrays (93, 94, 260, 279), electric rays (95, 259; `torpedo`), skates (310, 311,
   553, 503; `skate`). Count what is left with the scratchpad's sp/left2.mjs (it also counts the helper calls).
   Not looked at in the sea: the rays' wingbeat and how the laid-down sharks sit on the floor.
+- (7.22.0-7.22.2) **Animals that are not fish-shaped get bodies of their own** (a3d_paint.js): each is painted as itself
+  and moves nearly rigid ('box') with its own extra motion. `tubePoly` (a body along a centre line), `seahorse` (upright;
+  112-114, 441-443), `seadragon` (115, 116), `pipefish` (117, 446), Razorfish 445, Ornate Ghost Pipefish 444; `cet`
+  (dolphins 185, 186, 280, 281, Orca 187, Sperm Whale 184: flukes edge-on, blowhole, no gills), `turtle` (183,
+  282-284); `jelly` (the bell part-clear and pulsing: PAINTED's `bell: [how far, how fast]` -> shader uBell; arms and
+  tentacles are loose parts), `comb` (comb rows in running colour: the one place colour runs, faint), `chain`
+  (siphonophores, pyrosome), Man o' War 174, By-the-wind Sailor 413, Blue Button 414, Giant Salp 411, Venus' Girdle
+  410, Giant Phantom Jelly 476, Upside-down Jellyfish 398. **A bug fixed (7.22.2):** a3d_gl.js R.set dropped two-number
+  settings, so the fins' ripple (uRip, 7.19.0) never ran over time; it does now (checked with diff.cjs on a
+  lanternfish: fin tips move a little, the body as before). The owner once preferred his own sperm whale drawing over a
+  generated 2.5D body (7.13.3): the Sperm Whale's new painting is to be shown to him against the old one.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

@@ -21,10 +21,12 @@ export const pose = (x, y, z, yaw, pitch, roll, s) => M4.mul(M4.trans(x, y, z), 
 const VS = `
 attribute vec3 aPos; attribute vec3 aNrm; attribute vec2 aUV; attribute vec2 aAux; // aAux: x = place along the body 0 nose .. 1 tail (for the swim wave), y = flutter weight (a fin's free edge)
 uniform mat4 uModel, uVP; uniform vec4 uSwim; // phase, amplitude at the tail, at the head, wave number
-uniform float uBend, uFlut, uPulse, uLoose, uWing; uniform vec2 uRip; uniform mediump float uTime;    // a turn's curl; time; fin flutter; a squid mantle's breathing
+uniform float uBend, uFlut, uPulse, uLoose, uWing; uniform vec2 uRip, uBell; uniform mediump float uTime;    // a turn's curl; time; fin flutter; a squid mantle's breathing
 varying vec3 vN, vP, vL; varying vec2 vUV; varying float vSide;
 void main() {
   vec3 p = aPos, n = aNrm; float u = aAux.x;
+  // (7.22.2) a jellyfish's bell: its upper part draws in and opens again (uBell: how far, how fast)
+  p.x *= 1.0 - uBell.x * (0.5 + 0.5 * sin(uTime * uBell.y)) * smoothstep(-0.10, 0.20, aPos.y);
   // (squid) the mantle draws in as it jets
   p.yz *= 1.0 - uPulse * sin(3.14159 * clamp(u, 0.0, 1.0));
   // the swim: a wave travelling tailward, small at the head, large at the tail; and the C of a turn
@@ -159,7 +161,7 @@ export function makeGL(canvas, clear = false) { // clear: a see-through picture 
   // a mesh on the card: interleaved pos(3) nrm(3) uv(2) aux(2)
   R.mesh = (m, dynamic) => { const vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, m.v, dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.i, gl.STATIC_DRAW); return { vb, ib, n: m.i.length }; };
   R.update = (h, m) => { gl.bindBuffer(gl.ARRAY_BUFFER, h.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.v); };
-  R.set = (o) => { for (const k in o) { const v = o[k], l = U[k]; if (l == null) continue; if (typeof v === 'number') gl.uniform1f(l, v); else if (v.length === 3) gl.uniform3fv(l, v); else if (v.length === 4) gl.uniform4fv(l, v); else if (v.length === 16) gl.uniformMatrix4fv(l, false, v); } };
+  R.set = (o) => { for (const k in o) { const v = o[k], l = U[k]; if (l == null) continue; if (typeof v === 'number') gl.uniform1f(l, v); else if (v.length === 2) gl.uniform2fv(l, v); /* (7.22.2) two-number settings were dropped before: the fins' ripple never ran */ else if (v.length === 3) gl.uniform3fv(l, v); else if (v.length === 4) gl.uniform4fv(l, v); else if (v.length === 16) gl.uniformMatrix4fv(l, false, v); } };
   R.draw = (h) => { gl.bindBuffer(gl.ARRAY_BUFFER, h.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, h.ib); const S = 40;
     gl.enableVertexAttribArray(A.aPos); gl.vertexAttribPointer(A.aPos, 3, gl.FLOAT, false, S, 0); gl.enableVertexAttribArray(A.aNrm); gl.vertexAttribPointer(A.aNrm, 3, gl.FLOAT, false, S, 12);
     gl.enableVertexAttribArray(A.aUV); gl.vertexAttribPointer(A.aUV, 2, gl.FLOAT, false, S, 24); gl.enableVertexAttribArray(A.aAux); gl.vertexAttribPointer(A.aAux, 2, gl.FLOAT, false, S, 32);
