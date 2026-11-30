@@ -752,6 +752,15 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   paintGulper families) is to be redone one fish at a time to this standard. **Sub lights (owner, twice):** a fan of light
   from the nose lamp itself joins the forward beam and the lower one (light map and haze), so no dark wedge stands between
   them at the bow; checked on the first sub. `stage(depth, { sub: true, hull: n })` picks the sub.
+- (7.18.3, owner: one fish at a time until the credits run out) Painted alone, each from its own photograph, to the Lovely
+  Hatchetfish's standard: the Giant Hatchetfish (449: a long blue-steel blade, square pink-violet windows, two long lower
+  teeth), the Silver Hatchetfish (99: the deepest, black-barred, spoon-shaped pewter organs, a crest of free spines), the
+  Pacific Barreleye (511, redone: stout and dark in large scales; the dome is the whole top and front of the head and is
+  truly part-clear in the picture; green barrel eyes inside; no teeth to see, as on the animal), the Spotted Lanternfish
+  (98) and the Glacier Lanternfish (450: smoke grey, mouth hanging open, broken-mirror cheek, three pale bars on the
+  stalk). The glasshead (534) and the mirrorbelly (535) went back to their old drawings until painted; the legend
+  Barreleye (104) still uses the wrong first painter and is to get its own shape. A long fish is painted on a 1024 x 512
+  canvas (canvasKit's W, H). Several fish are painted before one version is tested and pushed.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
