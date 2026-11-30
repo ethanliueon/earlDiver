@@ -4100,3 +4100,128 @@ function paintPaleSnail() {
   return relief(K.c, BODY, { zmax: 0.090, zedge: 0.010, thick: 0.9, eye: [0.150, 0.400], scales: [0.1, 0.2, 0.02, 0.03, 0.01], gloss: 0.55 });
 }
 PAINTED[509] = { paint: paintPaleSnail, swim: 'eel', pec: [0.300, 0.580, [0.94, 0.9, 0.92]] };
+
+// (7.18.11) Three legends that were still the rushed or wrong first painters, each given a shape of its own. A legend is not
+// its ordinary kind grown or recoloured: its outline is different, it carries at least one thing no other animal has, and
+// its lights burn. Nothing covers its eye; nothing on it is impossible for a fish.
+//   the Barreleye (legend, 104). The Pacific barreleye is a stout dark fish with a clear shield over its face. This one
+//   is a lantern: the clear dome has grown into a high glass bell standing well above the line of the back, and it is
+//   not empty: motes of living light drift in the fluid round the eyes (the thing no other animal has). The two barrels
+//   are huge, their lenses burning green, each ringed with a hoop of small lights; the body behind is long and slim,
+//   bottle green in fine scales with a lit seam along the side; the pelvic fins trail as long clear ribbons; the belly's
+//   sole is a strip of light
+function paintBarreleyeLegend() {
+  const K = canvasKit(104, 1024, 768), { x, P, path, fill, lin, rad, inside, rnd, W, H } = K, glow = [];
+  const BODY = [[0.060, 0.560, 1], [0.080, 0.480], [0.110, 0.340], [0.170, 0.200], [0.270, 0.130], [0.380, 0.150], [0.450, 0.260], [0.470, 0.380, 1], [0.600, 0.400], [0.760, 0.440], [0.840, 0.456, 1],
+    [0.840, 0.530, 1], [0.760, 0.550], [0.600, 0.610], [0.440, 0.660], [0.300, 0.670], [0.180, 0.650], [0.100, 0.620]];
+  const GRN = [120, 190, 150];
+  rayFin(K, [0.832, 0.460], [0.832, 0.526], [0.990, 0.300], [0.990, 0.700], 22, { len: (k) => 0.6 + 0.4 * Math.abs(k - 0.5) * 2, w: 1.5, col: GRN, web: 0.2, free: 0.3 });
+  rayFin(K, [0.620, 0.404], [0.760, 0.440], [0.660, 0.250], [0.830, 0.380], 14, { len: (k) => 0.8 + 0.2 * Math.sin(k * 3.14), w: 1.5, col: GRN, web: 0.2, free: 0.3 });
+  rayFin(K, [0.640, 0.596], [0.760, 0.552], [0.670, 0.720], [0.810, 0.610], 11, { len: (k) => 1 - 0.4 * k, w: 1.4, col: GRN, web: 0.18 });
+  // the pelvic ribbons: long clear trailing rays, each ending in a point of light
+  for (let i = 0; i < 6; i++) { const ex = 0.640 + i * 0.050, ey = 0.900 + Math.sin(i * 1.3) * 0.04; strokeQ(K, [0.440 + i * 0.008, 0.660], [0.480 + i * 0.03, 0.820], [ex, ey], `rgba(150,220,180,${0.75 - i * 0.07})`, 1.8 - i * 0.12); glow.push([ex, ey, 0.004, [150, 240, 190]]); const [cx, cy] = P(ex, ey); x.fillStyle = '#dcf8e6'; x.beginPath(); x.arc(cx, cy, 3, 0, 7); x.fill(); }
+  fill(BODY, lin(0.4, 0.38, 0.4, 0.67, [[0, '#06140e'], [0.3, '#143826'], [0.6, '#1c4c34'], [1, '#08180f']]));
+  inside(BODY, () => {
+    for (let r = 0; r < 11; r++) for (let i = 0; i < 40; i++) { const u = 0.46 + i * 0.0098 + (r % 2) * 0.0049, v = 0.400 + r * 0.024 + (u - 0.46) * 0.14 * (1 - r / 5); if (rnd() < 0.15) continue; x.strokeStyle = `rgba(2,10,6,${(0.3 + rnd() * 0.3).toFixed(3)})`; x.lineWidth = 1; x.beginPath(); x.ellipse(...P(u, v), 5, 9, 0, -1.2, 1.2); x.stroke(); if (rnd() < 0.2) { x.fillStyle = `rgba(150,236,190,${(0.08 + rnd() * 0.16).toFixed(3)})`; x.beginPath(); x.ellipse(...P(u - 0.002, v), 3, 6, 0, 0, 7); x.fill(); } }
+    // the lit seam along the side: organs in small groups with gaps, larger toward the middle, each on the body's own curve
+    { let u = 0.480, i = 0; while (u < 0.830) { const v = 0.492 + (u - 0.48) * 0.02 + Math.sin(u * 19) * 0.011 + (rnd() - 0.5) * 0.008, r = 0.0018 + 0.0034 * Math.sin((u - 0.48) / 0.35 * 3.14) * (0.5 + rnd() * 0.8), [cx, cy] = P(u, v); x.fillStyle = '#020604'; x.beginPath(); x.arc(cx, cy, r * W * 1.5, 0, 7); x.fill(); x.fillStyle = '#c8f6da'; x.beginPath(); x.arc(cx, cy, r * W * 0.8, 0, 7); x.fill(); glow.push([u, v, r, [140, 240, 180]]); u += (i % 4 === 3 ? 0.034 : 0.013) + rnd() * 0.006; i++; } }
+    // the sole: a strip of pale light along the belly's edge
+    for (let i = 0; i < 26; i++) { const u = 0.200 + i * 0.016, v = edgeAt(BODY, u, 1) - 0.012; x.fillStyle = 'rgba(190,240,214,0.8)'; x.beginPath(); x.ellipse(...P(u, v), 5, 3, 0, 0, 7); x.fill(); if (i % 2 === 0) glow.push([u, v, 0.0044, [160, 240, 200]]); }
+    // the bell: the whole head given back to the water but for a thin film; then the eyes, the brain's pale lobes, the motes
+    const BELL = [[0.066, 0.540], [0.080, 0.480], [0.110, 0.340], [0.170, 0.200], [0.270, 0.132], [0.380, 0.152], [0.450, 0.260], [0.468, 0.380], [0.460, 0.520], [0.380, 0.560], [0.220, 0.570]];
+    x.save(); x.globalCompositeOperation = 'destination-out'; path(BELL); x.fillStyle = 'rgba(0,0,0,0.74)'; x.fill(); x.restore();
+    path(BELL); x.fillStyle = lin(0.1, 0.13, 0.4, 0.56, [[0, 'rgba(150,230,200,0.26)'], [0.5, 'rgba(90,180,150,0.16)'], [1, 'rgba(40,110,90,0.26)']]); x.fill();
+    inside(BELL, () => {
+      for (let i = 0; i < 20; i++) { const u = 0.36 + rnd() * 0.08, v = 0.30 + rnd() * 0.2, a = rnd() * 3; x.strokeStyle = `rgba(226,246,232,${(0.10 + rnd() * 0.22).toFixed(3)})`; x.lineWidth = 1 + rnd() * 3; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(u, v)); x.quadraticCurveTo(...P(u + Math.cos(a) * 0.03, v + Math.sin(a) * 0.03), ...P(u + Math.cos(a + 0.9) * 0.05, v + Math.sin(a + 0.9) * 0.05)); x.stroke(); }
+      const barrel = (u, v, s, dim) => { const [cx, cy] = P(u, v), rx = 58 * s, ry = 36 * s, h = 150 * s; x.save(); x.translate(cx, cy); x.rotate(-0.2);
+        const g = x.createLinearGradient(-rx, 0, rx, 0); g.addColorStop(0, '#040806'); g.addColorStop(0.35, '#16302a'); g.addColorStop(0.6, '#0c1a16'); g.addColorStop(1, '#020403'); x.fillStyle = g; x.beginPath(); x.moveTo(-rx, 0); x.quadraticCurveTo(-rx * 0.95, h * 0.6, -rx * 0.5, h); x.quadraticCurveTo(0, h + ry * 0.6, rx * 0.5, h); x.quadraticCurveTo(rx * 0.95, h * 0.6, rx, 0); x.closePath(); x.fill();
+        const l = x.createRadialGradient(-rx * 0.2, -ry * 0.5, 2, 0, -ry * 0.1, rx * 1.05); l.addColorStop(0, '#f4ffe0'); l.addColorStop(0.35, dim ? '#8ee0a0' : '#aef6a8'); l.addColorStop(0.8, '#2e8a5c'); l.addColorStop(1, '#0e3a26'); x.fillStyle = l; x.beginPath(); x.ellipse(0, 0, rx, ry, 0, 0, 7); x.fill(); x.beginPath(); x.ellipse(0, -ry * 0.25, rx * 0.96, ry * 1.3, 0, 3.14, 6.29); x.fill();
+        x.fillStyle = 'rgba(250,255,240,0.55)'; x.beginPath(); x.ellipse(-rx * 0.32, -ry * 0.8, rx * 0.24, ry * 0.2, -0.3, 0, 7); x.fill(); x.restore();
+        glow.push([u, v - 0.02 * s, 0.020 * s, [150, 255, 170]]);
+        for (let k = 0; k < 11; k++) { const a = 3.3 + k * 0.28, hu = u + Math.cos(a) * 0.062 * s, hv = v + 0.012 * s + Math.sin(a) * 0.030 * s, [hx, hy] = P(hu, hv); x.fillStyle = '#eaffe8'; x.beginPath(); x.arc(hx, hy, 2.6 * s, 0, 7); x.fill(); glow.push([hu, hv, 0.0030 * s, [170, 255, 190]]); } };
+      barrel(0.196, 0.330, 0.72, true); barrel(0.296, 0.320, 1, false);
+      // the motes: light adrift in the bell's fluid, most near the top; no two the same size
+      for (let i = 0; i < 46; i++) { const u = 0.12 + rnd() * 0.32, v = 0.15 + Math.pow(rnd(), 1.6) * 0.34, r = 0.0014 + rnd() * rnd() * 0.004, [cx, cy] = P(u, v); x.fillStyle = `rgba(214,255,226,${(0.5 + rnd() * 0.5).toFixed(2)})`; x.beginPath(); x.ellipse(cx, cy, r * W, r * W * (0.5 + rnd() * 0.5), rnd() * 3, 0, 7); x.fill(); glow.push([u, v, r, [170, 255, 200]]); }
+      x.strokeStyle = 'rgba(226,255,240,0.55)'; x.lineWidth = 2.6; x.beginPath(); x.moveTo(...P(0.122, 0.336)); x.quadraticCurveTo(...P(0.180, 0.180), ...P(0.340, 0.150)); x.stroke();
+      x.strokeStyle = 'rgba(226,255,240,0.16)'; x.lineWidth = 14; x.beginPath(); x.moveTo(...P(0.148, 0.340)); x.quadraticCurveTo(...P(0.200, 0.210), ...P(0.330, 0.178)); x.stroke(); });
+    strokeQ(K, [0.468, 0.382], [0.486, 0.460], [0.456, 0.524], 'rgba(190,240,214,0.4)', 2.6);
+    // the face under the bell: pale green flesh, nostril pits, a small mouth
+    const FACE = [[0.060, 0.560], [0.080, 0.490], [0.220, 0.570], [0.380, 0.560], [0.440, 0.660], [0.300, 0.670], [0.180, 0.650], [0.100, 0.620]]; path(FACE); x.fillStyle = lin(0.06, 0.5, 0.44, 0.66, [[0, '#7cb89a'], [0.4, '#4c8a6c'], [0.8, '#1c4c34'], [1, '#0c2418']]); x.fill();
+    for (const [u, v, r] of [[0.150, 0.570, 11], [0.118, 0.548, 7]]) { const [cx, cy] = P(u, v); x.fillStyle = 'rgba(190,236,210,0.5)'; x.beginPath(); x.ellipse(cx, cy, r * 1.3, r * 1.05, -0.3, 0, 7); x.fill(); x.fillStyle = '#04120a'; x.beginPath(); x.ellipse(cx + 1, cy + 1, r * 0.8, r * 0.66, -0.3, 0, 7); x.fill(); }
+    x.save(); x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000'; x.beginPath(); x.moveTo(...P(0.058, 0.556)); x.quadraticCurveTo(...P(0.096, 0.566), ...P(0.124, 0.600)); x.quadraticCurveTo(...P(0.090, 0.592), ...P(0.062, 0.578)); x.closePath(); x.fill(); x.restore();
+    strokeQ(K, [0.060, 0.552], [0.098, 0.560], [0.127, 0.598], '#bfe6cf', 5); strokeQ(K, [0.064, 0.584], [0.092, 0.600], [0.126, 0.604], '#9ccab2', 5.5); });
+  return relief(K.c, BODY, { zmax: 0.064, zedge: 0.008, thick: 0.6, scales: [0.4, 0.2, 0.03, 0.05, 0.05], gloss: 0.85, glow });
+}
+PAINTED[104] = { paint: paintBarreleyeLegend, swim: 'row', pec: [0.470, 0.600, [0.3, 0.6, 0.44]] };
+
+//   the Gulper Eel (legend, 105). The pelican eel's pouch is slack black skin. This one's is a net of fire: the pouch is
+//   held open like a parachute on a dozen long ribs, and along every rib runs a line of lights, so the open mouth is a
+//   lit cage with darkness inside it (the thing no other animal has: it fishes with its own mouth as the lure); the
+//   rim is fringed with short lit feelers; behind, a crest of free rays runs the length of the back; the tail divides
+//   near its end into three whips, each carrying a rose lamp
+function paintGulperLegend() {
+  const K = canvasKit(105, 1024, 640), { x, P, path, fill, lin, rad, inside, rnd, W, H } = K, glow = [];
+  const BODY = [[0.040, 0.250, 1], [0.090, 0.230], [0.200, 0.260], [0.330, 0.330], [0.420, 0.380], [0.600, 0.410], [0.760, 0.440], [0.850, 0.470, 1],
+    [0.760, 0.470], [0.600, 0.450], [0.440, 0.440], [0.400, 0.540], [0.330, 0.700], [0.230, 0.820], [0.120, 0.800, 1], [0.060, 0.620], [0.036, 0.400]];
+  // the crest: free rays along the back, tallest over the hinge
+  for (let i = 0; i < 44; i++) { const u = 0.300 + i * 0.012, v = edgeAt(BODY, u, -1) + 0.006, L = 0.11 * Math.sin(Math.min(1, (u - 0.3) / 0.5 + 0.25) * 3.14) + 0.02; strokeQ(K, [u, v], [u + 0.012, v - L * 0.6], [u + 0.040, v - L], `rgba(206,150,170,${0.5 + (i % 3) * 0.14})`, 1.3); }
+  // the three whips and their lamps
+  for (const [mx, my, ex, ey] of [[0.920, 0.440, 0.975, 0.330], [0.930, 0.500, 0.990, 0.500], [0.920, 0.560, 0.965, 0.670]]) { strokeQ(K, [0.846, 0.470], [mx, my], [ex, ey], 'rgba(120,80,96,0.95)', 2.2); const [cx, cy] = P(ex, ey); x.fillStyle = '#1c0c12'; x.beginPath(); x.ellipse(cx, cy, 11, 14, 0.3, 0, 7); x.fill(); const g = x.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, 10); g.addColorStop(0, '#fff0f2'); g.addColorStop(0.5, '#ff9ab0'); g.addColorStop(1, '#a02c50'); x.fillStyle = g; x.beginPath(); x.ellipse(cx, cy, 7.5, 10, 0.3, 0, 7); x.fill(); glow.push([ex, ey, 0.010, [255, 130, 160]]); }
+  fill(BODY, lin(0.3, 0.23, 0.3, 0.82, [[0, '#060406'], [0.4, '#180e16'], [0.7, '#1e1220'], [1, '#070508']]));
+  inside(BODY, () => {
+    // the open pouch: its inside is dark and seen through the far wall; the wall thinned so a little water shows
+    const POUCH = [[0.060, 0.290], [0.200, 0.290], [0.340, 0.360], [0.400, 0.440], [0.396, 0.540], [0.330, 0.700], [0.230, 0.820], [0.120, 0.800], [0.060, 0.620], [0.040, 0.400]];
+    x.save(); x.globalCompositeOperation = 'destination-out'; path(POUCH); x.fillStyle = 'rgba(0,0,0,0.34)'; x.fill(); x.restore();
+    x.fillStyle = rad(0.20, 0.54, 0.2, [[0, 'rgba(0,0,0,0.75)'], [0.7, 'rgba(0,0,0,0.3)'], [1, 'rgba(0,0,0,0)']]); x.fillRect(0, 0, W, H);
+    // the ribs: from the hinge fanning to the rim; a pale rod, and on it a line of lights that grow toward the rim, in groups
+    for (let i = 0; i < 12; i++) { const k = i / 11, hx = 0.390, hy = 0.430, ex = 0.050 + Math.sin(k * 1.9) * 0.20 + k * 0.02, ey = 0.300 + k * 0.52 - Math.sin(k * 3.14) * 0.02, mx = (hx + ex) / 2 + 0.03, my = (hy + ey) / 2 - 0.04 + k * 0.08;
+      strokeQ(K, [hx, hy], [mx, my], [ex, ey], 'rgba(150,96,116,0.55)', 2.2);
+      let t = 0.16, j = 0; while (t < 0.98) { const [u, v] = qAt([hx, hy], [mx, my], [ex, ey], t), r = 0.0016 + t * 0.0030 + rnd() * 0.0008, [cx, cy] = P(u, v); x.fillStyle = '#0a0408'; x.beginPath(); x.arc(cx, cy, r * W * 1.5, 0, 7); x.fill(); x.fillStyle = t > 0.6 ? '#ffe0e8' : '#f0a8bc'; x.beginPath(); x.arc(cx, cy, r * W * 0.8, 0, 7); x.fill(); glow.push([u, v, r, [255, 150, 180]]); t += (j % 3 === 2 ? 0.11 : 0.05) + rnd() * 0.02; j++; } }
+    for (let i = 0; i < 20; i++) { const u = 0.44 + rnd() * 0.4, v = 0.40 + (u - 0.44) * 0.16 + rnd() * 0.02, l = 0.03 + rnd() * 0.08; x.strokeStyle = `rgba(190,130,160,${(0.08 + rnd() * 0.16).toFixed(3)})`; x.lineWidth = 1 + rnd() * 2; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(u, v)); x.lineTo(...P(u + l, v + l * 0.16)); x.stroke(); }
+    { let u = 0.440; while (u < 0.840) { const v = 0.432 + (u - 0.44) * 0.085 + (rnd() - 0.5) * 0.004, [cx, cy] = P(u, v); x.fillStyle = '#ffd0dc'; x.beginPath(); x.arc(cx, cy, 1.8, 0, 7); x.fill(); glow.push([u, v, 0.0020, [255, 150, 180]]); u += 0.014 + rnd() * 0.02; } } });
+  // the jaw rods over the pouch's edges, and the rim's short lit feelers
+  strokeQ(K, [0.046, 0.262], [0.200, 0.266], [0.396, 0.432], '#3a2230', 7); strokeQ(K, [0.050, 0.252], [0.200, 0.256], [0.390, 0.420], 'rgba(226,170,196,0.45)', 1.6);
+  strokeQ(K, [0.124, 0.806], [0.300, 0.760], [0.400, 0.450], '#3a2230', 7); strokeQ(K, [0.132, 0.794], [0.296, 0.746], [0.394, 0.452], 'rgba(226,170,196,0.35)', 1.5);
+  for (let i = 0; i < 16; i++) { const k = i / 15, [u, v] = qAt([0.040, 0.280], [0.020, 0.540], [0.120, 0.800], k), L = 0.030 + (i % 3) * 0.012; strokeQ(K, [u, v], [u - L * 0.6, v + 0.01], [u - L, v + 0.03 * Math.sin(i)], 'rgba(226,170,196,0.8)', 1.4); const [cx, cy] = P(u - L, v + 0.03 * Math.sin(i)); x.fillStyle = '#ffe8ee'; x.beginPath(); x.arc(cx, cy, 2.4, 0, 7); x.fill(); glow.push([u - L, v + 0.03 * Math.sin(i), 0.0026, [255, 170, 196]]); }
+  fishEye(K, 0.066, 0.246, 6, '#a05c78', '#000', { pupil: 0.62 });
+  return relief(K.c, BODY, { zmax: 0.060, zedge: 0.006, thick: 0.6, scales: [0.2, 0.2, 0.02, 0.03, 0.02], gloss: 0.6, glow });
+}
+PAINTED[105] = { paint: paintGulperLegend, swim: 'eel', pec: null };
+
+//   the Grenadier (legend, 2109). The rattails are soft-nosed scavengers. This one is armoured: the snout is drawn out
+//   into a long bony ram, flat and edged with thorns like a sawfish's blade turned on its side; the skull is plated,
+//   each plate ridged; the eye is very large and shines (a pale mirror behind it); a first back fin like a tall
+//   lateen sail on one great spine with a long streamer from its tip; along the side every scale carries a keel, and
+//   down the belly's edge hangs a row of lamps on short stalks, larger toward the tail (the thing no other animal
+//   has); the chin's feeler ends in a light; the tail runs out twice as long as the body
+function paintGrenadierLegend() {
+  const K = canvasKit(2109, 1024, 640), { x, P, path, fill, lin, rad, inside, rnd, W, H } = K, glow = [];
+  const BODY = [[0.016, 0.420, 1], [0.110, 0.400], [0.170, 0.340], [0.250, 0.290], [0.340, 0.290], [0.480, 0.350], [0.700, 0.430], [0.985, 0.500, 1],
+    [0.700, 0.520], [0.480, 0.580], [0.350, 0.640], [0.250, 0.650], [0.170, 0.620], [0.130, 0.560], [0.110, 0.470], [0.018, 0.436, 1]];
+  // the sail: one great spine, a lateen web of rays behind it, a streamer from the tip
+  needle(K, 0.290, 0.292, 0.040, -0.250, 0.007, 'rgba(206,214,206,0.98)'); rayFin(K, [0.300, 0.290], [0.420, 0.326], [0.335, 0.050], [0.500, 0.290], 14, { len: (k) => 1 - 0.7 * k, w: 1.8, col: [150, 170, 160], web: 0.34, free: 0.2 });
+  strokeQ(K, [0.330, 0.044], [0.460, 0.020], [0.620, 0.110], 'rgba(206,226,214,0.8)', 1.6);
+  fringe(K, [[0.440, 0.336], [0.700, 0.432], [0.980, 0.499]], (k) => 0.040 * (1 - k * 0.7), { col: [120, 140, 130], n: 170, a: 0.75, web: 0.3, lean: 0.014 });
+  fringe(K, [[0.380, 0.628], [0.480, 0.578], [0.700, 0.518], [0.980, 0.501]], (k) => -0.070 * (1 - k * 0.85), { col: [70, 86, 80], n: 200, a: 0.85, web: 0.34, lean: 0.018 });
+  // the lamps under the belly: each on a short stalk, larger toward the tail, hanging at its own angle
+  for (let i = 0; i < 13; i++) { const u = 0.300 + i * 0.050, v0 = edgeAt(BODY, u, 1) - 0.004, L = 0.050 + i * 0.004, sw = Math.sin(i * 1.7) * 0.012, r = 0.0050 + i * 0.0006; strokeQ(K, [u, v0], [u + sw * 0.5, v0 + L * 0.6], [u + sw, v0 + L], 'rgba(150,170,160,0.9)', 1.6); const [cx, cy] = P(u + sw, v0 + L); x.fillStyle = '#0e1612'; x.beginPath(); x.ellipse(cx, cy - r * W * 0.5, r * W * 1.3, r * W * 1.2, 0, 0, 7); x.fill(); const g = x.createRadialGradient(cx - 1, cy - 1, 1, cx, cy, r * W); g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#bff2d8'); g.addColorStop(1, '#3a8a6c'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r * W, 0, 7); x.fill(); glow.push([u + sw, v0 + L, r, [160, 240, 204]]); }
+  strokeQ(K, [0.140, 0.580], [0.120, 0.700], [0.160, 0.790], 'rgba(170,190,180,0.9)', 2.2); { const [cx, cy] = P(0.164, 0.800); x.fillStyle = '#eafff4'; x.beginPath(); x.ellipse(cx, cy, 6, 8, -0.3, 0, 7); x.fill(); glow.push([0.164, 0.800, 0.007, [170, 244, 210]]); }
+  fill(BODY, lin(0.4, 0.29, 0.4, 0.65, [[0, '#1c221e'], [0.3, '#4c5850'], [0.6, '#6c7a70'], [1, '#262e2a']]));
+  inside(BODY, () => {
+    ratScales(K, { u0: 0.30, rows: 9, n: 40, top: 0.30, bot: 0.64, tip: 0.50, rx: 13, ry: 11, shine: 0.3, dark: '8,12,10', light: '206,230,216' });
+    for (let r = 0; r < 9; r++) for (let i = 0; i < 40; i++) { const u = 0.30 + i * 0.0168 + (r % 2) * 0.0084, k = (u - 0.30) / 0.67, v = 0.30 + (0.5 - 0.30) * k + (0.34 * (1 - k)) * (r + 0.5) / 9; needle(K, u, v, 0.010 * (1 - k * 0.6), -0.004, 0.0016, 'rgba(206,226,214,0.5)'); } /* every scale's keel */
+    for (let i = 0; i < 60; i++) { const u = 0.28 + rnd() * 0.66, v = 0.31 + rnd() * 0.32, r = 6 + rnd() * 20; x.fillStyle = `rgba(4,8,6,${(0.05 + rnd() * 0.12).toFixed(3)})`; x.beginPath(); x.ellipse(...P(u, v), r * 1.6, r * 0.6, 0, 0, 7); x.fill(); }
+    // the armoured skull: plates with ridges, dark seams; the ram's flat blade with a midrib
+    const HEAD = [[0.016, 0.420], [0.110, 0.400], [0.170, 0.340], [0.250, 0.292], [0.290, 0.300], [0.300, 0.470], [0.270, 0.640], [0.170, 0.620], [0.130, 0.560], [0.110, 0.470], [0.018, 0.436]];
+    path(HEAD); x.fillStyle = lin(0.02, 0.3, 0.3, 0.64, [[0, '#7c8a80'], [0.5, '#56645a'], [1, '#2a332e']]); x.fill();
+    for (const pts of [[[0.176, 0.350], [0.250, 0.304], [0.284, 0.330], [0.276, 0.400], [0.200, 0.410]], [[0.130, 0.480], [0.200, 0.470], [0.224, 0.560], [0.160, 0.590]], [[0.216, 0.470], [0.286, 0.460], [0.280, 0.580], [0.232, 0.570]], [[0.170, 0.600], [0.270, 0.590], [0.262, 0.636], [0.180, 0.620]]]) { path(pts); x.strokeStyle = 'rgba(6,10,8,0.85)'; x.lineWidth = 2.6; x.stroke(); const cu = pts.reduce((s, p) => s + p[0], 0) / pts.length, cv = pts.reduce((s, p) => s + p[1], 0) / pts.length; for (const p of pts) { x.strokeStyle = 'rgba(206,226,214,0.3)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(...P(cu, cv)); x.lineTo(...P(p[0], p[1])); x.stroke(); } }
+    strokeQ(K, [0.024, 0.428], [0.080, 0.418], [0.170, 0.380], 'rgba(226,240,230,0.55)', 2.4); strokeQ(K, [0.292, 0.300], [0.320, 0.470], [0.276, 0.640], 'rgba(6,10,8,0.85)', 3.2);
+    x.fillStyle = '#060a08'; x.beginPath(); x.ellipse(...P(0.150, 0.400), 4, 3, 0, 0, 7); x.fill(); });
+  // the ram's thorns: along both edges of the blade, leaning forward, uneven
+  for (let i = 0; i < 9; i++) { const u = 0.030 + i * 0.010, s = 0.5 + i * 0.07; needle(K, u, 0.418 - i * 0.0016, -0.012 * s, -0.030 * s, 0.003, 'rgba(206,220,210,0.95)'); needle(K, u, 0.438 + i * 0.003, -0.012 * s, 0.028 * s, 0.003, 'rgba(206,220,210,0.95)'); }
+  // the shining eye: large; a pale mirror behind the pupil; it goes in the glow list, set clear of every plate and spine
+  fishEye(K, 0.214, 0.420, 34, '#bfe6d0', '#060a08', { pupil: 0.5 }); { const [cx, cy] = P(0.214, 0.420); const g = x.createRadialGradient(cx, cy, 2, cx, cy, 17); g.addColorStop(0, 'rgba(226,255,240,0.85)'); g.addColorStop(1, 'rgba(120,200,160,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, 17, 0, 7); x.fill(); glow.push([0.214, 0.420, 0.012, [190, 255, 220]]); }
+  jaws(K, [0.126, 0.560], [0.136, 0.590], [0.250, 0.610], { bend: 0.004, w: 4.4, lean: 0.002, bone: 'rgba(60,72,64,0.98)', bone2: 'rgba(110,126,116,0.98)', teeth: [...Array(14)].map((_, i) => [i % 2, 0.06 + i * 0.065, 0.012, 0.0012]) });
+  return relief(K.c, BODY, { zmax: 0.060, zedge: 0.008, thick: 0.6, eye: [0.214, 0.420], scales: [0.3, 0.2, 0.02, 0.03, 0.05], gloss: 0.8, glow });
+}
+PAINTED[2109] = { paint: paintGrenadierLegend, swim: 'eel', pec: [0.300, 0.520, [0.5, 0.58, 0.54]] };

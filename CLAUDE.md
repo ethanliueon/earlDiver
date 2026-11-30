@@ -810,6 +810,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   504, Brine-shore Cusk-eel 505 (salt crystals on its underside), Silt-walking Tripodfish 507, Steadylight Dragonfish
   508, Great Pale Snailfish 509. A pale fish with high gloss shows upright bands of glare: keep its gloss near 0.55-0.7
   and its relief's scale strength low. The Vent Skate 503 and the rays wait for a flat body of their own.
+- (7.18.11) Three legends that were still rushed or wrong painters now have shapes of their own: the Barreleye 104 (a
+  high glass bell above the back with motes of light adrift in it, burning lenses ringed with lights, pelvic ribbons),
+  the Gulper Eel 105 (the pouch held open on lit ribs: a cage of light; three whips with rose lamps), the Grenadier
+  2109 (a thorned bony ram, plated skull, a shining eye, a lateen sail, lamps hanging under the belly). The owner's own
+  legend drawings (the Swallower 2106, the Tripod 2110, the Coelacanth 108, the Blobfish 107, the Oarfish 54, the
+  Anglerfish 100) were NOT touched: he turned down a repaint of the Anglerfish before, so each waits for his word
+  (a repaint, or only skin detail through SKINS).
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
