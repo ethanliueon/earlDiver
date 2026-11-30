@@ -1123,6 +1123,15 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   of them. They're fine.") **No painted animal goes back to an old drawing**: the six switched in 7.27.1 (498, 500, 501,
   504, 505, 509) have their paintings again. This replaces the 7.27.1 list above. His drawings are made solid only for
   animals that have no painting at all.
+- (7.28.0, owner: "start with that [the bite]. And don't stop. After every batch, just keep going. Review your work, think
+  about it in my perspective, just keep going.") **The sharks that attack open their jaws** (`shark`'s paint(pose): j the
+  jaw from just parted to wide open; BITERS: 76, 78, 80, 82, 83, 256, 274, 188; BITE_SEQ: five pictures; `seqSwim: true`:
+  the frames only change the picture, the body goes on swimming by the shader). render.js picks the picture by c.jaw, so
+  the mouth opens and shuts with the attack itself. The snout lifts, the lower jaw is a slim wedge dropped below the
+  head's line (its hinge inside the head; a rounded one read as a puppet's jaw), gums and both rows of teeth rooted on
+  them, the gape cut out to the water. Bench: lab/bite.cjs; in the sea: lab/biojaw.cjs (jaws forced open and shut).
+  Not built: jaws for the morays, the sperm whale, the orca, the deep hunters and the billfish (they do not bite by jaw
+  in play, or only lunge).
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

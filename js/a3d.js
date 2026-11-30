@@ -89,11 +89,11 @@ function model(sp) {
   // its own, all of them on one shared sheet (so in memory it is one animal). The first pose is built now, the others one
   // at a time over the next frames (seqStep); until a pose is ready the nearest ready one is shown. To be baked to files.
   if (SQ0) { const cw = seqCell(sp, A.aspect), ch = Math.round(cw * A.aspect), n = SQ0.poses.length, cols = Math.floor(2048 / cw), rows = Math.ceil(n / cols), p2 = (v) => { let q = 64; while (q < v) q *= 2; return q; }, mk = () => { const c = document.createElement('canvas'); c.width = 2048; c.height = p2(rows * ch); return c; }; /* the sheet's sides are powers of two (WebGL 1 cannot scale down any other size: it drew black) */
-    if (BKr) { const m = BKr.meta; M.seq = Object.assign(SQ0, { fr: [], next: n }); M.mot = [3, 0, 0]; R.free(M.hFar); M.hFar = M.h; R.freeTex(M.tex); R.freeTex(M.nrm); M.tex = R.tex(BKr.a, 0); M.nrm = R.tex(BKr.nm, 1);
+    if (BKr) { const m = BKr.meta; M.seq = Object.assign(SQ0, { fr: [], next: n }); if (!PD.seqSwim) M.mot = [3, 0, 0]; R.free(M.hFar); M.hFar = M.h; R.freeTex(M.tex); R.freeTex(M.nrm); M.tex = R.tex(BKr.a, 0); M.nrm = R.tex(BKr.nm, 1);
       for (let k = 0; k < n; k++) { const Ak = k ? bakedArt(BKr, k) : A, cx = (k % m.cols) * m.cw, cy = Math.floor(k / m.cols) * m.ch; M.seq.fr[k] = { h: k ? R.mesh(shell(Ak.zAt, Ak.aAt, { gw, gh, w: 1, h: A.aspect, alongOf })) : M.h, uv: [(cx + 2) / m.W, (cy + 2) / m.H, (m.cw - 4) / m.W, (m.ch - 4) / m.H] }; } }
-    else { M.seq = Object.assign(SQ0, { cw, ch, cols, rows, alb: mk(), nrm: mk(), fr: [], next: 0, gw, gh, alongOf, aspect: A.aspect, paint: PD.paint }); M.mot = [3, 0, 0]; R.free(M.hFar); M.hFar = M.h; seqPut(M, A, M.h); PEND.push(M); } }
+    else { M.seq = Object.assign(SQ0, { cw, ch, cols, rows, alb: mk(), nrm: mk(), fr: [], next: 0, gw, gh, alongOf, aspect: A.aspect, paint: PD.paint }); if (!PD.seqSwim) M.mot = [3, 0, 0]; /* (7.28.0) seqSwim: the frames only change the picture (a jaw opening); the body still swims by the shader */ R.free(M.hFar); M.hFar = M.h; seqPut(M, A, M.h); PEND.push(M); } }
   if (BK && !BK.ready && !BK.failed) M.wait = BK;
-  if (M.seq) M.bell = [0, 1]; /* (7.26.4) a posed jelly's pulse is in its frames */
+  if (M.seq && !PD.seqSwim) M.bell = [0, 1]; /* (7.26.4) a posed jelly's pulse is in its frames */
   if (M.mot[0]) { M.swim = [0, 0, 1, 1]; if (M.cen.length < 3) M.cen = [M.cen[0], M.cen[1], 0]; M.cen = [M.cen[0], M.cen[1] * A.aspect, M.cen[2]]; M.split = [M.split[0], M.split[1], M.split[2] * (Math.abs(M.split[1]) > 0.9 ? A.aspect : 1)]; } /* (7.25.0) its own way of moving: no fish's wave at all; cen and an up-down split are given in picture heights */
   // (7.24.0, owner: a dolphin's fins vanished and came back; "have fish swim on a slant?") every swimmer is held a little
   // turned toward us (its head nearer, its back tipped our way), so its body has depth and its level parts (flukes,
