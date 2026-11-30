@@ -1215,6 +1215,11 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   the screen; the floor's own sand a little in shade with a speckle that slides with it, and two rows of the baked reef
   on it, larger (up to 1.45) and in shade; 1.5 of the camera's pace. From the floor's line down to it the sand is one
   floor, the play's own. A bare dark stretch of that ground reads as a void: keep it sand-coloured and under reef.
+- (7.30.5, owner: "the far texture is now unnecessary because we've added so much good detail") **The far layer is gone**
+  (its ground, its ridge pictures, their bake): flat one-tone cut-outs behind a reef that now has a foreground only
+  added clutter where fish are looked for, and cost a full-screen canvas a frame. Two layers remain: the play floor with
+  its baked pieces, and the foreground at the screen's foot. The pilot (7.30.0-7.30.5) is merged into
+  `claude/fish-mobile`; the branch `claude/reef-pilot` is finished with.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

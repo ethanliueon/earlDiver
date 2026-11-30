@@ -552,7 +552,6 @@ export class Renderer {
     }
     // distant parallax silhouettes (slope / cliffs far behind)
     this.drawFar(g, S, Sy, dayEff);
-    REEF.drawFar(ctx, g, cam, S, Sy, ppm, W, (d) => this.veilFor(d), dayEff ?? 1, H); /* (7.30.0) a far ridge of reef behind the play */
     this.drawBgAnimals(g, ppm, t); // (7.13.0, owner) far animals for depth
     // something very large, very far away
     if (g.farShadow && g.farShadow.fade > 0) {

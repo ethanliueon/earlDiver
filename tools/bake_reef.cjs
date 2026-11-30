@@ -23,11 +23,10 @@ const PIECES = [
   [8.5, 1.70, [[126, -2.2, 1.8, 0], [420, 2.6, 1.6, 0], [127, 0.0, 2.8, 1], [133, -3.1, 1.2, 1], [128, 2.0, 0.8, 1], [419, 3.3, 1.0, 1], [418, -1.6, 0.8, 1]]],
 ];
 const NEAR = [[[420, 0, 2.6]], [[126, 0, 3.0]], [[428, 0, 1.9]], [[419, -0.6, 2.2], [420, 1.0, 1.7]], [[123, -0.5, 1.5], [123, 0.6, 1.3]]];
-const FAR = [[127, 126, 416, 127, 420, 126, 133, 127, 415, 419, 127, 126], [126, 127, 420, 428, 127, 416, 126, 418, 127, 420, 126, 127], [416, 127, 126, 127, 133, 420, 127, 419, 126, 127, 415, 126]];
 (async () => { const out = path.join(__dirname, '..', 'assets', 'reef'); fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const p = await b.newPage(); p.on('pageerror', (e) => console.log('PAGEERR', e.message));
   await p.goto('http://localhost:8765/tools/a3d_test.html?ids=1&nobake'); await p.waitForFunction(() => window.__done, null, { timeout: 60000 });
-  const res = await p.evaluate(async ({ PIECES, NEAR, FAR }) => { const S = await import('/js/species.js'), A3 = await import('/js/a3d.js'), PX = 96, index = { px: PX, r: [], n: [], f: [] }, files = {};
+  const res = await p.evaluate(async ({ PIECES, NEAR }) => { const S = await import('/js/species.js'), A3 = await import('/js/a3d.js'), PX = 96, index = { px: PX, r: [], n: [], f: [] }, files = {};
     const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
     let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     // one painting, cut to its own edges: { c, w, h } at about 420 px wide
@@ -54,11 +53,6 @@ const FAR = [[127, 126, 416, 127, 420, 126, 133, 127, 415, 419, 127, 126], [126,
       rubble(x, W, gy + PX * 0.12, wm * 4); melt(c, gy); files['r' + k] = c.toDataURL('image/webp', 0.9); index.r.push({ w: c.width, h: c.height, gy }); });
     NEAR.forEach((items, k) => { const sc = 1.5, W = 4.2 * PX * sc, tall = Math.max(...items.map(([id, , w]) => { const A = art(id); return A.h / A.w * w * PX * sc; })), gy = Math.ceil(tall + 30), t = mk(W, gy + 10), tx = t.getContext('2d'); for (const [id, dx, w] of items) stamp(tx, id, W / 2 + dx * PX * sc, gy, w * PX * sc, 1, 'rgba(4,14,22,0.80)');
       const c = mk(W, gy + 10), x = c.getContext('2d'); x.filter = 'blur(3.5px)'; x.drawImage(t, 0, 0); x.filter = 'none'; const g = x.createLinearGradient(0, gy - PX * 0.5, 0, gy + 10); x.globalCompositeOperation = 'destination-out'; g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.6)'); x.fillStyle = g; x.fillRect(0, gy - PX * 0.5, W, PX); files['n' + k] = c.toDataURL('image/webp', 0.85); index.n.push({ w: c.width, h: c.height, gy, sc }); });
-    FAR.forEach((ids, k) => { seed = 900 + k; const FP = 40, W = 26 * FP, gy = 3.4 * FP, c = mk(W, gy + FP), x = c.getContext('2d'); x.fillStyle = '#b0b8b4'; x.beginPath(); x.moveTo(0, gy + FP); for (let i = 0; i <= 60; i++) { const u = i / 60; x.lineTo(u * W, gy - FP * 0.06); /* (7.30.3) no hill of its own: it stood out as a slab hanging in the water; the far ground is the game's */ } x.lineTo(W, gy + FP); x.fill();
-      ids.forEach((id, i) => { const u = (i + 0.5 + (rnd() - 0.5) * 0.5) / ids.length, A = art(id), w = (1.2 + rnd() * 1.6) * FP, t = mk(w + 2, A.h / A.w * w + 2), tx = t.getContext('2d'); tx.drawImage(A.c, 0, 0, w, A.h / A.w * w); tx.globalCompositeOperation = 'source-atop'; tx.fillStyle = 'rgba(176,184,180,0.86)'; tx.fillRect(0, 0, t.width, t.height); x.drawImage(t, u * W - w / 2, gy - t.height + 5); });
-      x.globalCompositeOperation = 'destination-out'; for (const sd of [0, 1]) { const g = x.createLinearGradient(sd ? W : 0, 0, sd ? W - FP * 3 : FP * 3, 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(sd ? W - FP * 3 : 0, 0, FP * 3, c.height); }
-      { const g = x.createLinearGradient(0, gy - FP * 0.2, 0, c.height); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)'); x.fillStyle = g; x.fillRect(0, gy - FP * 0.2, W, c.height); } /* its foot fades out */
-      files['f' + k] = c.toDataURL('image/webp', 0.85); index.f.push({ w: c.width, h: c.height, gy, px: FP }); });
-    return { files, index }; }, { PIECES, NEAR, FAR });
+    return { files, index }; }, { PIECES, NEAR });
   let kb = 0; for (const k in res.files) { const buf = Buffer.from(res.files[k].split(',')[1], 'base64'); kb += buf.length; fs.writeFileSync(path.join(out, k + '.webp'), buf); }
   res.index.v = Date.now().toString(36); fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify(res.index)); console.log(Object.keys(res.files).length, 'pictures', Math.round(kb / 1024), 'KB'); await b.close(); })();
