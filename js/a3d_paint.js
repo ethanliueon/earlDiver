@@ -6150,12 +6150,20 @@ PAINTED[53] = { paint: paintOpah, swim: 'row', pec: null };
 // (7.19.6) The tunas and mackerels, each from its own photograph (iNaturalist; the sheet oc1 in the scratchpad's refs/).
 // `tunaFins`: a tuna's set: a first back fin that folds into a groove, the second back fin and the belly fin as stiff
 // sickles, a row of small finlets behind each, keels on a narrow stalk, a hard crescent tail, a blade of a pectoral.
-function tunaFins(K, BODY, o) { const { x, path } = K, e = (u, s) => edgeAt(BODY, u, s) - s * 0.010, c = o.fin, f = `rgba(${c[0]},${c[1]},${c[2]},0.96)`, tc = o.tailCol || c, tf = `rgba(${tc[0]},${tc[1]},${tc[2]},0.96)`;
+function tunaFins(K, BODY, o) { const { x, path } = K, e = (u, s) => edgeAt(BODY, u, s) - s * 0.010, c = o.fin, f = `rgba(${c[0]},${c[1]},${c[2]},0.96)`, tc = o.tailCol || c, tf = `rgba(${tc[0]},${tc[1]},${tc[2]},0.86)`;
   spinyFin(K, BODY, o.d1[0], o.d1[1], o.d1[2], o.d1[3], o.spine || 'rgba(120,130,140,0.9)', o.d1col || `rgba(${c[0]},${c[1]},${c[2]},0.8)`, 0.02);
   // (owner, from the NOAA drawing) a sickle is a slim blade: it rises from a short root, bends and sweeps back to a fine point
-  const sick = (u, s, len, col) => { const r = e(u, s), L = len * (K.H / K.W); path([[u, r], [u + 0.022, r + s * len * 0.55], [u + 0.060 + L * 0.5, r + s * len * 0.90], [u + 0.070 + L * 1.5, r + s * len, 1], [u + 0.074 + L * 0.5, r + s * len * 0.74], [u + 0.052, r + s * len * 0.40], [u + 0.062, r]]); x.fillStyle = col; x.fill(); if (o.sickEdge) { x.strokeStyle = o.sickEdge; x.lineWidth = 1.6; x.stroke(); } };
-  sick(o.d2, -1, o.sick, o.sickCol || f); sick(o.an, 1, o.sick * 0.95, o.sickCol || f);
-  for (let i = 0; i < o.nf; i++) for (const s of [-1, 1]) { const u0 = (s < 0 ? o.d2 : o.an) + 0.095, u = u0 + i * (0.868 - u0) / o.nf, r = e(u, s), h = 0.034 * (1 - i / o.nf * 0.45); path([[u, r], [u + 0.024, r + s * h, 1], [u + 0.017, r]]); x.fillStyle = o.finlet || f; x.fill(); x.strokeStyle = 'rgba(10,14,20,0.7)'; x.lineWidth = 1.2; x.stroke(); } /* finlets: small sharp triangles leaning back, dark-edged */
+  // (owner, twice) a sickle grows out of the back: a broad root that flares smoothly into the body's line (never a stub set
+  // on it), narrowing as it bends and sweeps back to a fine point; part-clear, dusky at the root and warmer toward the
+  // tip, its rays just showing; col: [r, g, b] of its outer half
+  const sick = (u, s, len, col) => { const r = e(u, s) - s * 0.012, L = len * (K.H / K.W), tip = [u + 0.070 + L * 1.5, r + s * len];
+    const pts = [[u - 0.030, r], [u - 0.004, r + s * len * 0.16], [u + 0.022, r + s * len * 0.56], [u + 0.060 + L * 0.5, r + s * len * 0.90], [tip[0], tip[1], 1], [u + 0.078 + L * 0.55, r + s * len * 0.73], [u + 0.062, r + s * len * 0.40], [u + 0.082, r + s * len * 0.15], [u + 0.130, r]];
+    const g = x.createLinearGradient(...K.P(u + 0.03, r), ...K.P(tip[0], tip[1])); g.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},0.92)`); g.addColorStop(0.3, `rgba(${(c[0] + col[0]) >> 1},${(c[1] + col[1]) >> 1},${(c[2] + col[2]) >> 1},0.82)`); g.addColorStop(0.7, `rgba(${col[0]},${col[1]},${col[2]},0.72)`); g.addColorStop(1, `rgba(${col[0]},${col[1]},${col[2]},0.5)`);
+    path(pts); x.fillStyle = g; x.fill(); x.save(); path(pts); x.clip();
+    for (let i = 0; i < 9; i++) { const k = (i + 0.5) / 9; x.strokeStyle = `rgba(${Math.max(0, col[0] - 70)},${Math.max(0, col[1] - 70)},${Math.max(0, col[2] - 40)},0.3)`; x.lineWidth = 1.1; x.beginPath(); x.moveTo(...K.P(u - 0.02 + k * 0.13, r)); x.quadraticCurveTo(...K.P(u + 0.03 + k * 0.03, r + s * len * (0.62 - k * 0.2)), ...K.P(tip[0] - k * L * 0.9, tip[1] - s * len * k * 0.3)); x.stroke(); }
+    x.restore(); strokeQ(K, [u - 0.004, r + s * len * 0.16], [u + 0.030, r + s * len * 0.80], [tip[0], tip[1]], `rgba(${Math.max(0, col[0] - 90)},${Math.max(0, col[1] - 90)},${Math.max(0, col[2] - 50)},0.45)`, 1.4); /* the stiff leading edge */ };
+  sick(o.d2, -1, o.sick, o.sickCol || c.map((q) => Math.min(255, q + 30))); sick(o.an, 1, o.sick * 0.95, o.sickCol || c.map((q) => Math.min(255, q + 30)));
+  for (let i = 0; i < o.nf; i++) for (const s of [-1, 1]) { const u0 = (s < 0 ? o.d2 : o.an) + 0.095, u = u0 + i * (0.868 - u0) / o.nf, r = e(u, s), h = 0.034 * (1 - i / o.nf * 0.45); path([[u, r], [u + 0.024, r + s * h, 1], [u + 0.017, r]]); x.fillStyle = o.finlet || f; x.fill(); x.strokeStyle = 'rgba(10,14,20,0.55)'; x.lineWidth = 1; x.stroke(); } /* finlets: small sharp triangles leaning back, dark-edged */
   const T = o.tail, TP = [[0.878, 0.494], [0.915, 0.452], [0.986, 0.5 - T, 1], [0.948, 0.468], [0.926, 0.506], [0.948, 0.544], [0.986, 0.5 + T, 1], [0.915, 0.560], [0.878, 0.518]];
   path(TP); x.fillStyle = tf; x.fill(); x.save(); path(TP); x.clip(); rayFin(K, [0.888, 0.496], [0.888, 0.516], [0.995, 0.5 - T * 1.1], [0.995, 0.5 + T * 1.1], 26, { len: () => 1.1, w: 1.3, col: tc.map((q) => Math.min(255, q + 40)), web: 0, ray: 0.5 }); x.restore();
   path([[0.858, 0.498], [0.900, 0.490], [0.900, 0.522], [0.858, 0.514]]); x.fillStyle = f; x.fill(); /* the keel */
@@ -6172,7 +6180,7 @@ function tunaHead(K, g, t, b, line) { strokeQ(K, [g, t + 0.02], [g + 0.040, 0.50
 function paintTunaBluefin() {
   const K = canvasKit(39, 1024, 480), { x, P, fill, lin, inside, rnd, W, H } = K;
   const BODY = [[0.035, 0.510, 1], [0.090, 0.430], [0.200, 0.350], [0.340, 0.305], [0.480, 0.320], [0.640, 0.390], [0.790, 0.468], [0.880, 0.494, 1], [0.880, 0.518, 1], [0.790, 0.544], [0.640, 0.624], [0.480, 0.690], [0.340, 0.700], [0.200, 0.660], [0.090, 0.585]];
-  tunaFins(K, BODY, { fin: [40, 50, 64], d1: [0.300, 0.450, 11, 0.085], d2: 0.490, an: 0.540, sick: 0.120, sickCol: 'rgba(110,70,56,0.96)', nf: 9, finlet: 'rgba(206,180,60,0.96)', tail: 0.210, pelv: 'rgba(40,50,64,0.95)' });
+  tunaFins(K, BODY, { fin: [40, 50, 64], d1: [0.300, 0.450, 11, 0.085], d2: 0.490, an: 0.540, sick: 0.120, sickCol: [120, 80, 62], nf: 9, finlet: 'rgba(176,156,70,0.85)', tail: 0.210, pelv: 'rgba(40,50,64,0.95)' });
   fill(BODY, lin(0.4, 0.305, 0.4, 0.70, [[0, '#0a1422'], [0.30, '#1e3450'], [0.46, '#7c8c9c'], [0.75, '#c8d0d6'], [1, '#f2f2f0']]));
   inside(BODY, () => { tunaSkin(K, [0.035, 0.305, 0.88, 0.70], '6,12,22', '255,255,255');
     for (let i = 0; i < 60; i++) { const u = 0.3 + rnd() * 0.5, v = 0.54 + rnd() * 0.12; x.fillStyle = `rgba(240,244,248,${(0.14 + rnd() * 0.2).toFixed(2)})`; x.beginPath(); x.ellipse(...P(u, v), 4 + rnd() * 6, 7 + rnd() * 12, 0.1, 0, 7); x.fill(); }
@@ -6189,12 +6197,12 @@ PAINTED[39] = { paint: paintTunaBluefin, swim: 'stiff', pec: null };
 function paintTunaYellowfin() {
   const K = canvasKit(40, 1024, 640), { x, P, fill, lin, inside, rnd, W, H } = K;
   const BODY = [[0.035, 0.510, 1], [0.090, 0.440], [0.200, 0.375], [0.340, 0.345], [0.480, 0.355], [0.640, 0.410], [0.790, 0.474], [0.880, 0.494, 1], [0.880, 0.518, 1], [0.790, 0.540], [0.640, 0.604], [0.480, 0.660], [0.340, 0.672], [0.200, 0.640], [0.090, 0.580]];
-  tunaFins(K, BODY, { fin: [60, 70, 60], d1: [0.290, 0.440, 12, 0.085], d1col: 'rgba(214,186,60,0.85)', spine: 'rgba(120,110,50,0.95)', d2: 0.480, an: 0.530, sick: 0.250, sickCol: 'rgba(232,200,44,0.97)', sickEdge: 'rgba(150,120,20,0.8)', nf: 9, finlet: 'rgba(236,206,50,0.97)', tail: 0.200, tailCol: [150, 140, 60], pelv: 'rgba(214,186,60,0.95)' });
+  tunaFins(K, BODY, { fin: [60, 70, 60], d1: [0.290, 0.440, 12, 0.085], d1col: 'rgba(150,138,74,0.6)', spine: 'rgba(110,104,60,0.9)', d2: 0.480, an: 0.530, sick: 0.250, sickCol: [206, 178, 78], nf: 9, finlet: 'rgba(196,170,72,0.85)', tail: 0.200, tailCol: [112, 110, 74], pelv: 'rgba(170,150,80,0.8)' });
   fill(BODY, lin(0.4, 0.345, 0.4, 0.672, [[0, '#0c1830'], [0.26, '#1e3a66'], [0.40, '#d8b43c'], [0.50, '#c0c4c0'], [0.72, '#d8d0e0'], [0.9, '#ecdc9c'], [1, '#f4f0dc']]));
   inside(BODY, () => { tunaSkin(K, [0.035, 0.345, 0.88, 0.672], '8,16,32', '255,255,255');
     for (let i = 0; i < 22; i++) { const u = 0.300 + i * 0.025; for (let q = 0; q < 7; q++) if (rnd() < 0.75) { x.fillStyle = 'rgba(250,250,250,0.5)'; x.beginPath(); x.ellipse(...P(u + q * 0.0012, 0.540 + q * 0.015), 1.6, 3.2, 0, 0, 7); x.fill(); } } /* the broken vertical lines of pale dots */
     tunaHead(K, 0.235, 0.385, 0.64, 'rgba(8,16,32,0.6)'); x.fillStyle = lin(0.04, 0.5, 0.24, 0.5, [[0, 'rgba(226,196,70,0)'], [0.5, 'rgba(226,196,70,0.35)'], [1, 'rgba(226,196,70,0)']]); x.fillRect(0, H * 0.5, W * 0.24, H * 0.12); /* the cheek's gold */
-    tunaPec(K, 0.250, 0.515, 0.25, 0.060, 'rgba(120,110,50,0.96)'); strokeQ(K, [0.254, 0.512], [0.380, 0.526], [0.498, 0.572], 'rgba(226,196,70,0.8)', 2); });
+    tunaPec(K, 0.250, 0.515, 0.25, 0.060, 'rgba(70,72,56,0.9)'); strokeQ(K, [0.254, 0.512], [0.380, 0.526], [0.498, 0.572], 'rgba(190,170,90,0.6)', 1.6); });
   fishEye(K, 0.130, 0.490, 14, '#d8d0a0', '#04080c', { pupil: 0.55 });
   jaws(K, [0.036, 0.512], [0.044, 0.544], [0.136, 0.566], { bend: 0.003, w: 3.4, lean: 0.001, bone: 'rgba(40,60,90,0.98)', bone2: 'rgba(200,208,212,0.98)', teeth: [] });
   return relief(K.c, BODY, { zmax: 0.064, zedge: 0.008, thick: 0.7, eye: [0.130, 0.490], scaleK: 0.1, gloss: 0.85 });
@@ -6239,7 +6247,7 @@ PAINTED[261] = { paint: paintTunaAlbacore, swim: 'stiff', pec: null };
 function paintTunaBigeye() {
   const K = canvasKit(262, 1024, 496), { x, P, fill, lin, inside, rnd, W, H } = K;
   const BODY = [[0.035, 0.510, 1], [0.080, 0.420], [0.190, 0.340], [0.340, 0.300], [0.490, 0.320], [0.650, 0.395], [0.790, 0.470], [0.880, 0.494, 1], [0.880, 0.518, 1], [0.790, 0.544], [0.650, 0.620], [0.490, 0.690], [0.340, 0.705], [0.190, 0.670], [0.080, 0.590]];
-  tunaFins(K, BODY, { fin: [30, 36, 50], d1: [0.300, 0.450, 11, 0.090], d2: 0.490, an: 0.540, sick: 0.130, nf: 9, finlet: 'rgba(214,190,60,0.96)', tail: 0.200, pelv: 'rgba(30,36,50,0.95)' });
+  tunaFins(K, BODY, { fin: [30, 36, 50], d1: [0.300, 0.450, 11, 0.090], d2: 0.490, an: 0.540, sick: 0.130, nf: 9, finlet: 'rgba(184,164,70,0.85)', tail: 0.200, pelv: 'rgba(30,36,50,0.95)' });
   fill(BODY, lin(0.4, 0.30, 0.4, 0.705, [[0, '#080c16'], [0.30, '#1a2440'], [0.42, '#5e86c0'], [0.52, '#b4bcc6'], [0.8, '#dadee2'], [1, '#f2f2f0']]));
   inside(BODY, () => { tunaSkin(K, [0.035, 0.30, 0.88, 0.705], '4,8,16', '255,255,255');
     for (const u of [0.42, 0.52]) { x.fillStyle = 'rgba(250,250,250,0.2)'; x.beginPath(); x.ellipse(...P(u, 0.61), 10, 34, 0.1, 0, 7); x.fill(); }
@@ -6283,3 +6291,138 @@ function paintWahoo() {
   return relief(K.c, BODY, { zmax: 0.050, zedge: 0.008, thick: 0.75, eye: [0.130, 0.488], scaleK: 0, gloss: 0.9 });
 }
 PAINTED[52] = { paint: paintWahoo, swim: 'stiff', pec: null };
+
+// (7.19.7) The billfish and the mahi-mahi, each from its own photograph (iNaturalist; the sheet oc1 in the scratchpad's
+// refs/; the black marlin from published descriptions). `billTail`: a billfish's tail: two long narrow blades in a wide
+// crescent on a stalk with twin keels. `crescent`: a stiff curved fin (a marlin's back fin lobe, a pectoral, a belly fin).
+function billTail(K, col, T = 0.30, u = 0.890) { const { x, path } = K, TP = [[u - 0.012, 0.497], [u + 0.030, 0.440], [0.990, 0.5 - T, 1], [u + 0.062, 0.462], [u + 0.040, 0.506], [u + 0.062, 0.550], [0.990, 0.5 + T, 1], [u + 0.030, 0.572], [u - 0.012, 0.515]];
+  path(TP); x.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},0.97)`; x.fill(); x.save(); path(TP); x.clip(); rayFin(K, [u, 0.498], [u, 0.514], [0.999, 0.5 - T * 1.1], [0.999, 0.5 + T * 1.1], 26, { len: () => 1.1, w: 1.3, col: col.map((q) => Math.min(255, q + 44)), web: 0, ray: 0.5 }); x.restore();
+  for (const dv of [-0.010, 0.010]) { path([[u - 0.040, 0.506 + dv], [u, 0.500 + dv * 2.2], [u + 0.010, 0.506 + dv * 1.6], [u - 0.036, 0.512 + dv]]); x.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},0.97)`; x.fill(); } }
+function crescent(K, pts, col, edge) { const { x, path } = K; path(pts); x.fillStyle = col; x.fill(); if (edge) { x.strokeStyle = edge; x.lineWidth = 1.4; x.stroke(); } }
+function billSkin(K, box, dark, light) { const { x, P, rnd, W, H } = K, [u0, v0, u1, v1] = box;
+  for (let i = 0; i < 3000; i++) { const u = u0 + rnd() * (u1 - u0), v = v0 + rnd() * (v1 - v0); x.fillStyle = rnd() < 0.5 ? `rgba(${dark},${(0.04 + rnd() * 0.09).toFixed(3)})` : `rgba(${light},${(0.04 + rnd() * 0.10).toFixed(3)})`; x.fillRect(u * W, v * H, 1.6, 1.6); }
+  for (let i = 0; i < 220; i++) { const u = u0 + 0.2 + rnd() * (u1 - u0 - 0.26), v = v0 + rnd() * (v1 - v0); x.strokeStyle = `rgba(${light},${(0.05 + rnd() * 0.08).toFixed(3)})`; x.lineWidth = 1; x.beginPath(); x.moveTo(...P(u, v)); x.lineTo(...P(u + 0.02 + rnd() * 0.03, v + 0.002)); x.stroke(); } /* the long thin scales sunk in the skin */ }
+
+//   Swordfish (42, Xiphias gladius): a heavy round body ending in a long FLAT sword a third of its length; no scales
+//   and no pelvic fins at all; a tall stiff back fin like a shark's, a second tiny one at the tail; a huge blue eye;
+//   bronze-black back fading through a rosy grey to a dull pale belly; one wide keel
+function paintSwordfish() {
+  const K = canvasKit(42, 1024, 512), { x, P, path, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.004, 0.492, 1], [0.160, 0.486], [0.290, 0.470], [0.340, 0.430], [0.430, 0.380], [0.540, 0.380], [0.680, 0.420], [0.800, 0.474], [0.884, 0.496, 1], [0.884, 0.516, 1], [0.800, 0.536], [0.680, 0.590], [0.540, 0.630], [0.430, 0.630], [0.350, 0.590], [0.300, 0.530], [0.160, 0.504], [0.004, 0.500, 1]];
+  const C = [50, 46, 52], f = 'rgba(50,46,52,0.97)';
+  crescent(K, [[0.410, 0.390], [0.420, 0.250], [0.450, 0.150, 1], [0.470, 0.280], [0.520, 0.384]], f); /* the tall stiff back fin */
+  crescent(K, [[0.790, 0.470], [0.800, 0.440], [0.826, 0.436, 1], [0.814, 0.478]], f); crescent(K, [[0.770, 0.550], [0.790, 0.590, 1], [0.810, 0.546]], f);
+  crescent(K, [[0.600, 0.616], [0.620, 0.700], [0.660, 0.750, 1], [0.650, 0.640], [0.680, 0.594]], f);
+  billTail(K, C, 0.30);
+  fill(BODY, lin(0.4, 0.38, 0.4, 0.63, [[0, '#1a1614'], [0.3, '#4a3e3a'], [0.55, '#8c7c80'], [0.8, '#b8b0b0'], [1, '#d8d4d0']]));
+  inside(BODY, () => { billSkin(K, [0.004, 0.38, 0.884, 0.63], '10,8,8', '236,226,226');
+    x.fillStyle = lin(0, 0.49, 0, 0.50, [[0, 'rgba(20,16,14,0.7)'], [1, 'rgba(120,110,110,0.2)']]); x.fillRect(0, H * 0.47, W * 0.30, H * 0.05); strokeQ(K, [0.010, 0.496], [0.160, 0.495], [0.300, 0.498], 'rgba(200,190,186,0.5)', 1.4); /* the sword's flat edge */
+    strokeQ(K, [0.400, 0.410], [0.436, 0.510], [0.396, 0.610], 'rgba(10,8,8,0.6)', 2.2); strokeQ(K, [0.430, 0.470], [0.660, 0.486], [0.880, 0.506], 'rgba(10,8,8,0.3)', 1.2); });
+  crescent(K, [[0.420, 0.580], [0.470, 0.640], [0.500, 0.760, 1], [0.450, 0.660], [0.408, 0.606]], f); /* the pectoral, set low, hanging */
+  fishEye(K, 0.352, 0.476, 22, '#3c6c9c', '#04060a', { pupil: 0.56 });
+  jaws(K, [0.292, 0.508], [0.300, 0.532], [0.350, 0.552], { bend: 0.002, w: 3, lean: 0.0008, bone: 'rgba(60,52,54,0.98)', bone2: 'rgba(150,140,140,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.062, zedge: 0.006, thick: 0.75, eye: [0.352, 0.476], scaleK: 0, gloss: 0.75 });
+}
+PAINTED[42] = { paint: paintSwordfish, swim: 'stiff', pec: null };
+
+// a marlin's or sailfish's body: a round spear with a long bill, the head sloping up to a high shoulder
+const MARLIN = (sh) => [[0.004, 0.490, 1], [0.170, 0.484], [0.270, 0.470], [0.330, 0.420], [0.400, sh], [0.540, sh + 0.020], [0.700, 0.440], [0.820, 0.482], [0.890, 0.498, 1], [0.890, 0.514, 1], [0.820, 0.530], [0.700, 0.570], [0.540, 0.620], [0.400, 0.626], [0.340, 0.600], [0.290, 0.560], [0.240, 0.520], [0.200, 0.506, 1]];
+function marlinParts(K, BODY, o) { const { x, path } = K, e = (u, s) => edgeAt(BODY, u, s) - s * 0.008, f = `rgba(${o.fin[0]},${o.fin[1]},${o.fin[2]},0.97)`;
+  crescent(K, [[0.660, e(0.660, -1)], [0.680, e(0.660, -1) - 0.05], [0.730, e(0.700, -1) - 0.04, 1], [0.716, e(0.716, -1)]], f); crescent(K, [[0.660, e(0.660, 1)], [0.680, e(0.660, 1) + 0.05], [0.730, e(0.700, 1) + 0.04, 1], [0.716, e(0.716, 1)]], f);
+  crescent(K, [[0.560, e(0.560, 1)], [0.580, e(0.560, 1) + 0.10], [0.640, e(0.600, 1) + 0.13, 1], [0.620, e(0.620, 1) + 0.03], [0.640, e(0.640, 1)]], f);
+  for (let i = 0; i < 2; i++) strokeQ(K, [0.380 + i * 0.008, e(0.380, 1) - 0.006], [0.450, e(0.380, 1) + 0.09 + i * 0.02], [0.560 + i * 0.03, e(0.380, 1) + 0.16 + i * 0.03], f, 3.2 - i); /* the pelvic fins: two long thin rods */
+  billTail(K, o.fin, o.T || 0.30); }
+function marlinHead(K, o) { strokeQ(K, [0.372, 0.420], [0.410, 0.512], [0.366, 0.610], o.line, 2.2); strokeQ(K, [0.330, 0.450], [0.350, 0.520], [0.330, 0.590], o.line, 1.4);
+  fishEye(K, 0.300, 0.468, 14, o.iris, '#04060a', { pupil: 0.55 });
+  jaws(K, [0.196, 0.508], [0.210, 0.530], [0.300, 0.556], { bend: 0.002, w: 3, lean: 0.0008, bone: o.jaw, bone2: 'rgba(210,214,220,0.98)', teeth: [] }); }
+
+//   Indo-Pacific Sailfish (43, Istiophorus platypterus): the sail: its first back fin runs nearly the whole back and
+//   stands far taller than the body is deep, cobalt blue sprinkled with black spots, its rays showing; the body slim,
+//   dark blue above, silver-brown below, with rows of pale blue dots in bars down the flank; very long thin pelvic fins
+function paintSailfish() {
+  const K = canvasKit(43, 1024, 704), { x, P, path, fill, lin, inside, rnd, W, H } = K, BODY = MARLIN(0.440);
+  const e = (u, s) => edgeAt(BODY, u, s) - s * 0.008, FIN = [26, 44, 100];
+  { const top = [], n = 40; for (let i = 0; i <= n; i++) { const k = i / n, u = 0.340 + k * 0.330, h = 0.070 + 0.300 * Math.pow(Math.sin(Math.min(1, k * 1.15) * 3.14), 0.6) * (1 - k * 0.35); top.push([u + 0.02, e(u, -1) - h + Math.sin(i * 1.7) * 0.006]); }
+    const pts = [[0.340, e(0.340, -1)], ...top, [0.670, e(0.670, -1)]]; path(pts); x.fillStyle = lin(0.5, 0.1, 0.5, 0.5, [[0, '#16307c'], [1, '#101c4c']]); x.fill();
+    x.save(); path(pts); x.clip(); for (let i = 0; i < 44; i++) { const u = 0.342 + i * 0.0076; x.strokeStyle = 'rgba(110,140,220,0.5)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(...P(u, e(u, -1))); x.lineTo(...P(u + 0.024, 0.02)); x.stroke(); }
+    for (let i = 0; i < 90; i++) { x.fillStyle = 'rgba(4,6,20,0.8)'; x.beginPath(); x.ellipse(...P(0.36 + rnd() * 0.3, 0.14 + rnd() * 0.3), 3 + rnd() * 4, 3 + rnd() * 5, 0, 0, 7); x.fill(); } x.restore(); }
+  marlinParts(K, BODY, { fin: FIN, T: 0.27 });
+  for (let i = 0; i < 2; i++) strokeQ(K, [0.384 + i * 0.008, e(0.384, 1)], [0.470, e(0.384, 1) + 0.16 + i * 0.02], [0.640 + i * 0.03, e(0.384, 1) + 0.22 + i * 0.03], 'rgba(26,44,100,0.97)', 3 - i);
+  fill(BODY, lin(0.4, 0.40, 0.4, 0.68, [[0, '#0c1840'], [0.35, '#24407c'], [0.6, '#8c8c96'], [0.85, '#c8c0b4'], [1, '#e2dcd2']]));
+  inside(BODY, () => { billSkin(K, [0.004, 0.38, 0.89, 0.70], '6,10,30', '236,240,250');
+    for (let b = 0; b < 16; b++) { const u = 0.400 + b * 0.028; for (let q = 0; q < 8; q++) { x.fillStyle = 'rgba(150,200,250,0.75)'; x.beginPath(); x.ellipse(...P(u + q * 0.002 + (rnd() - 0.5) * 0.003, 0.462 + q * 0.018), 2.6, 3.4, 0, 0, 7); x.fill(); } } });
+  crescent(K, [[0.384, 0.580], [0.440, 0.620], [0.520, 0.650, 1], [0.450, 0.600], [0.390, 0.560]], 'rgba(20,34,84,0.97)');
+  marlinHead(K, { line: 'rgba(6,10,30,0.6)', iris: '#c0c8d0', jaw: 'rgba(26,40,90,0.98)' });
+  return relief(K.c, BODY, { zmax: 0.050, zedge: 0.006, thick: 0.75, scaleK: 0, gloss: 0.8 });
+}
+PAINTED[43] = { paint: paintSailfish, swim: 'stiff', pec: null, flut: 0.02, rip: [4, 16] };
+
+//   Atlantic Blue Marlin (44, Makaira nigricans; one leaping): the heaviest of the spears: a tall shoulder, a round
+//   thick bill; cobalt-black back, silver-white below, fifteen-odd pale blue bars of dots and dashes down the flank;
+//   the back fin a pointed lobe at the front, lower than the body is deep, then a long low run
+function marlinFin(K, BODY, h, fin, low = 0.030) { const { x, path } = K, e = (u) => edgeAt(BODY, u, -1) + 0.008, pts = [[0.376, e(0.376)], [0.392, e(0.376) - h * 0.7], [0.420, e(0.376) - h, 1], [0.440, e(0.440) - h * 0.45], [0.480, e(0.480) - low], [0.640, e(0.640) - low * 0.8], [0.650, e(0.650)]];
+  path(pts); x.fillStyle = `rgba(${fin[0]},${fin[1]},${fin[2]},0.95)`; x.fill(); x.save(); path(pts); x.clip(); for (let i = 0; i < 40; i++) { const u = 0.378 + i * 0.0068; x.strokeStyle = `rgba(${Math.min(255, fin[0] + 60)},${Math.min(255, fin[1] + 70)},${Math.min(255, fin[2] + 90)},0.4)`; x.lineWidth = 1.2; x.beginPath(); x.moveTo(...K.P(u, e(u))); x.lineTo(...K.P(u + 0.03, e(u) - h * 1.2)); x.stroke(); } x.restore(); }
+function paintMarlinBlue() {
+  const K = canvasKit(44, 1024, 512), { x, P, fill, lin, inside, rnd, W, H } = K, BODY = MARLIN(0.360), FIN = [18, 30, 70];
+  marlinFin(K, BODY, 0.170, FIN); marlinParts(K, BODY, { fin: FIN, T: 0.31 });
+  fill(BODY, lin(0.4, 0.36, 0.4, 0.63, [[0, '#060c20'], [0.36, '#16306c'], [0.56, '#8c98a8'], [0.8, '#d4d8dc'], [1, '#f0f0ee']]));
+  inside(BODY, () => { billSkin(K, [0.004, 0.36, 0.89, 0.63], '4,8,22', '240,244,252');
+    for (let b = 0; b < 15; b++) { const u = 0.410 + b * 0.031 + (rnd() - 0.5) * 0.006; for (let q = 0; q < 9; q++) { if (rnd() < 0.2) continue; x.fillStyle = 'rgba(150,196,246,0.6)'; x.beginPath(); x.ellipse(...P(u + q * 0.002, 0.395 + q * 0.020), 2.4, 3.6 + rnd() * 4, 0, 0, 7); x.fill(); } } });
+  crescent(K, [[0.384, 0.570], [0.450, 0.610], [0.540, 0.640, 1], [0.460, 0.590], [0.390, 0.550]], 'rgba(14,24,60,0.97)');
+  marlinHead(K, { line: 'rgba(4,8,22,0.6)', iris: '#b8c4d0', jaw: 'rgba(20,34,80,0.98)' });
+  return relief(K.c, BODY, { zmax: 0.064, zedge: 0.006, thick: 0.78, scaleK: 0, gloss: 0.8 });
+}
+PAINTED[44] = { paint: paintMarlinBlue, swim: 'stiff', pec: null };
+
+//   Striped Marlin (269, Kajikia audax; one working a bait ball): slimmer than the blue; its mark is a dozen or more
+//   bold, clean pale-blue stripes straight down the dark flank, lit up when it hunts; a tall pointed back fin, as high
+//   as the body is deep; a long slender bill
+function paintMarlinStriped() {
+  const K = canvasKit(269, 1024, 512), { x, P, fill, lin, inside, rnd, W, H } = K, BODY = MARLIN(0.390), FIN = [20, 30, 80];
+  marlinFin(K, BODY, 0.250, FIN, 0.040); marlinParts(K, BODY, { fin: FIN, T: 0.29 });
+  fill(BODY, lin(0.4, 0.39, 0.4, 0.63, [[0, '#080c24'], [0.4, '#1a2c70'], [0.62, '#7c88a0'], [0.82, '#d0d4da'], [1, '#f0f0ee']]));
+  inside(BODY, () => { billSkin(K, [0.004, 0.39, 0.89, 0.63], '4,8,24', '240,244,252');
+    for (let b = 0; b < 15; b++) { const u = 0.400 + b * 0.031 + (rnd() - 0.5) * 0.004, w = 0.0050 + rnd() * 0.002; x.fillStyle = `rgba(170,214,255,${(0.6 + rnd() * 0.25).toFixed(2)})`; x.beginPath(); x.moveTo(...P(u, 0.385)); x.bezierCurveTo(...P(u + 0.004, 0.44), ...P(u - 0.002, 0.52), ...P(u + 0.006, 0.590)); x.lineTo(...P(u + 0.006 + w * 0.6, 0.590)); x.bezierCurveTo(...P(u - 0.002 + w, 0.52), ...P(u + 0.004 + w, 0.44), ...P(u + w, 0.385)); x.closePath(); x.fill(); } });
+  crescent(K, [[0.384, 0.570], [0.450, 0.610], [0.540, 0.640, 1], [0.460, 0.590], [0.390, 0.550]], 'rgba(16,24,66,0.97)');
+  marlinHead(K, { line: 'rgba(4,8,24,0.6)', iris: '#b8c4d0', jaw: 'rgba(22,34,88,0.98)' });
+  return relief(K.c, BODY, { zmax: 0.056, zedge: 0.006, thick: 0.78, scaleK: 0, gloss: 0.8 });
+}
+PAINTED[269] = { paint: paintMarlinStriped, swim: 'stiff', pec: null };
+
+//   Black Marlin (270, Istiompax indica; from published descriptions: no photograph was fetched): the most massive
+//   shoulder of any marlin, a short heavy bill; slate blue-black above, silver-white below, almost unmarked; its back
+//   fin the lowest and roundest; its pectoral fins are rigid aerofoils that cannot fold flat: they stand out from the body
+function paintMarlinBlack() {
+  const K = canvasKit(270, 1024, 528), { x, P, fill, lin, inside, rnd, W, H } = K, FIN = [16, 20, 34];
+  const BODY = [[0.030, 0.490, 1], [0.180, 0.482], [0.270, 0.466], [0.330, 0.400], [0.400, 0.335], [0.540, 0.350], [0.700, 0.430], [0.820, 0.480], [0.890, 0.498, 1], [0.890, 0.514, 1], [0.820, 0.532], [0.700, 0.580], [0.540, 0.635], [0.400, 0.640], [0.340, 0.610], [0.290, 0.565], [0.240, 0.522], [0.200, 0.506, 1]];
+  marlinFin(K, BODY, 0.110, FIN, 0.024); marlinParts(K, BODY, { fin: FIN, T: 0.31 });
+  fill(BODY, lin(0.4, 0.335, 0.4, 0.64, [[0, '#06080e'], [0.4, '#1c2434'], [0.58, '#7e8690'], [0.8, '#cfd2d4'], [1, '#eeeeec']]));
+  inside(BODY, () => { billSkin(K, [0.03, 0.335, 0.89, 0.64], '2,4,8', '236,240,246');
+    for (let b = 0; b < 12; b++) { x.fillStyle = 'rgba(160,180,210,0.10)'; x.fillRect(W * (0.42 + b * 0.036), H * 0.38, W * 0.008, H * 0.2); } });
+  crescent(K, [[0.384, 0.560], [0.430, 0.640], [0.500, 0.740, 1], [0.460, 0.630], [0.408, 0.546]], 'rgba(14,18,30,0.97)'); /* the rigid pectoral, standing out */
+  marlinHead(K, { line: 'rgba(2,4,8,0.6)', iris: '#b4bcc4', jaw: 'rgba(24,30,46,0.98)' });
+  return relief(K.c, BODY, { zmax: 0.070, zedge: 0.006, thick: 0.8, scaleK: 0, gloss: 0.8 });
+}
+PAINTED[270] = { paint: paintMarlinBlack, swim: 'stiff', pec: null };
+
+//   Mahi-mahi (45, Coryphaena hippurus; a bull among a school): a long flat-sided blade, deepest at the head: the
+//   male's forehead is a tall blunt cliff; a single back fin runs from above the eye to the tail; electric green-gold
+//   flanks shading to blue on the back, scattered with small dark and blue spots; a deeply forked yellow tail
+function paintMahi() {
+  const K = canvasKit(45, 1024, 512), { x, P, path, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.040, 0.560, 1], [0.044, 0.420], [0.080, 0.320], [0.160, 0.290], [0.320, 0.320], [0.520, 0.380], [0.720, 0.450], [0.860, 0.490], [0.890, 0.496, 1], [0.890, 0.516, 1], [0.860, 0.520], [0.720, 0.560], [0.520, 0.620], [0.320, 0.670], [0.160, 0.690], [0.080, 0.650]];
+  const e = (u, s) => edgeAt(BODY, u, s) - s * 0.010, DF = [30, 70, 110];
+  softFin(K, [[0.110, e(0.110, -1)], [0.150, e(0.110, -1) - 0.095, 1], [0.500, e(0.500, -1) - 0.085], [0.860, e(0.860, -1) - 0.030], [0.860, e(0.860, -1)]], [0.110, e(0.110, -1)], [0.860, e(0.860, -1)], [0.150, e(0.110, -1) - 0.12], [0.900, e(0.860, -1) - 0.05], 60, DF, null);
+  softFin(K, [[0.520, e(0.520, 1)], [0.550, e(0.520, 1) + 0.060, 1], [0.860, e(0.860, 1) + 0.022], [0.860, e(0.860, 1)]], [0.520, e(0.520, 1)], [0.860, e(0.860, 1)], [0.540, e(0.520, 1) + 0.08], [0.900, e(0.860, 1) + 0.03], 30, [150, 150, 60], null);
+  softFin(K, [[0.878, 0.498], [0.930, 0.420], [0.990, 0.250, 1], [0.952, 0.506], [0.990, 0.760, 1], [0.930, 0.590], [0.878, 0.514]], [0.890, 0.500], [0.890, 0.512], [0.999, 0.24], [0.999, 0.77], 24, [140, 138, 76], null);
+  softFin(K, [[0.230, e(0.230, 1)], [0.270, e(0.270, 1)], [0.330, e(0.25, 1) + 0.12, 1], [0.270, e(0.25, 1) + 0.08]], [0.232, e(0.232, 1)], [0.268, e(0.268, 1)], [0.290, e(0.25, 1) + 0.13], [0.340, e(0.25, 1) + 0.12], 6, [40, 60, 70], null);
+  fill(BODY, lin(0.4, 0.29, 0.4, 0.69, [[0, '#0e4a6a'], [0.22, '#2a8a84'], [0.45, '#8cc050'], [0.7, '#d8d048'], [1, '#e8e4a8']]));
+  inside(BODY, () => { bassSkin(K, [0.04, 0.29, 0.89, 0.69], 0.21, '10,50,40', '250,255,200', 3.6);
+    spots(K, 150, [0.10, 0.34, 0.86, 0.64], 1.6, 3.4, 'rgba(14,50,90,0.75)', 1); spots(K, 70, [0.10, 0.34, 0.86, 0.60], 1.6, 3, 'rgba(80,190,240,0.8)', 1);
+    strokeQ(K, [0.200, 0.330], [0.240, 0.500], [0.196, 0.680], 'rgba(10,50,40,0.7)', 2.4); strokeQ(K, [0.210, 0.440], [0.280, 0.400], [0.360, 0.470], 'rgba(10,50,40,0.4)', 1.4); strokeQ(K, [0.360, 0.470], [0.620, 0.500], [0.888, 0.506], 'rgba(10,50,40,0.4)', 1.4); });
+  softFin(K, [[0.212, 0.540], [0.280, 0.520], [0.340, 0.600, 1], [0.280, 0.610], [0.216, 0.580]], [0.214, 0.544], [0.218, 0.576], [0.350, 0.560], [0.300, 0.630], 10, [60, 110, 110], null);
+  fishEye(K, 0.110, 0.500, 13, '#e8d870', '#0a1410', { pupil: 0.5 });
+  jaws(K, [0.040, 0.566], [0.046, 0.600], [0.130, 0.620], { bend: 0.004, w: 4, lean: 0.001, bone: 'rgba(60,120,90,0.98)', bone2: 'rgba(214,214,120,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.046, zedge: 0.006, thick: 0.4, eye: [0.110, 0.500], scaleK: 0.2, gloss: 0.8 });
+}
+PAINTED[45] = { paint: paintMahi, swim: 'tail', pec: null };

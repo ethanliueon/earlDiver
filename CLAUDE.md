@@ -901,6 +901,14 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   point (never fat hooks); finlets are small sharp dark-edged triangles (never blobs); the tail a tall slender
   crescent; the yellowfin's first back fin, pectoral, pelvic and tail carry its yellow too. Check a fin's colour and
   outline against the reference, part by part, before showing it. Painted: 202 of 579.
+- (7.19.7, owner on the yellowfin again: "the fins need more transparency and less neon yellow and more organic
+  shape", the fins' roots circled) **A fin grows out of the body**: its root is broad and flares smoothly into the
+  body's line, never a stub set on it; a fin is part-clear, dusky at the root and warmer toward the tip, its rays just
+  showing; its colour is muted (olive-yellow, not neon). `tunaFins`' sickles are built that way. Also painted:
+  Swordfish 42, Indo-Pacific Sailfish 43, Atlantic Blue Marlin 44, Striped Marlin 269, Black Marlin 270 (from
+  descriptions), Mahi-mahi 45 (`billTail`, `crescent`, `billSkin`, `MARLIN`, `marlinParts`, `marlinFin`,
+  `marlinHead`). Painted: 208 of 579. Left: 18 Open Ocean (herring, sardine, anchovy, flyingfish, sunfish, jacks,
+  remora, saury, houndfish...), the Reef Fish (83), Sharks & Rays (49), Seahorses (12), and everything not fish-shaped.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
