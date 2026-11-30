@@ -874,6 +874,10 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   is painted that way too. `wing` (a ray's wingbeat) is in the shader for the rays, not yet used. Test benches in the
   scratchpad's lab/: strip.cjs (sixteen frames of stroke and turn), diff.cjs (two moments laid over each other in red
   and cyan: what moved), floor.cjs (named animals put by the diver on the floor or in mid water).
+- (7.19.1) The flatfish, each from above from its photograph: Atlantic Halibut 63 and Pacific Halibut 64 (long
+  diamonds, crescent tails), Turbot 66 (round, speckled, bony knobs), Winter Flounder 306, Summer Flounder 307 (ringed
+  eye-spots), Common Sole 308 (from descriptions: the lookup returned another animal), Starry Flounder 309 (fins barred
+  like piano keys). `flatSkin`, `flatEyes` are their shared helpers. Painted: 157 of 579.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
