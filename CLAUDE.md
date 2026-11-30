@@ -1119,6 +1119,10 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   change would be worse. **A repainted hunter stays its solid self while it bites** (render.js); its jaws do not open yet.
   Not through WebGL still: corals, anemones, sponges and kelp, the three hunting squids, animals under about 8 px.
   The owner on scenery: lacklustre, the seabed flat, textures to improve, perhaps parallax (thoughts given, nothing built).
+- (7.27.2, owner, after seeing the twelve undocumented species side by side: "No, I like all your designs. Don't revert any
+  of them. They're fine.") **No painted animal goes back to an old drawing**: the six switched in 7.27.1 (498, 500, 501,
+  504, 505, 509) have their paintings again. This replaces the 7.27.1 list above. His drawings are made solid only for
+  animals that have no painting at all.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
