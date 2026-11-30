@@ -823,6 +823,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   fetched). The older painted fish (Common Fangtooth 510 and the Fangtooth 101, Humpback Anglerfish 513, the
   viperfish 102/2102, the Dragonfish 2103) now have their open mouths cut out to the water too (owner's rule), with a
   thin dark veil left for depth; their fins are still the older filled kind.
+- (7.18.13) Smallscale Slickhead 338, Shiny Loosejaw 526 and Escolar 272 painted alone. **Every deep-sea fish and shark
+  in the game now has its own painter** (about 150 since 7.18.3); nothing is left on the rushed family painters
+  (paintTorpedo, paintGrenadier, paintEel, paintGulper: dead code now, to be removed). What is NOT repainted: the
+  owner's own legend drawings (see 7.18.11); the rays and skates, the squids, octopuses, jellies, crabs, shrimps, worms
+  and other animals that are not fish-shaped (the renderer bends a picture along a fish's body: they need bodies of
+  their own, and their own behaviour); and the fish of the sunlit and twilight water above about 200 m (reef, open
+  ocean, cold water: several hundred), which still draw from their old pictures through the new renderer.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
