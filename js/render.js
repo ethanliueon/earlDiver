@@ -646,7 +646,7 @@ export class Renderer {
     const a3F = this.a3F = (this.a3F || 0) + 1, a3On = !this.noA3D && !NO_A3D && A3D.frameBegin(), a3S = Math.hypot(baseM.a, baseM.b) || 1;
     const a3V = this.veilFor(cam.y), a3W = [a3V.col[0] / 255, a3V.col[1] / 255, a3V.col[2] / 255], a3C = 0.7 * (g.dayEff ?? 1); /* (7.17.1, owner) the water's colour here (its edges and its haze take it); the surface's net of light on backs in the top 45 m by day */
     if (a3On) for (const c of g.fauna.list) {
-      if (c.variant || c.sqFx || c.jaw > 0.05 || !A3D.canDraw(c.sp)) continue;
+      if (c.variant || c.sqFx || (c.jaw > 0.05 && !A3D.painted(c.sp)) || !A3D.canDraw(c.sp)) continue; /* (7.27.0, owner: the biggest concern is everything in WebGL) a repainted hunter stays its solid self while it bites (before, it dropped to its old flat drawing for the moment its jaws opened); an unpainted one still shows its drawing's open jaw */
       if (!inView(c.x, c.y, c.len)) { if (a3F % 10 === 0 && fishDrawLen(c.len) * ppm >= (A3D.painted(c.sp) ? 8 : 16)) A3D.warm(c.sp); continue; } /* not in view yet: its body made ready, one kind at a time */
       const Ld = fishDrawLen(c.len) * ppm; if (Ld < (A3D.painted(c.sp) ? 8 : 16)) continue; /* a repainted kind from 8 px, so it is the same animal in the sea as in the journal */
       if (!glowOf(c) && !c.petLeg && !visible(c.x, c.y, fishDrawLen(c.len))) continue;
