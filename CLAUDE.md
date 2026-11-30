@@ -926,6 +926,19 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   219-222), morays and eels (23-26, 240-242), barracuda and trevallies (35-37), lionfish, stonefish, scorpionfish and
   frogfish (10, 11, 12, 245-247), small gobies and blennies (9, 234-238), sweeper 230, drum 232, batfish 239,
   trumpetfish and cornetfish (243, 244). Then Sharks & Rays (49), Seahorses (12), and everything not fish-shaped.
+- (7.20.4-7.20.6, owner: "these fish look good, continue") The rest of the reef through `plan` (sheets reef4-reef6 in
+  the scratchpad's refs/): angelfish (5, 189-193; `angel`, `DISC`), Moorish Idol 4, Orangespine Unicornfish 201,
+  Sailfin Tang 203, Orbicular Batfish 239, Great Barracuda 35, Giant and Bluefin Trevally 36, 37 (`JACK`,
+  `jackScutes`); boxfish, cowfish, puffers, porcupinefish (18, 219, 220, 221, 222, 19; `puff`, `ringSpots`), morays
+  and the ribbon eel (23, 24, 25, 240, 241, 242; `moray`); Red Lionfish 10, Reef Stonefish 11, Spotted and Leaf
+  Scorpionfish 245, 246, Giant and Warty Frogfish 12, 247 (`frog`; all five rest on the floor: fauna.js STAND),
+  Mandarinfish 9, gobies, jawfish and blennies (234-238; `small`), and from descriptions Glassy Sweeper 230, Spotted
+  Drum 232, Spotted Garden Eel 26, Trumpetfish 243, Cornetfish 244. A fin's drawn-out tip is a filled tapering blade
+  joined to the fin, never a loose stroked wire. **Every Reef Fish is painted** (303 of 579). Weakest, to be redone
+  alone: the two frogfish (they read as plain yellow fish: no upturned mouth, no arms to see), the stonefish (a blur
+  of warts), the lionfish (bars too even, the feather pectoral too small). The scratchpad's sp/todo.mjs and left.mjs
+  count only `PAINTED[id] =` lines: they miss everything registered through `plan(...)`; count those too.
+  Left: Sharks & Rays (49), Seahorses (12), and everything not fish-shaped (about 210).
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
