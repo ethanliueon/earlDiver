@@ -3906,8 +3906,10 @@ function stageAt(depth, o = {}) {
     if (best && !(wornInst(P, kind) && wornInst(P, kind).id === best)) { const q = giveItem(P, best); if (q) putOn(P, q.u); } }
   for (const k of ['lessonTrawl', 'lessonChamber', 'lessonAir', 'lessonTank']) P[k] = 'done';
   const e = g.earl; g.tut = null; g.lesson = null; g.tutFreeze = false; g.aboard = null; g.cabin = false; e.inSub = false;
-  if (g.world.floorAt(e.x) < depth + 30) { let hit = false; for (let d = 20; d < 6000 && !hit; d += 20) for (const s of [-1, 1]) if (!hit && g.world.floorAt(e.x + s * d) > depth + 40) { e.x += s * d; hit = true; } }
-  e.y = depth; e.vx = e.vy = 0; if (e.airMax) e.air = e.airMax; e.lampWanted = o.lamp !== false; e.lampAuto = false;
+  { const open = (x) => [-30, -15, 0, 15, 30].every((o2) => g.world.floorAt(x + o2) > depth + 40); /* (7.17.8) open water: deep enough 30 m to either side too (he was put against a cliff's face) */
+    if (!o.stay && !open(e.x)) { let hit = false; for (let d = 20; d < 6000 && !hit; d += 20) for (const s of [-1, 1]) if (!hit && open(e.x + s * d)) { e.x += s * d; hit = true; } } }
+  applySuit(e, P); e.o2Max = airMax(P); e.o2 = e.o2Max; /* (7.17.8, owner) the gear must reach him: a suit put on after the dive began did nothing (he was shown crushed in a starter suit), and his air is `o2` */
+  e.y = depth; e.vx = e.vy = 0; e.lampWanted = o.lamp !== false; e.lampAuto = false; g.pressWarned = false;
   return { x: e.x, y: e.y, suit: wornInst(P, 'suit') && wornInst(P, 'suit').id };
 }
 window.__earl = { stage: (d, o) => stageAt(d, o), die: (c, k) => die(c, k), get g() { return g; }, get touch() { return touch; }, get profile() { return profile; }, set profile(p) { profile = p; }, newProfile, startRun, renderer, SPECIES_BY_ID, ui, step: (dt) => update(dt), keys, pressed, hud, leaveSub: () => leaveSub(), boardDeck: () => boardDeck(), tapFish: (x, y) => tapFish(x, y), say: (t, at) => say(t, at) };

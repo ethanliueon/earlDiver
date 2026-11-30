@@ -701,6 +701,17 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   (not a cap on top), with huge paddle fins: paintBarreleye is wrong and is to be redone from the photo. Clips of play are
   recorded by holding the stick's vector (`__earl.touch.vec`) and saving frames; on foot below about 200 m the test diver's
   air must be held full (a real player is in the sub there; `stage` does not yet put him in one).
+- (7.17.8, owner) **The diver's lamp**: the beam leaves a wider lens (the cone's apex 1.5 m behind it), reaches 21 m and holds
+  its strength over the middle of its length (cone's `hold`); the light thrown back on the diver lies along his own body as
+  a soft ellipse that dies away on a long curve (a round patch showed as "a faint perfect circle": a linear radial fill has
+  an edge). **Marine snow**: each flake now moves its own way (own sinking pace, some hanging, a few rising, its own lean,
+  two slow meanders, one in sixteen darts and eases back, a slow set of the whole water that swings round); size 0.44 for
+  now. The owner wants it redesigned (tiny, denser, smarter layers, different by depth, never all falling together):
+  **being planned with him, build nothing more on the snow without a go.** **Clips for the owner**: never dither a GIF
+  (dithering drew a grid of dots in the dark that he took for the game's snow); this machine draws about 10 frames a second,
+  so a clip here is choppier than the game; stills are enough unless he asks. `stage` now applies the suit and air to the
+  diver in the water (before, a suit put on after the dive began did nothing and he was shown crushed) and looks for open
+  water 30 m to either side.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
