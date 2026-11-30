@@ -782,6 +782,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   Bigscale 485, Greater Argentine 519, Longnose Lancetfish 271, Daggertooth 456, Hammerjaw 522, Orange Roughy 74,
   Splendid Alfonsino 545, Black Scabbardfish 335, Shining Tubeshoulder 486. Contact sheets of twelve photographs:
   `python3 refs/sheet.py out.png "Genus species" ...`; `refs/mont.py` lays cached ones side by side.
+- (7.18.7) Eleven anglerfish and dragonfish, one at a time from photographs: Triplewart Seadevil 323, Atlantic
+  Footballfish 324 (worn bone plates with a thorn each, never shiny studs), Hairy Angler 325 (long free rays), Whipnose
+  Angler 326, Bulbous Dreamer 536, Kroyer's Deep-sea Angler 538, Illuminated Netdevil 537 (its lit tree of a barbel),
+  Wolftrap Angler 452, Ghostly Seadevil 453 (glass: half the picture given back to the water), Threadfin Dragonfish
+  447, Snaggletooth 488. Helpers: `esca` (an angler's bulb: it goes in the glow list, so it shines in the rooms and is
+  the animal's light in the sea), `fingerTail` (a deep angler's thick separate tail rays). Wet-skin highlights are
+  thin and faint; thick bright strokes read as worms.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
