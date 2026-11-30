@@ -909,6 +909,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   descriptions), Mahi-mahi 45 (`billTail`, `crescent`, `billSkin`, `MARLIN`, `marlinParts`, `marlinFin`,
   `marlinHead`). Painted: 208 of 579. Left: 18 Open Ocean (herring, sardine, anchovy, flyingfish, sunfish, jacks,
   remora, saury, houndfish...), the Reef Fish (83), Sharks & Rays (49), Seahorses (12), and everything not fish-shaped.
+- (7.20.0, owner: "can you do everything else?") **`fishPlan` / `plan(id, swim, {...})`** (a3d_paint.js): a fin-fish laid
+  out from its own numbers (outline, flank colours, each fin's place and size, skin, marks, eye, jaw), so a species is
+  a dozen lines read from its photograph instead of forty copied ones. Use it for ordinary fin-fish; odd animals and
+  legends still get a painter of their own. Check proportions on the sheet: body depth over length must match the
+  animal (the first herring and sardine came out half as deep as they are). The rest of the open ocean: Herring 48,
+  Sardine 49, Anchovy 50, Flyingfish 47, Rainbow Runner 263, Amberjack 264, Pilot Fish 265, Remora 266 and Ocean
+  Sunfish 46 (both from descriptions), Saury 267, Houndfish 268, and the Tarpon 38. Painted: 220 of 579.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
