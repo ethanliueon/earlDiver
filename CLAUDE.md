@@ -657,6 +657,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   and the fangtooths (paintFangtooth: common 510, and the legend 101: its front lower fangs grown up through its skull and
   out of its crown as tusks, spines on its head ridges, scars, an ember-lit lateral groove). A clear part (the dome) is
   painted as glass: what is inside, a pale film, the light on its curve. Painted: 27 of 579.
+- (7.17.4, owner) **A legend and its ordinary kind are different animals to look at, both ways**: a legend is never the
+  ordinary one enlarged, recoloured or given one extra detail (it has its own outline), and an ordinary one is never the
+  legend sized down. Nothing a legend carries may cover its own eye or look implausible (tusks through the skull: rejected).
+  The Fangtooth: a hunched armoured back under a ragged sail of spines, two short horns, an undershot jaw with fangs
+  splayed in front of the face, keeled plates with thorns, a torn tail, an ember-lit groove. The humpback anglerfish (513) has
+  its own painting (a black globe, a steep huge mouth of needle teeth, one small bulb), so the Anglerfish stays unlike it.
+  Look at a reference for every animal before painting it, and name it in the painter's comment.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
