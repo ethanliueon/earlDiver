@@ -1198,6 +1198,15 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   front of the crest**: the baked pieces, in shade, their feet 0.7-1.2 m below the floor's line and scaled never taller
   than that drop, passing at 1.25 of the camera's pace. Layers are rows of coral with their feet on lines close to the
   floor's own line, not invented masses of land.
+- (7.30.3, owner, on a marked screenshot: "more front layering ... the ground is a bit too low now ... I don't like the
+  hanging ridges in the distance ... a more defined ground line closer to the camera ... this near layer can cover a bit
+  of the mid layer, and can have parallax ... the far layer less parallax") js/reef.js: the far ground is 0.3-1.25 m
+  above the floor's line and passes at 0.4 of the camera's pace; its reef pictures have no hill of their own and are
+  drawn in upright strips, each with its foot on the far ground under it (a wide picture over sloping ground hung as a
+  slab). **The near layer is real ground**: sand like the floor's, a little in shade, a speckle of its own that slides
+  with it, a pale lip along its top and its shadow on the floor behind; 0.45-1.25 m below the floor's line, its reef
+  allowed up to half a metre over that line; 1.4 of the camera's pace. What failed before, so not again: a flat dark
+  bank (a void), lone dark shapes (shadows), a far strip of silhouettes with water under it (a gap).
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
