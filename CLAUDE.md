@@ -973,6 +973,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   swimmerets, legs, claws), 152, 153, 359, 360, 557, 558; `shrimp` (160, 367-370, 477, 479, 496, 497, 559, the amphipod
   493), `krill` (161, 371), `mantis` (159, 366), `isopod` (162 and the legend 2162: keeled, studded, scarred). A part
   drawn near the picture's edge is checked for being cut off (the lobsters' claws were).
+- (7.23.1, owner: "the lobsters look a bit too flat"; the hermit crab "better off facing the viewer") A lobster or shrimp is
+  never a plain sausage: the head shield is deeper than the tail and steps down to it, each tail ring's side plate hangs to
+  a point, and both claws reach out in front of the head as solid parts (`relief`'s `also`: extra polygons domed like the
+  body; anything outside the body is otherwise a thin sheet). The Halloween Hermit Crab 365 faces the viewer: the shell
+  behind, its dark mouth toward us, eyes on stalks, both claws in front, banded legs spread to each side. Octopuses
+  (`octo`, `arm`, `curl`, `cephEye`: 142-145, 344-348, 473, 561), the finned octopuses (`dumbo`: 146, 349, 474, 562, the
+  Dumbo 2146) and the vampire squids (150, the legend 2150). Cuttlefish and the small squids are next.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
