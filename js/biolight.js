@@ -69,6 +69,11 @@ export function bioPattern(sp) {
   P = { kind, pts: layout(kind, sp), c0, c1 }; CACHE.set(sp.id, P); return P;
 }
 
+// (7.17.1, owner) a repainted animal's lights are the organs of its painting (a3d.js hands them over when it builds the
+// body): the same places as the picture, small ones blinking and running as a viperfish's rows do, large ones (a lure, a
+// cheek lamp) steady; a point may carry its own colour (the dragonfish's red)
+export function setPainted(sp, pts) { const kind = 'viper', [c0, c1] = colourOf(kind, sp); CACHE.set(sp.id, { kind, pts, c0, c1, painted: true }); }
+
 // startles: a fish that bolts, a missed swing, a rare spontaneous display; each spreads to its neighbours by distance
 const EVENTS = [];
 export function bioStartle(x, y, t) { if (EVENTS.length > 24) EVENTS.shift(); EVENTS.push({ x, y, t }); }

@@ -72,19 +72,24 @@ function stateOf(g, s, inBag) {
 // (5.14.2) a tank's water, polished: light that falls in soft, uneven shafts and slowly drifts and breathes (no hard
 // edges), a sandy floor with pebbles and a shell or two, light rippling over the sand, fine sediment hanging in the
 // water, and a faint reflection on the glass. lit: 0 dark to 1 full (the tank's light setting)
+// (7.17.1, owner) the same shafts once more, over what swims in the tank: the light falls across the animals too, so they
+// sit in the water and not on it (call after the animals are drawn; k: how much of the shafts lies in front of them)
+export function tankRays(ctx, w, h, k = 0.5) { const L = tankWater.layer; if (!L || !L.width) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = k; ctx.drawImage(L, 0, 0, w, h); ctx.restore(); }
 export function tankWater(ctx, w, h, top, bot, t, lit = 1) {
   ctx.save();
   // the shafts: tall soft wedges of light, each its own width and lean, drawn on their own layer, then faded downward
   { const L = tankWater.layer || (tankWater.layer = document.createElement('canvas')), tr = ctx.getTransform(), sc = Math.hypot(tr.a, tr.b) || 1;
     const lw = Math.max(1, Math.round(w * sc)), lh = Math.max(1, Math.round(h * sc)); if (L.width !== lw || L.height !== lh) { L.width = lw; L.height = lh; }
     const lx = L.getContext('2d'); lx.setTransform(sc, 0, 0, sc, 0, 0); lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, w, h);
-    for (let k = 0; k < 5; k++) {
-      const sx = w * (0.08 + k * 0.21) + Math.sin(t * 0.13 + k * 1.7) * w * 0.04, sw = w * (0.05 + 0.05 * ((k * 37) % 5) / 5), lean = w * 0.1;
-      const a = (0.07 + 0.05 * Math.sin(t * 0.35 + k * 2.1)) * lit; if (a <= 0.005) continue;
-      lx.save(); lx.transform(1, 0, lean / bot, 1, 0, 0); // lean the whole shaft, its edges soft from side to side
-      const g1 = lx.createLinearGradient(sx - sw, 0, sx + sw, 0); g1.addColorStop(0, 'rgba(210,236,240,0)'); g1.addColorStop(0.5, `rgba(210,236,240,${a.toFixed(3)})`); g1.addColorStop(1, 'rgba(210,236,240,0)');
-      lx.fillStyle = g1; lx.fillRect(sx - sw, 0, sw * 2, bot); lx.restore();
-    }
+    // (7.17.1, owner) light from the surface as it really falls: three broad faint shafts, each leaning its own way and
+    // widening as it sinks, with thin brighter rays inside that drift and fade on their own (never even vertical bands)
+    const wedge = (x0, wt, wb, lean, a) => { if (a <= 0.004) return; const xb = x0 + lean; const g1 = lx.createLinearGradient(xb - wb, 0, xb + wb, 0); g1.addColorStop(0, 'rgba(206,232,232,0)'); g1.addColorStop(0.5, `rgba(206,232,232,${a.toFixed(3)})`); g1.addColorStop(1, 'rgba(206,232,232,0)');
+      lx.fillStyle = g1; lx.beginPath(); lx.moveTo(x0 - wt, 0); lx.lineTo(x0 + wt, 0); lx.lineTo(xb + wb, bot); lx.lineTo(xb - wb, bot); lx.closePath(); lx.fill(); };
+    for (let k = 0; k < 3; k++) {
+      const sx = w * (0.16 + k * 0.33 + 0.05 * Math.sin(k * 5.3)) + Math.sin(t * 0.09 + k * 1.7) * w * 0.05, lean = w * (0.10 + 0.05 * Math.sin(k * 2.9 + 1)) + Math.sin(t * 0.07 + k) * w * 0.015, bw = w * (0.05 + 0.03 * ((k * 37) % 5) / 5);
+      const a = (0.045 + 0.025 * Math.sin(t * 0.23 + k * 2.1)) * lit; wedge(sx, bw * 0.5, bw * 1.9, lean, a);
+      for (let j = 0; j < 4; j++) { const q = j / 3 - 0.5 + 0.12 * Math.sin(t * 0.17 + k * 3.1 + j * 1.9), aj = (0.05 + 0.05 * Math.sin(t * (0.31 + j * 0.07) + k * 1.3 + j * 2.7)) * lit;
+        wedge(sx + q * bw * 0.9, bw * 0.05, bw * (0.13 + 0.07 * ((j * 3 + k) % 3)), lean + q * bw * 2.6, aj); } }
     const fade = lx.createLinearGradient(0, 0, 0, bot); fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(0.75, 'rgba(0,0,0,0.35)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
     lx.globalCompositeOperation = 'destination-in'; lx.fillStyle = fade; lx.fillRect(0, 0, w, h);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(L, 0, 0, w, h); ctx.restore(); }
@@ -833,6 +838,7 @@ export class TankRoom {
       this.drawFish(ctx, g, s, a, L, false);
       if (hits) hits.push({ s, x: a.x, y: a.y, r: Math.max(16, L * 0.6) });
     }
+    tankRays(ctx, w, h, 0.55);
     if (L0.tint) { ctx.fillStyle = L0.tint; ctx.fillRect(0, 0, w, h); }
     // (3.0.26) in the dim, a deep animal's own light shows: a soft glow on each one that has it
     if (L0.glow) for (const s of g.subTank) {
@@ -1103,7 +1109,7 @@ export class TankRoom {
     // (7.15.0, owner) a swimming animal is a solid body: it turns through the view (some toward the glass, some away), bends
     // into its turn, swims as its kind does and is lit from above; if the new renderer cannot draw it, the old drawing
     if (a.side === undefined) a.side = Math.random() < 0.5 ? 1 : -1;
-    let done = false; if (A3D.canDraw(sp)) { ctx.save(); ctx.scale(1, Math.abs(sy) < 0.1 ? 0.1 * Math.sign(sy || 1) : sy); done = A3D.draw(ctx, sp, L, { face: a.face, side: a.side, phase: a.phase, vit: a.vit ?? 1, time: this.t, dim: this.dimLight }); ctx.restore(); }
+    let done = false; if (A3D.canDraw(sp)) { ctx.save(); ctx.scale(1, Math.abs(sy) < 0.1 ? 0.1 * Math.sign(sy || 1) : sy); done = A3D.draw(ctx, sp, L, { face: a.face, side: a.side, phase: a.phase, vit: a.vit ?? 1, time: this.t, dim: this.dimLight, water: this.dimLight ? [0.04, 0.14, 0.18] : [0.10, 0.34, 0.40], haze: 0.06 + 0.30 * (a.dz ?? (a.dz = Math.random())), rim: 0.75 }); /* (7.17.1) each keeps its own distance behind the glass: further back, more water over it */ ctx.restore(); }
     if (!done) { ctx.scale(-f, Math.abs(sy) < 0.1 ? 0.1 * Math.sign(sy || 1) : sy);
     drawSpecies(ctx, sp, L, a.phase, lerp(0.15, 1, a.vit ?? 1), 0); }
     ctx.restore();

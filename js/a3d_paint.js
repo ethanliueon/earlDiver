@@ -84,7 +84,7 @@ function relief(c, BODY, o = {}) {
   nx.putImageData(id, 0, 0);
   // (WebGL 1 only smooths a picture at every size when its sides are powers of two)
   const sq = (src, n) => { const o = document.createElement('canvas'); o.width = o.height = n; o.getContext('2d').drawImage(src, 0, 0, n, n); return o; };
-  return { albedo: sq(c, 1024), normal: sq(nc, 512), zAt, aAt, aspect: H / W };
+  return { albedo: sq(c, 1024), normal: sq(nc, 512), zAt, aAt, aspect: H / W, glow: GL };
 }
 
 // ---------------------------------------------------------------- the emperor angelfish (Pomacanthus imperator), adult
@@ -317,7 +317,7 @@ function paintDragonfish() {
   K.lights(BODY, 0.255, 0.900, (u) => 0.528 - (u - 0.16) * 0.075 + Math.max(0, 0.3 - u) * 0.16, 30, 3.0, '#8fd8f0', glow, { group: 3, jitter: 0.010 });
   inside(BODY, () => { let sd = 91; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); for (let i = 0; i < 60; i++) { const u = 0.05 + rnd() * 0.86, v = 0.34 + rnd() * 0.2; x.fillStyle = 'rgba(150,210,230,0.5)'; x.fillRect(...P(u, v), 1.6, 1.6); } });
   // (7.16.1, owner) the red light sits behind the jaws, at the cheek under and behind the eye
-  x.fillStyle = '#ff4a30'; x.beginPath(); x.ellipse(...P(0.196, 0.470), 13, 7, 0.25, 0, 7); x.fill(); glow.push([0.196, 0.470, 0.015]);
+  x.fillStyle = '#ff4a30'; x.beginPath(); x.ellipse(...P(0.196, 0.470), 13, 7, 0.25, 0, 7); x.fill(); glow.push([0.196, 0.470, 0.015, [255, 74, 48]]);
   // (7.16.1, owner) the fangs defined: the mouth's dark behind them, each a separate curved needle with a lit edge, few
   // and uneven, the longest at the front of the lower jaw
   inside(BODY, () => { x.fillStyle = '#010102'; x.beginPath(); x.moveTo(...P(0.024, 0.450)); x.quadraticCurveTo(...P(0.100, 0.372), ...P(0.170, 0.470)); x.quadraticCurveTo(...P(0.100, 0.612), ...P(0.030, 0.545)); x.closePath(); x.fill(); });

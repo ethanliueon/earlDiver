@@ -637,6 +637,21 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   **Agreed next (owner):** deep-first repaint; about 120 new deep species by habitat; an ordinary version of every legend
   (no new legends; today's legends go far into fantasy and stay oversized); corals, clams, sponges and tube worms become
   uncatchable scenery baked into the seabed; the diver and the sub may move to WebGL where it makes sense.
+- (7.17.1, owner) **In the water, not on it** (the new renderer looked drawn over the water): each animal takes the water's
+  colour at its turning edges (uRim) and by the water lying over it (uHaze: in a tank each keeps its own distance behind the
+  glass, a.dz; in the sea the depth's veil); the surface's net of light plays on backs in the top 45 m by day; a tank's
+  shafts are slanted, widening wedges with thin rays inside (tankWater) and fall across the animals too (tankRays, drawn
+  after them). **A repainted animal's lights are its painting's organs** (relief's glow list -> biolight.js setPainted): the
+  sea's points sit where the picture has them; a point may carry its own colour. **A legend's organs burn**: never under
+  half strength, closer together, and they hold against the eye's setting and a lamp.
+- (7.17.2, owner: design much, render little) **Three ways to draw an animal** (a3d.js render, o.lod or by its size on
+  screen): near (journal pictures, big animals: fine relief, sheen, the surface's net of light, breathing organs), middle
+  (no net of light), far (under 70 px: the picture on a body of a sixth of the triangles, plain light). **Tests stage the
+  diver with `window.__earl.stage(depth, { lamp })`** (main.js stageAt: deepest suit, largest tank, lessons done, open water
+  found): never screenshot an under-geared diver (the game blurs, warns and kills). **62 deep species added** (ids 510-571,
+  data/species_more.js: an ordinary kind for each legend that had none but the oarfish, owlfish and deep-sea smelts,
+  whalefish, dreamers, lanternsharks, cusk-eels, vent and slope crabs, deep jellies and stars); they use existing bodies
+  until painted. New species are made with a script from a template species' look plus overrides, never by hand-copying.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

@@ -3897,7 +3897,20 @@ window.addEventListener('actdown', (ev) => {
 }, true);
 
 // debug hooks for automated testing
-window.__earl = { die: (c, k) => die(c, k), get g() { return g; }, get touch() { return touch; }, get profile() { return profile; }, set profile(p) { profile = p; }, newProfile, startRun, renderer, SPECIES_BY_ID, ui, step: (dt) => update(dt), keys, pressed, hud, leaveSub: () => leaveSub(), boardDeck: () => boardDeck(), tapFish: (x, y) => tapFish(x, y), say: (t, at) => say(t, at) };
+// (7.17.1, owner) for tests and screenshots: the diver in open water at a depth, as a geared player would be there (the
+// deepest-rated suit, the largest tank, lamp as asked, lessons done, the tutorial off), so nothing blurs, warns or kills
+// him while the picture is taken. Past the best suit's 1,300 m take the sub.
+function stageAt(depth, o = {}) {
+  const P = profile, K = kitOf(P);
+  for (const [kind, key] of [['suit', 'press'], ['tank', 'air']]) { let best = null; for (const id in ITEMS) if (ITEMS[id].kind === kind && !ITEMS[id].retired && (!best || (ITEMS[id][key] || 0) > (ITEMS[best][key] || 0))) best = id;
+    if (best && !(wornInst(P, kind) && wornInst(P, kind).id === best)) { const q = giveItem(P, best); if (q) putOn(P, q.u); } }
+  for (const k of ['lessonTrawl', 'lessonChamber', 'lessonAir', 'lessonTank']) P[k] = 'done';
+  const e = g.earl; g.tut = null; g.lesson = null; g.tutFreeze = false; g.aboard = null; g.cabin = false; e.inSub = false;
+  if (g.world.floorAt(e.x) < depth + 30) { let hit = false; for (let d = 20; d < 6000 && !hit; d += 20) for (const s of [-1, 1]) if (!hit && g.world.floorAt(e.x + s * d) > depth + 40) { e.x += s * d; hit = true; } }
+  e.y = depth; e.vx = e.vy = 0; if (e.airMax) e.air = e.airMax; e.lampWanted = o.lamp !== false; e.lampAuto = false;
+  return { x: e.x, y: e.y, suit: wornInst(P, 'suit') && wornInst(P, 'suit').id };
+}
+window.__earl = { stage: (d, o) => stageAt(d, o), die: (c, k) => die(c, k), get g() { return g; }, get touch() { return touch; }, get profile() { return profile; }, set profile(p) { profile = p; }, newProfile, startRun, renderer, SPECIES_BY_ID, ui, step: (dt) => update(dt), keys, pressed, hud, leaveSub: () => leaveSub(), boardDeck: () => boardDeck(), tapFish: (x, y) => tapFish(x, y), say: (t, at) => say(t, at) };
 
 // leaving the page: whatever has changed is written to the slot at once
 function saveNow() { if (!profile) return; if (g.mode === 'play') syncProfile(); saveProfile(profile); flushSave(); }

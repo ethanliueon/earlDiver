@@ -163,12 +163,12 @@ function emitOrgans(out, c, x, y, Ld, tilt, t, every = 1) {
   bioLevels(P, c, t, st, c._lit || 0, LV);
   // (7.9.18, owner) never a line: on a small fish only the organs that keep a clear gap on screen show (a few pixels long, a
   // lanternfish shows two or three points, not a dash); the brightest win the place
-  const n0 = out.length, gap = 2.6;
+  const n0 = out.length, leg = LEGENDARY.has(c.sp.id) ? 1 : 0, gap = leg ? 1.6 : 2.6; /* (7.17.1, owner) a legend's organs burn: never fainter than half, closer together, and seen even beside a lamp (below) */
   for (let i = 0; i < P.pts.length; i += every) { const k = LV[i]; if (!(k > 0.015)) continue; const [u, v, sz] = P.pts[i];
     const px = x + fx * u * Ld + bx * v * Ld, py = y + fy * u * Ld + by * v * Ld; let near = -1;
     for (let j = n0; j < out.length; j++) { const q = out[j], dx = q[0] - px, dy = q[1] - py; if (dx * dx + dy * dy < gap * gap) { near = j; break; } }
     if (near >= 0) { if (out[near][2] < k) out[near] = [px, py, k, sz, out[near][4]]; continue; }
-    out.push([px, py, k, sz, (P.kind === 'loosejaw' && i === 1) ? P.c1 : P.c0]); }
+    out.push([px, py, leg ? Math.min(1, 0.5 + k * 1.2) : k, sz, P.pts[i][4] || ((P.kind === 'loosejaw' && i === 1) ? P.c1 : P.c0), leg]); }
 }
 function bioLevel(c, t, kind) {
   const n = fbm1(t * 0.32 + (c.wob || 0) * 13.7, 2, 41); let k;
@@ -644,6 +644,7 @@ export class Renderer {
     // 0.3-0.8 s by its size (toward or away from us, by chance), bends into the turn and swims as its kind does. Smaller
     // ones, squid, an open jaw and anything it cannot build keep their old drawing.
     const a3F = this.a3F = (this.a3F || 0) + 1, a3On = !this.noA3D && !NO_A3D && A3D.frameBegin(), a3S = Math.hypot(baseM.a, baseM.b) || 1;
+    const a3V = this.veilFor(cam.y), a3W = [a3V.col[0] / 255, a3V.col[1] / 255, a3V.col[2] / 255], a3C = 0.7 * (g.dayEff ?? 1); /* (7.17.1, owner) the water's colour here (its edges and its haze take it); the surface's net of light on backs in the top 45 m by day */
     if (a3On) for (const c of g.fauna.list) {
       if (c.variant || c.sqFx || c.jaw > 0.05 || !A3D.canDraw(c.sp)) continue;
       if (!inView(c.x, c.y, c.len)) { if (a3F % 10 === 0 && fishDrawLen(c.len) * ppm >= (A3D.painted(c.sp) ? 8 : 16)) A3D.warm(c.sp); continue; } /* not in view yet: its body made ready, one kind at a time */
@@ -654,7 +655,7 @@ export class Renderer {
       const tk = c._yt0 != null ? (t - c._yt0) / dur : 2, face = tk < 1 ? c._yfrom * (1 - 2 * tk * tk * (3 - 2 * tk)) : c.dir > 0 ? 1 : -1;
       const sx = S(c.x), sy = Sy(c.y), lit = this.litAt(sx, sy) > 0.3, V = lit ? null : this.veilFor(c.y); let lamp = null;
       if (lit) { const lx = g.earl.x - c.x, ly = -(g.earl.y - c.y), ll = Math.hypot(lx, ly) || 1; lamp = [lx / ll, ly / ll]; } /* (7.14.0) in a lamp's light: its own colours, its sheen from the lamp's side */
-      const cell = A3D.frameAdd(c.sp, Ld * a3S, { face, side: c._ys || 1, phase: c.phase, vit: c.tired > 0 ? 0.4 : 1, time: t, sea: true, veil: V && V.a > 0 ? [V.col[0], V.col[1], V.col[2], V.a] : null, lamp });
+      const cell = A3D.frameAdd(c.sp, Ld * a3S, { face, side: c._ys || 1, phase: c.phase, vit: c.tired > 0 ? 0.4 : 1, time: t, sea: true, water: a3W, haze: V ? V.a : 0, rim: lit ? 0.25 : 0.7, caus: a3C * clamp(1 - c.y / 45, 0, 1), lamp });
       if (cell) { c._a3 = cell; c._a3f = a3F; c._a3face = face; }
     }
     for (const c of g.fauna.list) {
@@ -4752,7 +4753,7 @@ export class Renderer {
       let bright = 0;
       for (const p of this.orgPts || []) {
         const [x, y, lv, sz, col] = p; if (x < -10 || x > this.W + 10 || y < -10 || y > this.H + 10) continue;
-        let k = lv * eye * gain / (1 + 9 * this.litAt(x, y)); if (k < 0.02) continue;
+        let k = p[5] ? lv * Math.max(eye, 0.85 * (1 - 0.88 * HUSH)) * gain / (1 + 2.5 * this.litAt(x, y)) : lv * eye * gain / (1 + 9 * this.litAt(x, y)); if (k < 0.02) continue; /* (7.17.1) a legend's lights hold against the eye's setting and a lamp */
         if (k > 0.6 && ++bright > 40) k = 0.6; // never a blaze: only a few bright flashes at once
         const core = Math.max(0.7 + 0.45 * ed, ppm * 0.017 * sz * (1 + 0.35 * ed)), hr = Math.max(1.5 + 1.2 * ed, ppm * 0.055 * sz * (1 + 0.4 * ed));
         ctx.fillStyle = rgbStr(col, Math.min(0.5, 0.42 * k)); ctx.beginPath(); ctx.arc(x, y, hr, 0, TAU); ctx.fill(); // the faintest halo

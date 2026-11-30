@@ -1,5 +1,5 @@
 import { money } from './economy.js';
-import { tankWater } from './tankroom.js';
+import { tankWater, tankRays } from './tankroom.js';
 import { rarityStars, rarityCls, rarityCol, livesOnBottom, isSessile } from './specimens.js';
 // The aquarium gallery, walked aboard the Margaret: one big lit tank, every animal in it together (a deep
 // one lives here well enough if it came up healthy). Tap one for its brass tag: its name, how it is doing (Happy after five
@@ -302,12 +302,13 @@ export class Gallery {
         if (k === this.open) { ctx.strokeStyle = 'rgba(200,230,220,0.45)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.ellipse(0, 0, L * 0.62, L * 0.32, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
         if (dead) { ctx.scale(1, -1); ctx.globalAlpha = 0.85; if (d.variant) drawVariantFish(ctx, sp, d.variant, L, 0); else drawSpecies(ctx, sp, L, 0, 0, 0); xEyes(ctx, L, sp); }
         else { const f = Math.abs(a.face) < 0.1 ? 0.1 * Math.sign(a.face || 1) : a.face; if (a.side === undefined) a.side = Math.random() < 0.5 ? 1 : -1;
-          if (!(!d.variant && A3D.canDraw(sp) && A3D.draw(ctx, sp, L, { face: a.face, side: a.side, phase: a.ph, vit: clamp(d.cond ?? 1, 0.3, 1), time: a.ph }))) { ctx.scale(-f, 1); if (d.variant) drawVariantFish(ctx, sp, d.variant, L, a.ph); else drawSpecies(ctx, sp, L, a.ph, press ? 0.9 : 0.6, 0); } } /* (7.16.0) a solid, lit body that turns; the old drawing if the new renderer cannot */
+          if (!(!d.variant && A3D.canDraw(sp) && A3D.draw(ctx, sp, L, { face: a.face, side: a.side, phase: a.ph, vit: clamp(d.cond ?? 1, 0.3, 1), time: a.ph, dim: press || A.light !== 'day', water: press ? [0.03, 0.10, 0.14] : A.light === 'day' ? [0.20, 0.42, 0.44] : [0.05, 0.16, 0.20], haze: 0.06 + 0.30 * (a.dz ?? (a.dz = Math.random())), rim: 0.75 }))) { ctx.scale(-f, 1); if (d.variant) drawVariantFish(ctx, sp, d.variant, L, a.ph); else drawSpecies(ctx, sp, L, a.ph, press ? 0.9 : 0.6, 0); } } /* (7.16.0) a solid, lit body that turns; the old drawing if the new renderer cannot */
         ctx.restore();
         if (k === this.open) { const el = this.over.querySelector('.gl-tag'); if (el) { el.style.left = `${clamp(a.sx + L * 0.35, 150, G.W - 150)}px`; el.style.top = `${a.sy + 30 > G.H - 220 ? a.sy - 230 : a.sy - L * 0.25 + 30}px`; } } // (4.5.0) the tag follows its fish
         if (d.famous && !dead) { ctx.fillStyle = '#f0d070'; ctx.font = '10px serif'; ctx.textAlign = 'center'; ctx.fillText('★', a.sx, a.sy - L * 0.32 - 4); }
         if (d.name) { ctx.fillStyle = 'rgba(230,236,230,0.75)'; ctx.font = '12px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(d.name, a.sx, a.sy + L * 0.32 + 12); }
       });
+      if (!press) { ctx.save(); ctx.translate(r.x, r.y); tankRays(ctx, r.w, r.h, 0.5); ctx.restore(); } /* (7.17.1) the shafts fall across the animals too */
       if (!press && light.tint) { ctx.fillStyle = light.tint; ctx.fillRect(r.x, r.y, r.w, r.h); }
       if (press) { const vg = ctx.createRadialGradient(r.x + r.w / 2, r.y + r.h * 0.45, r.w * 0.2, r.x + r.w / 2, r.y + r.h * 0.45, r.w * 0.9); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.38)'); ctx.fillStyle = vg; ctx.fillRect(r.x, r.y, r.w, r.h); }
       ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(r.x, r.y, r.w, 5);

@@ -45,7 +45,7 @@ void main() {
 const FS = `
 precision mediump float;
 varying vec3 vN, vP, vL; varying vec2 vUV; varying float vSide;
-uniform float uMode, uTime, uFlash, uTwo, uCaus, uFog, uAlpha, uDetail; // uDetail: 0 a speck on screen .. 1 large (fine relief and glints only show on a large animal: small, they flicker)
+uniform float uMode, uTime, uFlash, uTwo, uCaus, uFog, uAlpha, uDetail, uHaze, uRim, uLod; /* uLod: 0 near (everything), 1 middle (no surface net of light), 2 far (see below) */ /* (7.17.1) uHaze: how much water lies between it and the eye; uRim: the water's colour taken at its turning edges */ // uDetail: 0 a speck on screen .. 1 large (fine relief and glints only show on a large animal: small, they flicker)
 uniform vec3 uCam, uLamp, uLampCol, uAmbTop, uAmbLow, uWater, uColA, uColB, uColC;
 uniform sampler2D uTex, uNrm;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -94,12 +94,14 @@ void main() {
   } else if (uMode < 2.5) {     // a painted animal: its picture, its own surface relief
     vec4 t = texture2D(uTex, vUV, -0.9); if (t.a < 0.5) discard; /* (7.17.0) a step sharper than the mip the size asks for: small in the sea, its marks blurred away */
     alb = t.rgb; a = 1.0;
+    if (uLod < 1.5) { /* (7.17.2, owner) far: the picture on the body's plain shape, no fine relief, sheen or light organs to work out */
     vec3 nm = texture2D(uNrm, vUV).xyz * 2.0 - 1.0; nm.xy *= uDetail; nm = normalize(nm);
     // the relief is painted for the near side; the far side is its mirror
     vec3 T = normalize(vec3(N.z, 0.0, -N.x) * sign(vSide)), B = vec3(0.0, 1.0, 0.0);
     N = normalize(N * nm.z + T * nm.x + B * nm.y);
     float gl0 = texture2D(uNrm, vUV).a; emis = smoothstep(0.90, 0.97, gl0); // (7.16.0) a light organ: painted at full gloss, it gives its own light
     spec = (0.10 + 0.55 * min(gl0, 0.88)) * (0.25 + 0.75 * uDetail); wet = 42.0;
+    }
   } else if (uMode < 3.5) {     // a fin: thin, darker toward its free edge, a little light through it
     float tip = smoothstep(uColC.x, uColC.y, uColC.z > 0.5 ? u : v);  // toward the tip, or (a tail) toward the trailing edge
     alb = mix(uColA, uColB, tip);
@@ -121,10 +123,14 @@ void main() {
   float c1 = vnoise(vP.xz * 6.3 + vec2(uTime * 0.35, uTime * 0.21)), c2 = vnoise(vP.xz * 8.9 - vec2(uTime * 0.27, uTime * 0.33) + 4.0);
   float caus = uCaus * max(N.y, 0.0) * smoothstep(0.80, 1.0, 1.0 - abs(c1 - c2) * 2.2) * 0.55;
   float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+  if (uLod > 1.5) { caus = 0.0; sp = 0.0; }
   vec3 col = alb * (hemi * (1.0 + caus * 1.6) + uLampCol * dif * att) + uLampCol * sp * att + uAmbTop * rim * 0.35 * max(N.y * 0.5 + 0.5, 0.0);
-  col = mix(col, alb * 1.25, emis);
+  col = mix(col, alb * (1.25 + 0.5 * sin(uTime * 1.3 + u * 31.0)), emis); /* (7.17.1) a light organ gives its own light, breathing slowly along the row */
   float fog = 1.0 - exp(-uFog * length(uCam - vP));
   col = mix(col, uWater, clamp(fog, 0.0, 1.0));
+  // (7.17.1, owner) it sits in the water, not on it: its edges turn into the water's colour and the water between dulls it
+  col = mix(col, uWater * (0.55 + 0.45 * (N.y * 0.5 + 0.5)), clamp(rim * uRim, 0.0, 0.85));
+  col = mix(col, uWater, uHaze);
   gl_FragColor = vec4(col, a * uAlpha);
 }`;
 

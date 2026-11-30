@@ -8,6 +8,7 @@ import { makeGL, M4, pose, shell, sheet } from './a3d_gl.js';
 import { PAINTED, SWIM, swimOf } from './a3d_paint.js';
 import { drawSpecies, speciesBox, setIconHook } from './creatures_draw.js';
 import { projected, widthOf } from './body_proj.js';
+import { setPainted } from './biolight.js';
 import { hasBody } from './bodies.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -47,31 +48,39 @@ function model(sp) {
   let M = MODELS.get(sp.id); if (M) { M.used = ++tick; return M; }
   const PD = PAINTED[sp.id]; let A; if (PD) { A = PD.paint(); const B = speciesBox(sp); A.span = B.w / 0.93; } else A = artFromDrawing(sp);
   const head = PD ? 0.12 : 0.18, gw = 44, gh = Math.max(10, Math.round(44 * A.aspect));
-  M = { h: R.mesh(shell(A.zAt, A.aAt, { gw, gh, w: 1, h: A.aspect, alongOf: (ux) => Math.max(0, (ux - head) / (1 - head)) })), tex: R.tex(A.albedo, 0), nrm: R.tex(A.normal, 1), aspect: A.aspect, span: A.span, swim: SWIM[swimOf(sp)] || SWIM.tail, used: ++tick, pec: null, pecCol: null };
+  const alongOf = (ux) => Math.max(0, (ux - head) / (1 - head)), fw = 18, fh = Math.max(6, Math.round(18 * A.aspect));
+  M = { h: R.mesh(shell(A.zAt, A.aAt, { gw, gh, w: 1, h: A.aspect, alongOf })), hFar: R.mesh(shell(A.zAt, A.aAt, { gw: fw, gh: fh, w: 1, h: A.aspect, alongOf })), /* (7.17.2) the far body: a sixth of the triangles */ tex: R.tex(A.albedo, 0), nrm: R.tex(A.normal, 1), aspect: A.aspect, span: A.span, swim: SWIM[swimOf(sp)] || SWIM.tail, used: ++tick, pec: null, pecCol: null };
   if (PD && PD.pec) { const [pu, pv, col] = PD.pec; M.pecCol = col; M.pec = [1, -1].map((s) => { const z0 = s * (A.zAt(pu, pv) + 0.004), hx = 0.5 - pu, hy = (0.5 - pv) * A.aspect, A0 = [hx, hy + 0.03, z0], B0 = [hx, hy - 0.035, z0], T = [hx - 0.15, hy - 0.03, z0 + s * 0.075];
     return R.mesh(sheet((k) => [A0[0] + (T[0] - A0[0]) * k, A0[1] + (T[1] - A0[1]) * k + 0.03 * Math.sin(k * Math.PI), A0[2] + (T[2] - A0[2]) * k], (k) => [B0[0] + (T[0] - B0[0]) * k, B0[1] + (T[1] - B0[1]) * k - 0.03 * Math.sin(k * Math.PI), B0[2] + (T[2] - B0[2]) * k], 8, () => 0.15, 0.03)); }); }
+  if (PD && A.glow && A.glow.length && !M.org) { const leg = sp.id >= 2000 ? 1.3 : 1; M.org = true; /* (7.17.1) its painted organs are its lights in the sea: [along, across, size, group, colour] in the body's own lengths */
+    setPainted(sp, A.glow.map(([u, v, r, col]) => [(0.5 - u) * A.span, (v - 0.5) * A.aspect * A.span, clamp(r * 90, 0.4, 1.3) * leg, r > 0.009 ? 2 : 0, col || null])); }
   MODELS.set(sp.id, M);
-  if (MODELS.size > MAX) { let old = null; for (const [k, q] of MODELS) if (q !== M && (!old || q.used < old[1].used)) old = [k, q]; if (old) { R.free(old[1].h); R.freeTex(old[1].tex); R.freeTex(old[1].nrm); if (old[1].pec) old[1].pec.forEach(R.free); MODELS.delete(old[0]); } }
+  if (MODELS.size > MAX) { let old = null; for (const [k, q] of MODELS) if (q !== M && (!old || q.used < old[1].used)) old = [k, q]; if (old) { R.free(old[1].h); R.free(old[1].hFar); R.freeTex(old[1].tex); R.freeTex(old[1].nrm); if (old[1].pec) old[1].pec.forEach(R.free); MODELS.delete(old[0]); } }
   return M;
 }
 
 // One animal into the cell (x, y from the canvas's lower left; w x h) of the hidden canvas. Lpx: its picture's span there.
 //   o.face  1 facing right .. -1 facing left; between, it is turning through the view (o.side: toward or away from us)
 //   o.phase its place in its stroke; o.vit 0 spent .. 1 lively; o.dim the room's light low; o.time seconds
-//   o.sea   the open sea: plain even light (the scene's own light map darkens it after), no caustics; o.veil [r, g, b, a]
-//           the water's tint laid over it; o.lamp [x, y] the way to a lamp that lights it (its sheen comes from there)
+//   o.sea   the open sea: light from above (the scene's own light map darkens it after); o.water [r, g, b] 0..1 the water's
+//           colour, o.haze 0..1 how much of it lies over the animal, o.rim how far its edges take it, o.caus the surface's
+//           net of light on its back; o.lamp [x, y] the way to a lamp that lights it (its sheen comes from there)
 function render(M, x, y, w, h, Lpx, o) {
   const gl = R.gl, face = clamp(o.face ?? 1, -1, 1), side = o.side || 1, yaw = (1 - face) / 2 * Math.PI * side, vit = o.vit ?? 1, t = o.time || 0;
   gl.viewport(x, y, w, h); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
-  const VP = [2 * Lpx / w, 0, 0, 0, 0, 2 * Lpx / h, 0, 0, 0, 0, -0.5, 0, 0, 0, 0, 1], dim = o.dim ? 0.45 : 1, sea = !!o.sea, v = o.veil, lp = o.lamp;
+  // (7.17.2, owner: design much, render little) three ways to draw the same animal, by how large it is seen (or as asked, o.lod):
+  // near (a journal picture, a big animal: fine relief, sheen, the surface's net of light, breathing organs), middle (the
+  // same without the net of light), far (under 70 px: the picture on a body of a sixth of the triangles, plain light, no pectorals)
+  const lod = o.lod ?? (Lpx < 70 ? 2 : Lpx < 200 ? 1 : 0);
+  const VP = [2 * Lpx / w, 0, 0, 0, 0, 2 * Lpx / h, 0, 0, 0, 0, -0.5, 0, 0, 0, 0, 1], dim = o.dim ? 0.45 : 1, sea = !!o.sea, lp = o.lamp;
   const [aT, aH, wk, hz] = M.swim, ph = (o.phase || 0) * hz * 3.4, bend = Math.sin(Math.abs(yaw)) * 0.5 * side * (face > 0 ? 1 : -1) * (Math.abs(face) < 0.98 ? 1 : 0);
   R.set({ uVP: VP, uCam: [0, 0, 1000], uLamp: lp ? [lp[0] * 3, lp[1] * 3, 2.2] : [-0.5, 1.4, 3.2], uLampCol: sea ? (lp ? [0.42, 0.42, 0.4] : [0.2, 0.2, 0.2]) : [0.5 * dim, 0.5 * dim, 0.46 * dim],
-    uAmbTop: sea ? [1.14, 1.14, 1.14] : [0.86 * dim, 0.9 * dim, 0.94 * dim], uAmbLow: sea ? [0.78, 0.8, 0.82] : [0.34 * dim, 0.4 * dim, 0.46 * dim],
-    uWater: v ? [v[0] / 255, v[1] / 255, v[2] / 255] : [0, 0, 0], uFog: v && v[3] > 0 ? -Math.log(1 - Math.min(0.9, v[3])) / 1000 : 0, uCaus: o.dim || sea ? 0 : 0.5, uTime: t,
-    uModel: pose(0, 0, 0, yaw, 0, 0, 1), uSwim: [ph, aT * (0.35 + 0.65 * vit), aH * vit, wk], uBend: bend, uFlut: 0, uPulse: 0, uMode: 2, uTwo: 0, uAlpha: 1, uFlash: 0, uDetail: clamp((Lpx - 60) / 240, 0, 1) });
+    uAmbTop: sea ? [1.24, 1.24, 1.24] : [0.86 * dim, 0.9 * dim, 0.94 * dim], uAmbLow: sea ? [0.56, 0.6, 0.64] : [0.34 * dim, 0.4 * dim, 0.46 * dim],
+    uWater: o.water || [0, 0, 0], uFog: 0, uHaze: o.haze || 0, uRim: o.rim || 0, uCaus: lod > 0.5 ? 0 : o.caus ?? (o.dim || sea ? 0 : 0.5), uTime: t,
+    uLod: lod, uModel: pose(0, 0, 0, yaw, 0, 0, 1), uSwim: [ph, aT * (0.35 + 0.65 * vit), aH * vit, wk], uBend: bend, uFlut: 0, uPulse: 0, uMode: 2, uTwo: 0, uAlpha: 1, uFlash: 0, uDetail: clamp((Lpx - 60) / 240, 0, 1) });
   R.bindTex(M.tex, 0, 'uTex'); R.bindTex(M.nrm, 1, 'uNrm');
-  gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); R.draw(M.h); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-  if (M.pec) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); R.draw(lod > 1.5 ? M.hFar : M.h); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+  if (M.pec && lod < 1.5) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     R.set({ uMode: 3, uTwo: 1, uFlut: 1.6 * (0.4 + 0.6 * vit), uColA: M.pecCol, uColB: M.pecCol.map((c) => Math.min(1, c * 1.1)), uColC: [0.2, 1.0, 0], uAlpha: 0.15 }); for (const p of M.pec) R.draw(p);
     gl.depthMask(true); gl.disable(gl.BLEND); }
 }
@@ -120,4 +129,4 @@ export function frameBlit(ctx, cell) { const dw = cell.w / cell.k, dh = cell.h /
 setIconHook((sp, w, h, pad) => { if (!PAINTED[sp.id] || !ready()) return null;
   let M; try { M = model(sp); } catch (e) { return null; }
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), L = Math.min(w * (1 - pad * 2), h * (1 - pad * 2) / Math.max(0.2, M.aspect * 0.86)) / M.span; /* fitted to the painting itself */
-  x.translate(w / 2, h / 2); return draw(x, sp, L, { face: -0.9, side: -1, phase: 0.6, vit: 0.6, time: 1.3 }) ? c : null; });
+  x.translate(w / 2, h / 2); return draw(x, sp, L, { face: -0.9, side: -1, phase: 0.6, vit: 0.6, time: 1.3, lod: 0 }) ? c : null; });
