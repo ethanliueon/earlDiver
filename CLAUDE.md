@@ -761,6 +761,14 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   stalk). The glasshead (534) and the mirrorbelly (535) went back to their old drawings until painted; the legend
   Barreleye (104) still uses the wrong first painter and is to get its own shape. A long fish is painted on a 1024 x 512
   canvas (canvasKit's W, H). Several fish are painted before one version is tested and pushed.
+- (7.18.4) Eleven more, each alone from its photograph (iNaturalist; contact sheets in the scratchpad's refs/): Bristlemouth
+  (327), Veiled Anglemouth (525), California Headlightfish (532), Northern Smoothtongue (517), Stout Blacksmelt (516, as
+  they come up: skinned, a few black scale pockets left), Goiter Blacksmelt (518), Baird's Slickhead (520), Stoplight
+  Loosejaw (320: the lower jaw a bare frame painted outside the body, the water showing through it), Boa Dragonfish (528),
+  Highfin Dragonfish (487), Black Swallower (106: the stomach sack is part-clear with the meal inside). A part that must
+  be seen through (a dome, a sack, a jaw frame) is thinned with 'destination-out' at partial strength, then its contents
+  are painted solid. Never give a scale or a speck its own random red, green and blue (it made rainbow scales): one
+  random brightness for all three. The legend Swallower (2106) is still its crude old drawing: it needs its own painting.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
