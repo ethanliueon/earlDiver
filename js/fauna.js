@@ -943,7 +943,7 @@ export class Fauna {
       if (v > sp) { c.vx *= sp / v; c.vy *= sp / v; }
       c.vy *= 0.97;
       const ox = c.x, oy = c.y;
-      { const jm = JETTERS[c.sp.v.s] && !(c.still > 0.3) ? jetMul(c) : 1; c.x += c.vx * dt * jm; c.y += c.vy * dt * jm; } /* (7.26.1) an octopus, squid or cuttlefish goes in surges: fast on the squeeze of its jet, slow on the glide (the same clock as its posed swim, render.js seqT) */
+      { const jm = JETTERS[c.sp.v.s] && !(c.still > 0.3) && !(c.sp.v.s === 'octopus' && !(c.fleeT > 0) && fl - c.y < 1.8) /* walking the floor it does not jet */ ? jetMul(c) : 1; c.x += c.vx * dt * jm; c.y += c.vy * dt * jm; } /* (7.26.1) an octopus, squid or cuttlefish goes in surges: fast on the squeeze of its jet, slow on the glide (the same clock as its posed swim, render.js seqT) */
       const lim = surf + 0.35 + c.len * 0.15 + (school ? 0 : (c.wob % 1) * 0.9); // (2.6.6) each its own ceiling: never all in one row
       if (c.y < lim) { c.y = lim; if (c.vy < 0) c.vy = 0; }
       // never inside rock: a step into the seabed, a wall or a boulder is undone and the animal turns

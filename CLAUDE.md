@@ -1096,6 +1096,10 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   the top of a3d_paint.js: a helper used by a painter above its own declaration stops the whole file loading.
   92 animals baked, 23 MB. Left on the shader of 7.25.0 by choice: stars, urchins, cucumbers, shells, slugs and tube
   worms (they only creep; their soft parts sway), seahorses (the back fin's flutter), the hermit crab, isopods, sea spider.
+- (7.26.5) **An octopus on the floor walks on its arms** (OCTO_SEQ crawl 8 and sit 4; `octo`'s pose `crawl`: the arms fan
+  out under the body and reach, plant and pull in turn, each on its own beat; sitting they only stir). render.js picks
+  crawl or sit for an octopus within 1.8 m of the floor (startled it flares and jets off as before); on the floor it does
+  not surge (fauna.js). Bench: lab/seqz2.cjs (crawl, sit, swim rows). 92 animals baked, 24 MB.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
