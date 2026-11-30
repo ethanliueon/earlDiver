@@ -652,6 +652,11 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   data/species_more.js: an ordinary kind for each legend that had none but the oarfish, owlfish and deep-sea smelts,
   whalefish, dreamers, lanternsharks, cusk-eels, vent and slope crabs, deep jellies and stars); they use existing bodies
   until painted. New species are made with a script from a template species' look plus overrides, never by hand-copying.
+- (7.17.3, owner: deep first) Painted: the barreleyes (paintBarreleye: Pacific barreleye 511, glasshead 534, mirrorbelly 535,
+  and the legend 104: a taller dome with light adrift in it, burning lenses, a lit sole, pelvic fins run out into threads)
+  and the fangtooths (paintFangtooth: common 510, and the legend 101: its front lower fangs grown up through its skull and
+  out of its crown as tusks, spines on its head ridges, scars, an ember-lit lateral groove). A clear part (the dome) is
+  painted as glass: what is inside, a pale film, the light on its curve. Painted: 27 of 579.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

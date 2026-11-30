@@ -486,3 +486,102 @@ PAINTED[198] = { paint: () => paintButterfly({ seed: 73, base: [[0, '#f4f4ee'], 
   marks: (K) => { const { x, P } = K; x.fillStyle = '#0c0d10'; x.beginPath(); x.moveTo(...P(0.330, 0.02)); x.lineTo(...P(0.430, 0.02)); x.lineTo(...P(0.440, 0.98)); x.lineTo(...P(0.290, 0.98)); x.closePath(); x.fill(); x.beginPath(); x.moveTo(...P(0.545, 0.02)); x.lineTo(...P(0.650, 0.02)); x.lineTo(...P(0.850, 0.98)); x.lineTo(...P(0.660, 0.98)); x.closePath(); x.fill(); // two broad slanting bands
     x.fillStyle = '#0c0d10'; x.beginPath(); x.ellipse(...P(0.205, 0.415), 30, 14, -0.5, 0, 7); x.fill(); },
   under: (K) => { const { x, P } = K; x.fillStyle = '#f4f4ee'; x.beginPath(); x.moveTo(...P(0.400, 0.12)); x.quadraticCurveTo(...P(0.560, -0.02), ...P(0.900, 0.010)); x.quadraticCurveTo(...P(0.620, 0.06), ...P(0.470, 0.150)); x.closePath(); x.fill(); } }), swim: 'row', pec: [0.300, 0.600, [0.95, 0.95, 0.9]] }; // pennant coralfish: the long white pennant, two black bands, a yellow rear
+
+// (7.17.3, owner: deep first) THE BARRELEYES. After MBARI's footage and Deep-Sea Guide (Macropinna microstoma): a dark
+// brown body in large scales, a clear fluid-filled dome over the head with two tube eyes inside capped by green lenses,
+// two nares above a very small mouth (they look like eyes; they are nostrils), very large dark pelvic fins held out, the
+// dorsal and anal fins set far back. The dome cannot be see-through here, so it is painted as glass: what lies inside,
+// then a pale film and the light on its curve.
+//   o.legend: the Barreleye (owner: a legend goes far): a taller dome with light adrift inside it, lenses that burn, a lit
+//   sole along the belly and pelvic fins trailing into threads; o.sole: the mirrorbelly's flat lit sole; o.cols: the body
+function paintBarreleye(o = {}) {
+  const leg = !!o.legend, K = canvasKit(o.seed || 91, 1024, 512), { x, P, path, fill, lin, rad, inside, rays, scales, W, H } = K, glow = [];
+  const dk = leg ? 0.05 : 0, [c0, c1, c2] = o.cols || ['#2a1e16', '#5c4838', '#33261d'];
+  const BODY = [[0.058, 0.565], [0.078, 0.455], [0.115, 0.335 - dk], [0.190, 0.262 - dk * 1.5], [0.285, 0.258 - dk * 1.4], [0.365, 0.315 - dk * 0.4], [0.500, 0.335], [0.660, 0.385], [0.800, 0.445], [0.885, 0.482],
+    [0.885, 0.560], [0.780, 0.622], [0.600, o.sole ? 0.735 : 0.700], [0.420, o.sole ? 0.760 : 0.742], [0.260, o.sole ? 0.752 : 0.722], [0.140, 0.682], [0.072, 0.625]];
+  const DOME = [[0.070, 0.500], [0.082, 0.440], [0.118, 0.332 - dk], [0.190, 0.262 - dk * 1.5], [0.285, 0.258 - dk * 1.4], [0.366, 0.316 - dk * 0.4], [0.372, 0.440], [0.270, 0.505], [0.150, 0.520]];
+  const DORSAL = [[0.600, 0.372], [0.655, 0.215], [0.762, 0.300], [0.790, 0.445]], ANAL = [[0.690, 0.662], [0.752, 0.800], [0.822, 0.712], [0.838, 0.592]];
+  const TAIL = [[0.868, 0.470], [0.986, 0.262], [0.946, 0.520], [0.986, 0.800], [0.868, 0.572]];
+  const PELV = leg ? [[0.400, 0.728], [0.385, 0.900], [0.470, 0.985], [0.640, 0.960], [0.690, 0.860], [0.570, 0.722]] : [[0.410, 0.728], [0.425, 0.930], [0.545, 0.975], [0.640, 0.885], [0.565, 0.722]];
+  const FIN = o.fin || '#2e2018';
+  for (const [f, a0, a1, b0, b1, n] of [[TAIL, [0.87, 0.48], [0.87, 0.56], [0.985, 0.27], [0.985, 0.79], 18], [DORSAL, [0.61, 0.38], [0.78, 0.44], [0.66, 0.22], [0.76, 0.30], 11], [ANAL, [0.70, 0.66], [0.83, 0.60], [0.75, 0.79], [0.82, 0.71], 10], [PELV, [0.42, 0.73], [0.56, 0.725], [0.43, 0.94], [0.64, 0.90], 14]]) { fill(f, FIN); rays(f, a0, a1, b0, b1, n, 'rgba(10,6,4,0.34)', 1.3); }
+  if (leg) { x.strokeStyle = 'rgba(70,52,44,0.95)'; x.lineCap = 'round'; for (const [u, v, du, dv, w] of [[0.44, 0.955, 0.10, 0.045, 2.6], [0.52, 0.975, 0.16, 0.02, 2.2], [0.60, 0.955, 0.20, -0.015, 2.0], [0.66, 0.89, 0.17, -0.03, 1.8]]) { x.lineWidth = w; x.beginPath(); x.moveTo(...P(u, v)); x.quadraticCurveTo(...P(u + du * 0.5, v + dv + 0.02), ...P(u + du, v + dv)); x.stroke(); } } // the legend's pelvic fins run out into threads
+  fill(BODY, lin(0.4, 0.26, 0.4, 0.76, [[0, c0], [0.45, c1], [0.8, c2], [1, c0]]));
+  scales(BODY, 0.36, 0.30, 0.040, 0.050, 0.34, '#0c0806'); // large scales, as the guide has them
+  inside(BODY, () => { x.fillStyle = lin(0.3, 0.3, 0.3, 0.8, [[0, 'rgba(0,0,0,0.22)'], [0.4, 'rgba(0,0,0,0)'], [1, leg ? 'rgba(60,120,110,0.22)' : 'rgba(0,0,0,0.18)']]); x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(8,5,4,0.6)'; x.lineWidth = 3; x.beginPath(); x.moveTo(...P(0.375, 0.33)); x.quadraticCurveTo(...P(0.405, 0.52), ...P(0.355, 0.715)); x.stroke(); }); // the gill cover's edge
+  // inside the dome: the dark of the head, the two tube eyes standing in it (the near one whole, the far one behind it)
+  inside(DOME, () => { x.fillStyle = lin(0.2, 0.25, 0.2, 0.52, [[0, '#101a16'], [0.6, '#0a100e'], [1, '#1a1410']]); x.fillRect(0, 0, W, H);
+    if (leg) { x.fillStyle = rad(0.225, 0.36, 0.20, [[0, 'rgba(120,255,170,0.34)'], [0.5, 'rgba(60,200,140,0.14)'], [1, 'rgba(40,160,120,0)']]); x.fillRect(0, 0, W, H); }
+    const tube = (u, v, r, dim) => { const top = v - 0.135 - dk; x.fillStyle = dim ? '#0e1814' : '#16241d'; x.beginPath(); x.moveTo(...P(u - r * 0.8, v)); x.lineTo(...P(u - r, top)); x.lineTo(...P(u + r, top)); x.lineTo(...P(u + r * 0.8, v)); x.closePath(); x.fill();
+      x.strokeStyle = 'rgba(60,110,84,0.5)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(...P(u - r, top)); x.lineTo(...P(u - r * 0.8, v)); x.stroke();
+      const [ex, ey] = P(u, top), g = x.createRadialGradient(ex - r * W * 0.25, ey - 3, 1, ex, ey, r * W * 1.05); g.addColorStop(0, dim ? '#7ad890' : '#d8ffc0'); g.addColorStop(0.45, dim ? '#2a9a50' : '#48d868'); g.addColorStop(1, '#0c4a22');
+      x.fillStyle = g; x.beginPath(); x.ellipse(ex, ey, r * W * 1.05, r * W * 0.62, 0, 0, 7); x.fill(); if (leg || !dim) glow.push([u, top, leg ? r * 0.95 : 0, [130, 255, 160]]); };
+    tube(0.288, 0.470, 0.026, true); tube(0.222, 0.480, 0.034, false);
+    if (leg) { let sd = 23; const r2 = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); for (let i = 0; i < 16; i++) { const u = 0.105 + r2() * 0.24, v = 0.25 - dk + r2() * 0.20, r = 1.6 + r2() * 2.2; x.fillStyle = '#c8ffd8'; x.beginPath(); x.arc(...P(u, v), r, 0, 7); x.fill(); glow.push([u, v, r / W * 1.5, [150, 255, 190]]); } } }); // (the legend) light adrift in the dome
+  // the glass: a pale film over what is inside, the light along its crown, one short streak; the line where it meets the head
+  inside(DOME, () => { x.fillStyle = lin(0.2, 0.2, 0.2, 0.52, [[0, 'rgba(190,230,220,0.20)'], [0.5, 'rgba(170,210,200,0.07)'], [1, 'rgba(150,190,180,0.14)']]); x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(236,252,246,0.62)'; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(0.118, 0.372 - dk)); x.bezierCurveTo(...P(0.160, 0.268 - dk * 1.5), ...P(0.270, 0.262 - dk * 1.5), ...P(0.345, 0.326 - dk * 0.5)); x.stroke();
+    x.strokeStyle = 'rgba(236,252,246,0.35)'; x.lineWidth = 7; x.beginPath(); x.moveTo(...P(0.150, 0.345 - dk)); x.quadraticCurveTo(...P(0.185, 0.305 - dk), ...P(0.225, 0.298 - dk)); x.stroke(); });
+  x.strokeStyle = 'rgba(14,9,7,0.75)'; x.lineWidth = 3; x.beginPath(); x.moveTo(...P(0.072, 0.502)); x.quadraticCurveTo(...P(0.200, 0.540), ...P(0.372, 0.440)); x.stroke();
+  // the nares (not eyes) above the small mouth
+  for (const [u, v] of [[0.094, 0.538], [0.128, 0.545]]) { x.fillStyle = 'rgba(190,170,150,0.55)'; x.beginPath(); x.arc(...P(u, v), 7.5, 0, 7); x.fill(); x.fillStyle = '#080605'; x.beginPath(); x.arc(...P(u, v), 5, 0, 7); x.fill(); }
+  x.strokeStyle = '#070504'; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(0.060, 0.580)); x.quadraticCurveTo(...P(0.085, 0.600), ...P(0.112, 0.592)); x.stroke();
+  if (o.sole || leg) K.lights(BODY, 0.20, 0.80, (u) => (o.sole ? 0.742 : 0.722) - Math.max(0, u - 0.45) * 0.30 - 0.012, leg ? 34 : 22, leg ? 3.4 : 2.8, leg ? '#b8ffd0' : '#bfe8f0', glow, { group: 4, jitter: 0.006 });
+  return relief(K.c, BODY, { zmax: 0.060, zedge: 0.006, thick: 0.46, eye: [0.222, 0.345 - dk], scales: [0.36, 0.30, 0.040, 0.050, 0.16], glow: glow.filter((g) => g[2] > 0) });
+}
+PAINTED[511] = { paint: () => paintBarreleye(), swim: 'row', pec: [0.415, 0.640, [0.20, 0.14, 0.10]] };
+PAINTED[534] = { paint: () => paintBarreleye({ seed: 93, cols: ['#3a3836', '#8a8a86', '#56544f'], fin: '#3c3a38' }), swim: 'row', pec: [0.415, 0.640, [0.26, 0.25, 0.24]] };
+PAINTED[535] = { paint: () => paintBarreleye({ seed: 95, sole: true, cols: ['#3a2c22', '#8a7660', '#b8aa94'], fin: '#3a2c22' }), swim: 'row', pec: [0.415, 0.640, [0.24, 0.18, 0.13]] };
+PAINTED[104] = { paint: () => paintBarreleye({ seed: 97, legend: true, cols: ['#1e2420', '#3e5a50', '#22302a'], fin: '#1c2622' }), swim: 'row', pec: [0.415, 0.640, [0.13, 0.18, 0.16]] };
+
+// THE FANGTOOTH. After the Australian Museum and MBARI (Anoplogaster cornuta): a short deep body, deepest just behind a
+// very large head, narrowing to the tail; dark brown to black; the head in hollows parted by ridges; granular, prickly
+// skin; a small eye; the lateral line an open groove bridged here and there; three fangs above and four below, the front
+// lower pair by far the longest.
+//   o.legend: the Fangtooth (owner: a legend goes far; cornuta means horned): its front lower fangs have grown up through its
+//   own skull and stand out of its crown as two tusks, its head ridges carry spines, its hide is scarred and its lateral
+//   groove burns a dull ember from within
+function paintFangtooth(o = {}) {
+  const leg = !!o.legend, K = canvasKit(leg ? 113 : 109), { x, P, path, fill, lin, rad, inside, rays, eye, rnd, W, H } = K, glow = [];
+  const BODY = [[0.070, 0.470], [0.098, 0.335], [0.180, 0.225], [0.300, 0.172], [0.440, 0.190], [0.580, 0.272], [0.720, 0.382], [0.830, 0.456], [0.878, 0.482],
+    [0.878, 0.546], [0.800, 0.592], [0.680, 0.702], [0.520, 0.800], [0.360, 0.832], [0.220, 0.802], [0.120, 0.722], [0.076, 0.600]];
+  const DORSAL = [[0.470, 0.205], [0.555, 0.070], [0.700, 0.160], [0.752, 0.400]], ANAL = [[0.650, 0.722], [0.715, 0.850], [0.800, 0.745], [0.806, 0.596]], PELV = [[0.395, 0.822], [0.425, 0.940], [0.495, 0.905], [0.480, 0.812]];
+  const TAIL = [[0.862, 0.472], [0.986, 0.300], [0.952, 0.515], [0.986, 0.732], [0.862, 0.556]];
+  const FIN = leg ? '#241a18' : '#2a2018';
+  for (const [f, a0, a1, b0, b1, n] of [[TAIL, [0.865, 0.48], [0.865, 0.55], [0.985, 0.31], [0.985, 0.72], 16], [DORSAL, [0.48, 0.21], [0.74, 0.39], [0.56, 0.08], [0.70, 0.17], 15], [ANAL, [0.66, 0.72], [0.80, 0.60], [0.72, 0.84], [0.80, 0.74], 9], [PELV, [0.40, 0.82], [0.48, 0.81], [0.43, 0.93], [0.49, 0.90], 6]]) { fill(f, FIN); rays(f, a0, a1, b0, b1, n, 'rgba(6,4,3,0.36)', 1.3); }
+  // (the legend) spines on its head ridges and along its back: uneven, each its own lean
+  if (leg) { let sd = 31; const r2 = () => ((sd = (sd * 16807) % 2147483647) / 2147483647), top = (u) => u < 0.30 ? 0.335 - (u - 0.098) * 0.80 : 0.172 + Math.max(0, u - 0.30) * 0.30;
+    for (let u = 0.21; u < 0.47; u += 0.036 + r2() * 0.02) { const h = 0.05 + r2() * 0.07, ln = (r2() - 0.3) * 0.03; x.fillStyle = '#4a3c34'; x.beginPath(); x.moveTo(...P(u - 0.011, top(u) + 0.02)); x.lineTo(...P(u + ln, top(u) - h)); x.lineTo(...P(u + 0.012, top(u) + 0.02)); x.closePath(); x.fill(); } }
+  fill(BODY, lin(0.4, 0.17, 0.4, 0.83, [[0, '#120e0b'], [0.35, leg ? '#33241e' : '#34281f'], [0.7, '#241a14'], [1, '#0f0b09']]));
+  inside(BODY, () => {
+    // granular skin: fine grains, darker and paler, everywhere
+    for (let i = 0; i < 5200; i++) { const u = 0.07 + rnd() * 0.82, v = 0.16 + rnd() * 0.68; x.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,0.28)' : 'rgba(150,124,100,0.16)'; x.fillRect(u * W, v * H, 1.6 + rnd() * 1.6, 1.4 + rnd() * 1.4); }
+    // the head: hollows parted by ridges that fan back from the snout and the eye
+    for (const [a, b, c, w] of [[[0.105, 0.34], [0.20, 0.235], [0.36, 0.215], 5], [[0.12, 0.40], [0.26, 0.30], [0.42, 0.30], 5], [[0.14, 0.46], [0.30, 0.43], [0.44, 0.40], 4], [[0.30, 0.44], [0.37, 0.56], [0.36, 0.70], 5], [[0.22, 0.47], [0.26, 0.60], [0.24, 0.76], 4], [[0.42, 0.22], [0.47, 0.42], [0.43, 0.66], 6]]) {
+      x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = w + 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(a[0], a[1] + 0.012)); x.quadraticCurveTo(...P(b[0], b[1] + 0.012), ...P(c[0], c[1] + 0.012)); x.stroke();
+      x.strokeStyle = 'rgba(128,104,84,0.55)'; x.lineWidth = w * 0.55; x.beginPath(); x.moveTo(...P(...a)); x.quadraticCurveTo(...P(...b), ...P(...c)); x.stroke(); }
+    // the lateral line: an open groove, bridged at uneven gaps
+    { let u = 0.47; while (u < 0.86) { const l = 0.018 + rnd() * 0.03, v = (q) => 0.398 + (q - 0.47) * 0.28; x.strokeStyle = leg ? 'rgba(120,40,20,0.9)' : 'rgba(0,0,0,0.6)'; x.lineWidth = 4; x.lineCap = 'butt'; x.beginPath(); x.moveTo(...P(u, v(u))); x.lineTo(...P(u + l, v(u + l))); x.stroke(); u += l + 0.008 + rnd() * 0.012; } }
+    if (leg) { // scars: old pale cuts across the flank, each its own length and lean
+      for (const [u, v, du, dv, w] of [[0.50, 0.50, 0.11, 0.06, 2.4], [0.56, 0.62, 0.07, -0.05, 1.8], [0.34, 0.66, 0.05, 0.07, 2.0], [0.66, 0.46, 0.06, 0.03, 1.5], [0.30, 0.25, 0.07, 0.02, 1.6]]) { x.strokeStyle = 'rgba(150,120,104,0.55)'; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(u, v)); x.quadraticCurveTo(...P(u + du * 0.5, v + dv * 0.3), ...P(u + du, v + dv)); x.stroke(); } }
+    // the mouth's dark, a little open
+    x.fillStyle = '#040303'; x.beginPath(); x.moveTo(...P(0.066, 0.505)); x.quadraticCurveTo(...P(0.20, 0.535), ...P(0.325, 0.605)); x.quadraticCurveTo(...P(0.20, 0.665), ...P(0.078, 0.608)); x.closePath(); x.fill(); });
+  if (leg) K.lights(BODY, 0.48, 0.855, (u) => 0.398 + (u - 0.47) * 0.28, 26, 3.4, '#ff9a62', glow, { group: 3, jitter: 0.004 });
+  if (leg) for (const g of glow) g[3] = [255, 140, 86];
+  // the fangs: few, separate and slender. Below, four: the front pair far the longest; above, three shorter, set between them
+  const fang = (u, v, du, dv, w, col = '#e6e2d4') => { x.fillStyle = col; x.beginPath(); x.moveTo(...P(u - w, v)); x.quadraticCurveTo(...P(u + du * 0.35 - w * 0.4, v + dv * 0.6), ...P(u + du, v + dv)); x.quadraticCurveTo(...P(u + du * 0.5 + w, v + dv * 0.5), ...P(u + w, v)); x.closePath(); x.fill();
+    x.strokeStyle = 'rgba(70,62,54,0.8)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(...P(u + w, v)); x.quadraticCurveTo(...P(u + du * 0.5 + w, v + dv * 0.5), ...P(u + du, v + dv)); x.stroke(); };
+  if (leg) { // the tusks: the front lower fangs, grown on up through the skull and out of the crown, yellowed and cracked
+    for (const [u0, v0, u1, v1, w] of [[0.100, 0.612, 0.150, 0.035, 0.0105], [0.142, 0.622, 0.232, -0.010, 0.0090]]) { fang(u0, v0, u1 - u0, v1 - v0, w, '#d8cfb4');
+      x.strokeStyle = 'rgba(90,76,58,0.7)'; x.lineWidth = 1.1; for (const k of [0.32, 0.5, 0.71]) { const u = u0 + (u1 - u0) * k, v = v0 + (v1 - v0) * k; x.beginPath(); x.moveTo(...P(u - w * (1 - k), v)); x.lineTo(...P(u + w * (1 - k) * 0.6, v - 0.012)); x.stroke(); } }
+    // where each breaks the skin of the crown: a dark, raised rim
+    for (const [u, v] of [[0.128, 0.300], [0.190, 0.228]]) { x.strokeStyle = 'rgba(0,0,0,0.75)'; x.lineWidth = 4; x.beginPath(); x.ellipse(...P(u, v), 15, 6, -0.5, 0, 7); x.stroke(); }
+    for (const [u, k] of [[0.186, 0.34], [0.232, 0.22]]) fang(u, 0.628, 0.006, -0.30 * k, 0.0062); }
+  else for (const [u, k, w] of [[0.100, 1, 0.0075], [0.140, 0.78, 0.0068], [0.186, 0.36, 0.0056], [0.232, 0.24, 0.0050]]) fang(u, 0.618 + (u - 0.1) * 0.06, 0.008, -0.255 * k, w);
+  for (const [u, k] of [[0.090, 0.5], [0.122, 0.62], [0.164, 0.42]].concat(leg ? [[0.205, 0.3]] : [])) fang(u, 0.512 + (u - 0.09) * 0.14, 0.004, 0.150 * k, 0.0052);
+  eye(0.215, 0.365, leg ? 12 : 13, leg ? '#d8a070' : '#8a9aa2', '#050403');
+  return relief(K.c, BODY, { zmax: 0.085, zedge: 0.007, thick: 0.5, eye: [0.215, 0.365], scales: [0.46, 0.24, 0.016, 0.02, 0.07], glow });
+}
+PAINTED[510] = { paint: () => paintFangtooth(), swim: 'tail', pec: [0.440, 0.560, [0.17, 0.13, 0.10]] };
+PAINTED[101] = { paint: () => paintFangtooth({ legend: true }), swim: 'tail', pec: [0.440, 0.560, [0.15, 0.11, 0.09]] };
