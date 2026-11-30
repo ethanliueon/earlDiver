@@ -609,6 +609,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   (Australian Museum, WHOI, Fishes of Australia) and named in the painter's comment. Still to paint: every other animal
   (they are made from their old drawings meanwhile), the legends that are not fish-shaped (dumbo, vampire squid, isopod,
   tripod) which need bodies of their own, and the sea itself, which still draws the old way.
+- (7.16.1, owner) **A legend gets more than the common animal**: noticeably stranger and more intricate, at least one feature no
+  other animal has (the Viperfish: a tall sail of long uneven spines down its back and a violet cast; the Dragonfish: a
+  heavy head and jaw so each fang is seen). Light organs are never a ruled row of equal dots: they follow the body's curve,
+  stand in small groups with gaps, differ in size, waver off the line, shrink toward both ends and are painted only on the
+  body, never out in the water (a3d_paint.js lights). Teeth are few, separate and slender, the mouth's dark between them
+  (wide ones run together into a zigzag). The dragonfish's red light is behind its jaws. Also painted: bluestreak cleaner
+  wrasse, copperband butterflyfish.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

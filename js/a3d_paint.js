@@ -30,7 +30,14 @@ function canvasKit(seed0 = 7, W = 1024, H = 768) {
   const eye = (u, v, r, iris = '#b0782a', rim = '#1a1208') => { const [ex, ey] = P(u, v); x.fillStyle = rim; x.beginPath(); x.arc(ex, ey, r + 3, 0, 7); x.fill();
     const g = x.createRadialGradient(ex, ey, r * 0.5, ex, ey, r + 2); g.addColorStop(0, '#0a0806'); g.addColorStop(0.6, '#0a0806'); g.addColorStop(0.7, iris); g.addColorStop(1, rim); x.fillStyle = g; x.beginPath(); x.arc(ex, ey, r + 2, 0, 7); x.fill();
     x.fillStyle = 'rgba(255,255,255,0.85)'; x.beginPath(); x.arc(ex - r * 0.3, ey - r * 0.35, r * 0.2, 0, 7); x.fill(); };
-  return { W, H, c, x, P, rnd, path, fill, lin, rad, inside, patch, rays, margin, scales, eye };
+  // (7.16.1, owner) a row of light organs as they are on the animal: never a ruled line of equal dots. They follow the
+  // body's own curve (vOf), stand in small groups with gaps between, differ in size, waver a little off the line, grow
+  // smaller toward both ends, and are painted only on the body (never out in the water). Returns them for the relief
+  const lights = (body, u0, u1, vOf, n, r, col, out, o = {}) => inside(body, () => { const grp = o.group || 3, jit = o.jitter ?? 0.012; let u = u0, i = 0;
+    while (u < u1) { const k = (u - u0) / (u1 - u0), taper = Math.min(1, Math.min(k, 1 - k) * 6 + 0.35), rr = r * taper * (0.7 + rnd() * 0.6), v = vOf(u) + (rnd() - 0.5) * jit;
+      x.fillStyle = col; x.beginPath(); x.arc(...P(u, v), rr, 0, 7); x.fill(); out.push([u, v, rr / W * 1.5]);
+      i++; u += (u1 - u0) / n * (0.6 + rnd() * 0.8) * (i % grp === 0 ? 1.9 + rnd() : 1); } });
+  return { W, H, c, x, P, rnd, path, fill, lin, rad, inside, patch, rays, margin, scales, eye, lights };
 }
 
 // the relief from the picture and the body's outline: { albedo, normal, zAt, aAt, aspect }
@@ -248,13 +255,19 @@ function paintViperfish(legend) {
   const DORSAL = [[0.198, 0.335], [0.212, 0.190], [0.268, 0.235], [0.282, 0.345]], PELV = [[0.500, 0.622], [0.528, 0.800], [0.572, 0.775], [0.562, 0.612]], ANAL = [[0.775, 0.555], [0.800, 0.680], [0.868, 0.615], [0.882, 0.525]], ADIP = [[0.800, 0.452], [0.822, 0.372], [0.862, 0.404], [0.864, 0.476]];
   const TAIL = [[0.905, 0.445], [0.992, 0.285], [0.962, 0.498], [0.992, 0.712], [0.905, 0.548]];
   const FIN = 'rgb(118,138,150)'; // (solid: a see-through fill came out as a dot screen)
+  // (7.16.1, owner) the legend's crest: a tall sail of long uneven spines down its back, a dark membrane slung between
+  // them, each spine a pale needle; no other animal in the game carries one
+  if (legend) { const top = (u) => 0.335 + Math.max(0, u - 0.2) * 0.205, sp = []; let sd = 17; const r2 = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    for (let u = 0.285; u < 0.80; u += 0.030 + r2() * 0.016) { const k = (u - 0.285) / 0.515, hgt = (0.30 - 0.20 * k) * (0.62 + r2() * 0.5) * (1 - 0.5 * Math.pow(k, 3)); sp.push([u, top(u), u + 0.030 + hgt * 0.10, top(u) - hgt]); }
+    x.fillStyle = 'rgb(46,34,72)'; x.beginPath(); x.moveTo(...P(sp[0][0], sp[0][1] + 0.02)); for (const [u, v, tu, tv] of sp) { x.lineTo(...P(tu, tv)); x.lineTo(...P(u + 0.022, v - (v - tv) * 0.42)); } x.lineTo(...P(sp[sp.length - 1][0] + 0.03, sp[sp.length - 1][1] + 0.02)); x.closePath(); x.fill();
+    for (const [u, v, tu, tv] of sp) { x.fillStyle = 'rgb(206,198,226)'; x.beginPath(); x.moveTo(...P(u - 0.004, v + 0.02)); x.lineTo(...P(tu, tv)); x.lineTo(...P(u + 0.004, v + 0.02)); x.closePath(); x.fill(); } }
   for (const [f, a0, a1, b0, b1, n] of [[TAIL, [0.91, 0.46], [0.91, 0.54], [0.99, 0.3], [0.99, 0.7], 16], [DORSAL, [0.2, 0.33], [0.28, 0.34], [0.21, 0.2], [0.27, 0.24], 7], [PELV, [0.5, 0.62], [0.56, 0.61], [0.53, 0.79], [0.57, 0.77], 7], [ANAL, [0.78, 0.555], [0.88, 0.525], [0.8, 0.675], [0.87, 0.61], 9], [ADIP, [0.8, 0.45], [0.86, 0.475], [0.82, 0.375], [0.86, 0.405], 4]]) { fill(f, FIN); rays(f, a0, a1, b0, b1, n, 'rgba(40,56,66,0.55)', 1.2); }
   // the long first dorsal ray, arching forward over the head, its tip a light
   x.strokeStyle = 'rgba(176,196,204,0.95)'; x.lineWidth = 3.4; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(0.204, 0.335)); x.bezierCurveTo(...P(0.215, 0.02), ...P(0.130, -0.02), ...P(legend ? 0.030 : 0.050, legend ? 0.150 : 0.130)); x.stroke();
   { const [lu, lv] = legend ? [0.030, 0.150] : [0.050, 0.130]; x.fillStyle = '#bff6ea'; x.beginPath(); x.arc(...P(lu, lv), legend ? 8 : 6, 0, 7); x.fill(); glow.push([lu, lv, 0.012]); }
   fill(BODY, lin(0.1, 0.32, 0.1, 0.71, [[0, '#0c141c'], [0.3, '#22384a'], [0.55, '#35566a'], [0.8, '#1a2a36'], [1, '#0b1118']]));
   inside(BODY, () => {
-    x.fillStyle = lin(0.05, 0.5, 0.92, 0.5, [[0, 'rgba(90,140,170,0.25)'], [0.5, legend ? 'rgba(120,110,200,0.22)' : 'rgba(90,140,170,0.10)'], [1, 'rgba(60,90,120,0.2)']]); x.fillRect(0, 0, W, H);
+    x.fillStyle = lin(0.05, 0.5, 0.92, 0.5, [[0, 'rgba(90,140,170,0.25)'], [0.5, legend ? 'rgba(140,96,214,0.42)' : 'rgba(90,140,170,0.10)'], [1, 'rgba(60,90,120,0.2)']]); x.fillRect(0, 0, W, H);
     // the honeycomb: six-sided cells along the flank, a dark line round each, a pin of light in each
     const s = 15; x.lineWidth = 1.3;
     for (let r = 0; r < 22; r++) for (let q = 0; q < 62; q++) { const cx = 150 + q * s * 0.87 * 1.0 + (r % 2) * s * 0.435, cy = 110 + r * s * 0.75; if (cx > 930) continue;
@@ -263,8 +276,10 @@ function paintViperfish(legend) {
     // the gill cover and the jaw's dark gape
     x.strokeStyle = 'rgba(4,8,12,0.7)'; x.lineWidth = 3; x.beginPath(); x.moveTo(...P(0.168, 0.345)); x.quadraticCurveTo(...P(0.195, 0.52), ...P(0.158, 0.69)); x.stroke();
     x.strokeStyle = '#04070a'; x.lineWidth = 9; x.beginPath(); x.moveTo(...P(0.040, 0.520)); x.quadraticCurveTo(...P(0.090, 0.585), ...P(0.150, 0.560)); x.stroke(); });
-  // the photophores: two rows under the body, from throat to tail
-  for (let i = 0; i < (legend ? 46 : 34); i++) { const k = i / (legend ? 45 : 33), u = 0.115 + k * 0.76, top = 0.700 - Math.max(0, u - 0.18) * 0.245; for (const dv of [-0.034, -0.008]) { const v = top + dv - (u < 0.25 ? (0.25 - u) * 0.25 : 0); x.fillStyle = '#9af2e2'; x.beginPath(); x.arc(...P(u, v), legend ? 3.4 : 2.8, 0, 7); x.fill(); glow.push([u, v, 0.0042]); } }
+  // the photophores: two rows under the body from throat to tail, uneven as they are in life
+  { const belly = (u) => 0.700 - Math.max(0, u - 0.18) * 0.245 - (u < 0.25 ? (0.25 - u) * 0.25 : 0);
+    K.lights(BODY, 0.115, 0.885, (u) => belly(u) - 0.040, legend ? 46 : 32, legend ? 3.6 : 2.9, '#9af2e2', glow, { group: 4, jitter: 0.010 });
+    K.lights(BODY, 0.135, 0.870, (u) => belly(u) - 0.012, legend ? 38 : 26, legend ? 3.0 : 2.5, '#9af2e2', glow, { group: 3, jitter: 0.008 }); }
   // the fangs: glassy needles, the lower ones rising past the eye, the upper ones down across the jaw
   const fang = (u, v, du, dv, w) => { x.fillStyle = 'rgba(226,232,226,0.96)'; x.beginPath(); x.moveTo(...P(u - w, v)); x.quadraticCurveTo(...P(u + du * 0.4 - w * 0.5, v + dv * 0.6), ...P(u + du, v + dv)); x.quadraticCurveTo(...P(u + du * 0.4 + w, v + dv * 0.55), ...P(u + w, v)); x.closePath(); x.fill(); };
   const fl = legend ? 1.3 : 1;
@@ -282,29 +297,77 @@ function paintViperfish(legend) {
 // and two rows of larger ones along each side; a red light under the eye; the dorsal and anal fins far back, a small tail.
 function paintDragonfish() {
   const K = canvasKit(53, 1024, 320), { x, P, path, fill, lin, inside, rays, eye, W, H } = K, glow = [];
-  const BODY = [[0.030, 0.430], [0.045, 0.350], [0.085, 0.300], [0.135, 0.310], [0.220, 0.345], [0.450, 0.372], [0.700, 0.398], [0.900, 0.428], [0.948, 0.448], [0.900, 0.478], [0.700, 0.508], [0.450, 0.540], [0.220, 0.572], [0.130, 0.610], [0.075, 0.590], [0.040, 0.520]];
+  const BODY = [[0.022, 0.440], [0.040, 0.325], [0.092, 0.255], [0.160, 0.275], [0.240, 0.345], /* (7.16.1, owner) the legend's head and jaws made heavy, so its fangs can be seen one by one */ [0.450, 0.372], [0.700, 0.398], [0.900, 0.428], [0.948, 0.448], [0.900, 0.478], [0.700, 0.508], [0.450, 0.540], [0.240, 0.575], [0.150, 0.665], [0.080, 0.650], [0.034, 0.565]];
   const DORSAL = [[0.560, 0.385], [0.640, 0.300], [0.800, 0.300], [0.905, 0.380], [0.900, 0.432], [0.700, 0.402]], ANAL = [[0.620, 0.525], [0.700, 0.620], [0.830, 0.610], [0.905, 0.520], [0.900, 0.476], [0.720, 0.505]];
   const TAIL = [[0.940, 0.420], [0.990, 0.330], [0.975, 0.450], [0.990, 0.570], [0.940, 0.480]];
   for (const [f, a0, a1, b0, b1, n] of [[TAIL, [0.94, 0.43], [0.94, 0.47], [0.99, 0.34], [0.99, 0.56], 10], [DORSAL, [0.58, 0.39], [0.9, 0.43], [0.64, 0.3], [0.9, 0.38], 30], [ANAL, [0.63, 0.52], [0.9, 0.48], [0.7, 0.62], [0.9, 0.52], 26]]) { fill(f, 'rgb(58,50,60)'); rays(f, a0, a1, b0, b1, n, 'rgba(150,136,150,0.6)', 1.4); }
   // the chin barbel: a long thread hanging from the jaw, a pale light at its end
-  x.strokeStyle = 'rgba(96,86,92,1)'; x.lineWidth = 6.5; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(0.062, 0.575)); x.bezierCurveTo(...P(0.070, 0.80), ...P(0.150, 0.93), ...P(0.262, 0.900)); x.stroke();
+  x.strokeStyle = 'rgba(96,86,92,1)'; x.lineWidth = 6.5; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(0.075, 0.640)); x.bezierCurveTo(...P(0.080, 0.84), ...P(0.150, 0.94), ...P(0.262, 0.900)); x.stroke();
   x.fillStyle = '#e4f4ea'; x.beginPath(); x.ellipse(...P(0.268, 0.898), 15, 8, -0.2, 0, 7); x.fill(); glow.push([0.268, 0.898, 0.017]);
   fill(BODY, lin(0.1, 0.3, 0.1, 0.61, [[0, '#08070a'], [0.4, '#1c181c'], [0.7, '#141114'], [1, '#060507']]));
   inside(BODY, () => { x.fillStyle = lin(0.03, 0.4, 0.95, 0.4, [[0, 'rgba(110,80,60,0.20)'], [0.4, 'rgba(70,60,90,0.14)'], [1, 'rgba(60,50,70,0.10)']]); x.fillRect(0, 0, W, H); // a bronze cast on the head, violet along the body
-    x.strokeStyle = '#020203'; x.lineWidth = 8; x.beginPath(); x.moveTo(...P(0.034, 0.440)); x.quadraticCurveTo(...P(0.085, 0.520), ...P(0.128, 0.470)); x.stroke(); // the gape
-    x.strokeStyle = 'rgba(0,0,0,0.6)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(...P(0.138, 0.315)); x.quadraticCurveTo(...P(0.160, 0.46), ...P(0.132, 0.605)); x.stroke(); });
-  // two rows of larger lights along each side, and small ones scattered
-  for (let i = 0; i < 44; i++) { const k = i / 43, u = 0.16 + k * 0.76, mid = 0.46 - (u - 0.16) * 0.02; for (const dv of [0.030 + (1 - k) * 0.03, 0.062 + (1 - k) * 0.035]) { x.fillStyle = '#8fd8f0'; x.beginPath(); x.arc(...P(u, mid + dv), 3.4, 0, 7); x.fill(); glow.push([u, mid + dv, 0.005]); } }
-  { let sd = 91; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); for (let i = 0; i < 60; i++) { const u = 0.05 + rnd() * 0.86, v = 0.34 + rnd() * 0.2; x.fillStyle = 'rgba(150,210,230,0.5)'; x.fillRect(...P(u, v), 1.6, 1.6); } }
-  // the red light under the eye
-  x.fillStyle = '#ff4a30'; x.beginPath(); x.ellipse(...P(0.100, 0.445), 13, 7, 0.2, 0, 7); x.fill(); glow.push([0.100, 0.445, 0.015]);
-  // barbed fangs, uneven, too long for the mouth
-  const fang = (u, v, du, dv, w) => { x.fillStyle = 'rgba(222,226,216,0.96)'; x.beginPath(); x.moveTo(...P(u - w, v)); x.quadraticCurveTo(...P(u + du * 0.4 - w * 0.5, v + dv * 0.6), ...P(u + du, v + dv)); x.quadraticCurveTo(...P(u + du * 0.4 + w, v + dv * 0.55), ...P(u + w, v)); x.closePath(); x.fill(); };
-  for (const [u, k] of [[0.040, 1], [0.052, 0.55], [0.066, 0.85], [0.082, 0.5], [0.098, 0.7], [0.114, 0.4]]) fang(u, 0.500, 0.008, -0.20 * k, 0.0034);
-  for (const [u, k] of [[0.046, 0.7], [0.060, 1], [0.076, 0.5], [0.092, 0.8], [0.108, 0.45]]) fang(u, 0.425, 0.006, 0.19 * k, 0.0032);
-  eye(0.082, 0.372, 8, '#8c8478', '#020203');
-  return relief(K.c, BODY, { zmax: 0.022, zedge: 0.005, thick: 0.12, eye: [0.082, 0.372], scales: [0.2, 0.3, 0.02, 0.05, 0.99], glow });
+    /* (the gape is painted with the fangs, below) */
+    x.strokeStyle = 'rgba(0,0,0,0.6)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(...P(0.186, 0.300)); x.quadraticCurveTo(...P(0.215, 0.46), ...P(0.180, 0.640)); x.stroke(); });
+  // two rows of larger lights along each side (uneven, in groups, only on the body), and small ones scattered
+  K.lights(BODY, 0.235, 0.925, (u) => 0.492 - (u - 0.16) * 0.045 + Math.max(0, 0.3 - u) * 0.12, 40, 3.6, '#8fd8f0', glow, { group: 4, jitter: 0.012 });
+  K.lights(BODY, 0.255, 0.900, (u) => 0.528 - (u - 0.16) * 0.075 + Math.max(0, 0.3 - u) * 0.16, 30, 3.0, '#8fd8f0', glow, { group: 3, jitter: 0.010 });
+  inside(BODY, () => { let sd = 91; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); for (let i = 0; i < 60; i++) { const u = 0.05 + rnd() * 0.86, v = 0.34 + rnd() * 0.2; x.fillStyle = 'rgba(150,210,230,0.5)'; x.fillRect(...P(u, v), 1.6, 1.6); } });
+  // (7.16.1, owner) the red light sits behind the jaws, at the cheek under and behind the eye
+  x.fillStyle = '#ff4a30'; x.beginPath(); x.ellipse(...P(0.196, 0.470), 13, 7, 0.25, 0, 7); x.fill(); glow.push([0.196, 0.470, 0.015]);
+  // (7.16.1, owner) the fangs defined: the mouth's dark behind them, each a separate curved needle with a lit edge, few
+  // and uneven, the longest at the front of the lower jaw
+  inside(BODY, () => { x.fillStyle = '#010102'; x.beginPath(); x.moveTo(...P(0.024, 0.450)); x.quadraticCurveTo(...P(0.100, 0.372), ...P(0.170, 0.470)); x.quadraticCurveTo(...P(0.100, 0.612), ...P(0.030, 0.545)); x.closePath(); x.fill(); });
+  const fang = (u, v, du, dv, w) => { x.fillStyle = '#e9ece2'; x.beginPath(); x.moveTo(...P(u - w, v)); x.quadraticCurveTo(...P(u + du * 0.3 - w * 0.4, v + dv * 0.6), ...P(u + du, v + dv)); x.quadraticCurveTo(...P(u + du * 0.5 + w, v + dv * 0.5), ...P(u + w, v)); x.closePath(); x.fill();
+    x.strokeStyle = 'rgba(60,66,70,0.9)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(...P(u + w, v)); x.quadraticCurveTo(...P(u + du * 0.5 + w, v + dv * 0.5), ...P(u + du, v + dv)); x.stroke(); };
+  for (const [u, k] of [[0.040, 1], [0.074, 0.5], [0.108, 0.72], [0.140, 0.38]]) fang(u, 0.575, 0.010, -0.30 * k, 0.0046); /* slender, with the mouth's dark between them: wide ones ran together into a zigzag */
+  for (const [u, k] of [[0.057, 0.55], [0.091, 0.8], [0.124, 0.45]]) fang(u, 0.392, 0.007, 0.235 * k, 0.0042);
+  eye(0.112, 0.332, 10, '#8c8478', '#020203');
+  return relief(K.c, BODY, { zmax: 0.024, zedge: 0.005, thick: 0.10, eye: [0.112, 0.332], scales: [0.2, 0.3, 0.02, 0.05, 0.99], glow });
 }
 PAINTED[102] = { paint: () => paintViperfish(false), swim: 'tail', pec: null };
 PAINTED[2102] = { paint: () => paintViperfish(true), swim: 'tail', pec: null };
 PAINTED[2103] = { paint: paintDragonfish, swim: 'eel', pec: null };
+
+// ---------------------------------------------------------------- the bluestreak cleaner wrasse (Labroides dimidiatus)
+// A slim little fish: pale, nearly white at the head, turning clear blue toward the tail; one black stripe from the snout
+// through the eye, widening all the way back until it fills the tail's middle.
+function paintCleanerWrasse() {
+  const K = canvasKit(61, 1024, 384), { x, P, fill, lin, inside, rays, scales, eye, W, H } = K;
+  const BODY = [[0.040, 0.500], [0.075, 0.415], [0.160, 0.345], [0.320, 0.305], [0.520, 0.315], [0.700, 0.365], [0.830, 0.440], [0.860, 0.500], [0.830, 0.560], [0.700, 0.635], [0.520, 0.685], [0.320, 0.695], [0.160, 0.655], [0.075, 0.585]];
+  const DORSAL = [[0.240, 0.320], [0.300, 0.215], [0.520, 0.195], [0.740, 0.270], [0.820, 0.420], [0.700, 0.360], [0.480, 0.305]], ANAL = [[0.500, 0.690], [0.560, 0.790], [0.740, 0.735], [0.820, 0.580], [0.700, 0.640]];
+  const TAIL = [[0.840, 0.430], [0.930, 0.330], [0.985, 0.345], [0.975, 0.500], [0.985, 0.655], [0.930, 0.670], [0.840, 0.570]];
+  for (const [f, a0, a1, b0, b1, n] of [[TAIL, [0.85, 0.44], [0.85, 0.56], [0.985, 0.34], [0.985, 0.66], 16], [DORSAL, [0.26, 0.31], [0.8, 0.41], [0.3, 0.22], [0.76, 0.28], 28], [ANAL, [0.52, 0.69], [0.8, 0.59], [0.57, 0.78], [0.75, 0.73], 16]]) { fill(f, lin(0.2, 0.5, 0.99, 0.5, [[0, '#cfe2ea'], [0.5, '#7fb6e6'], [1, '#3f86dc']])); rays(f, a0, a1, b0, b1, n, 'rgba(30,70,130,0.3)', 1.2); }
+  fill(BODY, lin(0.04, 0.5, 0.86, 0.5, [[0, '#f2efe0'], [0.3, '#e2ecee'], [0.6, '#8fc2ea'], [1, '#3a82dc']]));
+  inside(BODY, () => { x.fillStyle = lin(0.1, 0.3, 0.1, 0.7, [[0, 'rgba(20,50,90,0.22)'], [0.4, 'rgba(0,0,0,0)'], [1, 'rgba(255,255,255,0.18)']]); x.fillRect(0, 0, W, H); });
+  // the stripe: one tapering band, thin at the snout, broad at the tail, on over the tail fin
+  x.save(); x.beginPath(); for (const S of [BODY, TAIL]) { const q = S.map(([u, v]) => P(u, v)), n = q.length; x.moveTo((q[0][0] + q[n - 1][0]) / 2, (q[0][1] + q[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; x.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } } x.clip();
+  x.fillStyle = '#0b0d14'; x.beginPath(); x.moveTo(...P(0.040, 0.492)); x.bezierCurveTo(...P(0.30, 0.440), ...P(0.62, 0.400), ...P(0.990, 0.395)); x.lineTo(...P(0.990, 0.605)); x.bezierCurveTo(...P(0.62, 0.590), ...P(0.30, 0.530), ...P(0.040, 0.510)); x.closePath(); x.fill(); x.restore();
+  scales(BODY, 0.2, 0.31, 0.012, 0.03, 0.06, '#10305a');
+  eye(0.118, 0.462, 10, '#d8c060', '#08090c');
+  return relief(K.c, BODY, { zmax: 0.040, zedge: 0.007, thick: 0.35, eye: [0.118, 0.462], scales: [0.2, 0.31, 0.012, 0.03, 0.18] });
+}
+// ---------------------------------------------------------------- the copperband butterflyfish (Chelmon rostratus)
+// A tall silver-white disc with a long snout like forceps; four copper-orange bars down it, each in a thin dark line, the
+// first through the eye; a black eye-spot ringed pale high on the rear of the dorsal fin; a black band at the tail's root.
+function paintCopperband() {
+  const K = canvasKit(67), { x, P, path, fill, lin, inside, patch, rays, scales, eye, W, H } = K;
+  const BODY = [[0.030, 0.560], [0.085, 0.525], [0.150, 0.470], [0.220, 0.360], [0.330, 0.250], [0.480, 0.205], [0.640, 0.245], [0.760, 0.360], [0.810, 0.470], [0.815, 0.540], [0.770, 0.650], [0.660, 0.770], [0.500, 0.820], [0.340, 0.790], [0.220, 0.690], [0.140, 0.610], [0.080, 0.590]];
+  const DORSAL = [[0.250, 0.320], [0.330, 0.150], [0.500, 0.085], [0.680, 0.110], [0.810, 0.230], [0.840, 0.400], [0.800, 0.470], [0.660, 0.270], [0.480, 0.215]], ANAL = [[0.400, 0.810], [0.500, 0.915], [0.680, 0.900], [0.810, 0.790], [0.840, 0.620], [0.800, 0.545], [0.680, 0.760]];
+  const TAIL = [[0.810, 0.455], [0.880, 0.420], [0.975, 0.400], [0.985, 0.505], [0.975, 0.610], [0.880, 0.590], [0.810, 0.555]];
+  fill(TAIL, '#e9eeee'); rays(TAIL, [0.82, 0.46], [0.82, 0.55], [0.98, 0.4], [0.98, 0.61], 18, 'rgba(90,110,120,0.3)');
+  for (const f of [DORSAL, ANAL]) fill(f, lin(0.3, 0.5, 0.84, 0.5, [[0, '#eef0ec'], [0.6, '#f0d8a6'], [1, '#e9b060']]));
+  rays(DORSAL, [0.27, 0.31], [0.8, 0.46], [0.33, 0.16], [0.83, 0.3], 30, 'rgba(120,90,40,0.25)'); rays(ANAL, [0.42, 0.81], [0.8, 0.55], [0.5, 0.91], [0.83, 0.7], 26, 'rgba(120,90,40,0.25)');
+  fill(BODY, lin(0.1, 0.2, 0.1, 0.82, [[0, '#dfe6e4'], [0.5, '#f4f6f2'], [1, '#fbfbf6']]));
+  // the bars: over body and fins together
+  x.save(); x.beginPath(); for (const S of [BODY, DORSAL, ANAL]) { const q = S.map(([u, v]) => P(u, v)), n = q.length; x.moveTo((q[0][0] + q[n - 1][0]) / 2, (q[0][1] + q[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; x.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } } x.clip();
+  for (const [u0, w, lean] of [[0.195, 0.036, 0.04], [0.345, 0.062, 0.02], [0.530, 0.070, 0.0], [0.705, 0.060, -0.02]]) patch([[u0 + lean, 0.05], [u0 + w + lean, 0.05], [u0 + w * 1.05, 0.5], [u0 + w - lean, 0.95], [u0 - lean, 0.95], [u0 - w * 0.05, 0.5]], '#e58a2c', 'rgba(40,30,24,0.85)', 7);
+  x.fillStyle = '#0c0d10'; x.fillRect(...P(0.792, 0.40), 0.022 * W, 0.2 * H); x.restore();
+  // the eye-spot on the dorsal fin
+  x.fillStyle = '#dfeaf0'; x.beginPath(); x.arc(...P(0.700, 0.200), 32, 0, 7); x.fill(); x.fillStyle = '#0a0b0e'; x.beginPath(); x.arc(...P(0.700, 0.200), 25, 0, 7); x.fill();
+  scales(BODY, 0.24, 0.22, 0.0115, 0.0155, 0.06, '#5a6a6c');
+  inside(BODY, () => { x.strokeStyle = 'rgba(60,50,40,0.7)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(...P(0.032, 0.562)); x.lineTo(...P(0.085, 0.556)); x.stroke(); });
+  eye(0.212, 0.470, 13, '#e0a040', '#1a120a');
+  return relief(K.c, BODY, { zmax: 0.040, thick: 0.45, eye: [0.212, 0.470], scales: [0.24, 0.22, 0.0115, 0.0155, 0.22] });
+}
+PAINTED[16] = { paint: paintCleanerWrasse, swim: 'row', pec: [0.250, 0.540, [0.80, 0.88, 0.92]] };
+PAINTED[7] = { paint: paintCopperband, swim: 'row', pec: [0.300, 0.600, [0.94, 0.92, 0.84]] };
