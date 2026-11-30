@@ -4132,46 +4132,74 @@ export class Renderer {
     if (Math.abs(dx) < 40 && Math.abs(dy) < 40) { d.x += dx * ppm * px; d.y += dy * ppm * py; } // a jump (a new dive, Rebirth) is not a drift
     return d;
   }
+  // (7.17.9, owner: planned with him) MARINE SNOW, redone. Three kinds of thing, not one:
+  //   dust     the bulk: sub-pixel points, very many, hardly moving. A small prepared tile laid over the water in two far
+  //            layers (so any density costs four fills a frame, on a phone too); it only drifts with the water's slow set
+  //   flakes   far fewer, 1 to 2 px, uneven. Most hang or sink very slowly; a few sink faster, a few rise. Each leans its
+  //            own way, and whole patches of water drift together (a slow field over the sea: here one way, there another)
+  //   drifters rare living specks that hang, dart a short way and ease back; some are a short thread that slowly turns
+  // No near layer of large soft flakes (owner: dropped). The diver or the sub parts the flakes near him and drags them a
+  // little along his way (they return behind him); close to the floor a moving diver stirs them more.
+  // By depth: none above 120 m; 120-300 m sparse and mostly living; 300-1,000 m the densest; 1,000-3,000 m thinner, finer,
+  // slower; below 3,000 m sparse fine dust, and near the floor a pale silt; over the vents it rises.
+  // Drawn before the light, so only lamps, glow sticks and flares show it; it stops at the seabed.
   drawSnow(g, S, Sy, ppm, x0, x1, y0, y1) {
-    const ctx = this.ctx, t = g.time, W = this.W, H = this.H, cam = this.cam;
+    const ctx = this.ctx, t = g.time, W = this.W, H = this.H, cam = this.cam, depth = Math.max(0, cam.y);
+    const ss = (a, b2, x) => { const q = clamp((x - a) / (b2 - a), 0, 1); return q * q * (3 - 2 * q); };
+    const up = ss(120, 300, depth), dens = up * (1 - 0.42 * ss(900, 1500, depth)) * (1 - 0.4 * ss(2800, 3400, depth)); // how much there is
+    if (dens <= 0.004) return;
+    const living = 1 - 0.75 * ss(200, 420, depth), fine = 1 - 0.3 * ss(900, 1600, depth), slow = 1 - 0.45 * ss(900, 2000, depth), dustK = (0.35 + 0.65 * up) * (0.75 + 0.4 * ss(2800, 3400, depth));
     if (!this.snowL) { let sd = 4242; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-      // (7.17.8, owner) each flake its own way of moving, not all dropping alike: most sink at their own pace, about one in seven
-      // hangs nearly still, a few rise a little; each leans its own way as it sinks (dx: some drift well to one side); each
-      // meanders on two slow waves of its own; and about one in sixteen is alive (hop): now and then it darts a short way and
-      // eases back
-      const mk = (n, s0, s1, a0, a1, fall, par, sway) => Array.from({ length: n }, () => { const q = r(), ff = q < 0.14 ? 0.03 + r() * 0.08 : q < 0.19 ? -(0.05 + r() * 0.12) : 0.55 + r() * 0.9;
-        return { u: r(), v: r(), s: s0 + r() * (s1 - s0), a: a0 + r() * (a1 - a0), f: fall * ff, dx: fall * (r() - 0.5) * (r() < 0.25 ? 1.5 : 0.5), ph: r() * 6.28, ph2: r() * 6.28, w1: 0.25 + r() * 0.35, w2: 0.07 + r() * 0.12, hop: r() < 0.06 ? 2.5 + r() * 5 : 0, ha: r() * 6.28, par, sway: sway * (0.5 + r()) }; });
-      this.snowL = [mk(720, 0.9, 1.3, 0.2, 0.36, 0.22, 0.55, 0.2), mk(330, 1.2, 1.8, 0.28, 0.46, 0.42, 0.8, 0.35), mk(90, 1.6, 2.4, 0.26, 0.42, 0.75, 1.0, 0.6)]; } // (6.5.1) the near layer moves with the water, no faster // (6.1.9) many more and much smaller: fine motes, not flakes
-    const depth = Math.max(0, cam.y), dens0 = clamp((depth - 120) / 140, 0, 1), dens = dens0 * dens0 * (3 - 2 * dens0); // (6.5.0) none in sunlit water. (7.6.0, owner) never abrupt: eased in from 120 m, full only at 260 m, count and brightness together
-    if (dens <= 0) return;
+      const mk = (n, s0, s1, a0, a1, par) => Array.from({ length: n }, () => { const q = r(), ff = q < 0.55 ? (r() - 0.35) * 0.08 : q < 0.9 ? 0.12 + r() * 0.3 : q < 0.95 ? -(0.05 + r() * 0.12) : 0.5 + r() * 0.5, live = r() < 0.07;
+        return { u: r(), v: r(), s: s0 + r() * (s1 - s0), a: a0 + r() * (a1 - a0), f: ff, dx: (r() - 0.5) * (r() < 0.25 ? 0.5 : 0.16), ph: r() * 6.28, ph2: r() * 6.28, w1: 0.2 + r() * 0.3, w2: 0.06 + r() * 0.1, hop: live ? 2.5 + r() * 5 : 0, ha: r() * 6.28, thr: live && r() < 0.45 ? 2 + r() * 3 : 0, par, sway: 0.1 + r() * 0.22 }; });
+      this.snowL = [mk(380, 0.7, 1.05, 0.2, 0.36, 0.6), mk(300, 1.0, 1.7, 0.28, 0.48, 0.85)];
+      // the dust tile: 256 px of scattered sub-pixel points, made once (three brightnesses; nothing larger than a pixel)
+      const T = document.createElement('canvas'); T.width = T.height = 256; const tx = T.getContext('2d'); for (let i = 0; i < 620; i++) { tx.fillStyle = `rgba(223,230,232,${(0.10 + r() * r() * 0.5).toFixed(3)})`; const z = r() < 0.2 ? 1 : 0.6; tx.fillRect(r() * 256, r() * 256, z, z); }
+      this.snowDust = T; }
     const surf = Sy(0), TW = W * 1.1, TH = H * 1.1;
     // the seabed's line on screen, a column every 24 px, once a frame
     const step = 24, cols = Math.ceil(W / step) + 1, floorY = this.snowFloor || (this.snowFloor = new Float32Array(cols + 1));
     for (let i = 0; i <= cols; i++) { const fx = clamp(cam.x + (i * step - W / 2) / ppm, 0, WORLD_W - 1), fy = g.world.floorAt(fx); floorY[i] = Sy(fy > AREA2.ice - 40 && fx > AREA2.drop2 ? fy + 1e4 : fy); } // (7.9.1) at the ice the snow goes on into the mush
-    const sz = clamp(ppm / 24, 0.8, 1.1) * 0.44; /* (7.17.8, owner) 0.64 was tried and was too big; 7.11.3's 0.36 was hardly seen; the snow's full redesign is being planned with the owner */ // /* (7.11.3, owner: smaller still, as in deep footage) (6.1.9) never swelling with the zoom. (7.6.0, owner) smaller: specks, not discs */
-    ctx.save(); ctx.fillStyle = '#dfe6e8';
+    // how far the camera moved this frame, the fall, and the water's own slow set (each grown a frame at a time at this
+    // frame's scale: 6.5.1, 6.5.6: never a place or a time multiplied by the zoom)
+    { const pc = this.snowCam; this.snowCamD = pc ? [cam.x - pc[0], cam.y - pc[1]] : [0, 0]; if (Math.abs(this.snowCamD[0]) > 40 || Math.abs(this.snowCamD[1]) > 40) this.snowCamD = [0, 0]; this.snowCam = [cam.x, cam.y];
+      const pt = this.snowT == null ? t : this.snowT, dt = clamp(t - pt, 0, 0.1); this.snowT = t; this.snowFall = (this.snowFall || 0) + dt * ppm * slow;
+      this.snowCur = (this.snowCur || 0) + dt * ppm * 0.10 * (Math.sin(t * 0.031) + 0.6 * Math.sin(t * 0.0113 + 1.7)); this.snowCurY = (this.snowCurY || 0) + dt * ppm * 0.04 * Math.sin(t * 0.019 + 0.6); }
+    const st = this.snowOff && this.snowOff.length === 4 ? this.snowOff : (this.snowOff = [0, 1, 2, 3].map(() => ({ x: 0, y: 0 })));
+    const PAR = [0.6, 0.85, 0.45, 0.7]; for (let i = 0; i < 4; i++) { st[i].x += this.snowCamD[0] * ppm * PAR[i]; st[i].y += this.snowCamD[1] * ppm * PAR[i]; }
+    ctx.save();
+    // ---- the dust: two layers of the tile, each with its own parallax and its own slow drift, only over the water
+    { ctx.save(); ctx.beginPath(); ctx.moveTo(0, Math.max(0, surf)); ctx.lineTo(W, Math.max(0, surf)); for (let i = cols; i >= 0; i--) ctx.lineTo(Math.min(W, i * step), Math.min(H, floorY[i])); ctx.closePath(); ctx.clip();
+      const pat = this.snowPat || (this.snowPat = ctx.createPattern(this.snowDust, 'repeat'));
+      for (let k = 0; k < 2; k++) { const o = st[2 + k], sc = k ? 1 : 0.72, ox = -o.x + this.snowCur * (k ? 0.8 : 0.5) + Math.sin(t * 0.05 + k * 2) * 6, oy = -o.y + this.snowCurY * (k ? 1 : 0.6) + this.snowFall * (k ? 0.03 : 0.015);
+        ctx.globalAlpha = Math.min(1, dustK * (k ? 0.9 : 0.6)); ctx.save(); ctx.translate(((ox % (256 * sc)) + 256 * sc) % (256 * sc) - 256 * sc, ((oy % (256 * sc)) + 256 * sc) % (256 * sc) - 256 * sc); ctx.scale(sc, sc); ctx.fillStyle = pat; ctx.fillRect(0, 0, (W + 256 * sc) / sc + 2, (H + 256 * sc) / sc + 2); ctx.restore(); }
+      ctx.restore(); }
+    // ---- flakes and drifters
+    const e = g.earl, sub = e.inSub && g.sub, bx = S(sub ? sub.x : e.x), by = Sy(sub ? sub.y : e.y), bvx = (sub ? sub.vx : e.vx) || 0, bvy = (sub ? sub.vy : e.vy) || 0, bsp = Math.hypot(bvx, bvy);
+    const nearFloor = !sub && g.world.floorAt(e.x) - e.y < 2.6 ? 1.8 : 1, WR = (sub ? 4.2 : 1.7) * ppm * nearFloor, wk = g.mode === 'play' ? clamp(bsp / (sub ? 4 : 1.6), 0.25, 1) * nearFloor : 0; // (the wake: how far it reaches and how hard)
+    const vents = depth > 2600 ? g.world.vents : null, deepSilt = ss(2800, 3400, depth), szB = clamp(ppm / 24, 0.8, 1.1) * fine;
+    ctx.fillStyle = '#dfe6e8'; ctx.strokeStyle = 'rgba(223,230,232,0.5)'; ctx.lineWidth = 0.6; const silt = [];
     this.snowL.forEach((L, li) => {
-      const n = Math.floor(L.length * dens); if (!n) return;
-      // (6.5.1) each layer's offset grows by how far the camera moved this frame, at this frame's scale: it used to be
-      // the camera's place in the whole sea times the scale, so the smallest zoom (the sub's camera eases out as it
-      // speeds up) threw every flake across the screen
-      const st = this.snowOff || (this.snowOff = this.snowL.map(() => ({ x: 0, y: 0 })));
-      if (li === 0) { const pc = this.snowCam; this.snowCamD = pc ? [cam.x - pc[0], cam.y - pc[1]] : [0, 0]; if (Math.abs(this.snowCamD[0]) > 40 || Math.abs(this.snowCamD[1]) > 40) this.snowCamD = [0, 0]; this.snowCam = [cam.x, cam.y]; }
-      st[li].x += this.snowCamD[0] * ppm * L[0].par; st[li].y += this.snowCamD[1] * ppm * L[0].par;
-      // (6.5.6) the fall too: it was the game's whole time x the scale, so when the zoom eased (getting in or out of the
-      // sub) an hour of falling was rescaled at once and every flake swept across the screen for seconds
-      if (li === 0) { const pt = this.snowT == null ? t : this.snowT, dt = clamp(t - pt, 0, 0.1); this.snowT = t; this.snowFall = (this.snowFall || 0) + dt * ppm;
-        this.snowCur = (this.snowCur || 0) + dt * ppm * 0.16 * (Math.sin(t * 0.031) + 0.6 * Math.sin(t * 0.0113 + 1.7)); } /* (7.17.8) the water's own slow set, which swings round over minutes: every layer leans with it, the near one most */
-      const ox = st[li].x, oy = st[li].y, fall = this.snowFall, cur = (this.snowCur || 0) * L[0].par;
+      const n = Math.floor(L.length * Math.min(1, dens * 1.05)); if (!n) return;
+      const ox = st[li].x, oy = st[li].y, fall = this.snowFall, cur = this.snowCur * L[0].par, curY = this.snowCurY * L[0].par;
       for (let i = 0; i < n; i++) { const f = L[i];
-        let hx = 0, hy = 0; if (f.hop) { const q = ((t + f.ph * 3) % f.hop) / f.hop, k = q < 0.04 ? q / 0.04 : Math.max(0, 1 - (q - 0.04) / 0.5), e = k * k * (3 - 2 * k) * ppm * 0.22, a = f.ha + Math.floor((t + f.ph * 3) / f.hop) * 2.4; hx = Math.cos(a) * e; hy = Math.sin(a) * e; }
-        let x = (f.u * TW - ox + cur + fall * f.dx + (Math.sin(t * f.w1 + f.ph) + 0.7 * Math.sin(t * f.w2 + f.ph2)) * f.sway * ppm + hx) % TW; if (x < 0) x += TW; x -= (TW - W) / 2;
-        let y = (f.v * TH - oy + fall * f.f + Math.sin(t * f.w2 * 1.3 + f.ph) * f.sway * ppm * 0.35 + hy) % TH; if (y < 0) y += TH; y -= (TH - H) / 2;
+        if (!f.hop && living > 0.55 && (i % 3) && depth < 300) continue; // (the shallow band: few plain flakes, mostly the living ones)
+        // a patch of water drifts together: a slow field over the sea, its phase from where the flake sits
+        const pa = t * 0.11 + f.u * 7.3 + f.v * 4.1, px = Math.sin(pa) * 0.5 * ppm, py = Math.cos(pa * 0.8 + 1.3) * 0.3 * ppm;
+        let hx = 0, hy = 0; if (f.hop) { const q = ((t + f.ph * 3) % f.hop) / f.hop, k2 = q < 0.04 ? q / 0.04 : Math.max(0, 1 - (q - 0.04) / 0.5), e2 = k2 * k2 * (3 - 2 * k2) * ppm * 0.22, a2 = f.ha + Math.floor((t + f.ph * 3) / f.hop) * 2.4; hx = Math.cos(a2) * e2; hy = Math.sin(a2) * e2; }
+        let x = (f.u * TW - ox + cur + fall * f.dx + px + (Math.sin(t * f.w1 + f.ph) + 0.7 * Math.sin(t * f.w2 + f.ph2)) * f.sway * ppm + hx) % TW; if (x < 0) x += TW; x -= (TW - W) / 2;
+        let y = (f.v * TH - oy + curY + fall * f.f + py + Math.sin(t * f.w2 * 1.3 + f.ph) * f.sway * ppm * 0.35 + hy) % TH; if (y < 0) y += TH; y -= (TH - H) / 2;
         if (y < surf || x < -4 || x > W + 4) continue;
         const fy = floorY[clamp(Math.round(x / step), 0, cols)]; if (y > fy) continue;
-        const s2 = f.s * sz; ctx.globalAlpha = f.a * (0.35 + 0.65 * dens);
-        { const w2 = Math.max(0.5, s2 * (0.8 + ((f.ph * 7) % 1) * 0.6)), h2 = Math.max(0.5, s2 * (0.7 + ((f.ph * 13) % 1) * 0.7)); ctx.fillRect(x, y, w2, h2); } // (7.6.0, owner) every flake a small uneven speck (the near layer's round discs read as big circles)
+        if (vents && fy - y < 30 * ppm) for (const v of vents) { const vx = S(v.x); if (Math.abs(x - vx) < 3 * ppm) { y -= ((t * (0.6 + f.sway) * ppm + f.ph * 90) % (26 * ppm)) * (1 - Math.abs(x - vx) / (3 * ppm)); if (y < surf) y = surf; break; } } // over a vent the water rises and carries it up
+        if (wk > 0) { const ddx = x - bx, ddy = y - by, d2 = ddx * ddx + ddy * ddy; if (d2 < WR * WR) { const d = Math.sqrt(d2) || 1, q = 1 - d / WR, push = q * q * WR * 0.34 * wk; x += ddx / d * push + bvx * q * q * ppm * 0.10; y += ddy / d * push + bvy * q * q * ppm * 0.10; } } // parted round him, drawn a little along his way
+        const s2 = f.s * szB * 0.92, a = f.a * (0.4 + 0.6 * dens);
+        if (deepSilt > 0 && fy - y < 7 * ppm && !f.hop) { silt.push(x, y, Math.max(0.5, s2), a * (0.7 + 0.6 * deepSilt)); continue; }
+        ctx.globalAlpha = a;
+        if (f.thr) { const an = f.ha + t * 0.25 * (f.ph > 3 ? 1 : -1), l2 = f.thr * 0.5; ctx.beginPath(); ctx.moveTo(x - Math.cos(an) * l2, y - Math.sin(an) * l2); ctx.lineTo(x + Math.cos(an) * l2, y + Math.sin(an) * l2); ctx.stroke(); }
+        else { const w2 = Math.max(0.5, s2 * (0.8 + ((f.ph * 7) % 1) * 0.6)), h2 = Math.max(0.5, s2 * (0.7 + ((f.ph * 13) % 1) * 0.7)); ctx.fillRect(x, y, w2, h2); }
       } });
+    if (silt.length) { ctx.fillStyle = '#cfc4ae'; for (let i = 0; i < silt.length; i += 4) { ctx.globalAlpha = Math.min(1, silt[i + 3]); ctx.fillRect(silt[i], silt[i + 1], silt[i + 2], silt[i + 2] * 0.8); } } // the abyss's pale silt, hanging just above the floor
     ctx.restore();
   }
 
@@ -4286,6 +4314,16 @@ export class Renderer {
     const e = g.earl;
     const beamCol = mixRgb(BEAM_CALM, BEAM_DREAD, fx.torchShift);
     const flick = (fx.torchShift > 0.6 ? (Math.random() < 0.06 ? 0.3 : 1) : 1) * fx.lightPulse * (1 - 0.25 * (g.entDark || 0)) * ((g.entDark || 0) > 0.15 && Math.random() < 0.1 * g.entDark ? 0.45 : 1); // (5.16.0) weaker and flickering as its dark comes
+    // (7.17.8, owner: he was all but invisible; then: "a faint perfect circle round him, no diffusion") the light on the diver lies
+    // along his own body (an ellipse from his head to his fins, turned with him), strongest at his shoulders, and dies away on
+    // a long soft curve to nothing: never a round patch, never an edge.
+    // (7.17.9, owner) with the lamp OFF a trace of it stays (a fifth as strong), so his outline can always be made out in the
+    // dark; very faint, so living light and the light skills are still worth having
+    const bodyLight = (a0, vis) => { const cx = S(e.x), cy = Sy(e.y), ba = Math.atan2(cy - head.y, cx - head.x), mx = head.x + Math.cos(ba) * 0.55 * ppm, my = head.y + Math.sin(ba) * 0.55 * ppm, rx = 2.0 * ppm, ry = 1.05 * ppm;
+      if (vis) visR.push(mx, my, 1.2 * ppm); l.save(); l.translate(mx * k, my * k); l.rotate(ba); l.scale(1, ry / rx);
+      const gg = l.createRadialGradient(0, 0, 0, 0, 0, rx * k); for (const [q, v] of [[0, 1], [0.18, 0.78], [0.36, 0.5], [0.54, 0.27], [0.72, 0.11], [0.87, 0.03], [1, 0]]) gg.addColorStop(q, rgbStr(beamCol, a0 * v));
+      l.fillStyle = gg; l.beginPath(); l.arc(0, 0, rx * k, 0, TAU); l.fill(); l.restore(); };
+    if (head && !e.lampOn && !e.inSub && g.mode === 'play') bodyLight(0.11, false);
     if (head && e.lampOn) {
       const ang = this.lampAngle(g, e, head);
       const sv = this.slushHalo ? this.slushHalo.v : 0; // (7.9.1) in the slush the ice scatters the beam: it reaches less far and spreads wider, its edges lost
@@ -4298,13 +4336,7 @@ export class Renderer {
         cone(bx, by, ang, rng + bk, 0.2 * (e.nightSet ? 1.2 : 1) * (1 + 1.2 * sv), beamCol, 0.95 * TORCH * flick * (1 - 0.3 * sv), bk / (rng + bk), 1); // (the Night Shift set: half as far again)
         cone(bx, by, ang, 7.5 * ppm + bk, 0.1, mixRgb(beamCol, [236, 240, 238], 0.35), 0.5 * TORCH * flick * (1 - 0.5 * sv), bk / (7.5 * ppm + bk), 0.6); }
       if (sv > 0.05) cone(head.x, head.y, ang, 12 * ppm, 0.32 * (1 + 2.6 * sv), mixRgb(beamCol, [196, 210, 220], 0.5), 0.4 * sv * TORCH * flick);
-      { const fx2 = head.x + Math.cos(ang) * 0.9 * ppm, fy2 = head.y + Math.sin(ang) * 0.9 * ppm; radial(fx2, fy2, 1.5 * ppm, beamCol, 0.14 * TORCH * flick); lamps.push({ x: fx2, y: fy2, r: 1.5 * ppm, a: 0.14 * TORCH * flick }); } { // (7.17.8, owner: he was all but invisible; then: "a faint perfect circle round him, no diffusion") the light thrown back on him lies
-        // along his own body (an ellipse from his head to his fins, turned with him), strongest at his shoulders, and dies away
-        // on a long soft curve to nothing: never a round patch, never an edge
-        const cx = S(e.x), cy = Sy(e.y), ba = Math.atan2(cy - head.y, cx - head.x), mx = head.x + Math.cos(ba) * 0.55 * ppm, my = head.y + Math.sin(ba) * 0.55 * ppm, a0 = 0.52 * TORCH * flick, rx = 2.0 * ppm, ry = 1.05 * ppm;
-        visR.push(mx, my, 1.2 * ppm); l.save(); l.translate(mx * k, my * k); l.rotate(ba); l.scale(1, ry / rx);
-        const gg = l.createRadialGradient(0, 0, 0, 0, 0, rx * k); for (const [q, v] of [[0, 1], [0.18, 0.78], [0.36, 0.5], [0.54, 0.27], [0.72, 0.11], [0.87, 0.03], [1, 0]]) gg.addColorStop(q, rgbStr(beamCol, a0 * v));
-        l.fillStyle = gg; l.beginPath(); l.arc(0, 0, rx * k, 0, TAU); l.fill(); l.restore(); } /* (7.9.17) his own lamp's light, thrown back by the water, still shows him faintly as before; low and wide, so it is never a ball */ // (7.9.17, owner) the light only leaves the front of the lamp: a small soft spill where the beam begins, in front of the lens (was a 3.2 m pool round his head that lit behind him too)
+      { const fx2 = head.x + Math.cos(ang) * 0.9 * ppm, fy2 = head.y + Math.sin(ang) * 0.9 * ppm; radial(fx2, fy2, 1.5 * ppm, beamCol, 0.14 * TORCH * flick); lamps.push({ x: fx2, y: fy2, r: 1.5 * ppm, a: 0.14 * TORCH * flick }); } bodyLight(0.52 * TORCH * flick, true); /* (7.9.17) his own lamp's light, thrown back by the water, still shows him faintly as before; low and wide, so it is never a ball */ // (7.9.17, owner) the light only leaves the front of the lamp: a small soft spill where the beam begins, in front of the lens (was a 3.2 m pool round his head that lit behind him too)
     }
     // (5.17.1) each dropped glow stick lights the water round itself, where it was let go (warm amber, about 8 m across);
     // the last 8 s it dies down, and it fades with the thing's dark like every light but his lamp
@@ -4729,12 +4761,17 @@ export class Renderer {
     }
     if (head && e.lampOn && haze > 0) {
       const ang = this.lampAngle(g, e, head);
-      { const bk = 0.9 * ppm, bx = head.x - Math.cos(ang) * bk, by = head.y - Math.sin(ang) * bk; // (7.11.3) the same straighter beam, and its hot core
+      { const bk = 1.5 * ppm, bx = head.x - Math.cos(ang) * bk, by = head.y - Math.sin(ang) * bk; // (7.11.3) the same straighter beam, and its hot core; (7.17.9) as wide at the lens as the beam now is
         coneHaze(bx, by, ang, 15 * ppm + bk, 0.2, beamCol, 0.06 * TORCH * haze * lp, Math.round(bk / (15 * ppm + bk) * 50) / 50);
         coneHaze(bx, by, ang, 4.5 * ppm + bk, 0.1, mixRgb(beamCol, [236, 240, 238], 0.4), 0.09 * TORCH * haze * lp, Math.round(bk / (4.5 * ppm + bk) * 50) / 50); }
       motes(head.x, head.y, ang, 15 * ppm, 0.22, beamCol, 0.8 * TORCH * haze * lp);
       { const ga = this.lampAngle(g, e, head); glare(head.x + Math.cos(ga) * 0.08 * ppm, head.y + Math.sin(ga) * 0.08 * ppm, beamCol, 0.22 * TORCH * lp, 0.16); } // (7.9.17, owner) the lens itself: a small soft point at its face, not a ball round his head
     }
+    // (7.17.9, owner) a marker lamp on his helmet: one very faint dull-red point just behind the lens, always lit below 60 m
+    // (red, because red light dies first in water and carries nowhere: it marks him and lights nothing). With his lamp off
+    // it and his faint outline are all there is of him
+    if (head && !e.inSub && g.mode === 'play' && e.y > 60) { const ga = this.lampAngle(g, e, head), mx = head.x - Math.cos(ga) * 0.16 * ppm, my = head.y - Math.sin(ga) * 0.16 * ppm - 0.06 * ppm, kk = clamp((e.y - 60) / 80, 0, 1) * (e.lampOn ? 0.5 : 1) * (0.9 + 0.1 * Math.sin(g.time * 1.3));
+      halo(mx, my, ppm * 0.22, [170, 44, 34], 0.10 * kk); ctx.fillStyle = rgbStr([206, 70, 52], 0.55 * kk); ctx.beginPath(); ctx.arc(mx, my, Math.max(0.8, ppm * 0.018), 0, TAU); ctx.fill(); }
     if (subLamps && haze > 0) {
       const sub = g.sub;
       const cy = Math.cos(sub.yaw), sxs = (cy >= 0 ? 1 : -1) * Math.max(0.14, Math.abs(cy));

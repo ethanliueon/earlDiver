@@ -712,6 +712,17 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   so a clip here is choppier than the game; stills are enough unless he asks. `stage` now applies the suit and air to the
   diver in the water (before, a suit put on after the dive began did nothing and he was shown crushed) and looks for open
   water 30 m to either side.
+- (7.17.9, owner: planned with him, then a go) **Marine snow, redone** (render.js drawSnow): dust (a prepared 256 px tile of
+  sub-pixel points laid in two far layers: density for four fills a frame), flakes (1-2 px at most, the largest about a
+  small flake of the old build; most hang or sink very slowly, a few faster, a few rise; each leans its own way; whole
+  patches drift together on a slow field) and drifters (rare living specks that dart and ease back, some a short turning
+  thread). No near layer of large soft flakes (dropped). The diver or the sub parts the flakes near him and drags them a
+  little along (stateless: they return); near the floor a moving diver stirs more. By depth: none above 120 m; 120-300 m
+  sparse, mostly living; 300-1,000 m densest; 1,000-3,000 m thinner, finer, slower; below 3,000 m sparse dust and a pale
+  silt just above the floor; over the vents it rises. **The diver in the dark**: with the lamp off a fifth of the light
+  along his body stays (his outline can just be made out) and a marker lamp on his helmet shows as one very faint dull-red
+  point below 60 m. Both are kept very faint on purpose, so living light and the light skills are never made pointless:
+  do not brighten them. Not looked at: the snow below 1,300 m (the deepest suit's limit; `stage` cannot yet use the sub).
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
