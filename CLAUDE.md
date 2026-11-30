@@ -1088,6 +1088,14 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   neighbours half a step apart, swimmerets beat in a wave down the tail. **No plain (unlit) frames**: a small animal's
   frames are simply small (seqCell: 192 px under 15 cm) and lit like the rest; a second way of drawing was not worth it.
   70 animals baked, 16 MB. The hermit crab, isopods and sea spider still walk by the shader of 7.25.0.
+- (7.26.4) Posed and baked: **sea turtles** (`turtle`'s paint(pose): fa the front flipper's sweep about its shoulder, ha
+  the hind one's; TURTLE_SEQ; `turnPts` turns a part about its root) and **jellyfish** (`jelly`'s paint(pose): p the bell
+  drawn in, t the loop; JELLY_SEQ: the bell narrows fast and opens slowly, a wave runs down each thread a moment later;
+  the shader's bell pulse is off for a posed jelly). An animal with no startle of its own simply swims off. **An upright
+  picture's frame is narrower** (seqCell(sp, aspect)), so its longer side keeps the same size. `sstep` is declared at
+  the top of a3d_paint.js: a helper used by a painter above its own declaration stops the whole file loading.
+  92 animals baked, 23 MB. Left on the shader of 7.25.0 by choice: stars, urchins, cucumbers, shells, slugs and tube
+  worms (they only creep; their soft parts sway), seahorses (the back fin's flutter), the hermit crab, isopods, sea spider.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
