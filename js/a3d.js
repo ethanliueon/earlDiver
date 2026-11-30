@@ -6,7 +6,7 @@
 // room draws the old way; nothing depends on it.
 import { makeGL, M4, pose, shell, sheet } from './a3d_gl.js';
 import { PAINTED, SWIM, swimOf } from './a3d_paint.js';
-import { drawSpecies, speciesBox } from './creatures_draw.js';
+import { drawSpecies, speciesBox, setIconHook } from './creatures_draw.js';
 import { projected, widthOf } from './body_proj.js';
 import { hasBody } from './bodies.js';
 
@@ -65,7 +65,7 @@ export function draw(ctx, sp, L, o = {}) {
     let Lpx = L * s * M.span; const k = Math.min(1, (CW - 8) / (Lpx * 1.3), (CH - 8) / (Lpx * Math.max(M.aspect, 0.4) * 1.5)); Lpx *= k; // (a giant: drawn smaller and scaled up, never cut off)
     const w = Math.min(CW, Math.ceil(Lpx * 1.3)), h = Math.min(CH, Math.ceil(Lpx * Math.max(M.aspect, 0.4) * 1.5));
     const face = clamp(o.face ?? 1, -1, 1), side = o.side || 1, yaw = (1 - face) / 2 * Math.PI * side, vit = o.vit ?? 1, t = o.time || 0;
-    gl.viewport(0, 0, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST);
+    gl.viewport(0, 0, CW, CH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.viewport(0, 0, w, h); // (the whole canvas cleared: a corner of the animal before was left in the next one's picture)
     gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
     const VP = [2 * Lpx / w, 0, 0, 0, 0, 2 * Lpx / h, 0, 0, 0, 0, -0.5, 0, 0, 0, 0, 1], dim = o.dim ? 0.45 : 1;
     const [aT, aH, wk, hz] = M.swim, ph = (o.phase || 0) * hz * 3.4, bend = Math.sin(Math.abs(yaw)) * 0.5 * side * (face > 0 ? 1 : -1) * (Math.abs(face) < 0.98 ? 1 : 0);
@@ -81,3 +81,10 @@ export function draw(ctx, sp, L, o = {}) {
     return true;
   } catch (e) { failed = true; return false; }
 }
+
+// (7.16.0, owner) a repainted animal's still picture (journal, cards, tables): the new painting, facing left as the old
+// pictures do, turned a little toward us so it reads as a solid, lit from above
+setIconHook((sp, w, h, pad) => { if (!PAINTED[sp.id] || !ready()) return null;
+  let M; try { M = model(sp); } catch (e) { return null; }
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), L = Math.min(w * (1 - pad * 2), h * (1 - pad * 2) / Math.max(0.2, M.aspect * 0.86)) / M.span; /* fitted to the painting itself */
+  x.translate(w / 2, h / 2); return draw(x, sp, L, { face: -0.9, side: -1, phase: 0.6, vit: 0.6, time: 1.3 }) ? c : null; });

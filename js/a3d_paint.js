@@ -35,7 +35,7 @@ function canvasKit(seed0 = 7, W = 1024, H = 768) {
 
 // the relief from the picture and the body's outline: { albedo, normal, zAt, aAt, aspect }
 function relief(c, BODY, o = {}) {
-  const W = c.width, H = c.height, x = c.getContext('2d'), P = (u, v) => [u * W, v * H], TH = o.thick ?? 0.38, SC = o.scales || [0.3, 0.2, 0.011, 0.015, 0.3], EY = o.eye || [0.2, 0.45];
+  const W = c.width, H = c.height, x = c.getContext('2d'), P = (u, v) => [u * W, v * H], TH = o.thick ?? 0.38, SC = o.scales || [0.3, 0.2, 0.011, 0.015, 0.3], EY = o.eye || [0.2, 0.45], GL = o.glow || []; // glow: the light organs [u, v, radius], which give their own light
   const dw = 256, dh = 192, m = document.createElement('canvas'); m.width = dw; m.height = dh; const mx = m.getContext('2d'); mx.scale(dw / W, dh / H);
   const body2 = (ctx) => { ctx.beginPath(); const q = BODY.map(([u, v]) => P(u, v)), n = q.length; ctx.moveTo((q[0][0] + q[n - 1][0]) / 2, (q[0][1] + q[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; ctx.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } ctx.closePath(); };
   mx.fillStyle = '#fff'; body2(mx); mx.fill();
@@ -69,7 +69,7 @@ function relief(c, BODY, o = {}) {
     // local x runs toward the head (u falls), local y up (v falls)
     let n0 = dzdu, n1 = dzdv, n2 = 1; const l = Math.hypot(n0, n1, n2); n0 /= l; n1 /= l; n2 /= l;
     const k = (yy * nw + xx) * 4, ins = zAt(u, v) > 0.0125, de = Math.hypot(u - EY[0], (v - EY[1]) * H / W);
-    nd[k] = (n0 * 0.5 + 0.5) * 255; nd[k + 1] = (n1 * 0.5 + 0.5) * 255; nd[k + 2] = (n2 * 0.5 + 0.5) * 255; nd[k + 3] = (de < 0.02 ? 1 : ins ? 0.55 : 0.12) * 255; }
+    nd[k] = (n0 * 0.5 + 0.5) * 255; nd[k + 1] = (n1 * 0.5 + 0.5) * 255; nd[k + 2] = (n2 * 0.5 + 0.5) * 255; let gl = de < 0.02 ? 0.86 : ins ? 0.55 : 0.12; for (const [gu, gv, gr] of GL) if (Math.hypot(u - gu, (v - gv) * H / W) < gr) { gl = 1; break; } nd[k + 3] = gl * 255; }
   nx.putImageData(id, 0, 0);
   // (WebGL 1 only smooths a picture at every size when its sides are powers of two)
   const sq = (src, n) => { const o = document.createElement('canvas'); o.width = o.height = n; o.getContext('2d').drawImage(src, 0, 0, n, n); return o; };
@@ -236,3 +236,75 @@ export const SWIM = { row: [0.040, 0.0, 4.2, 1.3], tail: [0.070, 0.008, 5.0, 1.6
 const FAM_SWIM = { disc: 'row', tang: 'row', damsel: 'row', wrasse: 'row', parrot: 'row', trigger: 'row', puffer: 'box', tuna: 'stiff', jack: 'stiff', needle: 'tail', goby: 'tail' };
 const KIND_SWIM = { eel: 'eel', gloweel: 'eel', oarfish: 'eel', billfish: 'stiff', box: 'box', mola: 'box', frog: 'box', stone: 'box', blob: 'box' };
 export const swimOf = (sp) => (PAINTED[sp.id] ? PAINTED[sp.id].swim : sp.v.s === 'fish' ? FAM_SWIM[sp.v.fam] || 'tail' : KIND_SWIM[sp.v.s] || 'tail');
+
+// ---------------------------------------------------------------- Sloane's viperfish (Chauliodus sloani), and the legend
+// (Australian Museum, WHOI) A very slender body of dark iridescent silver-blue, its flank a honeycomb of six-sided
+// pigmented cells, each with a tiny light organ; two rows of photophores along the underside; a huge mouth with hinged
+// fangs too long to fit inside it (the lower pair pass in front of the eye); the first dorsal ray drawn out to half the
+// body's length, arching forward over the head, a light at its tip. The legend: longer fangs, more lights, a cold sheen.
+function paintViperfish(legend) {
+  const K = canvasKit(legend ? 41 : 37, 1024, 384), { x, P, path, fill, lin, rad, inside, rays, eye, W, H } = K, glow = [];
+  const BODY = [[0.036, 0.520], [0.050, 0.440], [0.090, 0.350], [0.160, 0.318], [0.300, 0.350], [0.550, 0.405], [0.750, 0.448], [0.880, 0.478], [0.918, 0.498], [0.880, 0.530], [0.750, 0.566], [0.550, 0.618], [0.320, 0.672], [0.180, 0.700], [0.100, 0.668], [0.055, 0.590]];
+  const DORSAL = [[0.198, 0.335], [0.212, 0.190], [0.268, 0.235], [0.282, 0.345]], PELV = [[0.500, 0.622], [0.528, 0.800], [0.572, 0.775], [0.562, 0.612]], ANAL = [[0.775, 0.555], [0.800, 0.680], [0.868, 0.615], [0.882, 0.525]], ADIP = [[0.800, 0.452], [0.822, 0.372], [0.862, 0.404], [0.864, 0.476]];
+  const TAIL = [[0.905, 0.445], [0.992, 0.285], [0.962, 0.498], [0.992, 0.712], [0.905, 0.548]];
+  const FIN = 'rgb(118,138,150)'; // (solid: a see-through fill came out as a dot screen)
+  for (const [f, a0, a1, b0, b1, n] of [[TAIL, [0.91, 0.46], [0.91, 0.54], [0.99, 0.3], [0.99, 0.7], 16], [DORSAL, [0.2, 0.33], [0.28, 0.34], [0.21, 0.2], [0.27, 0.24], 7], [PELV, [0.5, 0.62], [0.56, 0.61], [0.53, 0.79], [0.57, 0.77], 7], [ANAL, [0.78, 0.555], [0.88, 0.525], [0.8, 0.675], [0.87, 0.61], 9], [ADIP, [0.8, 0.45], [0.86, 0.475], [0.82, 0.375], [0.86, 0.405], 4]]) { fill(f, FIN); rays(f, a0, a1, b0, b1, n, 'rgba(40,56,66,0.55)', 1.2); }
+  // the long first dorsal ray, arching forward over the head, its tip a light
+  x.strokeStyle = 'rgba(176,196,204,0.95)'; x.lineWidth = 3.4; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(0.204, 0.335)); x.bezierCurveTo(...P(0.215, 0.02), ...P(0.130, -0.02), ...P(legend ? 0.030 : 0.050, legend ? 0.150 : 0.130)); x.stroke();
+  { const [lu, lv] = legend ? [0.030, 0.150] : [0.050, 0.130]; x.fillStyle = '#bff6ea'; x.beginPath(); x.arc(...P(lu, lv), legend ? 8 : 6, 0, 7); x.fill(); glow.push([lu, lv, 0.012]); }
+  fill(BODY, lin(0.1, 0.32, 0.1, 0.71, [[0, '#0c141c'], [0.3, '#22384a'], [0.55, '#35566a'], [0.8, '#1a2a36'], [1, '#0b1118']]));
+  inside(BODY, () => {
+    x.fillStyle = lin(0.05, 0.5, 0.92, 0.5, [[0, 'rgba(90,140,170,0.25)'], [0.5, legend ? 'rgba(120,110,200,0.22)' : 'rgba(90,140,170,0.10)'], [1, 'rgba(60,90,120,0.2)']]); x.fillRect(0, 0, W, H);
+    // the honeycomb: six-sided cells along the flank, a dark line round each, a pin of light in each
+    const s = 15; x.lineWidth = 1.3;
+    for (let r = 0; r < 22; r++) for (let q = 0; q < 62; q++) { const cx = 150 + q * s * 0.87 * 1.0 + (r % 2) * s * 0.435, cy = 110 + r * s * 0.75; if (cx > 930) continue;
+      x.strokeStyle = 'rgba(6,10,16,0.5)'; x.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3, px = cx + Math.cos(a) * s * 0.5, py = cy + Math.sin(a) * s * 0.5; if (k === 0) x.moveTo(px, py); else x.lineTo(px, py); } x.closePath(); x.stroke();
+      if ((q + r * 3) % (legend ? 3 : 5) === 0) { x.fillStyle = 'rgba(150,230,220,0.55)'; x.fillRect(cx - 1, cy - 1, 2, 2); } }
+    // the gill cover and the jaw's dark gape
+    x.strokeStyle = 'rgba(4,8,12,0.7)'; x.lineWidth = 3; x.beginPath(); x.moveTo(...P(0.168, 0.345)); x.quadraticCurveTo(...P(0.195, 0.52), ...P(0.158, 0.69)); x.stroke();
+    x.strokeStyle = '#04070a'; x.lineWidth = 9; x.beginPath(); x.moveTo(...P(0.040, 0.520)); x.quadraticCurveTo(...P(0.090, 0.585), ...P(0.150, 0.560)); x.stroke(); });
+  // the photophores: two rows under the body, from throat to tail
+  for (let i = 0; i < (legend ? 46 : 34); i++) { const k = i / (legend ? 45 : 33), u = 0.115 + k * 0.76, top = 0.700 - Math.max(0, u - 0.18) * 0.245; for (const dv of [-0.034, -0.008]) { const v = top + dv - (u < 0.25 ? (0.25 - u) * 0.25 : 0); x.fillStyle = '#9af2e2'; x.beginPath(); x.arc(...P(u, v), legend ? 3.4 : 2.8, 0, 7); x.fill(); glow.push([u, v, 0.0042]); } }
+  // the fangs: glassy needles, the lower ones rising past the eye, the upper ones down across the jaw
+  const fang = (u, v, du, dv, w) => { x.fillStyle = 'rgba(226,232,226,0.96)'; x.beginPath(); x.moveTo(...P(u - w, v)); x.quadraticCurveTo(...P(u + du * 0.4 - w * 0.5, v + dv * 0.6), ...P(u + du, v + dv)); x.quadraticCurveTo(...P(u + du * 0.4 + w, v + dv * 0.55), ...P(u + w, v)); x.closePath(); x.fill(); };
+  const fl = legend ? 1.3 : 1;
+  // (from photographs) few and uneven: two long lower fangs that pass in front of the eye, shorter ones behind them; the
+  // upper ones shorter, set between the lower ones so none hides another
+  for (const [u, k] of [[0.044, 1], [0.064, 0.82], [0.092, 0.36], [0.118, 0.24]]) fang(u, 0.548, 0.010, -0.34 * k * fl, 0.0046);
+  for (const [u, k] of [[0.054, 0.62], [0.078, 0.74], [0.106, 0.3]]) fang(u, 0.468, 0.006, 0.26 * k * fl, 0.0040);
+  eye(0.112, 0.418, 12, '#c8d4d8', '#06090c');
+  return relief(K.c, BODY, { zmax: 0.034, zedge: 0.006, thick: 0.25, eye: [0.112, 0.418], scales: [0.15, 0.3, 0.0128, 0.03, 0.14], glow });
+}
+
+// ---------------------------------------------------------------- the black dragonfish (Idiacanthus), the legend
+// (Australian Museum, Fishes of Australia) A body like a black ribbon, about a twentieth as deep as it is long; a big
+// head with barbed fangs; a chin barbel twice the head's length ending in a pale light; small lights scattered over it
+// and two rows of larger ones along each side; a red light under the eye; the dorsal and anal fins far back, a small tail.
+function paintDragonfish() {
+  const K = canvasKit(53, 1024, 320), { x, P, path, fill, lin, inside, rays, eye, W, H } = K, glow = [];
+  const BODY = [[0.030, 0.430], [0.045, 0.350], [0.085, 0.300], [0.135, 0.310], [0.220, 0.345], [0.450, 0.372], [0.700, 0.398], [0.900, 0.428], [0.948, 0.448], [0.900, 0.478], [0.700, 0.508], [0.450, 0.540], [0.220, 0.572], [0.130, 0.610], [0.075, 0.590], [0.040, 0.520]];
+  const DORSAL = [[0.560, 0.385], [0.640, 0.300], [0.800, 0.300], [0.905, 0.380], [0.900, 0.432], [0.700, 0.402]], ANAL = [[0.620, 0.525], [0.700, 0.620], [0.830, 0.610], [0.905, 0.520], [0.900, 0.476], [0.720, 0.505]];
+  const TAIL = [[0.940, 0.420], [0.990, 0.330], [0.975, 0.450], [0.990, 0.570], [0.940, 0.480]];
+  for (const [f, a0, a1, b0, b1, n] of [[TAIL, [0.94, 0.43], [0.94, 0.47], [0.99, 0.34], [0.99, 0.56], 10], [DORSAL, [0.58, 0.39], [0.9, 0.43], [0.64, 0.3], [0.9, 0.38], 30], [ANAL, [0.63, 0.52], [0.9, 0.48], [0.7, 0.62], [0.9, 0.52], 26]]) { fill(f, 'rgb(58,50,60)'); rays(f, a0, a1, b0, b1, n, 'rgba(150,136,150,0.6)', 1.4); }
+  // the chin barbel: a long thread hanging from the jaw, a pale light at its end
+  x.strokeStyle = 'rgba(96,86,92,1)'; x.lineWidth = 6.5; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(0.062, 0.575)); x.bezierCurveTo(...P(0.070, 0.80), ...P(0.150, 0.93), ...P(0.262, 0.900)); x.stroke();
+  x.fillStyle = '#e4f4ea'; x.beginPath(); x.ellipse(...P(0.268, 0.898), 15, 8, -0.2, 0, 7); x.fill(); glow.push([0.268, 0.898, 0.017]);
+  fill(BODY, lin(0.1, 0.3, 0.1, 0.61, [[0, '#08070a'], [0.4, '#1c181c'], [0.7, '#141114'], [1, '#060507']]));
+  inside(BODY, () => { x.fillStyle = lin(0.03, 0.4, 0.95, 0.4, [[0, 'rgba(110,80,60,0.20)'], [0.4, 'rgba(70,60,90,0.14)'], [1, 'rgba(60,50,70,0.10)']]); x.fillRect(0, 0, W, H); // a bronze cast on the head, violet along the body
+    x.strokeStyle = '#020203'; x.lineWidth = 8; x.beginPath(); x.moveTo(...P(0.034, 0.440)); x.quadraticCurveTo(...P(0.085, 0.520), ...P(0.128, 0.470)); x.stroke(); // the gape
+    x.strokeStyle = 'rgba(0,0,0,0.6)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(...P(0.138, 0.315)); x.quadraticCurveTo(...P(0.160, 0.46), ...P(0.132, 0.605)); x.stroke(); });
+  // two rows of larger lights along each side, and small ones scattered
+  for (let i = 0; i < 44; i++) { const k = i / 43, u = 0.16 + k * 0.76, mid = 0.46 - (u - 0.16) * 0.02; for (const dv of [0.030 + (1 - k) * 0.03, 0.062 + (1 - k) * 0.035]) { x.fillStyle = '#8fd8f0'; x.beginPath(); x.arc(...P(u, mid + dv), 3.4, 0, 7); x.fill(); glow.push([u, mid + dv, 0.005]); } }
+  { let sd = 91; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); for (let i = 0; i < 60; i++) { const u = 0.05 + rnd() * 0.86, v = 0.34 + rnd() * 0.2; x.fillStyle = 'rgba(150,210,230,0.5)'; x.fillRect(...P(u, v), 1.6, 1.6); } }
+  // the red light under the eye
+  x.fillStyle = '#ff4a30'; x.beginPath(); x.ellipse(...P(0.100, 0.445), 13, 7, 0.2, 0, 7); x.fill(); glow.push([0.100, 0.445, 0.015]);
+  // barbed fangs, uneven, too long for the mouth
+  const fang = (u, v, du, dv, w) => { x.fillStyle = 'rgba(222,226,216,0.96)'; x.beginPath(); x.moveTo(...P(u - w, v)); x.quadraticCurveTo(...P(u + du * 0.4 - w * 0.5, v + dv * 0.6), ...P(u + du, v + dv)); x.quadraticCurveTo(...P(u + du * 0.4 + w, v + dv * 0.55), ...P(u + w, v)); x.closePath(); x.fill(); };
+  for (const [u, k] of [[0.040, 1], [0.052, 0.55], [0.066, 0.85], [0.082, 0.5], [0.098, 0.7], [0.114, 0.4]]) fang(u, 0.500, 0.008, -0.20 * k, 0.0034);
+  for (const [u, k] of [[0.046, 0.7], [0.060, 1], [0.076, 0.5], [0.092, 0.8], [0.108, 0.45]]) fang(u, 0.425, 0.006, 0.19 * k, 0.0032);
+  eye(0.082, 0.372, 8, '#8c8478', '#020203');
+  return relief(K.c, BODY, { zmax: 0.022, zedge: 0.005, thick: 0.12, eye: [0.082, 0.372], scales: [0.2, 0.3, 0.02, 0.05, 0.99], glow });
+}
+PAINTED[102] = { paint: () => paintViperfish(false), swim: 'tail', pec: null };
+PAINTED[2102] = { paint: () => paintViperfish(true), swim: 'tail', pec: null };
+PAINTED[2103] = { paint: paintDragonfish, swim: 'eel', pec: null };

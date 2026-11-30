@@ -602,6 +602,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   anything that moves, capture a sequence of frames and look at them (owner): never report motion as unchecked.
   (7.14.1) Observing closes in more on a small animal (up to 2.2 times). A cliff's face is rock, lit as the floor is; a thin
   line seen there in a test was the face's edge with the diver put inside the rock.
+- (7.16.0, owner) The new renderer also draws the aquarium's animals (gallery.js) and, for a repainted species, every still
+  picture of it (creatures_draw.js fittedIcon through a3d.js's hook: journal, cards, tables). Painted now: clownfish, blue
+  tang, yellow tang, emperor angelfish, Sloane's viperfish, and the legends the Viperfish and the Dragonfish (light organs
+  give their own light: painted at full gloss in the relief's fourth channel). References are looked up on the web first
+  (Australian Museum, WHOI, Fishes of Australia) and named in the painter's comment. Still to paint: every other animal
+  (they are made from their old drawings meanwhile), the legends that are not fish-shaped (dumbo, vampire squid, isopod,
+  tripod) which need bodies of their own, and the sea itself, which still draws the old way.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

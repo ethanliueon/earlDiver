@@ -53,7 +53,7 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
 float fbm(vec2 p) { return vnoise(p) * 0.55 + vnoise(p * 2.3 + 7.1) * 0.3 + vnoise(p * 5.1 + 3.3) * 0.15; }
 void main() {
   vec3 N = normalize(vN), V = normalize(uCam - vP);
-  vec3 alb = uColA; float spec = 0.25, a = 1.0, wet = 36.0;
+  vec3 alb = uColA; float spec = 0.25, a = 1.0, wet = 36.0, emis = 0.0;
   float u = vUV.x, v = vUV.y, d = v < 0.5 ? v * 2.0 : (1.0 - v) * 2.0; // d: 0 along the back, 1 along the belly
   if (uMode < 0.5) {            // a shark's skin: countershaded, the line between back and belly soft and uneven
     float line = 0.56 + 0.05 * sin(u * 9.0) + (fbm(vec2(u * 14.0, v * 6.0)) - 0.5) * 0.10;
@@ -98,7 +98,8 @@ void main() {
     // the relief is painted for the near side; the far side is its mirror
     vec3 T = normalize(vec3(N.z, 0.0, -N.x) * sign(vSide)), B = vec3(0.0, 1.0, 0.0);
     N = normalize(N * nm.z + T * nm.x + B * nm.y);
-    spec = (0.10 + 0.55 * texture2D(uNrm, vUV).a) * (0.25 + 0.75 * uDetail); wet = 42.0;
+    float gl0 = texture2D(uNrm, vUV).a; emis = smoothstep(0.90, 0.97, gl0); // (7.16.0) a light organ: painted at full gloss, it gives its own light
+    spec = (0.10 + 0.55 * min(gl0, 0.88)) * (0.25 + 0.75 * uDetail); wet = 42.0;
   } else if (uMode < 3.5) {     // a fin: thin, darker toward its free edge, a little light through it
     float tip = smoothstep(uColC.x, uColC.y, uColC.z > 0.5 ? u : v);  // toward the tip, or (a tail) toward the trailing edge
     alb = mix(uColA, uColB, tip);
@@ -121,6 +122,7 @@ void main() {
   float caus = uCaus * max(N.y, 0.0) * smoothstep(0.80, 1.0, 1.0 - abs(c1 - c2) * 2.2) * 0.55;
   float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
   vec3 col = alb * (hemi * (1.0 + caus * 1.6) + uLampCol * dif * att) + uLampCol * sp * att + uAmbTop * rim * 0.35 * max(N.y * 0.5 + 0.5, 0.0);
+  col = mix(col, alb * 1.25, emis);
   float fog = 1.0 - exp(-uFog * length(uCam - vP));
   col = mix(col, uWater, clamp(fog, 0.0, 1.0));
   gl_FragColor = vec4(col, a * uAlpha);
@@ -204,7 +206,7 @@ export function shell(depthAt, alphaAt, { gw = 44, gh = 34, w = 1, h = 0.75, alo
   for (const side of [1, -1]) { const base = P.length / 3;
     for (let j = 0; j <= gh; j++) for (let i = 0; i <= gw; i++) { const ux = i / gw, uy = j / gh, z = depthAt(ux, uy) * side;
       P.push((0.5 - ux) * w, (0.5 - uy) * h, z); UV.push(ux, uy); AUX.push(alongOf(ux), 0); NN.push(0, 0, side); }
-    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { if (alphaAt((i + 0.5) / gw, (j + 0.5) / gh) < 0.02 && alphaAt(i / gw, j / gh) < 0.02 && alphaAt((i + 1) / gw, (j + 1) / gh) < 0.02) continue;
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { { let any = false; for (let q = 0; q < 16 && !any; q++) any = alphaAt((i + (q % 4) / 3) / gw, (j + Math.floor(q / 4) / 3) / gh) > 0.02; if (!any) continue; } /* (7.16.0) sixteen looks a cell: a thin line (a barbel, a fin ray) crossing it is never dropped */
       const a = base + j * (gw + 1) + i, b = a + gw + 1; if (side > 0) idx.push(a, b, a + 1, a + 1, b, b + 1); else idx.push(a, a + 1, b, a + 1, b + 1, b); } }
   const m = finish(P, UV, AUX, idx, false);
   // the shader takes the surface relief from the picture's normal map; here the normal only says which side it is

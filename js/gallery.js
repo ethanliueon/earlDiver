@@ -8,6 +8,7 @@ import { rarityStars, rarityCls, rarityCol, livesOnBottom, isSessile } from './s
 // for the whole gallery: daylight, dim, or the red light deep animals can't see.
 import { SPECIES_BY_ID } from './species.js';
 import { drawSpecies } from './creatures_draw.js';
+import * as A3D from './a3d.js'; // (7.16.0, owner) the animals' new renderer in the aquarium too
 import { aquariumOf, isHappy, HAPPY_AFTER, FAMOUS_AFTER, gallerySale, gallerySlots, GALLERY_STEPS, placesUsed, placesTaken } from './aquarium.js';
 import { VARIANTS, makeVariantSprite } from './variants.js';
 import { clamp, lerp, TAU } from './util.js';
@@ -300,7 +301,8 @@ export class Gallery {
         ctx.save(); ctx.translate(a.sx, a.sy);
         if (k === this.open) { ctx.strokeStyle = 'rgba(200,230,220,0.45)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.ellipse(0, 0, L * 0.62, L * 0.32, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
         if (dead) { ctx.scale(1, -1); ctx.globalAlpha = 0.85; if (d.variant) drawVariantFish(ctx, sp, d.variant, L, 0); else drawSpecies(ctx, sp, L, 0, 0, 0); xEyes(ctx, L, sp); }
-        else { const f = Math.abs(a.face) < 0.1 ? 0.1 * Math.sign(a.face || 1) : a.face; ctx.scale(-f, 1); if (d.variant) drawVariantFish(ctx, sp, d.variant, L, a.ph); else drawSpecies(ctx, sp, L, a.ph, press ? 0.9 : 0.6, 0); }
+        else { const f = Math.abs(a.face) < 0.1 ? 0.1 * Math.sign(a.face || 1) : a.face; if (a.side === undefined) a.side = Math.random() < 0.5 ? 1 : -1;
+          if (!(!d.variant && A3D.canDraw(sp) && A3D.draw(ctx, sp, L, { face: a.face, side: a.side, phase: a.ph, vit: clamp(d.cond ?? 1, 0.3, 1), time: a.ph }))) { ctx.scale(-f, 1); if (d.variant) drawVariantFish(ctx, sp, d.variant, L, a.ph); else drawSpecies(ctx, sp, L, a.ph, press ? 0.9 : 0.6, 0); } } /* (7.16.0) a solid, lit body that turns; the old drawing if the new renderer cannot */
         ctx.restore();
         if (k === this.open) { const el = this.over.querySelector('.gl-tag'); if (el) { el.style.left = `${clamp(a.sx + L * 0.35, 150, G.W - 150)}px`; el.style.top = `${a.sy + 30 > G.H - 220 ? a.sy - 230 : a.sy - L * 0.25 + 30}px`; } } // (4.5.0) the tag follows its fish
         if (d.famous && !dead) { ctx.fillStyle = '#f0d070'; ctx.font = '10px serif'; ctx.textAlign = 'center'; ctx.fillText('★', a.sx, a.sy - L * 0.32 - 4); }

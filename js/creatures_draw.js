@@ -3740,7 +3740,11 @@ export function petIcon(sp, w = 300, h = 180) {
   return c;
 }
 // a picture of a species fitted to w x h by what shows (pad: the margin, a share of the box), centred
+// (7.16.0, owner) a repainted animal's picture comes from the new renderer (a3d.js sets this), so the journal, the cards
+// and the tables show the new painting, lit and a little turned; any other animal's is its drawing as before
+let ICON_HOOK = null; export const setIconHook = (fn) => { ICON_HOOK = fn; };
 export function fittedIcon(sp, w = 240, h = 150, pad = 0.08) {
+  if (ICON_HOOK) { const r = ICON_HOOK(sp, w, h, pad); if (r) return r; }
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d'), B = speciesBox(sp);
   const L = Math.min((w * (1 - pad * 2)) / B.w, (h * (1 - pad * 2)) / B.h);
