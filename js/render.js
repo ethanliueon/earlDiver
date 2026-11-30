@@ -10,6 +10,7 @@ import { clamp, lerp, smoothstep, sampleTable, rgbStr, TAU, fbm1, hexToRgb, mixR
 import { drawSpecies, squidState } from './creatures_draw.js';
 import { bodySheet, veiledSheet } from './body_sprites.js';
 import * as A3D from './a3d.js';
+import * as REEF from './reef.js';
 import { SPECIES } from './species.js';
 import { drawEarl, drawSub, drawBoat, drawBoatRadar, markOf, SUB_MARKS, boatRock } from './earl_draw.js';
 import { keeperPicture } from './keeper_art.js';
@@ -551,6 +552,7 @@ export class Renderer {
     }
     // distant parallax silhouettes (slope / cliffs far behind)
     this.drawFar(g, S, Sy, dayEff);
+    REEF.drawFar(ctx, g, cam, S, Sy, ppm, W, (d) => this.veilFor(d), dayEff ?? 1); /* (7.30.0) a far ridge of reef behind the play */
     this.drawBgAnimals(g, ppm, t); // (7.13.0, owner) far animals for depth
     // something very large, very far away
     if (g.farShadow && g.farShadow.fade > 0) {
@@ -605,9 +607,10 @@ export class Renderer {
     const layer = () => fl || (fl = this.layerBegin(ctx));
     // the still seabed life of the lit shallows (corals, sponges, shells: nothing that sways, glows or
     // is a rare form) is baked into one picture per 16 m stretch and drawn as a handful of images
+    REEF.drawPieces(ctx, g.world, S, Sy, ppm, x0, x1, (d) => this.veilFor(d)); /* (7.30.0) the reef's baked scenery */
     this._stB = 0; /* (7.28.1) at most one floor animal's picture made a frame */
     const bakedS = this.drawStaticChunks(g, ctx, S, Sy, ppm, x0, x1, y0, y1);
-    for (const s of g.world.statics) {
+    for (const s of g.world.decor ? g.world.decor.concat(g.world.statics) : g.world.statics) { /* (7.30.0) decoration first, the animals on it after */
       if (s.x < x0 - 3 || s.x > x1 + 3 || s.y < y0 - 6 || s.y > y1 + 6) continue;
       if (bakedS.has(s)) continue;
       if (!glowOf(s) && !s.variant && !visible(s.x, s.y, Math.max(0.18, s.sp.len) * s.scale)) continue;
@@ -1497,6 +1500,7 @@ export class Renderer {
     }
     ctx.stroke();
     // ---- marine snow ----
+    REEF.drawNear(ctx, g, cam, S, Sy, ppm, this.W, this.H); /* (7.30.0) tall dark shapes close to the screen */
     this.drawSnow(g, S, Sy, ppm, x0, x1, y0, y1);
     // ---- foam on the crests of storm waves ----
     if (g.waveBoost > 0.12 && horizon > -60 && horizon < H + 40) {
@@ -2365,7 +2369,7 @@ export class Renderer {
     if (!this.sChunks || this.sChunksWorld !== W || this.sChunksVer !== ver) {
       // which statics belong to which stretch (made again when one is taken or planted)
       const m = new Map();
-      for (const s of W.statics) if (this.staticBakeable(s)) { const k = Math.floor(s.x / CH); if (!m.has(k)) m.set(k, []); m.get(k).push(s); }
+      for (const s of (W.decor || []).concat(W.statics)) if (this.staticBakeable(s)) { const k = Math.floor(s.x / CH); if (!m.has(k)) m.set(k, []); m.get(k).push(s); }
       const old = this.sChunks;
       this.sChunks = new Map([...m].map(([k, list]) => [k, { list, set: new Set(list), c: null, ppm: 0 }]));
       if (old) for (const v of old.values()) if (v.c) { v.c.width = v.c.height = 0; }

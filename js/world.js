@@ -1,9 +1,10 @@
 // World generation: seafloor profile, rocks/overhangs, kelp, wrecks, vents,
 // sea lanterns, pickups, sapphires and the static (seafloor) creatures.
 import { makeRng, fbm1, clamp, lerp, smoothstep, pointInPoly, closestOnSeg } from './util.js';
-import { SPECIES, isStaticHab } from './species.js';
+import { SPECIES, ALL_SPECIES, isStaticHab } from './species.js';
 import { climateOk } from './fauna.js';
 import { mapX, X0 } from './mapx.js';
+export const REEF_D = 40; /* (7.30.0) how deep the reef's baked scenery goes, m */
 export { mapX, X0 };
 // the shallowest the game puts these deep-sea bottom animals (their recorded minimums are rare outliers)
 const DEEP_FLOOR = { 130: 250, 131: 250, 132: 400, 162: 300, 170: 1000, 163: 2000, 180: 1600 };
@@ -489,8 +490,9 @@ export function generateWorld(seed) {
 
   // ---- Static seafloor life ----
   // deep bottom life is never set out in the shallows, whatever the records' shallowest find
-  W.statics = [];
-  const statics = SPECIES.filter((s) => isStaticHab(s.v.hab) && s.id !== 118 && s.id !== 119);
+  W.statics = []; W.decor = []; /* (7.30.0) decor: fixed life that is only scenery; nothing in the game but the picture reads it */
+  const put = (o) => (o.sp.decor ? W.decor : W.statics).push(o);
+  const statics = ALL_SPECIES.filter((s) => isStaticHab(s.v.hab) && s.id !== 118 && s.id !== 119);
   for (let x = X0 + 1; x < SEA_END; x += rng.range(0.6, 2.5) * clamp(W.floorAt(x) / 120, 1, 6) * (x > EAST + 880 ? 0.6 : 1)) {
     const d = W.floorAt(x);
     if (d < 0.6) continue;
@@ -504,45 +506,49 @@ export function generateWorld(seed) {
     } else sp = rng.pick(cands);
     if (W.rockAt(x, d - 0.3)) continue;
     const scale = rng.range(0.85, 1.15); // (6.2.0) within about 15 %
-    W.statics.push({ sp, x, y: d, scale, phase: rng() * 6, flip: rng() < 0.5 ? -1 : 1 });
+    if (sp.decor && d < REEF_D && d >= 1.5) continue; /* (7.30.0) the reef's own scenery is its baked pieces (below) */
+    put({ sp, x, y: d, scale, phase: rng() * 6, flip: rng() < 0.5 ? -1 : 1 });
   }
   // Tube worm colonies around vents
   for (const v of W.vents) for (let i = 0; i < 9; i++) {
     const x = v.x + rng.range(-6, 6);
-    W.statics.push({ sp: SPECIES.find((s) => s.id === 180), x, y: W.floorAt(x), scale: rng.range(0.6, 1.2), phase: rng() * 6, flip: 1 });
+    put({ sp: ALL_SPECIES.find((s) => s.id === 180), x, y: W.floorAt(x), scale: rng.range(0.6, 1.2), phase: rng() * 6, flip: 1 });
   }
   // and at the seep
   for (let i = 0; i < 10; i++) {
     const x = SEEP.x + rng.range(-8, 8);
-    W.statics.push({ sp: SPECIES.find((s) => s.id === 180), x, y: W.floorAt(x), scale: rng.range(0.5, 1), phase: rng() * 6, flip: 1 });
+    put({ sp: ALL_SPECIES.find((s) => s.id === 180), x, y: W.floorAt(x), scale: rng.range(0.5, 1), phase: rng() * 6, flip: 1 });
   }
   // coral heads: a real reef is built of them (the shallow reef by the beach, and the wall's cap)
   {
-    const heads = [126, 127, 127, 133].map((id) => SPECIES.find((s) => s.id === id));
-    for (const [xa, xb, n] of [[EAST + 905, SEA_END, 34], [X0 + 2, mapX(30), 12]]) {
+    const heads = [].map((id) => ALL_SPECIES.find((s) => s.id === id)); /* (7.30.0) coral heads are in the baked pieces now */
+    for (const [xa, xb, n] of heads.length ? [[EAST + 905, SEA_END, 34], [X0 + 2, mapX(30), 12]] : []) {
       for (let i = 0, tries = 0; i < n && tries < 400; tries++) {
         const x = rng.range(xa, xb), d = W.floorAt(x), sp = rng.pick(heads);
         if (d < 1.5 || d < sp.dmin || d > sp.dmax || W.rockAt(x, d - 0.3)) continue;
-        W.statics.push({ sp, x, y: d, scale: rng.range(0.75, 1.25), phase: rng() * 6, flip: rng() < 0.5 ? -1 : 1 });
+        put({ sp, x, y: d, scale: rng.range(0.75, 1.25), phase: rng() * 6, flip: rng() < 0.5 ? -1 : 1 });
         i++;
       }
     }
   }
   // host anemones on the shallow reef: every clownfish needs one to live in
   {
-    const host = SPECIES.find((s) => s.id === 128);
-    let have = W.statics.filter((s) => s.sp.id === 128 && s.x > EAST + 880).length;
+    const host = ALL_SPECIES.find((s) => s.id === 128);
+    let have = W.decor.filter((s) => s.sp.id === 128 && s.x > EAST + 880).length;
     for (let tries = 0; have < 9 && tries < 200; tries++) {
       const x = rng.range(EAST + 905, SEA_END), d = W.floorAt(x);
       if (d < 2 || d > 16 || W.rockAt(x, d - 0.3)) continue;
-      W.statics.push({ sp: host, x, y: d, scale: rng.range(0.8, 1.15), phase: rng() * 6, flip: rng() < 0.5 ? -1 : 1 });
+      put({ sp: host, x, y: d, scale: rng.range(0.8, 1.15), phase: rng() * 6, flip: rng() < 0.5 ? -1 : 1 });
       have++;
     }
   }
-  W.statics = W.statics.filter((s) => !(s.x > BRINE.x0 && s.x < BRINE.x1));
-  W.statics = W.statics.filter((s) => !(s.x > DAVE.x - DAVE.half - 3 && s.x < DAVE.x + DAVE.half + 3)); // (2.7.0) nothing grows on Dave's terrace
-  W.statics = W.statics.filter((s) => !(s.x > STATION.x - 3 && s.x < STATION.x + 3)); // (3.0.0) the tower's foot
-  W.statics.sort((a, b) => a.x - b.x);
+  // (7.30.0) the reef's baked pieces: every 5-11 m where the floor is 1.5-REEF_D m deep, one of the prepared pictures
+  // (assets/reef, tools/bake_reef.cjs), fixed by the world's seed; they stand on the floor, their feet in the sand
+  W.reef = [];
+  for (let x = X0 + 3; x < SEA_END; x += rng.range(5, 11)) { const d = W.floorAt(x); if (d < 1.5 || d > REEF_D || W.rockAt(x, d - 0.3)) continue; W.reef.push({ x, y: d, k: Math.floor(rng() * 64), scale: rng.range(0.68, 0.95), flip: rng() < 0.5 ? -1 : 1 }); }
+  const clear = (s) => !(s.x > BRINE.x0 && s.x < BRINE.x1) && !(s.x > DAVE.x - DAVE.half - 3 && s.x < DAVE.x + DAVE.half + 3) /* (2.7.0) nothing grows on Dave's terrace */ && !(s.x > STATION.x - 3 && s.x < STATION.x + 3); /* (3.0.0) the tower's foot */
+  W.statics = W.statics.filter(clear); W.decor = W.decor.filter(clear); W.reef = W.reef.filter(clear);
+  W.statics.sort((a, b) => a.x - b.x); W.decor.sort((a, b) => a.x - b.x);
   buildHabitats(W);
   return W;
 }
@@ -560,7 +566,7 @@ function buildHabitats(W) {
     if (W.rockAt(x, y, 0.15) || y > W.floorAt(x) - 0.25) return;
     (H[kind] || (H[kind] = [])).push({ kind, x, y, ...extra });
   };
-  for (const s of W.statics) {
+  for (const s of W.statics.concat(W.decor)) {
     const id = s.sp.id, c = s.sp.cat || '';
     if (id === 128) add('anemone', s.x, s.y - 0.25);
     else if (id === 126 || id === 127) add('coral', s.x, s.y - 0.5);
@@ -569,6 +575,7 @@ function buildHabitats(W) {
     else if (id === 123 || id === 124) add('seagrass', s.x, s.y - 0.3);
     else if (/Coral|Anemone/.test(c) && s.y < 60) add('coral', s.x, s.y - 0.4);
   }
+  for (const p of W.reef) { add('coral', p.x - 1.2, p.y - 0.7); add('coral', p.x + 1.2, p.y - 0.7); } /* (7.30.0) the reef's fish live round its baked pieces */
   for (const k of W.kelp) add('kelp', k.x, k.base - k.h * 0.45, { top: k.base - k.h, bottom: k.base });
   for (const rk of W.rocks) {
     if (rk.kind === 'ledge') add('ledge', (rk.x0 + rk.x1) / 2, rk.y1 + 0.6);

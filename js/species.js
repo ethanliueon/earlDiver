@@ -244,7 +244,18 @@ for (const [id, [title, len]] of Object.entries(LEGEND_OF)) { const o = SPECIES.
 // set 15 m above the sea floor); the abyssal cusk-eel is a fish of the open water (bathypelagic)
 const HAB_FIX = { 496: 'floor-swim', 332: 'pelagic' };
 for (const s of SPECIES) if (HAB_FIX[s.id]) s.v = { ...s.v, hab: HAB_FIX[s.id] };
-export const SPECIES_BY_ID = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
+// (7.30.0, owner) **If it moves it can be caught; if it does not, it is the sea floor.** Everything rooted or fixed is
+// decoration only: never caught, photographed, observed, in the journal, a quest or a table. That is every plant, coral,
+// sponge, sea fan, sea pen, anemone, tube worm and sea squirt (habitat 'plant' or 'surface-plant'), and the clams,
+// oysters and mussels, the bobbit worm, the sea lily and the xenophyophore. Scallops (they swim), stars, urchins,
+// cucumbers, snails, slugs, the fireworm and the sea mouse (they creep) stay. SPECIES holds only what can be collected;
+// ALL_SPECIES and SPECIES_BY_ID hold everything, so the world can still stand decoration on the floor.
+const DECOR_SHAPES = new Set(['clam', 'oyster', 'mussel']), DECOR_IDS = new Set([181, 483, 495]);
+export const isDecor = (s) => !!s && (s.v.hab === 'plant' || s.v.hab === 'surface-plant' || DECOR_SHAPES.has(s.v.s) || DECOR_IDS.has(s.id));
+export const ALL_SPECIES = SPECIES.slice();
+for (const s of ALL_SPECIES) if (isDecor(s)) s.decor = true;
+for (let i = SPECIES.length - 1; i >= 0; i--) if (SPECIES[i].decor) SPECIES.splice(i, 1);
+export const SPECIES_BY_ID = Object.fromEntries(ALL_SPECIES.map((s) => [s.id, s]));
 
 // Which species can live at a given depth, filtered by habitat class.
 export function speciesAt(depth, filter) {

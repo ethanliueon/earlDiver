@@ -1168,6 +1168,22 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   Every static species is painted now except the giant and bull kelp (118, 119: drawn by their own code, world.js
   W.kelp), sargassum (122, at the surface), basket and feather stars and garden eels on the floor (FLOOR_OLD).
   **Not built, waiting for the owner's word (a design change):** depth layers behind the reef, a lamp-lit seabed texture.
+- (7.30.0, owner; on the branch `claude/reef-pilot` until he has seen it) **If it moves it can be caught; if it does not,
+  it is the sea floor.** Everything rooted is decoration only (species.js isDecor, `sp.decor`): never caught, photographed,
+  observed, in the journal, a quest or a table. That is every plant, coral, sponge, sea fan, sea pen, anemone, tube worm
+  and sea squirt, the clams, oysters and mussels, the bobbit worm, the sea lily and the xenophyophore: 52 species; 527 are
+  left to collect. Scallops, stars, urchins, cucumbers, snails, slugs, the fireworm and the sea mouse stay (they are to be
+  given their creep and reactions; **floor animals do not move yet: agreed as 7.30.1**). `SPECIES` holds only what can be
+  collected; `ALL_SPECIES` and `SPECIES_BY_ID` hold everything; the world stands decoration in `W.decor`, which only the
+  picture reads. **The reef (floor 1.5-40 m, world.js REEF_D) is a pilot of baked scenery** (owner: no more things
+  sprinkled along the seabed's edge; far, middle and near layers): tools/bake_reef.cjs composes the game's own paintings
+  into assets/reef (r0-r11: a mound of reef rock with life on it and rubble, its lower edge fading into the sand; n0-n4:
+  tall dark soft shapes; f0-f2: far ridges); js/reef.js lays the pieces at the world's fixed places (`W.reef`), a far
+  ridge behind the play (0.55 of the camera's pace, only over gentle ground, by day) and near shapes (1.45 of its pace,
+  their feet 2.7 m under the floor's line so only their tops stand in front of the sand; `g.reefNear = false` turns them
+  off). Canvas notes: 'destination-in' wipes the whole canvas outside what is drawn; canvas blur does not exist on iOS,
+  so soft pictures are blurred in the bake. Not done: the middle layer; the zones below 40 m (their decoration still
+  stands one by one); kelp (118, 119) is still cut for the +1 Kelp resource.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
