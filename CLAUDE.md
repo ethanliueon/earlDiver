@@ -1071,6 +1071,15 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   in surges (fauna.js JETTERS, jetMul: fast on the squeeze, slow on the glide, the same on average). Still to do the same
   way, one at a time: nautilus, dumbos and vampire squids (and their stray light), crabs, lobsters and shrimps (plain
   frames for the small ones: not built), jellies, stars, slugs, worms, seahorses, turtles; an octopus's floor crawl.
+- (7.26.2, owner: "ok continue") Posed and baked: **the Chambered Nautilus 141** (NAUT_SEQ: it rocks with each jet, the
+  arms drawn in a little and trailing; hover; a startle that pulls the arms into the shell; the whole picture is turned
+  about its middle, so the relief's outlines are turned with it: `rot`), **the finned octopuses and vampire squids**
+  (`dumbo`'s paint(pose): st the web open .. shut, ef the ear fins' beat; DUMBO_SEQ swim 8, hover 6, startle 5: 146, 349,
+  474, 562, the Dumbo 2146, 150, the Vampire Squid 2150). **Their stray light is gone** (owner: "this random light
+  across them"): the web and the ears were thin sheets outside the body, so they took a fin's ridges and a second light;
+  they are now part of the one soft body (`relief`'s `also`), and their gloss is no higher than 0.6. `pic(...)`'s painter
+  is handed the pose as its third argument. 34 animals baked, 11 MB. Next, one at a time: crabs, lobsters and shrimps
+  (plain frames for the small ones: not built), jellies, stars, slugs, worms, seahorses, turtles; an octopus's crawl.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

@@ -20,7 +20,7 @@ export const UPRIGHT = { 325: [1, 0.35], 326: [1, 0.35], 452: [1, 0.3], 500: [1,
 // far its middle is held above the floor, in its own lengths. Each stays where it is; disturbed, it swims off as any fish
 // does and settles again where it stops.
 // (7.26.1) animals that jet: their pace within one swim loop (the loop is c.phase * 0.675 turns: ten poses at nine a second, seqT = c.phase * 0.75)
-const JETTERS = { octopus: 0.9, squid: 0.7, cuttle: 0.25, starfall: 0.7 }, jss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+const JETTERS = { octopus: 0.9, squid: 0.7, cuttle: 0.25, starfall: 0.7, nautilus: 0.5, dumbo: 0.6, vampire: 0.6 }, jss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const jetMul = (c) => { const ph = (c.phase * 0.675) % 1, sq = jss(0, 0.12, ph) * (1 - jss(0.12, 0.6, ph)), k = JETTERS[c.sp.v.s]; return 1 + k * (1.45 * sq - 0.52); };
 export const STAND = { 110: 0.30, 2110: 0.30, 507: 0.30, 454: 0.20, 455: 0.05, 451: 0.12, 514: 0.12, 107: 0.14, 63: 0.04, 64: 0.04, 65: 0.04, 66: 0.04, 67: 0.04, 252: 0.04, 11: 0.22, 245: 0.22, 12: 0.30, 247: 0.30, 246: 0.26, 306: 0.04, 307: 0.04, 308: 0.04, 309: 0.04 };
 const SWIMMERS = SPECIES.filter((s) => isSwimHab(s.v.hab));
