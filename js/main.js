@@ -346,6 +346,7 @@ const ui = new UI({
       g.ashore = { walk: 0, step: 0, hop: 0, wade: 0, saidT: 0 }; placeAshore();
       if (renderer.cam) { renderer.cam.x = e.x; renderer.cam.y = e.y; }
       hud.toast('Coconut island: log signed, legendary kit (test)'); }
+    else if (act === 'deep') { /* (7.18.14, owner) the test's own way down: tutorial finished, the best sub, him aboard at this depth, lamps on */ if (g.mode !== 'play') { hud.toast('Start a dive first', 'warn'); return; } const r = stageAt(+arg, { sub: true }); if (renderer.cam) { renderer.cam.x = g.earl.x; renderer.cam.y = g.earl.y; } hud.toast(`${arg} m in the best sub (test)`); void r; }
     else if (act === 'abil') { if (arg === 'ready') { P.abilReadyAt = 0; hud.toast('Ability ready (test)'); } else { let n = 0; for (const id of ALL_ABILITIES) if (ITEMS[id] && !ownsItem(P, id) && giveItem(P, id)) n++; hud.toast(`${n} abilities into the locker (test)`); } }
     else if (act === 'item' && ITEMS[arg]) { const q = giveItem(P, arg); if (q) ui.showGains([{ kind: 'item', id: arg, how: 'Test' }]); else hud.toast('Locker full', 'warn'); }
     else if (act === 'reset') {
@@ -3906,6 +3907,7 @@ function stageAt(depth, o = {}) {
     if (best && !(wornInst(P, kind) && wornInst(P, kind).id === best)) { const q = giveItem(P, best); if (q) putOn(P, q.u); } }
   for (const k of ['lessonTrawl', 'lessonChamber', 'lessonAir', 'lessonTank']) P[k] = 'done';
   const e = g.earl; g.tut = null; g.lesson = null; g.tutFreeze = false; g.aboard = null; g.cabin = false; e.inSub = false;
+  { /* (7.18.14, owner: "a button that autocompletes the tutorial") the tutorial and its Log steps are finished, so no step dims the screen or writes in the banner */ P.tut = 'done'; P.tipEquip = P.tipSprint = true; P.tutJournal = true; P.tutJTour = 4; const S = questsOf(P); while (QUEST_MAIN[S.main] && TUT_IDS.has(QUEST_MAIN[S.main].id)) { S.main++; S.mainProg = 0; } g.tutVig = 0; g.tutFocus = null; g.tutForce = null; g.tutFence = null; g.tutHidePrompts = false; const cf = document.getElementById('confirm'); if (cf && !cf.hidden) { cf.hidden = true; cf.classList.remove('modal', 'welcome'); ui.confirmModal = false; } /* the tutorial's welcome card, if it is up */ }
   { const open = (x) => [-30, -15, 0, 15, 30].every((o2) => g.world.floorAt(x + o2) > depth + 40); /* (7.17.8) open water: deep enough 30 m to either side too (he was put against a cliff's face) */
     if (!o.stay && !open(e.x)) { let hit = false; for (let d = 20; d < 6000 && !hit; d += 20) for (const s of [-1, 1]) if (!hit && open(e.x + s * d)) { e.x += s * d; hit = true; } } }
   applySuit(e, P); e.o2Max = airMax(P); e.o2 = e.o2Max; /* (7.17.8, owner) the gear must reach him: a suit put on after the dive began did nothing (he was shown crushed in a starter suit), and his air is `o2` */

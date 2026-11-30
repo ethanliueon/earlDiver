@@ -830,6 +830,18 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   and other animals that are not fish-shaped (the renderer bends a picture along a fish's body: they need bodies of
   their own, and their own behaviour); and the fish of the sunlit and twilight water above about 200 m (reef, open
   ocean, cold water: several hundred), which still draw from their old pictures through the new renderer.
+- (7.18.14, owner: "some of my legendaries fall short ... don't completely redesign them, try to improve them") **A legend
+  of the owner's is improved by keeping what his drawing has and painting it to the new standard** (each painter's note
+  lists KEPT and IMPROVED): the Swallower 2106 (kept: the rod with its ember, the crest of spines, the round sack with
+  its meal coiled in rings, the tail's threads; new: a real head and teeth, a part-clear veined sack, the meal an eel in
+  a spiral whose lights still burn) and the Tripod 2110 (kept: the stilts, the two feelers, the aerials, the points of
+  light; new: the body from the museum drawing, tapered jointed rays, a lamp at every tip and foot). Still his old
+  drawings: the Coelacanth 108, the Blobfish 107, the Oarfish 54 (and the Anglerfish 100, which stays). The owner's
+  reference PDF (240 species, 2-3 photographs each, legends on pp. 2-9) is read with `pdftoppm -f N -l N -r 70 -png`.
+  **The test's way down**: the shop's Test tab has "Deep test" (300 / 700 / 1,500 / 3,000 / 4,400 m): the tutorial is
+  finished, the best sub is given, he is aboard at that depth with the lamps on; `window.__earl.stage(depth, { sub })`
+  does the same and now also finishes the tutorial and closes its welcome card (before, test shots were dimmed by a
+  tutorial step). Shots of the water at eight depths: the scratchpad's lab/shots.cjs.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
