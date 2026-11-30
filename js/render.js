@@ -4791,7 +4791,8 @@ export class Renderer {
       // down: it always lit what it reached, but it had no beam of its own in the water, so in empty dark water it looked
       // missing. Its beam now shows as the nose lamp's does (shorter, fainter), with its own specks and a glint at its lens
       { const pxB = subLamps.lampB[0] * sxs, pyB = subLamps.lampB[1], bx = S(sub.x) + pxB * Math.cos(rt) - pyB * Math.sin(rt), by = Sy(sub.y) + pxB * Math.sin(rt) + pyB * Math.cos(rt), bA = ang + 0.35 * Math.sign(sxs), bk = 1.4 * ppm, ox = bx - Math.cos(bA) * bk, oy = by - Math.sin(bA) * bk;
-        coneHaze(ox, oy, bA, 17 * ppm + bk, 0.28, beamCol, 0.05 * haze * lp * vis, Math.round(bk / (17 * ppm + bk) * 50) / 50);
+        coneHaze(ox, oy, bA, 19 * ppm + bk, 0.40, beamCol, 0.045 * haze * lp * vis, Math.round(bk / (19 * ppm + bk) * 50) / 50);
+        coneHaze((lx + bx) / 2, (ly + by) / 2, (ang + bA) / 2, 16 * ppm, 0.62, beamCol, 0.03 * haze * lp * vis); /* (7.17.11, owner: "the lights should mix") the two beams run into one another: the lower one is wider, and a soft flood from between the two lamps fills the wedge that stood dark between them */
         coneHaze(ox, oy, bA, 5.5 * ppm + bk, 0.11, mixRgb(beamCol, [240, 242, 240], 0.4), 0.065 * haze * lp * vis, Math.round(bk / (5.5 * ppm + bk) * 50) / 50);
         motes(bx, by, bA, 17 * ppm, 0.3, beamCol, 0.6 * haze * lp * vis); glare(bx, by, beamCol, (0.35 + (1 - vis) * 0.5) * lp, 0.3); }
       if (this.netLamp && g.subNet) { const [nx, ny, na, nl] = this.netLamp; coneHaze(nx, ny, na, nl, 0.4, beamCol, 0.06 * haze * lp); motes(nx, ny, na, nl, 0.42, beamCol, 0.6 * haze * lp); glare(nx, ny, beamCol, 0.45 * lp); }
