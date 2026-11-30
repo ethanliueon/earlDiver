@@ -9,6 +9,7 @@ import { UPRIGHT } from './fauna.js';
 import { clamp, lerp, smoothstep, sampleTable, rgbStr, TAU, fbm1, hexToRgb, mixRgb, EARL_SIZE } from './util.js';
 import { drawSpecies, squidState } from './creatures_draw.js';
 import { bodySheet, veiledSheet } from './body_sprites.js';
+import * as A3D from './a3d.js';
 import { SPECIES } from './species.js';
 import { drawEarl, drawSub, drawBoat, drawBoatRadar, markOf, SUB_MARKS, boatRock } from './earl_draw.js';
 import { keeperPicture } from './keeper_art.js';
@@ -21,6 +22,7 @@ import { drawStation, STATION_TOP } from './station_draw.js';
 import { drawSailBuoy } from './buoy_draw.js';
 import { drawTable, TABLE, LURE } from './oldone.js';
 import { pictureOf } from './catalog.js';
+const NO_A3D = typeof location !== 'undefined' && /[?&]noa3d/.test(location.search); // (7.17.0) ?noa3d: the sea's animals drawn the old way, to compare speed and look
 const SIMPLE_SMALL = false; // (4.3.7) small animals as generic shapes (off: each is drawn as itself)
 import { drawPrompt, HUDF } from './fittings.js'; // (4.3.2) the tutorial's prompt beside the fish
 import { Wake } from './trail.js';
@@ -636,6 +638,25 @@ export class Renderer {
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot + clamp(Math.atan2(c.vy || 0, Math.abs(c.vx || 0) + 0.2), -0.5, 0.5) * (c.dir > 0 ? 1 : -1)); ctx.scale(Math.max(4, Ld * 0.62), hh * 1.9);
         const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, `rgba(236,228,204,${(0.42 * q).toFixed(3)})`); gr.addColorStop(0.6, `rgba(236,228,204,${(0.16 * q).toFixed(3)})`); gr.addColorStop(1, 'rgba(236,228,204,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 1, 0, TAU); ctx.fill(); ctx.restore(); }
       ctx.restore(); }
+    // (7.17.0, owner) the animals' new renderer in the sea (js/a3d.js): every swimming animal of 16 px or more is a solid body
+    // drawn by WebGL, all of them first, each into its own cell of one hidden canvas; the loop below lays each in at its place,
+    // so the scene's order and its light (the light map, the lamp, the eye) stay as they are. It turns through the view over
+    // 0.3-0.8 s by its size (toward or away from us, by chance), bends into the turn and swims as its kind does. Smaller
+    // ones, squid, an open jaw and anything it cannot build keep their old drawing.
+    const a3F = this.a3F = (this.a3F || 0) + 1, a3On = !this.noA3D && !NO_A3D && A3D.frameBegin(), a3S = Math.hypot(baseM.a, baseM.b) || 1;
+    if (a3On) for (const c of g.fauna.list) {
+      if (c.variant || c.sqFx || c.jaw > 0.05 || !A3D.canDraw(c.sp)) continue;
+      if (!inView(c.x, c.y, c.len)) { if (a3F % 10 === 0 && fishDrawLen(c.len) * ppm >= (A3D.painted(c.sp) ? 8 : 16)) A3D.warm(c.sp); continue; } /* not in view yet: its body made ready, one kind at a time */
+      const Ld = fishDrawLen(c.len) * ppm; if (Ld < (A3D.painted(c.sp) ? 8 : 16)) continue; /* a repainted kind from 8 px, so it is the same animal in the sea as in the journal */
+      if (!glowOf(c) && !c.petLeg && !visible(c.x, c.y, fishDrawLen(c.len))) continue;
+      const dur = 0.3 + 0.5 * clamp(c.len / 5, 0, 1); if (c._yd === undefined) c._yd = c.dir;
+      if (c.dir !== c._yd) { if (!(c._yt0 > t - dur)) { c._yfrom = c._yd; c._yt0 = t; c._ys = Math.random() < 0.5 ? 1 : -1; } c._yd = c.dir; }
+      const tk = c._yt0 != null ? (t - c._yt0) / dur : 2, face = tk < 1 ? c._yfrom * (1 - 2 * tk * tk * (3 - 2 * tk)) : c.dir > 0 ? 1 : -1;
+      const sx = S(c.x), sy = Sy(c.y), lit = this.litAt(sx, sy) > 0.3, V = lit ? null : this.veilFor(c.y); let lamp = null;
+      if (lit) { const lx = g.earl.x - c.x, ly = -(g.earl.y - c.y), ll = Math.hypot(lx, ly) || 1; lamp = [lx / ll, ly / ll]; } /* (7.14.0) in a lamp's light: its own colours, its sheen from the lamp's side */
+      const cell = A3D.frameAdd(c.sp, Ld * a3S, { face, side: c._ys || 1, phase: c.phase, vit: c.tired > 0 ? 0.4 : 1, time: t, sea: true, veil: V && V.a > 0 ? [V.col[0], V.col[1], V.col[2], V.a] : null, lamp });
+      if (cell) { c._a3 = cell; c._a3f = a3F; c._a3face = face; }
+    }
     for (const c of g.fauna.list) {
       if (!inView(c.x, c.y, c.len)) continue;
       if (LEGENDARY.has(c.sp.id) && !c.dead) { // (4.16.5) a legend leaves a trail of small glowing bubbles that rise, twinkle and fade
@@ -677,7 +698,7 @@ export class Renderer {
       // colour under the water's tint: at a few pixels the full drawing only shimmered, and it cost the most
       // (5.6.9) on a phone (drawn at 1x) the cut-off is lower, so fish a few millimetres long on its screen are drawn as
       // themselves; and the silhouettes of fish keep a forked tail, so even the tiniest read as fish, not ovals
-      if (Ld < (this.phone ? 7 : 12) && !c.variant && !LEGENDARY.has(c.sp.id)) {
+      if (Ld < (this.phone ? 7 : 12) && !c.variant && !LEGENDARY.has(c.sp.id) && c._a3f !== a3F) {
         let fb = flatB.get(c.sp.id);
         if (!fb) { fb = { sp: c.sp, path: new Path2D() }; flatB.set(c.sp.id, fb); }
         const x = S(c.x), y = Sy(c.y), rot = c.dir > 0 ? tilt : Math.PI - tilt, hl = Math.max(1.2, Ld * 0.5), hh = Math.max(0.8, Ld * Math.min(0.22, c.sp.v.h * 0.5 + 0.06));
@@ -722,7 +743,8 @@ export class Renderer {
       const sqOn = !!(c.sqFx && (c.squid || c.sqFx.reach > 0.01 || Math.abs(c.sqFx.flash) > 0.05)); // (7.11.0) a hunting squid is drawn live: its tentacles reach for him
       // (7.13.0, owner) a 2.5D body, baked (js/bodies.js): side on it plays its swim stroke; when it changes direction it turns
       // through the head-on view over 0.3-0.8 s by its size, instead of the flat drawing squashing and flipping
-      let B = !c.variant && !sqOn && !(c.jaw > 0.05) && Ld >= 24 ? bodySheet(c.sp.id) : null; /* (7.13.3) a jaw opening in an attack: the flat drawing, which draws it, until the bodies have attack rows */ /* (7.13.2) small on screen: the cheap flat sprite (a sheet costs memory) */ let bRow = 0, bCol = 0, bMir = c.dir > 0;
+      const A3 = c._a3f === a3F ? c._a3 : null, a3k = A3 ? -c._a3face : 1; /* (7.17.0) its cell from the new renderer; it faces its own way there, so nothing is mirrored and every lean turns with its facing */
+      let B = !A3 && !c.variant && !sqOn && !(c.jaw > 0.05) && Ld >= 24 ? bodySheet(c.sp.id) : null; /* (7.13.3) a jaw opening in an attack: the flat drawing, which draws it, until the bodies have attack rows */ /* (7.13.2) small on screen: the cheap flat sprite (a sheet costs memory) */ let bRow = 0, bCol = 0, bMir = c.dir > 0;
       const bSide = B ? Math.floor(((((c.phase || 0) % SPRITE_PERIOD) + SPRITE_PERIOD) % SPRITE_PERIOD) / SPRITE_PERIOD * 6) % 6 : 0;
       if (B && shape !== 'squid') { const dur = 0.3 + 0.5 * clamp(c.len / 5, 0, 1); if (c._yd === undefined) c._yd = c.dir;
         if (c.dir !== c._yd) { if (!(c._yt0 > t - dur)) { c._yfrom = c._yd; c._yt0 = t; } c._yd = c.dir; }
@@ -732,7 +754,7 @@ export class Renderer {
         else { bRow = 0; bCol = sideF; } }
       // (7.13.3, owner) a turned drawing (js/body_proj.js) is shown only through the turn; side on, the flat drawing itself
       const bP = !!(B && B.meta.proj); if (bP && bRow !== 1) B = null;
-      const isLive = !B && (c.variant || Ld > 150 || CACHE_SKIP.has(shape) || sqOn);
+      const isLive = !A3 && !B && (c.variant || Ld > 150 || CACHE_SKIP.has(shape) || sqOn);
       if (shape === 'sleeper') sleeperState.jaw = c.jaw || 0; // how far its jaw is open (see hunters.js)
       const tg = isLive && Ld >= 6 ? layer() : ctx;
       if (tg !== ctx) this.lgrow(S(c.x), Sy(c.y), Ld * 1.4);
@@ -767,15 +789,15 @@ export class Renderer {
           else { bRow = 0; bCol = bSide; sqPose = { th }; tg.scale(fl, roll); } }
         else { const edge = aim ? 1 : Math.max(0.2, Math.min(1, Math.abs(ux) * 2.5)); // swinging round past upright it shows edge on
           sqPose = { th }; tg.scale(fl * edge, roll); }
-      } else { const fl = B || bP ? (bMir ? -1 : 1) : c.dir > 0 ? -turnK : turnK; tg.scale(fl, roll); }
+      } else { const fl = A3 ? 1 : B || bP ? (bMir ? -1 : 1) : c.dir > 0 ? -turnK : turnK; tg.scale(fl, roll); }
       if (c.sp.v.hab === 'floor' && c.y > g.world.floorAt(c.x) - 0.6) {
         // a crab, an octopus, a starfish on the bottom: along the slope under it, not level
         const a = seabedPose(g.world, c.x, Math.max(0.1, c.len * 0.5), true).rot;
-        tg.rotate(c.dir > 0 ? -a : a);
-      } else if (UPRIGHT[c.sp.id]) tg.rotate(UPRIGHT[c.sp.id][0] * Math.PI / 2 * 0.9 + Math.sin(t * 0.4 + c.wob) * 0.07 + extra); // (5.16.0) hanging upright, a slight lean
+        tg.rotate(A3 ? a : c.dir > 0 ? -a : a);
+      } else if (UPRIGHT[c.sp.id]) tg.rotate((UPRIGHT[c.sp.id][0] * Math.PI / 2 * 0.9 + Math.sin(t * 0.4 + c.wob) * 0.07 + extra) * a3k); // (5.16.0) hanging upright, a slight lean
       else if (sqPose) tg.rotate(sqPose.th + Math.sin(t * 0.5 + (c.wob || 0)) * 0.03 + extra * 0.5); // (7.11.2) see above; (7.4.17) a giant never turns over
-      else tg.rotate((c.sp.v.hab === 'drift' ? 0 : -tilt) + extra);
-      if (c.upright > 0.01) tg.rotate(Math.PI / 2 * 0.85 * c.upright); // (7.13.1, P10) resting on its route, a sperm whale hangs upright, head up
+      else tg.rotate(((c.sp.v.hab === 'drift' ? 0 : -tilt) + extra) * a3k);
+      if (c.upright > 0.01) tg.rotate(Math.PI / 2 * 0.85 * c.upright * a3k); // (7.13.1, P10) resting on its route, a sperm whale hangs upright, head up
       let r;
       if (sqOn) { // (7.11.0) his place in the squid's own drawing space, for its tentacles and arms
         const M = tg.getTransform().inverse(), pd = B0.transformPoint(new DOMPoint(S(g.earl.x), Sy(g.earl.y - 0.3))), lp = M.transformPoint(pd);
@@ -788,12 +810,13 @@ export class Renderer {
         Object.assign(squidState, { on: true, reach: c.sqFx.reach, grab: c.sqFx.grab, flash: c.sqFx.flash, tx: lp.x, ty: lp.y, wrap, part: held ? 'back' : 'all' });
         if (held) this.heldDraw = { m: tg.getTransform(), sp: c.sp, Ld, phase: c.phase, wob: c.wob, st: { ...squidState, part: 'front' } };
         try { r = drawSpecies(tg, c.sp, Ld, c.phase, 1, c.wob); } finally { squidState.on = false; squidState.wrap = null; squidState.part = 'all'; }
-      } else if (B && B.meta.proj) { const M = B.meta, k = Ld / M.L; tg.drawImage(veiledSheet(B, this.veilFor(c.y)), bCol * M.W, 0, M.W, M.H, -M.ox * k, -M.oy * k, M.W * k, M.H * k); } // (7.13.3) the drawing's own origin
+      } else if (A3) { tg.scale(1 / a3S, 1 / a3S); A3D.frameBlit(tg, A3); }
+      else if (B && B.meta.proj) { const M = B.meta, k = Ld / M.L; tg.drawImage(veiledSheet(B, this.veilFor(c.y)), bCol * M.W, 0, M.W, M.H, -M.ox * k, -M.oy * k, M.W * k, M.H * k); } // (7.13.3) the drawing's own origin
       else if (B) { const M = B.meta, k = Ld / (M.ext * M.scale), img = veiledSheet(B, this.veilFor(c.y)); // (7.13.0) the baked body's frame, its drawn length matched to the animal's
         tg.drawImage(img, bCol * M.W, bRow * M.H, M.W, M.H, (-M.W / 2 - M.cx * M.scale) * k, -M.H / 2 * k, M.W * k, M.H * k); }
       else r = c.variant ? this.drawVariant(tg, c.sp, c.variant, Ld, c.phase) : this.drawCached(tg, c.sp, Ld, c.phase, c.wob, isLive || this.litAt(S(c.x), Sy(c.y)) > 0.3 ? null : this.veilFor(c.y)); /* (7.14.0, owner) in a lamp's light an animal shows its own colours (a deep red animal is red only there); out of it the water's veil lies over it */
       tg.restore();
-      if (Ld >= 6 && (c.variant || Ld > 150 || CACHE_SKIP.has(shape))) {
+      if (!A3 && Ld >= 6 && (c.variant || Ld > 150 || CACHE_SKIP.has(shape))) {
         const sx = S(c.x), sy = Sy(c.y), rr = Ld * 1.4;
         rbox[0] = Math.min(rbox[0], sx - rr); rbox[1] = Math.min(rbox[1], sy - rr); rbox[2] = Math.max(rbox[2], sx + rr); rbox[3] = Math.max(rbox[3], sy + rr);
       }

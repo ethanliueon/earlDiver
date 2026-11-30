@@ -92,7 +92,7 @@ void main() {
       alb = mix(alb, vec3(0.90, 0.82, 0.76), inner * 0.55 + row * inner * 0.45);
     }
   } else if (uMode < 2.5) {     // a painted animal: its picture, its own surface relief
-    vec4 t = texture2D(uTex, vUV); if (t.a < 0.5) discard;
+    vec4 t = texture2D(uTex, vUV, -0.9); if (t.a < 0.5) discard; /* (7.17.0) a step sharper than the mip the size asks for: small in the sea, its marks blurred away */
     alb = t.rgb; a = 1.0;
     vec3 nm = texture2D(uNrm, vUV).xyz * 2.0 - 1.0; nm.xy *= uDetail; nm = normalize(nm);
     // the relief is painted for the near side; the far side is its mirror
@@ -148,7 +148,7 @@ export function makeGL(canvas, clear = false) { // clear: a see-through picture 
     gl.enableVertexAttribArray(A.aUV); gl.vertexAttribPointer(A.aUV, 2, gl.FLOAT, false, S, 24); gl.enableVertexAttribArray(A.aAux); gl.vertexAttribPointer(A.aAux, 2, gl.FLOAT, false, S, 32);
     gl.drawElements(gl.TRIANGLES, h.n, gl.UNSIGNED_SHORT, 0); R.draws++; };
   R.tex = (src, unit) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
-    gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+    gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); { const ax = gl.getExtension('EXT_texture_filter_anisotropic'); if (ax) gl.texParameterf(gl.TEXTURE_2D, ax.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(ax.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); } /* (7.17.0) the pictures are stretched to squares: without this the long way blurs the short way */ gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
   R.free = (h) => { if (h.vb) gl.deleteBuffer(h.vb); if (h.ib) gl.deleteBuffer(h.ib); };
   R.freeTex = (t) => gl.deleteTexture(t);
   R.bindTex = (t, unit, name) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(U[name], unit); };

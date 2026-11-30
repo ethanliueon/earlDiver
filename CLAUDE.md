@@ -627,6 +627,16 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   mantle first and inks when a swing misses): planned as their own batches after the fish.
 - (7.16.4, owner) A painted animal's outline passes through its listed points (a3d_paint.js smooth): fins are listed overlapping
   the body and must be seen joined to it on the sheet; a fin standing apart from its body is a bug.
+- (7.17.0, owner) **The new renderer draws the sea's animals** (render.js, the prepass before the fauna loop; a3d.js frameBegin /
+  frameAdd / frameBlit): every swimming animal of 16 px or more (a repainted kind from 8 px) is drawn by WebGL into its own
+  cell of one hidden canvas, all of them first, and the loop lays each cell in at its place, so the scene's order and light
+  (light map, lamp, eye, veil) stay the scene's. It turns through the view (0.3-0.8 s by size), bends into the turn, swims as
+  its kind does. Squid, an open jaw, variants and anything smaller keep the old drawing; `?noa3d` draws the old way to
+  compare. A kind is built once when first met (one a frame, kinds not yet in view built ahead). The old 2.5D sheets
+  (bodies.js, body_sprites.js, assets/bodies) are no longer reached for these animals and are to be removed.
+  **Agreed next (owner):** deep-first repaint; about 120 new deep species by habitat; an ordinary version of every legend
+  (no new legends; today's legends go far into fantasy and stay oversized); corals, clams, sponges and tube worms become
+  uncatchable scenery baked into the seabed; the diver and the sub may move to WebGL where it makes sense.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

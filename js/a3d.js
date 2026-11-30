@@ -11,13 +11,14 @@ import { projected, widthOf } from './body_proj.js';
 import { hasBody } from './bodies.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-let R = null, cv = null, failed = false, tick = 0; const MODELS = new Map(), MAX = 28, CW = 1024, CH = 768;
+let R = null, cv = null, failed = false, tick = 0; const MODELS = new Map(), MAX = 28, BIG = typeof screen !== 'undefined' && Math.max(screen.width, screen.height) > 1100, CW = BIG ? 2048 : 1024, CH = CW; /* (7.17.0) the hidden canvas: a phone's is a quarter the size (its animals are small on screen) */
 function ready() {
   if (failed) return false; if (R) return true;
   try { cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); failed = true; });
     R = makeGL(cv, true); if (!R) failed = true; } catch (e) { failed = true; }
   return !failed;
 }
+export const painted = (sp) => !!PAINTED[sp.id];
 export const canDraw = (sp) => !failed && !!(sp && sp.v) && !sp.v.sq && !!(PAINTED[sp.id] || projected(sp) || hasBody(sp));
 
 // an animal without a painter: its old drawing as the picture, its relief from its own silhouette (a lens as thick as its
@@ -39,7 +40,7 @@ function artFromDrawing(sp) {
   for (let yy = 0; yy < nh; yy++) for (let xx = 0; xx < nw; xx++) { const u = (xx + 0.5) / nw, v = (yy + 0.5) / nh, e = 1.5 / nw; let n0 = (zAt(u + e, v) - zAt(u - e, v)) / (2 * e), n1 = (zAt(u, v + e) - zAt(u, v - e)) / (2 * e) / asp, n2 = 1; const l = Math.hypot(n0, n1, n2), k = (yy * nw + xx) * 4;
     nd[k] = (n0 / l * 0.5 + 0.5) * 255; nd[k + 1] = (n1 / l * 0.5 + 0.5) * 255; nd[k + 2] = (n2 / l * 0.5 + 0.5) * 255; nd[k + 3] = 0.28 * 255; }
   nx.putImageData(id, 0, 0);
-  const sq = document.createElement('canvas'); sq.width = sq.height = 1024; sq.getContext('2d').drawImage(c, 0, 0, 1024, 1024);
+  const SQ = (sp.len || 1) < 1.2 ? 512 : 1024, sq = document.createElement('canvas'); sq.width = sq.height = SQ; sq.getContext('2d').drawImage(c, 0, 0, SQ, SQ); /* (7.17.0) an animal that is never large on screen: a quarter of the picture (many kinds are held at once in the sea) */
   return { albedo: sq, normal: nc, zAt, aAt, aspect: asp, span: B.w + pad * 2, oy: 0 };
 }
 function model(sp) {
@@ -54,33 +55,65 @@ function model(sp) {
   return M;
 }
 
-// Draws the animal centred at the 2D context's origin, L its length in the context's units.
+// One animal into the cell (x, y from the canvas's lower left; w x h) of the hidden canvas. Lpx: its picture's span there.
 //   o.face  1 facing right .. -1 facing left; between, it is turning through the view (o.side: toward or away from us)
 //   o.phase its place in its stroke; o.vit 0 spent .. 1 lively; o.dim the room's light low; o.time seconds
-// Returns false if it could not (the caller then draws the old way).
+//   o.sea   the open sea: plain even light (the scene's own light map darkens it after), no caustics; o.veil [r, g, b, a]
+//           the water's tint laid over it; o.lamp [x, y] the way to a lamp that lights it (its sheen comes from there)
+function render(M, x, y, w, h, Lpx, o) {
+  const gl = R.gl, face = clamp(o.face ?? 1, -1, 1), side = o.side || 1, yaw = (1 - face) / 2 * Math.PI * side, vit = o.vit ?? 1, t = o.time || 0;
+  gl.viewport(x, y, w, h); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
+  const VP = [2 * Lpx / w, 0, 0, 0, 0, 2 * Lpx / h, 0, 0, 0, 0, -0.5, 0, 0, 0, 0, 1], dim = o.dim ? 0.45 : 1, sea = !!o.sea, v = o.veil, lp = o.lamp;
+  const [aT, aH, wk, hz] = M.swim, ph = (o.phase || 0) * hz * 3.4, bend = Math.sin(Math.abs(yaw)) * 0.5 * side * (face > 0 ? 1 : -1) * (Math.abs(face) < 0.98 ? 1 : 0);
+  R.set({ uVP: VP, uCam: [0, 0, 1000], uLamp: lp ? [lp[0] * 3, lp[1] * 3, 2.2] : [-0.5, 1.4, 3.2], uLampCol: sea ? (lp ? [0.42, 0.42, 0.4] : [0.2, 0.2, 0.2]) : [0.5 * dim, 0.5 * dim, 0.46 * dim],
+    uAmbTop: sea ? [1.14, 1.14, 1.14] : [0.86 * dim, 0.9 * dim, 0.94 * dim], uAmbLow: sea ? [0.78, 0.8, 0.82] : [0.34 * dim, 0.4 * dim, 0.46 * dim],
+    uWater: v ? [v[0] / 255, v[1] / 255, v[2] / 255] : [0, 0, 0], uFog: v && v[3] > 0 ? -Math.log(1 - Math.min(0.9, v[3])) / 1000 : 0, uCaus: o.dim || sea ? 0 : 0.5, uTime: t,
+    uModel: pose(0, 0, 0, yaw, 0, 0, 1), uSwim: [ph, aT * (0.35 + 0.65 * vit), aH * vit, wk], uBend: bend, uFlut: 0, uPulse: 0, uMode: 2, uTwo: 0, uAlpha: 1, uFlash: 0, uDetail: clamp((Lpx - 60) / 240, 0, 1) });
+  R.bindTex(M.tex, 0, 'uTex'); R.bindTex(M.nrm, 1, 'uNrm');
+  gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); R.draw(M.h); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+  if (M.pec) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    R.set({ uMode: 3, uTwo: 1, uFlut: 1.6 * (0.4 + 0.6 * vit), uColA: M.pecCol, uColB: M.pecCol.map((c) => Math.min(1, c * 1.1)), uColC: [0.2, 1.0, 0], uAlpha: 0.15 }); for (const p of M.pec) R.draw(p);
+    gl.depthMask(true); gl.disable(gl.BLEND); }
+}
+// Draws the animal centred at the 2D context's origin, L its length in the context's units (the rooms and the still
+// pictures: one animal at a time). Returns false if it could not (the caller then draws the old way).
 export function draw(ctx, sp, L, o = {}) {
   if (!ready()) return false;
   try {
-    const M = model(sp), gl = R.gl, m = ctx.getTransform(), s = Math.hypot(m.a, m.b) || 1;
-    let Lpx = L * s * M.span; const k = Math.min(1, (CW - 8) / (Lpx * 1.3), (CH - 8) / (Lpx * Math.max(M.aspect, 0.4) * 1.5)); Lpx *= k; // (a giant: drawn smaller and scaled up, never cut off)
-    const w = Math.min(CW, Math.ceil(Lpx * 1.3)), h = Math.min(CH, Math.ceil(Lpx * Math.max(M.aspect, 0.4) * 1.5));
-    const face = clamp(o.face ?? 1, -1, 1), side = o.side || 1, yaw = (1 - face) / 2 * Math.PI * side, vit = o.vit ?? 1, t = o.time || 0;
-    gl.viewport(0, 0, CW, CH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.viewport(0, 0, w, h); // (the whole canvas cleared: a corner of the animal before was left in the next one's picture)
-    gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
-    const VP = [2 * Lpx / w, 0, 0, 0, 0, 2 * Lpx / h, 0, 0, 0, 0, -0.5, 0, 0, 0, 0, 1], dim = o.dim ? 0.45 : 1;
-    const [aT, aH, wk, hz] = M.swim, ph = (o.phase || 0) * hz * 3.4, bend = Math.sin(Math.abs(yaw)) * 0.5 * side * (face > 0 ? 1 : -1) * (Math.abs(face) < 0.98 ? 1 : 0);
-    R.set({ uVP: VP, uCam: [0, 0, 1000], uLamp: [-0.5, 1.4, 3.2], uLampCol: [0.5 * dim, 0.5 * dim, 0.46 * dim], uAmbTop: [0.86 * dim, 0.9 * dim, 0.94 * dim], uAmbLow: [0.34 * dim, 0.4 * dim, 0.46 * dim], uWater: [0, 0, 0], uFog: 0, uCaus: o.dim ? 0 : 0.5, uTime: t,
-      uModel: pose(0, 0, 0, yaw, 0, 0, 1), uSwim: [ph, aT * (0.35 + 0.65 * vit), aH * vit, wk], uBend: bend, uFlut: 0, uPulse: 0, uMode: 2, uTwo: 0, uAlpha: 1, uFlash: 0, uDetail: clamp((Lpx - 60) / 240, 0, 1) });
-    R.bindTex(M.tex, 0, 'uTex'); R.bindTex(M.nrm, 1, 'uNrm');
-    gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); R.draw(M.h); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-    if (M.pec) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-      R.set({ uMode: 3, uTwo: 1, uFlut: 1.6 * (0.4 + 0.6 * vit), uColA: M.pecCol, uColB: M.pecCol.map((c) => Math.min(1, c * 1.1)), uColC: [0.2, 1.0, 0], uAlpha: 0.15 }); for (const p of M.pec) R.draw(p);
-      gl.depthMask(true); gl.disable(gl.BLEND); }
+    const M = model(sp), gl = R.gl, m = ctx.getTransform(), s = Math.hypot(m.a, m.b) || 1, MW = 1024, MH = 768;
+    let Lpx = L * s * M.span; const k = Math.min(1, (MW - 8) / (Lpx * 1.3), (MH - 8) / (Lpx * Math.max(M.aspect, 0.4) * 1.5)); Lpx *= k; // (a giant: drawn smaller and scaled up, never cut off)
+    const w = Math.min(MW, Math.ceil(Lpx * 1.3)), h = Math.min(MH, Math.ceil(Lpx * Math.max(M.aspect, 0.4) * 1.5));
+    gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, MW, MH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); // (its corner cleared whole: a piece of the animal before was left in the next one's picture)
+    render(M, 0, 0, w, h, Lpx, o);
     const dw = w / (s * k), dh = h / (s * k);
     ctx.drawImage(cv, 0, CH - h, w, h, -dw / 2, -dh / 2, dw, dh);
     return true;
   } catch (e) { failed = true; return false; }
 }
+
+// (7.17.0, owner) The open sea: every animal of a frame is drawn first, each into its own cell of the one hidden canvas
+// (frameBegin, then frameAdd for each), and the scene then lays the cells in at the animals' places (frameBlit) in its own
+// order, under its own light. One picture handed to the 2D scene a frame, however many animals. A species met for the
+// first time is built on the spot, one a frame at most (the others wait a frame as their old drawings).
+let fX = 0, fY = 0, fRow = 0, fBuilt = 0, fOn = false;
+export function frameBegin() { fOn = false; if (!ready()) return false;
+  try { const gl = R.gl; gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, CW, CH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); fX = fY = fRow = fBuilt = 0; fOn = true; } catch (e) { failed = true; }
+  return fOn; }
+// Lpx: the animal's drawn length in the scene's own pixels. Returns its cell, or null (draw it the old way this frame).
+export function frameAdd(sp, Lpx, o) {
+  if (!fOn || failed) return null;
+  try {
+    if (!MODELS.has(sp.id)) { if (fBuilt >= 1) return null; fBuilt++; }
+    const M = model(sp); let Lp = Lpx * M.span; const asp = Math.max(M.aspect, 0.4), k = Math.min(1, CW * 0.3 / (Lp * 1.3), CW * 0.25 / (Lp * asp * 1.5)); Lp *= k;
+    const w = Math.ceil(Lp * 1.3) + 2, h = Math.ceil(Lp * asp * 1.5) + 2;
+    if (fX + w > CW) { fX = 0; fY += fRow; fRow = 0; } if (fY + h > CH) return null;
+    const cell = { x: fX, y: CH - fY - h, w, h, k }; render(M, fX, fY, w, h, Lp, o); fX += w; if (h > fRow) fRow = h;
+    return cell;
+  } catch (e) { failed = true; return null; }
+}
+// builds a kind before it is seen (called now and then for an animal still off the screen), so its first frame in view costs nothing
+export function warm(sp) { if (!fOn || failed || fBuilt >= 1 || MODELS.has(sp.id) || MODELS.size > MAX - 6) return false; try { fBuilt++; model(sp); return true; } catch (e) { failed = true; return false; } }
+export function frameBlit(ctx, cell) { const dw = cell.w / cell.k, dh = cell.h / cell.k; ctx.drawImage(cv, cell.x, cell.y, cell.w, cell.h, -dw / 2, -dh / 2, dw, dh); }
 
 // (7.16.0, owner) a repainted animal's still picture (journal, cards, tables): the new painting, facing left as the old
 // pictures do, turned a little toward us so it reads as a solid, lit from above
