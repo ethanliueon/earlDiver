@@ -1022,6 +1022,20 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   again** (as 7.18.2), templates only for what a family truly shares. Redone: the Chambered Nautilus 141 (hood, eye and arms
   in the shell's mouth), Queen Conch and Triton's Trumpet (a flared lip joined to the whorl), Christmas Tree Worm (stalks),
   Bearded Fireworm, Bobbit Worm's jaws, the Giant Larvacean's house.
+- (7.25.0, owner: "all of them are kind of undulating"; planned with him, then a go) **An animal that is not a fish does not
+  swim with a fish's wave** (a3d_gl.js uMot, uSplit, uCen; PAINTED's `mot: [kind, how far, how fast]`, `split` (the line
+  beyond which its arms, web or legs lie), `cen` (its body's middle, and how far it rocks)). With `mot` the fish wave is off
+  entirely and the animal never turns through the view like a card: changing its way it mirrors, with a short squeeze.
+  1 a jet (`octo`, `squidlet`, `cuttle`, the nautilus): the mantle squeezes fast and fills slowly; on the squeeze the arms
+  are drawn together behind it and it surges, on the glide they spread and sway; a nautilus rocks with each pulse (it jets
+  from its funnel: its arms only trail). 2 walking (`crab`, `lobster`, `shrimp`, `isopod`, hermit crab): rigid, each leg
+  lifts and reaches in its turn. 3 creeping (`star`, `urchin`, `cuke`, `pic`, jellies' bodies, bigfin squid): only soft
+  loose parts sway. 4 an umbrella (`dumbo`, vampire squid): the web opens and closes in slow strokes, the ear fins beat.
+  The Bearded Fireworm keeps a crawling wave (`mot: null`). Benches in the scratchpad's lab/: zoom.cjs (up to four animals,
+  eight moments each, large), anim.cjs (sixteen animals, 5 s of frames; ffmpeg makes the mp4: never a GIF).
+  **Not built yet:** the surge is only drawn (the game still moves the animal at a steady pace); an octopus crawling on the
+  floor on its arms; a lobster's tail flip when it flees; a tube worm's plume snapping in when he is close; legs are
+  moved by where they are along the body, not as real jointed limbs.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

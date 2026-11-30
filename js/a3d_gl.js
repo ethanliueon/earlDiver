@@ -21,12 +21,34 @@ export const pose = (x, y, z, yaw, pitch, roll, s) => M4.mul(M4.trans(x, y, z), 
 const VS = `
 attribute vec3 aPos; attribute vec3 aNrm; attribute vec2 aUV; attribute vec2 aAux; // aAux: x = place along the body 0 nose .. 1 tail (for the swim wave), y = flutter weight (a fin's free edge)
 uniform mat4 uModel, uVP; uniform vec4 uSwim; // phase, amplitude at the tail, at the head, wave number
+uniform vec4 uMot; uniform vec3 uSplit, uCen; /* (7.25.0) uMot: [how this kind moves (0 the fish's wave, 1 a jet, 2 walking legs, 3 creeping, 4 an umbrella), how far, how fast, its own clock]; uSplit: the line beyond which its arms (web, legs) lie [nx, ny, d]; uCen: its body's middle and how far it rocks */
 uniform float uBend, uFlut, uPulse, uLoose, uWing, uVert; /* (7.24.0) uVert: the swimming wave runs up and down (a dolphin, a whale), not side to side */ uniform vec2 uRip, uBell; uniform mediump float uTime;    // a turn's curl; time; fin flutter; a squid mantle's breathing
 varying vec3 vN, vP, vL; varying vec2 vUV; varying float vSide;
 void main() {
   vec3 p = aPos, n = aNrm; float u = aAux.x;
   // (7.22.2) a jellyfish's bell: its upper part draws in and opens again (uBell: how far, how fast)
   p.x *= 1.0 - uBell.x * (0.5 + 0.5 * sin(uTime * uBell.y)) * smoothstep(-0.10, 0.20, aPos.y);
+  // (7.25.0, owner: "all of them are kind of undulating") an animal that is not a fish does not swim with a fish's wave.
+  // 1 a jet (octopus, squid, cuttlefish, nautilus): the mantle squeezes fast and fills slowly; on the squeeze the arms are
+  //   drawn together behind it and it surges, on the glide they spread a little and sway, lagging; a nautilus also rocks
+  // 2 walking (crab, lobster, shrimp): the body is rigid, each leg lifts and reaches in its turn
+  // 3 creeping (snail, slug, star, urchin, cucumber, worm): only its soft loose parts sway
+  // 4 an umbrella (dumbo, vampire squid): the web opens and closes in slow strokes, the ear fins beat
+  if (uMot.x > 0.5) { float fwm = aAux.y, outb = dot(aPos.xy, uSplit.xy) - uSplit.z, armk = smoothstep(0.0, 0.06, outb);
+    if (uMot.x < 1.5) { float jp = fract(uTime * uMot.z + uMot.w), sq = smoothstep(0.0, 0.16, jp) * (1.0 - smoothstep(0.16, 0.8, jp));
+      vec2 dir = uSplit.xy, perp = vec2(-dir.y, dir.x); float side = dot(p.xy - uCen.xy, perp);
+      p.yz = vec2(uCen.y, 0.0) + (p.yz - vec2(uCen.y, 0.0)) * (1.0 - uMot.y * 0.55 * sq * (1.0 - armk) * (1.0 - min(1.0, fwm * 5.0)));
+      float reach = smoothstep(0.0, 0.3, outb);
+      p.xy -= perp * side * armk * reach * (uMot.y * 2.2 * sq - 0.12 * (1.0 - sq));
+      p.xy += perp * armk * reach * 0.035 * sin(uTime * 1.6 - outb * 8.0 + uMot.w * 6.2832);
+      p.xy -= dir * uMot.y * 0.16 * sq;
+      float ra = uCen.z * (sq - 0.25), cr = cos(ra), sr = sin(ra); p.xy = uCen.xy + mat2(cr, sr, -sr, cr) * (p.xy - uCen.xy);
+    } else if (uMot.x < 2.5) { float lp = uTime * uMot.z * 6.2832 + floor(aPos.x * 16.0) * 2.4 + step(0.0, aPos.x) * 1.3 + uMot.w * 6.2832;
+      p.y += fwm * uMot.y * max(0.0, sin(lp)); p.x += fwm * uMot.y * 0.9 * cos(lp);
+    } else if (uMot.x < 3.5) { p.x += fwm * uMot.y * sin(uTime * uMot.z * 6.2832 + aPos.y * 7.0 + aPos.x * 3.0 + uMot.w * 6.2832);
+    } else { float st = 0.5 + 0.5 * sin(uTime * uMot.z * 6.2832 + uMot.w * 6.2832), st2 = st * st * (3.0 - 2.0 * st);
+      p.x = uCen.x + (p.x - uCen.x) * (1.0 - uMot.y * st2 * armk * (0.4 + 0.6 * smoothstep(0.0, 0.3, outb)));
+      p.y += uMot.y * 0.10 * st2 + (1.0 - armk) * min(1.0, fwm * 3.0) * 0.045 * abs(aPos.x - uCen.x) * 6.0 * sin(uTime * uMot.z * 6.2832 + 1.2 + uMot.w * 6.2832); } }
   // (squid) the mantle draws in as it jets
   p.yz *= 1.0 - uPulse * sin(3.14159 * clamp(u, 0.0, 1.0));
   // the swim: a wave travelling tailward, small at the head, large at the tail; and the C of a turn
