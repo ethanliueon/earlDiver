@@ -1207,6 +1207,14 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   with it, a pale lip along its top and its shadow on the floor behind; 0.45-1.25 m below the floor's line, its reef
   allowed up to half a metre over that line; 1.4 of the camera's pace. What failed before, so not again: a flat dark
   bank (a void), lone dark shapes (shadows), a far strip of silhouettes with water under it (a gap).
+- (7.30.4, owner, on a marked screenshot: "the closer area [reads] as a different section, the sea floor looks awkward ...
+  it appears empty, we need a layer there", his line drawn along the screen's foot) The near ground of 7.30.3 lay only
+  0.5-1.2 m under the floor's line, so it cut the sand in two like a step (a second floor). **The near layer is a
+  foreground at the screen's foot** (js/reef.js drawNear, `nearD`): its line about an eighth of the screen up from the
+  bottom, following the floor's slope, never nearer than 1.3 m under the floor's line and never higher than a fifth of
+  the screen; the floor's own sand a little in shade with a speckle that slides with it, and two rows of the baked reef
+  on it, larger (up to 1.45) and in shade; 1.5 of the camera's pace. From the floor's line down to it the sand is one
+  floor, the play's own. A bare dark stretch of that ground reads as a void: keep it sand-coloured and under reef.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
