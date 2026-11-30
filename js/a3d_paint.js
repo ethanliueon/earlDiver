@@ -8003,3 +8003,134 @@ pic(495, 900, 780, (K) => { const { x, P, fill, rad, inside, rnd } = K, B = ell(
 
 // (7.27.2, owner: "I like all your designs. Don't revert any of them.") Every painted animal keeps its painting, the
 // undocumented ones too; nothing is sent back to an old drawing.
+
+// (7.29.0, owner: scenery "lackluster") **The reef's own scenery, painted**: corals, anemones and sponges were flat signs
+// (a sponge as a flowerpot, an anemone on a rectangle, a coral as a few sticks). Each is painted here from its photograph
+// (iNaturalist; sheet scen1 in the scratchpad's refs/), standing on its own foot, which the floor picture puts in the sand.
+// They are rigid (`scen`: nothing sways but what is soft and painted outside the solid body: an anemone's tentacles).
+const scen = (id, W, H, fn, extra) => pic(id, W, H, fn, Object.assign({ mot: [3, 0.006, 0.12], slant: [0, 0] }, extra || {}));
+// a rough living surface: small soft lumps, each lit from above and shaded below
+const lumps = (K, n, r0, r1, lite, dark, u0 = 0, u1 = 1, v0 = 0, v1 = 1) => { const { x, P, rnd } = K; for (let i = 0; i < n; i++) { const u = u0 + rnd() * (u1 - u0), v = v0 + rnd() * (v1 - v0), r = r0 + rnd() * (r1 - r0), [cx, cy] = P(u, v); x.fillStyle = dark; x.beginPath(); x.ellipse(cx + r * 0.2, cy + r * 0.35, r, r * 0.8, 0, 0, 7); x.fill(); x.fillStyle = lite; x.beginPath(); x.ellipse(cx - r * 0.1, cy - r * 0.2, r * 0.75, r * 0.55, 0, 0, 7); x.fill(); } };
+// the form's own light: pale from the upper left, dark toward the foot and the far side, laid over what is painted
+const formLight = (K, B, hu, hv, r, top = 0.22, foot = 0.5) => { const { x, rad, lin, inside, W, H } = K; inside(B, () => { x.fillStyle = rad(hu, hv, r, [[0, `rgba(255,250,225,${top})`], [1, 'rgba(255,250,225,0)']]); x.fillRect(0, 0, W, H); x.fillStyle = lin(0.5, 0.45, 0.5, 1, [[0, 'rgba(10,14,20,0)'], [1, `rgba(10,14,20,${foot})`]]); x.fillRect(0, 0, W, H); x.fillStyle = lin(0.55, 0.5, 1, 0.6, [[0, 'rgba(10,14,20,0)'], [1, `rgba(10,14,20,${foot * 0.6})`]]); x.fillRect(0, 0, W, H); }); };
+
+//   Grooved Brain Coral (127), from the photograph: a low dome; its whole skin a maze of broad golden ridges, each with a
+//   fine groove along its crest, winding round dark olive valleys; the maze closes up toward the dome's edge
+scen(127, 1000, 600, (K) => { const { x, P, fill, lin, inside, rnd, W, H } = K, B = [[0.030, 0.960, 1], [0.050, 0.700], [0.130, 0.420], [0.280, 0.190], [0.500, 0.090], [0.720, 0.180], [0.870, 0.410], [0.950, 0.700], [0.970, 0.960, 1]];
+  fill(B, '#cdb05a'); inside(B, () => { /* the maze: the contour lines of a smooth uneven field, so ridges wind, close on themselves and run side by side as on the coral */
+    const mw = 500, mh = 300, mc = document.createElement('canvas'); mc.width = mw; mc.height = mh; const mx2 = mc.getContext('2d'), im = mx2.createImageData(mw, mh), d = im.data, wv = [...Array(11)].map(() => [5 + rnd() * 16, 8 + rnd() * 24, rnd() * 6.28, rnd() * 6.28, 0.5 + rnd()]);
+    for (let py = 0; py < mh; py++) for (let px = 0; px < mw; px++) { const nx = px / mw, ny = py / mh * 0.6, e = Math.sin(Math.min(1, Math.max(0, nx)) * 3.1416), sx = 0.5 + (nx - 0.5) * (1.25 - 0.25 * e); let f = 0; for (const [a, b, p1, p2, am] of wv) f += Math.sin(sx * a + p1 + Math.sin(ny * b * 0.7 + p2)) * Math.sin(ny * b + p2) * am;
+      const sv = Math.sin(f * 4.2), k = (py * mw + px) * 4, ridge = sv > -0.35, crest = sv > 0.9, t = ridge ? (sv + 0.35) / 1.35 : 0; d[k] = ridge ? (crest ? 150 : 150 + t * 76) : 44; d[k + 1] = ridge ? (crest ? 124 : 122 + t * 74) : 46; d[k + 2] = ridge ? (crest ? 52 : 48 + t * 60) : 24; d[k + 3] = 255; }
+    mx2.putImageData(im, 0, 0); x.imageSmoothingEnabled = true; x.drawImage(mc, 0, 0, W, H); grain(K, 2600, 0.8); });
+  formLight(K, B, 0.36, 0.24, 0.42, 0.26, 0.62);
+  inside(B, () => { x.fillStyle = lin(0.5, 0.86, 0.5, 0.97, [[0, 'rgba(20,24,14,0)'], [1, 'rgba(20,24,14,0.7)']]); x.fillRect(0, 0, W, H); });
+  return { body: B, z: 0.16, gloss: 0.18 }; });
+
+//   Giant Barrel Sponge (133), from the photograph: a great rough barrel, widest below its middle, open at the top: a thick
+//   uneven lip round a dark hollow; the outside a hide of blunt knobs and ragged upright ridges, rust brown, dusted pale
+scen(133, 820, 900, (K) => { const { x, P, fill, lin, rad, inside, rnd, W, H } = K, B = [[0.220, 0.965, 1], [0.110, 0.800], [0.070, 0.580], [0.110, 0.360], [0.200, 0.180], [0.330, 0.105], [0.500, 0.085], [0.670, 0.105], [0.800, 0.180], [0.890, 0.360], [0.930, 0.580], [0.890, 0.800], [0.780, 0.965, 1]];
+  fill(B, lin(0.08, 0.5, 0.94, 0.5, [[0, '#8a4a34'], [0.35, '#a86044'], [0.75, '#7c4230'], [1, '#4c2a22']]));
+  inside(B, () => { for (let i = 0; i < 46; i++) { const u = 0.08 + rnd() * 0.84, bend = (u - 0.5) * 0.16; x.strokeStyle = rnd() < 0.5 ? 'rgba(50,22,18,0.34)' : 'rgba(214,150,112,0.22)'; x.lineWidth = 5 + rnd() * 9; x.lineCap = 'round'; x.beginPath(); const v0 = 0.2 + rnd() * 0.4, v1 = v0 + 0.12 + rnd() * 0.3; x.moveTo(...P(u, v0)); x.quadraticCurveTo(...P(u + bend + (rnd() - 0.5) * 0.05, (v0 + v1) / 2), ...P(u + (rnd() - 0.5) * 0.04, v1)); x.stroke(); }
+    lumps(K, 520, 7, 19, 'rgba(206,138,100,0.5)', 'rgba(46,20,16,0.42)', 0.05, 0.95, 0.2, 0.97); grain(K, 2600, 1); });
+  formLight(K, B, 0.30, 0.42, 0.4, 0.2, 0.55);
+  const lip = ell(0.5, 0.165, 0.335, 0.085, 28).map(([u, v], i) => [u + Math.sin(i * 2.3) * 0.008, v + Math.cos(i * 1.7) * 0.007]); fill(lip, lin(0.2, 0.1, 0.8, 0.24, [[0, '#c88a66'], [1, '#7c4632']])); inside(lip, () => lumps(K, 90, 5, 11, 'rgba(232,170,130,0.5)', 'rgba(60,26,20,0.4)', 0.15, 0.85, 0.07, 0.26));
+  const hole = ell(0.5, 0.172, 0.262, 0.058, 24); fill(hole, lin(0.5, 0.11, 0.5, 0.23, [[0, '#120a0a'], [0.6, '#2c1614'], [1, '#56302a']]));
+  return { body: B, also: [lip], z: 0.2, gloss: 0.12 }; });
+
+//   Yellow Tube Sponge (428), from the photograph: a clump of upright tubes of uneven height joined at one foot, each a
+//   little wider toward its open dark mouth, the skin rough with small bumps; sulphur yellow, greener in its shade
+scen(428, 800, 920, (K) => { const { x, P, fill, lin, inside, rnd } = K, asp = 800 / 920, T = [[0.20, 0.50, 0.075, -0.05], [0.80, 0.56, 0.070, 0.05], [0.34, 0.24, 0.085, -0.02], [0.66, 0.14, 0.090, 0.03], [0.50, 0.34, 0.095, 0.0], [0.27, 0.66, 0.065, -0.07], [0.73, 0.72, 0.060, 0.07]], also = [];
+  const foot = [[0.180, 0.965, 1], [0.170, 0.860], [0.300, 0.790], [0.500, 0.770], [0.700, 0.790], [0.830, 0.860], [0.820, 0.965, 1]]; fill(foot, lin(0.2, 0.8, 0.8, 0.96, [[0, '#b89a24'], [1, '#5c5416']]));
+  for (const [u, top, w, lean] of T) { const base = [0.5 + (u - 0.5) * 0.62, 0.90], line = [...Array(7)].map((_, i) => { const k = i / 6; return [base[0] + (u - base[0]) * k + lean * Math.sin(k * 3.14) * 0.4, base[1] + (top - base[1]) * k]; }), B = tubePoly(line, (k) => w * (0.62 + 0.38 * k), asp);
+    fill(B, lin(u - w, 0.5, u + w, 0.5, [[0, '#a89420'], [0.3, '#f0d438'], [0.62, '#d8b62a'], [1, '#6c6418']])); inside(B, () => { lumps(K, 150, 3, 8, 'rgba(255,240,130,0.5)', 'rgba(90,80,10,0.4)', u - 0.16, u + 0.16, top - 0.02, 0.94); for (let i = 0; i < 10; i++) { const v = top + 0.04 + rnd() * (0.86 - top); x.strokeStyle = 'rgba(80,72,10,0.2)'; x.lineWidth = 3; x.beginPath(); x.ellipse(...P(u + lean * 0.3, v), w * 800, 9, 0, 0.2, 2.9); x.stroke(); } x.fillStyle = lin(0.5, top, 0.5, 0.95, [[0, 'rgba(20,24,8,0)'], [1, 'rgba(20,24,8,0.4)']]); x.fillRect(0, 0, 800, 920); });
+    const m = P(u, top + 0.006); x.fillStyle = '#e8cc3c'; x.beginPath(); x.ellipse(m[0], m[1], w * 800, w * 800 * 0.42, lean, 0, 7); x.fill(); x.fillStyle = '#2a260c'; x.beginPath(); x.ellipse(m[0], m[1] + 2, w * 800 * 0.72, w * 800 * 0.26, lean, 0, 7); x.fill(); also.push(B); }
+  inside(foot, () => lumps(K, 60, 3, 8, 'rgba(240,220,110,0.4)', 'rgba(70,60,10,0.4)', 0.15, 0.85, 0.78, 0.97)); grain(K, 1400, 0.5);
+  return { body: foot, also, z: 0.1, gloss: 0.2 }; });
+
+//   Magnificent Sea Anemone (128), from the photograph: a smooth ball of a column, rose red, and over its top a dense mop
+//   of long finger tentacles, each the same thickness to its blunt paler tip, drooping over the column's shoulders
+scen(128, 900, 800, (K) => { const { x, P, fill, lin, rad, inside, rnd, W, H } = K, COL = [[0.240, 0.965, 1], [0.170, 0.800], [0.180, 0.600], [0.270, 0.440], [0.500, 0.380], [0.730, 0.440], [0.820, 0.600], [0.830, 0.800], [0.760, 0.965, 1]];
+  const tent = (u0, v0, a, len, back) => { const droop = 0.10 + rnd() * 0.10, u1 = u0 + Math.cos(a) * len, v1 = v0 + Math.sin(a) * len * 1.1 + droop * len * 2.2, mu = u0 + Math.cos(a) * len * 0.62, mv = v0 + Math.sin(a) * len * 1.25 - 0.02; strokeQ(K, [u0, v0], [mu, mv], [u1, v1], back ? '#5c463e' : '#74584c', 17); strokeQ(K, [u0, v0], [mu, mv], [u1, v1], back ? '#927468' : '#c0a090', 12); strokeQ(K, [u0 - 0.004, v0 - 0.004], [mu - 0.004, mv - 0.005], [u1 - 0.003, v1 - 0.004], back ? 'rgba(190,160,150,0.5)' : 'rgba(240,222,206,0.7)', 4); x.fillStyle = back ? '#b8a69a' : '#f0e6d8'; x.beginPath(); x.arc(...P(u1, v1), 7.5, 0, 7); x.fill(); };
+  for (let i = 0; i < 60; i++) { const a = -3.1416 * (0.04 + rnd() * 0.92); tent(0.5 + Math.cos(a) * 0.24 * rnd(), 0.40 + rnd() * 0.04, a, 0.26 + rnd() * 0.14, true); } /* the far side of the crown */
+  fill(COL, rad(0.40, 0.60, 0.5, [[0, '#d0506a'], [0.55, '#a8324e'], [1, '#5c1a30']])); inside(COL, () => { for (let i = 0; i < 26; i++) { const u = 0.18 + i / 25 * 0.64; x.strokeStyle = 'rgba(70,14,30,0.16)'; x.lineWidth = 3; x.beginPath(); x.moveTo(...P(u, 0.4)); x.quadraticCurveTo(...P(0.5 + (u - 0.5) * 1.25, 0.7), ...P(0.5 + (u - 0.5) * 0.9, 0.97)); x.stroke(); } grain(K, 900, 0.5); }); formLight(K, COL, 0.36, 0.56, 0.3, 0.26, 0.5);
+  const fr = []; for (let i = 0; i < 96; i++) { const a = -3.1416 * rnd(), k = rnd(); fr.push([0.5 + Math.cos(a) * 0.30 * k, 0.43 + Math.sin(a) * 0.05 * k + rnd() * 0.05, a + (rnd() - 0.5) * 0.5, 0.20 + rnd() * 0.16]); } fr.sort((p, q) => p[1] - q[1]); for (const [u, v, a, l] of fr) tent(u, v, a, l, false);
+  return { body: COL, z: 0.2, gloss: 0.5 }; });
+
+//   Staghorn Coral (126), from the photograph: a thicket of round branches like antlers, each long and nearly straight,
+//   forking at a wide angle and ending in a pale blunt tip; ochre brown, the whole branch rough with small cups
+const antler = (K, o) => { const { x, P, fill, lin, inside, rnd } = K, asp = K.W / K.H, also = [], tips = [];
+  const grow = (u, v, a, len, w, d) => { const n = 6, bend = (rnd() - 0.5) * 0.5, line = [...Array(n)].map((_, i) => { const k = i / (n - 1), aa = a + bend * k; return [u + Math.cos(aa) * len * k, v + Math.sin(aa) * len * k * asp]; }), B = tubePoly(line, (k) => w * (1 - k * (d >= o.depth ? 0.55 : 0.3)), asp), e = line[n - 1];
+    const kids = []; if (d < o.depth) { const nk = d === 0 ? 2 : 1 + (rnd() < 0.7 ? 1 : 0); for (let q = 0; q < nk; q++) { const k = 0.35 + rnd() * 0.4, at = line[Math.round(k * (n - 1))]; kids.push([at[0], at[1], a + (q % 2 ? 1 : -1) * (o.fork + rnd() * 0.35), len * (0.55 + rnd() * 0.3), w * 0.74, d + 1]); } kids.push([e[0] - Math.cos(a) * len * 0.06, e[1] - Math.sin(a) * len * 0.06 * asp, a + bend + (rnd() - 0.5) * 0.5, len * (0.6 + rnd() * 0.25), w * 0.72, d + 1]); }
+    for (const kd of kids) if (kd[5] % 2) grow(...kd); /* some behind it */
+    fill(B, lin(u, v - w, u + w * 1.4, v + w * asp, [[0, o.lite], [0.5, o.mid], [1, o.dark]])); inside(B, () => lumps(K, Math.round(len * 420), 2, 4.5, o.cupLite, o.cupDark, Math.min(u, e[0]) - w, Math.max(u, e[0]) + w, Math.min(v, e[1]) - w, Math.max(v, e[1]) + w)); also.push(B);
+    if (d >= o.depth) tips.push(e); for (const kd of kids) if (!(kd[5] % 2)) grow(...kd); };
+  for (const st of o.stems) grow(...st, 0);
+  for (const [u, v] of tips) { x.fillStyle = o.tip; x.beginPath(); x.arc(...P(u, v), 7, 0, 7); x.fill(); }
+  return also; };
+scen(126, 1000, 760, (K) => { const { fill, lin, inside } = K, foot = [[0.300, 0.965, 1], [0.320, 0.880], [0.420, 0.830], [0.560, 0.830], [0.680, 0.880], [0.700, 0.965, 1]];
+  const also = antler(K, { depth: 3, fork: 0.55, lite: '#e4b060', mid: '#c0822c', dark: '#6c4416', cupLite: 'rgba(250,214,140,0.55)', cupDark: 'rgba(80,44,10,0.45)', tip: '#f6ecd0', stems: [[0.43, 0.90, -2.20, 0.25, 0.028], [0.50, 0.90, -1.60, 0.29, 0.030], [0.57, 0.90, -0.98, 0.25, 0.028], [0.46, 0.92, -2.70, 0.18, 0.024], [0.55, 0.92, -0.48, 0.18, 0.024]] });
+  fill(foot, lin(0.3, 0.84, 0.7, 0.97, [[0, '#b07a2c'], [1, '#4c3212']])); inside(foot, () => lumps(K, 80, 3, 7, 'rgba(240,200,130,0.4)', 'rgba(60,34,8,0.45)', 0.28, 0.72, 0.82, 0.97));
+  return { body: foot, also, z: 0.07, gloss: 0.15 }; });
+
+//   Table Coral (416), from the photograph: one broad flat plate held out on a short thick stalk; its top a close pile of
+//   tiny upright branchlets, tan with rosy pale tips; the underside in its own shadow
+scen(416, 1100, 560, (K) => { const { x, P, fill, lin, inside, rnd, W, H } = K, STALK = [[0.400, 0.960, 1], [0.420, 0.800], [0.400, 0.600], [0.600, 0.600], [0.580, 0.800], [0.610, 0.960, 1]], PL = [[0.020, 0.400], [0.100, 0.290], [0.300, 0.215], [0.520, 0.200], [0.740, 0.225], [0.920, 0.300], [0.985, 0.410], [0.930, 0.520], [0.760, 0.640], [0.600, 0.700], [0.400, 0.700], [0.220, 0.630], [0.070, 0.520]];
+  fill(STALK, lin(0.4, 0.7, 0.62, 0.7, [[0, '#6c5234'], [0.4, '#8c6c44'], [1, '#3c2c1c']])); inside(STALK, () => lumps(K, 60, 4, 9, 'rgba(190,150,100,0.35)', 'rgba(30,20,10,0.4)', 0.38, 0.62, 0.6, 0.97));
+  fill(PL, lin(0.5, 0.2, 0.5, 0.7, [[0, '#c49a70'], [0.5, '#a67a52'], [0.62, '#5c4028'], [1, '#2c1e14']]));
+  inside(PL, () => { const top = (u) => 0.21 + Math.pow(Math.abs(u - 0.5) * 2, 2.2) * 0.2, rim = (u) => 0.50 - Math.pow(Math.abs(u - 0.5) * 2, 2.4) * 0.09; for (let i = 0; i < 1500; i++) { const u = 0.02 + rnd() * 0.96, k = rnd(), v = top(u) + (rim(u) - top(u)) * k, r = 3.5 + k * 5.5, [cx, cy] = P(u, v); x.fillStyle = 'rgba(70,44,26,0.5)'; x.beginPath(); x.ellipse(cx + 1.5, cy + r * 0.5, r, r * 0.7, 0, 0, 7); x.fill(); x.fillStyle = rnd() < 0.5 ? '#c8a078' : '#b48a62'; x.beginPath(); x.ellipse(cx, cy, r, r * 0.72, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(250,224,214,0.75)'; x.beginPath(); x.ellipse(cx - r * 0.15, cy - r * 0.25, r * 0.45, r * 0.32, 0, 0, 7); x.fill(); }
+    for (let i = 0; i < 40; i++) { const u = 0.1 + rnd() * 0.8; x.strokeStyle = 'rgba(20,12,8,0.3)'; x.lineWidth = 4; x.beginPath(); x.moveTo(...P(0.5 + (u - 0.5) * 0.25, 0.7)); x.lineTo(...P(u, rim(u) + 0.03)); x.stroke(); } grain(K, 1200, 0.6); });
+  return { body: PL, also: [STALK], z: 0.08, gloss: 0.14 }; });
+
+//   Elkhorn Coral (415), from the photograph: thick flattened branches like an elk's antlers, spreading wide and nearly level
+//   from a short trunk, each broad blade ending in a few blunt fingers; ochre, paler along the upper edges and at the tips
+scen(415, 1100, 700, (K) => { const { x, P, fill, lin, inside, rnd } = K, also = [], TR = [[0.400, 0.965, 1], [0.430, 0.800], [0.440, 0.620], [0.560, 0.620], [0.580, 0.800], [0.620, 0.965, 1]];
+  const blade = (u, v, a, len, wd, fing) => { const c = Math.cos(a), s2 = Math.sin(a) * (1100 / 700), at = (k, off) => [u + c * len * k - Math.sin(a) * off, v + s2 * len * k + Math.cos(a) * off * (1100 / 700)], B = [at(0, -wd * 0.45), at(0.35, -wd * 0.8), at(0.7, -wd)];
+    for (let i = 0; i < fing; i++) { const o0 = -wd + (i + 0.5) / fing * 2 * wd, hw = wd / fing * 0.96, fl = 0.80 + rnd() * 0.10; B.push(at(0.74, o0 - hw), at(fl, o0 - hw * 0.7), at(fl + 0.04, o0), at(fl, o0 + hw * 0.7), at(0.74, o0 + hw)); if (i < fing - 1) B.push(at(0.66 + rnd() * 0.06, o0 + wd / fing)); }
+    B.push(at(0.7, wd), at(0.35, wd * 0.8), at(0, wd * 0.45)); fill(B, lin(...at(0.5, -wd), ...at(0.5, wd), [[0, '#e8c084'], [0.35, '#c89850'], [1, '#6c4a20']])); inside(B, () => { lumps(K, Math.round(len * 900), 2, 5, 'rgba(250,224,170,0.5)', 'rgba(80,50,14,0.4)', Math.min(u, at(1.1, 0)[0]) - wd, Math.max(u, at(1.1, 0)[0]) + wd, Math.min(v, at(1.1, 0)[1]) - wd * 2, Math.max(v, at(1.1, 0)[1]) + wd * 2); for (let i = 0; i < 5; i++) strokeQ(K, at(0.05, (i - 2) * wd * 0.3), at(0.5, (i - 2) * wd * 0.42), at(0.95, (i - 2) * wd * 0.5), 'rgba(90,56,16,0.18)', 3); }); also.push(B); };
+  blade(0.46, 0.68, -2.98, 0.36, 0.085, 3); blade(0.54, 0.68, -0.16, 0.37, 0.088, 3); /* the far, lower pair */
+  fill(TR, lin(0.4, 0.8, 0.62, 0.8, [[0, '#a8783c'], [0.4, '#c49452'], [1, '#5c3c18']])); inside(TR, () => lumps(K, 90, 3, 7, 'rgba(240,206,150,0.4)', 'rgba(60,36,10,0.4)', 0.38, 0.64, 0.6, 0.97)); also.push(TR);
+  blade(0.47, 0.62, -2.66, 0.40, 0.100, 4); blade(0.53, 0.62, -0.48, 0.41, 0.104, 4); blade(0.50, 0.62, -1.58, 0.30, 0.090, 3);
+  return { body: TR, also, z: 0.07, gloss: 0.14 }; });
+
+//   Fire Coral (419), from the photograph: upright blades that fork again and again into blunt fingers, all reaching up in
+//   one plane like a hand; smooth, mustard yellow, every tip white
+scen(419, 900, 860, (K) => { const { fill, lin, inside } = K, foot = [[0.360, 0.965, 1], [0.380, 0.900], [0.460, 0.860], [0.560, 0.860], [0.640, 0.900], [0.660, 0.965, 1]];
+  const also = antler(K, { depth: 3, fork: 0.32, lite: '#f0d070', mid: '#cfa232', dark: '#7a5c14', cupLite: 'rgba(255,236,160,0.3)', cupDark: 'rgba(100,74,10,0.2)', tip: '#fbf6e6', stems: [[0.44, 0.92, -2.05, 0.26, 0.034], [0.50, 0.92, -1.58, 0.30, 0.038], [0.56, 0.92, -1.10, 0.26, 0.034], [0.47, 0.93, -2.45, 0.2, 0.03], [0.54, 0.93, -0.72, 0.2, 0.03]] });
+  fill(foot, lin(0.36, 0.88, 0.66, 0.97, [[0, '#c49a30'], [1, '#5c4410']]));
+  return { body: foot, also, z: 0.07, gloss: 0.3 }; });
+
+//   Mushroom Coral (417), from the photograph: one loose disc lying on the sand, low in the middle of its dome; fine sharp
+//   plates run from the slit of its mouth to the rim; tan, the rim flushed violet in patches
+scen(417, 900, 440, (K) => { const { x, P, fill, rad, inside, rnd, W, H } = K, B = ell(0.5, 0.56, 0.47, 0.38, 30).map(([u, v]) => [u, v > 0.56 ? 0.56 + (v - 0.56) * 0.85 : v]);
+  fill(B, rad(0.5, 0.5, 0.5, [[0, '#8c6c40'], [0.55, '#b08c54'], [1, '#8a6a48']])); inside(B, () => { for (let i = 0; i < 9; i++) { const a = rnd() * 6.28; blotch(K, 0.5 + Math.cos(a) * 0.40, 0.56 + Math.sin(a) * 0.30, 70, 34, 'rgba(160,60,190,0.42)', 4); }
+    for (let i = 0; i < 150; i++) { const a = i / 150 * 6.2832 + (rnd() - 0.5) * 0.02, r0 = 0.03 + rnd() * 0.05, r1 = i % 3 ? 0.99 : 0.55 + rnd() * 0.3, c = Math.cos(a), s2 = Math.sin(a); x.strokeStyle = i % 2 ? 'rgba(244,226,180,0.6)' : 'rgba(60,40,20,0.4)'; x.lineWidth = 2.2; x.beginPath(); x.moveTo(...P(0.5 + c * 0.47 * r0, 0.50 + s2 * 0.36 * r0)); x.quadraticCurveTo(...P(0.5 + c * 0.47 * 0.5, 0.47 + s2 * 0.36 * 0.5), ...P(0.5 + c * 0.47 * r1, 0.56 + s2 * 0.36 * r1)); x.stroke(); }
+    x.fillStyle = '#2c1c10'; x.beginPath(); x.ellipse(...P(0.5, 0.50), 46, 8, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(14,16,22,0.45)'; x.fillRect(0, H * 0.8, W, H * 0.2); });
+  formLight(K, B, 0.38, 0.36, 0.4, 0.2, 0.3);
+  return { body: B, z: 0.12, gloss: 0.2 }; });
+
+//   Bubble Coral (418), from the photograph: a mound hidden under grape-like bubbles of clear skin, packed and crowding over
+//   each other, pearl grey with a lilac cast, each with fine pale veins and a soft shine
+scen(418, 900, 700, (K) => { const { x, P, fill, rad, inside, rnd } = K, B = [[0.060, 0.965, 1], [0.050, 0.700], [0.130, 0.420], [0.300, 0.200], [0.520, 0.120], [0.740, 0.210], [0.890, 0.440], [0.950, 0.720], [0.940, 0.965, 1]];
+  fill(B, '#4c4458'); const bs = []; for (let i = 0; i < 210; i++) { const u = 0.06 + rnd() * 0.88, v = 0.14 + rnd() * 0.82; bs.push([u, v, 26 + rnd() * 26]); } bs.sort((p, q) => p[1] - q[1]);
+  inside(B, () => { for (const [u, v, r] of bs) { const [cx, cy] = P(u, v); x.fillStyle = 'rgba(30,24,40,0.5)'; x.beginPath(); x.ellipse(cx + 3, cy + r * 0.3, r, r * 1.1, 0, 0, 7); x.fill(); const g = x.createRadialGradient(cx - r * 0.3, cy - r * 0.4, 1, cx, cy, r * 1.15); g.addColorStop(0, '#f6f0f4'); g.addColorStop(0.35, '#cfc2d2'); g.addColorStop(0.8, '#9a8aa6'); g.addColorStop(1, '#6a5c7a'); x.fillStyle = g; x.beginPath(); x.ellipse(cx, cy, r * 0.92, r * 1.08, (rnd() - 0.5) * 0.5, 0, 7); x.fill(); x.strokeStyle = 'rgba(250,246,250,0.35)'; x.lineWidth = 1.2; for (let q = 0; q < 3; q++) { x.beginPath(); x.moveTo(cx + (q - 1) * r * 0.4, cy - r * 0.8); x.quadraticCurveTo(cx + (q - 1) * r * 0.6, cy, cx + (q - 1) * r * 0.3, cy + r * 0.8); x.stroke(); } } });
+  formLight(K, B, 0.36, 0.3, 0.4, 0.14, 0.5);
+  return { body: B, z: 0.17, gloss: 0.6 }; });
+
+//   Common Sea Fan (420), from the photograph: one flat fan on a short stem, a fine purple net: a few main ribs fork up
+//   and out from the foot, and between them the mesh is so close that the fan is nearly a sheet, paler toward its edge
+scen(420, 900, 940, (K) => { const { x, P, fill, lin, inside, rnd, W, H } = K, F = [[0.460, 0.900], [0.300, 0.800], [0.150, 0.660], [0.040, 0.480], [0.120, 0.400, 1], [0.070, 0.240], [0.200, 0.110], [0.330, 0.150, 1], [0.420, 0.040], [0.560, 0.060], [0.640, 0.130, 1], [0.780, 0.080], [0.910, 0.220], [0.880, 0.360, 1], [0.960, 0.500], [0.860, 0.660], [0.700, 0.800], [0.540, 0.900]], ST = [[0.470, 0.965, 1], [0.475, 0.860], [0.525, 0.860], [0.530, 0.965, 1]];
+  fill(F, lin(0.5, 0.9, 0.5, 0.05, [[0, 'rgba(132,80,150,0.6)'], [1, 'rgba(190,150,200,0.42)']]));
+  inside(F, () => { x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 2600; i++) { x.fillStyle = 'rgba(0,0,0,0.5)'; x.fillRect(rnd() * W, rnd() * H, 4, 6); } x.globalCompositeOperation = 'source-over'; /* the mesh's holes: the water shows through */
+    const rib = (u, v, a, len, w, d) => { const u2 = u + Math.cos(a) * len, v2 = v + Math.sin(a) * len * (900 / 940), b = (rnd() - 0.5) * 0.3; strokeQ(K, [u, v], [u + Math.cos(a + b) * len * 0.5, v + Math.sin(a + b) * len * 0.5], [u2, v2], d < 2 ? '#3c1850' : '#562a6c', w); if (d < 5) { rib(u2, v2, a - 0.28 - rnd() * 0.2, len * 0.74, w * 0.7, d + 1); rib(u2, v2, a + 0.28 + rnd() * 0.2, len * 0.74, w * 0.7, d + 1); if (d < 3) rib(u + (u2 - u) * 0.5, v + (v2 - v) * 0.5, a + (rnd() < 0.5 ? -0.7 : 0.7), len * 0.6, w * 0.6, d + 2); } };
+    for (const a of [-2.3, -1.9, -1.57, -1.25, -0.85]) rib(0.5, 0.9, a, 0.22, 12, 0);
+    for (let i = 0; i < 26; i++) { const r = 0.1 + i * 0.031; x.strokeStyle = 'rgba(96,50,116,0.4)'; x.lineWidth = 1.6; x.beginPath(); x.ellipse(...P(0.5, 0.9), r * W, r * H * 0.96, 0, 3.5, 5.95); x.stroke(); } });
+  fill(ST, '#4c2860');
+  return { body: ST, also: [F.map(([u, v]) => [u, v])] /* one stiff sheet: as a loose part it folded like cloth */, z: 0.02, gloss: 0.12 }; });
+
+//   Plumose Anemone (129), from the photograph: a tall smooth column, then a collar, then a head that is not fingers but a
+//   deep soft fleece of thousands of hair-fine tentacles in rounded lobes; white, the column faintly ribbed
+scen(129, 700, 1000, (K) => { const { x, P, fill, lin, inside, rnd } = K, COL = [[0.300, 0.970, 1], [0.330, 0.860], [0.370, 0.640], [0.380, 0.460], [0.340, 0.400], [0.660, 0.400], [0.620, 0.460], [0.630, 0.640], [0.670, 0.860], [0.700, 0.970, 1]];
+  fill(COL, lin(0.3, 0.6, 0.7, 0.6, [[0, '#c8c0b0'], [0.35, '#f6f2e8'], [0.7, '#dcd4c4'], [1, '#948a7c']])); inside(COL, () => { for (let i = 0; i < 16; i++) { const u = 0.33 + i / 15 * 0.34; x.strokeStyle = 'rgba(120,108,90,0.2)'; x.lineWidth = 2; x.beginPath(); x.moveTo(...P(u, 0.42)); x.lineTo(...P(0.5 + (u - 0.5) * 1.15, 0.97)); x.stroke(); } x.fillStyle = lin(0.5, 0.4, 0.5, 0.5, [[0, 'rgba(60,50,40,0.45)'], [1, 'rgba(60,50,40,0)']]); x.fillRect(0, 400, 700, 100); }); formLight(K, COL, 0.42, 0.6, 0.3, 0.1, 0.4);
+  const lobes = []; for (let i = 0; i < 26; i++) { const a = rnd() * 6.28, k = Math.sqrt(rnd()); lobes.push([0.5 + Math.cos(a) * 0.30 * k, 0.24 + Math.sin(a) * 0.14 * k, 0.07 + rnd() * 0.05]); } lobes.sort((p, q) => p[1] - q[1]);
+  for (const [u, v, r] of lobes) { const [cx, cy] = P(u, v), R = r * 700; x.fillStyle = 'rgba(150,140,128,0.5)'; x.beginPath(); x.arc(cx + 3, cy + 8, R, 0, 7); x.fill(); x.fillStyle = '#e8e2d6'; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill(); for (let q = 0; q < 110; q++) { const a = rnd() * 6.28, r0 = R * (0.2 + rnd() * 0.6), r1 = r0 + R * (0.25 + rnd() * 0.3); x.strokeStyle = rnd() < 0.3 ? 'rgba(170,160,146,0.6)' : 'rgba(255,253,248,0.85)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); x.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1 - 3); x.stroke(); } }
+  return { body: COL, also: [ell(0.5, 0.25, 0.33, 0.17, 18)], z: 0.12, gloss: 0.4 }; });

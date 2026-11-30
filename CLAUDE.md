@@ -1143,6 +1143,15 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   did not before either). Bench: the scratchpad's lab/statb.cjs (painting above, old drawing below, on a floor line);
   **test the sea without adding animals by hand** (lab/statshot.cjs). Seen weak on the floor, to redo alone: the Giant
   Tube Worm (no red plumes), the frogfish, the monkfish (a dark sliver from above), the octopus sitting (small).
+- (7.29.0, owner: scenery "lackluster") **The reef's scenery is being painted** (a3d_paint.js `scen`, `lumps`, `formLight`,
+  `antler`; reference sheet scen1 in the scratchpad's refs/), each from its photograph, standing on its own foot: Grooved
+  Brain Coral 127 (its maze is the contour lines of a smooth field), Giant Barrel Sponge 133, Yellow Tube Sponge 428,
+  Magnificent Sea Anemone 128, Staghorn 126, Table Coral 416, Elkhorn 415 (the weakest: its blades still read a little
+  as hands), Fire Coral 419, Mushroom Coral 417, Bubble Coral 418, Common Sea Fan 420 (a stiff part-clear net: as a
+  loose sheet it folded like cloth), Plumose Anemone 129. Scenery is rigid; only soft parts painted outside the solid body
+  sway. A floor picture takes little of the water's colour at its edges (rim 0.12: thin tentacles went blue).
+  Still old drawings: 130-132, 421-427, 429, 494 (deep corals, sponges, anemones), the kelps, grasses and algae (118-125,
+  430-432).
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

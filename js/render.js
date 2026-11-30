@@ -2416,7 +2416,7 @@ export class Renderer {
         const foot = (cv, w, h) => { const d = cv.getContext('2d').getImageData(0, 0, w, h).data; for (let y = h - 1; y >= 0; y--) for (let x = 0, i = y * w * 4 + 3; x < w; x++, i += 4) if (d[i] > 90) return y + 1; return -1; };
         const c = document.createElement('canvas'); c.width = bw; c.height = bh; const x = c.getContext('2d'); x.translate(bw / 2, bh / 2);
         const seq = sp.v.s === 'octopus' ? 'sit' : 'rest';
-        if (A3D.draw(x, sp, bl, { face: 1, side: 1, phase: s.phase || 0, vit: 1, still: 1, time: 0, seed: 0, seq, seqT: 0.1, sea: true, water: veil.col.map((v) => v / 255), haze: 0, rim: 0.5, caus: 0, lamp: null })) {
+        if (A3D.draw(x, sp, bl, { face: 1, side: 1, phase: s.phase || 0, vit: 1, still: 1, time: 0, seed: 0, seq, seqT: 0.1, sea: true, water: veil.col.map((v) => v / 255), haze: 0, rim: 0.12 /* little of the water's colour at its edges: thin parts (tentacles, feelers) went blue */, caus: 0, lamp: null })) {
           const fy = foot(c, bw, bh); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = rgbStr(veil.col, veil.a); x.fillRect(0, 0, bw, bh);
           e = { c, bw, bh, oy: (fy < 0 ? bh / 2 : fy) - bl * 0.03 /* its foot a little into the sand */, bl, lay: LAID.has(sp.v.s) ? 0.42 : 1, glow: sp.v.glow ? [] : null }; this._stB = (this._stB || 0) + 1;
           cache.set(pk, e); cache.delete(key); if (cache.size > 500) cache.delete(cache.keys().next().value);
