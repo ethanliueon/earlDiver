@@ -1152,6 +1152,12 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   sway. A floor picture takes little of the water's colour at its edges (rim 0.12: thin tentacles went blue).
   Still old drawings: 130-132, 421-427, 429, 494 (deep corals, sponges, anemones), the kelps, grasses and algae (118-125,
   430-432).
+- (7.29.1) The deep's scenery painted (sheet scen2): Lophelia 130 (cups with polyps at every tip: `antler`'s onTip),
+  Bubblegum Coral 131, Venus' Flower Basket 132, Black Coral 421, Bamboo Coral 422 (`antler`'s node: dark joints),
+  Phosphorescent Sea Pen 423, Bubble-tip 424, Giant Green 425 and Tube-dwelling 426 Anemones, Azure Vase Sponge 427, and
+  from descriptions (the lookup gave other things) Harp Sponge 429 and Abyssal Sea Pen 494. **PAINTED's `spanK`** sizes
+  a painting that is wider or narrower than the old drawing's box (a clump of tubes where one tube stood; a3d.js): check
+  every new floor painting's size against the old drawing on lab/statb.cjs. Still old drawings: kelps, grasses, algae.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
