@@ -1100,6 +1100,12 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   out under the body and reach, plant and pull in turn, each on its own beat; sitting they only stir). render.js picks
   crawl or sit for an octopus within 1.8 m of the floor (startled it flares and jets off as before); on the floor it does
   not surge (fauna.js). Bench: lab/seqz2.cjs (crawl, sit, swim rows). 92 animals baked, 24 MB.
+- (7.26.6) Posed and baked: **the Halloween Hermit Crab 365** (its banded legs step; startled it draws legs and claws back
+  into the shell: pose `pull`, `tuck`) and **the isopods** (162 and the legend 2162: seven pairs of legs stepping in a wave
+  from front to back). 95 animals on posed sequences. **The posed-sequence plan is done** for everything with arms, legs,
+  flippers or a bell. Still open, in this order: the sea spider's walk; a tube worm's plume snapping in when he is close;
+  flashes of living light drawing hunters; the weak paintings named in 7.24.1; a look at each posed animal in the sea
+  itself (so far judged on the bench and in a few sea shots); the owner's `?fps` figures from the phone, then the lag work.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
