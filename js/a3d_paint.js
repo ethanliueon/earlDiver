@@ -371,3 +371,69 @@ function paintCopperband() {
 }
 PAINTED[16] = { paint: paintCleanerWrasse, swim: 'row', pec: [0.250, 0.540, [0.80, 0.88, 0.92]] };
 PAINTED[7] = { paint: paintCopperband, swim: 'row', pec: [0.300, 0.600, [0.94, 0.92, 0.84]] };
+
+// ================================================================ families: one shape, each species' own colours and marks
+// (7.16.2, owner) To repaint every animal at the same standard, a family's body and fins are drawn once (from the real
+// family's proportions) and each species brings what makes it itself: its colours, bands, patches and fin edges.
+
+// ---------------------------------------------------------------- clownfishes (Amphiprion, Premnas)
+// o: org [back, flank, belly], fin, margin (the fins' dark edge, or null), bands ['head','mid','tail'], bandK (width),
+// bandCol, edge, skunk (a white line along the back), dusk (a dark flank, as an old tomato clownfish has)
+function paintClown(o) {
+  const K = canvasKit(o.seed || 11), { x, P, fill, lin, rad, inside, patch, rays, margin, scales, eye } = K;
+  const BODY = [[0.070, 0.500], [0.100, 0.430], [0.170, 0.350], [0.280, 0.290], [0.420, 0.270], [0.560, 0.290], [0.680, 0.340], [0.780, 0.430], [0.810, 0.500], [0.780, 0.570], [0.680, 0.650], [0.550, 0.700], [0.420, 0.720], [0.280, 0.700], [0.170, 0.640], [0.100, 0.570]];
+  const DORSAL = [[0.250, 0.310], [0.320, 0.215], [0.430, 0.190], [0.495, 0.235], [0.555, 0.175], [0.655, 0.160], [0.740, 0.215], [0.770, 0.340], [0.620, 0.300], [0.430, 0.280]];
+  const ANAL = [[0.540, 0.700], [0.590, 0.800], [0.690, 0.825], [0.765, 0.745], [0.770, 0.620], [0.660, 0.660]], PELV = [[0.330, 0.705], [0.345, 0.815], [0.430, 0.850], [0.465, 0.730]];
+  const TAIL = [[0.790, 0.440], [0.860, 0.385], [0.940, 0.370], [0.985, 0.440], [0.992, 0.500], [0.985, 0.560], [0.940, 0.630], [0.860, 0.615], [0.790, 0.560]];
+  for (const [f, a0, a1, b0, b1, n] of [[TAIL, [0.79, 0.45], [0.79, 0.55], [0.99, 0.37], [0.99, 0.63], 20], [DORSAL, [0.3, 0.3], [0.74, 0.33], [0.3, 0.2], [0.76, 0.17], 26], [ANAL, [0.56, 0.69], [0.76, 0.64], [0.6, 0.82], [0.77, 0.76], 12], [PELV, [0.34, 0.71], [0.45, 0.73], [0.35, 0.84], [0.44, 0.85], 8]]) {
+    fill(f, o.fin); rays(f, a0, a1, b0, b1, n, 'rgba(60,24,8,0.35)'); if (o.margin) margin(f, o.margin, o.marginW || 15); }
+  fill(BODY, lin(0.1, 0.27, 0.1, 0.72, [[0, o.org[0]], [0.3, o.org[1]], [1, o.org[2]]]));
+  inside(BODY, () => { x.fillStyle = rad(0.45, 0.5, 0.42, [[0, 'rgba(255,220,180,0.16)'], [1, 'rgba(255,220,180,0)']]); x.fillRect(0, 0, K.W, K.H);
+    if (o.dusk) { x.fillStyle = rad(0.56, 0.5, 0.3, [[0, `rgba(30,10,8,${o.dusk})`], [0.7, `rgba(30,10,8,${o.dusk * 0.6})`], [1, 'rgba(30,10,8,0)']]); x.fillRect(0, 0, K.W, K.H); } });
+  const bk = o.bandK ?? 1, squeeze = (pts, cu) => pts.map(([u, v]) => [cu + (u - cu) * bk, v]), col = o.bandCol || '#f4f1e8', both = (fn) => { x.save(); x.beginPath(); for (const S of [BODY, DORSAL]) { const q = S.map(([u, v]) => P(u, v)), n = q.length; x.moveTo((q[0][0] + q[n - 1][0]) / 2, (q[0][1] + q[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; x.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } } x.clip(); fn(); x.restore(); };
+  const B = o.bands || [];
+  if (B.includes('head')) inside(BODY, () => patch(squeeze([[0.205, 0.270], [0.290, 0.250], [0.318, 0.400], [0.312, 0.560], [0.275, 0.730], [0.200, 0.700], [0.232, 0.520], [0.218, 0.390]], 0.26), col, o.edge, o.edgeW || 13));
+  if (B.includes('tail')) inside(BODY, () => patch(squeeze([[0.735, 0.340], [0.815, 0.400], [0.820, 0.600], [0.735, 0.660], [0.752, 0.500]], 0.775), col, o.edge, o.edgeW || 12));
+  if (B.includes('mid')) both(() => patch(squeeze(o.midStraight ? [[0.480, 0.180], [0.560, 0.190], [0.565, 0.740], [0.485, 0.750]] : [[0.468, 0.180], [0.585, 0.200], [0.592, 0.450], [0.575, 0.740], [0.468, 0.750], [0.452, 0.610], [0.410, 0.500], [0.452, 0.390]], 0.52), col, o.edge, o.edgeW || 13));
+  if (o.skunk) both(() => { x.strokeStyle = col; x.lineWidth = 26; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(0.085, 0.455)); x.bezierCurveTo(...P(0.200, 0.300), ...P(0.500, 0.215), ...P(0.790, 0.400)); x.stroke(); });
+  scales(BODY, 0.30, 0.27, 0.0125, 0.017, 0.08, '#3a1206');
+  inside(BODY, () => { x.strokeStyle = 'rgba(70,26,8,0.75)'; x.lineWidth = 3; x.beginPath(); x.moveTo(...P(0.072, 0.515)); x.quadraticCurveTo(...P(0.095, 0.53), ...P(0.118, 0.512)); x.stroke(); });
+  eye(0.150, 0.445, 15, o.iris || '#c8651a', '#1a0d06');
+  return relief(K.c, BODY, { zmax: 0.062, thick: 0.4, eye: [0.150, 0.445], scales: [0.30, 0.27, 0.0125, 0.017, 0.28] });
+}
+// ---------------------------------------------------------------- surgeonfishes (Acanthurus)
+// One oval, flat-sided body with a low dorsal and anal fin all along it and a blade at the tail's root. o: base (the body's
+// gradient stops), fin (dorsal and anal: [colour, margin]), tail (fn), marks (fn, clipped to the body), iris
+function paintSurgeon(o) {
+  const K = canvasKit(o.seed || 23), { x, P, fill, lin, inside, rays, margin, scales, eye } = K;
+  const BODY = [[0.060, 0.520], [0.100, 0.440], [0.180, 0.340], [0.300, 0.262], [0.450, 0.232], [0.600, 0.258], [0.720, 0.340], [0.800, 0.450], [0.822, 0.500], [0.800, 0.560], [0.720, 0.670], [0.600, 0.748], [0.450, 0.778], [0.300, 0.750], [0.180, 0.672], [0.100, 0.585]];
+  const DORSAL = [[0.215, 0.325], [0.300, 0.205], [0.450, 0.168], [0.620, 0.192], [0.760, 0.290], [0.812, 0.425], [0.700, 0.335], [0.500, 0.245], [0.320, 0.272]];
+  const ANAL = [[0.360, 0.760], [0.450, 0.838], [0.620, 0.812], [0.760, 0.712], [0.812, 0.578], [0.700, 0.672], [0.500, 0.765]];
+  const TAIL = [[0.800, 0.450], [0.870, 0.400], [0.975, 0.325], [0.952, 0.500], [0.975, 0.675], [0.870, 0.602], [0.800, 0.552]];
+  o.tail(K, TAIL);
+  fill(DORSAL, o.dorsal[0]); if (o.dorsal[1]) margin(DORSAL, o.dorsal[1], o.dorsal[2] || 14); fill(ANAL, o.anal[0]); if (o.anal[1]) margin(ANAL, o.anal[1], o.anal[2] || 14);
+  rays(DORSAL, [0.25, 0.31], [0.8, 0.42], [0.3, 0.2], [0.77, 0.29], 30, 'rgba(10,14,30,0.25)'); rays(ANAL, [0.38, 0.76], [0.8, 0.59], [0.45, 0.84], [0.77, 0.71], 22, 'rgba(10,14,30,0.25)');
+  fill(BODY, lin(0.1, 0.23, 0.1, 0.78, o.base));
+  inside(BODY, () => o.marks(K));
+  scales(BODY, 0.26, 0.24, 0.0105, 0.0145, 0.07, '#020618');
+  if (o.over) o.over(K, { BODY, DORSAL, ANAL, TAIL });
+  inside(BODY, () => { x.strokeStyle = 'rgba(6,8,20,0.8)'; x.lineWidth = 3; x.beginPath(); x.moveTo(...P(0.062, 0.535)); x.quadraticCurveTo(...P(0.08, 0.545), ...P(0.098, 0.532)); x.stroke(); });
+  x.fillStyle = o.spine || '#f6f4ea'; x.beginPath(); x.ellipse(...P(0.776, 0.505), 16, 3.5, 0, 0, 7); x.fill();
+  eye(0.175, 0.418, 16, o.iris || '#d8b02a', '#05060e');
+  return relief(K.c, BODY, { zmax: 0.046, thick: 0.4, eye: [0.175, 0.418], scales: [0.26, 0.24, 0.0105, 0.0145, 0.24] });
+}
+const tailPlain = (col, ray, edge) => (K, T) => { K.fill(T, col); K.rays(T, [0.8, 0.46], [0.8, 0.54], [0.975, 0.33], [0.975, 0.67], 18, ray); if (edge) K.margin(T, edge, 16); };
+// the species
+PAINTED[208] = { paint: () => paintClown({ seed: 12, org: ['#b8300f', '#d8421c', '#ea6a34'], fin: '#d8421c', margin: 'rgba(60,14,8,0.8)', marginW: 8, bands: ['head'], edge: '#0d0a08', dusk: 0.42, iris: '#b84818' }), swim: 'row', pec: [0.305, 0.585, [0.9, 0.36, 0.16]] }; // tomato clownfish: one band, a dusky flank
+PAINTED[209] = { paint: () => paintClown({ seed: 13, org: ['#5e0e18', '#84182a', '#9a2632'], fin: '#7a1422', margin: 'rgba(30,6,10,0.85)', marginW: 9, bands: ['head', 'mid', 'tail'], bandK: 0.55, midStraight: true, bandCol: '#f2ead2', edge: 'rgba(30,6,10,0.9)', edgeW: 7, iris: '#a03020' }), swim: 'row', pec: [0.305, 0.585, [0.62, 0.14, 0.18]] }; // maroon clownfish: three narrow bands
+PAINTED[207] = { paint: () => paintClown({ seed: 14, org: ['#e08a62', '#f0a47c', '#f6bf9a'], fin: '#f4b894', margin: null, bands: ['head'], bandK: 0.5, bandCol: '#fbf8f0', edge: null, skunk: true, iris: '#d89060' }), swim: 'row', pec: [0.305, 0.585, [0.96, 0.74, 0.6]] }; // pink skunk clownfish: the white line down its back
+PAINTED[199] = { paint: () => paintSurgeon({ seed: 24, base: [[0, '#3f8ad2'], [0.5, '#56a2e4'], [1, '#6ab0ea']], dorsal: ['#f2cf1e', '#f6f4ea', 9], anal: ['#f2f0e6', '#0a0e24', 7], tail: (K, T) => { K.fill(T, '#f2f0e6'); K.rays(T, [0.8, 0.46], [0.8, 0.54], [0.975, 0.33], [0.975, 0.67], 18, 'rgba(40,50,70,0.3)'); K.margin(T, '#0a0e24', 18); },
+  marks: (K) => { const { x, P, W, H } = K; x.fillStyle = '#080a14'; x.beginPath(); x.moveTo(...P(0.03, 0.2)); x.lineTo(...P(0.215, 0.2)); x.quadraticCurveTo(...P(0.270, 0.45), ...P(0.200, 0.640)); x.lineTo(...P(0.03, 0.66)); x.closePath(); x.fill(); // the black face
+    x.fillStyle = '#f6f4ea'; x.beginPath(); x.moveTo(...P(0.03, 0.60)); x.quadraticCurveTo(...P(0.140, 0.560), ...P(0.235, 0.640)); x.lineTo(...P(0.235, 0.80)); x.lineTo(...P(0.03, 0.80)); x.closePath(); x.fill(); // the white throat
+    x.fillStyle = '#f2cf1e'; x.beginPath(); x.ellipse(...P(0.790, 0.500), 0.035 * W, 0.075 * H, 0, 0, 7); x.fill(); }, iris: '#8a6a20' }), swim: 'row', pec: [0.285, 0.560, [0.9, 0.84, 0.3]] }; // powder blue tang
+PAINTED[200] = { paint: () => paintSurgeon({ seed: 25, base: [[0, '#0e0c0c'], [0.5, '#1a1514'], [1, '#221a18']], dorsal: ['#14100f', '#e8eef2', 6], anal: ['#14100f', '#e8eef2', 6], tail: (K, T) => { const { x, P } = K; K.fill(T, '#14100f'); K.inside(T, () => { x.fillStyle = '#f07a1c'; x.fillRect(...P(0.865, 0.2), 0.062 * K.W, 0.6 * K.H); }); K.margin(T, '#e8eef2', 7); },
+  marks: (K) => { const { x, P, W, H } = K; x.fillStyle = '#f07a1c'; x.beginPath(); x.moveTo(...P(0.560, 0.500)); x.bezierCurveTo(...P(0.640, 0.380), ...P(0.760, 0.440), ...P(0.770, 0.500)); x.bezierCurveTo(...P(0.760, 0.560), ...P(0.640, 0.620), ...P(0.560, 0.500)); x.fill(); // the orange teardrop
+    x.strokeStyle = '#f07a1c'; x.lineWidth = 7; x.beginPath(); x.moveTo(...P(0.30, 0.262)); x.quadraticCurveTo(...P(0.55, 0.215), ...P(0.79, 0.43)); x.stroke(); x.beginPath(); x.moveTo(...P(0.36, 0.755)); x.quadraticCurveTo(...P(0.58, 0.775), ...P(0.79, 0.575)); x.stroke(); // the line at each fin's root
+    x.fillStyle = '#e8eef2'; x.beginPath(); x.ellipse(...P(0.105, 0.560), 0.030 * W, 0.016 * H, 0.5, 0, 7); x.fill(); }, iris: '#6a5030' }), swim: 'row', pec: [0.285, 0.560, [0.3, 0.26, 0.24]] }; // Achilles tang
+PAINTED[202] = { paint: () => paintSurgeon({ seed: 26, base: [[0, '#c6ccb0'], [0.5, '#dfe4cc'], [1, '#f0f0e2']], dorsal: ['#d0d6ba', null], anal: ['#e6e8d6', null], tail: tailPlain('#d6dabe', 'rgba(70,80,60,0.3)', null),
+  marks: (K) => { const { x, P } = K; x.strokeStyle = '#0c0d10'; x.lineCap = 'round'; for (const [u, w, lean] of [[0.172, 11, 0.02], [0.300, 12, 0.012], [0.420, 12, 0.005], [0.545, 12, 0], [0.665, 11, -0.006], [0.770, 9, -0.01]]) { x.lineWidth = w; x.beginPath(); x.moveTo(...P(u + lean, 0.2)); x.quadraticCurveTo(...P(u - lean * 0.5, 0.5), ...P(u + lean, 0.8)); x.stroke(); } }, iris: '#c8c08a' }), swim: 'row', pec: [0.285, 0.560, [0.86, 0.88, 0.76]] }; // convict surgeonfish: six bars
