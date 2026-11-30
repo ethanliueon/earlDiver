@@ -693,6 +693,14 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   every fin's root points lie well inside the body's outline (not on it), checked on the sheet; this fault has come back
   several times. Owner on the deep fish so far: too alike in shape; wanted: more exaggerated, more defined, more realistic
   features, each from its reference. docs: the reference list of 257 deep animals was sent as a PDF (names only).
+- (after 7.17.7, owner) **Reference photos come from iNaturalist** (allowed in this environment: api.inaturalist.org and its two
+  photo hosts): `GET https://api.inaturalist.org/v1/taxa?q=<scientific name>` then `/v1/taxa/<id>` and its `taxon_photos`
+  (large_url); it worked first time where Wikimedia throttled. A screenshot of a web page does not get round the network's
+  allowlist (the browser uses the same gate). Keep each photo's licence and author with it; references never go in the
+  game. First lesson from it: the barreleye is a short, deep, dark fish whose clear dome is the whole front of its head
+  (not a cap on top), with huge paddle fins: paintBarreleye is wrong and is to be redone from the photo. Clips of play are
+  recorded by holding the stick's vector (`__earl.touch.vec`) and saving frames; on foot below about 200 m the test diver's
+  air must be held full (a real player is in the sub there; `stage` does not yet put him in one).
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
