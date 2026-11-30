@@ -966,6 +966,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   red finely frilled underside), four broad heavy wine-red arms like wet curtains with paler rolled edges that taper to
   points, one long thin pale ribbon. A jelly painted from a generic dome was wrong: a deep-sea jelly with a known
   look is painted from its photograph like any fish. The other generic `jelly(...)` ones are to be checked the same way.
+- (7.23.0, owner: "the other jellies are fine, continue") The crabs, lobsters and shrimps (a3d_paint.js; reference sheet cr1):
+  `leg` (a jointed tapered limb), `claw`; `crab(id, {...})` (seen from the front: shell, stalked eyes, four legs a side,
+  claws; `spiny`), 154-158, 163, 361-364, 554-556, the game's own Nodule-armoured Crab 502, Halloween Hermit Crab 365
+  (in its shell), Giant Sea Spider 440; `lobster(id, {...})` (from the side: head shield, feelers, ringed tail, tail fan,
+  swimmerets, legs, claws), 152, 153, 359, 360, 557, 558; `shrimp` (160, 367-370, 477, 479, 496, 497, 559, the amphipod
+  493), `krill` (161, 371), `mantis` (159, 366), `isopod` (162 and the legend 2162: keeled, studded, scarred). A part
+  drawn near the picture's edge is checked for being cut off (the lobsters' claws were).
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
