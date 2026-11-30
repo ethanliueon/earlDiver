@@ -895,6 +895,12 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   Monkfish 67 (painted from above and laid down, in STAND), Plainfin Midshipman 305 (its rows of light buttons glow),
   John Dory 59, Opah 53. `bassSkin`. Marks must not be geometric: a blotch is several soft uneven patches, never a
   polygon or a checker. Every Cold Water fish is painted. Painted: 195 of 579.
+- (7.19.6, owner: "the tuna needs a more accurate fin colour and shape", with NOAA's yellowfin drawing) The tunas and
+  mackerels: Bluefin 39, Yellowfin 40, Skipjack 41, Albacore 261, Bigeye 262, Atlantic Mackerel 51, Wahoo 52
+  (`tunaFins`, `tunaPec`, `tunaSkin`). A tuna's sickle fins are slim blades that rise, bend and sweep back to a fine
+  point (never fat hooks); finlets are small sharp dark-edged triangles (never blobs); the tail a tall slender
+  crescent; the yellowfin's first back fin, pectoral, pelvic and tail carry its yellow too. Check a fin's colour and
+  outline against the reference, part by part, before showing it. Painted: 202 of 579.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

@@ -6146,3 +6146,140 @@ function paintOpah() {
   return relief(K.c, BODY, { zmax: 0.070, zedge: 0.008, thick: 0.4, eye: [0.180, 0.470], scaleK: 0, gloss: 0.7 });
 }
 PAINTED[53] = { paint: paintOpah, swim: 'row', pec: null };
+
+// (7.19.6) The tunas and mackerels, each from its own photograph (iNaturalist; the sheet oc1 in the scratchpad's refs/).
+// `tunaFins`: a tuna's set: a first back fin that folds into a groove, the second back fin and the belly fin as stiff
+// sickles, a row of small finlets behind each, keels on a narrow stalk, a hard crescent tail, a blade of a pectoral.
+function tunaFins(K, BODY, o) { const { x, path } = K, e = (u, s) => edgeAt(BODY, u, s) - s * 0.010, c = o.fin, f = `rgba(${c[0]},${c[1]},${c[2]},0.96)`, tc = o.tailCol || c, tf = `rgba(${tc[0]},${tc[1]},${tc[2]},0.96)`;
+  spinyFin(K, BODY, o.d1[0], o.d1[1], o.d1[2], o.d1[3], o.spine || 'rgba(120,130,140,0.9)', o.d1col || `rgba(${c[0]},${c[1]},${c[2]},0.8)`, 0.02);
+  // (owner, from the NOAA drawing) a sickle is a slim blade: it rises from a short root, bends and sweeps back to a fine point
+  const sick = (u, s, len, col) => { const r = e(u, s), L = len * (K.H / K.W); path([[u, r], [u + 0.022, r + s * len * 0.55], [u + 0.060 + L * 0.5, r + s * len * 0.90], [u + 0.070 + L * 1.5, r + s * len, 1], [u + 0.074 + L * 0.5, r + s * len * 0.74], [u + 0.052, r + s * len * 0.40], [u + 0.062, r]]); x.fillStyle = col; x.fill(); if (o.sickEdge) { x.strokeStyle = o.sickEdge; x.lineWidth = 1.6; x.stroke(); } };
+  sick(o.d2, -1, o.sick, o.sickCol || f); sick(o.an, 1, o.sick * 0.95, o.sickCol || f);
+  for (let i = 0; i < o.nf; i++) for (const s of [-1, 1]) { const u0 = (s < 0 ? o.d2 : o.an) + 0.095, u = u0 + i * (0.868 - u0) / o.nf, r = e(u, s), h = 0.034 * (1 - i / o.nf * 0.45); path([[u, r], [u + 0.024, r + s * h, 1], [u + 0.017, r]]); x.fillStyle = o.finlet || f; x.fill(); x.strokeStyle = 'rgba(10,14,20,0.7)'; x.lineWidth = 1.2; x.stroke(); } /* finlets: small sharp triangles leaning back, dark-edged */
+  const T = o.tail, TP = [[0.878, 0.494], [0.915, 0.452], [0.986, 0.5 - T, 1], [0.948, 0.468], [0.926, 0.506], [0.948, 0.544], [0.986, 0.5 + T, 1], [0.915, 0.560], [0.878, 0.518]];
+  path(TP); x.fillStyle = tf; x.fill(); x.save(); path(TP); x.clip(); rayFin(K, [0.888, 0.496], [0.888, 0.516], [0.995, 0.5 - T * 1.1], [0.995, 0.5 + T * 1.1], 26, { len: () => 1.1, w: 1.3, col: tc.map((q) => Math.min(255, q + 40)), web: 0, ray: 0.5 }); x.restore();
+  path([[0.858, 0.498], [0.900, 0.490], [0.900, 0.522], [0.858, 0.514]]); x.fillStyle = f; x.fill(); /* the keel */
+  if (o.pelv) { const u = o.pelvU || 0.290, r = e(u, 1); path([[u, r], [u + 0.050, r + 0.070, 1], [u + 0.040, r]]); x.fillStyle = o.pelv; x.fill(); } }
+function tunaPec(K, u, v, len, drop, col) { const { x, path } = K; path([[u, v - 0.012], [u + len * 0.5, v + drop * 0.3 - 0.010], [u + len, v + drop, 1], [u + len * 0.5, v + drop * 0.55 + 0.016], [u + 0.01, v + 0.022]]); x.fillStyle = col; x.fill(); }
+function tunaSkin(K, box, dark, light) { const { x, rnd, W, H } = K, [u0, v0, u1, v1] = box;
+  for (let i = 0; i < 2600; i++) { const u = u0 + rnd() * (u1 - u0), v = v0 + rnd() * (v1 - v0); x.fillStyle = rnd() < 0.5 ? `rgba(${dark},${(0.04 + rnd() * 0.09).toFixed(3)})` : `rgba(${light},${(0.04 + rnd() * 0.10).toFixed(3)})`; x.fillRect(u * W, v * H, 1.6, 1.6); }
+  for (let i = 0; i < 60; i++) { const u = u0 + 0.18 + rnd() * (u1 - u0 - 0.3); strokeQ(K, [u, 0.5 + rnd() * (v1 - 0.52)], [u + 0.06, 0.496 + rnd() * (v1 - 0.52)], [u + 0.12, 0.504 + rnd() * (v1 - 0.52)], `rgba(${light},0.16)`, 1.2 + rnd() * 2.4); } }
+function tunaHead(K, g, t, b, line) { strokeQ(K, [g, t + 0.02], [g + 0.040, 0.505], [g - 0.006, b - 0.02], line, 2.2); strokeQ(K, [g - 0.056, t + 0.05], [g - 0.030, 0.51], [g - 0.060, b - 0.05], line, 1.4); }
+
+//   Atlantic Bluefin Tuna (39, Thunnus thynnus): the giant: a deep, thick, rigid body, deepest at the first back fin;
+//   blue-black back, silver-grey flank with faint pale spots and bars low down, white belly; the pectoral fin SHORT;
+//   second back fin reddish-brown, the finlets dull yellow edged in black
+function paintTunaBluefin() {
+  const K = canvasKit(39, 1024, 480), { x, P, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.035, 0.510, 1], [0.090, 0.430], [0.200, 0.350], [0.340, 0.305], [0.480, 0.320], [0.640, 0.390], [0.790, 0.468], [0.880, 0.494, 1], [0.880, 0.518, 1], [0.790, 0.544], [0.640, 0.624], [0.480, 0.690], [0.340, 0.700], [0.200, 0.660], [0.090, 0.585]];
+  tunaFins(K, BODY, { fin: [40, 50, 64], d1: [0.300, 0.450, 11, 0.085], d2: 0.490, an: 0.540, sick: 0.120, sickCol: 'rgba(110,70,56,0.96)', nf: 9, finlet: 'rgba(206,180,60,0.96)', tail: 0.210, pelv: 'rgba(40,50,64,0.95)' });
+  fill(BODY, lin(0.4, 0.305, 0.4, 0.70, [[0, '#0a1422'], [0.30, '#1e3450'], [0.46, '#7c8c9c'], [0.75, '#c8d0d6'], [1, '#f2f2f0']]));
+  inside(BODY, () => { tunaSkin(K, [0.035, 0.305, 0.88, 0.70], '6,12,22', '255,255,255');
+    for (let i = 0; i < 60; i++) { const u = 0.3 + rnd() * 0.5, v = 0.54 + rnd() * 0.12; x.fillStyle = `rgba(240,244,248,${(0.14 + rnd() * 0.2).toFixed(2)})`; x.beginPath(); x.ellipse(...P(u, v), 4 + rnd() * 6, 7 + rnd() * 12, 0.1, 0, 7); x.fill(); }
+    tunaHead(K, 0.235, 0.35, 0.67, 'rgba(6,12,22,0.6)'); tunaPec(K, 0.250, 0.530, 0.13, 0.05, 'rgba(20,30,46,0.95)'); });
+  fishEye(K, 0.130, 0.480, 14, '#b8c0c4', '#04080c', { pupil: 0.55 });
+  jaws(K, [0.036, 0.512], [0.044, 0.548], [0.140, 0.572], { bend: 0.003, w: 3.6, lean: 0.001, bone: 'rgba(40,56,76,0.98)', bone2: 'rgba(196,204,210,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.074, zedge: 0.008, thick: 0.7, eye: [0.130, 0.480], scaleK: 0.1, gloss: 0.8 });
+}
+PAINTED[39] = { paint: paintTunaBluefin, swim: 'stiff', pec: null };
+
+//   Yellowfin Tuna (40, Thunnus albacares): sleeker than the bluefin; dark blue back, a gold band along the flank,
+//   silver belly crossed by faint broken vertical lines; the second back fin and the belly fin bright yellow and, on a
+//   big fish, drawn out into very long back-swept sickles; yellow finlets; a long pectoral
+function paintTunaYellowfin() {
+  const K = canvasKit(40, 1024, 640), { x, P, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.035, 0.510, 1], [0.090, 0.440], [0.200, 0.375], [0.340, 0.345], [0.480, 0.355], [0.640, 0.410], [0.790, 0.474], [0.880, 0.494, 1], [0.880, 0.518, 1], [0.790, 0.540], [0.640, 0.604], [0.480, 0.660], [0.340, 0.672], [0.200, 0.640], [0.090, 0.580]];
+  tunaFins(K, BODY, { fin: [60, 70, 60], d1: [0.290, 0.440, 12, 0.085], d1col: 'rgba(214,186,60,0.85)', spine: 'rgba(120,110,50,0.95)', d2: 0.480, an: 0.530, sick: 0.250, sickCol: 'rgba(232,200,44,0.97)', sickEdge: 'rgba(150,120,20,0.8)', nf: 9, finlet: 'rgba(236,206,50,0.97)', tail: 0.200, tailCol: [150, 140, 60], pelv: 'rgba(214,186,60,0.95)' });
+  fill(BODY, lin(0.4, 0.345, 0.4, 0.672, [[0, '#0c1830'], [0.26, '#1e3a66'], [0.40, '#d8b43c'], [0.50, '#c0c4c0'], [0.72, '#d8d0e0'], [0.9, '#ecdc9c'], [1, '#f4f0dc']]));
+  inside(BODY, () => { tunaSkin(K, [0.035, 0.345, 0.88, 0.672], '8,16,32', '255,255,255');
+    for (let i = 0; i < 22; i++) { const u = 0.300 + i * 0.025; for (let q = 0; q < 7; q++) if (rnd() < 0.75) { x.fillStyle = 'rgba(250,250,250,0.5)'; x.beginPath(); x.ellipse(...P(u + q * 0.0012, 0.540 + q * 0.015), 1.6, 3.2, 0, 0, 7); x.fill(); } } /* the broken vertical lines of pale dots */
+    tunaHead(K, 0.235, 0.385, 0.64, 'rgba(8,16,32,0.6)'); x.fillStyle = lin(0.04, 0.5, 0.24, 0.5, [[0, 'rgba(226,196,70,0)'], [0.5, 'rgba(226,196,70,0.35)'], [1, 'rgba(226,196,70,0)']]); x.fillRect(0, H * 0.5, W * 0.24, H * 0.12); /* the cheek's gold */
+    tunaPec(K, 0.250, 0.515, 0.25, 0.060, 'rgba(120,110,50,0.96)'); strokeQ(K, [0.254, 0.512], [0.380, 0.526], [0.498, 0.572], 'rgba(226,196,70,0.8)', 2); });
+  fishEye(K, 0.130, 0.490, 14, '#d8d0a0', '#04080c', { pupil: 0.55 });
+  jaws(K, [0.036, 0.512], [0.044, 0.544], [0.136, 0.566], { bend: 0.003, w: 3.4, lean: 0.001, bone: 'rgba(40,60,90,0.98)', bone2: 'rgba(200,208,212,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.064, zedge: 0.008, thick: 0.7, eye: [0.130, 0.490], scaleK: 0.1, gloss: 0.85 });
+}
+PAINTED[40] = { paint: paintTunaYellowfin, swim: 'stiff', pec: null };
+
+//   Skipjack Tuna (41, Katsuwonus pelamis): a short thick spindle; dark purple-blue back, silver flank, and four to six
+//   clean dark stripes running along the BELLY (no other tuna has them); a tall narrow first back fin; short pectoral
+function paintTunaSkipjack() {
+  const K = canvasKit(41, 1024, 480), { x, P, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.035, 0.505, 1], [0.090, 0.430], [0.200, 0.360], [0.340, 0.320], [0.480, 0.330], [0.640, 0.395], [0.790, 0.470], [0.880, 0.494, 1], [0.880, 0.518, 1], [0.790, 0.542], [0.640, 0.615], [0.480, 0.680], [0.340, 0.690], [0.200, 0.650], [0.090, 0.580]];
+  tunaFins(K, BODY, { fin: [34, 34, 60], d1: [0.290, 0.450, 12, 0.140], d2: 0.500, an: 0.540, sick: 0.080, nf: 7, tail: 0.180 });
+  fill(BODY, lin(0.4, 0.32, 0.4, 0.69, [[0, '#0e0c26'], [0.28, '#2a2a5c'], [0.44, '#9aa0b0'], [0.75, '#dcdfe2'], [1, '#f6f6f4']]));
+  inside(BODY, () => { tunaSkin(K, [0.035, 0.32, 0.88, 0.69], '8,6,24', '255,255,255');
+    for (let i = 0; i < 5; i++) strokeQ(K, [0.250 + i * 0.012, 0.530 + i * 0.030], [0.560, 0.566 + i * 0.022 - i * i * 0.002], [0.860, 0.506 + i * 0.003], 'rgba(20,20,44,0.85)', 5 - i * 0.4);
+    tunaHead(K, 0.235, 0.36, 0.66, 'rgba(8,6,24,0.6)'); tunaPec(K, 0.250, 0.500, 0.10, 0.04, 'rgba(20,20,46,0.95)'); });
+  fishEye(K, 0.130, 0.482, 14, '#c4c8cc', '#04060c', { pupil: 0.55 });
+  jaws(K, [0.036, 0.508], [0.044, 0.542], [0.136, 0.566], { bend: 0.003, w: 3.4, lean: 0.001, bone: 'rgba(50,50,90,0.98)', bone2: 'rgba(206,210,214,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.070, zedge: 0.008, thick: 0.75, eye: [0.130, 0.482], scaleK: 0, gloss: 0.9 });
+}
+PAINTED[41] = { paint: paintTunaSkipjack, swim: 'stiff', pec: null };
+
+//   Albacore (261, Thunnus alalunga): the longfin: its pectoral fin is a long narrow blade reaching back past the
+//   second back fin; dark metallic blue back, silver-white below with no marks; the tail's hind edge white
+function paintTunaAlbacore() {
+  const K = canvasKit(261, 1024, 464), { x, P, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.035, 0.505, 1], [0.090, 0.435], [0.200, 0.370], [0.340, 0.335], [0.480, 0.345], [0.640, 0.400], [0.790, 0.470], [0.880, 0.494, 1], [0.880, 0.518, 1], [0.790, 0.542], [0.640, 0.608], [0.480, 0.665], [0.340, 0.675], [0.200, 0.640], [0.090, 0.575]];
+  tunaFins(K, BODY, { fin: [30, 44, 70], d1: [0.300, 0.450, 11, 0.085], d2: 0.490, an: 0.540, sick: 0.090, nf: 8, tail: 0.180 });
+  for (const [a, b] of [[[0.986, 0.320], [0.948, 0.468]], [[0.948, 0.544], [0.986, 0.680]], [[0.948, 0.468], [0.926, 0.506]], [[0.926, 0.506], [0.948, 0.544]]]) { x.strokeStyle = 'rgba(240,244,248,0.85)'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(...P(...a)); x.lineTo(...P(...b)); x.stroke(); } /* the tail's white hind edge */
+  fill(BODY, lin(0.4, 0.335, 0.4, 0.675, [[0, '#0a1630'], [0.30, '#1c3868'], [0.45, '#9aaabc'], [0.75, '#e2e8ec'], [1, '#f8f8f6']]));
+  inside(BODY, () => { tunaSkin(K, [0.035, 0.335, 0.88, 0.675], '6,14,30', '255,255,255');
+    tunaHead(K, 0.235, 0.37, 0.65, 'rgba(6,14,30,0.6)'); tunaPec(K, 0.250, 0.500, 0.36, 0.085, 'rgba(14,26,50,0.96)'); });
+  fishEye(K, 0.130, 0.486, 16, '#c0c8cc', '#04080c', { pupil: 0.56 });
+  jaws(K, [0.036, 0.508], [0.044, 0.540], [0.134, 0.562], { bend: 0.003, w: 3.4, lean: 0.001, bone: 'rgba(40,60,96,0.98)', bone2: 'rgba(206,214,220,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.068, zedge: 0.008, thick: 0.72, eye: [0.130, 0.486], scaleK: 0.1, gloss: 0.9 });
+}
+PAINTED[261] = { paint: paintTunaAlbacore, swim: 'stiff', pec: null };
+
+//   Bigeye Tuna (262, Thunnus obesus; one laid on a floor): plump, the head and the eye large for a tuna; dark blue-
+//   black back, silver-white flank with a flush of iridescent blue along it, sometimes a pale bar or two low on the
+//   side; a long pectoral; finlets yellow edged black
+function paintTunaBigeye() {
+  const K = canvasKit(262, 1024, 496), { x, P, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.035, 0.510, 1], [0.080, 0.420], [0.190, 0.340], [0.340, 0.300], [0.490, 0.320], [0.650, 0.395], [0.790, 0.470], [0.880, 0.494, 1], [0.880, 0.518, 1], [0.790, 0.544], [0.650, 0.620], [0.490, 0.690], [0.340, 0.705], [0.190, 0.670], [0.080, 0.590]];
+  tunaFins(K, BODY, { fin: [30, 36, 50], d1: [0.300, 0.450, 11, 0.090], d2: 0.490, an: 0.540, sick: 0.130, nf: 9, finlet: 'rgba(214,190,60,0.96)', tail: 0.200, pelv: 'rgba(30,36,50,0.95)' });
+  fill(BODY, lin(0.4, 0.30, 0.4, 0.705, [[0, '#080c16'], [0.30, '#1a2440'], [0.42, '#5e86c0'], [0.52, '#b4bcc6'], [0.8, '#dadee2'], [1, '#f2f2f0']]));
+  inside(BODY, () => { tunaSkin(K, [0.035, 0.30, 0.88, 0.705], '4,8,16', '255,255,255');
+    for (const u of [0.42, 0.52]) { x.fillStyle = 'rgba(250,250,250,0.2)'; x.beginPath(); x.ellipse(...P(u, 0.61), 10, 34, 0.1, 0, 7); x.fill(); }
+    tunaHead(K, 0.250, 0.34, 0.68, 'rgba(4,8,16,0.6)'); tunaPec(K, 0.264, 0.520, 0.26, 0.075, 'rgba(20,26,40,0.96)'); });
+  fishEye(K, 0.140, 0.480, 21, '#b4c0cc', '#04060a', { pupil: 0.6 });
+  jaws(K, [0.036, 0.514], [0.044, 0.552], [0.150, 0.578], { bend: 0.003, w: 3.8, lean: 0.001, bone: 'rgba(36,46,70,0.98)', bone2: 'rgba(196,202,210,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.076, zedge: 0.008, thick: 0.72, eye: [0.140, 0.480], scaleK: 0.1, gloss: 0.85 });
+}
+PAINTED[262] = { paint: paintTunaBigeye, swim: 'stiff', pec: null };
+
+//   Atlantic Mackerel (51, Scomber scombrus): a small slim spindle; the back blue-green crossed by twenty-odd dark wavy
+//   bars that stop at the mid line, the flank silver with a brassy, pink-violet sheen, the belly white; two small back
+//   fins set far apart; five finlets; a forked tail
+function paintMackerel() {
+  const K = canvasKit(51, 1024, 384), { x, P, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.035, 0.505, 1], [0.090, 0.450], [0.200, 0.400], [0.340, 0.375], [0.500, 0.385], [0.660, 0.425], [0.800, 0.474], [0.880, 0.494, 1], [0.880, 0.518, 1], [0.800, 0.536], [0.660, 0.585], [0.500, 0.628], [0.340, 0.636], [0.200, 0.610], [0.090, 0.560]];
+  tunaFins(K, BODY, { fin: [70, 84, 80], d1: [0.300, 0.400, 10, 0.110], d2: 0.620, an: 0.630, sick: 0.070, nf: 5, tail: 0.190 });
+  fill(BODY, lin(0.4, 0.375, 0.4, 0.636, [[0, '#0e3a44'], [0.30, '#2a8078'], [0.46, '#c8c8a8'], [0.6, '#e2d8e2'], [1, '#f8f8f6']]));
+  inside(BODY, () => { tunaSkin(K, [0.035, 0.375, 0.88, 0.636], '6,26,30', '255,255,255');
+    for (let i = 0; i < 30; i++) { const u = 0.215 + i * 0.022 + (rnd() - 0.5) * 0.006, top = edgeAt(BODY, u, -1); x.strokeStyle = 'rgba(8,20,24,0.9)'; x.lineWidth = 4.2 + rnd() * 1.6; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(u + 0.008, top)); x.bezierCurveTo(...P(u - 0.010, top + 0.03), ...P(u + 0.016, top + 0.055), ...P(u + (rnd() - 0.5) * 0.012, 0.490 + (rnd() - 0.5) * 0.012)); x.stroke(); } /* the wavy bars */
+    tunaHead(K, 0.215, 0.41, 0.61, 'rgba(6,26,30,0.6)'); tunaPec(K, 0.230, 0.510, 0.08, 0.03, 'rgba(40,60,60,0.95)'); });
+  fishEye(K, 0.124, 0.490, 15, '#d0d4c4', '#060a0a', { pupil: 0.52 });
+  jaws(K, [0.036, 0.508], [0.042, 0.534], [0.126, 0.552], { bend: 0.002, w: 3, lean: 0.001, bone: 'rgba(30,80,80,0.98)', bone2: 'rgba(214,218,214,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.052, zedge: 0.008, thick: 0.75, eye: [0.124, 0.490], scaleK: 0, gloss: 0.9 });
+}
+PAINTED[51] = { paint: paintMackerel, swim: 'stiff', pec: null };
+
+//   Wahoo (52, Acanthocybium solandri): a long steel-blue blade of a fish with a pointed beak of a snout full of
+//   razor teeth; the flank silver, ruled with twenty-odd cobalt bars, some doubled or Y-shaped, running right down the
+//   side; a long low first back fin; nine finlets
+function paintWahoo() {
+  const K = canvasKit(52, 1024, 368), { x, P, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.025, 0.505, 1], [0.090, 0.455], [0.200, 0.410], [0.360, 0.385], [0.520, 0.392], [0.680, 0.430], [0.810, 0.476], [0.880, 0.494, 1], [0.880, 0.518, 1], [0.810, 0.534], [0.680, 0.580], [0.520, 0.620], [0.360, 0.628], [0.200, 0.605], [0.090, 0.560]];
+  tunaFins(K, BODY, { fin: [40, 60, 90], d1: [0.270, 0.560, 22, 0.070], d2: 0.590, an: 0.620, sick: 0.070, nf: 8, tail: 0.180 });
+  fill(BODY, lin(0.4, 0.385, 0.4, 0.628, [[0, '#0c2444'], [0.30, '#2c5e90'], [0.5, '#aab8c6'], [0.8, '#dfe6ea'], [1, '#f6f6f4']]));
+  inside(BODY, () => { tunaSkin(K, [0.025, 0.385, 0.88, 0.628], '6,18,36', '255,255,255');
+    for (let i = 0; i < 26; i++) { const u = 0.235 + i * 0.0245 + (rnd() - 0.5) * 0.006, w = 0.006 + rnd() * 0.005; x.fillStyle = `rgba(20,60,120,${(0.5 + rnd() * 0.3).toFixed(2)})`; x.beginPath(); x.moveTo(...P(u, 0.39)); x.lineTo(...P(u + w, 0.39)); x.lineTo(...P(u + w * 0.7 + 0.006, 0.60)); x.lineTo(...P(u + 0.004, 0.60)); x.closePath(); x.fill(); if (rnd() < 0.3) { x.beginPath(); x.moveTo(...P(u + w, 0.47)); x.lineTo(...P(u + w + 0.008, 0.39)); x.lineTo(...P(u + w + 0.012, 0.39)); x.lineTo(...P(u + w + 0.004, 0.48)); x.closePath(); x.fill(); } }
+    tunaHead(K, 0.215, 0.42, 0.60, 'rgba(6,18,36,0.6)'); tunaPec(K, 0.230, 0.520, 0.08, 0.03, 'rgba(20,40,70,0.95)'); });
+  fishEye(K, 0.130, 0.488, 12, '#c8ccc8', '#04080c', { pupil: 0.52 });
+  jaws(K, [0.026, 0.506], [0.030, 0.530], [0.150, 0.552], { bend: 0.002, w: 3, lean: 0.0008, bone: 'rgba(40,70,110,0.98)', bone2: 'rgba(206,214,220,0.98)', teeth: [...Array(26)].map((_, i) => [i % 2, 0.04 + i * 0.036, 0.007, 0.0012]) });
+  return relief(K.c, BODY, { zmax: 0.050, zedge: 0.008, thick: 0.75, eye: [0.130, 0.488], scaleK: 0, gloss: 0.9 });
+}
+PAINTED[52] = { paint: paintWahoo, swim: 'stiff', pec: null };
