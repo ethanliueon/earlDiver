@@ -842,6 +842,25 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   finished, the best sub is given, he is aboard at that depth with the lamps on; `window.__earl.stage(depth, { sub })`
   does the same and now also finishes the tutorial and closes its welcome card (before, test shots were dimmed by a
   tutorial step). Shots of the water at eight depths: the scratchpad's lab/shots.cjs.
+- (7.18.15, owner: "the swallower legend looks amazing"; do the other three the same way) The Coelacanth 108 (kept: deep
+  blue, white marks, gold eye, lobed fins, three-part tail; new: armoured nape, a crest of spread spines, beaded plates,
+  the marks pale light like stars), the Blobfish 107 (kept: the drooping nose, the down-turned mouth, the close dark
+  eyes, the pink bulk, specks and soft spikes; new: jelly with a clear rim, sagging folds, vessels, lidded wet eyes,
+  motes of light in the flesh; `relief`'s new `scaleK: 0` gives a skin with no scale dimples) and the Oarfish 54 (kept:
+  silver ribbon, red crest, red fin, oars with paddles, dark dashes; new: a real head, wavy bars and blue spots, tufted
+  crest rays with flags, an ember light in flags and paddles). Painted: 138 of 579. **Owner: when an animal is on the
+  new renderer its swimming and behaviour must look right for its kind.** Known wrong today (the renderer gives every
+  fish one of three motions: row, tail, eel): the oarfish swims level like an eel (it should hang head up and ripple
+  its back fin), the tripod fish swims with its stilts trailing (it should stand on the floor facing the current),
+  long rods, crests and oars are flat sheets that turn with the body, the flatfish are still old drawings swimming
+  upright. Each needs its own motion; none is built.
+- (7.18.15, a correction) The 7.18.13 claim that every deep-sea fish had a painter was wrong: eleven had been missed
+  and are painted now from the owner's PDF (Black Cardinalfish 546, Brownsnout Spookfish 448, Crestfish 482, Sea Toad
+  454, Pacific Hagfish 111, Pacific Viperfish 319, Scaly Dragonfish 321, Pacific Blackdragon 322, Longfin Dragonfish
+  527, Pearleye 458, Pancake Batfish 455). Count what is painted with a script over the species list against PAINTED
+  (the scratchpad's sp/todo.mjs), never from memory. Painted: 149 of 579; of the deep fish only the Anglerfish 100
+  keeps its old drawing, on purpose. The flatfish (63-66, 306-309), the batfish and the sea toad need a body that lies
+  on the floor; the batfish is painted side-on meanwhile.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
