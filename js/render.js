@@ -396,7 +396,8 @@ export class Renderer {
     // (7.14.0, owner) observing an animal: the view eases in toward it (about a fifth closer, most of the way to it), holds
     // while its name shows, and eases back out, over two and a half seconds; never a snap
     let ob = 0; { const O = g.obsFx; if (O) { O.t += dt; if (O.t > 2.5 || (O.c && O.c.dead)) g.obsFx = null; else ob = smoothstep(0, 0.6, O.t) * (1 - smoothstep(1.7, 2.5, O.t)); } } this.obsK = ob;
-    const wantV = targetView * (1 - 0.1 * lk) * (1 - 0.3 * this.grabK) * (1 - 0.18 * ob); this.viewW = lerp(this.viewW, wantV, 1 - Math.exp(-dt * 1.2)); this.zoomTarget = this.W / wantV;
+    const obZ = g.obsFx && g.obsFx.c ? clamp(0.9 / Math.max(0.05, g.obsFx.c.len || 1), 1.2, 2.2) : 1.2; // (7.14.1) closer for a small animal (up to 2.2 times), so it is seen, a fifth closer for a large one
+    const wantV = targetView * (1 - 0.1 * lk) * (1 - 0.3 * this.grabK) * (1 - (1 - 1 / obZ) * ob); this.viewW = lerp(this.viewW, wantV, 1 - Math.exp(-dt * 1.2)); this.zoomTarget = this.W / wantV;
     if (Math.abs(this.viewW - wantV) < 0.01) this.viewW = wantV;
     // (7.4.0, owner) home on the autopilot: the view eases in and back out once, over a second and a half
     const hf = g.homeFx, hk = hf && hf.t < 1.5 ? Math.sin(Math.PI * hf.t / 1.5) : 0;

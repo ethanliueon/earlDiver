@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>a3d test</title>
+<body style="margin:0;background:#0b1114">
+<canvas id="c" width="1500" height="1700"></canvas>
+<script type="module">
+// (7.15.0) a bench for the animals' new renderer as the rooms use it (js/a3d.js): each species in a row at seven places
+// in its turn, the old drawing at the row's end. ?ids=1,2,3 picks the species; ?t=seconds sets the stroke's moment.
+import * as A3D from '../js/a3d.js';
+import { SPECIES_BY_ID } from '../js/species.js';
+import { drawSpecies } from '../js/creatures_draw.js';
+const q = new URLSearchParams(location.search), ids = (q.get('ids') || '1,2,3,6,8,16,40,249,24,18').split(',').map(Number), t0 = +(q.get('t') || 0.7);
+const c = document.getElementById('c'), x = c.getContext('2d'), rowH = c.height / ids.length;
+const g = x.createLinearGradient(0, 0, 0, c.height); g.addColorStop(0, '#1d4a5c'); g.addColorStop(1, '#0d2330'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+const faces = [1, 0.6, 0.2, 0, -0.2, -0.6, -1]; window.__res = [];
+ids.forEach((id, r) => { const sp = SPECIES_BY_ID[id]; if (!sp) return; const L = Math.min(150, rowH * 1.1);
+  faces.forEach((f, i) => { x.save(); x.translate(100 + i * 170, r * rowH + rowH / 2); const ok = A3D.canDraw(sp) && A3D.draw(x, sp, L, { face: f, side: r % 2 ? 1 : -1, phase: t0 + i * 0.3, vit: 1, time: t0 }); if (!ok) { x.scale(-1, 1); drawSpecies(x, sp, L, t0, 1, 0); } x.restore(); if (i === 0) window.__res.push(id + ':' + ok); });
+  x.save(); x.translate(100 + 7 * 170 + 40, r * rowH + rowH / 2); x.scale(-1, 1); drawSpecies(x, sp, L, t0, 1, 0); x.restore();
+  x.fillStyle = '#cfd6d2'; x.font = '13px sans-serif'; x.fillText(id + ' ' + sp.name, 8, r * rowH + 14); });
+window.__done = true;
+</script>

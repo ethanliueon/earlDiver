@@ -17,7 +17,7 @@ export const projected = (sp) => !!(sp && sp.v && SHAPES.has(sp.v.s) && !hasBody
 // how wide the body is for its depth, by family (a disc fish thin as a plate, a tuna nearly round) or by kind
 const WIDTH = { disc: 0.3, tang: 0.32, damsel: 0.4, goby: 0.66, scorp: 0.6, parrot: 0.5, wrasse: 0.44, puffer: 0.85, trigger: 0.4, snapper: 0.48, grouper: 0.56, pike: 0.6, jack: 0.42, herring: 0.46, tuna: 0.7, salmon: 0.56, cod: 0.58, sculpin: 0.7, wolf: 0.6, squirrel: 0.5, blenny: 0.66, needle: 0.85 };
 const KIND_W = { eel: 0.72, billfish: 0.55, mola: 0.28, oarfish: 0.3, angler: 0.85, hatchet: 0.28, mirrorfish: 0.3, sperm: 0.8, dolphin: 0.78, orca: 0.8, turtle: 0.5, shark: 0.78, sleeper: 0.8, box: 0.7, frog: 0.8, stone: 0.7, blob: 0.85, gloweel: 0.7 };
-const widthOf = (v) => (v.s === 'fish' ? WIDTH[v.fam] ?? 0.48 : KIND_W[v.s] ?? 0.6);
+export const widthOf = (v) => (v.s === 'fish' ? WIDTH[v.fam] ?? 0.48 : KIND_W[v.s] ?? 0.6);
 
 // the exact distance from every inside pixel to the outside (Felzenszwalb's two-pass transform, squared)
 function edt(mask, W, H) {

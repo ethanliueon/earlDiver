@@ -591,6 +591,17 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   colours (no water veil: a deep red animal is red only there). Observing an animal, the view eases in on it (a fifth
   closer, most of the way to it), holds while its name shows and eases back, over 2.5 s (g.obsFx). The animals' new
   renderer is planned in docs/PLAN_FISH.md and tested on the branch claude/fish-lab (lab/index.html); not in the game yet.
+- (7.15.0, owner) **The animals' new renderer, first in the tank room** (docs/PLAN_FISH.md): js/a3d_gl.js (WebGL 1: bodies as
+  meshes that bend along their length in the shader, lit per pixel), js/a3d_paint.js (the painter's kit and the painted
+  species: PAINTED, colour only, no outline or painted shading, a relief from the silhouette; SWIM: each kind's way of
+  swimming), js/a3d.js (draws an animal into one hidden canvas, which the room's 2D picture takes; a species without a
+  painter is made from its old drawing; if WebGL fails the old drawing is used). TankRoom.drawFish calls it for every
+  swimming animal: it turns through the view, bends into the turn, rows or wags as its kind does. Painted so far: ocellaris
+  clownfish, blue tang, yellow tang, emperor angelfish. Fine relief and glints fade as an animal gets small (they flicker
+  otherwise). tools/a3d_test.html is its bench (each species at seven places in its turn beside the old drawing). To check
+  anything that moves, capture a sequence of frames and look at them (owner): never report motion as unchecked.
+  (7.14.1) Observing closes in more on a small animal (up to 2.2 times). A cliff's face is rock, lit as the floor is; a thin
+  line seen there in a test was the face's edge with the diver put inside the rock.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

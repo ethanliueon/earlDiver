@@ -17,6 +17,7 @@ import { UPGRADES, SUB_ADDONS } from './economy.js';
 import { clamp, lerp, TAU } from './util.js';
 import { paintedText, depthCounter, hatchRim, paperTag, cleanPatch, cappedFlange, hoseCoil, hazardTape, toggleSwitch, brassTag, ease } from './fittings.js';
 import { drawBeacon } from './alarm.js';
+import * as A3D from './a3d.js'; // (7.15.0, owner) the animals' new renderer: solid, lit, turning (docs/PLAN_FISH.md)
 // (3.0.25) the open tank's lights, as the aquarium's
 const TANK_LIGHTS = { day: { name: 'Daylight', water: ['#1d5f70', '#0a2a33'], tint: null }, dim: { name: 'Dim', water: ['#0f3440', '#04151b'], tint: 'rgba(0,10,20,0.45)', glow: true } }; // (3.0.26: no Red in the sub)
 
@@ -815,6 +816,7 @@ export class TankRoom {
   drawOpenWater(ctx, g, w, h, dt, hits) {
     const t = this.t, top = 6, bot = h - 4;
     const L0 = TANK_LIGHTS[(g.profile && g.profile.subTankLight) || 'day'] || TANK_LIGHTS.day; // (3.0.25) the tank's light, set like the aquarium's
+    this.dimLight = !!L0.glow; // (7.15.0) the new renderer lights the animals by the tank's switch
     const wg = ctx.createLinearGradient(0, top, 0, bot);
     wg.addColorStop(0, L0.water[0]); wg.addColorStop(1, L0.water[1]);
     ctx.fillStyle = wg; ctx.fillRect(0, 0, w, h);
@@ -1098,8 +1100,12 @@ export class TankRoom {
     ctx.rotate((clamp(a.vy * 0.02, -0.3, 0.3) + a.roll) * Math.sign(f));
     // a roll: over onto its back and up again
     const sy = a.flipT > 0 ? Math.cos((1 - a.flipT / 0.9) * TAU) : 1;
-    ctx.scale(-f, Math.abs(sy) < 0.1 ? 0.1 * Math.sign(sy || 1) : sy);
-    drawSpecies(ctx, sp, L, a.phase, lerp(0.15, 1, a.vit ?? 1), 0);
+    // (7.15.0, owner) a swimming animal is a solid body: it turns through the view (some toward the glass, some away), bends
+    // into its turn, swims as its kind does and is lit from above; if the new renderer cannot draw it, the old drawing
+    if (a.side === undefined) a.side = Math.random() < 0.5 ? 1 : -1;
+    let done = false; if (A3D.canDraw(sp)) { ctx.save(); ctx.scale(1, Math.abs(sy) < 0.1 ? 0.1 * Math.sign(sy || 1) : sy); done = A3D.draw(ctx, sp, L, { face: a.face, side: a.side, phase: a.phase, vit: a.vit ?? 1, time: this.t, dim: this.dimLight }); ctx.restore(); }
+    if (!done) { ctx.scale(-f, Math.abs(sy) < 0.1 ? 0.1 * Math.sign(sy || 1) : sy);
+    drawSpecies(ctx, sp, L, a.phase, lerp(0.15, 1, a.vit ?? 1), 0); }
     ctx.restore();
     if (s.safe) safeMark(ctx, a.x + L * 0.32, a.y - Math.max(14, L * halfH(sp)) - 8, clamp(L * 0.09, 8, 12)); // (4.0.0) brought up: safe
   }
