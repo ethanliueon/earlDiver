@@ -625,6 +625,8 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   raccoon, longnose, banded and foureye butterflyfish, pennant coralfish). Bottom animals (crabs, octopus, sea
   cucumbers, stars...) need their own bodies and their own real behaviour (a crab walks sideways, an octopus jets off
   mantle first and inks when a swing misses): planned as their own batches after the fish.
+- (7.16.4, owner) A painted animal's outline passes through its listed points (a3d_paint.js smooth): fins are listed overlapping
+  the body and must be seen joined to it on the sheet; a fin standing apart from its body is a bug.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

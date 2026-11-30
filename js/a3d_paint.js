@@ -6,13 +6,17 @@
 // A species without a painter is made from its old drawing (a3d.js), flatter but turning and lit all the same.
 
 // the canvas and the helpers a painter draws with
+// (7.16.4) A closed (or open) smooth line THROUGH its points (Catmull-Rom as beziers). The old curve only ran between the points'
+// midpoints, so every shape sat inside its listed outline and fins stood apart from their bodies (owner).
+function smooth(ctx, q, close = true) { const n = q.length, at = (i) => close ? q[(i % n + n) % n] : q[Math.max(0, Math.min(n - 1, i))], T = 1 / 6.5;
+  ctx.moveTo(q[0][0], q[0][1]); for (let i = 0; i < (close ? n : n - 1); i++) { const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2);
+    ctx.bezierCurveTo(b[0] + (c[0] - a[0]) * T, b[1] + (c[1] - a[1]) * T, c[0] - (d[0] - b[0]) * T, c[1] - (d[1] - b[1]) * T, c[0], c[1]); } if (close) ctx.closePath(); }
 function canvasKit(seed0 = 7, W = 1024, H = 768) {
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   const P = (u, v) => [u * W, v * H];
   let seed = seed0; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   // a smooth closed curve through the points
-  const path = (pts, close = true) => { x.beginPath(); const n = pts.length, q = pts.map(([u, v]) => P(u, v)); x.moveTo((q[0][0] + q[n - 1][0]) / 2, (q[0][1] + q[n - 1][1]) / 2);
-    for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; x.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } if (close) x.closePath(); };
+  const path = (pts, close = true) => { x.beginPath(); smooth(x, pts.map(([u, v]) => P(u, v)), close); };
   const fill = (pts, col) => { path(pts); x.fillStyle = col; x.fill(); };
   const lin = (u0, v0, u1, v1, stops) => { const g = x.createLinearGradient(...P(u0, v0), ...P(u1, v1)); for (const [k, col] of stops) g.addColorStop(k, col); return g; };
   const rad = (u, v, r, stops) => { const g = x.createRadialGradient(...P(u, v), 0, ...P(u, v), r * W); for (const [k, col] of stops) g.addColorStop(k, col); return g; };
@@ -44,7 +48,7 @@ function canvasKit(seed0 = 7, W = 1024, H = 768) {
 function relief(c, BODY, o = {}) {
   const W = c.width, H = c.height, x = c.getContext('2d'), P = (u, v) => [u * W, v * H], TH = o.thick ?? 0.38, SC = o.scales || [0.3, 0.2, 0.011, 0.015, 0.3], EY = o.eye || [0.2, 0.45], GL = o.glow || []; // glow: the light organs [u, v, radius], which give their own light
   const dw = 256, dh = 192, m = document.createElement('canvas'); m.width = dw; m.height = dh; const mx = m.getContext('2d'); mx.scale(dw / W, dh / H);
-  const body2 = (ctx) => { ctx.beginPath(); const q = BODY.map(([u, v]) => P(u, v)), n = q.length; ctx.moveTo((q[0][0] + q[n - 1][0]) / 2, (q[0][1] + q[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; ctx.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } ctx.closePath(); };
+  const body2 = (ctx) => { ctx.beginPath(); smooth(ctx, BODY.map(([u, v]) => P(u, v))); ctx.closePath(); };
   mx.fillStyle = '#fff'; body2(mx); mx.fill();
   const md = mx.getImageData(0, 0, dw, dh).data, inside = new Uint8Array(dw * dh); for (let i = 0; i < dw * dh; i++) inside[i] = md[i * 4 + 3] > 127 ? 1 : 0;
   // distance to the body's edge (two sweeps), then a dome: a plate with rounded edges, thickest ahead of the middle
@@ -107,8 +111,8 @@ function paintAngelfish() {
   // ---- the body ----
   path(BODY); { const g = x.createLinearGradient(...P(0.1, 0.5), ...P(0.8, 0.5)); g.addColorStop(0, '#2a3a86'); g.addColorStop(0.35, '#22307c'); g.addColorStop(1, '#1b2668'); x.fillStyle = g; x.fill(); }
   // the yellow lines: over the body and on up into the dorsal fin, each wavering a little in place and width
-  x.save(); x.beginPath(); { const q = BODY.map(([u, v]) => P(u, v)), n = q.length; x.moveTo((q[0][0] + q[n - 1][0]) / 2, (q[0][1] + q[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; x.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } }
-  { const q = DORSAL.map(([u, v]) => P(u, v)), n = q.length; x.moveTo((q[0][0] + q[n - 1][0]) / 2, (q[0][1] + q[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; x.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } } x.clip();
+  x.save(); x.beginPath(); { smooth(x, BODY.map(([u, v]) => P(u, v))); }
+  { smooth(x, DORSAL.map(([u, v]) => P(u, v))); } x.clip();
   x.lineCap = 'round';
   // (owner, from photographs) the lines slant: each rises toward the back, a little more steeply as it goes, on up into
   // the dorsal fin; evenly spaced, each wavering only slightly
@@ -169,7 +173,7 @@ function paintClownfish() {
     patch([[0.205, 0.270], [0.290, 0.250], [0.318, 0.400], [0.312, 0.560], [0.275, 0.730], [0.200, 0.700], [0.232, 0.520], [0.218, 0.390]], '#f4f1e8', INK, 13);
     patch([[0.735, 0.340], [0.815, 0.400], [0.820, 0.600], [0.735, 0.660], [0.752, 0.500]], '#f4f1e8', INK, 12); });
   { const MID = [[0.468, 0.180], [0.585, 0.200], [0.592, 0.450], [0.575, 0.740], [0.468, 0.750], [0.452, 0.610], [0.410, 0.500], [0.452, 0.390]];
-    x.save(); x.beginPath(); for (const S of [BODY, DORSAL]) { const q = S.map(([u, v]) => P(u, v)), n = q.length; x.moveTo((q[0][0] + q[n - 1][0]) / 2, (q[0][1] + q[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; x.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } } x.clip(); patch(MID, '#f4f1e8', INK, 13); x.restore(); }
+    x.save(); x.beginPath(); for (const S of [BODY, DORSAL]) { smooth(x, S.map(([u, v]) => P(u, v))); } x.clip(); patch(MID, '#f4f1e8', INK, 13); x.restore(); }
   scales(BODY, 0.30, 0.27, 0.0125, 0.017, 0.08, '#5a2206');
   inside(BODY, () => { x.strokeStyle = 'rgba(120,50,10,0.75)'; x.lineWidth = 3; x.beginPath(); x.moveTo(...P(0.072, 0.515)); x.quadraticCurveTo(...P(0.095, 0.53), ...P(0.118, 0.512)); x.stroke(); // the mouth
     x.strokeStyle = 'rgba(140,60,12,0.4)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(...P(0.215, 0.36)); x.quadraticCurveTo(...P(0.245, 0.5), ...P(0.20, 0.63)); x.stroke(); });
@@ -340,7 +344,7 @@ function paintCleanerWrasse() {
   fill(BODY, lin(0.04, 0.5, 0.86, 0.5, [[0, '#f2efe0'], [0.3, '#e2ecee'], [0.6, '#8fc2ea'], [1, '#3a82dc']]));
   inside(BODY, () => { x.fillStyle = lin(0.1, 0.3, 0.1, 0.7, [[0, 'rgba(20,50,90,0.22)'], [0.4, 'rgba(0,0,0,0)'], [1, 'rgba(255,255,255,0.18)']]); x.fillRect(0, 0, W, H); });
   // the stripe: one tapering band, thin at the snout, broad at the tail, on over the tail fin
-  x.save(); x.beginPath(); for (const S of [BODY, TAIL]) { const q = S.map(([u, v]) => P(u, v)), n = q.length; x.moveTo((q[0][0] + q[n - 1][0]) / 2, (q[0][1] + q[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; x.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } } x.clip();
+  x.save(); x.beginPath(); for (const S of [BODY, TAIL]) { smooth(x, S.map(([u, v]) => P(u, v))); } x.clip();
   x.fillStyle = '#0b0d14'; x.beginPath(); x.moveTo(...P(0.040, 0.492)); x.bezierCurveTo(...P(0.30, 0.440), ...P(0.62, 0.400), ...P(0.990, 0.395)); x.lineTo(...P(0.990, 0.605)); x.bezierCurveTo(...P(0.62, 0.590), ...P(0.30, 0.530), ...P(0.040, 0.510)); x.closePath(); x.fill(); x.restore();
   scales(BODY, 0.2, 0.31, 0.012, 0.03, 0.06, '#10305a');
   eye(0.118, 0.462, 10, '#d8c060', '#08090c');
@@ -359,7 +363,7 @@ function paintCopperband() {
   rays(DORSAL, [0.27, 0.31], [0.8, 0.46], [0.33, 0.16], [0.83, 0.3], 30, 'rgba(120,90,40,0.25)'); rays(ANAL, [0.42, 0.81], [0.8, 0.55], [0.5, 0.91], [0.83, 0.7], 26, 'rgba(120,90,40,0.25)');
   fill(BODY, lin(0.1, 0.2, 0.1, 0.82, [[0, '#dfe6e4'], [0.5, '#f4f6f2'], [1, '#fbfbf6']]));
   // the bars: over body and fins together
-  x.save(); x.beginPath(); for (const S of [BODY, DORSAL, ANAL]) { const q = S.map(([u, v]) => P(u, v)), n = q.length; x.moveTo((q[0][0] + q[n - 1][0]) / 2, (q[0][1] + q[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; x.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } } x.clip();
+  x.save(); x.beginPath(); for (const S of [BODY, DORSAL, ANAL]) { smooth(x, S.map(([u, v]) => P(u, v))); } x.clip();
   for (const [u0, w, lean] of [[0.195, 0.036, 0.04], [0.345, 0.062, 0.02], [0.530, 0.070, 0.0], [0.705, 0.060, -0.02]]) patch([[u0 + lean, 0.05], [u0 + w + lean, 0.05], [u0 + w * 1.05, 0.5], [u0 + w - lean, 0.95], [u0 - lean, 0.95], [u0 - w * 0.05, 0.5]], '#e58a2c', 'rgba(40,30,24,0.85)', 7);
   x.fillStyle = '#0c0d10'; x.fillRect(...P(0.792, 0.40), 0.022 * W, 0.2 * H); x.restore();
   // the eye-spot on the dorsal fin
@@ -390,7 +394,7 @@ function paintClown(o) {
   fill(BODY, lin(0.1, 0.27, 0.1, 0.72, [[0, o.org[0]], [0.3, o.org[1]], [1, o.org[2]]]));
   inside(BODY, () => { x.fillStyle = rad(0.45, 0.5, 0.42, [[0, 'rgba(255,220,180,0.16)'], [1, 'rgba(255,220,180,0)']]); x.fillRect(0, 0, K.W, K.H);
     if (o.dusk) { x.fillStyle = rad(0.56, 0.5, 0.3, [[0, `rgba(30,10,8,${o.dusk})`], [0.7, `rgba(30,10,8,${o.dusk * 0.6})`], [1, 'rgba(30,10,8,0)']]); x.fillRect(0, 0, K.W, K.H); } });
-  const bk = o.bandK ?? 1, squeeze = (pts, cu) => pts.map(([u, v]) => [cu + (u - cu) * bk, v]), col = o.bandCol || '#f4f1e8', both = (fn) => { x.save(); x.beginPath(); for (const S of [BODY, DORSAL]) { const q = S.map(([u, v]) => P(u, v)), n = q.length; x.moveTo((q[0][0] + q[n - 1][0]) / 2, (q[0][1] + q[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; x.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } } x.clip(); fn(); x.restore(); };
+  const bk = o.bandK ?? 1, squeeze = (pts, cu) => pts.map(([u, v]) => [cu + (u - cu) * bk, v]), col = o.bandCol || '#f4f1e8', both = (fn) => { x.save(); x.beginPath(); for (const S of [BODY, DORSAL]) { smooth(x, S.map(([u, v]) => P(u, v))); } x.clip(); fn(); x.restore(); };
   const B = o.bands || [];
   if (B.includes('head')) inside(BODY, () => patch(squeeze([[0.205, 0.270], [0.290, 0.250], [0.318, 0.400], [0.312, 0.560], [0.275, 0.730], [0.200, 0.700], [0.232, 0.520], [0.218, 0.390]], 0.26), col, o.edge, o.edgeW || 13));
   if (B.includes('tail')) inside(BODY, () => patch(squeeze([[0.735, 0.340], [0.815, 0.400], [0.820, 0.600], [0.735, 0.660], [0.752, 0.500]], 0.775), col, o.edge, o.edgeW || 12));
@@ -452,7 +456,7 @@ function paintButterfly(o) {
   for (const f of [DORSAL, ANAL]) fill(f, lin(0.3, 0.5, 0.84, 0.5, [[0, o.fin[0]], [1, o.fin[1]]]));
   rays(DORSAL, [0.27, 0.31], [0.8, 0.46], [0.33, 0.16], [0.83, 0.3], 30, 'rgba(60,50,20,0.22)'); rays(ANAL, [0.42, 0.81], [0.8, 0.55], [0.5, 0.91], [0.83, 0.7], 26, 'rgba(60,50,20,0.22)');
   fill(BODY, lin(0.1, 0.2, 0.84, 0.6, o.base));
-  x.save(); x.beginPath(); for (const S of [BODY, DORSAL, ANAL]) { const q = S.map(([u, v]) => P(u, v)), n = q.length; x.moveTo((q[0][0] + q[n - 1][0]) / 2, (q[0][1] + q[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; x.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } } x.clip();
+  x.save(); x.beginPath(); for (const S of [BODY, DORSAL, ANAL]) { smooth(x, S.map(([u, v]) => P(u, v))); } x.clip();
   o.marks(K);
   if (o.eyeBand !== false) { x.strokeStyle = o.eyeBand || '#0c0d10'; x.lineWidth = o.eyeBandW || 26; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(0.300, 0.230)); x.quadraticCurveTo(...P(0.200, 0.440), ...P(0.215, 0.700)); x.stroke(); }
   x.restore();
