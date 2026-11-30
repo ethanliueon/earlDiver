@@ -1046,6 +1046,19 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   (`octo`'s paint(pose): g arms spread .. streamed together, sq the mantle's squeeze, flare, t): bench lab/pilot.cjs shows
   today's bent picture, the posed frames plain, and the posed frames lit by the renderer. Nothing of this is in the game
   yet: it waits for the owner's word on the pilot (and plain or lit), then squids, then the rest one animal at a time.
+- (7.26.0, owner on the pilot: "yes it's good ... lit for big animals, plain for smaller ones") **Posed sequences are in the
+  game for the octopuses** (`octo`: 142-145, 344-348, 473, 561; PAINTED's `seq: { name: { fps, poses, once } }`, here
+  OCTO_SEQ: swim 10, rest 5, startle 6 played once). a3d.js: `seqPoses`, `seqPut`, `seqStep`, `seqFrame`: every pose is
+  painted into its own cell of ONE shared sheet (2048 wide, sides powers of two: WebGL 1 draws any other size black once it
+  is scaled down) with a body of its own, so in memory it is one animal; a frame goes through the renderer like any
+  animal (the lamp's live light). The vertex shader's uUVr picks the cell. render.js chooses the sequence (fleeing:
+  startle, then swim; moving: swim; else rest). An arm is never in step with its neighbours (each a little before or
+  after, its tip later still). Benches in the scratchpad's lab/: seqz.cjs (one animal's sequences, ten moments each),
+  seqclip.cjs (the clip), pilot.cjs. **Not done:** the poses are painted in the browser when the animal is first met
+  (one every sixth frame: about 0.3 s each on this machine, so a new octopus kind stutters for a few seconds): they
+  must be baked to files and loaded by depth; the swim loop runs on the clock, not on the animal's real pace; no floor
+  crawl; plain (unlit) frames for small animals are not built; squids, cuttlefish, nautilus, dumbos, crabs and the rest
+  still move by the shader of 7.25.0.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

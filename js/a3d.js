@@ -12,7 +12,7 @@ import { setPainted } from './biolight.js';
 import { hasBody } from './bodies.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-let R = null, cv = null, failed = false, tick = 0; const MODELS = new Map(), MAX = 28, BIG = typeof screen !== 'undefined' && Math.max(screen.width, screen.height) > 1100, CW = BIG ? 2048 : 1024, CH = CW; /* (7.17.0) the hidden canvas: a phone's is a quarter the size (its animals are small on screen) */
+let R = null, cv = null, failed = false, tick = 0, fTick = 0; const MODELS = new Map(), MAX = 28, BIG = typeof screen !== 'undefined' && Math.max(screen.width, screen.height) > 1100, CW = BIG ? 2048 : 1024, CH = CW; /* (7.17.0) the hidden canvas: a phone's is a quarter the size (its animals are small on screen) */
 function ready() {
   if (failed) return false; if (R) return true;
   try { cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); failed = true; });
@@ -50,12 +50,30 @@ function artFromDrawing(sp) {
   const SQ = (sp.len || 1) < 1.2 ? 512 : 1024, sq = document.createElement('canvas'); sq.width = sq.height = SQ; sq.getContext('2d').drawImage(c, 0, 0, SQ, SQ); /* (7.17.0) an animal that is never large on screen: a quarter of the picture (many kinds are held at once in the sea) */
   return { albedo: sq, normal: nc, zAt, aAt, aspect: asp, span: B.w + pad * 2, oy: 0 };
 }
+const PEND = []; // models whose later poses are still to be painted
+const seqPoses = (seq) => { const poses = [], names = {}; for (const k in seq) { names[k] = [poses.length, seq[k].poses.length, seq[k].fps, !!seq[k].once]; poses.push(...seq[k].poses); } return { poses, names }; };
+// one pose's picture into its cell of the sheet (a 2 px margin all round, so neighbours never bleed), its body kept
+function seqPut(M, A, mesh) { const Q = M.seq, k = Q.next++, cx = (k % Q.cols) * Q.cw, cy = Math.floor(k / Q.cols) * Q.ch;
+  Q.alb.getContext('2d').drawImage(A.albedo, cx + 2, cy + 2, Q.cw - 4, Q.ch - 4); Q.nrm.getContext('2d').drawImage(A.normal, cx + 2, cy + 2, Q.cw - 4, Q.ch - 4);
+  Q.fr[k] = { h: mesh, uv: [(cx + 2) / Q.alb.width, (cy + 2) / Q.alb.height, (Q.cw - 4) / Q.alb.width, (Q.ch - 4) / Q.alb.height] };
+  R.freeTex(M.tex); R.freeTex(M.nrm); M.tex = R.tex(Q.alb, 0); M.nrm = R.tex(Q.nrm, 1); }
+function seqStep() { while (PEND.length && (!MODELS.has(PEND[0].id) || MODELS.get(PEND[0].id) !== PEND[0] || PEND[0].seq.next >= PEND[0].seq.poses.length)) PEND.shift(); const M = PEND[0]; if (!M) return;
+  const Q = M.seq, A = Q.paint(Q.poses[Q.next]); seqPut(M, A, R.mesh(shell(A.zAt, A.aAt, { gw: Q.gw, gh: Q.gh, w: 1, h: Q.aspect, alongOf: Q.alongOf }))); }
+// which frame to show: o.seq its sequence (swim, rest, startle ...), o.seqT the seconds into it; a sequence played once (a startle) gives way to the swim when it ends
+function seqFrame(M, o, t) { const Q = M.seq; let N = Q.names[o.seq] || Q.names.rest || Q.names.swim, T = o.seqT ?? t; if (N[3] && T * N[2] >= N[1]) { N = Q.names.swim; T = t; }
+  let k = N[0] + (N[3] ? Math.min(N[1] - 1, Math.floor(T * N[2])) : ((Math.floor(T * N[2]) % N[1]) + N[1]) % N[1]); while (k > 0 && !Q.fr[k]) k--; return Q.fr[k]; }
 function model(sp) {
   let M = MODELS.get(sp.id); if (M) { M.used = ++tick; return M; }
-  const PD = PAINTED[sp.id]; let A; if (PD) { A = PD.paint(); const B = speciesBox(sp); A.span = B.w / 0.93; } else A = artFromDrawing(sp);
+  const PD = PAINTED[sp.id], SQ0 = PD && PD.seq ? seqPoses(PD.seq) : null; let A; if (PD) { A = PD.paint(SQ0 ? SQ0.poses[0] : undefined); const B = speciesBox(sp); A.span = B.w / 0.93; } else A = artFromDrawing(sp);
   const head = PD ? 0.12 : 0.18, gw = 44, gh = Math.max(10, Math.round(44 * A.aspect));
   const alongOf = (ux) => Math.max(0, (ux - head) / (1 - head)), fw = 18, fh = Math.max(6, Math.round(18 * A.aspect));
   M = { h: R.mesh(shell(A.zAt, A.aAt, { gw, gh, w: 1, h: A.aspect, alongOf })), hFar: R.mesh(shell(A.zAt, A.aAt, { gw: fw, gh: fh, w: 1, h: A.aspect, alongOf })), /* (7.17.2) the far body: a sixth of the triangles */ tex: R.tex(A.albedo, 0), nrm: R.tex(A.normal, 1), aspect: A.aspect, span: A.span, swim: SWIM[swimOf(sp)] || SWIM.tail, used: ++tick, pec: null, pecCol: null, flut: (PD && PD.flut) ?? 0.012, rip: (PD && PD.rip) || [5, 9], loose: (PD && PD.loose) ?? 1, lie: (PD && PD.lie) || 0, wing: (PD && PD.wing) || 0, bell: (PD && PD.bell) || [0, 1], vert: (PD && PD.vert) || 0, planes: null, slant: [0, 0], mot: (PD && PD.mot) || [0, 0, 0], split: (PD && PD.split) || [0, -1, 9], cen: (PD && PD.cen) || [0, 0, 0] };
+  // (7.26.0, owner: "literally make an animation sequence ... each baked frame its own animal, the game alternating between
+  // them") posed frames: the animal is painted once for every pose of its sequences (PAINTED's seq), each frame a body of
+  // its own, all of them on one shared sheet (so in memory it is one animal). The first pose is built now, the others one
+  // at a time over the next frames (seqStep); until a pose is ready the nearest ready one is shown. To be baked to files.
+  if (SQ0) { const cw = 384, ch = Math.round(cw * A.aspect), n = SQ0.poses.length, cols = Math.floor(2048 / cw), rows = Math.ceil(n / cols), p2 = (v) => { let q = 64; while (q < v) q *= 2; return q; }, mk = () => { const c = document.createElement('canvas'); c.width = 2048; c.height = p2(rows * ch); return c; }; /* the sheet's sides are powers of two (WebGL 1 cannot scale down any other size: it drew black) */
+    M.seq = Object.assign(SQ0, { cw, ch, cols, rows, alb: mk(), nrm: mk(), fr: [], next: 0, gw, gh, alongOf, aspect: A.aspect, paint: PD.paint }); M.mot = [3, 0, 0]; R.free(M.hFar); M.hFar = M.h; seqPut(M, A, M.h); PEND.push(M); }
   if (M.mot[0]) { M.swim = [0, 0, 1, 1]; if (M.cen.length < 3) M.cen = [M.cen[0], M.cen[1], 0]; M.cen = [M.cen[0], M.cen[1] * A.aspect, M.cen[2]]; M.split = [M.split[0], M.split[1], M.split[2] * (Math.abs(M.split[1]) > 0.9 ? A.aspect : 1)]; } /* (7.25.0) its own way of moving: no fish's wave at all; cen and an up-down split are given in picture heights */
   // (7.24.0, owner: a dolphin's fins vanished and came back; "have fish swim on a slant?") every swimmer is held a little
   // turned toward us (its head nearer, its back tipped our way), so its body has depth and its level parts (flukes,
@@ -70,8 +88,8 @@ function model(sp) {
   if (PD && A.glow && A.glow.length && !M.org) { const leg = sp.id >= 2000 ? 1.3 : 1; M.org = true; /* (7.17.1) its painted organs are its lights in the sea: [along, across, size, group, colour] in the body's own lengths */
     if (!sp.v.glow) { const c = (A.glow.find((q) => q[3]) || [])[3] || [150, 200, 236]; sp.v.glow = '#' + c.map((n) => n.toString(16).padStart(2, '0')).join(''); } /* (7.17.3) a painting with light organs makes its animal one that glows in the sea */
     setPainted(sp, A.glow.map(([u, v, r, col]) => [(0.5 - u) * A.span, (v - 0.5) * A.aspect * A.span, clamp(r * A.span * (sp.len || 0.3) / 0.017, 0.4, r > 0.009 ? 1.8 : 0.9), r > 0.009 ? 2 : 0, col && r > 0.009 && col[0] > col[1] * 1.5 && col[0] > col[2] * 1.5 ? col : null /* (7.24.0, owner: "most deep sea bioluminescence is blue ... blue pinpricks, not blinding light particles") every organ is a small blue point; only a truly red one (the dragonfish's) keeps its colour; a lure is a little larger, never a blob */] /* (7.17.6) a point as large as the organ really is on this animal: a big animal's lure is a real light, a small fish's organ a pinprick */)); }
-  MODELS.set(sp.id, M);
-  if (MODELS.size > MAX) { let old = null; for (const [k, q] of MODELS) if (q !== M && (!old || q.used < old[1].used)) old = [k, q]; if (old) { R.free(old[1].h); R.free(old[1].hFar); R.freeTex(old[1].tex); R.freeTex(old[1].nrm); if (old[1].pec) old[1].pec.forEach(R.free); if (old[1].planes) old[1].planes.forEach((q) => q.m.forEach(R.free)); MODELS.delete(old[0]); } }
+  M.id = sp.id; MODELS.set(sp.id, M);
+  if (MODELS.size > MAX) { let old = null; for (const [k, q] of MODELS) if (q !== M && (!old || q.used < old[1].used)) old = [k, q]; if (old) { R.free(old[1].h); R.free(old[1].hFar); R.freeTex(old[1].tex); R.freeTex(old[1].nrm); if (old[1].seq) old[1].seq.fr.forEach((q) => q && q.h !== old[1].h && R.free(q.h)); if (old[1].pec) old[1].pec.forEach(R.free); if (old[1].planes) old[1].planes.forEach((q) => q.m.forEach(R.free)); MODELS.delete(old[0]); } }
   return M;
 }
 
@@ -98,8 +116,9 @@ function render(M, x, y, w, h, Lpx, o) {
     uAmbTop: sea ? [1.24, 1.24, 1.24] : [0.86 * dim, 0.9 * dim, 0.94 * dim], uAmbLow: sea ? [0.56, 0.6, 0.64] : [0.34 * dim, 0.4 * dim, 0.46 * dim],
     uWater: o.water || [0, 0, 0], uFog: 0, uHaze: o.haze || 0, uRim: o.rim || 0, uCaus: lod > 0.5 ? 0 : o.caus ?? (o.dim || sea ? 0 : 0.5), uTime: t,
     uLod: lod, uGlow: [o.glowK ?? 1, swp, clamp(o.startle || 0, 0, 1)], uModel: (() => { const m = pose(0, 0, 0, yaw - M.slant[0] * face * sl, 0, lie + M.slant[1] * face * sl, 1); if (flat) { const q = 0.7 + 0.3 * Math.abs(face); m[0] *= q; m[1] *= q; m[2] *= q; } return m; })(), uVert: M.vert, uMot: [M.mot[0], M.mot[1] * (0.45 + 0.55 * vit) * (flat ? 0.3 + 0.7 * still : 1), M.mot[2], ((o.seed ?? 0) * 3.7) % 1], uSplit: M.split, uCen: M.cen, uSwim: [ph, aT * (0.35 + 0.65 * vit) * still, aH * vit * still, wk], uBend: bend, uFlut: M.flut * (0.5 + 0.5 * vit), uRip: M.rip, uLoose: M.loose, uWing: M.wing * (0.3 + 0.7 * still), uBell: [M.bell[0] * (0.4 + 0.6 * vit), M.bell[1]], uPulse: 0, uMode: 2, uTwo: 0, uAlpha: 1, uFlash: 0, uDetail: clamp((Lpx - 60) / 240, 0, 1) });
+  const FRM = M.seq ? seqFrame(M, o, t) : null; R.set({ uUVr: FRM ? FRM.uv : [0, 0, 1, 1] });
   R.bindTex(M.tex, 0, 'uTex'); R.bindTex(M.nrm, 1, 'uNrm');
-  gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); R.draw(lod > 1.5 ? M.hFar : M.h); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+  gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); R.draw(FRM ? FRM.h : lod > 1.5 ? M.hFar : M.h); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   if (M.planes) { for (const pl of M.planes) { R.set({ uMode: 3, uTwo: 1, uFlash: 1, uColA: pl.col, uColB: pl.col.map((c) => c * 0.8), uColC: [0.2, 1.0, 0], uAlpha: 1, uFlut: 0, uLoose: 0, uWing: 0, uBell: [0, 1] }); for (const q of pl.m) R.draw(q); } R.set({ uFlash: 0 }); } /* (7.24.0) flukes and flippers: solid, level */
   if (M.pec && lod < 1.5) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     R.set({ uMode: 3, uTwo: 1, uRip: [7, 9], uLoose: 0, uWing: 0, uBell: [0, 1], uFlut: 1.6 * (0.4 + 0.6 * vit), uColA: M.pecCol, uColB: M.pecCol.map((c) => Math.min(1, c * 1.1)), uColC: [0.2, 1.0, 0], uAlpha: 0.15 }); for (const p of M.pec) R.draw(p);
@@ -110,7 +129,7 @@ function render(M, x, y, w, h, Lpx, o) {
 export function draw(ctx, sp, L, o = {}) {
   if (!ready()) return false;
   try {
-    const M = model(sp), gl = R.gl, m = ctx.getTransform(), s = Math.hypot(m.a, m.b) || 1, MW = 1024, MH = 768;
+    const M = model(sp), gl = R.gl, m = ctx.getTransform(), s = Math.hypot(m.a, m.b) || 1, MW = 1024, MH = 768; if (M.seq && M.seq.next < M.seq.poses.length) seqStep(); /* (7.26.0) in the rooms: one more pose each time it is drawn */
     let Lpx = L * s * M.span; const k = Math.min(1, (MW - 8) / (Lpx * 1.3), (MH - 8) / (Lpx * Math.max(M.aspect, 0.4) * 1.5)); Lpx *= k; // (a giant: drawn smaller and scaled up, never cut off)
     const w = Math.min(MW, Math.ceil(Lpx * 1.3)), h = Math.min(MH, Math.ceil(Lpx * Math.max(M.aspect, 0.4) * 1.5));
     gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, MW, MH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); // (its corner cleared whole: a piece of the animal before was left in the next one's picture)
@@ -129,7 +148,7 @@ let fX = 0, fY = 0, fRow = 0, fBuilt = 0, fOn = false;
 // (7.24.0) where a frame's time goes (shown with ?fps): the WebGL drawing and the copies back into the 2D picture, in ms
 export const perf = { add: 0, blit: 0, n: 0, _a: 0, _b: 0, _n: 0 };
 export function frameBegin() { perf.add += (perf._a - perf.add) * 0.1; perf.blit += (perf._b - perf.blit) * 0.1; perf.n = perf._n; perf._a = perf._b = perf._n = 0; fOn = false; if (!ready()) return false;
-  try { const gl = R.gl; gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, CW, CH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); fX = fY = fRow = fBuilt = 0; fOn = true; } catch (e) { failed = true; }
+  try { const gl = R.gl; gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, CW, CH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); fX = fY = fRow = fBuilt = 0; fOn = true; if (PEND.length && (fTick = (fTick + 1) % 6) === 0) seqStep(); /* (7.26.0) one more pose of a sequence every sixth frame (each costs a painting: to be baked to files) */ } catch (e) { failed = true; }
   return fOn; }
 // Lpx: the animal's drawn length in the scene's own pixels. Returns its cell, or null (draw it the old way this frame).
 export function frameAdd(sp, Lpx, o) {

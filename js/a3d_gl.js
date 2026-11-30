@@ -21,7 +21,7 @@ export const pose = (x, y, z, yaw, pitch, roll, s) => M4.mul(M4.trans(x, y, z), 
 const VS = `
 attribute vec3 aPos; attribute vec3 aNrm; attribute vec2 aUV; attribute vec2 aAux; // aAux: x = place along the body 0 nose .. 1 tail (for the swim wave), y = flutter weight (a fin's free edge)
 uniform mat4 uModel, uVP; uniform vec4 uSwim; // phase, amplitude at the tail, at the head, wave number
-uniform vec4 uMot; uniform vec3 uSplit, uCen; /* (7.25.0) uMot: [how this kind moves (0 the fish's wave, 1 a jet, 2 walking legs, 3 creeping, 4 an umbrella), how far, how fast, its own clock]; uSplit: the line beyond which its arms (web, legs) lie [nx, ny, d]; uCen: its body's middle and how far it rocks */
+uniform vec4 uMot, uUVr; uniform vec3 uSplit, uCen; /* (7.25.0) uMot: [how this kind moves (0 the fish's wave, 1 a jet, 2 walking legs, 3 creeping, 4 an umbrella), how far, how fast, its own clock]; uSplit: the line beyond which its arms (web, legs) lie [nx, ny, d]; uCen: its body's middle and how far it rocks */
 uniform float uBend, uFlut, uPulse, uLoose, uWing, uVert; /* (7.24.0) uVert: the swimming wave runs up and down (a dolphin, a whale), not side to side */ uniform vec2 uRip, uBell; uniform mediump float uTime;    // a turn's curl; time; fin flutter; a squid mantle's breathing
 varying vec3 vN, vP, vL; varying vec2 vUV; varying float vSide;
 void main() {
@@ -72,7 +72,7 @@ void main() {
   p.y += fr * uFlut * 0.8 * cos(uTime * uRip.x + aPos.x * uRip.y); p.x += fr * uFlut * 0.5 * sin(uTime * uRip.x + aPos.x * uRip.y);
   p.y += fw * fw * uLoose * 0.022 * sin(uTime * 1.3 + aPos.x * 4.0 + aPos.y * 3.0);
   vec4 w = uModel * vec4(p, 1.0);
-  vP = w.xyz; vN = mat3(uModel) * n; vL = aPos; vUV = aUV; vSide = aNrm.z;
+  vP = w.xyz; vN = mat3(uModel) * n; vL = aPos; vUV = aUV * uUVr.zw + uUVr.xy; /* (7.26.0) the frame's own cell of a sheet of posed frames */ vSide = aNrm.z;
   gl_Position = uVP * w;
 }`;
 
