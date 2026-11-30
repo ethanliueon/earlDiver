@@ -1004,6 +1004,15 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   Test benches: the scratchpad's lab/bio.cjs (named animals held by the diver at a depth, eight frames over time),
   lampshots.cjs. **Not done yet:** measuring on the phone (the owner reads the `?fps` line at a reef and at 800 m), then the
   biggest lag item; baking every painting to files; flashes drawing hunters; shells, snails and worms.
+- (7.24.1, owner: "continue with the asset designs") Shells, snails and sea slugs (reference sheet shell1; `pic`, `grain`, `ell`,
+  `wedge`, `oyster`, `scallop`, `coil`, `slug`, `gills`: 134-141, 385-397, 478, 480) and worms, sea squirts and the odd ones
+  (`featherFan`, `wormTube`, `twig`: 179-182, 433-439, 495). **Check a new helper's name against the file first** (`grep -c
+  "const name\b"`): a name declared twice stops the whole painter file from loading, and every sheet then hangs.
+  **A skin's gloss is capped at 0.86** (relief): 0.9 and over is the mark of a light organ, so a glassy animal lit up in
+  blue blocks. Painted: 536 of 579 by the scratchpad's sp/left2.mjs. What is left is on purpose: corals, anemones, sponges,
+  kelp and plants (to become baked scenery), the three hunting squids (live-drawn for their arms), the Anglerfish 100.
+  Weak ones to redo alone: Queen Conch and Triton's Trumpet (the mouth is a plain oval, no flared lip), Giant Larvacean
+  (its house hardly shows), Lettuce Sea Slug, the sea cucumbers' feet and warts.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
