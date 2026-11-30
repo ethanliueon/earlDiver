@@ -890,6 +890,11 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   57 (red, green head), Pink 291 (the hump, large oval blotches), Coho 292 (from descriptions), Steelhead 293, Arctic
   Char 290 (pale spots on dark, white-edged orange fins), Capelin 294. `salmonFins`, `salmonHead`, `salmonSkin`,
   `spots`. Painted: 182 of 579.
+- (7.19.5) The rest of the cold water: European Seabass 296, Striped Bass 58, Black Sea Bass 297, Horse Mackerel 295
+  (its line of shields), Patagonian Toothfish 75, California Sheephead 71, Garibaldi 72, Opaleye 304, Kelp Bass 303,
+  Monkfish 67 (painted from above and laid down, in STAND), Plainfin Midshipman 305 (its rows of light buttons glow),
+  John Dory 59, Opah 53. `bassSkin`. Marks must not be geometric: a blotch is several soft uneven patches, never a
+  polygon or a checker. Every Cold Water fish is painted. Painted: 195 of 579.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

@@ -5849,3 +5849,300 @@ function paintCapelin() {
   return relief(K.c, BODY, { zmax: 0.040, zedge: 0.007, thick: 0.6, eye: [0.120, 0.490], scaleK: 0.2, gloss: 0.9 });
 }
 PAINTED[294] = { paint: paintCapelin, swim: 'tail', pec: null };
+
+// (7.19.5) More of the cold and temperate water, each from its own photograph (iNaturalist; the sheets cold3 and cold4 in
+// the scratchpad's refs/). `bassBody`: scale rows and fine grain for a scaled, bass-shaped fish in its own colours.
+function bassSkin(K, box, g, dark, light, sc = 5) { const { x, P, rnd, W, H } = K, [u0, v0, u1, v1] = box, rows = Math.round((v1 - v0) * H / (sc * 1.75));
+  for (let r = 0; r < rows; r++) for (let i = 0; i < 70; i++) { const u = g + 0.006 + i * (sc * 1.9 / W) + (r % 2) * (sc * 0.95 / W); if (u > u1) break; const v = v0 + 0.006 + r * (v1 - v0) / (rows + 1); x.strokeStyle = `rgba(${dark},0.26)`; x.lineWidth = 1; x.beginPath(); x.arc(...P(u, v), sc, -1.1, 1.1); x.stroke(); }
+  for (let i = 0; i < 2400; i++) { const u = u0 + rnd() * (u1 - u0), v = v0 + rnd() * (v1 - v0); x.fillStyle = rnd() < 0.5 ? `rgba(${dark},${(0.05 + rnd() * 0.11).toFixed(3)})` : `rgba(${light},${(0.05 + rnd() * 0.12).toFixed(3)})`; x.fillRect(u * W, v * H, 1.6, 1.6); } }
+const BASS = [[0.040, 0.520, 1], [0.090, 0.450], [0.190, 0.375], [0.330, 0.330], [0.490, 0.335], [0.650, 0.390], [0.790, 0.458], [0.846, 0.472, 1], [0.846, 0.542, 1], [0.790, 0.556], [0.650, 0.620], [0.490, 0.680], [0.330, 0.690], [0.190, 0.660], [0.090, 0.596]];
+
+//   European Seabass (296, Dicentrarchus labrax): a lean silver hunter: grey-blue to olive back, bright silver flank,
+//   white belly; a dusky blotch at the upper corner of the gill cover; two separate back fins; a moderately forked
+//   tail, dusky; large mouth
+function paintSeabass() {
+  const K = canvasKit(296, 1024, 512), { x, P, fill, lin, inside, rnd, W, H } = K, BODY = BASS;
+  rockFins(K, BODY, { fin: [84, 100, 108], spine: 'rgba(170,186,194,0.95)', edge: null, sp: [0.300, 0.490, 9, 0.120], so: [0.540, 0.720, 0.110], an: [0.590, 0.720, 0.095], tail: [0.846, 0.478, 0.536, 0.160, 0.050], pv: 0.300 });
+  fill(BODY, lin(0.4, 0.33, 0.4, 0.69, [[0, '#2c3c44'], [0.28, '#62787e'], [0.5, '#b4c2c4'], [0.8, '#e8eeec'], [1, '#f8f8f6']]));
+  inside(BODY, () => { bassSkin(K, [0.04, 0.33, 0.846, 0.69], 0.235, '20,32,38', '255,255,255', 5);
+    for (let q = 0; q < 5; q++) { x.fillStyle = 'rgba(14,20,24,0.22)'; x.beginPath(); x.ellipse(...P(0.226, 0.440), 22 - q * 3, 16 - q * 2, 0.3, 0, 7); x.fill(); }
+    strokeQ(K, [0.240, 0.440], [0.520, 0.452], [0.844, 0.506], 'rgba(20,32,38,0.6)', 1.6);
+    rockHead(K, { g: 0.240, t: 0.37, b: 0.66, line: 'rgba(20,32,38,0.6)', spine: 'rgba(190,204,210,0.9)' }); });
+  rockPec(K, 0.246, 0.560, 0.12, 0.10, [110, 126, 132], null);
+  fishEye(K, 0.138, 0.468, 15, '#d0d4c8', '#0e1418', { pupil: 0.5 });
+  jaws(K, [0.042, 0.516], [0.046, 0.552], [0.150, 0.584], { bend: 0.004, w: 4, lean: 0.001, bone: 'rgba(70,88,96,0.98)', bone2: 'rgba(214,222,222,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.056, zedge: 0.008, thick: 0.55, eye: [0.138, 0.468], scaleK: 0.5, gloss: 0.8 });
+}
+PAINTED[296] = { paint: paintSeabass, swim: 'tail', pec: null };
+
+//   Atlantic Striped Bass (58, Morone saxatilis): heavier than the seabass; olive-green back, brassy-silver flank ruled
+//   with seven or eight narrow black stripes from gill to tail, the lower ones broken; white belly; a broad square-cut
+//   tail
+function paintStripedBass() {
+  const K = canvasKit(58, 1024, 528), { x, P, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.040, 0.520, 1], [0.090, 0.445], [0.190, 0.365], [0.330, 0.315], [0.490, 0.325], [0.650, 0.385], [0.790, 0.456], [0.846, 0.470, 1], [0.846, 0.544, 1], [0.790, 0.558], [0.650, 0.630], [0.490, 0.695], [0.330, 0.705], [0.190, 0.670], [0.090, 0.600]];
+  rockFins(K, BODY, { fin: [80, 90, 70], spine: 'rgba(170,180,150,0.95)', edge: null, sp: [0.300, 0.480, 9, 0.115], so: [0.530, 0.720, 0.110], an: [0.590, 0.720, 0.095], tail: [0.846, 0.476, 0.538, 0.165, 0.036], pv: 0.300 });
+  fill(BODY, lin(0.4, 0.315, 0.4, 0.705, [[0, '#2a3420'], [0.28, '#626c44'], [0.5, '#b8b894'], [0.8, '#eceade'], [1, '#f8f8f4']]));
+  inside(BODY, () => { bassSkin(K, [0.04, 0.315, 0.846, 0.705], 0.235, '22,28,14', '255,252,236', 5.6);
+    for (let i = 0; i < 8; i++) { const v0 = 0.350 + i * 0.036, lower = i > 4; for (let s = 0; s < 34; s++) { if (lower && rnd() < 0.3) continue; const u = 0.245 + s * 0.0176, v = v0 + (u - 0.245) * (0.5 - v0) * 0.36 + (rnd() - 0.5) * 0.003; x.strokeStyle = `rgba(14,16,10,${(0.7 + rnd() * 0.2).toFixed(2)})`; x.lineWidth = 4.4 - i * 0.25; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(u, v)); x.lineTo(...P(u + 0.013, v + (0.5 - v0) * 0.005)); x.stroke(); } } /* the stripes: each a run of dark scale centres */
+    rockHead(K, { g: 0.240, t: 0.36, b: 0.67, line: 'rgba(22,28,14,0.6)', spine: 'rgba(190,196,170,0.9)' }); });
+  rockPec(K, 0.246, 0.570, 0.12, 0.10, [120, 126, 100], null);
+  fishEye(K, 0.138, 0.466, 15, '#d8c890', '#12160a', { pupil: 0.5 });
+  jaws(K, [0.042, 0.514], [0.046, 0.552], [0.150, 0.586], { bend: 0.004, w: 4, lean: 0.001, bone: 'rgba(80,90,62,0.98)', bone2: 'rgba(220,220,200,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.058, zedge: 0.008, thick: 0.55, eye: [0.138, 0.466], scaleK: 0.5, gloss: 0.75 });
+}
+PAINTED[58] = { paint: paintStripedBass, swim: 'tail', pec: null };
+
+//   Black Sea Bass (297, Centropristis striata): stout, with a high back; smoky brown-black, every scale with a pale
+//   blue-white centre so the flank reads as rows of dots, crossed by broad darker bars; the back fin streaked with white
+//   and tipped with fleshy tabs; an orange-rimmed eye; a round tail whose top ray runs out into a streamer
+function paintBlackSeaBass() {
+  const K = canvasKit(297, 1024, 592), { x, P, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.045, 0.530, 1], [0.090, 0.440], [0.180, 0.350], [0.320, 0.295], [0.480, 0.305], [0.640, 0.380], [0.770, 0.452], [0.830, 0.468, 1], [0.830, 0.548, 1], [0.770, 0.564], [0.640, 0.640], [0.480, 0.700], [0.320, 0.715], [0.180, 0.685], [0.090, 0.610]];
+  rockFins(K, BODY, { fin: [40, 30, 34], spine: 'rgba(230,226,220,0.95)', edge: 'rgba(214,220,230,0.5)', sp: [0.260, 0.510, 10, 0.130], so: [0.530, 0.730, 0.130], an: [0.570, 0.720, 0.120], tail: [0.830, 0.476, 0.540, 0.150, -0.016], pv: 0.290 });
+  strokeQ(K, [0.960, 0.360], [0.985, 0.330], [0.998, 0.290], 'rgba(60,46,50,0.95)', 3);
+  fill(BODY, lin(0.4, 0.295, 0.4, 0.715, [[0, '#1a1214'], [0.5, '#3a2a2c'], [1, '#5a4a48']]));
+  inside(BODY, () => {
+    for (let b = 0; b < 6; b++) { const u = 0.30 + b * 0.090; x.fillStyle = 'rgba(8,4,6,0.42)'; x.fillRect(u * W, 0, W * 0.046, H); }
+    for (let r = 0; r < 22; r++) for (let i = 0; i < 56; i++) { const u = 0.245 + i * 0.0106 + (r % 2) * 0.0053, v = 0.305 + r * 0.0185, [cx, cy] = P(u, v); x.fillStyle = `rgba(206,220,236,${(0.45 + rnd() * 0.4).toFixed(2)})`; x.beginPath(); x.ellipse(cx, cy, 2.6, 3.4, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(4,2,4,0.5)'; x.lineWidth = 1; x.beginPath(); x.arc(cx, cy, 5.4, -1.1, 1.1); x.stroke(); }
+    x.fillStyle = lin(0.04, 0.5, 0.25, 0.5, [[0, 'rgba(60,40,40,0.9)'], [0.8, 'rgba(50,34,36,0.7)'], [1, 'rgba(50,34,36,0)']]); x.fillRect(0, 0, W * 0.25, H);
+    rockHead(K, { g: 0.250, t: 0.34, b: 0.69, line: 'rgba(4,2,4,0.8)', spine: 'rgba(120,100,104,0.9)' }); });
+  rockPec(K, 0.256, 0.570, 0.14, 0.13, [50, 38, 42], null);
+  fishEye(K, 0.146, 0.460, 17, '#e87830', '#120808', { pupil: 0.5 });
+  jaws(K, [0.047, 0.526], [0.050, 0.566], [0.150, 0.600], { bend: 0.005, w: 4.6, lean: 0.001, bone: 'rgba(70,50,52,0.98)', bone2: 'rgba(120,96,96,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.064, zedge: 0.008, thick: 0.55, eye: [0.146, 0.460], scaleK: 0.5, gloss: 0.6 });
+}
+PAINTED[297] = { paint: paintBlackSeaBass, swim: 'row', pec: null };
+
+//   Atlantic Horse Mackerel (295, Trachurus trachurus): a slim silver scad: grey-green back, silver flank; a line of
+//   tall bony shields along the whole lateral line, which drops in a step below the second back fin; a black spot on
+//   the gill cover's edge; a large eye; a slender stalk and a deeply forked, yellowish tail
+function paintHorseMackerel() {
+  const K = canvasKit(295, 1024, 432), { x, P, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.040, 0.510, 1], [0.090, 0.450], [0.190, 0.395], [0.330, 0.365], [0.490, 0.375], [0.660, 0.425], [0.810, 0.480], [0.872, 0.492, 1], [0.872, 0.520, 1], [0.810, 0.530], [0.660, 0.585], [0.490, 0.640], [0.330, 0.650], [0.190, 0.625], [0.090, 0.570]];
+  rockFins(K, BODY, { fin: [150, 150, 96], spine: 'rgba(196,200,180,0.95)', edge: null, sp: [0.300, 0.420, 8, 0.095], so: [0.450, 0.820, 0.075], an: [0.500, 0.820, 0.065], tail: [0.872, 0.494, 0.518, 0.190, 0.085], pv: 0.290 });
+  fill(BODY, lin(0.4, 0.365, 0.4, 0.65, [[0, '#2e3e36'], [0.28, '#66807a'], [0.48, '#b8c6c4'], [0.8, '#ecf0ee'], [1, '#f8f8f6']]));
+  inside(BODY, () => { bassSkin(K, [0.04, 0.365, 0.872, 0.65], 0.225, '20,32,28', '255,255,255', 4);
+    const ll = (u) => u < 0.50 ? 0.445 + Math.sin((u - 0.22) / 0.28 * 1.57) * -0.012 : u < 0.58 ? 0.433 + (u - 0.50) / 0.08 * 0.068 : 0.501 + (u - 0.58) * 0.012;
+    for (let i = 0; i < 72; i++) { const u = 0.235 + i * 0.0088, v = ll(u), [cx, cy] = P(u, v), h = u > 0.58 ? 11 - (u - 0.58) * 14 : 8; x.fillStyle = 'rgba(210,220,214,0.9)'; x.beginPath(); x.moveTo(cx, cy - h); x.lineTo(cx + 5, cy); x.lineTo(cx, cy + h); x.lineTo(cx - 3, cy); x.closePath(); x.fill(); x.strokeStyle = 'rgba(30,44,40,0.7)'; x.lineWidth = 1; x.stroke(); } /* the shields */
+    x.fillStyle = 'rgba(8,10,10,0.9)'; x.beginPath(); x.ellipse(...P(0.228, 0.452), 9, 8, 0, 0, 7); x.fill();
+    rockHead(K, { g: 0.230, t: 0.40, b: 0.63, line: 'rgba(20,32,28,0.6)', spine: 'rgba(0,0,0,0)' }); });
+  rockPec(K, 0.236, 0.540, 0.15, 0.07, [170, 176, 150], null);
+  fishEye(K, 0.132, 0.484, 18, '#d8dcd0', '#0c1210', { pupil: 0.52 });
+  jaws(K, [0.044, 0.504], [0.044, 0.536], [0.124, 0.560], { bend: 0.003, w: 3.2, lean: 0.001, bone: 'rgba(70,90,84,0.98)', bone2: 'rgba(214,222,218,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.046, zedge: 0.007, thick: 0.6, eye: [0.132, 0.484], scaleK: 0.3, gloss: 0.85 });
+}
+PAINTED[295] = { paint: paintHorseMackerel, swim: 'stiff', pec: null };
+
+//   Patagonian Toothfish (75, Dissostichus eleginoides; a landed head, close): a long deep-water hunter: a big flat-
+//   topped head, a wide mouth with the lower jaw jutting, two rows of canine teeth; huge glassy eye; grey-brown with
+//   darker blotches, a sheen like wet clay; two back fins, the second very long, and broad fan pectorals
+function paintToothfish() {
+  const K = canvasKit(75, 1024, 448), { x, P, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.035, 0.500, 1], [0.080, 0.430], [0.180, 0.380], [0.320, 0.360], [0.500, 0.375], [0.680, 0.420], [0.810, 0.466], [0.862, 0.478, 1], [0.862, 0.534, 1], [0.810, 0.544], [0.680, 0.590], [0.500, 0.640], [0.320, 0.660], [0.180, 0.650], [0.080, 0.590]];
+  rockFins(K, BODY, { fin: [74, 66, 62], spine: 'rgba(150,140,134,0.95)', edge: null, sp: [0.270, 0.380, 8, 0.080], so: [0.410, 0.800, 0.085], an: [0.470, 0.800, 0.080], tail: [0.862, 0.484, 0.530, 0.120, 0.004], pv: 0.250 });
+  fill(BODY, lin(0.4, 0.36, 0.4, 0.66, [[0, '#2e2a28'], [0.4, '#5e5650'], [0.75, '#857c74'], [1, '#c6c0b8']]));
+  inside(BODY, () => { bassSkin(K, [0.035, 0.36, 0.862, 0.66], 0.245, '18,14,12', '226,218,208', 4.4);
+    for (let i = 0; i < 70; i++) { const u = 0.1 + rnd() * 0.74, v = 0.37 + Math.pow(rnd(), 1.2) * 0.2, r = 8 + rnd() * 20; x.fillStyle = `rgba(20,16,14,${(0.08 + rnd() * 0.14).toFixed(3)})`; x.beginPath(); x.ellipse(...P(u, v), r * 1.5, r * 0.8, rnd() * 3, 0, 7); x.fill(); }
+    strokeQ(K, [0.250, 0.450], [0.540, 0.462], [0.860, 0.504], 'rgba(200,190,180,0.4)', 1.6); strokeQ(K, [0.560, 0.560], [0.720, 0.546], [0.860, 0.524], 'rgba(200,190,180,0.3)', 1.2);
+    rockHead(K, { g: 0.250, t: 0.39, b: 0.64, line: 'rgba(18,14,12,0.7)', spine: 'rgba(0,0,0,0)' }); });
+  rockPec(K, 0.256, 0.550, 0.16, 0.15, [90, 80, 74], null);
+  fishEye(K, 0.136, 0.452, 21, '#8a8e94', '#0a0808', { pupil: 0.62 });
+  jaws(K, [0.040, 0.488], [0.034, 0.530], [0.180, 0.580], { bend: 0.005, w: 4.6, lean: 0.001, bone: 'rgba(80,70,66,0.98)', bone2: 'rgba(170,160,150,0.98)', teeth: [...Array(18)].map((_, i) => [i % 2, 0.05 + i * 0.05, i < 5 ? 0.020 : 0.010, 0.0012]) });
+  return relief(K.c, BODY, { zmax: 0.052, zedge: 0.008, thick: 0.7, eye: [0.136, 0.452], scaleK: 0.3, gloss: 0.75 });
+}
+PAINTED[75] = { paint: paintToothfish, swim: 'tail', pec: null };
+
+//   California Sheephead (71, Semicossyphus pulcher; a male): a big blunt wrasse in three blocks of colour: a black
+//   head with a white chin, a brick-red middle, a black rear and tail; a steep forehead with a bump; heavy lips and
+//   protruding dog teeth; the tail's corners drawn out
+function paintSheephead() {
+  const K = canvasKit(71, 1024, 592), { x, P, path, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.050, 0.560, 1], [0.060, 0.440], [0.110, 0.340], [0.200, 0.290], [0.340, 0.285], [0.500, 0.310], [0.650, 0.380], [0.780, 0.452], [0.836, 0.468, 1], [0.836, 0.548, 1], [0.780, 0.562], [0.650, 0.630], [0.500, 0.695], [0.340, 0.715], [0.200, 0.700], [0.100, 0.650]];
+  const e = (u, s) => edgeAt(BODY, u, s) - s * 0.012, BLK = [20, 18, 22];
+  softFin(K, [[0.230, e(0.230, -1)], [0.270, e(0.230, -1) - 0.07, 1], [0.620, e(0.600, -1) - 0.08], [0.740, e(0.700, -1) - 0.13, 1], [0.760, e(0.760, -1)]], [0.230, e(0.230, -1)], [0.760, e(0.760, -1)], [0.260, e(0.230, -1) - 0.10], [0.790, e(0.760, -1) - 0.15], 30, BLK, null);
+  softFin(K, [[0.540, e(0.540, 1)], [0.580, e(0.540, 1) + 0.08], [0.730, e(0.700, 1) + 0.13, 1], [0.760, e(0.760, 1)]], [0.540, e(0.540, 1)], [0.760, e(0.760, 1)], [0.560, e(0.540, 1) + 0.10], [0.790, e(0.760, 1) + 0.15], 16, BLK, null);
+  softFin(K, [[0.824, 0.474], [0.985, 0.350, 1], [0.940, 0.508], [0.985, 0.666, 1], [0.824, 0.542]], [0.836, 0.476], [0.836, 0.540], [0.995, 0.34], [0.995, 0.675], 18, BLK, 'rgba(230,230,236,0.35)');
+  softFin(K, [[0.300, e(0.300, 1)], [0.340, e(0.340, 1)], [0.370, e(0.32, 1) + 0.10, 1], [0.320, e(0.32, 1) + 0.08]], [0.302, e(0.302, 1)], [0.338, e(0.338, 1)], [0.330, e(0.32, 1) + 0.11], [0.380, e(0.32, 1) + 0.10], 6, [200, 70, 40], null);
+  fill(BODY, lin(0.4, 0.285, 0.4, 0.715, [[0, '#b83a22'], [0.5, '#dc5a34'], [1, '#e87a50']]));
+  inside(BODY, () => { bassSkin(K, [0.05, 0.285, 0.836, 0.715], 0.27, '90,20,10', '255,200,170', 7.4);
+    x.fillStyle = lin(0.585, 0.5, 0.66, 0.46, [[0, 'rgba(18,16,20,0)'], [0.5, 'rgba(18,16,20,0.9)'], [1, 'rgba(18,16,20,1)']]); x.fillRect(W * 0.56, 0, W * 0.4, H); for (let i = 0; i < 60; i++) { x.fillStyle = 'rgba(18,16,20,0.5)'; x.beginPath(); x.ellipse(...P(0.585 + rnd() * 0.04, 0.33 + rnd() * 0.34), 5 + rnd() * 6, 4 + rnd() * 5, 0, 0, 7); x.fill(); }
+    x.fillStyle = lin(0.250, 0.5, 0.312, 0.56, [[0, 'rgba(22,20,26,1)'], [0.6, 'rgba(22,20,26,0.9)'], [1, 'rgba(22,20,26,0)']]); x.fillRect(0, 0, W * 0.34, H); for (let i = 0; i < 60; i++) { x.fillStyle = 'rgba(22,20,26,0.5)'; x.beginPath(); x.ellipse(...P(0.285 + rnd() * 0.03, 0.30 + rnd() * 0.40), 5 + rnd() * 6, 4 + rnd() * 5, 0, 0, 7); x.fill(); } /* the black head: its edge ragged, scale by scale */
+    path([[0.040, 0.610], [0.110, 0.590], [0.200, 0.630], [0.260, 0.720], [0.100, 0.740]]); x.fillStyle = '#f0ece6'; x.fill(); /* the white chin */
+    for (let i = 0; i < 1200; i++) { const u = 0.05 + rnd() * 0.24, v = 0.29 + rnd() * 0.3; x.fillStyle = `rgba(120,116,130,${(0.06 + rnd() * 0.1).toFixed(3)})`; x.fillRect(u * W, v * H, 1.6, 1.6); }
+    strokeQ(K, [0.256, 0.330], [0.300, 0.510], [0.262, 0.690], 'rgba(0,0,0,0.8)', 2.6); });
+  rockPec(K, 0.290, 0.560, 0.14, 0.12, [206, 76, 44], null);
+  fishEye(K, 0.170, 0.440, 14, '#c83c2c', '#0a0808', { pupil: 0.5 });
+  jaws(K, [0.050, 0.556], [0.056, 0.600], [0.130, 0.620], { bend: 0.004, w: 7, lean: 0.001, bone: 'rgba(36,32,40,0.98)', bone2: 'rgba(240,236,230,0.98)', teeth: [[0, 0.12, 0.022, 0.0026], [0, 0.34, 0.018, 0.0024], [1, 0.14, 0.022, 0.0026], [1, 0.38, 0.016, 0.0022]] });
+  return relief(K.c, BODY, { zmax: 0.068, zedge: 0.008, thick: 0.55, eye: [0.170, 0.440], scaleK: 0.6, gloss: 0.6 });
+}
+PAINTED[71] = { paint: paintSheephead, swim: 'row', pec: null };
+
+//   Garibaldi (72, Hypsypops rubicundus): a deep oval damselfish, entirely blazing orange, a shade deeper on the back
+//   and the fins' edges; a small head with a steep forehead and a tiny mouth; the tail two rounded lobes like a heart;
+//   back and belly fins end in long rounded lobes
+function paintGaribaldi() {
+  const K = canvasKit(72, 1024, 720), { x, P, path, fill, lin, rad, inside, rnd, W, H } = K;
+  const BODY = [[0.060, 0.540, 1], [0.080, 0.430], [0.150, 0.310], [0.280, 0.230], [0.440, 0.230], [0.590, 0.310], [0.710, 0.430], [0.770, 0.470, 1], [0.770, 0.550, 1], [0.710, 0.590], [0.590, 0.690], [0.440, 0.770], [0.280, 0.780], [0.160, 0.720], [0.090, 0.630]];
+  const e = (u, s) => edgeAt(BODY, u, s) - s * 0.012, OR = [238, 110, 20];
+  spinyFin(K, BODY, 0.220, 0.480, 12, 0.090, 'rgba(255,170,80,0.95)', 'rgba(232,104,18,0.95)', 0.03);
+  softFin(K, [[0.480, e(0.480, -1)], [0.560, e(0.480, -1) - 0.16], [0.720, e(0.640, -1) - 0.19, 1], [0.740, e(0.690, -1) - 0.02], [0.690, e(0.690, -1)]], [0.480, e(0.480, -1)], [0.690, e(0.690, -1)], [0.560, e(0.480, -1) - 0.20], [0.780, e(0.690, -1) - 0.10], 14, OR, null);
+  softFin(K, [[0.480, e(0.480, 1)], [0.560, e(0.480, 1) + 0.15], [0.720, e(0.640, 1) + 0.18, 1], [0.740, e(0.690, 1) + 0.02], [0.690, e(0.690, 1)]], [0.480, e(0.480, 1)], [0.690, e(0.690, 1)], [0.560, e(0.480, 1) + 0.19], [0.780, e(0.690, 1) + 0.10], 13, OR, null);
+  softFin(K, [[0.758, 0.476], [0.880, 0.350], [0.975, 0.360, 1], [0.900, 0.510], [0.975, 0.660, 1], [0.880, 0.670], [0.758, 0.544]], [0.770, 0.478], [0.770, 0.542], [0.99, 0.33], [0.99, 0.69], 20, OR, null);
+  softFin(K, [[0.290, e(0.290, 1)], [0.330, e(0.330, 1)], [0.400, e(0.31, 1) + 0.14, 1], [0.330, e(0.31, 1) + 0.10]], [0.292, e(0.292, 1)], [0.328, e(0.328, 1)], [0.340, e(0.31, 1) + 0.15], [0.410, e(0.31, 1) + 0.14], 6, OR, null);
+  fill(BODY, rad(0.38, 0.52, 0.42, [[0, '#ff9a28'], [0.6, '#f47c14'], [1, '#d85e0c']]));
+  inside(BODY, () => { bassSkin(K, [0.06, 0.23, 0.77, 0.78], 0.25, '150,50,0', '255,220,150', 8.4);
+    strokeQ(K, [0.250, 0.330], [0.290, 0.540], [0.250, 0.740], 'rgba(150,50,0,0.6)', 2.4); strokeQ(K, [0.260, 0.380], [0.480, 0.360], [0.700, 0.470], 'rgba(150,50,0,0.35)', 1.6); });
+  rockPec(K, 0.270, 0.580, 0.16, 0.13, [246, 130, 30], null);
+  fishEye(K, 0.160, 0.470, 15, '#f0c040', '#3a1400', { pupil: 0.5 });
+  jaws(K, [0.062, 0.552], [0.066, 0.576], [0.110, 0.588], { bend: 0.002, w: 4, lean: 0.0008, bone: 'rgba(200,84,10,0.98)', bone2: 'rgba(250,150,50,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.062, zedge: 0.008, thick: 0.4, eye: [0.160, 0.470], scaleK: 0.6, gloss: 0.6 });
+}
+PAINTED[72] = { paint: paintGaribaldi, swim: 'row', pec: null };
+
+//   Opaleye (304, Girella nigricans): an oval, perch-like grazer; dull grey-green to olive all over, paler below; its
+//   mark is the eye, a clear opal blue; one or two small pale spots high on the back under the fin; a blunt snout, a
+//   small mouth, a square tail
+function paintOpaleye() {
+  const K = canvasKit(304, 1024, 592), { x, P, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.050, 0.530, 1], [0.080, 0.440], [0.170, 0.350], [0.310, 0.295], [0.480, 0.305], [0.640, 0.380], [0.770, 0.455], [0.830, 0.470, 1], [0.830, 0.546, 1], [0.770, 0.562], [0.640, 0.640], [0.480, 0.705], [0.310, 0.715], [0.170, 0.680], [0.090, 0.610]];
+  rockFins(K, BODY, { fin: [60, 76, 70], spine: 'rgba(130,150,140,0.95)', edge: null, sp: [0.260, 0.520, 13, 0.085], so: [0.530, 0.730, 0.100], an: [0.570, 0.720, 0.095], tail: [0.830, 0.478, 0.540, 0.150, 0.016], pv: 0.300 });
+  fill(BODY, lin(0.4, 0.295, 0.4, 0.715, [[0, '#2c3a30'], [0.4, '#566a5a'], [0.75, '#7a8c7c'], [1, '#b4beb0']]));
+  inside(BODY, () => { bassSkin(K, [0.05, 0.295, 0.83, 0.715], 0.245, '18,28,20', '220,236,224', 6);
+    for (const u of [0.430, 0.530]) { x.fillStyle = 'rgba(232,240,230,0.9)'; x.beginPath(); x.ellipse(...P(u, 0.340 + (u - 0.43) * 0.2), 9, 7, 0, 0, 7); x.fill(); }
+    strokeQ(K, [0.250, 0.430], [0.520, 0.440], [0.828, 0.506], 'rgba(18,28,20,0.5)', 1.6);
+    rockHead(K, { g: 0.250, t: 0.34, b: 0.69, line: 'rgba(18,28,20,0.7)', spine: 'rgba(0,0,0,0)' }); });
+  rockPec(K, 0.256, 0.570, 0.13, 0.11, [76, 92, 84], null);
+  fishEye(K, 0.150, 0.470, 16, '#58c8e6', '#0a1418', { pupil: 0.48 });
+  jaws(K, [0.052, 0.540], [0.056, 0.562], [0.106, 0.574], { bend: 0.002, w: 4, lean: 0.0008, bone: 'rgba(60,78,66,0.98)', bone2: 'rgba(140,156,144,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.062, zedge: 0.008, thick: 0.5, eye: [0.150, 0.470], scaleK: 0.5, gloss: 0.6 });
+}
+PAINTED[304] = { paint: paintOpaleye, swim: 'row', pec: null };
+
+//   Kelp Bass (303, Paralabrax clathratus): a calico: olive-brown back broken by rows of squarish white blotches, a
+//   cream belly, yellow fins and tail; a pointed head with yellow-brown lines over the cheek; the third and fourth
+//   back spines the tallest by far; a big mouth
+function paintKelpBass() {
+  const K = canvasKit(303, 1024, 528), { x, P, fill, lin, inside, rnd, W, H } = K, BODY = BASS;
+  rockFins(K, BODY, { fin: [190, 170, 70], spine: 'rgba(236,226,170,0.95)', edge: null, sp: [0.270, 0.500, 10, 0.110], so: [0.530, 0.730, 0.105], an: [0.590, 0.720, 0.095], tail: [0.846, 0.478, 0.536, 0.150, 0.012], pv: 0.300 });
+  needle(K, 0.322, edgeAt(BODY, 0.322, -1) + 0.01, 0.022, -0.180, 0.0036, 'rgba(236,226,170,0.95)'); needle(K, 0.346, edgeAt(BODY, 0.346, -1) + 0.01, 0.026, -0.170, 0.0036, 'rgba(236,226,170,0.95)');
+  fill(BODY, lin(0.4, 0.33, 0.4, 0.69, [[0, '#3e3a20'], [0.4, '#74683a'], [0.7, '#b8a874'], [1, '#f0e8d0']]));
+  inside(BODY, () => { bassSkin(K, [0.04, 0.33, 0.846, 0.69], 0.235, '30,26,10', '250,244,214', 5.2);
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 9; i++) { const u = 0.27 + i * 0.066 + (r % 2) * 0.03 + (rnd() - 0.5) * 0.014, v = 0.372 + r * 0.062 + (u - 0.27) * (0.05 - r * 0.03) + (rnd() - 0.5) * 0.01, [cx, cy] = P(u, v), w = 15 + rnd() * 9, h = 11 + rnd() * 7; for (let q = 0; q < 5; q++) { x.fillStyle = `rgba(246,240,214,${(0.16 + rnd() * 0.16).toFixed(2)})`; x.beginPath(); x.ellipse(cx + (rnd() - 0.5) * w * 0.7, cy + (rnd() - 0.5) * h * 0.6, w * (0.5 + rnd() * 0.5), h * (0.5 + rnd() * 0.5), (rnd() - 0.5) * 0.8, 0, 7); x.fill(); } } /* the calico blotches */
+    for (let i = 0; i < 5; i++) strokeQ(K, [0.090 + i * 0.012, 0.50 + i * 0.022], [0.160, 0.52 + i * 0.026], [0.232, 0.50 + i * 0.036], 'rgba(214,170,60,0.75)', 3);
+    rockHead(K, { g: 0.240, t: 0.37, b: 0.66, line: 'rgba(30,26,10,0.7)', spine: 'rgba(0,0,0,0)' }); });
+  rockPec(K, 0.246, 0.560, 0.13, 0.11, [206, 186, 90], null);
+  fishEye(K, 0.138, 0.462, 16, '#e0c060', '#16120a', { pupil: 0.5 });
+  jaws(K, [0.042, 0.512], [0.040, 0.552], [0.156, 0.590], { bend: 0.004, w: 4.2, lean: 0.001, bone: 'rgba(110,98,56,0.98)', bone2: 'rgba(226,214,170,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.056, zedge: 0.008, thick: 0.55, eye: [0.138, 0.462], scaleK: 0.5, gloss: 0.65 });
+}
+PAINTED[303] = { paint: paintKelpBass, swim: 'tail', pec: null };
+
+//   Monkfish (67, Lophius piscatorius; photographed from above on the bottom, which is how it is painted; the renderer
+//   lays it down): a huge flat head that is most of the animal, as wide as it is long, tapering fast to a short tail;
+//   mottled brown and olive like the ground, its whole rim fringed with ragged skin tabs like weed; small eyes on top;
+//   the mouth a wide crescent across the front, full of long teeth; a few free rods on the head, the first a lure
+function paintMonkfish() {
+  const K = canvasKit(67, 1024, 800), { x, P, path, fill, lin, rad, inside, rnd, W, H } = K;
+  const BODY = [[0.050, 0.500], [0.070, 0.330], [0.160, 0.190], [0.300, 0.150], [0.430, 0.220], [0.520, 0.340], [0.620, 0.420], [0.760, 0.462], [0.850, 0.476, 1], [0.850, 0.524, 1], [0.760, 0.538], [0.620, 0.580], [0.520, 0.660], [0.430, 0.780], [0.300, 0.850], [0.160, 0.810], [0.070, 0.670]];
+  const FIN = [124, 108, 76];
+  rayFin(K, [0.842, 0.480], [0.842, 0.520], [0.970, 0.410], [0.970, 0.590], 10, { len: (k) => 0.9 + 0.1 * Math.sin(k * 3.14), w: 2.4, col: FIN, web: 0.7, ray: 0.9, free: 0.1 });
+  for (const s of [-1, 1]) { const V = (v) => 0.5 + s * (v - 0.5); softFin(K, [[0.470, V(0.700)], [0.560, V(0.640)], [0.640, V(0.720), 1], [0.600, V(0.830)], [0.500, V(0.800)]], [0.474, V(0.700)], [0.554, V(0.646)], [0.660, V(0.700)], [0.590, V(0.850)], 12, FIN, null); /* the arm-like pectorals */
+    fringe(K, [[0.640, V(0.572)], [0.760, V(0.540)], [0.840, V(0.526)]], () => s * -0.030, { col: FIN, n: 40, a: 0.9, web: 0.6, lean: 0.01 }); }
+  for (let i = 0; i < 120; i++) { const a = 1.2 + rnd() * 3.9, u = 0.290 + Math.cos(a) * 0.245, v = 0.500 + Math.sin(a) * 0.350, l = 0.012 + rnd() * 0.026; needle(K, u, v, Math.cos(a) * l + (rnd() - 0.5) * 0.01, Math.sin(a) * l * 1.3 + (rnd() - 0.5) * 0.01, 0.0026 + rnd() * 0.002, `rgba(${130 + rnd() * 40 | 0},${112 + rnd() * 30 | 0},${72 + rnd() * 24 | 0},0.95)`); } /* the fringe of skin tabs */
+  fill(BODY, rad(0.30, 0.5, 0.36, [[0, '#8a7850'], [0.6, '#6e5e3c'], [1, '#463a24']]));
+  inside(BODY, () => {
+    flatSkin(K, [0.05, 0.15, 0.85, 0.85], '30,22,10', '216,200,150', 7000);
+    for (let i = 0; i < 150; i++) { const u = 0.07 + rnd() * 0.74, v = 0.18 + rnd() * 0.64, r = 8 + rnd() * 26, d = rnd() < 0.55; for (let q = 0; q < 3; q++) { x.fillStyle = d ? `rgba(34,26,12,${(0.08 + rnd() * 0.12).toFixed(3)})` : `rgba(190,180,130,${(0.07 + rnd() * 0.12).toFixed(3)})`; x.beginPath(); x.ellipse(...P(u + (rnd() - 0.5) * 0.02, v + (rnd() - 0.5) * 0.02), r * (0.6 + rnd()), r * (0.5 + rnd() * 0.6), rnd() * 3, 0, 7); x.fill(); } }
+    for (let i = 0; i < 90; i++) { const u = 0.1 + rnd() * 0.6, v = 0.2 + rnd() * 0.6, [cx, cy] = P(u, v), r = 2 + rnd() * 3; x.fillStyle = 'rgba(30,22,10,0.5)'; x.beginPath(); x.arc(cx + 1, cy + 1.6, r, 0, 7); x.fill(); x.fillStyle = 'rgba(206,190,140,0.9)'; x.beginPath(); x.arc(cx, cy, r * 0.8, 0, 7); x.fill(); }
+    strokeQ(K, [0.090, 0.330], [0.150, 0.500], [0.090, 0.670], 'rgba(20,14,6,0.55)', 3); /* the fold behind the lip */
+    for (const s of [-1, 1]) strokeQ(K, [0.300, 0.5 + s * 0.14], [0.420, 0.5 + s * 0.10], [0.560, 0.5 + s * 0.05], 'rgba(20,14,6,0.4)', 2); });
+  path([[0.052, 0.360], [0.074, 0.500], [0.052, 0.640], [0.092, 0.600], [0.106, 0.500], [0.092, 0.400]]); x.fillStyle = '#120c06'; x.fill(); /* the crescent of the mouth */
+  for (let i = 0; i < 16; i++) { const k = (i + 0.5) / 16, v = 0.372 + k * 0.256, u = 0.056 + Math.sin(k * 3.14) * 0.018; needle(K, u, v, 0.022 + rnd() * 0.012, (rnd() - 0.5) * 0.008, 0.0018, 'rgba(236,230,206,0.95)'); }
+  strokeQ(K, [0.050, 0.350], [0.036, 0.500], [0.050, 0.650], 'rgba(150,132,92,0.95)', 5);
+  for (const v of [0.410, 0.590]) fishEye(K, 0.200, v, 13, '#b8a05c', '#1a1208', { pupil: 0.5 });
+  strokeQ(K, [0.120, 0.500], [0.090, 0.440], [0.030, 0.430], 'rgba(120,104,70,0.95)', 2.2); { const [cx, cy] = P(0.030, 0.430); x.fillStyle = '#c8b078'; x.beginPath(); x.ellipse(cx, cy, 8, 5, 0.4, 0, 7); x.fill(); } /* the lure: a rod with a flap of skin */
+  strokeQ(K, [0.180, 0.500], [0.200, 0.470], [0.250, 0.455], 'rgba(120,104,70,0.9)', 2); strokeQ(K, [0.260, 0.500], [0.290, 0.480], [0.330, 0.474], 'rgba(120,104,70,0.9)', 2);
+  return relief(K.c, BODY, { zmax: 0.052, zedge: 0.006, thick: 0.3, scaleK: 0, gloss: 0.45 });
+}
+PAINTED[67] = { paint: paintMonkfish, swim: 'flat', pec: null, lie: 1.12 };
+
+//   Plainfin Midshipman (305, Porichthys notatus; one stranded among weed): a toadfish: a broad flat head with a wide
+//   mouth and eyes on top, the body tapering to a small round tail; olive-brown to bronze above with dark saddles, pale
+//   below; long low back and belly fins; rows of small round light organs along the belly and flank like the buttons
+//   of a naval coat (they glow)
+function paintMidshipman() {
+  const K = canvasKit(305, 1024, 432), { x, P, path, fill, lin, inside, rnd, W, H } = K, glow = [];
+  const BODY = [[0.040, 0.520, 1], [0.060, 0.430], [0.140, 0.370], [0.280, 0.360], [0.480, 0.390], [0.700, 0.440], [0.850, 0.478], [0.900, 0.486, 1], [0.900, 0.524, 1], [0.850, 0.532], [0.700, 0.570], [0.480, 0.630], [0.280, 0.670], [0.140, 0.670], [0.066, 0.610]];
+  const FIN = [120, 100, 64], e = (u, s) => edgeAt(BODY, u, s) - s * 0.012;
+  softFin(K, [[0.300, e(0.300, -1)], [0.330, e(0.300, -1) - 0.075, 1], [0.880, e(0.870, -1) - 0.035], [0.870, e(0.870, -1)]], [0.300, e(0.300, -1)], [0.870, e(0.870, -1)], [0.320, e(0.300, -1) - 0.10], [0.900, e(0.870, -1) - 0.05], 44, FIN, null);
+  softFin(K, [[0.400, e(0.400, 1)], [0.430, e(0.400, 1) + 0.07, 1], [0.880, e(0.870, 1) + 0.03], [0.870, e(0.870, 1)]], [0.400, e(0.400, 1)], [0.870, e(0.870, 1)], [0.420, e(0.400, 1) + 0.09], [0.900, e(0.870, 1) + 0.045], 38, FIN, null);
+  softFin(K, [[0.890, 0.490], [0.950, 0.450, 1], [0.972, 0.506], [0.950, 0.562, 1], [0.890, 0.522]], [0.900, 0.490], [0.900, 0.522], [0.985, 0.44], [0.985, 0.575], 12, FIN, null);
+  for (let i = 0; i < 2; i++) needle(K, 0.250 + i * 0.022, e(0.250, -1), 0.010, -0.045, 0.003, 'rgba(170,150,110,0.95)');
+  fill(BODY, lin(0.4, 0.36, 0.4, 0.67, [[0, '#3e321c'], [0.4, '#7a643a'], [0.7, '#a8946a'], [1, '#e6dcc4']]));
+  inside(BODY, () => {
+    for (let i = 0; i < 2800; i++) { const u = 0.04 + rnd() * 0.86, v = 0.36 + rnd() * 0.31; x.fillStyle = rnd() < 0.5 ? `rgba(30,22,8,${(0.06 + rnd() * 0.12).toFixed(3)})` : `rgba(236,224,190,${(0.05 + rnd() * 0.12).toFixed(3)})`; x.fillRect(u * W, v * H, 1.6, 1.6); }
+    for (let i = 0; i < 7; i++) { const u = 0.26 + i * 0.086 + (rnd() - 0.5) * 0.02; for (let q = 0; q < 6; q++) { x.fillStyle = 'rgba(30,22,8,0.16)'; x.beginPath(); x.ellipse(...P(u + (rnd() - 0.5) * 0.02, 0.41 + (u - 0.26) * 0.09 + rnd() * 0.06), 22 + rnd() * 16, 14 + rnd() * 12, 0.2, 0, 7); x.fill(); } } /* the saddles */
+    const btn = (u, v, r) => { const [cx, cy] = P(u, v); x.fillStyle = 'rgba(30,22,8,0.6)'; x.beginPath(); x.arc(cx, cy, r * 1.6, 0, 7); x.fill(); x.fillStyle = '#e8eede'; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); glow.push([u, v, r / W * 0.9, [190, 226, 216]]); };
+    for (const [v0, v1, n] of [[0.640, 0.540, 30], [0.585, 0.512, 26], [0.530, 0.500, 20]]) { let k = 0; for (let i = 0; i < n; i++) { k += (0.8 + rnd() * 0.4) / n; if (k > 1) break; const u = 0.150 + k * 0.72; btn(u, v0 + (v1 - v0) * Math.pow(k, 0.8) + (rnd() - 0.5) * 0.004, 2 + rnd() * 0.8); } }
+    for (let i = 0; i < 12; i++) btn(0.070 + i * 0.012, 0.600 + Math.sin(i * 0.5) * 0.02, 1.8);
+    strokeQ(K, [0.220, 0.380], [0.256, 0.520], [0.216, 0.660], 'rgba(30,22,8,0.7)', 2.4); });
+  rockPec(K, 0.226, 0.560, 0.13, 0.15, [130, 108, 70], null);
+  fishEye(K, 0.134, 0.420, 14, '#b8a468', '#140e06', { pupil: 0.5 });
+  jaws(K, [0.042, 0.516], [0.050, 0.566], [0.150, 0.610], { bend: 0.005, w: 5, lean: 0.001, bone: 'rgba(110,90,54,0.98)', bone2: 'rgba(200,186,150,0.98)', teeth: [...Array(10)].map((_, i) => [i % 2, 0.08 + i * 0.08, 0.008, 0.001]) });
+  return relief(K.c, BODY, { zmax: 0.056, zedge: 0.008, thick: 0.8, eye: [0.134, 0.420], scaleK: 0, gloss: 0.6, glow });
+}
+PAINTED[305] = { paint: paintMidshipman, swim: 'eel', pec: null };
+
+//   John Dory (59, Zeus faber): a thin upright plate of a fish seen side on, nearly as tall as long; olive-gold with
+//   wavy pale lines, and one black thumbprint ringed with yellow in the middle of each side; a great sloping face with a
+//   mouth that shoots out as a tube; the back fin's spines run out into long trailing threads; bony studs along the
+//   roots of the fins
+function paintJohnDory() {
+  const K = canvasKit(59, 1024, 896), { x, P, path, fill, lin, rad, inside, rnd, W, H } = K;
+  const BODY = [[0.060, 0.560, 1], [0.100, 0.440], [0.180, 0.320], [0.300, 0.250], [0.440, 0.250], [0.580, 0.320], [0.690, 0.430], [0.740, 0.470, 1], [0.740, 0.540, 1], [0.690, 0.580], [0.580, 0.680], [0.440, 0.750], [0.300, 0.760], [0.180, 0.720], [0.090, 0.640]];
+  const FIN = [124, 116, 70], e = (u, s) => edgeAt(BODY, u, s) - s * 0.012;
+  for (let i = 0; i < 9; i++) { const u = 0.250 + i * 0.026, r = e(u, -1); strokeQ(K, [u, r], [u + 0.04, r - 0.13 - (i < 6 ? 0.03 : 0)], [u + 0.14 + (i % 3) * 0.05, r - 0.20 - (i < 6 ? 0.06 + (i % 2) * 0.05 : 0)], 'rgba(214,204,150,0.95)', 3.4 - i * 0.14); } /* the spines and their threads */
+  softFin(K, [[0.250, e(0.250, -1)], [0.290, e(0.250, -1) - 0.10], [0.480, e(0.470, -1) - 0.06], [0.470, e(0.470, -1)]], [0.250, e(0.250, -1)], [0.470, e(0.470, -1)], [0.290, e(0.250, -1) - 0.13], [0.520, e(0.470, -1) - 0.08], 9, FIN, null);
+  softFin(K, [[0.490, e(0.490, -1)], [0.520, e(0.490, -1) - 0.09, 1], [0.700, e(0.680, -1) - 0.05], [0.680, e(0.680, -1)]], [0.490, e(0.490, -1)], [0.680, e(0.680, -1)], [0.510, e(0.490, -1) - 0.11], [0.730, e(0.680, -1) - 0.06], 20, FIN, null);
+  softFin(K, [[0.480, e(0.480, 1)], [0.510, e(0.480, 1) + 0.09, 1], [0.700, e(0.680, 1) + 0.05], [0.680, e(0.680, 1)]], [0.480, e(0.480, 1)], [0.680, e(0.680, 1)], [0.500, e(0.480, 1) + 0.11], [0.730, e(0.680, 1) + 0.06], 20, FIN, null);
+  for (let i = 0; i < 4; i++) needle(K, 0.380 + i * 0.024, e(0.380 + i * 0.024, 1), 0.014, 0.085, 0.0036, 'rgba(214,204,150,0.95)');
+  softFin(K, [[0.730, 0.476], [0.900, 0.380, 1], [0.930, 0.506], [0.900, 0.632, 1], [0.730, 0.536]], [0.740, 0.478], [0.740, 0.534], [0.95, 0.37], [0.95, 0.645], 14, FIN, null);
+  softFin(K, [[0.230, e(0.230, 1)], [0.270, e(0.270, 1)], [0.330, e(0.25, 1) + 0.19, 1], [0.250, e(0.25, 1) + 0.15]], [0.232, e(0.232, 1)], [0.268, e(0.268, 1)], [0.270, e(0.25, 1) + 0.20], [0.340, e(0.25, 1) + 0.19], 7, [60, 56, 40], null);
+  fill(BODY, rad(0.40, 0.5, 0.42, [[0, '#a89a5c'], [0.6, '#857a46'], [1, '#544c2a']]));
+  inside(BODY, () => {
+    for (let i = 0; i < 4200; i++) { const u = 0.06 + rnd() * 0.68, v = 0.25 + rnd() * 0.51; x.fillStyle = rnd() < 0.5 ? `rgba(40,34,12,${(0.06 + rnd() * 0.12).toFixed(3)})` : `rgba(246,236,190,${(0.05 + rnd() * 0.12).toFixed(3)})`; x.fillRect(u * W, v * H, 1.6, 1.6); }
+    for (let i = 0; i < 16; i++) { const v = 0.28 + i * 0.030; x.strokeStyle = `rgba(232,222,170,${(0.3 + rnd() * 0.3).toFixed(2)})`; x.lineWidth = 3 + rnd() * 3; x.lineCap = 'round'; x.beginPath(); let u = 0.24 + rnd() * 0.06; x.moveTo(...P(u, v)); while (u < 0.70) { const du = 0.03 + rnd() * 0.05; x.quadraticCurveTo(...P(u + du * 0.5, v + (rnd() - 0.5) * 0.05), ...P(u + du, v + (rnd() - 0.5) * 0.016 + (u - 0.24) * (0.5 - v) * 0.3)); u += du; } x.stroke(); } /* the wavy pale lines */
+    { const [cx, cy] = P(0.440, 0.500); const g = x.createRadialGradient(cx, cy, 0, cx, cy, 62); g.addColorStop(0, '#0a0806'); g.addColorStop(0.6, '#1a140a'); g.addColorStop(0.72, '#e0c860'); g.addColorStop(0.86, 'rgba(224,200,96,0.5)'); g.addColorStop(1, 'rgba(224,200,96,0)'); x.fillStyle = g; x.beginPath(); x.ellipse(cx, cy, 62, 58, 0, 0, 7); x.fill(); } /* the thumbprint */
+    for (const s of [-1, 1]) for (let i = 0; i < 14; i++) { const u = 0.30 + i * 0.028, v = edgeAt(BODY, u, s) - s * 0.016, [cx, cy] = P(u, v); x.fillStyle = 'rgba(40,34,12,0.5)'; x.beginPath(); x.arc(cx + 1, cy + 1.4, 5, 0, 7); x.fill(); x.fillStyle = '#d6cc96'; x.beginPath(); x.arc(cx, cy, 3.8, 0, 7); x.fill(); } /* the bony studs */
+    strokeQ(K, [0.240, 0.330], [0.290, 0.520], [0.236, 0.720], 'rgba(40,34,12,0.7)', 2.6); strokeQ(K, [0.110, 0.470], [0.170, 0.560], [0.150, 0.680], 'rgba(40,34,12,0.5)', 2); });
+  rockPec(K, 0.262, 0.540, 0.10, 0.09, [140, 130, 80], null);
+  fishEye(K, 0.200, 0.400, 20, '#d8c070', '#16120a', { pupil: 0.5 });
+  jaws(K, [0.062, 0.560], [0.080, 0.630], [0.170, 0.660], { bend: 0.008, w: 6, lean: 0.001, bone: 'rgba(120,110,64,0.98)', bone2: 'rgba(196,186,130,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.040, zedge: 0.006, thick: 0.25, eye: [0.200, 0.400], scaleK: 0, gloss: 0.6 });
+}
+PAINTED[59] = { paint: paintJohnDory, swim: 'row', pec: null };
+
+//   Opah (53, Lampris guttatus; one hauled to the surface): a great round disc of a fish, steel blue on the back
+//   shading to rose and silver below, the whole body dusted with white spots; every fin vermilion; the pectoral a long
+//   sickle it rows with like a wing; a tall hooked back fin; a small toothless mouth; a large gold eye
+function paintOpah() {
+  const K = canvasKit(53, 1024, 896), { x, P, path, fill, lin, rad, inside, rnd, W, H } = K;
+  const BODY = [[0.060, 0.530, 1], [0.090, 0.420], [0.170, 0.300], [0.300, 0.220], [0.450, 0.210], [0.590, 0.270], [0.700, 0.390], [0.770, 0.470], [0.810, 0.482, 1], [0.810, 0.536, 1], [0.770, 0.550], [0.700, 0.640], [0.590, 0.750], [0.450, 0.810], [0.300, 0.810], [0.170, 0.740], [0.090, 0.640]];
+  const RED = [226, 60, 40], e = (u, s) => edgeAt(BODY, u, s) - s * 0.012;
+  softFin(K, [[0.320, e(0.320, -1)], [0.350, e(0.320, -1) - 0.20, 1], [0.420, e(0.420, -1) - 0.05], [0.740, e(0.730, -1) - 0.035], [0.730, e(0.730, -1)]], [0.320, e(0.320, -1)], [0.730, e(0.730, -1)], [0.340, e(0.320, -1) - 0.24], [0.760, e(0.730, -1) - 0.05], 40, RED, null);
+  softFin(K, [[0.520, e(0.520, 1)], [0.540, e(0.520, 1) + 0.05], [0.740, e(0.730, 1) + 0.035], [0.730, e(0.730, 1)]], [0.520, e(0.520, 1)], [0.730, e(0.730, 1)], [0.530, e(0.520, 1) + 0.07], [0.760, e(0.730, 1) + 0.05], 26, RED, null);
+  softFin(K, [[0.798, 0.488], [0.960, 0.340, 1], [0.925, 0.510], [0.960, 0.680, 1], [0.798, 0.532]], [0.810, 0.490], [0.810, 0.530], [0.985, 0.33], [0.985, 0.69], 20, RED, null);
+  softFin(K, [[0.400, e(0.400, 1)], [0.450, e(0.450, 1)], [0.560, e(0.42, 1) + 0.17, 1], [0.450, e(0.42, 1) + 0.11]], [0.402, e(0.402, 1)], [0.448, e(0.448, 1)], [0.480, e(0.42, 1) + 0.19], [0.580, e(0.42, 1) + 0.17], 10, RED, null);
+  fill(BODY, lin(0.4, 0.21, 0.4, 0.81, [[0, '#2a3a52'], [0.3, '#5a708e'], [0.55, '#b89aa4'], [0.8, '#e2b2b0'], [1, '#f0d8d2']]));
+  inside(BODY, () => {
+    for (let i = 0; i < 4600; i++) { const u = 0.06 + rnd() * 0.75, v = 0.21 + rnd() * 0.6; x.fillStyle = rnd() < 0.5 ? `rgba(20,30,50,${(0.05 + rnd() * 0.10).toFixed(3)})` : `rgba(255,244,244,${(0.05 + rnd() * 0.12).toFixed(3)})`; x.fillRect(u * W, v * H, 1.6, 1.6); }
+    for (let i = 0; i < 300; i++) { const u = 0.10 + rnd() * 0.68, v = 0.24 + rnd() * 0.54, r = 3 + rnd() * 6; x.fillStyle = `rgba(250,250,250,${(0.5 + rnd() * 0.4).toFixed(2)})`; x.beginPath(); x.ellipse(...P(u, v), r * (1 + rnd() * 0.3), r, rnd() * 3, 0, 7); x.fill(); } /* the white spots */
+    strokeQ(K, [0.270, 0.440], [0.400, 0.300], [0.560, 0.440], 'rgba(30,40,60,0.5)', 2); strokeQ(K, [0.560, 0.440], [0.700, 0.500], [0.808, 0.508], 'rgba(30,40,60,0.5)', 2); /* the lateral line, arched high */
+    strokeQ(K, [0.250, 0.300], [0.300, 0.520], [0.246, 0.740], 'rgba(30,40,60,0.6)', 2.6); x.fillStyle = 'rgba(226,60,40,0.5)'; x.beginPath(); x.ellipse(...P(0.110, 0.560), 34, 22, 0.3, 0, 7); x.fill(); /* the red lips */ });
+  softFin(K, [[0.290, 0.470], [0.330, 0.440], [0.560, 0.300, 1], [0.440, 0.450], [0.320, 0.520]], [0.292, 0.474], [0.318, 0.514], [0.600, 0.270], [0.470, 0.470], 14, RED, null); /* the sickle pectoral, raised */
+  fishEye(K, 0.180, 0.470, 24, '#e8c860', '#1a1208', { pupil: 0.5 });
+  jaws(K, [0.062, 0.540], [0.068, 0.572], [0.124, 0.586], { bend: 0.003, w: 4.6, lean: 0.0008, bone: 'rgba(210,90,70,0.98)', bone2: 'rgba(240,150,130,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.070, zedge: 0.008, thick: 0.4, eye: [0.180, 0.470], scaleK: 0, gloss: 0.7 });
+}
+PAINTED[53] = { paint: paintOpah, swim: 'row', pec: null };

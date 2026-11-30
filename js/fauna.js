@@ -19,7 +19,7 @@ export const UPRIGHT = { 325: [1, 0.35], 326: [1, 0.35], 452: [1, 0.3], 500: [1,
 // (into the current), the sea toad and the batfish sit on their fins, the blobfish and the flatfish lie. The figure is how
 // far its middle is held above the floor, in its own lengths. Each stays where it is; disturbed, it swims off as any fish
 // does and settles again where it stops.
-export const STAND = { 110: 0.30, 2110: 0.30, 507: 0.30, 454: 0.20, 455: 0.05, 451: 0.12, 514: 0.12, 107: 0.14, 63: 0.04, 64: 0.04, 65: 0.04, 66: 0.04, 306: 0.04, 307: 0.04, 308: 0.04, 309: 0.04 };
+export const STAND = { 110: 0.30, 2110: 0.30, 507: 0.30, 454: 0.20, 455: 0.05, 451: 0.12, 514: 0.12, 107: 0.14, 63: 0.04, 64: 0.04, 65: 0.04, 66: 0.04, 67: 0.04, 306: 0.04, 307: 0.04, 308: 0.04, 309: 0.04 };
 const SWIMMERS = SPECIES.filter((s) => isSwimHab(s.v.hab));
 
 // Bait schools by depth. Lanternfish migrate: deep by day, near the surface at night.
