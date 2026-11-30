@@ -552,7 +552,7 @@ export class Renderer {
     }
     // distant parallax silhouettes (slope / cliffs far behind)
     this.drawFar(g, S, Sy, dayEff);
-    REEF.drawFar(ctx, g, cam, S, Sy, ppm, W, (d) => this.veilFor(d), dayEff ?? 1); /* (7.30.0) a far ridge of reef behind the play */
+    REEF.drawFar(ctx, g, cam, S, Sy, ppm, W, (d) => this.veilFor(d), dayEff ?? 1, H); /* (7.30.0) a far ridge of reef behind the play */
     this.drawBgAnimals(g, ppm, t); // (7.13.0, owner) far animals for depth
     // something very large, very far away
     if (g.farShadow && g.farShadow.fade > 0) {
@@ -1500,7 +1500,7 @@ export class Renderer {
     }
     ctx.stroke();
     // ---- marine snow ----
-    REEF.drawNear(ctx, g, cam, S, Sy, ppm, this.W, this.H); /* (7.30.0) tall dark shapes close to the screen */
+    REEF.drawNear(ctx, g, cam, S, Sy, ppm, this.W, this.H, (d) => this.veilFor(d)); /* (7.30.0) tall dark shapes close to the screen */
     this.drawSnow(g, S, Sy, ppm, x0, x1, y0, y1);
     // ---- foam on the crests of storm waves ----
     if (g.waveBoost > 0.12 && horizon > -60 && horizon < H + 40) {

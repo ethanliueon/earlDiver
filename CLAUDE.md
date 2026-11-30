@@ -1184,6 +1184,14 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   off). Canvas notes: 'destination-in' wipes the whole canvas outside what is drawn; canvas blur does not exist on iOS,
   so soft pictures are blurred in the bake. Not done: the middle layer; the zones below 40 m (their decoration still
   stands one by one); kelp (118, 119) is still cut for the +1 Kelp resource.
+- (7.30.1, owner, with lines drawn on a screenshot; branch `claude/reef-pilot`) **Layers are ground, not objects.** A far
+  strip of silhouettes left a gap of open water under it, and lone near shapes read as shadows. Now three grounds
+  (js/reef.js `ground`): a far seabed, solid, following the play floor's own line 0.45-1.75 m above it (so no water shows
+  between), drawn whole on its own canvas and laid in at 0.4 so land and reef are one faint tone (opaque it went cyan);
+  the play floor; and a near bank 0.8-1.7 m BELOW the play floor's line (it may only ever cover bare sand, never an
+  animal standing on the floor), dark sand in shade with dark soft reef along its crest. Each has a slow swell of its
+  own that slides at its layer's pace (0.55 and 1.45). Reef only (inReef); the 7.30.1 once promised for moving floor
+  animals is now the next version after this.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

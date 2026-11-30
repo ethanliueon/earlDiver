@@ -17,14 +17,28 @@ export function drawPieces(ctx, W, S, Sy, ppm, x0, x1, veilFor) { if (!W.reef ||
     const V = veilFor(p.y), c = tinted(e, V.band, V.col, V.a), u = ppm / INDEX.px * p.scale, sl = Math.atan2(W.floorAt(p.x + 2) - W.floorAt(p.x - 2), 4) * 0.8;
     ctx.save(); ctx.translate(S(p.x), Sy(p.y)); ctx.rotate(sl); ctx.scale(p.flip, 1); ctx.drawImage(c, -m.w / 2 * u, -m.gy * u, m.w * u, m.h * u); ctx.restore(); } }
 
-// a layer nearer or further than the play: its things stand along the floor's own line, but pass by faster (near) or
-// slower (far) than the floor does. par: its pace against the camera's; lift: how far its feet stand above the floor line
+// (7.30.1, owner, with his own lines drawn on a screenshot: "there's a gap ... we are missing the closer one, the third
+// layer") **Three grounds, not objects**: a far seabed behind the play, the play's own floor, and a near bank in front
+// of it. The far and near grounds are solid land that follows the play floor's own line (the far one a little above it,
+// so no water shows between them; the near one always below it, so it only ever covers bare sand and never an animal
+// standing on the floor), each with a slow swell of its own that slides by at its layer's pace (far 0.55 of the
+// camera's, near 1.45), and with reef standing along its crest.
+let farC = null;
+const noise = (x) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash(i) * (1 - u) + hash(i + 1) * u; };
+const sstep2 = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const inReef = (d) => sstep2(1, 3, d) * (1 - sstep2(REEF_D, REEF_D + 8, d));
+const mix3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+// one ground: its line across the screen (every 16 px), from the play floor's line moved by off(layer x, depth) metres
+function ground(W, cam, ppm, Wpx, par, off) { const pts = []; for (let sx = -16; sx <= Wpx + 16; sx += 16) { const xw = cam.x + (sx - Wpx / 2) / ppm, lx = cam.x + (sx - Wpx / 2) / (ppm * par), d = (W.floorAt(xw - 3) + W.floorAt(xw) + W.floorAt(xw + 3)) / 3; pts.push([sx, d + off(lx, d), d]); } return pts; }
+const lineAt = (pts, sx) => { const k = Math.min(pts.length - 2, Math.max(0, Math.floor((sx + 16) / 16))), a = pts[k], b = pts[k + 1], t = (sx - a[0]) / 16; return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
 const along = (cam, ppm, Wpx, par, step, fn) => { const half = Wpx / ppm / 2 / par + step, i0 = Math.floor((cam.x - half) / step), i1 = Math.ceil((cam.x + half) / step); for (let i = i0; i <= i1; i++) fn(i, (i + hash(i) * 0.6) * step); };
-export function drawFar(ctx, g, cam, S, Sy, ppm, Wpx, veilFor, day) { const W = g.world; if (!cam || !ready() || day < 0.15) return; const par = 0.55;
-  along(cam, ppm, Wpx, par, 21, (i, lx) => { const xw = cam.x + (lx - cam.x) * par, d = W.floorAt(xw); if (d < 2 || d > REEF_D + 6) return; const k = Math.abs(i) % INDEX.f.length, m = INDEX.f[k], e = img('f' + k); if (!e) return;
-    const sl = W.floorAt(xw + 5) - W.floorAt(xw - 5); if (Math.abs(sl) > 3.2) return; /* only over gentle ground: on a steep face a ridge behind it cannot stand */
-    const V = veilFor(d), c = tinted(e, 'f' + V.band, V.col, 0.62), u = ppm / m.px * 0.36; ctx.globalAlpha = 0.55 * Math.min(1, day * 1.4) * Math.min(1, (REEF_D + 6 - d) / 10);
-    ctx.save(); ctx.translate(S(xw), Sy(d - 0.9)); ctx.rotate(Math.atan2(sl, 10)); ctx.drawImage(c, -m.w / 2 * u, -m.gy * u, m.w * u, m.h * u); ctx.restore(); }); ctx.globalAlpha = 1; }
-export function drawNear(ctx, g, cam, S, Sy, ppm, Wpx, Hpx) { const W = g.world; seen.near = 0; if (!cam || !ready() || g.reefNear === false) return; const par = 1.45;
-  along(cam, ppm, Wpx, par, 13, (i, lx) => { if (hash(i * 3.7) < 0.3) return; const xw = cam.x + (lx - cam.x) * par, d = W.floorAt(xw); if (d < 2.5 || d > REEF_D) return; const k = Math.floor(hash(i * 1.9) * INDEX.n.length), m = INDEX.n[k], e = img('n' + k); if (!e) return;
-    if (Math.abs(W.floorAt(xw + 3) - W.floorAt(xw - 3)) > 2.2) return; const u = ppm / INDEX.px * 0.8, fy = Sy(d + 2.7); if (fy - m.gy * u > Hpx) return; /* its foot well under the floor's line: only its top stands in front of the sand, never over the open water where fish are tapped */ seen.near++; ctx.globalAlpha = 0.86; ctx.drawImage(e.im, S(xw) - m.w / 2 * u, fy - m.gy * u, m.w * u, m.h * u); }); ctx.globalAlpha = 1; }
+export function drawFar(ctx, g, cam, S, Sy, ppm, Wpx, veilFor, day, Hpx) { const W = g.world; if (!cam || !ready() || day < 0.15) return; const par = 0.55, dc = W.floorAt(cam.x); if (inReef(dc) < 0.02 && inReef(W.floorAt(cam.x - 12)) < 0.02 && inReef(W.floorAt(cam.x + 12)) < 0.02) return;
+  const pts = ground(W, cam, ppm, Wpx, par, (lx, d) => -(0.45 + 1.0 * noise(lx / 11) + 0.3 * noise(lx / 3.7)) * inReef(d)), V = veilFor(Math.max(2, dc)), col = mix3([176, 184, 180], V.col, 0.8);
+  const fc = farC || (farC = document.createElement('canvas')); if (fc.width !== Wpx || fc.height !== Hpx) { fc.width = Wpx; fc.height = Hpx; } const main = ctx; ctx = fc.getContext('2d'); ctx.clearRect(0, 0, Wpx, Hpx); /* the far ground whole on its own canvas, then laid in faintly: its land and its reef one tone, no doubled overlap */
+  ctx.fillStyle = `rgb(${col[0] | 0},${col[1] | 0},${col[2] | 0})`; ctx.beginPath(); ctx.moveTo(-16, Hpx + 4); for (const q of pts) ctx.lineTo(q[0], Sy(q[1])); ctx.lineTo(Wpx + 16, Hpx + 4); ctx.fill();
+  along(cam, ppm, Wpx, par, 17, (i, lx) => { const sx = Wpx / 2 + (lx - cam.x) * ppm * par, L = lineAt(pts, sx); if (inReef(L[1]) < 0.5) return; const k = Math.abs(i) % INDEX.f.length, m = INDEX.f[k], e = img('f' + k); if (!e) return; const c = tinted(e, 'f' + V.band, V.col, 0.8), u = ppm / m.px * 0.36; ctx.drawImage(c, sx - m.w / 2 * u, Sy(L[0] + 0.25) - m.gy * u, m.w * u, m.h * u); }); main.globalAlpha = 0.40 * Math.min(1, day * 1.4); main.drawImage(fc, 0, 0); main.globalAlpha = 1; }
+export function drawNear(ctx, g, cam, S, Sy, ppm, Wpx, Hpx, veilFor) { const W = g.world; seen.near = 0; if (!cam || !ready() || g.reefNear === false) return; const par = 1.45, dc = W.floorAt(cam.x); if (inReef(dc) < 0.02 && inReef(W.floorAt(cam.x - 8)) < 0.02 && inReef(W.floorAt(cam.x + 8)) < 0.02) return;
+  const pts = ground(W, cam, ppm, Wpx, par, (lx, d) => 0.8 + 0.65 * noise(lx / 13) + 0.25 * noise(lx / 4.3) + (1 - inReef(d)) * 9); if (!pts.some((q) => Sy(q[1]) < Hpx)) return;
+  const V = veilFor(Math.max(2, dc)), col = mix3(V.col, [30, 40, 34], 0.80) /* dark sand in shade, not deep water */, css = `${col[0] | 0},${col[1] | 0},${col[2] | 0}`;
+  along(cam, ppm, Wpx, par, 6.5, (i, lx) => { if (hash(i * 3.7) < 0.25) return; const sx = Wpx / 2 + (lx - cam.x) * ppm * par, L = lineAt(pts, sx); if (inReef(L[1]) < 0.5) return; const k = Math.floor(hash(i * 1.9) * INDEX.n.length), m = INDEX.n[k], e = img('n' + k); if (!e) return; const u = ppm / INDEX.px * (0.42 + 0.3 * hash(i * 5.3)), fy = Sy(L[0] + 0.2); if (fy - m.gy * u > Hpx) return; seen.near++; ctx.drawImage(e.im, sx - m.w / 2 * u, fy - m.gy * u, m.w * u, m.h * u); });
+  for (const [dy, a] of [[-3, 0.35], [0, 0.6], [3, 1]]) { ctx.fillStyle = `rgba(${css},${a})`; ctx.beginPath(); ctx.moveTo(-16, Hpx + 4); for (const q of pts) ctx.lineTo(q[0], Sy(q[1]) + dy); ctx.lineTo(Wpx + 16, Hpx + 4); ctx.fill(); } /* its edge a little soft: three passes a few pixels apart */ }
