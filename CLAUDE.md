@@ -664,6 +664,28 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   splayed in front of the face, keeled plates with thorns, a torn tail, an ember-lit groove. The humpback anglerfish (513) has
   its own painting (a black globe, a steep huge mouth of needle teeth, one small bulb), so the Anglerfish stays unlike it.
   Look at a reference for every animal before painting it, and name it in the painter's comment.
+- (7.17.5, owner: "use reference images"; more care; more variety of shape) **A painter starts from a downloaded photograph,
+  looked at, never from memory**: the scratchpad's refs/ folder (Wikimedia Commons is allowed in this environment:
+  `https://commons.wikimedia.org/wiki/Special:FilePath/<File name>` without a width; its search API rate-limits, so fetch
+  slowly), or the owner's own picture. The fangtooth and the humpback anglerfish were redone that way: the fangtooth is a
+  tall box of a head on an evenly tapering body (never an egg), pale strap jaw bones round a steep mouth, struts fanning
+  over the gill cover, thin needle teeth, a low dorsal with free ray tips; the humpback is mostly head, its lower jaw a
+  scoop thrust forward and up, glassy black lumpy skin with pore lines and throat pleats, curved amber-tipped teeth, a stiff
+  rod, thin smoky fins with clear rays (relief's `gloss` sets how wet a skin shines). The Fangtooth (legend): no horns or
+  tusks; its plates lie along the lateral line's own slope, the line a seam between two rows, in the hide's own browns.
+  Details on one animal must agree with each other (rows, lines and fins share one slope; added parts take their colour
+  from the animal). **Twelve deep body shapes are to be drawn, each from a reference** (globe with a scoop jaw; box head on
+  a taper; barrel with a dome; needle with a huge head; whip with a sack mouth; hatchet blade; slim big-eyed torpedo;
+  tadpole; ribbon eel; soft flabby wedge; lobed heavy body; pike with a sail), legends and oddities custom on top. Still
+  breaking the legend rule: the Barreleye (104) is the ordinary one with extras.
+- (7.17.6, owner) **Teeth fit the jaw**: every tooth is rooted at a place along its jaw bone or lip (a point on that curve),
+  and the bone or lip is painted over the roots; a tooth afloat in the mouth's dark is a bug. **The Anglerfish (legend, 100)
+  has its own painting** (paintAnglerLegend): a wedge, not the humpback's globe: plated angular brow, a hump under thick
+  back-swept spines, a long undershot jaw with a cage of needle fangs outside the mouth, a long arched rod to a mid-sized
+  bulb trailing three lit threads, a forked lit barbel under the chin, lines of light pores, a torn fan tail. Its light is
+  pale bone green, never electric blue. A lure is a real light: it is in the painting's glow list, so it shines by itself in
+  the rooms and is the animal's point of light in the sea; the humpback's bulb is larger than before, the legend's smaller
+  than the old pearl.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

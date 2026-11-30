@@ -54,7 +54,7 @@ function model(sp) {
     return R.mesh(sheet((k) => [A0[0] + (T[0] - A0[0]) * k, A0[1] + (T[1] - A0[1]) * k + 0.03 * Math.sin(k * Math.PI), A0[2] + (T[2] - A0[2]) * k], (k) => [B0[0] + (T[0] - B0[0]) * k, B0[1] + (T[1] - B0[1]) * k - 0.03 * Math.sin(k * Math.PI), B0[2] + (T[2] - B0[2]) * k], 8, () => 0.15, 0.03)); }); }
   if (PD && A.glow && A.glow.length && !M.org) { const leg = sp.id >= 2000 ? 1.3 : 1; M.org = true; /* (7.17.1) its painted organs are its lights in the sea: [along, across, size, group, colour] in the body's own lengths */
     if (!sp.v.glow) { const c = (A.glow.find((q) => q[3]) || [])[3] || [150, 200, 236]; sp.v.glow = '#' + c.map((n) => n.toString(16).padStart(2, '0')).join(''); } /* (7.17.3) a painting with light organs makes its animal one that glows in the sea */
-    setPainted(sp, A.glow.map(([u, v, r, col]) => [(0.5 - u) * A.span, (v - 0.5) * A.aspect * A.span, clamp(r * 90, 0.4, 1.3) * leg, r > 0.009 ? 2 : 0, col || null])); }
+    setPainted(sp, A.glow.map(([u, v, r, col]) => [(0.5 - u) * A.span, (v - 0.5) * A.aspect * A.span, clamp(r * A.span * (sp.len || 0.3) / 0.017, 0.4, 4) * leg, r > 0.009 ? 2 : 0, col || null] /* (7.17.6) a point as large as the organ really is on this animal: a big animal's lure is a real light, a small fish's organ a pinprick */)); }
   MODELS.set(sp.id, M);
   if (MODELS.size > MAX) { let old = null; for (const [k, q] of MODELS) if (q !== M && (!old || q.used < old[1].used)) old = [k, q]; if (old) { R.free(old[1].h); R.free(old[1].hFar); R.freeTex(old[1].tex); R.freeTex(old[1].nrm); if (old[1].pec) old[1].pec.forEach(R.free); MODELS.delete(old[0]); } }
   return M;

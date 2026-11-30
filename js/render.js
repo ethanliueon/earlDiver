@@ -4756,7 +4756,8 @@ export class Renderer {
         let k = p[5] ? lv * Math.max(eye, 0.85 * (1 - 0.88 * HUSH)) * gain / (1 + 2.5 * this.litAt(x, y)) : lv * eye * gain / (1 + 9 * this.litAt(x, y)); if (k < 0.02) continue; /* (7.17.1) a legend's lights hold against the eye's setting and a lamp */
         if (k > 0.6 && ++bright > 40) k = 0.6; // never a blaze: only a few bright flashes at once
         const core = Math.max(0.7 + 0.45 * ed, ppm * 0.017 * sz * (1 + 0.35 * ed)), hr = Math.max(1.5 + 1.2 * ed, ppm * 0.055 * sz * (1 + 0.4 * ed));
-        ctx.fillStyle = rgbStr(col, Math.min(0.5, 0.42 * k)); ctx.beginPath(); ctx.arc(x, y, hr, 0, TAU); ctx.fill(); // the faintest halo
+        if (sz > 1.4) halo(x, y, hr * 1.7, col, Math.min(0.85, 0.75 * k)); /* (7.17.6) a large light (a big animal's lure): its glow falls away softly, never a flat disc */
+        else { ctx.fillStyle = rgbStr(col, Math.min(0.5, 0.42 * k)); ctx.beginPath(); ctx.arc(x, y, hr, 0, TAU); ctx.fill(); } // the faintest halo
         ctx.fillStyle = rgbStr(mixRgb(col, [255, 255, 255], 0.5), Math.min(1, 1.15 * k)); ctx.beginPath(); ctx.arc(x, y, core, 0, TAU); ctx.fill(); // the point itself
         if (k > 0.8 && sz >= 1.2) halo(x, y, ppm * 0.6, col, 0.07 * Math.min(1.6, k)); // only a strong flash lights the water round it
       }
