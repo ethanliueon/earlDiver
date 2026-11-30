@@ -916,6 +916,16 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   animal (the first herring and sardine came out half as deep as they are). The rest of the open ocean: Herring 48,
   Sardine 49, Anchovy 50, Flyingfish 47, Rainbow Runner 263, Amberjack 264, Pilot Fish 265, Remora 266 and Ocean
   Sunfish 46 (both from descriptions), Saury 267, Houndfish 268, and the Tarpon 38. Painted: 220 of 579.
+- (7.20.1-7.20.3) Reef fish through `plan`, three sheets of twelve, each from its photograph (sheets reef1-reef3 in the
+  scratchpad's refs/): damselfish (27, 28, 204, 205, 206), Royal Gramma 17, Lyretail Anthias 233, French Grunt 29,
+  snappers (30, 224, 225, 226); groupers (31, 32, 33, 34, 227, 228; `grouper`), parrotfish (13, 14, 215, 216;
+  `parrot`), Humphead Wrasse 15, Hogfish 214; wrasses (210-213; `wrasse`), triggerfish (20, 21, 22, 217, 218;
+  `trig`), Harlequin Sweetlips 223, Squirrelfish 229, Bigeye 231. Helpers: `OVAL`, `GROUPER`, `WRASSE`, `TRIG`
+  outlines; `bars`, `wash`, `blotch`, `spots`. Painted: 256 of 579. Reef fish still on old drawings: the angelfish
+  and Moorish idol (4, 5, 189-193), unicornfish and sailfin tang (201, 203), boxfish, cowfish and puffers (18, 19,
+  219-222), morays and eels (23-26, 240-242), barracuda and trevallies (35-37), lionfish, stonefish, scorpionfish and
+  frogfish (10, 11, 12, 245-247), small gobies and blennies (9, 234-238), sweeper 230, drum 232, batfish 239,
+  trumpetfish and cornetfish (243, 244). Then Sharks & Rays (49), Seahorses (12), and everything not fish-shaped.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
