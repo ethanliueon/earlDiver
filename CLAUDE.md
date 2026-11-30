@@ -737,6 +737,21 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   or as a grin: on the hatchetfish each is its own dark upright flask with a dull violet lens, never a band. Bodies are
   never one flat pale colour: uneven tarnish and mottling. Sub: the second lamp (under the bow) has its own beam in the
   water and the two beams run into one another (a soft flood between them). Painted: 67 of 579.
+- (7.18.2, owner: slow down; one fish at a time, with real effort; the rushed first batch looked cartoonish and mechanical)
+  **The standard for a painted fish is paintHatchetLovely** (a3d_paint.js; its photograph is in the scratchpad's refs/): its
+  own outline from its own photograph with corners where the animal has them; a mouth built of its parts (both jaw bones,
+  a lip, the teeth that species has, rooted on the bone); the open gap between the jaws CUT OUT of the picture
+  ('destination-out': the water shows through it in the game; `jaws` does this) and never a black patch; light organs as
+  they are on the animal (the hatchetfish's: tall uneven windows of grey-violet glass standing in the keel's black, a small
+  point of light low in each: never sockets, bulbs, a band, or anything that reads as teeth or a grin); head bones, cheek
+  plates, gill cover; a body never one flat colour. **Fins are spindly** (`rayFin`): separate fine rays, uneven and free at
+  the tips, a faint clear web only: never a smooth thick filled shape; deep-sea fish look irregular and jagged. The
+  renderer now keeps a part-clear picture part clear (a3d_gl.js: the picture is taken premultiplied, its alpha is the
+  pixel's coverage; no cut at a half). The silver and giant hatchetfish went back to their old drawings until each is
+  painted from its own photograph. Everything else from the rushed batch (paintTorpedo, paintGrenadier, paintEel,
+  paintGulper families) is to be redone one fish at a time to this standard. **Sub lights (owner, twice):** a fan of light
+  from the nose lamp itself joins the forward beam and the lower one (light map and haze), so no dark wedge stands between
+  them at the bow; checked on the first sub. `stage(depth, { sub: true, hull: n })` picks the sub.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

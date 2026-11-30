@@ -3911,7 +3911,7 @@ function stageAt(depth, o = {}) {
   applySuit(e, P); e.o2Max = airMax(P); e.o2 = e.o2Max; /* (7.17.8, owner) the gear must reach him: a suit put on after the dive began did nothing (he was shown crushed in a starter suit), and his air is `o2` */
   e.y = depth; e.vx = e.vy = 0; e.lampWanted = o.lamp !== false; e.lampAuto = false; g.pressWarned = false;
   if (o.sub) { // (7.17.10, owner: test the deep in the right sub) the deepest hull, at this depth, him aboard, its lamps as asked
-    tlv(P, 'tHull'); P.tlv.tHull = 99; const sub = g.sub; applySub(sub, P); sub.x = e.x; sub.y = depth; sub.vx = sub.vy = 0; sub.docked = false; sub.imploded = false; sub.o2 = sub.o2V; if (sub.hull !== undefined) sub.hull = 1; sub.lightsOn = o.lamp !== false; e.inSub = true; e.x = sub.x; e.y = sub.y; }
+    tlv(P, 'tHull'); P.tlv.tHull = o.hull ?? 99; /* o.hull: which sub (0 the first .. the deepest by default) */ const sub = g.sub; applySub(sub, P); sub.x = e.x; sub.y = depth; sub.vx = sub.vy = 0; sub.docked = false; sub.imploded = false; sub.o2 = sub.o2V; if (sub.hull !== undefined) sub.hull = 1; sub.lightsOn = o.lamp !== false; e.inSub = true; e.x = sub.x; e.y = sub.y; }
   return { x: e.x, y: e.y, suit: wornInst(P, 'suit') && wornInst(P, 'suit').id, sub: o.sub ? g.sub.ratedV : 0 };
 }
 window.__earl = { stage: (d, o) => stageAt(d, o), die: (c, k) => die(c, k), get g() { return g; }, get touch() { return touch; }, get profile() { return profile; }, set profile(p) { profile = p; }, newProfile, startRun, renderer, SPECIES_BY_ID, ui, step: (dt) => update(dt), keys, pressed, hud, leaveSub: () => leaveSub(), boardDeck: () => boardDeck(), tapFish: (x, y) => tapFish(x, y), say: (t, at) => say(t, at) };

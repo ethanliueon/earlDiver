@@ -92,8 +92,8 @@ void main() {
       alb = mix(alb, vec3(0.90, 0.82, 0.76), inner * 0.55 + row * inner * 0.45);
     }
   } else if (uMode < 2.5) {     // a painted animal: its picture, its own surface relief
-    vec4 t = texture2D(uTex, vUV, -0.9); if (t.a < 0.5) discard; /* (7.17.0) a step sharper than the mip the size asks for: small in the sea, its marks blurred away */
-    alb = t.rgb; a = 1.0;
+    vec4 t = texture2D(uTex, vUV, -0.9); if (t.a < 0.06) discard; /* (7.18.2, owner: thin, almost clear fins) a part painted part see-through stays so: its alpha becomes coverage (below), no longer cut at a half */ /* (7.17.0) a step sharper than the mip the size asks for: small in the sea, its marks blurred away */
+    alb = t.rgb / max(t.a, 0.06); a = smoothstep(0.06, 0.92, t.a);
     if (uLod < 1.5) { /* (7.17.2, owner) far: the picture on the body's plain shape, no fine relief, sheen or light organs to work out */
     vec3 nm = texture2D(uNrm, vUV).xyz * 2.0 - 1.0; nm.xy *= uDetail; nm = normalize(nm);
     // the relief is painted for the near side; the far side is its mirror
@@ -131,7 +131,8 @@ void main() {
   // (7.17.1, owner) it sits in the water, not on it: its edges turn into the water's colour and the water between dulls it
   col = mix(col, uWater * (0.55 + 0.45 * (N.y * 0.5 + 0.5)), clamp(rim * uRim, 0.0, 0.85));
   col = mix(col, uWater, uHaze);
-  gl_FragColor = vec4(col, a * uAlpha);
+  if (uMode > 1.5 && uMode < 2.5) gl_FragColor = vec4(col * a, a); /* a painted body: premultiplied, its alpha the pixel's coverage (a clear fin shows the water through it) */
+  else gl_FragColor = vec4(col, a * uAlpha);
 }`;
 
 export function makeGL(canvas, clear = false) { // clear: a see-through picture (an animal to lay over another canvas)
@@ -153,7 +154,7 @@ export function makeGL(canvas, clear = false) { // clear: a see-through picture 
     gl.enableVertexAttribArray(A.aPos); gl.vertexAttribPointer(A.aPos, 3, gl.FLOAT, false, S, 0); gl.enableVertexAttribArray(A.aNrm); gl.vertexAttribPointer(A.aNrm, 3, gl.FLOAT, false, S, 12);
     gl.enableVertexAttribArray(A.aUV); gl.vertexAttribPointer(A.aUV, 2, gl.FLOAT, false, S, 24); gl.enableVertexAttribArray(A.aAux); gl.vertexAttribPointer(A.aAux, 2, gl.FLOAT, false, S, 32);
     gl.drawElements(gl.TRIANGLES, h.n, gl.UNSIGNED_SHORT, 0); R.draws++; };
-  R.tex = (src, unit) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+  R.tex = (src, unit) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, unit === 0 ? 1 : 0); /* (7.18.2) the picture (unit 0) is taken premultiplied, so a part see-through part keeps its true colour when the picture is seen small; the relief (unit 1) is not a colour and stays as it is */ gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 0);
     gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); { const ax = gl.getExtension('EXT_texture_filter_anisotropic'); if (ax) gl.texParameterf(gl.TEXTURE_2D, ax.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(ax.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); } /* (7.17.0) the pictures are stretched to squares: without this the long way blurs the short way */ gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
   R.free = (h) => { if (h.vb) gl.deleteBuffer(h.vb); if (h.ib) gl.deleteBuffer(h.ib); };
   R.freeTex = (t) => gl.deleteTexture(t);
