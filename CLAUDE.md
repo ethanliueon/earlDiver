@@ -861,6 +861,19 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   (the scratchpad's sp/todo.mjs), never from memory. Painted: 149 of 579; of the deep fish only the Anglerfish 100
   keeps its old drawing, on purpose. The flatfish (63-66, 306-309), the batfish and the sea toad need a body that lies
   on the floor; the batfish is painted side-on meanwhile.
+- (7.19.0, owner: "build motions, then the rest of the designs") **Each kind moves as it does** (a3d_gl.js, a3d.js,
+  fauna.js). Loose parts trail and ripple: the shell gives every point a looseness (0 on the solid body, rising with
+  its distance from it over fins, rods, crests, oars, barbels), so they lag the body's wave, bob slowly and ripple at
+  their edges instead of turning as one flat sheet (a painter may set `flut`, `rip`, `loose`). The ribbon fish (the
+  Oarfish 54, dealfish 481, crestfish 482) hang head up (fauna.js UPRIGHT) and swim with the back fin (SWIM.ribbon).
+  **fauna.js STAND**: animals that rest on the floor and do not cruise (tripod fish on their stilts, facing one way;
+  sea toad and batfish on their fins; blobfish and flatfish lying): met already resting, their wave all but stopped
+  (`still`), going only when he is nearly on them, settling again where they stop; the tank room holds them the same
+  way. **A flatfish is painted from above, its eyed side, and laid down by the renderer** (`lie` in its PAINTED entry;
+  SWIM.flat: the wave runs through the flat of its body); its still picture shows it nearly from above. The batfish
+  is painted that way too. `wing` (a ray's wingbeat) is in the shader for the rays, not yet used. Test benches in the
+  scratchpad's lab/: strip.cjs (sixteen frames of stroke and turn), diff.cjs (two moments laid over each other in red
+  and cyan: what moved), floor.cjs (named animals put by the diver on the floor or in mid water).
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

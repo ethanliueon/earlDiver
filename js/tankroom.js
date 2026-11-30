@@ -7,7 +7,7 @@
 // catch bag hangs in both rooms, and a fish is dragged from the bag, the tank or a chamber and dropped
 // on a chamber, the open tank or the bag.
 import { SPECIES_BY_ID } from './species.js';
-import { usualDepth } from './fauna.js';
+import { usualDepth, STAND } from './fauna.js';
 import { drawSpecies, speciesBox, fittedIcon } from './creatures_draw.js';
 import { rarityOf, specimenValue, rarityStars, rarityCls, livesOnBottom, isSessile } from './specimens.js';
 import { money } from './economy.js';
@@ -1072,7 +1072,7 @@ export class TankRoom {
     }
     const vit = clamp((s.cond - 0.05) / 0.95, 0, 1), dying = gapOf(g, s, inBag) > SAFE_GAP;
     a.dying = dying; a.vit = vit;
-    { const sp0 = SPECIES_BY_ID[s.id]; if (sp0 && livesOnBottom(sp0)) { // (5.10.8) on the bottom: it rests on the sand and walks slowly along it (corals stay put)
+    { const sp0 = SPECIES_BY_ID[s.id]; if (sp0 && (livesOnBottom(sp0) || STAND[s.id])) { /* (7.19.0) and whatever stands or lies on the floor in the sea */ // (5.10.8) on the bottom: it rests on the sand and walks slowly along it (corals stay put)
       a.y = lerp(a.y, box.y1, Math.min(1, dt * 2)); a.vy = 0; a.roll = 0; a.flipT = 0;
       if (!isSessile(sp0)) { a.retT -= dt; if (a.retT <= 0 || Math.abs(a.tx - a.x) < 3) { a.tx = lerp(x0, x1, Math.random()); a.retT = 4 + Math.random() * 6; }
         const v2 = clamp(a.tx - a.x, -6 * vit, 6 * vit); a.vx = lerp(a.vx, v2, dt * 2); a.x = clamp(a.x + a.vx * dt, x0, x1); if (Math.abs(a.vx) > 0.5) a.want = a.vx > 0 ? 1 : -1; a.face = clamp(a.face + Math.sign(a.want - a.face) * dt * 2, -1, 1); }
@@ -1099,7 +1099,7 @@ export class TankRoom {
   }
   drawFish(ctx, g, s, a, L) {
     const sp = SPECIES_BY_ID[s.id], dead = s.cond <= 0.05;
-    ctx.save(); ctx.translate(a.x, a.y);
+    ctx.save(); ctx.translate(a.x, a.y - (STAND[s.id] && s.cond > 0.05 ? Math.max(0, STAND[s.id] - 0.05) * L : 0)); /* (7.19.0) a standing animal's middle is held up off the sand (its stilts or fins reach it) */
     { const m = ctx.getTransform(), d = Math.min(2, window.devicePixelRatio || 1); (this.seenAt || (this.seenAt = new Map())).set(s, { x: m.e / d, y: m.f / d, L: L * Math.hypot(m.a, m.b) / d }); } // (4.5.0) where it is on screen, for its tag
     if (dead) { ctx.scale(1, -1); ctx.globalAlpha = 0.85; drawSpecies(ctx, sp, L, 0, 0, 0); xEyes(ctx, L, sp); ctx.restore(); return; }
     const f = Math.abs(a.face) < 0.08 ? 0.08 * Math.sign(a.face || 1) : a.face;
@@ -1109,7 +1109,7 @@ export class TankRoom {
     // (7.15.0, owner) a swimming animal is a solid body: it turns through the view (some toward the glass, some away), bends
     // into its turn, swims as its kind does and is lit from above; if the new renderer cannot draw it, the old drawing
     if (a.side === undefined) a.side = Math.random() < 0.5 ? 1 : -1;
-    let done = false; if (A3D.canDraw(sp)) { ctx.save(); ctx.scale(1, Math.abs(sy) < 0.1 ? 0.1 * Math.sign(sy || 1) : sy); done = A3D.draw(ctx, sp, L, { face: a.face, side: a.side, phase: a.phase, vit: a.vit ?? 1, time: this.t, dim: this.dimLight, water: this.dimLight ? [0.04, 0.14, 0.18] : [0.10, 0.34, 0.40], haze: 0.06 + 0.30 * (a.dz ?? (a.dz = Math.random())), rim: 0.75 }); /* (7.17.1) each keeps its own distance behind the glass: further back, more water over it */ ctx.restore(); }
+    let done = false; if (A3D.canDraw(sp)) { ctx.save(); ctx.scale(1, Math.abs(sy) < 0.1 ? 0.1 * Math.sign(sy || 1) : sy); done = A3D.draw(ctx, sp, L, { face: a.face, side: a.side, phase: a.phase, vit: a.vit ?? 1, still: STAND[s.id] ? clamp(1 - Math.abs(a.vx || 0) / 3, 0, 1) : 0, time: this.t, dim: this.dimLight, water: this.dimLight ? [0.04, 0.14, 0.18] : [0.10, 0.34, 0.40], haze: 0.06 + 0.30 * (a.dz ?? (a.dz = Math.random())), rim: 0.75 }); /* (7.17.1) each keeps its own distance behind the glass: further back, more water over it */ ctx.restore(); }
     if (!done) { ctx.scale(-f, Math.abs(sy) < 0.1 ? 0.1 * Math.sign(sy || 1) : sy);
     drawSpecies(ctx, sp, L, a.phase, lerp(0.15, 1, a.vit ?? 1), 0); }
     ctx.restore();

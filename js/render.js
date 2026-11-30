@@ -5,7 +5,7 @@
 import { eyePicture } from './hud.js';
 import { bioPattern, bioLevels, bioStartle, startleAt } from './biolight.js'; // (7.9.18)
 import { X0 as SEA_X0 } from './mapx.js';
-import { UPRIGHT } from './fauna.js';
+import { UPRIGHT, STAND } from './fauna.js';
 import { clamp, lerp, smoothstep, sampleTable, rgbStr, TAU, fbm1, hexToRgb, mixRgb, EARL_SIZE } from './util.js';
 import { drawSpecies, squidState } from './creatures_draw.js';
 import { bodySheet, veiledSheet } from './body_sprites.js';
@@ -655,7 +655,7 @@ export class Renderer {
       const tk = c._yt0 != null ? (t - c._yt0) / dur : 2, face = tk < 1 ? c._yfrom * (1 - 2 * tk * tk * (3 - 2 * tk)) : c.dir > 0 ? 1 : -1;
       const sx = S(c.x), sy = Sy(c.y), lit = this.litAt(sx, sy) > 0.3, V = lit ? null : this.veilFor(c.y); let lamp = null;
       if (lit) { const lx = g.earl.x - c.x, ly = -(g.earl.y - c.y), ll = Math.hypot(lx, ly) || 1; lamp = [lx / ll, ly / ll]; } /* (7.14.0) in a lamp's light: its own colours, its sheen from the lamp's side */
-      const cell = A3D.frameAdd(c.sp, Ld * a3S, { face, side: c._ys || 1, phase: c.phase, vit: c.tired > 0 ? 0.4 : 1, time: t, sea: true, water: a3W, haze: V ? V.a : 0, rim: lit ? 0.25 : 0.7, caus: a3C * clamp(1 - c.y / 45, 0, 1), lamp });
+      const cell = A3D.frameAdd(c.sp, Ld * a3S, { face, side: c._ys || 1, phase: c.phase, vit: c.tired > 0 ? 0.4 : 1, still: c.still || 0, time: t, sea: true, water: a3W, haze: V ? V.a : 0, rim: lit ? 0.25 : 0.7, caus: a3C * clamp(1 - c.y / 45, 0, 1), lamp });
       if (cell) { c._a3 = cell; c._a3f = a3F; c._a3face = face; }
     }
     for (const c of g.fauna.list) {
@@ -791,7 +791,7 @@ export class Renderer {
         else { const edge = aim ? 1 : Math.max(0.2, Math.min(1, Math.abs(ux) * 2.5)); // swinging round past upright it shows edge on
           sqPose = { th }; tg.scale(fl * edge, roll); }
       } else { const fl = A3 ? 1 : B || bP ? (bMir ? -1 : 1) : c.dir > 0 ? -turnK : turnK; tg.scale(fl, roll); }
-      if (c.sp.v.hab === 'floor' && c.y > g.world.floorAt(c.x) - 0.6) {
+      if ((c.sp.v.hab === 'floor' || STAND[c.sp.id]) && c.y > g.world.floorAt(c.x) - 0.6 - (STAND[c.sp.id] || 0) * c.len) { /* (7.19.0) and whatever stands or lies on it */
         // a crab, an octopus, a starfish on the bottom: along the slope under it, not level
         const a = seabedPose(g.world, c.x, Math.max(0.1, c.len * 0.5), true).rot;
         tg.rotate(A3 ? a : c.dir > 0 ? -a : a);

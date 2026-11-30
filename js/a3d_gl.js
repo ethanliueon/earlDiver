@@ -21,22 +21,32 @@ export const pose = (x, y, z, yaw, pitch, roll, s) => M4.mul(M4.trans(x, y, z), 
 const VS = `
 attribute vec3 aPos; attribute vec3 aNrm; attribute vec2 aUV; attribute vec2 aAux; // aAux: x = place along the body 0 nose .. 1 tail (for the swim wave), y = flutter weight (a fin's free edge)
 uniform mat4 uModel, uVP; uniform vec4 uSwim; // phase, amplitude at the tail, at the head, wave number
-uniform float uBend, uFlut, uPulse; uniform mediump float uTime;    // a turn's curl; time; fin flutter; a squid mantle's breathing
+uniform float uBend, uFlut, uPulse, uLoose, uWing; uniform vec2 uRip; uniform mediump float uTime;    // a turn's curl; time; fin flutter; a squid mantle's breathing
 varying vec3 vN, vP, vL; varying vec2 vUV; varying float vSide;
 void main() {
   vec3 p = aPos, n = aNrm; float u = aAux.x;
   // (squid) the mantle draws in as it jets
   p.yz *= 1.0 - uPulse * sin(3.14159 * clamp(u, 0.0, 1.0));
   // the swim: a wave travelling tailward, small at the head, large at the tail; and the C of a turn
-  float amp = uSwim.z + (uSwim.y - uSwim.z) * u * u;
-  float ph = uSwim.w * u - uSwim.x;
-  float dz = amp * sin(ph) + uBend * (u - 0.3) * abs(u - 0.3) * 1.6;
+  // (7.19.0, owner) loose parts (a fin's free edge, a rod, a crest, an oar: aAux.y, 0 at the body .. 1 far out on a thin
+  // part) trail behind the body's wave and swing a little wider; uWing: a ray's wings beat (the wave grows out from
+  // the mid line); uSwim's wave is quietened by the caller for an animal standing still
+  float fw = aAux.y;
+  float amp = (uSwim.z + (uSwim.y - uSwim.z) * u * u) * (1.0 + fw * uLoose * 0.7);
+  float ph = uSwim.w * u - uSwim.x - fw * uLoose * 1.1;
+  float wg = uWing * aPos.y * aPos.y * 9.0 * sin(uSwim.w * 0.6 * u - uSwim.x);
+  float dz = amp * sin(ph) + uBend * (u - 0.3) * abs(u - 0.3) * 1.6 * (1.0 + fw * uLoose * 0.5) + wg;
   float sl = -(2.0 * (uSwim.y - uSwim.z) * u * sin(ph) + amp * uSwim.w * cos(ph) + uBend * 3.2 * abs(u - 0.3)); // d(dz)/dx
   p.z += dz;
   n = normalize(vec3(n.x - sl * n.z, n.y, n.z + sl * n.x));
   // a fin's free edge ripples
-  float fl = aAux.y * uFlut * sin(uTime * 7.0 + aPos.x * 9.0 + aPos.y * 5.0);
+  float fr = min(1.0, aAux.y * 3.0); /* the ripple is full a short way out from the body (a low back fin ripples as much as a long ray) */
+  float fl = fr * uFlut * sin(uTime * uRip.x + aPos.x * uRip.y + aPos.y * 5.0); /* (7.19.0) uRip: the ripple's pace and its wave number along the body (a ribbon fish's back fin: slow, many waves) */
   p += aNrm * fl;
+  // (7.19.0) seen from the side a sideways ripple cannot be seen, so a loose part also sways in the picture's own plane:
+  // its rays lean fore and aft as the ripple passes, and long parts (a rod, an oar, a crest) bob slowly
+  p.y += fr * uFlut * 0.8 * cos(uTime * uRip.x + aPos.x * uRip.y); p.x += fr * uFlut * 0.5 * sin(uTime * uRip.x + aPos.x * uRip.y);
+  p.y += fw * fw * uLoose * 0.022 * sin(uTime * 1.3 + aPos.x * 4.0 + aPos.y * 3.0);
   vec4 w = uModel * vec4(p, 1.0);
   vP = w.xyz; vN = mat3(uModel) * n; vL = aPos; vUV = aUV; vSide = aNrm.z;
   gl_Position = uVP * w;
@@ -210,9 +220,18 @@ export function tubeIndex(n, M = 7) { const idx = []; for (let i = 0; i < n - 1;
 // side its mirror; cells with nothing painted in them are left out
 export function shell(depthAt, alphaAt, { gw = 44, gh = 34, w = 1, h = 0.75, alongOf = (ux) => ux }) {
   const P = [], UV = [], AUX = [], idx = [], NN = [];
+  // (7.19.0, owner) how loose each point is: 0 on the solid body, rising with its distance from it over the thin parts
+  // (fins, rods, crests, oars, barbels), so those trail and ripple instead of turning as one flat sheet with the body
+  const LW = new Float32Array((gw + 1) * (gh + 1)); { const n = gw + 1, big = 1e6, D = new Float32Array(n * (gh + 1)); let zm = 0;
+    for (let j = 0; j <= gh; j++) for (let i = 0; i <= gw; i++) zm = Math.max(zm, Math.abs(depthAt(i / gw, j / gh)));
+    for (let j = 0; j <= gh; j++) for (let i = 0; i <= gw; i++) D[j * n + i] = Math.abs(depthAt(i / gw, j / gh)) > Math.max(0.006, zm * 0.3) ? 0 : big;
+    const dx = w / gw, dy = h / gh, dd = Math.hypot(dx, dy);
+    for (let pass = 0; pass < 2; pass++) { for (let j = 0; j <= gh; j++) for (let i = 0; i <= gw; i++) { const k = j * n + i; let d = D[k]; if (i > 0) d = Math.min(d, D[k - 1] + dx); if (j > 0) d = Math.min(d, D[k - n] + dy); if (i > 0 && j > 0) d = Math.min(d, D[k - n - 1] + dd); if (i < gw && j > 0) d = Math.min(d, D[k - n + 1] + dd); D[k] = d; }
+      for (let j = gh; j >= 0; j--) for (let i = gw; i >= 0; i--) { const k = j * n + i; let d = D[k]; if (i < gw) d = Math.min(d, D[k + 1] + dx); if (j < gh) d = Math.min(d, D[k + n] + dy); if (i < gw && j < gh) d = Math.min(d, D[k + n + 1] + dd); if (i > 0 && j < gh) d = Math.min(d, D[k + n - 1] + dd); D[k] = d; } }
+    for (let k = 0; k < D.length; k++) LW[k] = Math.min(1, Math.max(0, D[k] - 0.003) / 0.09); }
   for (const side of [1, -1]) { const base = P.length / 3;
     for (let j = 0; j <= gh; j++) for (let i = 0; i <= gw; i++) { const ux = i / gw, uy = j / gh, z = depthAt(ux, uy) * side;
-      P.push((0.5 - ux) * w, (0.5 - uy) * h, z); UV.push(ux, uy); AUX.push(alongOf(ux), 0); NN.push(0, 0, side); }
+      P.push((0.5 - ux) * w, (0.5 - uy) * h, z); UV.push(ux, uy); AUX.push(alongOf(ux), LW[j * (gw + 1) + i]); NN.push(0, 0, side); }
     for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { { let any = false; for (let q = 0; q < 16 && !any; q++) any = alphaAt((i + (q % 4) / 3) / gw, (j + Math.floor(q / 4) / 3) / gh) > 0.02; if (!any) continue; } /* (7.16.0) sixteen looks a cell: a thin line (a barbel, a fin ray) crossing it is never dropped */
       const a = base + j * (gw + 1) + i, b = a + gw + 1; if (side > 0) idx.push(a, b, a + 1, a + 1, b, b + 1); else idx.push(a, a + 1, b, a + 1, b + 1, b); } }
   const m = finish(P, UV, AUX, idx, false);

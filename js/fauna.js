@@ -13,8 +13,13 @@ import { clamp, lerp, fbm1, dist, smoothstep } from './util.js';
 // (5.16.0) the deep's ambush hunters do not swim side to side: they hang upright in the water and drift slowly up and
 // down near where they live. [which way the body points: 1 head up (anglers, viperfish), -1 mantle up and arms down (the
 // squids, as filmed), how far they drift up and down]
-export const UPRIGHT = { 325: [1, 0.35], 326: [1, 0.35], 452: [1, 0.3], 500: [1, 0.3], 102: [1, 0.4], 319: [1, 0.4] }; // (7.4.17, owner) the giant and colossal squid no longer hang on end: they cruise level, gently tilted
+export const UPRIGHT = { 325: [1, 0.35], 326: [1, 0.35], 452: [1, 0.3], 500: [1, 0.3], 102: [1, 0.4], 319: [1, 0.4], 54: [1, 0.3], 481: [0.6, 0.25], 482: [0.6, 0.25] /* (7.19.0, owner) the ribbon fish hang head up (the oarfish on end, the dealfish and crestfish leaning), swimming with the back fin */ }; // (7.4.17, owner) the giant and colossal squid no longer hang on end: they cruise level, gently tilted
 
+// (7.19.0, owner) Animals that rest on the floor and do not cruise: the tripod fish stand on their stilts facing one way
+// (into the current), the sea toad and the batfish sit on their fins, the blobfish and the flatfish lie. The figure is how
+// far its middle is held above the floor, in its own lengths. Each stays where it is; disturbed, it swims off as any fish
+// does and settles again where it stops.
+export const STAND = { 110: 0.30, 2110: 0.30, 507: 0.30, 454: 0.20, 455: 0.05, 451: 0.12, 514: 0.12, 107: 0.14, 63: 0.04, 64: 0.04, 65: 0.04, 66: 0.04, 306: 0.04, 307: 0.04, 308: 0.04, 309: 0.04 };
 const SWIMMERS = SPECIES.filter((s) => isSwimHab(s.v.hab));
 
 // Bait schools by depth. Lanternfish migrate: deep by day, near the surface at night.
@@ -846,12 +851,16 @@ export class Fauna {
         // Not predators, big animals, drifters or animals hanging upright; reef residents dart into their holes instead.
         // The tutorial's fish (earl.calm) never flee
         if (!earl.calm && !c.predator && c.len < 1.5 && c.sp.v.hab !== 'drift' && !UPRIGHT[c.sp.id] && !c.photoFlee) {
-          const R = (earl.inSub ? 5 : earl.lampOn ? 4.5 : 1.8) + c.len * 0.5;
+          const R = ((earl.inSub ? 5 : earl.lampOn ? 4.5 : 1.8) + c.len * 0.5) * (STAND[c.sp.id] && c.still > 0.5 ? 0.3 : 1); /* (7.19.0) an animal lying still on the floor trusts its stillness: it goes only when he is nearly on it */
           if (de < R) { if (c.home && c.hide) c.hideT = Math.max(c.hideT || 0, 2.5); else if (!(c.fleeT > 0.05)) { /* (7.9.20, owner) never a set amount: each flight its own pace (1.3-2x), its own distance (3-20 m) and a heading a little off straight away */ const k = rng.range(1.3, 2), dist = rng.range(3, 20); c.fleeSp = Math.max(0.6, (c.cruise || c.speed || 1) * k); c.fleeT = dist / c.fleeSp; c.fleeFrom = { x: earl.x + rng.range(-1.6, 1.6), y: earl.y + rng.range(-1.6, 1.6) }; if (c.sp.v.s === 'squid' && (c.sp.id !== 148 || rng() < 0.15)) (this.inks || (this.inks = [])).push({ x: c.x, y: c.y, len: c.len, a: Math.atan2(c.y - earl.y, c.x - earl.x) }); /* (7.11.2, owner) a startled squid inks as it flees (squids.js inkBurst); a Humboldt seldom */ } }
         }
         if (c.photoFlee) { const fd = Math.sign(c.x - earl.x) || 1; c.dir = fd; ax = (fd * Math.max(3, c.len * 2.5) - c.vx) * 3; ay = (-0.3 - c.vy) * 2; } // (5.16.0) photographed: away, quickly
         const U = c.photoFlee ? null : UPRIGHT[c.sp.id];
         if (U) { const t0 = (c.uT = (c.uT || c.wob * 10) + dt); ax = -c.vx * 2.2; ay = (Math.sin(t0 * 0.22) * U[1] - c.vy) * 1.6; } // (5.16.0) hanging upright, drifting up and down
+        { const SD = STAND[c.sp.id]; /* (7.19.0) see STAND */
+          if (SD && !c.photoFlee && !(c.fleeT > 0)) { const ty0 = W.floorAt(c.x) - Math.max(0.05, SD * c.len); const first = c.still === undefined; if (first) { c.y = ty0; c.vy = 0; c.vx = 0; c.still = 1; } /* it is met already resting */ const dy0 = ty0 - c.y, on = Math.abs(dy0) < 0.12 + 0.08 * c.len;
+            ax = -c.vx * (on ? 6 : 1.5); ay = (clamp(dy0, -1.5, 1.5) * 1.2 - c.vy) * 3; if (Math.abs(dy0) < 0.6) c.y += dy0 * Math.min(1, dt * 3); /* the last of the way it settles, eased */ c.still = lerp(c.still || 0, on ? 1 : 0.15, Math.min(1, dt * 2.5)); if (on && (c.sp.v.s === 'tripod' || c.sp.v.s === 'siltwalker')) c.dir = -1; c.tx = c.x; c.ty = ty0; }
+          else if (SD) c.still = lerp(c.still || 0, 0, Math.min(1, dt * 4)); }
         if (earl.legends && earl.legends.has('magnetic') && !c.predator) {
           const R = c.rk || (c.rk = (rarityOf(c.sp) || {}).id || 'common'), mx = earl.x, my = earl.y /* (in the sub he is where she is) */, dm = dist(c.x, c.y, mx, my);
           if ((R === 'exotic' || R === 'legendary') && dm < 50 && dm > (earl.inSub ? 6 : 1.6)) { ax += (mx - c.x) / dm * 1.6; ay += (my - c.y) / dm * 1.2; }
@@ -913,7 +922,7 @@ export class Fauna {
           if (!school) c.dir = side;
         }
       }
-      if (c.y > fl - 1.2) ay -= 8;
+      if (c.y > fl - 1.2 && !(STAND[c.sp.id] && !(c.fleeT > 0) && !c.photoFlee)) ay -= 8; /* (7.19.0) not what is settling onto the floor */
       if (c.y < surf + 0.6) ay += 6;
       if (!school && !c.home) {
         if (c.sp.v.hab === 'reef' && fl - c.y > 10) ay += 1.5;
@@ -951,7 +960,7 @@ export class Fauna {
         // Bottom-dwellers (crabs, rays on the sand, corals...) are left where they live.
         const bot = c.onBottom ?? (c.onBottom = livesOnBottom(c.sp));
         const hb = c.sp.v.hab; // (7.9.25, owner) the floor's own swimmers glide along the bottom (they were held exactly 3 m up: a floating line over the slope); fish of the bottom's edge keep about 1.2 m
-        if (!bot && hb !== 'floor-swim' && hb !== 'drift-low') {
+        if (!bot && !STAND[c.sp.id] && hb !== 'floor-swim' && hb !== 'drift-low') {
           const surfY = (this.surfY ? this.surfY(c.x) : 0), clr = Math.max(0.6, Math.min(hb === 'demersal' ? 1.2 : 3, (fl - surfY) / 3));
           const under = c.y - (fl - clr); if (under > 0) { c.vy -= Math.min(6, under * 4) * dt * 3; if (c.vy > 0) c.vy *= 0.8; c.y -= Math.min(under, 1.2 * dt); if (c.ty != null && c.ty > fl - clr) c.ty = fl - clr; }
           for (const sd of [-1, 1]) { const wx = c.x + sd * clr; if (W.floorAt(wx) < c.y + 0.5 || W.rockAt(wx, c.y, 0.3)) { c.vx -= sd * 4 * dt * 3; if (Math.sign(c.vx) === sd) c.vx *= 0.7; if (!school && (c.fleeT > 0 || c.wallT > 0) && c.dir === sd) { c.dir = -sd; c.wallT = 1.2; if (c.fleeFrom) c.fleeFrom = { x: c.x + sd * 3, y: c.y }; } } }
