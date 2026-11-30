@@ -7991,9 +7991,10 @@ pic(495, 900, 780, (K) => { const { x, P, fill, rad, inside, rnd } = K, B = ell(
   fill(B, rad(0.44, 0.42, 0.44, [[0, '#d8c8a0'], [0.6, '#a48c60'], [1, '#5c4c30']])); inside(B, () => { for (let i = 0; i < 70; i++) { const u = 0.16 + rnd() * 0.68, v = 0.22 + rnd() * 0.6, a = rnd() * 6.283, L = 0.05 + rnd() * 0.06; strokeQ(K, [u, v], [u + Math.cos(a) * L - Math.sin(a) * 0.03, v + Math.sin(a) * L + Math.cos(a) * 0.03], [u + Math.cos(a) * L * 2, v + Math.sin(a) * L * 2], 'rgba(50,36,18,0.55)', 9); strokeQ(K, [u, v - 0.012], [u + Math.cos(a) * L - Math.sin(a) * 0.03, v + Math.sin(a) * L + Math.cos(a) * 0.03 - 0.012], [u + Math.cos(a) * L * 2, v + Math.sin(a) * L * 2 - 0.012], 'rgba(236,222,186,0.6)', 4); } grain(K, 3600, 1.5); });
   return { body: B, z: 0.11, gloss: 0.15 }; });
 
-// (7.27.0, owner: "the animals that were painted [from descriptions], just make them 3D versions of what I already had ...
-// some of my earlier flat designs look great: make those 3D, don't reinvent the wheel") These were painted from written
-// descriptions because no photograph could be fetched; each goes back to the owner's own drawing, made solid by the
-// renderer (a3d.js artFromDrawing: the same slant, turn, fin ripple and living light as every other animal).
-// The Common Sole 308 keeps its painting: a flatfish has to be painted from above to lie on the floor.
-for (const id of [530, 287, 292, 270, 266, 46, 230, 232, 26, 243, 244, 463, 464, 548, 341, 343, 552]) delete PAINTED[id];
+// (7.27.1, owner: for the game's own undocumented species, "make them 3D versions of what I already had ... don't reinvent
+// the wheel"; and: "if it feels like a step back, tell me, don't blindly follow me") Each of the twelve was laid beside
+// the owner's drawing made solid (the scratchpad's lab/cmp.cjs). Where his drawing is the stronger animal it is used,
+// made solid by the renderer; where the new painting is plainly better, or carries a posed walk or swim his flat
+// drawing cannot, it stays: the Banded Glow Eel 499 (its bands), Nodule-armoured Crab 502 (it walks), Vent Skate 503
+// (a real ray's shape, laid down), Falling-star Squid 506 (posed), Silt-walking Tripodfish 507, Steadylight Dragonfish 508.
+for (const id of [498, 500, 501, 504, 505, 509]) delete PAINTED[id];

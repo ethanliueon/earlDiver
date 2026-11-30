@@ -1106,17 +1106,19 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   flippers or a bell. Still open, in this order: the sea spider's walk; a tube worm's plume snapping in when he is close;
   flashes of living light drawing hunters; the weak paintings named in 7.24.1; a look at each posed animal in the sea
   itself (so far judged on the bench and in a few sea shots); the owner's `?fps` figures from the phone, then the lag work.
-- (7.27.0, owner: "the reef fish are fine ... the biggest concern right now is making things WebGL 3D ... slanting them
+- (7.27.0-7.27.1, owner: "the reef fish are fine ... the biggest concern right now is making things WebGL 3D ... slanting them
   slightly, making their fin waving patterns and bioluminescence markers look realistic ... some of my earlier flat designs
   look great: make those 3D or 2.5D, don't reinvent the wheel"; lag is no longer a concern; game logic can wait) **Priority:
-  every animal through the WebGL renderer, on its slant, fins rippling, living light right. Where no good painting exists,
-  the owner's own drawing is made solid (a3d.js artFromDrawing), not repainted.** The seventeen animals painted from written
-  descriptions went back to his drawings that way (530, 287, 292, 270, 266, 46, 230, 232, 26, 243, 244, 463, 464, 548, 341,
-  343, 552; the Common Sole 308 keeps its painting, to lie on the floor). **A repainted hunter stays its solid self while
-  it bites** (render.js: before, it dropped to its old flat drawing while its jaws were open); its jaws do not open yet.
-  Not through WebGL still: corals, anemones, sponges and kelp (flat scenery), the three hunting squids (live-drawn),
-  animals under about 8 px on screen. The owner on scenery: lacklustre, the seabed flat, textures to improve, perhaps
-  parallax (thoughts given, nothing built).
+  every animal through the WebGL renderer, on its slant, fins rippling, living light right. For the game's own
+  UNDOCUMENTED species (nothing real to look up) the owner's own drawing is made solid (a3d.js artFromDrawing) where it is
+  the stronger animal**: 498, 500, 501, 504, 505, 509 use his drawings; 499, 502, 503, 506, 507, 508 keep the new painting
+  (reasons in a3d_paint.js's last note). **A mistake to learn from (7.27.0):** his words were taken to mean the real animals
+  painted from descriptions, and all seventeen were reverted in one block without a look; he liked the Ocean Sunfish as it
+  was. They are restored. **Owner: "If it feels like a step back, tell me. Don't just blindly follow me."** Before undoing or
+  replacing anything on his word, lay the two side by side (lab/cmp.cjs), judge each animal by itself, and say so if the
+  change would be worse. **A repainted hunter stays its solid self while it bites** (render.js); its jaws do not open yet.
+  Not through WebGL still: corals, anemones, sponges and kelp, the three hunting squids, animals under about 8 px.
+  The owner on scenery: lacklustre, the seabed flat, textures to improve, perhaps parallax (thoughts given, nothing built).
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
