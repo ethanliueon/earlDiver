@@ -939,6 +939,17 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   of warts), the lionfish (bars too even, the feather pectoral too small). The scratchpad's sp/todo.mjs and left.mjs
   count only `PAINTED[id] =` lines: they miss everything registered through `plan(...)`; count those too.
   Left: Sharks & Rays (49), Seahorses (12), and everything not fish-shaped (about 210).
+- (7.21.0-7.21.1, owner: "keep doing everything else, don't stop every batch") **Sharks and rays, all painted.**
+  `shark(id, {...})` (a3d_paint.js): a shark from its own numbers (depth, snout, each fin's place and size, tail
+  lobes, hide colours and where back meets belly, gill slits, eye, mouth, marks; `whip` for a thresher's or zebra
+  shark's long tail; the post hook is handed each fin tip's place for tip marks, drawn 'source-atop' so they stay on
+  the fin). 35 sharks: the mackerel sharks, requiem sharks (`REQ`), threshers, whale, hammerhead, nurse, basking,
+  megamouth, zebra, epaulette, dogfish, sevengill, leopard, the Abyssal Sleeper 188, the ratfish 97; from above and
+  laid down: Tasselled Wobbegong 252, Smalltooth Sawfish 96, Bowmouth Guitarfish 258. `ray(id, {...})`: a ray painted
+  from above (half its outline, mirrored), laid down, its wings beating (`wing`): mantas and devil ray (91, 257, 278),
+  eagle and bat rays (92, 318), stingrays (93, 94, 260, 279), electric rays (95, 259; `torpedo`), skates (310, 311,
+  553, 503; `skate`). Count what is left with the scratchpad's sp/left2.mjs (it also counts the helper calls).
+  Not looked at in the sea: the rays' wingbeat and how the laid-down sharks sit on the floor.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
