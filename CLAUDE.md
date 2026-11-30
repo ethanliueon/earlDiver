@@ -817,6 +817,12 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   legend drawings (the Swallower 2106, the Tripod 2110, the Coelacanth 108, the Blobfish 107, the Oarfish 54, the
   Anglerfish 100) were NOT touched: he turned down a repaint of the Anglerfish before, so each waits for his word
   (a repaint, or only skin detail through SKINS).
+- (7.18.12) The rest of the deep sharks, one at a time: Portuguese Dogfish 342 (an eye that shines back), Gulper Shark
+  467, Birdbeak Dogfish 551, Pacific Sleeper 315, Pocket Shark 463, Ninja Lanternshark 464, Dwarf Lanternshark 548,
+  Kitefin 341, Prickly Shark 343, Pygmy Shark 552 (the last five from published descriptions: no photograph could be
+  fetched). The older painted fish (Common Fangtooth 510 and the Fangtooth 101, Humpback Anglerfish 513, the
+  viperfish 102/2102, the Dragonfish 2103) now have their open mouths cut out to the water too (owner's rule), with a
+  thin dark veil left for depth; their fins are still the older filled kind.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
