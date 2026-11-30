@@ -1242,6 +1242,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   set by hand. No fixed life stands singly any more, but the clownfish's host anemones. Seen in shots: reef, cold,
   slope; **the deep and the vents are placed but were dark in their shots (the lamp pointed away): not judged lit.**
   Most of the deep floor is steep rock, so its pieces are few.
+- (7.32.1) The weak paintings named before, redone: **the frogfish** (12, 247; a3d_paint.js `frogfish`, from the photograph
+  on sheet weak1): a lump with a mouth turned straight up, a rod and bait, a horn and a floppy sail on the back, an arm
+  with a hand set on the ground and a foot under the throat, spongy pored skin; the warty one cream with rust scab
+  patches under warts. **Elkhorn Coral 415**: broad plates, nearly level, at different heights up a taller trunk (five
+  slim blades from one point read as a hand); still the least sure of the reef's corals. **A flatfish or the monkfish
+  on the floor is seen from higher up** (render.js drawStatic passes `lie: 0.5`): laid quite flat it was a dark sliver.
+  Not redone: the stonefish, the lionfish, the sea cucumbers' feet, the lettuce sea slug.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
