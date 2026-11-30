@@ -16,6 +16,7 @@ let R = null, cv = null, failed = false, tick = 0; const MODELS = new Map(), MAX
 function ready() {
   if (failed) return false; if (R) return true;
   try { cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); failed = true; });
+    cv.addEventListener('webglcontextrestored', () => { try { MODELS.clear(); R = makeGL(cv, true); failed = !R; } catch (e2) { failed = true; } }); /* (7.24.0) iOS takes the GPU away when the app goes to the background: on its return everything is built again (before, the old drawings stayed until a reload) */
     R = makeGL(cv, true); if (!R) failed = true; } catch (e) { failed = true; }
   return !failed;
 }
@@ -54,14 +55,22 @@ function model(sp) {
   const PD = PAINTED[sp.id]; let A; if (PD) { A = PD.paint(); const B = speciesBox(sp); A.span = B.w / 0.93; } else A = artFromDrawing(sp);
   const head = PD ? 0.12 : 0.18, gw = 44, gh = Math.max(10, Math.round(44 * A.aspect));
   const alongOf = (ux) => Math.max(0, (ux - head) / (1 - head)), fw = 18, fh = Math.max(6, Math.round(18 * A.aspect));
-  M = { h: R.mesh(shell(A.zAt, A.aAt, { gw, gh, w: 1, h: A.aspect, alongOf })), hFar: R.mesh(shell(A.zAt, A.aAt, { gw: fw, gh: fh, w: 1, h: A.aspect, alongOf })), /* (7.17.2) the far body: a sixth of the triangles */ tex: R.tex(A.albedo, 0), nrm: R.tex(A.normal, 1), aspect: A.aspect, span: A.span, swim: SWIM[swimOf(sp)] || SWIM.tail, used: ++tick, pec: null, pecCol: null, flut: (PD && PD.flut) ?? 0.012, rip: (PD && PD.rip) || [5, 9], loose: (PD && PD.loose) ?? 1, lie: (PD && PD.lie) || 0, wing: (PD && PD.wing) || 0, bell: (PD && PD.bell) || [0, 1] }; /* (7.19.0) flut: how far loose parts ripple; rip: the ripple's pace and waves; loose: how far they trail the body's wave; lie: a flatfish's roll onto its side (its picture is its upper side); wing: a ray's wingbeat */
+  M = { h: R.mesh(shell(A.zAt, A.aAt, { gw, gh, w: 1, h: A.aspect, alongOf })), hFar: R.mesh(shell(A.zAt, A.aAt, { gw: fw, gh: fh, w: 1, h: A.aspect, alongOf })), /* (7.17.2) the far body: a sixth of the triangles */ tex: R.tex(A.albedo, 0), nrm: R.tex(A.normal, 1), aspect: A.aspect, span: A.span, swim: SWIM[swimOf(sp)] || SWIM.tail, used: ++tick, pec: null, pecCol: null, flut: (PD && PD.flut) ?? 0.012, rip: (PD && PD.rip) || [5, 9], loose: (PD && PD.loose) ?? 1, lie: (PD && PD.lie) || 0, wing: (PD && PD.wing) || 0, bell: (PD && PD.bell) || [0, 1], vert: (PD && PD.vert) || 0, planes: null, slant: [0, 0] };
+  // (7.24.0, owner: a dolphin's fins vanished and came back; "have fish swim on a slant?") every swimmer is held a little
+  // turned toward us (its head nearer, its back tipped our way), so its body has depth and its level parts (flukes,
+  // flippers) show as shapes instead of lines. How far is the animal's own: a long body takes the most, a deep disc of a
+  // fish only a little (it would look skewed), and what is painted facing us or from above (a crab, a star, a ray) none.
+  { const sw = swimOf(sp), kk = clamp(1.5 - A.aspect * 1.8, 0.3, 1); M.slant = PD && PD.slant ? PD.slant : M.lie || sw === 'box' ? [0, 0] : [0.22 * kk, 0.10 * kk]; }
+  // (7.24.0) level parts as real sheets (PAINTED's planes: [u, v, root chord, sweep, reach, drop, colour]), one each side
+  if (PD && PD.planes) M.planes = PD.planes.map(([pu, pv, ch, sw, out, drop, col]) => ({ col, m: [1, -1].map((s) => { const z0 = s * Math.max(0, A.zAt(pu, pv) - 0.006), hx = 0.5 - pu, hy = (0.5 - pv) * A.aspect, al = (x) => alongOf(0.5 - x);
+    return R.mesh(sheet((k) => [hx + ch * 0.35 - k * sw, hy - drop * k, z0 + s * out * k], (k) => [hx - ch * 0.65 - k * sw * 0.72 - ch * 0.2 * Math.sin(k * Math.PI), hy - drop * k, z0 + s * out * k], 8, al, 0)); }) })); /* (7.19.0) flut: how far loose parts ripple; rip: the ripple's pace and waves; loose: how far they trail the body's wave; lie: a flatfish's roll onto its side (its picture is its upper side); wing: a ray's wingbeat */
   if (PD && PD.pec) { const [pu, pv, col] = PD.pec; M.pecCol = col; M.pec = [1, -1].map((s) => { const z0 = s * (A.zAt(pu, pv) + 0.004), hx = 0.5 - pu, hy = (0.5 - pv) * A.aspect, A0 = [hx, hy + 0.03, z0], B0 = [hx, hy - 0.035, z0], T = [hx - 0.15, hy - 0.03, z0 + s * 0.075];
     return R.mesh(sheet((k) => [A0[0] + (T[0] - A0[0]) * k, A0[1] + (T[1] - A0[1]) * k + 0.03 * Math.sin(k * Math.PI), A0[2] + (T[2] - A0[2]) * k], (k) => [B0[0] + (T[0] - B0[0]) * k, B0[1] + (T[1] - B0[1]) * k - 0.03 * Math.sin(k * Math.PI), B0[2] + (T[2] - B0[2]) * k], 8, () => 0.15, 0.03)); }); }
   if (PD && A.glow && A.glow.length && !M.org) { const leg = sp.id >= 2000 ? 1.3 : 1; M.org = true; /* (7.17.1) its painted organs are its lights in the sea: [along, across, size, group, colour] in the body's own lengths */
     if (!sp.v.glow) { const c = (A.glow.find((q) => q[3]) || [])[3] || [150, 200, 236]; sp.v.glow = '#' + c.map((n) => n.toString(16).padStart(2, '0')).join(''); } /* (7.17.3) a painting with light organs makes its animal one that glows in the sea */
-    setPainted(sp, A.glow.map(([u, v, r, col]) => [(0.5 - u) * A.span, (v - 0.5) * A.aspect * A.span, clamp(r * A.span * (sp.len || 0.3) / 0.017, 0.4, 4) * leg, r > 0.009 ? 2 : 0, col || null] /* (7.17.6) a point as large as the organ really is on this animal: a big animal's lure is a real light, a small fish's organ a pinprick */)); }
+    setPainted(sp, A.glow.map(([u, v, r, col]) => [(0.5 - u) * A.span, (v - 0.5) * A.aspect * A.span, clamp(r * A.span * (sp.len || 0.3) / 0.017, 0.4, r > 0.009 ? 1.8 : 0.9), r > 0.009 ? 2 : 0, col && r > 0.009 && col[0] > col[1] * 1.5 && col[0] > col[2] * 1.5 ? col : null /* (7.24.0, owner: "most deep sea bioluminescence is blue ... blue pinpricks, not blinding light particles") every organ is a small blue point; only a truly red one (the dragonfish's) keeps its colour; a lure is a little larger, never a blob */] /* (7.17.6) a point as large as the organ really is on this animal: a big animal's lure is a real light, a small fish's organ a pinprick */)); }
   MODELS.set(sp.id, M);
-  if (MODELS.size > MAX) { let old = null; for (const [k, q] of MODELS) if (q !== M && (!old || q.used < old[1].used)) old = [k, q]; if (old) { R.free(old[1].h); R.free(old[1].hFar); R.freeTex(old[1].tex); R.freeTex(old[1].nrm); if (old[1].pec) old[1].pec.forEach(R.free); MODELS.delete(old[0]); } }
+  if (MODELS.size > MAX) { let old = null; for (const [k, q] of MODELS) if (q !== M && (!old || q.used < old[1].used)) old = [k, q]; if (old) { R.free(old[1].h); R.free(old[1].hFar); R.freeTex(old[1].tex); R.freeTex(old[1].nrm); if (old[1].pec) old[1].pec.forEach(R.free); if (old[1].planes) old[1].planes.forEach((q) => q.m.forEach(R.free)); MODELS.delete(old[0]); } }
   return M;
 }
 
@@ -80,13 +89,16 @@ function render(M, x, y, w, h, Lpx, o) {
   const lod = o.lod ?? (Lpx < 70 ? 2 : Lpx < 200 ? 1 : 0);
   const VP = [2 * Lpx / w, 0, 0, 0, 0, 2 * Lpx / h, 0, 0, 0, 0, -0.5, 0, 0, 0, 0, 1], dim = o.dim ? 0.45 : 1, sea = !!o.sea, lp = o.lamp;
   const still = 1 - 0.92 * clamp(o.still || 0, 0, 1), lie = M.lie * (o.lie ?? 1); /* (7.19.0) o.still: standing or lying on the floor, its swimming wave all but stopped (fins still ripple); o.lie: how far a flatfish is rolled onto its side (a still picture shows more of its upper side) */
+  const sd = (o.seed ?? 0.37) * 7.3, per = 9 + 14 * ((Math.sin(sd * 12.9898) * 43758.5453) % 1 + 1) % 1, sph = (t + sd * per) % per, swp = sph < 1.3 ? sph / 1.3 : -1; /* (7.24.0) now and then a band of light runs nose to tail (each animal on its own clock) */
+  const sl = o.slant ?? 1; /* (7.24.0) o.slant: 0 for a strict side view (a still picture) */
   const [aT, aH, wk, hz] = M.swim, ph = (o.phase || 0) * hz * 3.4, bend = Math.sin(Math.abs(yaw)) * 0.5 * side * (face > 0 ? 1 : -1) * (Math.abs(face) < 0.98 ? 1 : 0);
   R.set({ uVP: VP, uCam: [0, 0, 1000], uLamp: lp ? [lp[0] * 3, lp[1] * 3, 2.2] : [-0.5, 1.4, 3.2], uLampCol: sea ? (lp ? [0.42, 0.42, 0.4] : [0.2, 0.2, 0.2]) : [0.5 * dim, 0.5 * dim, 0.46 * dim],
     uAmbTop: sea ? [1.24, 1.24, 1.24] : [0.86 * dim, 0.9 * dim, 0.94 * dim], uAmbLow: sea ? [0.56, 0.6, 0.64] : [0.34 * dim, 0.4 * dim, 0.46 * dim],
     uWater: o.water || [0, 0, 0], uFog: 0, uHaze: o.haze || 0, uRim: o.rim || 0, uCaus: lod > 0.5 ? 0 : o.caus ?? (o.dim || sea ? 0 : 0.5), uTime: t,
-    uLod: lod, uModel: pose(0, 0, 0, yaw, 0, lie, 1), uSwim: [ph, aT * (0.35 + 0.65 * vit) * still, aH * vit * still, wk], uBend: bend, uFlut: M.flut * (0.5 + 0.5 * vit), uRip: M.rip, uLoose: M.loose, uWing: M.wing * (0.3 + 0.7 * still), uBell: [M.bell[0] * (0.4 + 0.6 * vit), M.bell[1]], uPulse: 0, uMode: 2, uTwo: 0, uAlpha: 1, uFlash: 0, uDetail: clamp((Lpx - 60) / 240, 0, 1) });
+    uLod: lod, uGlow: [o.glowK ?? 1, swp, clamp(o.startle || 0, 0, 1)], uModel: pose(0, 0, 0, yaw - M.slant[0] * face * sl, 0, lie + M.slant[1] * face * sl, 1), uVert: M.vert, uSwim: [ph, aT * (0.35 + 0.65 * vit) * still, aH * vit * still, wk], uBend: bend, uFlut: M.flut * (0.5 + 0.5 * vit), uRip: M.rip, uLoose: M.loose, uWing: M.wing * (0.3 + 0.7 * still), uBell: [M.bell[0] * (0.4 + 0.6 * vit), M.bell[1]], uPulse: 0, uMode: 2, uTwo: 0, uAlpha: 1, uFlash: 0, uDetail: clamp((Lpx - 60) / 240, 0, 1) });
   R.bindTex(M.tex, 0, 'uTex'); R.bindTex(M.nrm, 1, 'uNrm');
   gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); R.draw(lod > 1.5 ? M.hFar : M.h); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+  if (M.planes) { for (const pl of M.planes) { R.set({ uMode: 3, uTwo: 1, uFlash: 1, uColA: pl.col, uColB: pl.col.map((c) => c * 0.8), uColC: [0.2, 1.0, 0], uAlpha: 1, uFlut: 0, uLoose: 0, uWing: 0, uBell: [0, 1] }); for (const q of pl.m) R.draw(q); } R.set({ uFlash: 0 }); } /* (7.24.0) flukes and flippers: solid, level */
   if (M.pec && lod < 1.5) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     R.set({ uMode: 3, uTwo: 1, uRip: [7, 9], uLoose: 0, uWing: 0, uBell: [0, 1], uFlut: 1.6 * (0.4 + 0.6 * vit), uColA: M.pecCol, uColB: M.pecCol.map((c) => Math.min(1, c * 1.1)), uColC: [0.2, 1.0, 0], uAlpha: 0.15 }); for (const p of M.pec) R.draw(p);
     gl.depthMask(true); gl.disable(gl.BLEND); }
@@ -112,28 +124,30 @@ export function draw(ctx, sp, L, o = {}) {
 // order, under its own light. One picture handed to the 2D scene a frame, however many animals. A species met for the
 // first time is built on the spot, one a frame at most (the others wait a frame as their old drawings).
 let fX = 0, fY = 0, fRow = 0, fBuilt = 0, fOn = false;
-export function frameBegin() { fOn = false; if (!ready()) return false;
+// (7.24.0) where a frame's time goes (shown with ?fps): the WebGL drawing and the copies back into the 2D picture, in ms
+export const perf = { add: 0, blit: 0, n: 0, _a: 0, _b: 0, _n: 0 };
+export function frameBegin() { perf.add += (perf._a - perf.add) * 0.1; perf.blit += (perf._b - perf.blit) * 0.1; perf.n = perf._n; perf._a = perf._b = perf._n = 0; fOn = false; if (!ready()) return false;
   try { const gl = R.gl; gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, CW, CH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); fX = fY = fRow = fBuilt = 0; fOn = true; } catch (e) { failed = true; }
   return fOn; }
 // Lpx: the animal's drawn length in the scene's own pixels. Returns its cell, or null (draw it the old way this frame).
 export function frameAdd(sp, Lpx, o) {
-  if (!fOn || failed) return null;
+  if (!fOn || failed) return null; const t0 = performance.now(); perf._n++;
   try {
     if (!MODELS.has(sp.id)) { if (fBuilt >= 1) return null; fBuilt++; }
     const M = model(sp); let Lp = Lpx * M.span; const asp = Math.max(M.aspect, 0.4), k = Math.min(1, CW * 0.3 / (Lp * 1.3), CW * 0.25 / (Lp * asp * 1.5)); Lp *= k;
     const w = Math.ceil(Lp * 1.3) + 2, h = Math.ceil(Lp * asp * 1.5) + 2;
     if (fX + w > CW) { fX = 0; fY += fRow; fRow = 0; } if (fY + h > CH) return null;
-    const cell = { x: fX, y: CH - fY - h, w, h, k }; render(M, fX, fY, w, h, Lp, o); fX += w; if (h > fRow) fRow = h;
+    const cell = { x: fX, y: CH - fY - h, w, h, k }; render(M, fX, fY, w, h, Lp, o); fX += w; if (h > fRow) fRow = h; perf._a += performance.now() - t0;
     return cell;
   } catch (e) { failed = true; return null; }
 }
 // builds a kind before it is seen (called now and then for an animal still off the screen), so its first frame in view costs nothing
 export function warm(sp) { if (!fOn || failed || fBuilt >= 1 || MODELS.has(sp.id) || MODELS.size > MAX - 6) return false; try { fBuilt++; model(sp); return true; } catch (e) { failed = true; return false; } }
-export function frameBlit(ctx, cell) { const dw = cell.w / cell.k, dh = cell.h / cell.k; ctx.drawImage(cv, cell.x, cell.y, cell.w, cell.h, -dw / 2, -dh / 2, dw, dh); }
+export function frameBlit(ctx, cell) { const t0 = performance.now(), dw = cell.w / cell.k, dh = cell.h / cell.k; ctx.drawImage(cv, cell.x, cell.y, cell.w, cell.h, -dw / 2, -dh / 2, dw, dh); perf._b += performance.now() - t0; }
 
 // (7.16.0, owner) a repainted animal's still picture (journal, cards, tables): the new painting, facing left as the old
 // pictures do, turned a little toward us so it reads as a solid, lit from above
 setIconHook((sp, w, h, pad) => { if (!(PAINTED[sp.id] || SKINS[sp.id]) || !ready()) return null;
   let M; try { M = model(sp); } catch (e) { return null; }
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), L = Math.min(w * (1 - pad * 2), h * (1 - pad * 2) / Math.max(0.2, M.aspect * 0.86)) / M.span; /* fitted to the painting itself */
-  x.translate(w / 2, h / 2); return draw(x, sp, L, { face: M.lie ? -1 : -0.9, side: -1, phase: 0.6, vit: 0.6, time: 1.3, lod: 0, lie: 0.22, still: M.lie ? 1 : 0 } /* (7.19.0) a flatfish's still picture: seen nearly from above, lying flat */) ? c : null; });
+  x.translate(w / 2, h / 2); return draw(x, sp, L, { face: M.lie ? -1 : -0.9, side: -1, phase: 0.6, vit: 0.6, time: 1.3, lod: 0, lie: 0.22, slant: M.planes ? 1 : 0.5, still: M.lie ? 1 : 0 } /* (7.19.0) a flatfish's still picture: seen nearly from above, lying flat */) ? c : null; });

@@ -354,7 +354,7 @@ const L = [
   ['Colossal Squid', 'Mesonychoteuthis hamiltoni', Q, 1000, 2200, 'Southern Ocean', '10 m', 'The heaviest invertebrate, with swivelling hooks on its arms and the largest eyes known.',
     { s: 'squid', giant: 1, sq: 'colossal', c: ['#5a1c1a', '#7a2e26'], hab: 'pelagic' }, { cold: 1, tag: 30000 }], // (5.16.0) bulky, dark wine-red
   ['Bigfin Squid', 'Magnapinna pacifica', Q, 1900, 6212, WW, '7 m', 'A ghostly squid whose elbowed arms trail metres beneath it.',
-    { s: 'squid', c: ['#e8d8d0', '#f4ece8'], hab: 'pelagic' }, { tag: 20000 }],
+    { s: 'squid', c: ['#e8d8d0', '#f4ece8'], hab: 'demersal' }, { tag: 20000 }],
   ['Strawberry Squid', 'Histioteuthis heteropsis', Q, 200, 1000, 'Eastern Pacific', '20 cm', 'One huge upward eye and one small one, and skin dotted with lights.',
     { s: 'squid', small: 1, c: ['#c83a4a', '#e86a7a'], glow: '#5ac8ff', hab: 'pelagic' }, { mig: 1 }],
   ['Diamond Squid', 'Thysanoteuthis rhombus', Q, 0, 600, 'Worldwide (warm)', '100 cm', 'A large squid with a diamond-shaped fin that travels in pairs.',

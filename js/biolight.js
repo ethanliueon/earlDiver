@@ -21,7 +21,7 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 // a slow irregular wobble in -1..1 from a seed (no allocation)
 const wob = (t, s) => Math.sin(t * 0.73 + s * 5.1) * 0.55 + Math.sin(t * 1.91 + s * 2.3) * 0.3 + Math.sin(t * 3.7 + s * 7.7) * 0.15;
 
-const BLUE = [150, 192, 236], RED = [196, 74, 58], GREEN = [150, 206, 164];
+const BLUE = [120, 176, 255], RED = [196, 74, 58], GREEN = [150, 206, 164];
 const BY_ID = { 320: 'loosejaw', 151: 'firefly', 506: 'firefly', 371: 'krill', 370: 'startle', 477: 'startle', 412: 'wave', 178: 'chain', 474: 'chain',
   176: 'rim', 407: 'rim', 401: 'rim', 403: 'rimdim', 471: 'tailtip', 105: 'tailtip', 469: 'flash', 352: 'speckle', 356: 'belly', 472: 'startle',
   150: 'vampire', 2150: 'vampire', 2109: 'belly', 2106: 'faint', 448: 'faint', 305: 'belly', 499: 'lantern', 501: 'hatchet', 508: 'cheek' };
@@ -56,9 +56,9 @@ function layout(kind, sp) {
 }
 function colourOf(kind, sp) {
   if (kind === 'loosejaw') return [RED, BLUE];
-  if (kind === 'rimdim') return [GREEN, GREEN];
+  if (kind === 'rimdim') return [BLUE, BLUE];
   const g = sp.v.glow; let c = BLUE;
-  if (g && /^#?[0-9a-f]{6}$/i.test(g.replace('#', ''))) { const h = g.replace('#', ''), r = parseInt(h.slice(0, 2), 16), gg = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); c = [r, gg, b].map((v, i) => Math.round(v * 0.45 + BLUE[i] * 0.55)); }
+  if (g && /^#?[0-9a-f]{6}$/i.test(g.replace('#', ''))) { const h = g.replace('#', ''), r = parseInt(h.slice(0, 2), 16), gg = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); c = [r, gg, b].map((v, i) => Math.round(v * 0.12 + BLUE[i] * 0.88)); } /* (7.24.0, owner) living light is blue; only a red light stays red */
   return [c, c];
 }
 const CACHE = new Map();
@@ -72,7 +72,7 @@ export function bioPattern(sp) {
 // (7.17.1, owner) a repainted animal's lights are the organs of its painting (a3d.js hands them over when it builds the
 // body): the same places as the picture, small ones blinking and running as a viperfish's rows do, large ones (a lure, a
 // cheek lamp) steady; a point may carry its own colour (the dragonfish's red)
-export function setPainted(sp, pts) { const kind = 'viper', [c0, c1] = colourOf(kind, sp); CACHE.set(sp.id, { kind, pts, c0, c1, painted: true }); }
+export function setPainted(sp, pts) { const kind = 'organic', [c0, c1] = colourOf(kind, sp); CACHE.set(sp.id, { kind, pts, c0, c1, painted: true }); }
 
 // startles: a fish that bolts, a missed swing, a rare spontaneous display; each spreads to its neighbours by distance
 const EVENTS = [];
@@ -89,11 +89,31 @@ export function startleAt(x, y, t) {
 export function bioLevels(P, c, t, st, lit, out) {
   const s = ((c.wob || 0) * 9.31 + (c.sp.id || 0) * 0.137) % 97, n = P.pts.length; out.length = n;
   const k = P.kind;
+  // (7.24.0, owner: "not all fish are floating glowsticks: they turn it on, flash it, sweep it through their body, turn on
+  // some parts; twinkles and brief flashes are what sells it") a painted animal's organs: DARK most of the time (a third of
+  // them a bare ember), and now and then one of four things, each animal on its own clock: a flash of all of them that
+  // dies away slowly; a run of light from nose to tail; a few seconds of single organs winking; one stretch of the body
+  // glowing softly. A big organ (a lure, a cheek lamp) pulses slowly and unevenly, and goes dark when light falls on it.
+  // A legend does these more often and two at once; it is never simply brighter
+  if (k === 'organic') {
+    const leg = (c.sp.id || 0) >= 2000 || c.sp.rarity === 'legendary' ? 1 : 0;
+    for (let i = 0; i < n; i++) out[i] = hash(i * 3.1 + s) < 0.33 ? 0.035 + 0.02 * wob(t * 0.4, s + i) : 0;
+    for (let lane = 0; lane <= leg; lane++) { const per = (leg ? 4 : 8) + (leg ? 5 : 13) * hash(s + lane * 9.7), tt = t + s * per + lane * 3.3, ev = Math.floor(tt / per), ph = tt - ev * per, type = hash(ev * 1.7 + s + lane);
+      for (let i = 0; i < n; i++) { const u = P.pts[i][0]; if (P.pts[i][3] === 2) continue; let v = 0;
+        if (type < 0.22) { const hk = hash(i * 7.7 + ev * 0.31 + s); if (ph < 2.0 && hk > 0.35) v = (ph < 0.1 ? ph / 0.1 : Math.pow(1 - (ph - 0.1) / 1.9, 2)) * (0.25 + 0.5 * hk); } /* (never a lit bar: a third of the organs stay out of it, the rest at their own strengths) */ // a flash, a quick rise and a slow fall
+        else if (type < 0.5) { const q = ph - (0.5 - u) * 1.0; if (q > 0 && q < 0.5) v = (q < 0.06 ? q / 0.06 : 1 - (q - 0.06) / 0.44) * (0.4 + 0.4 * hash(i * 2.3 + s)); } // a run, nose to tail
+        else if (type < 0.8) { if (ph < 3.5) { const b = Math.floor((t + i * 0.37) * 2.2), on = hash(i * 13.3 + b * 0.71 + s) < 0.13, f = (t + i * 0.37) * 2.2 - b; v = on ? Math.sin(f * Math.PI) * (0.5 + 0.4 * hash(i + b)) : 0; } } // winking, a few at a time
+        else if (ph < 2.6) { const mid = hash(ev + s) - 0.5, d = Math.abs(u - mid); v = d < 0.16 ? 0.45 * Math.sin(ph / 2.6 * Math.PI) * (1 - d / 0.16) : 0; } // one stretch of the body, softly
+        if (v > out[i]) out[i] = v; } }
+    for (let i = 0; i < n; i++) {
+      if (P.pts[i][3] === 2) { const p0 = 0.5 + 0.5 * wob(t * 0.45, s + i * 2.9), rest = wob(t * 0.13, s + i) < -0.35 ? 0.12 : 1; out[i] = (0.16 + 0.4 * p0 * p0) * rest * (1 - smooth(0.2, 0.5, lit || 0)); } // a lure: slow, uneven, shy of a lamp
+      if (st > 0.02) out[i] = Math.max(out[i], st * (0.55 + 0.45 * hash(i * 1.3 + s))); }
+    return; }
   if (k === 'lantern' || k === 'viper' || k === 'belly') {
     const per = (k === 'viper' ? 7 : 3) + 5 * hash(s), tt = t + s * per, ev = Math.floor(tt / per), ph = tt - ev * per, type = hash(ev * 1.7 + s);
     for (let i = 0; i < n; i++) {
       const [u, , , g] = P.pts[i], drop = wob(t * 0.8, s + i * 1.37) < 0.05 ? 0 : 1; // (half the organs dark at any moment, each on its own)
-      let v = (k === 'belly' ? 0.24 : 0.16) * drop;
+      let v = (k === 'belly' ? 0.10 : 0.05) * drop; /* (7.24.0) dark most of the time */
       if (k !== 'belly') {
         if (k === 'viper') { if (ph < 0.32) v = Math.max(v, 0.75 * (1 - ph / 0.32)); }
         else if (type < 0.5) { if (ph < 0.2) v = Math.max(v, 1 - ph / 0.2); } // the row at once
@@ -104,12 +124,12 @@ export function bioLevels(P, c, t, st, lit, out) {
       out[i] = Math.max(v, st * (0.6 + 0.4 * hash(i + Math.floor(t * 12))));
     }
   } else if (k === 'hatchet') {
-    for (let i = 0; i < n; i++) { const w = wob(t * 0.6, s + i * 2.11); out[i] = Math.max(w < -0.2 ? 0 : 0.28 + 0.05 * w, st * 0.9); }
+    for (let i = 0; i < n; i++) { const w = wob(t * 0.6, s + i * 2.11); out[i] = Math.max(w < -0.2 ? 0 : 0.12 + 0.04 * w, st * 0.9); } /* (7.24.0) counter-shading: very faint */
   } else if (k === 'cheek' || k === 'loosejaw') {
     out[0] = (wob(t * 0.5, s) < -0.55 ? 0.08 : 0.42 + 0.08 * wob(t, s + 1)) + st * 0.5;
     out[1] = k === 'loosejaw' ? 0.22 + 0.06 * wob(t, s + 2) : (hash(Math.floor(t * 6) + s) < 0.18 ? 0.55 : 0.2); // the barbel's tip twitches
   } else if (k === 'lure') {
-    const burst = (t + s * 3) % (6 + 4 * hash(s)) < 0.6; out[0] = burst ? (Math.floor(t * 9) % 2 ? 0.85 : 0.25) : 0.48 + 0.12 * Math.sin(t * (0.9 + hash(s)));
+    const burst = (t + s * 3) % (6 + 4 * hash(s)) < 0.6; out[0] = (burst ? (Math.floor(t * 9) % 2 ? 0.85 : 0.25) : 0.3 + 0.2 * wob(t * 0.5, s)) * (1 - smooth(0.2, 0.5, lit || 0)); /* (7.24.0) uneven, and dark when a lamp is on it */
   } else if (k === 'tailtip') { out[0] = 0.4 + 0.1 * wob(t, s) + st * 0.5;
   } else if (k === 'firefly') {
     const per = 4 + 4 * hash(s), ph = (t + s * per) % per, on = ph < 2.2, step = Math.floor(ph / 0.22) % 3;

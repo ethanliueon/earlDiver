@@ -980,6 +980,30 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   behind, its dark mouth toward us, eyes on stalks, both claws in front, banded legs spread to each side. Octopuses
   (`octo`, `arm`, `curl`, `cephEye`: 142-145, 344-348, 473, 561), the finned octopuses (`dumbo`: 146, 349, 474, 562, the
   Dumbo 2146) and the vampire squids (150, the legend 2150). Cuttlefish and the small squids are next.
+- (7.23.2) Painted: the small squids and cuttlefish (`squidlet`, `cuttle`: 151, 351-358, 469-472, 560, 506, 147), sea stars
+  (`star`, `onArms`, `knob`: 164-166, 372-376, 568, 569), Basket Star 168, Feather Star 377, Sea Lily 483 (`twig`, `plume`),
+  urchins (`urchin`: 167, 378-381, 570), sea cucumbers (`cuke`: 169, 170, 382-384, 571; plain, their feet and warts still
+  to be seen to). An octopus is painted arms-left and mirrored, so it jets mantle first. Left: shells and snails, worms.
+- (7.24.0, owner's playtest clips; planned with him, then a go) **The lamp.** No light is drawn round the diver (the ellipse
+  of 7.17.8 lit the water and read as a halo): his own figure is drawn once more on a small canvas and laid over the scene
+  after the dark (render.js selfDraw: 0.6 with the lamp on, 0.12 off, strongest at his head, only in dark water). **A lamp's
+  beam is seen by how dark the water is** (render.js beamDay): in daylight (and the game's bright moonlight) it adds almost
+  nothing, in the dark it is at full strength and its haze a third stronger; before, it was the other way round.
+  **Every swimmer is held on a slant** (a3d.js M.slant [yaw, roll]: head a little toward us, back tipped our way; most for
+  a long body, little for a deep disc, none for what is painted facing us or from above; PAINTED's `slant` overrides).
+  **Dolphins and whales** (`cet`): the tail beats up and down (PAINTED `vert` -> shader uVert) and the flukes and flippers
+  are real level sheets (PAINTED `planes`), seen because the animal is tipped; never painted edge on.
+  **Living light is dark most of the time** (biolight.js kind 'organic' for every painted animal; shader uGlow): a third of
+  the organs a bare ember, and now and then a flash that dies slowly, a run nose to tail, a few seconds of single organs
+  winking, or one stretch glowing softly; a lure pulses unevenly and goes dark under a lamp. A legend does these more often,
+  two at once: it is never simply brighter (the half-strength floor of 7.17.1 is gone: it read as LEDs). **All living light
+  is blue pinpricks** (owner): small points with gaps, never a bar, a blob or a trail; only a large truly red organ (the
+  dragonfish's cheek lamp) keeps its colour. `?fps` also shows where a frame's time goes (logic, drawing, the WebGL animals,
+  their copies into the picture); the renderer rebuilds itself after iOS takes the GPU away (webglcontextrestored).
+  The Bigfin Squid 351 hangs upright just over the floor (fauna.js), its arms out to their elbows and straight down.
+  Test benches: the scratchpad's lab/bio.cjs (named animals held by the diver at a depth, eight frames over time),
+  lampshots.cjs. **Not done yet:** measuring on the phone (the owner reads the `?fps` line at a reef and at 800 m), then the
+  biggest lag item; baking every painting to files; flashes drawing hunters; shells, snails and worms.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

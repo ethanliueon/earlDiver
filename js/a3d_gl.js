@@ -21,7 +21,7 @@ export const pose = (x, y, z, yaw, pitch, roll, s) => M4.mul(M4.trans(x, y, z), 
 const VS = `
 attribute vec3 aPos; attribute vec3 aNrm; attribute vec2 aUV; attribute vec2 aAux; // aAux: x = place along the body 0 nose .. 1 tail (for the swim wave), y = flutter weight (a fin's free edge)
 uniform mat4 uModel, uVP; uniform vec4 uSwim; // phase, amplitude at the tail, at the head, wave number
-uniform float uBend, uFlut, uPulse, uLoose, uWing; uniform vec2 uRip, uBell; uniform mediump float uTime;    // a turn's curl; time; fin flutter; a squid mantle's breathing
+uniform float uBend, uFlut, uPulse, uLoose, uWing, uVert; /* (7.24.0) uVert: the swimming wave runs up and down (a dolphin, a whale), not side to side */ uniform vec2 uRip, uBell; uniform mediump float uTime;    // a turn's curl; time; fin flutter; a squid mantle's breathing
 varying vec3 vN, vP, vL; varying vec2 vUV; varying float vSide;
 void main() {
   vec3 p = aPos, n = aNrm; float u = aAux.x;
@@ -37,8 +37,8 @@ void main() {
   float amp = (uSwim.z + (uSwim.y - uSwim.z) * u * u) * (1.0 + fw * uLoose * 0.7);
   float ph = uSwim.w * u - uSwim.x - fw * uLoose * 1.1;
   float wg = uWing * aPos.y * aPos.y * 9.0 * sin(uSwim.w * 0.6 * u - uSwim.x);
-  float dz = amp * sin(ph) + uBend * (u - 0.3) * abs(u - 0.3) * 1.6 * (1.0 + fw * uLoose * 0.5) + wg;
-  float sl = -(2.0 * (uSwim.y - uSwim.z) * u * sin(ph) + amp * uSwim.w * cos(ph) + uBend * 3.2 * abs(u - 0.3)); // d(dz)/dx
+  float wv = amp * sin(ph); float dz = wv * (1.0 - uVert) + uBend * (u - 0.3) * abs(u - 0.3) * 1.6 * (1.0 + fw * uLoose * 0.5) + wg; p.y += wv * uVert * 1.15;
+  float sl = -((2.0 * (uSwim.y - uSwim.z) * u * sin(ph) + amp * uSwim.w * cos(ph)) * (1.0 - uVert) + uBend * 3.2 * abs(u - 0.3)); // d(dz)/dx
   p.z += dz;
   n = normalize(vec3(n.x - sl * n.z, n.y, n.z + sl * n.x));
   // a fin's free edge ripples
@@ -57,7 +57,7 @@ void main() {
 const FS = `
 precision mediump float;
 varying vec3 vN, vP, vL; varying vec2 vUV; varying float vSide;
-uniform float uMode, uTime, uFlash, uTwo, uCaus, uFog, uAlpha, uDetail, uHaze, uRim, uLod; /* uLod: 0 near (everything), 1 middle (no surface net of light), 2 far (see below) */ /* (7.17.1) uHaze: how much water lies between it and the eye; uRim: the water's colour taken at its turning edges */ // uDetail: 0 a speck on screen .. 1 large (fine relief and glints only show on a large animal: small, they flicker)
+uniform float uMode, uTime, uFlash, uTwo, uCaus, uFog, uAlpha, uDetail, uHaze, uRim, uLod; uniform vec3 uGlow; /* (7.24.0) uGlow: the light organs' own life: x how bright their rare moments are, y a sweep's place along the body (0 nose .. 1 tail, under 0 none), z a startle's flash */ /* uLod: 0 near (everything), 1 middle (no surface net of light), 2 far (see below) */ /* (7.17.1) uHaze: how much water lies between it and the eye; uRim: the water's colour taken at its turning edges */ // uDetail: 0 a speck on screen .. 1 large (fine relief and glints only show on a large animal: small, they flicker)
 uniform vec3 uCam, uLamp, uLampCol, uAmbTop, uAmbLow, uWater, uColA, uColB, uColC;
 uniform sampler2D uTex, uNrm;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -137,7 +137,13 @@ void main() {
   float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
   if (uLod > 1.5) { caus = 0.0; sp = 0.0; }
   vec3 col = alb * (hemi * (1.0 + caus * 1.6) + uLampCol * dif * att) + uLampCol * sp * att + uAmbTop * rim * 0.35 * max(N.y * 0.5 + 0.5, 0.0);
-  col = mix(col, alb * (1.25 + 0.5 * sin(uTime * 1.3 + u * 31.0)), emis); /* (7.17.1) a light organ gives its own light, breathing slowly along the row */
+  // (7.24.0, owner: "bright like LEDs ... they turn it on, flash it, sweep it through their body ... twinkles and brief flashes")
+  // a painted light organ is dark most of the time: a faint ember, each organ winking on by itself now and then (its own
+  // slow clock), a band of light that runs along the body when the animal sweeps, all of them at once when it is startled
+  if (emis > 0.0) { float oh = fract(sin(dot(floor(vUV * 46.0), vec2(127.1, 311.7))) * 43758.5453), ck = uTime * (0.11 + 0.17 * oh) + oh * 17.0, wk = smoothstep(0.86, 1.0, sin(ck * 6.2832) * 0.5 + 0.5 + 0.12 * sin(uTime * 0.7 + oh * 40.0));
+    float sw = uGlow.y < 0.0 ? 0.0 : smoothstep(0.10, 0.0, abs(vUV.x - uGlow.y)), lv = 0.10 + uGlow.x * (0.9 * wk + 1.1 * sw) + uGlow.z * (0.6 + 0.4 * oh);
+    vec3 oc = alb.r > alb.g * 1.5 && alb.r > alb.b * 1.5 ? alb : vec3(0.42, 0.66, 1.0) * (0.5 + 0.5 * dot(alb, vec3(0.33))); /* living light is blue (a red organ stays red) */
+    col = mix(col, oc * (0.2 + 1.3 * min(1.0, lv)), emis); }
   float fog = 1.0 - exp(-uFog * length(uCam - vP));
   col = mix(col, uWater, clamp(fog, 0.0, 1.0));
   // (7.17.1, owner) it sits in the water, not on it: its edges turn into the water's colour and the water between dulls it

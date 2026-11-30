@@ -928,6 +928,7 @@ export class Fauna {
         if (c.sp.v.hab === 'reef' && fl - c.y > 10) ay += 1.5;
         if ((c.sp.v.hab === 'floor-swim' || c.sp.v.hab === 'drift-low') && fl - c.y > 2.5) ay += 1.5;
         if (c.sp.v.hab === 'demersal' && fl - c.y > 20) ay += 1;
+        if (c.sp.id === 351) { const up = fl - c.y, want = c.len * 0.55; ay += up > want + 1.5 ? 2.2 : up < want ? -3 : 0; c.vx *= 0.985; } /* (7.24.0, owner) the bigfin squid hangs upright just over the floor, its arms' ends near the mud, and hardly drifts */
         const kin = c.sp.legendOf || c.sp.id, band = (night && NIGHT[kin]) || CORE[kin] || [c.sp.dmin, c.sp.dmax];
         if (c.y < band[0] - 20) ay += 2;
         if (c.y > band[1] + 20) ay -= 2;

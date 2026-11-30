@@ -3701,6 +3701,7 @@ function frame(now) {
   } else if (g && g.legendK) g.legendK = Math.max(0, g.legendK - dt / 1.2);
   if (g && g.homeFx) { g.homeFx.t += dt; if (g.homeFx.t > 1.6) g.homeFx = null; } // (7.4.0) the home arrival's moment
   if (g && (g.dashAim || g.siphonAim) && !g.paused) ts = Math.min(ts, 0.2); // (5.16.0) Dash waiting for a tap: the world slowed to a fifth
+  const pf0 = performance.now();
   if (!(ui.confirmOpen && ui.confirmOpen() && ui.confirmModal)) update(dt * ts); // (5.5) a question that must be answered (the tutorial's welcome) holds the world still
   renderer.updateCamera(g, dt);
   // (3.0.27) the sea isn't drawn while a full-screen room covers it: it only cost frames (and slowed him there)
@@ -3714,7 +3715,9 @@ function frame(now) {
   if (g.paused && g.mode === 'play') g.pausedFor = (g.pausedFor || 0) + realDt; else g.pausedFor = 0;
   { const sz = innerWidth + 'x' + innerHeight; if (sz !== g.heldSize) { g.heldSize = sz; g.pausedFor = 0; } } // a turn or resize clears the canvas: drawn again
   const behind = g.pausedFor > 0.5 && !g.legend && !g.kill;
+  const pf1 = performance.now();
   if (!covered && !behind) renderer.render(g);
+  if (hud.showFps) { const P = hud.perf || (hud.perf = { upd: 0, draw: 0 }); P.upd += (pf1 - pf0 - P.upd) * 0.1; P.draw += (performance.now() - pf1 - P.draw) * 0.1; } /* (7.24.0) with ?fps: where the frame's time goes */
   // spare time: prepare creature animation frames for what lies ahead (more while on the menu)
   if (g.warmUntil) { // behind the loading card: build the sprites on screen at full speed, then lift it
     const done = renderer.warmSprites(g, 60, true);

@@ -163,12 +163,12 @@ function emitOrgans(out, c, x, y, Ld, tilt, t, every = 1) {
   bioLevels(P, c, t, st, c._lit || 0, LV);
   // (7.9.18, owner) never a line: on a small fish only the organs that keep a clear gap on screen show (a few pixels long, a
   // lanternfish shows two or three points, not a dash); the brightest win the place
-  const n0 = out.length, leg = LEGENDARY.has(c.sp.id) ? 1 : 0, gap = leg ? 1.6 : 2.6; /* (7.17.1, owner) a legend's organs burn: never fainter than half, closer together, and seen even beside a lamp (below) */
+  const n0 = out.length, leg = LEGENDARY.has(c.sp.id) ? 1 : 0, gap = leg ? 2.2 : 2.6; /* (7.17.1, owner) a legend's organs burn: never fainter than half, closer together, and seen even beside a lamp (below) */
   for (let i = 0; i < P.pts.length; i += every) { const k = LV[i]; if (!(k > 0.015)) continue; const [u, v, sz] = P.pts[i];
     const px = x + fx * u * Ld + bx * v * Ld, py = y + fy * u * Ld + by * v * Ld; let near = -1;
     for (let j = n0; j < out.length; j++) { const q = out[j], dx = q[0] - px, dy = q[1] - py; if (dx * dx + dy * dy < gap * gap) { near = j; break; } }
     if (near >= 0) { if (out[near][2] < k) out[near] = [px, py, k, sz, out[near][4]]; continue; }
-    out.push([px, py, leg ? Math.min(1, 0.5 + k * 1.2) : k, sz, P.pts[i][4] || ((P.kind === 'loosejaw' && i === 1) ? P.c1 : P.c0), leg]); }
+    out.push([px, py, leg ? Math.min(1, k * 1.25) : k /* (7.24.0, owner) a legend's lights live more, they do not burn steadily (the half-strength floor read as LEDs) */, sz, P.pts[i][4] || ((P.kind === 'loosejaw' && i === 1) ? P.c1 : P.c0), leg]); }
 }
 function bioLevel(c, t, kind) {
   const n = fbm1(t * 0.32 + (c.wob || 0) * 13.7, 2, 41); let k;
@@ -655,7 +655,7 @@ export class Renderer {
       const tk = c._yt0 != null ? (t - c._yt0) / dur : 2, face = tk < 1 ? c._yfrom * (1 - 2 * tk * tk * (3 - 2 * tk)) : c.dir > 0 ? 1 : -1;
       const sx = S(c.x), sy = Sy(c.y), lit = this.litAt(sx, sy) > 0.3, V = lit ? null : this.veilFor(c.y); let lamp = null;
       if (lit) { const lx = g.earl.x - c.x, ly = -(g.earl.y - c.y), ll = Math.hypot(lx, ly) || 1; lamp = [lx / ll, ly / ll]; } /* (7.14.0) in a lamp's light: its own colours, its sheen from the lamp's side */
-      const cell = A3D.frameAdd(c.sp, Ld * a3S, { face, side: c._ys || 1, phase: c.phase, vit: c.tired > 0 ? 0.4 : 1, still: c.still || 0, time: t, sea: true, water: a3W, haze: V ? V.a : 0, rim: lit ? 0.25 : 0.7, caus: a3C * clamp(1 - c.y / 45, 0, 1), lamp });
+      const cell = A3D.frameAdd(c.sp, Ld * a3S, { face, side: c._ys || 1, phase: c.phase, vit: c.tired > 0 ? 0.4 : 1, still: c.still || 0, time: t, seed: c.wob || 0, startle: Math.max(c.fleeT > 0 ? 0.8 : 0, startleAt(c.x, c.y, t)), sea: true, water: a3W, haze: V ? V.a : 0, rim: lit ? 0.25 : 0.7, caus: a3C * clamp(1 - c.y / 45, 0, 1), lamp });
       if (cell) { c._a3 = cell; c._a3f = a3F; c._a3face = face; }
     }
     for (const c of g.fauna.list) {
@@ -1403,6 +1403,16 @@ export class Renderer {
       if (gear) gear.ice = !g.aboard && !g.ashore && !e.inSub && e.limbs && ((e.iceK || 0) > 0 || e.limbs.some((q) => q.held > 0 || Math.abs(q.off) > 0.01 || Math.abs(q.jit) > 0.005)) ? e.limbs : null; // (7.9.7, owner) limbs held by the ice
       const h = drawEarl(ctx, (g.aboard || g.ashore ? 1.7 : EARL_H) * ppm, e.kick, moving, lampCol, amb, gear); // (standing on deck he is drawn at a man's height)
       if (sm0 < 1 && 'filter' in ctx) ctx.filter = 'none';
+      // (7.24.0, owner: "why does the diver have a perfect oval glow around him?") his own lamp's stray light shows HIM, never the
+      // water round him: his figure is drawn once more on a small side canvas and laid over the scene after the dark (a little
+      // of his own colours, strongest at his head and shoulders, dying toward his fins). With the lamp off only a trace is left
+      this.selfDraw = null;
+      if (g.mode === 'play' && !g.aboard && !g.ashore && !e.inSub) { const dk = clamp(1 - amb * 1.6, 0, 1), sa = (e.lampOn ? 0.6 : 0.12) * dk * sm0;
+        if (sa > 0.01) { const m = ctx.getTransform(), Hd = EARL_H * ppm, sc = Math.hypot(m.a, m.b), N = Math.ceil(Hd * 3.2 * sc), oc = this.selfC || (this.selfC = document.createElement('canvas')); if (oc.width !== N) { oc.width = N; oc.height = N; }
+          const ox = oc.getContext('2d'); ox.setTransform(1, 0, 0, 1, 0, 0); ox.globalCompositeOperation = 'source-over'; ox.clearRect(0, 0, N, N); ox.setTransform(m.a, m.b, m.c, m.d, N / 2, N / 2);
+          drawEarl(ox, Hd, e.kick, moving, lampCol, amb, gear);
+          ox.globalCompositeOperation = 'destination-in'; const fg = ox.createLinearGradient(0, -Hd * 0.6, 0, Hd * 0.75); fg.addColorStop(0, 'rgba(0,0,0,1)'); fg.addColorStop(0.45, 'rgba(0,0,0,0.6)'); fg.addColorStop(1, 'rgba(0,0,0,0.22)'); ox.fillStyle = fg; ox.fillRect(-Hd * 1.6, -Hd * 1.6, Hd * 3.2, Hd * 3.2); ox.globalCompositeOperation = 'source-over';
+          this.selfDraw = { x: m.e - N / 2, y: m.f - N / 2, a: sa }; } }
       // (7.6.7, owner) Temper: heat colours on his own figure, never round him. He is drawn again on a side canvas under
       // the same transform, only his own pixels are coloured (straw, bronze, purple and steel blue, as tempered steel,
       // running slowly along him), and that is laid over him; Adamant's colours run deeper and brighter
@@ -1598,6 +1608,7 @@ export class Renderer {
     ctx.drawImage(this.lc, 0, 0, W, H);
     { const lc = this.lc, m = 32; ctx.drawImage(lc, 0, 0, 1, lc.height, -m, 0, m, H); ctx.drawImage(lc, lc.width - 1, 0, 1, lc.height, W, 0, m, H); ctx.drawImage(lc, 0, 0, lc.width, 1, -m, -m, W + 2 * m, m); ctx.drawImage(lc, 0, lc.height - 1, lc.width, 1, -m, H, W + 2 * m, m); } } // (7.9.1) the scene sways a few pixels with the water: the light's edge carried out past the screen's, so no unlit strip shows at an edge
     ctx.imageSmoothingQuality = 'low'; // (only the light needs the careful scaling; everything else uses the fast kind)
+    if (this.selfDraw && this.selfC) { const D = this.selfDraw; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = D.a; ctx.drawImage(this.selfC, D.x, D.y); ctx.restore(); } /* (7.24.0) the diver's own figure, faintly, over the dark */
     ctx.globalCompositeOperation = 'lighter';
     this.drawGlows(g, S, Sy, ppm, head, subLamps, glowPts, horizon, dayEff);
     if (this.ice && g.mode === 'play' && head && !g.earl.inSub) { const e3 = g.earl, on = !!(e3.lampOn || g.abilLight > 0), la = e3.lampOn ? this.lampAngle(g, e3, head) : (e3.facing > 0 ? 0.3 : Math.PI - 0.3); // (7.9.8, owner) the ice beyond the beam and the floor's glints
@@ -4222,6 +4233,11 @@ export class Renderer {
       this.eyeDark = cur + (want - cur) * (1 - Math.exp(-dtE / (want > cur ? 1.7 : 0.18)));
       this.eyeGlare = (this.eyeGlare || 0) * Math.exp(-dtE / 0.3);
       this.lampGain = (1 + 0.8 * (1 - clamp(amb0 * 2.2, 0, 1))) * (1 + this.eyeGlare); }
+    // (7.24.0, owner: "in shallower waters the light feels a lot stronger than in deeper water") a lamp adds to the light that is
+    // already there, so in bright water it drew a bright wedge and in the dark a dim one: backwards. A torch in daylight water
+    // is all but unseen as a beam (it only warms what it falls on); in the dark it is the brightest thing there. beamDay: how
+    // much daylight (or the game's bright moonlight) there is where he is, 0 dark .. 1 bright
+    const beamDay = this.beamDay = clamp(ambientAt(Math.max(0, cam.y), g.dayEff) * (1 - fx.darken) * 2.6, 0, 1);
     const eyeDark = this.eyeDark || 0, lampGain = this.lampGain || 1;
     l.setTransform(1, 0, 0, 1, 0, 0);
     l.globalCompositeOperation = 'source-over';
@@ -4291,7 +4307,7 @@ export class Renderer {
     // light falls off fast and turns blue-green with distance as the water absorbs the red.
     const lamps = this.lamps = []; // every lamp this frame, so living lights can tell how lit they are
     const cone = (x, y, ang, range, spread, col, a, st = 0, hold = 0) => { // (7.11.3) st: the fraction behind the lens, left dark; (7.17.8) hold: the beam keeps its strength further out (0 as before .. 1)
-      a = Math.min(1, a * lampGain); // (7.14.0) in dark water a lamp is as bright as the eye sees it
+      a = Math.min(1, a * lampGain) * (1 - 0.8 * beamDay); // (7.14.0) in dark water a lamp is as bright as the eye sees it; (7.24.0) in bright water it adds little
       lamps.push({ x, y, ang, range, spread, a });
       const far = mixRgb(col, WATER_LIT, 0.65);
       // one gradient, fanned out in many thin layers from narrow to wide: the light fades smoothly
@@ -4319,11 +4335,8 @@ export class Renderer {
     // a long soft curve to nothing: never a round patch, never an edge.
     // (7.17.9, owner) with the lamp OFF a trace of it stays (a fifth as strong), so his outline can always be made out in the
     // dark; very faint, so living light and the light skills are still worth having
-    const bodyLight = (a0, vis) => { const cx = S(e.x), cy = Sy(e.y), ba = Math.atan2(cy - head.y, cx - head.x), mx = head.x + Math.cos(ba) * 0.55 * ppm, my = head.y + Math.sin(ba) * 0.55 * ppm, rx = 2.0 * ppm, ry = 1.05 * ppm;
-      if (vis) visR.push(mx, my, 1.2 * ppm); l.save(); l.translate(mx * k, my * k); l.rotate(ba); l.scale(1, ry / rx);
-      const gg = l.createRadialGradient(0, 0, 0, 0, 0, rx * k); for (const [q, v] of [[0, 1], [0.18, 0.78], [0.36, 0.5], [0.54, 0.27], [0.72, 0.11], [0.87, 0.03], [1, 0]]) gg.addColorStop(q, rgbStr(beamCol, a0 * v));
-      l.fillStyle = gg; l.beginPath(); l.arc(0, 0, rx * k, 0, TAU); l.fill(); l.restore(); };
-    if (head && !e.lampOn && !e.inSub && g.mode === 'play') bodyLight(0.11, false);
+    // (7.24.0, owner) the ellipse of light round him is gone (it lit the water, so it read as a halo): see selfDraw
+    const bodyLight = (a0, vis) => { if (vis) visR.push(head.x, head.y, 1.2 * ppm); };
     if (head && e.lampOn) {
       const ang = this.lampAngle(g, e, head);
       const sv = this.slushHalo ? this.slushHalo.v : 0; // (7.9.1) in the slush the ice scatters the beam: it reaches less far and spreads wider, its edges lost
@@ -4336,7 +4349,7 @@ export class Renderer {
         cone(bx, by, ang, rng + bk, 0.2 * (e.nightSet ? 1.2 : 1) * (1 + 1.2 * sv), beamCol, 0.95 * TORCH * flick * (1 - 0.3 * sv), bk / (rng + bk), 1); // (the Night Shift set: half as far again)
         cone(bx, by, ang, 7.5 * ppm + bk, 0.1, mixRgb(beamCol, [236, 240, 238], 0.35), 0.5 * TORCH * flick * (1 - 0.5 * sv), bk / (7.5 * ppm + bk), 0.6); }
       if (sv > 0.05) cone(head.x, head.y, ang, 12 * ppm, 0.32 * (1 + 2.6 * sv), mixRgb(beamCol, [196, 210, 220], 0.5), 0.4 * sv * TORCH * flick);
-      { const fx2 = head.x + Math.cos(ang) * 0.9 * ppm, fy2 = head.y + Math.sin(ang) * 0.9 * ppm; radial(fx2, fy2, 1.5 * ppm, beamCol, 0.14 * TORCH * flick); lamps.push({ x: fx2, y: fy2, r: 1.5 * ppm, a: 0.14 * TORCH * flick }); } bodyLight(0.52 * TORCH * flick, true); /* (7.9.17) his own lamp's light, thrown back by the water, still shows him faintly as before; low and wide, so it is never a ball */ // (7.9.17, owner) the light only leaves the front of the lamp: a small soft spill where the beam begins, in front of the lens (was a 3.2 m pool round his head that lit behind him too)
+      { const fx2 = head.x + Math.cos(ang) * 0.9 * ppm, fy2 = head.y + Math.sin(ang) * 0.9 * ppm; radial(fx2, fy2, 0.9 * ppm, beamCol, 0.10 * TORCH * flick * (1 - 0.8 * beamDay)); lamps.push({ x: fx2, y: fy2, r: 1.5 * ppm, a: 0.14 * TORCH * flick }); } bodyLight(0.52 * TORCH * flick, true); /* (7.9.17) his own lamp's light, thrown back by the water, still shows him faintly as before; low and wide, so it is never a ball */ // (7.9.17, owner) the light only leaves the front of the lamp: a small soft spill where the beam begins, in front of the lens (was a 3.2 m pool round his head that lit behind him too)
     }
     // (5.17.1) each dropped glow stick lights the water round itself, where it was let go (warm amber, about 8 m across);
     // the last 8 s it dies down, and it fades with the thing's dark like every light but his lamp
@@ -4697,7 +4710,7 @@ export class Renderer {
     // the scattered light in a beam: a feathered cone made once per beam shape and colour, then
     // turned, scaled and faded per frame (one image instead of a dozen gradient fills)
     const coneHaze = (x, y, ang, range, spread, col, a, st = 0) => {
-      a *= 1 + 1.5 * ((this.lampGain || 1) - 1); // (7.14.0) in dark water the beam's own scattered light is seen at the adapted eye's strength
+      a *= (1 + 1.5 * ((this.lampGain || 1) - 1)) * (1.35 - 1.2 * (this.beamDay || 0)); // (7.14.0) in dark water the beam's own scattered light is seen at the adapted eye's strength; (7.24.0) a third stronger in the dark, nearly gone in bright water
       if (a <= 0.002) return;
       const c = this.coneSprite(col, spread, st);
       ctx.save(); ctx.translate(x, y); ctx.rotate(ang); const k = range / 256; ctx.scale(k, k);

@@ -1,3 +1,4 @@
+import { perf as A3D_PERF } from './a3d.js';
 import { uiUnit } from './settings.js';
 import { depthUnit } from './units.js';
 import { drawBagIcon, drawTankIcon, drawChamberIcon } from './coin_art.js';
@@ -1314,6 +1315,7 @@ e.inSub ? [
       ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.font = `${11 * s}px ${MONO}`;
       ctx.fillStyle = 'rgba(200,225,215,0.75)';
       ctx.fillText(`${Math.round(this.fps || 0)} fps · ${Math.round(Math.min(1, (this.quality ?? 1) * Math.min(window.devicePixelRatio || 1, 1.25)) * 100)} % sharp${this.lite ? ' · lite' : ''}`, W / 2, 6 * s);
+      if (this.perf) { const A = A3D_PERF; ctx.fillText(`logic ${this.perf.upd.toFixed(1)} · draw ${this.perf.draw.toFixed(1)} (animals ${A.n}: gl ${A.add.toFixed(1)}, copy ${A.blit.toFixed(1)}) ms`, W / 2, 19 * s); } /* (7.24.0) the frame's time, split: the game's logic, all drawing, and inside it the WebGL animals and their copies into the picture */
     }
     // ---------- toasts ----------
     ctx.textAlign = 'center';
