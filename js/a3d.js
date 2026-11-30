@@ -51,6 +51,17 @@ function artFromDrawing(sp) {
   return { albedo: sq, normal: nc, zAt, aAt, aspect: asp, span: B.w + pad * 2, oy: 0 };
 }
 const PEND = []; // models whose later poses are still to be painted
+// (7.26.1) baked sequences (tools/bake_seq.cjs -> assets/seq/<id>_a.webp the pictures, _n.webp their relief, _z.png their
+// heights, index.json): made in advance, loaded the first time the animal is met. Until its three files have come the
+// animal is drawn from its still picture; then it is built again from the sheet (no painting in the browser at all)
+const SEQ_URL = new URL('../assets/seq/', import.meta.url).href; let SEQ_IDX = null; const BAKED = new Map();
+if (typeof fetch === 'function') fetch(SEQ_URL + 'index.json').then((r) => (r.ok ? r.json() : {})).then((j) => { SEQ_IDX = j; }).catch(() => { SEQ_IDX = {}; });
+function baked(id) { if (!SEQ_IDX || !SEQ_IDX[id]) return null; let B = BAKED.get(id); if (B) return B; B = { meta: SEQ_IDX[id], ready: false, n: 0 }; BAKED.set(id, B);
+  const img = (suf) => { const im = new Image(); im.onload = () => { if (++B.n === 3) { try { const m = B.meta, zc = document.createElement('canvas'); zc.width = B.z.width; zc.height = B.z.height; const zx = zc.getContext('2d'); zx.drawImage(B.z, 0, 0); const d = zx.getImageData(0, 0, zc.width, zc.height).data, N = zc.width * zc.height; B.Z = new Float32Array(N); B.Al = new Float32Array(N); for (let i = 0; i < N; i++) { B.Z[i] = (d[i * 4] * 256 + d[i * 4 + 2]) / 65535 * m.zmax; B.Al[i] = d[i * 4 + 1] / 255; } B.zW = zc.width; B.ready = true; } catch (e) { B.failed = true; } } }; im.onerror = () => { B.failed = true; }; im.src = SEQ_URL + id + suf + '?v=' + B.meta.v; return im; };
+  B.a = img('_a.webp'); B.nm = img('_n.webp'); B.z = img('_z.png'); return B; }
+// one frame's heights and coverage as functions over its own picture (0..1 both ways), read from the baked height sheet
+function bakedArt(B, k) { const m = B.meta, x0 = (k % m.cols) * m.zw, y0 = Math.floor(k / m.cols) * m.zh, at = (Ar) => (u, v) => { const fx = clamp(u * m.zw - 0.5, 0, m.zw - 1.001), fy = clamp(v * m.zh - 0.5, 0, m.zh - 1.001), xa = Math.floor(fx), ya = Math.floor(fy), tx = fx - xa, ty = fy - ya, i = (y0 + ya) * B.zW + x0 + xa; return (Ar[i] * (1 - tx) + Ar[i + 1] * tx) * (1 - ty) + (Ar[i + B.zW] * (1 - tx) + Ar[i + B.zW + 1] * tx) * ty; };
+  return { zAt: at(B.Z), aAt: at(B.Al), aspect: m.aspect }; }
 const seqPoses = (seq) => { const poses = [], names = {}; for (const k in seq) { names[k] = [poses.length, seq[k].poses.length, seq[k].fps, !!seq[k].once]; poses.push(...seq[k].poses); } return { poses, names }; };
 // one pose's picture into its cell of the sheet (a 2 px margin all round, so neighbours never bleed), its body kept
 function seqPut(M, A, mesh) { const Q = M.seq, k = Q.next++, cx = (k % Q.cols) * Q.cw, cy = Math.floor(k / Q.cols) * Q.ch;
@@ -62,9 +73,14 @@ function seqStep() { while (PEND.length && (!MODELS.has(PEND[0].id) || MODELS.ge
 // which frame to show: o.seq its sequence (swim, rest, startle ...), o.seqT the seconds into it; a sequence played once (a startle) gives way to the swim when it ends
 function seqFrame(M, o, t) { const Q = M.seq; let N = Q.names[o.seq] || Q.names.rest || Q.names.swim, T = o.seqT ?? t; if (N[3] && T * N[2] >= N[1]) { N = Q.names.swim; T = t; }
   let k = N[0] + (N[3] ? Math.min(N[1] - 1, Math.floor(T * N[2])) : ((Math.floor(T * N[2]) % N[1]) + N[1]) % N[1]); while (k > 0 && !Q.fr[k]) k--; return Q.fr[k]; }
+const NO_BAKE = typeof location !== 'undefined' && /[?&]nobake\b/.test(location.search); let BLANK = null; if (typeof document !== 'undefined') { BLANK = document.createElement('canvas'); BLANK.width = BLANK.height = 2; }
+export const seqCell = (sp) => ((sp.len || 1) >= 0.5 ? 384 : 256); /* a frame's width on the sheet: a small animal's is smaller */
+function dropModel(id, q) { R.free(q.h); if (q.hFar !== q.h) R.free(q.hFar); R.freeTex(q.tex); R.freeTex(q.nrm); if (q.seq) q.seq.fr.forEach((f) => f && f.h !== q.h && R.free(f.h)); if (q.pec) q.pec.forEach(R.free); if (q.planes) q.planes.forEach((pl) => pl.m.forEach(R.free)); MODELS.delete(id); }
 function model(sp) {
-  let M = MODELS.get(sp.id); if (M) { M.used = ++tick; return M; }
-  const PD = PAINTED[sp.id], SQ0 = PD && PD.seq ? seqPoses(PD.seq) : null; let A; if (PD) { A = PD.paint(SQ0 ? SQ0.poses[0] : undefined); const B = speciesBox(sp); A.span = B.w / 0.93; } else A = artFromDrawing(sp);
+  let M = MODELS.get(sp.id); if (M && M.wait && M.wait.ready) { dropModel(sp.id, M); M = null; } /* its baked sequence has come: built again from it */ if (M) { M.used = ++tick; return M; }
+  const PD = PAINTED[sp.id], BK = PD && PD.seq && !NO_BAKE ? baked(sp.id) : null, BKr = BK && BK.ready ? BK : null; let SQ0 = PD && PD.seq && !(BK && !BK.ready && !BK.failed) ? seqPoses(PD.seq) : null; let A;
+  if (BKr) { A = bakedArt(BKr, 0); A.albedo = A.normal = BLANK; const B = speciesBox(sp); A.span = B.w / 0.93; }
+  else if (PD) { A = PD.paint(SQ0 ? SQ0.poses[0] : undefined); const B = speciesBox(sp); A.span = B.w / 0.93; } else A = artFromDrawing(sp);
   const head = PD ? 0.12 : 0.18, gw = 44, gh = Math.max(10, Math.round(44 * A.aspect));
   const alongOf = (ux) => Math.max(0, (ux - head) / (1 - head)), fw = 18, fh = Math.max(6, Math.round(18 * A.aspect));
   M = { h: R.mesh(shell(A.zAt, A.aAt, { gw, gh, w: 1, h: A.aspect, alongOf })), hFar: R.mesh(shell(A.zAt, A.aAt, { gw: fw, gh: fh, w: 1, h: A.aspect, alongOf })), /* (7.17.2) the far body: a sixth of the triangles */ tex: R.tex(A.albedo, 0), nrm: R.tex(A.normal, 1), aspect: A.aspect, span: A.span, swim: SWIM[swimOf(sp)] || SWIM.tail, used: ++tick, pec: null, pecCol: null, flut: (PD && PD.flut) ?? 0.012, rip: (PD && PD.rip) || [5, 9], loose: (PD && PD.loose) ?? 1, lie: (PD && PD.lie) || 0, wing: (PD && PD.wing) || 0, bell: (PD && PD.bell) || [0, 1], vert: (PD && PD.vert) || 0, planes: null, slant: [0, 0], mot: (PD && PD.mot) || [0, 0, 0], split: (PD && PD.split) || [0, -1, 9], cen: (PD && PD.cen) || [0, 0, 0] };
@@ -72,8 +88,11 @@ function model(sp) {
   // them") posed frames: the animal is painted once for every pose of its sequences (PAINTED's seq), each frame a body of
   // its own, all of them on one shared sheet (so in memory it is one animal). The first pose is built now, the others one
   // at a time over the next frames (seqStep); until a pose is ready the nearest ready one is shown. To be baked to files.
-  if (SQ0) { const cw = 384, ch = Math.round(cw * A.aspect), n = SQ0.poses.length, cols = Math.floor(2048 / cw), rows = Math.ceil(n / cols), p2 = (v) => { let q = 64; while (q < v) q *= 2; return q; }, mk = () => { const c = document.createElement('canvas'); c.width = 2048; c.height = p2(rows * ch); return c; }; /* the sheet's sides are powers of two (WebGL 1 cannot scale down any other size: it drew black) */
-    M.seq = Object.assign(SQ0, { cw, ch, cols, rows, alb: mk(), nrm: mk(), fr: [], next: 0, gw, gh, alongOf, aspect: A.aspect, paint: PD.paint }); M.mot = [3, 0, 0]; R.free(M.hFar); M.hFar = M.h; seqPut(M, A, M.h); PEND.push(M); }
+  if (SQ0) { const cw = seqCell(sp), ch = Math.round(cw * A.aspect), n = SQ0.poses.length, cols = Math.floor(2048 / cw), rows = Math.ceil(n / cols), p2 = (v) => { let q = 64; while (q < v) q *= 2; return q; }, mk = () => { const c = document.createElement('canvas'); c.width = 2048; c.height = p2(rows * ch); return c; }; /* the sheet's sides are powers of two (WebGL 1 cannot scale down any other size: it drew black) */
+    if (BKr) { const m = BKr.meta; M.seq = Object.assign(SQ0, { fr: [], next: n }); M.mot = [3, 0, 0]; R.free(M.hFar); M.hFar = M.h; R.freeTex(M.tex); R.freeTex(M.nrm); M.tex = R.tex(BKr.a, 0); M.nrm = R.tex(BKr.nm, 1);
+      for (let k = 0; k < n; k++) { const Ak = k ? bakedArt(BKr, k) : A, cx = (k % m.cols) * m.cw, cy = Math.floor(k / m.cols) * m.ch; M.seq.fr[k] = { h: k ? R.mesh(shell(Ak.zAt, Ak.aAt, { gw, gh, w: 1, h: A.aspect, alongOf })) : M.h, uv: [(cx + 2) / m.W, (cy + 2) / m.H, (m.cw - 4) / m.W, (m.ch - 4) / m.H] }; } }
+    else { M.seq = Object.assign(SQ0, { cw, ch, cols, rows, alb: mk(), nrm: mk(), fr: [], next: 0, gw, gh, alongOf, aspect: A.aspect, paint: PD.paint }); M.mot = [3, 0, 0]; R.free(M.hFar); M.hFar = M.h; seqPut(M, A, M.h); PEND.push(M); } }
+  if (BK && !BK.ready && !BK.failed) M.wait = BK;
   if (M.mot[0]) { M.swim = [0, 0, 1, 1]; if (M.cen.length < 3) M.cen = [M.cen[0], M.cen[1], 0]; M.cen = [M.cen[0], M.cen[1] * A.aspect, M.cen[2]]; M.split = [M.split[0], M.split[1], M.split[2] * (Math.abs(M.split[1]) > 0.9 ? A.aspect : 1)]; } /* (7.25.0) its own way of moving: no fish's wave at all; cen and an up-down split are given in picture heights */
   // (7.24.0, owner: a dolphin's fins vanished and came back; "have fish swim on a slant?") every swimmer is held a little
   // turned toward us (its head nearer, its back tipped our way), so its body has depth and its level parts (flukes,
@@ -89,7 +108,7 @@ function model(sp) {
     if (!sp.v.glow) { const c = (A.glow.find((q) => q[3]) || [])[3] || [150, 200, 236]; sp.v.glow = '#' + c.map((n) => n.toString(16).padStart(2, '0')).join(''); } /* (7.17.3) a painting with light organs makes its animal one that glows in the sea */
     setPainted(sp, A.glow.map(([u, v, r, col]) => [(0.5 - u) * A.span, (v - 0.5) * A.aspect * A.span, clamp(r * A.span * (sp.len || 0.3) / 0.017, 0.4, r > 0.009 ? 1.8 : 0.9), r > 0.009 ? 2 : 0, col && r > 0.009 && col[0] > col[1] * 1.5 && col[0] > col[2] * 1.5 ? col : null /* (7.24.0, owner: "most deep sea bioluminescence is blue ... blue pinpricks, not blinding light particles") every organ is a small blue point; only a truly red one (the dragonfish's) keeps its colour; a lure is a little larger, never a blob */] /* (7.17.6) a point as large as the organ really is on this animal: a big animal's lure is a real light, a small fish's organ a pinprick */)); }
   M.id = sp.id; MODELS.set(sp.id, M);
-  if (MODELS.size > MAX) { let old = null; for (const [k, q] of MODELS) if (q !== M && (!old || q.used < old[1].used)) old = [k, q]; if (old) { R.free(old[1].h); R.free(old[1].hFar); R.freeTex(old[1].tex); R.freeTex(old[1].nrm); if (old[1].seq) old[1].seq.fr.forEach((q) => q && q.h !== old[1].h && R.free(q.h)); if (old[1].pec) old[1].pec.forEach(R.free); if (old[1].planes) old[1].planes.forEach((q) => q.m.forEach(R.free)); MODELS.delete(old[0]); } }
+  if (MODELS.size > MAX) { let old = null; for (const [k, q] of MODELS) if (q !== M && (!old || q.used < old[1].used)) old = [k, q]; if (old) dropModel(old[0], old[1]); }
   return M;
 }
 

@@ -1059,6 +1059,18 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   must be baked to files and loaded by depth; the swim loop runs on the clock, not on the animal's real pace; no floor
   crawl; plain (unlit) frames for small animals are not built; squids, cuttlefish, nautilus, dumbos, crabs and the rest
   still move by the shader of 7.25.0.
+- (7.26.1, owner: "ok sure continue") **Posed sequences are baked to files** (tools/bake_seq.cjs, the game served on
+  localhost:8765; run it after any change to a posed painter, and commit assets/seq): `<id>_a.webp` the poses' pictures on
+  one sheet, `<id>_n.webp` their relief, `<id>_z.png` their heights and coverage at a quarter size, `index.json`. a3d.js
+  (`baked`, `bakedArt`) loads an animal's three files the first time it is met; until they come it is drawn from its
+  still picture; then it is built from the sheet, with nothing painted in the browser (`?nobake` paints in the browser
+  as before, for testing a painter). A frame's cell is 384 px wide for an animal of half a metre or more, 256 below
+  (`seqCell`). 26 animals, 7 MB. **Squids and cuttlefish have sequences** (`squidlet`'s paint(pose): g, sq, flare, fin,
+  t; SQUID_SEQ swim 8, hover 6, startle 5; CUTTLE_SEQ: the skirt's wave does the swimming); the Bigfin Squid keeps its own
+  painter. **The swim keeps time with the animal's real pace** (render.js seqT = c.phase * 0.75) and a jetter really goes
+  in surges (fauna.js JETTERS, jetMul: fast on the squeeze, slow on the glide, the same on average). Still to do the same
+  way, one at a time: nautilus, dumbos and vampire squids (and their stray light), crabs, lobsters and shrimps (plain
+  frames for the small ones: not built), jellies, stars, slugs, worms, seahorses, turtles; an octopus's floor crawl.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
