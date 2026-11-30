@@ -395,7 +395,10 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   animated film still, soft shading in clean planes, a natural calm face; it sets the face's shape and the painting. Every
   prompt sends the template, then the reference; the first passed head becomes the reference after. Its suit (dark, close,
   high collar, harness) is the look for a later suit/helmet redraw.
-- **(7.6.28, 7.6.33, owner) Saves carry over**: a change must not wipe or break the owner's saves (economy.js `migrate` fills
+- **(after 7.29.2, owner) Ignore saves completely.** "Saves carrying over is not really a thing ... every time I open a new
+  version I'm starting fresh anyway." Write no migration, no clean-up of old save fields, no compatibility handling, and do
+  not mention saves in plans; a change that breaks an old save is fine. This replaces the rule below.
+- **(superseded) (7.6.28, 7.6.33, owner) Saves carry over**: a change must not wipe or break the owner's saves (economy.js `migrate` fills
   anything new from a fresh profile), and the game quietly keeps the last version's save beside each slot
   (`earl.save.slotN.prev`; economy.js `restorePrevSave`). No backup or restore buttons (7.6.34, owner: unnecessary). Superseded:
   **Never care about saves unless the owner asks (7.4.12, owner).** This is not a packaged game: the owner is the only
