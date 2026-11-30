@@ -878,6 +878,11 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   diamonds, crescent tails), Turbot 66 (round, speckled, bony knobs), Winter Flounder 306, Summer Flounder 307 (ringed
   eye-spots), Common Sole 308 (from descriptions: the lookup returned another animal), Starry Flounder 309 (fins barred
   like piano keys). `flatSkin`, `flatEyes` are their shared helpers. Painted: 157 of 579.
+- (7.19.2) The cods, each its own outline and marks from its photograph: Atlantic Cod 60, Haddock 61 (the thumbprint, a
+  sail of a first fin), Alaska Pollock 62, Pacific Cod 285, Saithe 286, European Hake 288 (two back fins), Ling 287 (from
+  descriptions), Sablefish 73. A shallow-water fish's fins are fleshy webs on their rays (`softFin`, `codFins`), not the
+  deep sea's bare spines; `codSkin`, `codHead` are the family's shared parts. What is left to paint is listed by
+  `node sp/left.mjs "<category>"` in the scratchpad. Painted: 165 of 579.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
