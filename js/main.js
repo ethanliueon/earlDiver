@@ -1,4 +1,5 @@
 // Hatchetfish (Earl is the default diver) — game loop, state, interactions and UI glue.
+import { updateFloorLife } from './floorlife.js';
 import { squidEncounters, updateSquids } from './squids.js'; // (7.11.0, owner)
 import { scrollSellPearls } from './shelf.js'; // (7.6.2) scrolls sell for pearls
 import { X0 as SEA_X0 } from './mapx.js';
@@ -3549,7 +3550,8 @@ function update(dt) {
   }
   // ----- life -----
   g.fauna.entityNear = ent.marked || (ent.dist ?? 999) < 300;
-  g.fauna.update(g.frozen ? 0 : dt, renderer.cam, e, ent, fx.dread, g.time, g.day.light < 0.3); // (4.7.0) a lesson holds the sea still
+  g.fauna.update(g.frozen ? 0 : dt, renderer.cam, e, ent, fx.dread, g.time, g.day.light < 0.3);
+  updateFloorLife(g, g.frozen ? 0 : dt); /* (7.31.0) the floor's animals walk, creep and answer him */ // (4.7.0) a lesson holds the sea still
   if (!g.frozen) updatePet(g, dt, fx.dread);
   if (g.aboard && profile.petStay) { profile.petStay = false; g.petStayAt = null; } // back aboard, it comes home with him
   // (5.0) a spent fish pants: now and then a few small bubbles from its gills, so you can see it has run out

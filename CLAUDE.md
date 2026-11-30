@@ -1220,6 +1220,17 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   added clutter where fish are looked for, and cost a full-screen canvas a frame. Two layers remain: the play floor with
   its baked pieces, and the foreground at the screen's foot. The pilot (7.30.0-7.30.5) is merged into
   `claude/fish-mobile`; the branch `claude/reef-pilot` is finished with.
+- (7.31.0, owner: go) **The floor's animals move** (js/floorlife.js updateFloorLife, called after the fauna's update; they
+  are still world.js's W.statics, so catching, the hand and the survey read them as before). Within about 34 m of him:
+  crabs, lobsters, shrimps and isopods walk (0.11-0.26 m/s) and rest in turns, within 3.5 m of where the world put them;
+  an octopus crawls on its arms and sits; stars, urchins, cucumbers, snails, the fireworm and the sea mouse creep
+  (about a centimetre a second); none crosses rock, a steep face or its kind's depths. Closer than 1.9 m a walker goes
+  off (a crab scuttles sideways keeping its face, a lobster shoots back tail first at five times its pace, startle
+  pictures first); a scallop claps itself away in three hops; a snail or abalone draws into its shell (`s.tuck`) and
+  stays put. `s.seq` / `s.seqT` name the posed frame; render.js drawStatic keeps one picture per frame (a3d.js `seqOf`),
+  all of a kind's frames on one foot line (measured on each, the animal bobbed). Checked by positions over time and on
+  a bench of frames (lab/statw.cjs, floortest.cjs), not yet watched in motion on a phone. Seahorses, flatfish,
+  stonefish and frogfish stay still (they do, in life).
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

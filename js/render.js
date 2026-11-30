@@ -2412,20 +2412,25 @@ export class Renderer {
     // (7.28.1) Life fixed to the floor (crabs, stars, shells, urchins, slugs, resting octopuses...) was still its old drawing
     // in the sea: only the swimmers went through the new renderer. A painted kind is now drawn once by that renderer (its
     // resting pose), stood on the same line of the floor as its old drawing stood, veiled by its depth, and kept.
-    const pk = 'p' + key, pOn = !this.noA3D && !NO_A3D && A3D.painted(sp) && !FLOOR_OLD.has(sp.v.s); if (pOn) e = cache.get(pk) || null; /* the painted picture first: the old one may have stood in while this one was made */
-    if (!e && pOn && A3D.settled(sp, (this._stB || 0) < 1)) {
+    // (7.31.0) A floor animal that moves (js/floorlife.js) names its sequence and its time in it (s.seq, s.seqT): each
+    // frame of the sequence is its own kept picture, made once; until a frame is made the last one shown stands in.
+    const sq0 = s.seq || (sp.v.s === 'octopus' ? 'sit' : 'rest'), SI = A3D.seqOf(sp, sq0), fr = SI ? (SI.once ? Math.min(SI.n - 1, Math.floor((s.seqT || 0) * SI.fps)) : Math.floor((s.seqT || 0) * SI.fps) % SI.n) : 0;
+    const pk = 'p' + key + (SI ? ':' + sq0 + fr : ''), pOn = !this.noA3D && !NO_A3D && A3D.painted(sp) && !FLOOR_OLD.has(sp.v.s); if (pOn) e = cache.get(pk) || (s._e && s._e.bl === bl && s._e.band === veil.band ? s._e : null) || null; /* the painted picture first: the old one may have stood in while this one was made */
+    if (pOn && !cache.has(pk) && A3D.settled(sp, (this._stB || 0) < 1) && (this._stB || 0) < 1) { const prev = e; e = null;
       if (!e && bl <= 420) {
         const bw = Math.ceil(bl * 2.6), bh = Math.ceil(bl * 2.6);
         const foot = (cv, w, h) => { const d = cv.getContext('2d').getImageData(0, 0, w, h).data; for (let y = h - 1; y >= 0; y--) for (let x = 0, i = y * w * 4 + 3; x < w; x++, i += 4) if (d[i] > 90) return y + 1; return -1; };
         const c = document.createElement('canvas'); c.width = bw; c.height = bh; const x = c.getContext('2d'); x.translate(bw / 2, bh / 2);
-        const seq = sp.v.s === 'octopus' ? 'sit' : 'rest';
-        if (A3D.draw(x, sp, bl, { face: 1, side: 1, phase: s.phase || 0, vit: 1, still: 1, time: 0, seed: 0, seq, seqT: 0.1, sea: true, water: veil.col.map((v) => v / 255), haze: 0, rim: 0.12 /* little of the water's colour at its edges: thin parts (tentacles, feelers) went blue */, caus: 0, lamp: null })) {
-          const fy = foot(c, bw, bh); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = rgbStr(veil.col, veil.a); x.fillRect(0, 0, bw, bh);
-          e = { c, bw, bh, oy: (fy < 0 ? bh / 2 : fy) - bl * 0.03 /* its foot a little into the sand */, bl, lay: LAID.has(sp.v.s) ? 0.42 : 1, glow: sp.v.glow ? [] : null }; this._stB = (this._stB || 0) + 1;
-          cache.set(pk, e); cache.delete(key); if (cache.size > 500) cache.delete(cache.keys().next().value);
+        const seq = sq0, feet = this.staticFeet || (this.staticFeet = new Map()), fk = 'p' + key;
+        if (A3D.draw(x, sp, bl, { face: 1, side: 1, phase: s.phase || 0, vit: 1, still: 1, time: 0, seed: 0, seq, seqT: SI ? (fr + 0.5) / SI.fps : 0.1, sea: true, water: veil.col.map((v) => v / 255), haze: 0, rim: 0.12 /* little of the water's colour at its edges: thin parts (tentacles, feelers) went blue */, caus: 0, lamp: null })) {
+          let fy = feet.get(fk); if (fy === undefined) { fy = foot(c, bw, bh); feet.set(fk, fy); if (feet.size > 600) feet.delete(feet.keys().next().value); } /* one foot line for all of a kind's frames: measured on each, the animal bobbed as it walked */ x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = rgbStr(veil.col, veil.a); x.fillRect(0, 0, bw, bh);
+          e = { c, bw, bh, oy: (fy < 0 ? bh / 2 : fy) - bl * 0.03 /* its foot a little into the sand */, bl, lay: LAID.has(sp.v.s) ? 0.42 : 1, glow: sp.v.glow ? [] : null, band: veil.band }; this._stB = (this._stB || 0) + 1;
+          cache.set(pk, e); cache.delete(key); if (cache.size > 1400) cache.delete(cache.keys().next().value);
         }
       }
+      if (!e) e = prev;
     }
+    if (pOn && e && e.band !== undefined) s._e = e;
     if (!e) e = cache.get(key);
     if (!e) {
       const bw = Math.ceil(bl * 2.4), bh = Math.ceil(bl * 2.4), oy = Math.ceil(bh * 0.82);
@@ -2439,6 +2444,7 @@ export class Renderer {
     }
     const k = L / e.bl;
     if (SWAY.has(sp.v.s)) ctx.transform(1, 0, Math.sin(t * 0.8 + s.phase) * 0.07, 1, 0, 0); // the top leans with the swell
+    if (s.tuck) ctx.scale(1, 1 - 0.2 * s.tuck); /* (7.31.0) a snail drawn down into its shell */
     if (e.lay && e.lay < 1) { ctx.translate(0, -bl * 0.02 * k); ctx.scale(1, e.lay); } /* (7.28.1) painted from above: laid on the floor, seen at a low angle */
     ctx.drawImage(e.c, -e.bw / 2 * k, -e.oy * k, e.bw * k, e.bh * k);
     return e.glow ? e.glow.map(([gx, gy, sz]) => [gx * k, gy * k, sz]) : null;

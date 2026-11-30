@@ -21,6 +21,8 @@ function ready() {
   return !failed;
 }
 export const painted = (sp) => !!PAINTED[sp.id];
+// (7.31.0) one of a kind's posed sequences: how fast, how many pictures, played once or round
+export const seqOf = (sp, name) => { const PD = PAINTED[sp.id], q = PD && PD.seq && PD.seq[name]; return q ? { fps: q.fps, n: q.poses.length, once: !!q.once } : null; };
 // (7.28.1) is this kind built, with its baked sequence (if it has one) arrived? `build`: build it now if it is not
 export function settled(sp, build) { if (failed || !ready()) return false; try { let M = MODELS.get(sp.id); if (!M || (M.wait && M.wait.ready)) { if (!build) return false; M = model(sp); } return !M.wait; } catch (e) { return false; } }
 export const canDraw = (sp) => !failed && !!(sp && sp.v) && !sp.v.sq && !!(PAINTED[sp.id] || projected(sp) || hasBody(sp));
