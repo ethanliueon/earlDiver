@@ -796,6 +796,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   needing its own fantastical painting: the legends the Swallower 2106, the Tripod 2110, the Coelacanth 108, the
   Blobfish 107, the Oarfish 54, the Gulper Eel 105 and the Grenadier 2109 (the last two still on the rushed painters),
   and the Barreleye 104 (on the wrong first painter).
+- (7.18.9) The deep sharks and chimaeras, one at a time from photographs (their old drawings were crude: flat shapes,
+  cartoon eyes on the chimaeras): Velvet Belly 340, Great 550 and Blackbelly 549 Lanternsharks (each kind's own black
+  flank marks; the belly's light a dust of fine points), Viper Dogfish 465, Frilled Shark 87, Goblin Shark 86 (jaws
+  thrust out), Pointy-nosed Blue Chimaera 543 (sense canals as stitched seams), Knifenose Chimaera 462, Cookiecutter 90,
+  False Catshark 466, Bramble Shark 468, Bluntnose Sixgill 89, Greenland Shark 85. Helpers: `sharkFin` (a shark's fin is
+  solid flesh, never rays), `gillSlits`, `sharkSkin`. Still to do among the deep sharks: Pocket 463, Ninja 464, Dwarf
+  548, Kitefin 341, Portuguese Dogfish 342, Prickly 343, Gulper Shark 467, Birdbeak 551, Pygmy 552, Pacific Sleeper 315.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
