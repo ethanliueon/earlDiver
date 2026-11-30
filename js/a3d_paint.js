@@ -437,3 +437,48 @@ PAINTED[200] = { paint: () => paintSurgeon({ seed: 25, base: [[0, '#0e0c0c'], [0
     x.fillStyle = '#e8eef2'; x.beginPath(); x.ellipse(...P(0.105, 0.560), 0.030 * W, 0.016 * H, 0.5, 0, 7); x.fill(); }, iris: '#6a5030' }), swim: 'row', pec: [0.285, 0.560, [0.3, 0.26, 0.24]] }; // Achilles tang
 PAINTED[202] = { paint: () => paintSurgeon({ seed: 26, base: [[0, '#c6ccb0'], [0.5, '#dfe4cc'], [1, '#f0f0e2']], dorsal: ['#d0d6ba', null], anal: ['#e6e8d6', null], tail: tailPlain('#d6dabe', 'rgba(70,80,60,0.3)', null),
   marks: (K) => { const { x, P } = K; x.strokeStyle = '#0c0d10'; x.lineCap = 'round'; for (const [u, w, lean] of [[0.172, 11, 0.02], [0.300, 12, 0.012], [0.420, 12, 0.005], [0.545, 12, 0], [0.665, 11, -0.006], [0.770, 9, -0.01]]) { x.lineWidth = w; x.beginPath(); x.moveTo(...P(u + lean, 0.2)); x.quadraticCurveTo(...P(u - lean * 0.5, 0.5), ...P(u + lean, 0.8)); x.stroke(); } }, iris: '#c8c08a' }), swim: 'row', pec: [0.285, 0.560, [0.86, 0.88, 0.76]] }; // convict surgeonfish: six bars
+
+// ---------------------------------------------------------------- butterflyfishes (Chaetodon, Forcipiger, Heniochus)
+// A tall thin disc with a pointed snout, the dorsal and anal fins running round its rear into one outline. o: base (body
+// gradient), fin [front colour, rear colour], tail, marks(K, parts) painted over body and fins together, over(K) on top,
+// eyeBand (the dark bar through the eye, nearly every species has one), snout (how far the snout is drawn out)
+function paintButterfly(o) {
+  const K = canvasKit(o.seed || 67), { x, P, fill, lin, inside, rays, scales, eye, W, H } = K, sn = o.snout || 0;
+  const BODY = [[0.060 - sn, 0.560], [0.105 - sn * 0.5, 0.525], [0.150, 0.470], [0.220, 0.360], [0.330, 0.250], [0.480, 0.205], [0.640, 0.245], [0.760, 0.360], [0.810, 0.470], [0.815, 0.540], [0.770, 0.650], [0.660, 0.770], [0.500, 0.820], [0.340, 0.790], [0.220, 0.690], [0.140, 0.610], [0.100 - sn * 0.5, 0.590]];
+  const DORSAL = [[0.250, 0.320], [0.330, 0.150], [0.500, 0.085], [0.680, 0.110], [0.810, 0.230], [0.840, 0.400], [0.800, 0.470], [0.660, 0.270], [0.480, 0.215]], ANAL = [[0.400, 0.810], [0.500, 0.915], [0.680, 0.900], [0.810, 0.790], [0.840, 0.620], [0.800, 0.545], [0.680, 0.760]];
+  const TAIL = [[0.810, 0.455], [0.880, 0.420], [0.975, 0.400], [0.985, 0.505], [0.975, 0.610], [0.880, 0.590], [0.810, 0.555]];
+  if (o.under) o.under(K);
+  fill(TAIL, o.tail || '#e9eeee'); rays(TAIL, [0.82, 0.46], [0.82, 0.55], [0.98, 0.4], [0.98, 0.61], 18, 'rgba(70,70,60,0.3)');
+  for (const f of [DORSAL, ANAL]) fill(f, lin(0.3, 0.5, 0.84, 0.5, [[0, o.fin[0]], [1, o.fin[1]]]));
+  rays(DORSAL, [0.27, 0.31], [0.8, 0.46], [0.33, 0.16], [0.83, 0.3], 30, 'rgba(60,50,20,0.22)'); rays(ANAL, [0.42, 0.81], [0.8, 0.55], [0.5, 0.91], [0.83, 0.7], 26, 'rgba(60,50,20,0.22)');
+  fill(BODY, lin(0.1, 0.2, 0.84, 0.6, o.base));
+  x.save(); x.beginPath(); for (const S of [BODY, DORSAL, ANAL]) { const q = S.map(([u, v]) => P(u, v)), n = q.length; x.moveTo((q[0][0] + q[n - 1][0]) / 2, (q[0][1] + q[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; x.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } } x.clip();
+  o.marks(K);
+  if (o.eyeBand !== false) { x.strokeStyle = o.eyeBand || '#0c0d10'; x.lineWidth = o.eyeBandW || 26; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(0.300, 0.230)); x.quadraticCurveTo(...P(0.200, 0.440), ...P(0.215, 0.700)); x.stroke(); }
+  x.restore();
+  scales(BODY, 0.24, 0.22, 0.0115, 0.0155, 0.06, '#3a3a30');
+  if (o.over) o.over(K);
+  inside(BODY, () => { x.strokeStyle = 'rgba(50,40,30,0.7)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(...P(0.062 - sn, 0.562)); x.lineTo(...P(0.105 - sn * 0.4, 0.556)); x.stroke(); });
+  eye(0.212, 0.470, 13, o.iris || '#d8b050', '#0a0806');
+  return relief(K.c, BODY, { zmax: 0.040, thick: 0.45, eye: [0.212, 0.470], scales: [0.24, 0.22, 0.0115, 0.0155, 0.22] });
+}
+const spot = (K, u, v, r, ring) => { const { x, P } = K; if (ring) { x.fillStyle = ring; x.beginPath(); x.arc(...P(u, v), r + 7, 0, 7); x.fill(); } x.fillStyle = '#0a0b0e'; x.beginPath(); x.arc(...P(u, v), r, 0, 7); x.fill(); };
+const hatch = (K, u0, u1, slope, n, col, lw) => { const { x, P } = K; x.strokeStyle = col; x.lineWidth = lw; x.lineCap = 'round'; for (let i = 0; i < n; i++) { const u = u0 + (u1 - u0) * i / (n - 1); x.beginPath(); x.moveTo(...P(u - slope * 0.35, 0.15)); x.lineTo(...P(u + slope * 0.35, 0.85)); x.stroke(); } };
+PAINTED[8] = { paint: () => paintButterfly({ seed: 68, base: [[0, '#f4f4ee'], [0.55, '#f2efe2'], [0.75, '#f2c82a'], [1, '#eeb41c']], fin: ['#f2d23a', '#eeb41c'], tail: '#f0c22a',
+  marks: (K) => { hatch(K, 0.30, 0.66, -0.55, 8, 'rgba(40,40,44,0.75)', 5); hatch(K, 0.36, 0.86, 0.6, 7, 'rgba(40,40,44,0.7)', 5); spot(K, 0.730, 0.215, 22, null); },
+  under: (K) => { const { x, P } = K; x.strokeStyle = '#eeb41c'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(0.74, 0.14)); x.quadraticCurveTo(...P(0.88, 0.06), ...P(0.985, 0.10)); x.stroke(); } }), swim: 'row', pec: [0.300, 0.600, [0.95, 0.93, 0.8]] }; // threadfin: two sets of slanting lines, a yellow rear, the thread from its dorsal
+PAINTED[194] = { paint: () => paintButterfly({ seed: 69, base: [[0, '#e8b838'], [0.6, '#e6a428'], [1, '#d88a1c']], fin: ['#eab030', '#d88a1c'], tail: '#eebc34', eyeBandW: 44,
+  marks: (K) => { const { x, P } = K; hatch(K, 0.34, 0.80, 0.5, 9, 'rgba(120,60,20,0.5)', 6); x.fillStyle = '#f6f4ec'; x.beginPath(); x.moveTo(...P(0.265, 0.21)); x.quadraticCurveTo(...P(0.300, 0.45), ...P(0.262, 0.72)); x.lineTo(...P(0.325, 0.72)); x.quadraticCurveTo(...P(0.365, 0.45), ...P(0.33, 0.20)); x.closePath(); x.fill(); // the white band behind the mask
+    x.strokeStyle = '#0c0d10'; x.lineWidth = 30; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(0.355, 0.50)); x.quadraticCurveTo(...P(0.40, 0.30), ...P(0.56, 0.17)); x.stroke(); spot(K, 0.800, 0.505, 24, null); } }), swim: 'row', pec: [0.300, 0.600, [0.95, 0.8, 0.4]] }; // raccoon: the mask, the white band behind it, a black bar up to the dorsal
+PAINTED[195] = { paint: () => paintButterfly({ seed: 70, snout: 0.05, base: [[0, '#f4d21e'], [1, '#f0c016']], fin: ['#f4d21e', '#f0c016'], tail: 'rgba(214,224,226,0.95)', eyeBand: false,
+  marks: (K) => { const { x, P, W, H } = K; x.fillStyle = '#0c0d10'; x.beginPath(); x.moveTo(...P(0, 0.552)); x.lineTo(...P(0.250, 0.500)); x.quadraticCurveTo(...P(0.300, 0.360), ...P(0.290, 0.200)); x.lineTo(...P(0, 0.2)); x.closePath(); x.fill(); // the head's upper half black
+    x.fillStyle = '#eef0ee'; x.beginPath(); x.moveTo(...P(0, 0.556)); x.lineTo(...P(0.250, 0.504)); x.quadraticCurveTo(...P(0.285, 0.62), ...P(0.235, 0.74)); x.lineTo(...P(0, 0.74)); x.closePath(); x.fill(); // the lower half silver
+    spot(K, 0.790, 0.660, 15, null); }, iris: '#3a3020' }), swim: 'row', pec: [0.300, 0.600, [0.96, 0.86, 0.3]] }; // longnose: a forceps of a snout, the head black above and silver below
+PAINTED[196] = { paint: () => paintButterfly({ seed: 71, base: [[0, '#e9ebe4'], [1, '#f6f6f0']], fin: ['#e4e6de', '#c9ccc2'], tail: '#e4e6de',
+  marks: (K) => { const { x, P } = K; x.strokeStyle = '#0c0d10'; x.lineCap = 'round'; for (const [u, w, lean] of [[0.400, 34, 0.03], [0.585, 36, 0.0]]) { x.lineWidth = w; x.beginPath(); x.moveTo(...P(u + lean, 0.06)); x.quadraticCurveTo(...P(u - lean, 0.5), ...P(u + lean, 0.94)); x.stroke(); } x.lineWidth = 30; x.beginPath(); x.moveTo(...P(0.700, 0.10)); x.quadraticCurveTo(...P(0.800, 0.5), ...P(0.700, 0.90)); x.stroke(); hatch(K, 0.30, 0.74, 0.5, 9, 'rgba(60,60,60,0.22)', 3); } }), swim: 'row', pec: [0.300, 0.600, [0.94, 0.94, 0.9]] }; // banded: black bars on white
+PAINTED[197] = { paint: () => paintButterfly({ seed: 72, base: [[0, '#dcdcd0'], [0.6, '#ecebdc'], [1, '#f2ecc8']], fin: ['#e6e2c2', '#e8d890'], tail: '#e9e6d0', eyeBandW: 22,
+  marks: (K) => { hatch(K, 0.30, 0.62, -0.5, 9, 'rgba(60,60,64,0.5)', 3.5); hatch(K, 0.36, 0.84, 0.55, 8, 'rgba(60,60,64,0.45)', 3.5); spot(K, 0.715, 0.330, 36, '#f6f4ea'); } }), swim: 'row', pec: [0.300, 0.600, [0.94, 0.93, 0.84]] }; // foureye: the false eye near its tail
+PAINTED[198] = { paint: () => paintButterfly({ seed: 73, base: [[0, '#f4f4ee'], [1, '#f6f6f0']], fin: ['#f4f4ee', '#f0c62a'], tail: '#f0c62a', eyeBand: false,
+  marks: (K) => { const { x, P } = K; x.fillStyle = '#0c0d10'; x.beginPath(); x.moveTo(...P(0.330, 0.02)); x.lineTo(...P(0.430, 0.02)); x.lineTo(...P(0.440, 0.98)); x.lineTo(...P(0.290, 0.98)); x.closePath(); x.fill(); x.beginPath(); x.moveTo(...P(0.545, 0.02)); x.lineTo(...P(0.650, 0.02)); x.lineTo(...P(0.850, 0.98)); x.lineTo(...P(0.660, 0.98)); x.closePath(); x.fill(); // two broad slanting bands
+    x.fillStyle = '#0c0d10'; x.beginPath(); x.ellipse(...P(0.205, 0.415), 30, 14, -0.5, 0, 7); x.fill(); },
+  under: (K) => { const { x, P } = K; x.fillStyle = '#f4f4ee'; x.beginPath(); x.moveTo(...P(0.400, 0.12)); x.quadraticCurveTo(...P(0.560, -0.02), ...P(0.900, 0.010)); x.quadraticCurveTo(...P(0.620, 0.06), ...P(0.470, 0.150)); x.closePath(); x.fill(); } }), swim: 'row', pec: [0.300, 0.600, [0.95, 0.95, 0.9]] }; // pennant coralfish: the long white pennant, two black bands, a yellow rear

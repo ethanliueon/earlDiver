@@ -620,8 +620,9 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   body and fins are drawn once from the real family's proportions and each species brings its own colours, bands, patches
   and fin edges (a3d_paint.js paintClown, paintSurgeon); a batch is checked as a sheet of its still pictures
   (tools/a3d_test.html and fittedIcon) before it goes in; a legend or an odd animal still gets its own painter. Never
-  generate a species' look from its old data in bulk (that was 7.13.2, rejected). Painted: 15 of 517 (this batch: tomato,
-  maroon and pink skunk clownfish; powder blue, Achilles and convict surgeonfish). Bottom animals (crabs, octopus, sea
+  generate a species' look from its old data in bulk (that was 7.13.2, rejected). Painted: 21 of 517 (7.16.2: tomato,
+  maroon and pink skunk clownfish; powder blue, Achilles and convict surgeonfish; 7.16.3, paintButterfly: threadfin,
+  raccoon, longnose, banded and foureye butterflyfish, pennant coralfish). Bottom animals (crabs, octopus, sea
   cucumbers, stars...) need their own bodies and their own real behaviour (a crab walks sideways, an octopus jets off
   mantle first and inks when a swing misses): planned as their own batches after the fish.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
