@@ -776,6 +776,12 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   a3d_paint.js**: a later PAINTED[id] replaces an earlier one, and the rushed families (paintGrenadier, paintEel,
   paintGulper) sit low in the file, so a painter written above them was silently overridden. Helpers: `fringe` (an eel's
   long fin: fine leaning rays along an edge), `ratScales` (scale rows converging on a tail's point).
+- (7.18.6) Nineteen more, one at a time: Mirrorbelly 535 and Glasshead Barreleye 534 (each its own animal now), Velvet
+  Whalefish 531, Red Flabby Whalefish 530 (no photograph could be fetched: from descriptions), Javelin Spookfish 533,
+  Jellynose 544, Deep-sea Lizardfish 331, Highfin Lizardfish 492, Telescopefish 336, Sabertooth Fish 457, Crested
+  Bigscale 485, Greater Argentine 519, Longnose Lancetfish 271, Daggertooth 456, Hammerjaw 522, Orange Roughy 74,
+  Splendid Alfonsino 545, Black Scabbardfish 335, Shining Tubeshoulder 486. Contact sheets of twelve photographs:
+  `python3 refs/sheet.py out.png "Genus species" ...`; `refs/mont.py` lays cached ones side by side.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
