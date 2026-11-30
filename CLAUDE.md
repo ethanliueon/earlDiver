@@ -769,6 +769,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   be seen through (a dome, a sack, a jaw frame) is thinned with 'destination-out' at partial strength, then its contents
   are painted solid. Never give a scale or a speck its own random red, green and blue (it made rainbow scales): one
   random brightness for all three. The legend Swallower (2106) is still its crude old drawing: it needs its own painting.
+- (7.18.5) Seventeen more, one at a time from photographs: the deep eels (Cutthroat 460, Snipe 329 with its open curved
+  beak, Sawtooth 523, Bobtail Snipe 461 with arrow-feather fins, Basketwork 542, Halosaur 459, Deep-sea Spiny Eel 330),
+  the cusk-eels (Rattail Cusk 489, Bony-eared Assfish 539, Faceless Cusk 540, Giant 541, Abyssal 332) and the Pink Vent
+  Fish 547, and the grenadiers (Roundnose 333, Pacific 334, Giant 109, Abyssal 490). **New painters go at the END of
+  a3d_paint.js**: a later PAINTED[id] replaces an earlier one, and the rushed families (paintGrenadier, paintEel,
+  paintGulper) sit low in the file, so a painter written above them was silently overridden. Helpers: `fringe` (an eel's
+  long fin: fine leaning rays along an edge), `ratScales` (scale rows converging on a tail's point).
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
