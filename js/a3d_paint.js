@@ -5449,3 +5449,242 @@ function paintSablefish() {
   return relief(K.c, BODY, { zmax: 0.048, zedge: 0.008, thick: 0.62, eye: [0.128, 0.472], scaleK: 0.4, gloss: 0.9 });
 }
 PAINTED[73] = { paint: paintSablefish, swim: 'tail', pec: null };
+
+// (7.19.3) The cold-water rock dwellers, each from its own photograph (iNaturalist; the sheet rock1 in the scratchpad's
+// refs/). `spinyFin`: a rockfish's first back fin: stout separate spines leaning back, the web slung between them and
+// cut in a notch behind each tip.
+function spinyFin(K, BODY, u0, u1, n, h, spine, web, lean = 0.03) { const { x, path } = K, tips = [], roots = [];
+  for (let i = 0; i < n; i++) { const k = i / (n - 1), u = u0 + (u1 - u0) * k, e = edgeAt(BODY, u, -1) + 0.012, hh = h * (0.55 + 0.45 * Math.sin((0.15 + k * 0.85) * 3.14)); roots.push([u, e]); tips.push([u + lean * (0.4 + k), e - hh]); }
+  const pts = [roots[0]]; for (let i = 0; i < n; i++) { pts.push([tips[i][0], tips[i][1], 1]); if (i < n - 1) pts.push([(tips[i][0] + roots[i + 1][0]) / 2 + 0.004, (tips[i][1] + tips[i + 1][1]) / 2 + h * 0.2]); } pts.push(roots[n - 1]);
+  path(pts); x.fillStyle = web; x.fill();
+  for (let i = 0; i < n; i++) needle(K, roots[i][0], roots[i][1], tips[i][0] - roots[i][0], tips[i][1] - roots[i][1] - 0.006, 0.0034, spine); }
+// a rockfish's set of fins round its body: spiny then soft back fin, belly fin with its spines, fan tail, pelvic, big pectoral
+function rockFins(K, BODY, o) { const { x } = K, c = o.fin, e = (u, s) => edgeAt(BODY, u, s) - s * 0.012;
+  spinyFin(K, BODY, o.sp[0], o.sp[1], o.sp[2], o.sp[3], o.spine, `rgba(${c[0]},${c[1]},${c[2]},0.9)`);
+  softFin(K, [[o.so[0], e(o.so[0], -1)], [o.so[0] + 0.04, e(o.so[0], -1) - o.so[2], 1], [o.so[1] + 0.03, e(o.so[1], -1) - o.so[2] * 0.5], [o.so[1], e(o.so[1], -1)]], [o.so[0], e(o.so[0], -1)], [o.so[1], e(o.so[1], -1)], [o.so[0] + 0.03, e(o.so[0], -1) - o.so[2] * 1.2], [o.so[1] + 0.06, e(o.so[1], -1) - o.so[2] * 0.5], 11, c, o.edge);
+  softFin(K, [[o.an[0], e(o.an[0], 1)], [o.an[0] + 0.03, e(o.an[0], 1) + o.an[2], 1], [o.an[1] + 0.03, e(o.an[1], 1) + o.an[2] * 0.5], [o.an[1], e(o.an[1], 1)]], [o.an[0], e(o.an[0], 1)], [o.an[1], e(o.an[1], 1)], [o.an[0] + 0.02, e(o.an[0], 1) + o.an[2] * 1.2], [o.an[1] + 0.06, e(o.an[1], 1) + o.an[2] * 0.5], 9, c, o.edge);
+  for (let i = 0; i < 3; i++) needle(K, o.an[0] - 0.006 + i * 0.012, e(o.an[0], 1) - 0.004, 0.012, o.an[2] * (0.5 + i * 0.22), 0.0034, o.spine);
+  const [tu, t0, t1, sp, cut] = o.tail; softFin(K, [[tu - 0.012, t0], [0.972, 0.5 - sp, 1], [0.972 - cut, 0.5], [0.972, 0.5 + sp, 1], [tu - 0.012, t1]], [tu, t0], [tu, t1], [0.99, 0.5 - sp * 1.1], [0.99, 0.5 + sp * 1.1], 18, c, o.edge);
+  softFin(K, [[o.pv, e(o.pv, 1)], [o.pv + 0.04, e(o.pv + 0.04, 1)], [o.pv + 0.07, e(o.pv, 1) + 0.13, 1], [o.pv + 0.02, e(o.pv, 1) + 0.09]], [o.pv, e(o.pv, 1)], [o.pv + 0.04, e(o.pv + 0.04, 1)], [o.pv + 0.02, e(o.pv, 1) + 0.14], [o.pv + 0.09, e(o.pv, 1) + 0.13], 6, c, o.edge); }
+// the big fan of a pectoral fin, laid over the flank (called inside the body's clip... and after it for the part that overhangs)
+function rockPec(K, u, v, len, h, col, edge) { softFin(K, [[u, v - h * 0.3], [u + len * 0.6, v - h * 0.5], [u + len, v + h * 0.1, 1], [u + len * 0.7, v + h * 0.6], [u + 0.01, v + h * 0.35]], [u, v - h * 0.28], [u + 0.01, v + h * 0.33], [u + len * 1.05, v - h * 0.5], [u + len * 0.8, v + h * 0.75], 13, col, edge); }
+function rockHead(K, o) { // the gill cover with its spines, the cheek's bony ridge
+  strokeQ(K, [o.g, o.t + 0.02], [o.g + 0.04, 0.5], [o.g - 0.01, o.b - 0.03], o.line, 2.4); strokeQ(K, [o.g - 0.06, o.t + 0.07], [o.g - 0.03, 0.52], [o.g - 0.06, o.b - 0.07], o.line, 1.6);
+  for (let i = 0; i < 4; i++) needle(K, o.g - 0.036, 0.47 + i * 0.03, 0.022, 0.004 + i * 0.002, 0.0026, o.spine); }
+
+//   Yelloweye Rockfish (69, Sebastes ruberrimus): deep-bodied and heavy-headed; brilliant orange-red fading to yellow-
+//   orange on the belly, one pale stripe along the lateral line (a second below it on the young); a bright yellow eye;
+//   rasp-like ridges over the eye; fins edged in black
+function paintRockYelloweye() {
+  const K = canvasKit(69, 1024, 640), { x, P, path, fill, lin, rad, inside, rnd, W, H } = K;
+  const BODY = [[0.040, 0.530, 1], [0.080, 0.440], [0.170, 0.340], [0.300, 0.290], [0.460, 0.300], [0.620, 0.370], [0.760, 0.450], [0.830, 0.468, 1], [0.830, 0.548, 1], [0.760, 0.566], [0.620, 0.640], [0.460, 0.700], [0.300, 0.720], [0.170, 0.690], [0.080, 0.610]];
+  const o = { fin: [214, 84, 40], spine: 'rgba(250,170,110,0.95)', edge: 'rgba(30,12,8,0.75)', sp: [0.250, 0.520, 12, 0.130], so: [0.540, 0.740, 0.120], an: [0.560, 0.720, 0.110], tail: [0.830, 0.474, 0.542, 0.140, 0.010], pv: 0.290 };
+  rockFins(K, BODY, o);
+  fill(BODY, lin(0.4, 0.29, 0.4, 0.72, [[0, '#b8361a'], [0.35, '#ec6a28'], [0.7, '#f59a3c'], [1, '#f6c46a']]));
+  inside(BODY, () => {
+    for (let r = 0; r < 24; r++) for (let i = 0; i < 64; i++) { const u = 0.24 + i * 0.0096 + (r % 2) * 0.0048, v = 0.30 + r * 0.0175; x.strokeStyle = 'rgba(120,30,10,0.3)'; x.lineWidth = 1; x.beginPath(); x.arc(...P(u, v), 5, -1.1, 1.1); x.stroke(); }
+    for (let i = 0; i < 2600; i++) { const u = 0.04 + rnd() * 0.8, v = 0.29 + rnd() * 0.43; x.fillStyle = rnd() < 0.5 ? `rgba(120,26,8,${(0.06 + rnd() * 0.12).toFixed(3)})` : `rgba(255,220,150,${(0.05 + rnd() * 0.12).toFixed(3)})`; x.fillRect(u * W, v * H, 1.6, 1.6); }
+    strokeQ(K, [0.250, 0.440], [0.500, 0.450], [0.828, 0.504], 'rgba(255,236,206,0.9)', 5);
+    rockHead(K, { g: 0.260, t: 0.33, b: 0.69, line: 'rgba(110,26,8,0.7)', spine: 'rgba(255,200,150,0.95)' });
+    for (let i = 0; i < 9; i++) needle(K, 0.110 + i * 0.012, 0.400 - i * 0.004, 0.006, -0.012, 0.0022, 'rgba(255,190,140,0.9)'); /* the rasp over the eye */ });
+  rockPec(K, 0.262, 0.560, 0.16, 0.13, [226, 96, 44], 'rgba(30,12,8,0.6)');
+  fishEye(K, 0.150, 0.450, 21, '#f6d23a', '#5a1a08', { pupil: 0.5 });
+  jaws(K, [0.044, 0.524], [0.040, 0.566], [0.150, 0.610], { bend: 0.005, w: 5, lean: 0.001, bone: 'rgba(200,70,30,0.98)', bone2: 'rgba(244,150,80,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.066, zedge: 0.008, thick: 0.55, eye: [0.150, 0.450], scaleK: 0.5, gloss: 0.6 });
+}
+PAINTED[69] = { paint: paintRockYelloweye, swim: 'row', pec: null };
+
+//   China Rockfish (300, Sebastes nebulosus): blue-black, speckled with yellow and pale blue, and one broad yellow stripe
+//   that starts on the third back spine, drops to the lateral line and runs along it to the tail; yellow-blotched head;
+//   deeply notched spiny fin
+function paintRockChina() {
+  const K = canvasKit(300, 1024, 640), { x, P, path, fill, lin, rad, inside, rnd, W, H } = K;
+  const BODY = [[0.040, 0.530, 1], [0.080, 0.440], [0.170, 0.340], [0.300, 0.290], [0.460, 0.300], [0.620, 0.370], [0.760, 0.450], [0.830, 0.468, 1], [0.830, 0.548, 1], [0.760, 0.566], [0.620, 0.640], [0.460, 0.700], [0.300, 0.720], [0.170, 0.690], [0.080, 0.610]];
+  const o = { fin: [16, 18, 28], spine: 'rgba(60,64,84,0.98)', edge: null, sp: [0.250, 0.520, 12, 0.150], so: [0.540, 0.740, 0.120], an: [0.560, 0.720, 0.110], tail: [0.830, 0.474, 0.542, 0.135, 0.000], pv: 0.290 };
+  rockFins(K, BODY, o);
+  { const [cx, cy] = P(0.330, 0.200); x.fillStyle = '#e8d23c'; x.beginPath(); x.ellipse(cx, cy, 14, 34, 0.3, 0, 7); x.fill(); } /* the stripe begins on the fin */
+  fill(BODY, lin(0.4, 0.29, 0.4, 0.72, [[0, '#0a0c14'], [0.5, '#14182a'], [1, '#1c2030']]));
+  inside(BODY, () => {
+    for (let i = 0; i < 520; i++) { const u = 0.05 + rnd() * 0.78, v = 0.30 + rnd() * 0.41, r = 1.4 + rnd() * 3.4; x.fillStyle = rnd() < 0.6 ? `rgba(236,214,60,${(0.5 + rnd() * 0.4).toFixed(2)})` : `rgba(150,190,236,${(0.4 + rnd() * 0.4).toFixed(2)})`; x.beginPath(); x.ellipse(...P(u, v), r * (1 + rnd() * 0.8), r, rnd() * 3, 0, 7); x.fill(); }
+    const stripe = (a, b, c, w) => { for (let q = 0; q < 26; q++) { const k = q / 25, [u, v] = qAt(a, b, c, k); x.fillStyle = '#ecd640'; x.beginPath(); x.ellipse(...P(u + (rnd() - 0.5) * 0.008, v + (rnd() - 0.5) * 0.012), w * (0.7 + rnd() * 0.6), w * (0.6 + rnd() * 0.5), rnd() * 3, 0, 7); x.fill(); } };
+    stripe([0.320, 0.290], [0.340, 0.400], [0.400, 0.470], 15); stripe([0.400, 0.470], [0.600, 0.500], [0.828, 0.506], 15);
+    for (const [u, v, r] of [[0.090, 0.500, 16], [0.200, 0.520, 22], [0.130, 0.610, 18], [0.220, 0.380, 16], [0.300, 0.640, 20], [0.070, 0.560, 10]]) { x.fillStyle = '#e4cc3a'; x.beginPath(); x.ellipse(...P(u, v), r * 1.3, r * 0.8, rnd() * 3, 0, 7); x.fill(); }
+    rockHead(K, { g: 0.260, t: 0.33, b: 0.69, line: 'rgba(0,0,0,0.8)', spine: 'rgba(90,96,120,0.95)' }); });
+  rockPec(K, 0.262, 0.560, 0.16, 0.13, [20, 22, 34], null); for (let i = 0; i < 14; i++) { x.fillStyle = 'rgba(236,214,60,0.7)'; x.beginPath(); x.arc(...P(0.29 + rnd() * 0.1, 0.52 + rnd() * 0.09), 2 + rnd() * 2, 0, 7); x.fill(); }
+  fishEye(K, 0.150, 0.450, 19, '#c8b040', '#05060a', { pupil: 0.55 });
+  jaws(K, [0.044, 0.524], [0.040, 0.566], [0.150, 0.610], { bend: 0.005, w: 5, lean: 0.001, bone: 'rgba(30,32,46,0.98)', bone2: 'rgba(224,204,70,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.066, zedge: 0.008, thick: 0.55, eye: [0.150, 0.450], scaleK: 0.5, gloss: 0.6 });
+}
+PAINTED[300] = { paint: paintRockChina, swim: 'row', pec: null };
+
+//   Vermilion Rockfish (301, Sebastes miniatus): a fuller, rounder rockfish; red-orange mottled with grey along the
+//   back and flank as if dusted with ash; three faint orange stripes fan back from the eye; the fins bright red, the
+//   mouth red inside; the lower jaw rough underneath
+function paintRockVermilion() {
+  const K = canvasKit(301, 1024, 656), { x, P, path, fill, lin, rad, inside, rnd, W, H } = K;
+  const BODY = [[0.040, 0.520, 1], [0.080, 0.430], [0.170, 0.330], [0.310, 0.275], [0.470, 0.290], [0.630, 0.370], [0.760, 0.452], [0.830, 0.470, 1], [0.830, 0.548, 1], [0.760, 0.566], [0.630, 0.650], [0.470, 0.720], [0.310, 0.735], [0.170, 0.700], [0.080, 0.610]];
+  const o = { fin: [226, 60, 40], spine: 'rgba(255,150,120,0.95)', edge: null, sp: [0.250, 0.520, 12, 0.120], so: [0.540, 0.740, 0.115], an: [0.560, 0.720, 0.110], tail: [0.830, 0.476, 0.542, 0.140, 0.014], pv: 0.290 };
+  rockFins(K, BODY, o);
+  fill(BODY, lin(0.4, 0.275, 0.4, 0.735, [[0, '#a83422'], [0.35, '#e2533a'], [0.7, '#f07a58'], [1, '#f6b09a']]));
+  inside(BODY, () => {
+    for (let r = 0; r < 25; r++) for (let i = 0; i < 64; i++) { const u = 0.24 + i * 0.0096 + (r % 2) * 0.0048, v = 0.285 + r * 0.018; x.strokeStyle = 'rgba(120,30,20,0.28)'; x.lineWidth = 1; x.beginPath(); x.arc(...P(u, v), 5, -1.1, 1.1); x.stroke(); }
+    for (let i = 0; i < 240; i++) { const u = 0.2 + rnd() * 0.62, v = 0.29 + Math.pow(rnd(), 1.2) * 0.34, r = 5 + rnd() * 14; x.fillStyle = `rgba(150,140,146,${(0.07 + rnd() * 0.12).toFixed(3)})`; x.beginPath(); x.ellipse(...P(u, v), r * 1.4, r, rnd() * 3, 0, 7); x.fill(); } /* the ash-grey mottling */
+    for (let i = 0; i < 2400; i++) { const u = 0.04 + rnd() * 0.8, v = 0.28 + rnd() * 0.45; x.fillStyle = rnd() < 0.5 ? `rgba(110,24,14,${(0.06 + rnd() * 0.12).toFixed(3)})` : `rgba(255,214,196,${(0.05 + rnd() * 0.12).toFixed(3)})`; x.fillRect(u * W, v * H, 1.6, 1.6); }
+    for (const [dv, c] of [[-0.05, 0.36], [0.03, 0.48], [0.11, 0.60]]) strokeQ(K, [0.176, 0.460 + dv * 0.3], [0.220, 0.470 + dv], [0.262, c], 'rgba(255,170,100,0.6)', 5);
+    strokeQ(K, [0.250, 0.430], [0.500, 0.440], [0.828, 0.506], 'rgba(250,200,180,0.6)', 2.4);
+    rockHead(K, { g: 0.260, t: 0.32, b: 0.70, line: 'rgba(110,24,14,0.7)', spine: 'rgba(255,190,170,0.95)' }); });
+  rockPec(K, 0.262, 0.570, 0.17, 0.14, [234, 70, 48], null);
+  fishEye(K, 0.150, 0.445, 20, '#e8a060', '#3a0e08', { pupil: 0.52 });
+  jaws(K, [0.044, 0.516], [0.040, 0.560], [0.150, 0.606], { bend: 0.005, w: 5, lean: 0.001, bone: 'rgba(196,60,40,0.98)', bone2: 'rgba(240,130,100,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.068, zedge: 0.008, thick: 0.55, eye: [0.150, 0.445], scaleK: 0.5, gloss: 0.6 });
+}
+PAINTED[301] = { paint: paintRockVermilion, swim: 'row', pec: null };
+
+//   Blue Rockfish (302, Sebastes mystinus): the schooling one, slimmer and bass-like with a small mouth; blue-grey to
+//   slate, blotched and mottled with darker patches that join into a vague net; two dark bands slant back across the
+//   cheek from the eye; a low spiny fin; hardly any head spines
+function paintRockBlue() {
+  const K = canvasKit(302, 1024, 576), { x, P, path, fill, lin, rad, inside, rnd, W, H } = K;
+  const BODY = [[0.045, 0.520, 1], [0.090, 0.450], [0.180, 0.370], [0.310, 0.320], [0.470, 0.325], [0.630, 0.385], [0.770, 0.455], [0.836, 0.470, 1], [0.836, 0.544, 1], [0.770, 0.560], [0.630, 0.630], [0.470, 0.690], [0.310, 0.700], [0.180, 0.670], [0.090, 0.600]];
+  const o = { fin: [70, 86, 104], spine: 'rgba(140,156,176,0.95)', edge: null, sp: [0.260, 0.520, 12, 0.090], so: [0.540, 0.750, 0.105], an: [0.570, 0.730, 0.095], tail: [0.836, 0.476, 0.538, 0.150, 0.034], pv: 0.300 };
+  rockFins(K, BODY, o);
+  fill(BODY, lin(0.4, 0.32, 0.4, 0.70, [[0, '#2c3a4c'], [0.4, '#5c7088'], [0.75, '#8c9cae'], [1, '#c8d0d6']]));
+  inside(BODY, () => {
+    for (let r = 0; r < 22; r++) for (let i = 0; i < 64; i++) { const u = 0.25 + i * 0.0094 + (r % 2) * 0.0047, v = 0.33 + r * 0.017; x.strokeStyle = 'rgba(20,30,44,0.26)'; x.lineWidth = 1; x.beginPath(); x.arc(...P(u, v), 5, -1.1, 1.1); x.stroke(); }
+    for (let i = 0; i < 190; i++) { const u = 0.22 + rnd() * 0.6, v = 0.33 + Math.pow(rnd(), 1.1) * 0.30, r = 5 + rnd() * 13; x.fillStyle = `rgba(24,34,48,${(0.10 + rnd() * 0.16).toFixed(3)})`; x.beginPath(); x.ellipse(...P(u, v), r * (1 + rnd()), r * 0.8, rnd() * 3, 0, 7); x.fill(); }
+    for (let i = 0; i < 2400; i++) { const u = 0.04 + rnd() * 0.8, v = 0.32 + rnd() * 0.38; x.fillStyle = rnd() < 0.5 ? `rgba(16,26,40,${(0.06 + rnd() * 0.12).toFixed(3)})` : `rgba(220,232,244,${(0.05 + rnd() * 0.12).toFixed(3)})`; x.fillRect(u * W, v * H, 1.6, 1.6); }
+    strokeQ(K, [0.180, 0.490], [0.220, 0.530], [0.264, 0.590], 'rgba(20,30,44,0.55)', 9); strokeQ(K, [0.170, 0.520], [0.200, 0.570], [0.236, 0.640], 'rgba(20,30,44,0.5)', 8);
+    strokeQ(K, [0.262, 0.440], [0.500, 0.446], [0.834, 0.504], 'rgba(196,210,224,0.6)', 2.2);
+    strokeQ(K, [0.262, 0.360], [0.300, 0.510], [0.256, 0.660], 'rgba(16,26,40,0.7)', 2.4); });
+  rockPec(K, 0.268, 0.560, 0.15, 0.11, [84, 100, 120], null);
+  fishEye(K, 0.146, 0.468, 17, '#c8ccc8', '#0c1420', { pupil: 0.52 });
+  jaws(K, [0.047, 0.520], [0.050, 0.548], [0.124, 0.574], { bend: 0.003, w: 4, lean: 0.001, bone: 'rgba(50,64,82,0.98)', bone2: 'rgba(150,164,180,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.060, zedge: 0.008, thick: 0.55, eye: [0.146, 0.468], scaleK: 0.5, gloss: 0.7 });
+}
+PAINTED[302] = { paint: paintRockBlue, swim: 'tail', pec: null };
+
+//   Lingcod (68, Ophiodon elongatus): a long ambusher: a big flat head, a huge mouth of canine teeth, the lower jaw
+//   jutting; mottled brown, grey and olive in a broken net with copper spots over it; one long back fin with a notch
+//   two-thirds along; broad rounded pectoral fins it props itself on
+function paintLingcod() {
+  const K = canvasKit(68, 1024, 448), { x, P, path, fill, lin, rad, inside, rnd, W, H } = K;
+  const BODY = [[0.035, 0.510, 1], [0.080, 0.440], [0.180, 0.390], [0.320, 0.370], [0.500, 0.385], [0.680, 0.430], [0.810, 0.470], [0.860, 0.480, 1], [0.860, 0.534, 1], [0.810, 0.542], [0.680, 0.585], [0.500, 0.640], [0.320, 0.660], [0.180, 0.650], [0.080, 0.590]];
+  const FIN = [112, 98, 70];
+  spinyFin(K, BODY, 0.250, 0.560, 18, 0.110, 'rgba(180,160,120,0.95)', 'rgba(112,98,70,0.9)', 0.02);
+  { const e = (u, s) => edgeAt(BODY, u, s) - s * 0.012; softFin(K, [[0.570, e(0.570, -1)], [0.600, e(0.570, -1) - 0.10, 1], [0.820, e(0.800, -1) - 0.04], [0.800, e(0.800, -1)]], [0.570, e(0.570, -1)], [0.800, e(0.800, -1)], [0.590, e(0.570, -1) - 0.12], [0.850, e(0.800, -1) - 0.05], 16, FIN, null);
+    softFin(K, [[0.530, e(0.530, 1)], [0.560, e(0.530, 1) + 0.09, 1], [0.820, e(0.800, 1) + 0.035], [0.800, e(0.800, 1)]], [0.530, e(0.530, 1)], [0.800, e(0.800, 1)], [0.550, e(0.530, 1) + 0.11], [0.850, e(0.800, 1) + 0.045], 18, FIN, null);
+    softFin(K, [[0.848, 0.486], [0.968, 0.400, 1], [0.975, 0.507], [0.968, 0.614, 1], [0.848, 0.528]], [0.860, 0.486], [0.860, 0.528], [0.99, 0.39], [0.99, 0.625], 18, FIN, null);
+    softFin(K, [[0.230, e(0.230, 1)], [0.262, e(0.262, 1)], [0.290, e(0.24, 1) + 0.12, 1], [0.244, e(0.24, 1) + 0.09]], [0.232, e(0.232, 1)], [0.260, e(0.260, 1)], [0.250, e(0.24, 1) + 0.13], [0.300, e(0.24, 1) + 0.12], 6, FIN, null); }
+  fill(BODY, lin(0.4, 0.37, 0.4, 0.66, [[0, '#3c3424'], [0.4, '#74664a'], [0.75, '#9a8e70'], [1, '#d6d0bc']]));
+  inside(BODY, () => {
+    for (let i = 0; i < 2600; i++) { const u = 0.04 + rnd() * 0.82, v = 0.37 + rnd() * 0.29; x.fillStyle = rnd() < 0.5 ? `rgba(30,22,10,${(0.06 + rnd() * 0.12).toFixed(3)})` : `rgba(226,214,180,${(0.05 + rnd() * 0.12).toFixed(3)})`; x.fillRect(u * W, v * H, 1.6, 1.6); }
+    for (let i = 0; i < 300; i++) { const u = 0.05 + rnd() * 0.8, v = 0.38 + Math.pow(rnd(), 1.1) * 0.24, r = 4 + rnd() * 10; x.fillStyle = `rgba(34,26,12,${(0.16 + rnd() * 0.26).toFixed(2)})`; x.beginPath(); x.ellipse(...P(u, v), r * (1 + rnd()), r * 0.8, rnd() * 3, 0, 7); x.fill(); }
+    for (let i = 0; i < 150; i++) { const u = 0.08 + rnd() * 0.76, v = 0.39 + rnd() * 0.22; x.fillStyle = `rgba(206,140,70,${(0.4 + rnd() * 0.4).toFixed(2)})`; x.beginPath(); x.arc(...P(u, v), 1.6 + rnd() * 2.6, 0, 7); x.fill(); } /* the copper spots */
+    strokeQ(K, [0.230, 0.456], [0.520, 0.470], [0.858, 0.506], 'rgba(226,214,180,0.5)', 1.8);
+    strokeQ(K, [0.230, 0.400], [0.264, 0.520], [0.226, 0.640], 'rgba(30,22,10,0.7)', 2.4); strokeQ(K, [0.176, 0.440], [0.196, 0.530], [0.174, 0.610], 'rgba(30,22,10,0.5)', 1.6); });
+  rockPec(K, 0.236, 0.560, 0.13, 0.13, [124, 108, 78], null);
+  fishEye(K, 0.130, 0.452, 13, '#b89a58', '#1a1208', { pupil: 0.5 });
+  jaws(K, [0.040, 0.500], [0.034, 0.540], [0.170, 0.590], { bend: 0.005, w: 4.6, lean: 0.001, bone: 'rgba(100,88,62,0.98)', bone2: 'rgba(180,168,136,0.98)', teeth: [...Array(18)].map((_, i) => [i % 2, 0.05 + i * 0.05, i < 6 ? 0.018 : 0.010, 0.0012]) });
+  return relief(K.c, BODY, { zmax: 0.050, zedge: 0.008, thick: 0.7, eye: [0.130, 0.452], scaleK: 0.3, gloss: 0.55 });
+}
+PAINTED[68] = { paint: paintLingcod, swim: 'tail', pec: null };
+
+//   Cabezon (298, Scorpaenichthys marmoratus): a great blunt toad of a sculpin: a huge broad head, thick lips, a fleshy
+//   tab on the snout and a branched one over each eye; no scales, the skin marbled in olive, brown and grey-green with
+//   pale lichen patches; enormous fan pectorals with barred rays; a deeply notched spiny fin
+function paintCabezon() {
+  const K = canvasKit(298, 1024, 608), { x, P, path, fill, lin, rad, inside, rnd, W, H } = K;
+  const BODY = [[0.040, 0.540, 1], [0.060, 0.430], [0.140, 0.330], [0.270, 0.290], [0.430, 0.320], [0.600, 0.390], [0.760, 0.456], [0.836, 0.474, 1], [0.836, 0.540, 1], [0.760, 0.556], [0.600, 0.610], [0.430, 0.680], [0.270, 0.720], [0.140, 0.710], [0.066, 0.640]];
+  const FIN = [96, 92, 64], e = (u, s) => edgeAt(BODY, u, s) - s * 0.012;
+  spinyFin(K, BODY, 0.250, 0.480, 11, 0.130, 'rgba(170,160,120,0.95)', 'rgba(96,92,64,0.92)', 0.02);
+  softFin(K, [[0.500, e(0.500, -1)], [0.530, e(0.500, -1) - 0.12, 1], [0.790, e(0.770, -1) - 0.05], [0.770, e(0.770, -1)]], [0.500, e(0.500, -1)], [0.770, e(0.770, -1)], [0.520, e(0.500, -1) - 0.14], [0.820, e(0.770, -1) - 0.06], 16, FIN, null);
+  softFin(K, [[0.520, e(0.520, 1)], [0.550, e(0.520, 1) + 0.10, 1], [0.780, e(0.760, 1) + 0.04], [0.760, e(0.760, 1)]], [0.520, e(0.520, 1)], [0.760, e(0.760, 1)], [0.540, e(0.520, 1) + 0.12], [0.810, e(0.760, 1) + 0.05], 13, FIN, null);
+  softFin(K, [[0.824, 0.480], [0.960, 0.400, 1], [0.975, 0.507], [0.960, 0.614, 1], [0.824, 0.534]], [0.836, 0.480], [0.836, 0.534], [0.99, 0.39], [0.99, 0.625], 16, FIN, null);
+  for (let i = 0; i < 4; i++) { strokeQ(K, [0.150 + i * 0.006, 0.340], [0.150 + i * 0.012, 0.290], [0.160 + i * 0.016, 0.250 + (i % 2) * 0.02], 'rgba(140,130,90,0.95)', 3); } strokeQ(K, [0.060, 0.440], [0.056, 0.410], [0.066, 0.390], 'rgba(140,130,90,0.95)', 4); /* the tabs over the eye and on the snout */
+  fill(BODY, lin(0.4, 0.29, 0.4, 0.72, [[0, '#3a3c24'], [0.4, '#6c6c44'], [0.75, '#8e8c62'], [1, '#cac6a4']]));
+  inside(BODY, () => {
+    for (let i = 0; i < 3000; i++) { const u = 0.04 + rnd() * 0.8, v = 0.29 + rnd() * 0.43; x.fillStyle = rnd() < 0.5 ? `rgba(26,26,10,${(0.08 + rnd() * 0.14).toFixed(3)})` : `rgba(226,222,180,${(0.05 + rnd() * 0.12).toFixed(3)})`; x.fillRect(u * W, v * H, 1.6, 1.6); }
+    for (let i = 0; i < 130; i++) { const u = 0.05 + rnd() * 0.78, v = 0.30 + rnd() * 0.38, r = 8 + rnd() * 24, d = rnd() < 0.6; for (let q = 0; q < 3; q++) { x.fillStyle = d ? `rgba(28,28,12,${(0.10 + rnd() * 0.14).toFixed(3)})` : `rgba(196,200,160,${(0.10 + rnd() * 0.14).toFixed(3)})`; x.beginPath(); x.ellipse(...P(u + (rnd() - 0.5) * 0.02, v + (rnd() - 0.5) * 0.02), r * (0.6 + rnd()), r * (0.5 + rnd() * 0.5), rnd() * 3, 0, 7); x.fill(); } } /* the marbling, with pale lichen patches */
+    for (let i = 0; i < 80; i++) { const u = 0.3 + rnd() * 0.5, v = 0.4 + rnd() * 0.2; x.fillStyle = 'rgba(20,20,8,0.6)'; x.beginPath(); x.arc(...P(u, v), 1.4 + rnd() * 1.6, 0, 7); x.fill(); }
+    strokeQ(K, [0.250, 0.330], [0.290, 0.520], [0.244, 0.690], 'rgba(20,20,8,0.7)', 2.6); strokeQ(K, [0.180, 0.400], [0.206, 0.540], [0.180, 0.660], 'rgba(20,20,8,0.5)', 1.8); });
+  rockPec(K, 0.250, 0.570, 0.20, 0.20, [110, 104, 70], null); for (let b = 0; b < 4; b++) { x.strokeStyle = 'rgba(30,28,12,0.5)'; x.lineWidth = 6; x.beginPath(); x.arc(...P(0.250, 0.570), (0.05 + b * 0.04) * W, -0.5, 0.75); x.stroke(); } /* its barred rays */
+  fishEye(K, 0.160, 0.400, 17, '#b8a45c', '#14140a', { pupil: 0.5 });
+  jaws(K, [0.042, 0.540], [0.050, 0.590], [0.170, 0.640], { bend: 0.005, w: 7, lean: 0.001, bone: 'rgba(120,116,80,0.98)', bone2: 'rgba(170,166,124,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.072, zedge: 0.008, thick: 0.85, eye: [0.160, 0.400], scaleK: 0, gloss: 0.5 });
+}
+PAINTED[298] = { paint: paintCabezon, swim: 'row', pec: null };
+
+//   Kelp Greenling (299, Hexagrammos decagrammus; the female photographed): slender and small-mouthed with a fleshy tab
+//   over the eye; pale grey-brown covered all over with rust-orange freckles, on the head too; a long back fin with a
+//   shallow notch, the fins freckled and tinged yellow-orange; rounded tail
+function paintGreenling() {
+  const K = canvasKit(299, 1024, 448), { x, P, path, fill, lin, rad, inside, rnd, W, H } = K;
+  const BODY = [[0.045, 0.515, 1], [0.090, 0.450], [0.190, 0.395], [0.330, 0.370], [0.500, 0.380], [0.680, 0.425], [0.810, 0.468], [0.860, 0.478, 1], [0.860, 0.534, 1], [0.810, 0.544], [0.680, 0.590], [0.500, 0.640], [0.330, 0.655], [0.190, 0.640], [0.090, 0.585]];
+  const FIN = [176, 140, 96], e = (u, s) => edgeAt(BODY, u, s) - s * 0.012;
+  spinyFin(K, BODY, 0.240, 0.540, 16, 0.110, 'rgba(214,180,140,0.95)', 'rgba(176,140,96,0.9)', 0.02);
+  softFin(K, [[0.550, e(0.550, -1)], [0.580, e(0.550, -1) - 0.11, 1], [0.820, e(0.800, -1) - 0.04], [0.800, e(0.800, -1)]], [0.550, e(0.550, -1)], [0.800, e(0.800, -1)], [0.570, e(0.550, -1) - 0.13], [0.850, e(0.800, -1) - 0.05], 18, FIN, null);
+  softFin(K, [[0.520, e(0.520, 1)], [0.550, e(0.520, 1) + 0.09, 1], [0.820, e(0.800, 1) + 0.035], [0.800, e(0.800, 1)]], [0.520, e(0.520, 1)], [0.800, e(0.800, 1)], [0.540, e(0.520, 1) + 0.11], [0.850, e(0.800, 1) + 0.045], 20, FIN, null);
+  softFin(K, [[0.848, 0.484], [0.966, 0.410, 1], [0.976, 0.507], [0.966, 0.604, 1], [0.848, 0.530]], [0.860, 0.484], [0.860, 0.530], [0.99, 0.40], [0.99, 0.615], 16, FIN, null);
+  softFin(K, [[0.250, e(0.250, 1)], [0.280, e(0.280, 1)], [0.310, e(0.26, 1) + 0.12, 1], [0.264, e(0.26, 1) + 0.09]], [0.252, e(0.252, 1)], [0.278, e(0.278, 1)], [0.270, e(0.26, 1) + 0.13], [0.320, e(0.26, 1) + 0.12], 6, FIN, null);
+  strokeQ(K, [0.140, 0.420], [0.140, 0.390], [0.150, 0.370], 'rgba(190,150,110,0.95)', 3);
+  fill(BODY, lin(0.4, 0.37, 0.4, 0.655, [[0, '#7a6450'], [0.4, '#a89480'], [0.75, '#c6b8a6'], [1, '#e4dcd0']]));
+  inside(BODY, () => {
+    for (let i = 0; i < 2400; i++) { const u = 0.04 + rnd() * 0.82, v = 0.37 + rnd() * 0.29; x.fillStyle = rnd() < 0.5 ? `rgba(60,40,24,${(0.06 + rnd() * 0.12).toFixed(3)})` : `rgba(246,236,220,${(0.05 + rnd() * 0.12).toFixed(3)})`; x.fillRect(u * W, v * H, 1.6, 1.6); }
+    for (let i = 0; i < 520; i++) { const u = 0.05 + rnd() * 0.8, v = 0.38 + rnd() * 0.25, r = 1.8 + rnd() * 3.6; x.fillStyle = `rgba(${196 + rnd() * 30 | 0},${84 + rnd() * 30 | 0},30,${(0.5 + rnd() * 0.4).toFixed(2)})`; x.beginPath(); x.ellipse(...P(u, v), r * (1 + rnd() * 0.5), r, rnd() * 3, 0, 7); x.fill(); } /* the rust freckles */
+    for (let i = 0; i < 5; i++) strokeQ(K, [0.230, 0.410 + i * 0.045], [0.540, 0.416 + i * 0.040], [0.858, 0.484 + i * 0.010], 'rgba(90,70,54,0.3)', 1.2); /* its several lateral lines */
+    strokeQ(K, [0.226, 0.400], [0.258, 0.516], [0.222, 0.630], 'rgba(60,40,24,0.7)', 2.2); });
+  rockPec(K, 0.232, 0.550, 0.13, 0.12, [190, 150, 100], null);
+  fishEye(K, 0.134, 0.470, 13, '#c89858', '#20140a', { pupil: 0.5 });
+  jaws(K, [0.047, 0.516], [0.052, 0.540], [0.112, 0.556], { bend: 0.002, w: 3.4, lean: 0.0008, bone: 'rgba(150,120,96,0.98)', bone2: 'rgba(210,190,170,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.050, zedge: 0.008, thick: 0.65, eye: [0.134, 0.470], scaleK: 0.4, gloss: 0.55 });
+}
+PAINTED[299] = { paint: paintGreenling, swim: 'tail', pec: null };
+
+//   Atlantic Wolffish (70, Anarhichas lupus): a long heavy blenny of cold rock: a great rounded head with thick lips
+//   and tusk-like front teeth that show when it gapes; slate blue-grey with ten or so darker bars down the flank; one
+//   long low back fin from head to tail, a long belly fin, a small round tail; huge round pectorals; no pelvic fins
+function paintWolffish() {
+  const K = canvasKit(70, 1024, 448), { x, P, path, fill, lin, rad, inside, rnd, W, H } = K;
+  const BODY = [[0.040, 0.530, 1], [0.060, 0.420], [0.130, 0.340], [0.250, 0.320], [0.440, 0.350], [0.660, 0.410], [0.830, 0.466], [0.890, 0.482, 1], [0.890, 0.530, 1], [0.830, 0.540], [0.660, 0.590], [0.440, 0.660], [0.250, 0.700], [0.130, 0.690], [0.066, 0.630]];
+  const FIN = [70, 80, 100], e = (u, s) => edgeAt(BODY, u, s) - s * 0.012;
+  softFin(K, [[0.200, e(0.200, -1)], [0.240, e(0.200, -1) - 0.10, 1], [0.600, e(0.600, -1) - 0.085], [0.880, e(0.870, -1) - 0.04], [0.870, e(0.870, -1)]], [0.200, e(0.200, -1)], [0.870, e(0.870, -1)], [0.230, e(0.200, -1) - 0.14], [0.900, e(0.870, -1) - 0.07], 56, FIN, null);
+  softFin(K, [[0.480, e(0.480, 1)], [0.510, e(0.480, 1) + 0.08, 1], [0.880, e(0.870, 1) + 0.035], [0.870, e(0.870, 1)]], [0.480, e(0.480, 1)], [0.870, e(0.870, 1)], [0.500, e(0.480, 1) + 0.10], [0.900, e(0.870, 1) + 0.05], 34, FIN, null);
+  softFin(K, [[0.880, 0.486], [0.950, 0.440, 1], [0.975, 0.506], [0.950, 0.572, 1], [0.880, 0.526]], [0.890, 0.486], [0.890, 0.526], [0.99, 0.43], [0.99, 0.585], 14, FIN, null);
+  fill(BODY, lin(0.4, 0.32, 0.4, 0.70, [[0, '#3e4a60'], [0.4, '#6a7890'], [0.75, '#8c98ac'], [1, '#b8c0cc']]));
+  inside(BODY, () => {
+    for (let i = 0; i < 2800; i++) { const u = 0.04 + rnd() * 0.85, v = 0.32 + rnd() * 0.38; x.fillStyle = rnd() < 0.5 ? `rgba(20,26,40,${(0.06 + rnd() * 0.12).toFixed(3)})` : `rgba(226,232,244,${(0.05 + rnd() * 0.12).toFixed(3)})`; x.fillRect(u * W, v * H, 1.6, 1.6); }
+    for (let i = 0; i < 11; i++) { const u = 0.26 + i * 0.056 + (rnd() - 0.5) * 0.01, w = 0.016 + rnd() * 0.008; for (let q = 0; q < 14; q++) { const k = q / 13, v = edgeAt(BODY, u, -1) + 0.01 + k * (edgeAt(BODY, u, 1) - edgeAt(BODY, u, -1)) * 0.72; x.fillStyle = `rgba(26,32,50,${(0.34 * (1 - k * 0.6)).toFixed(3)})`; x.beginPath(); x.ellipse(...P(u + (rnd() - 0.5) * 0.008 + k * 0.01, v), w * W * (0.7 + rnd() * 0.6), 13, 0, 0, 7); x.fill(); } } /* the bars */
+    for (let i = 0; i < 26; i++) { const u = 0.06 + rnd() * 0.16, v = 0.36 + rnd() * 0.3; x.strokeStyle = 'rgba(20,26,40,0.3)'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(...P(u, v)); x.quadraticCurveTo(...P(u + 0.02, v + (rnd() - 0.5) * 0.03), ...P(u + 0.05, v + (rnd() - 0.5) * 0.02)); x.stroke(); } /* the wrinkled head */
+    strokeQ(K, [0.210, 0.360], [0.250, 0.520], [0.206, 0.670], 'rgba(20,26,40,0.7)', 2.6); });
+  rockPec(K, 0.214, 0.580, 0.15, 0.20, [64, 74, 94], null);
+  fishEye(K, 0.130, 0.420, 13, '#a8a070', '#10141c', { pupil: 0.5 });
+  jaws(K, [0.042, 0.530], [0.050, 0.580], [0.150, 0.624], { bend: 0.006, w: 8, lean: 0.001, bone: 'rgba(90,100,120,0.98)', bone2: 'rgba(130,140,158,0.98)', teeth: [[0, 0.08, 0.026, 0.0026], [0, 0.20, 0.030, 0.0028], [0, 0.34, 0.022, 0.0024], [1, 0.10, 0.026, 0.0026], [1, 0.24, 0.028, 0.0026], [1, 0.40, 0.016, 0.002], [0, 0.52, 0.012, 0.0018], [1, 0.58, 0.010, 0.0018]] });
+  return relief(K.c, BODY, { zmax: 0.060, zedge: 0.008, thick: 0.8, eye: [0.130, 0.420], scaleK: 0, gloss: 0.6 });
+}
+PAINTED[70] = { paint: paintWolffish, swim: 'eel', pec: null };
+
+//   Lumpsucker (289, Cyclopterus lumpus): a knobbly ball: a high humped back (the first back fin is buried in a thick
+//   crest of skin), seven ridges of bony lumps running the length of the body, scaleless grey-green skin; a sucker disc
+//   under the chest; small soft fins far back; the breeding male flushes orange-red underneath
+function paintLumpsucker() {
+  const K = canvasKit(289, 1024, 768), { x, P, path, fill, lin, rad, inside, rnd, W, H } = K;
+  const BODY = [[0.070, 0.540, 1], [0.090, 0.440], [0.160, 0.330], [0.280, 0.220, 1], [0.420, 0.200], [0.560, 0.260], [0.680, 0.380], [0.770, 0.462], [0.820, 0.474, 1], [0.820, 0.546, 1], [0.770, 0.558], [0.680, 0.640], [0.540, 0.740], [0.380, 0.790], [0.220, 0.760], [0.120, 0.670]];
+  const FIN = [120, 132, 96], e = (u, s) => edgeAt(BODY, u, s) - s * 0.012;
+  softFin(K, [[0.600, e(0.600, -1)], [0.640, e(0.600, -1) - 0.11, 1], [0.780, e(0.760, -1) - 0.06], [0.760, e(0.760, -1)]], [0.600, e(0.600, -1)], [0.760, e(0.760, -1)], [0.630, e(0.600, -1) - 0.13], [0.810, e(0.760, -1) - 0.07], 10, FIN, null);
+  softFin(K, [[0.600, e(0.600, 1)], [0.640, e(0.600, 1) + 0.10, 1], [0.780, e(0.760, 1) + 0.05], [0.760, e(0.760, 1)]], [0.600, e(0.600, 1)], [0.760, e(0.760, 1)], [0.630, e(0.600, 1) + 0.12], [0.810, e(0.760, 1) + 0.06], 9, FIN, null);
+  softFin(K, [[0.808, 0.480], [0.940, 0.390, 1], [0.965, 0.510], [0.940, 0.630, 1], [0.808, 0.540]], [0.820, 0.480], [0.820, 0.540], [0.985, 0.38], [0.985, 0.64], 12, FIN, null);
+  fill(BODY, lin(0.4, 0.2, 0.4, 0.79, [[0, '#3e4a3a'], [0.4, '#6c7a5c'], [0.72, '#8e9870'], [1, '#d88a50']]));
+  inside(BODY, () => {
+    for (let i = 0; i < 4200; i++) { const u = 0.07 + rnd() * 0.75, v = 0.2 + rnd() * 0.59; x.fillStyle = rnd() < 0.5 ? `rgba(24,30,18,${(0.08 + rnd() * 0.14).toFixed(3)})` : `rgba(226,232,196,${(0.05 + rnd() * 0.12).toFixed(3)})`; x.fillRect(u * W, v * H, 1.6, 1.6); }
+    const lump = (u, v, r) => { const [cx, cy] = P(u, v); x.fillStyle = 'rgba(24,30,18,0.5)'; x.beginPath(); x.ellipse(cx + 1.6, cy + 2.6, r * 1.1, r * 0.9, 0, 0, 7); x.fill(); const g = x.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 0, cx, cy, r); g.addColorStop(0, '#c8d0a4'); g.addColorStop(1, '#6a7652'); x.fillStyle = g; x.beginPath(); x.ellipse(cx, cy, r, r * 0.8, 0, 0, 7); x.fill(); };
+    for (const [v0, v1, n] of [[0.330, 0.430, 12], [0.480, 0.500, 14], [0.640, 0.560, 12]]) for (let i = 0; i < n; i++) { const k = i / (n - 1), u = 0.26 + k * 0.52; lump(u, v0 + (v1 - v0) * k + Math.sin(k * 3.14) * -0.02 + (rnd() - 0.5) * 0.008, 9 - k * 3 + rnd() * 2); } /* the ridges of bony lumps */
+    for (let i = 0; i < 12; i++) { const k = i / 11; lump(0.25 + k * 0.30, 0.225 + Math.pow(k - 0.4, 2) * 0.3 + 0.012, 7 + rnd() * 2); } /* along the crest */
+    for (let i = 0; i < 120; i++) lump(0.12 + rnd() * 0.66, 0.26 + rnd() * 0.46, 1.6 + rnd() * 2.4);
+    strokeQ(K, [0.236, 0.330], [0.280, 0.520], [0.230, 0.720], 'rgba(24,30,18,0.7)', 2.6);
+    { const [cx, cy] = P(0.300, 0.770); x.fillStyle = 'rgba(120,60,30,0.6)'; x.beginPath(); x.ellipse(cx, cy, 60, 14, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(240,190,150,0.5)'; x.lineWidth = 2; x.beginPath(); x.ellipse(cx, cy, 50, 9, 0, 0, 7); x.stroke(); } /* the sucker's rim under the chest */ });
+  rockPec(K, 0.240, 0.580, 0.13, 0.17, [130, 140, 100], null);
+  fishEye(K, 0.160, 0.450, 17, '#c8a85c', '#1a1c10', { pupil: 0.5 });
+  jaws(K, [0.072, 0.530], [0.078, 0.570], [0.150, 0.590], { bend: 0.004, w: 5, lean: 0.001, bone: 'rgba(110,122,88,0.98)', bone2: 'rgba(160,170,130,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.100, zedge: 0.010, thick: 0.95, eye: [0.160, 0.450], scaleK: 0, gloss: 0.5 });
+}
+PAINTED[289] = { paint: paintLumpsucker, swim: 'box', pec: null };
