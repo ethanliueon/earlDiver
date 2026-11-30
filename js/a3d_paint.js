@@ -5688,3 +5688,164 @@ function paintLumpsucker() {
   return relief(K.c, BODY, { zmax: 0.100, zedge: 0.010, thick: 0.95, eye: [0.160, 0.450], scaleK: 0, gloss: 0.5 });
 }
 PAINTED[289] = { paint: paintLumpsucker, swim: 'box', pec: null };
+
+// (7.19.4) The salmon and their kin, each from its own photograph (iNaturalist; the sheet cold3 in the scratchpad's
+// refs/; the coho from published descriptions: none came back). `salmonFins`: a salmon's set: one soft back fin at mid
+// body, the small fleshy adipose fin before the tail, belly fin, pelvic at mid belly, a broad tail.
+function salmonFins(K, BODY, col, o = {}) { const e = (u, s) => edgeAt(BODY, u, s) - s * 0.012, edge = o.edge || null, d0 = o.d0 ?? 0.440, an = o.an ?? 0.660, fork = o.fork ?? 0.03, sp = o.spread ?? 0.16, tu = o.tu ?? 0.862;
+  softFin(K, [[d0, e(d0, -1)], [d0 + 0.03, e(d0, -1) - 0.11, 1], [d0 + 0.13, e(d0 + 0.11, -1) - 0.045], [d0 + 0.11, e(d0 + 0.11, -1)]], [d0, e(d0, -1)], [d0 + 0.11, e(d0 + 0.11, -1)], [d0 + 0.02, e(d0, -1) - 0.13], [d0 + 0.16, e(d0 + 0.11, -1) - 0.05], 11, col, edge);
+  K.path([[0.740, e(0.740, -1)], [0.756, e(0.740, -1) - 0.040], [0.784, e(0.770, -1) - 0.034], [0.772, e(0.772, -1)]]); K.x.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},0.95)`; K.x.fill(); /* the adipose fin */
+  softFin(K, [[an, e(an, 1)], [an + 0.02, e(an, 1) + 0.095, 1], [an + 0.12, e(an + 0.10, 1) + 0.03], [an + 0.10, e(an + 0.10, 1)]], [an, e(an, 1)], [an + 0.10, e(an + 0.10, 1)], [an + 0.01, e(an, 1) + 0.11], [an + 0.15, e(an + 0.10, 1) + 0.035], 11, col, edge);
+  softFin(K, [[0.470, e(0.470, 1)], [0.510, e(0.510, 1)], [0.540, e(0.49, 1) + 0.085, 1], [0.500, e(0.49, 1) + 0.070]], [0.472, e(0.472, 1)], [0.508, e(0.508, 1)], [0.505, e(0.49, 1) + 0.095], [0.556, e(0.49, 1) + 0.085], 7, col, edge);
+  softFin(K, [[tu - 0.012, 0.5 - 0.030], [0.975, 0.5 - sp, 1], [0.975 - fork, 0.5], [0.975, 0.5 + sp, 1], [tu - 0.012, 0.5 + 0.030]], [tu, 0.472], [tu, 0.532], [0.99, 0.5 - sp * 1.1], [0.99, 0.5 + sp * 1.1], 20, col, edge); }
+function salmonHead(K, g, t, b, line, pec) { strokeQ(K, [g, t + 0.02], [g + 0.036, 0.505], [g - 0.008, b - 0.02], line, 2.2); strokeQ(K, [g - 0.050, t + 0.05], [g - 0.026, 0.51], [g - 0.050, b - 0.05], line, 1.4);
+  softFin(K, [[g + 0.010, 0.570], [g + 0.090, 0.580], [g + 0.120, 0.640, 1], [g + 0.060, 0.650], [g + 0.012, 0.610]], [g + 0.012, 0.574], [g + 0.014, 0.606], [g + 0.130, 0.590], [g + 0.090, 0.670], 9, pec, null); }
+function salmonSkin(K, box, g, dark, light) { const { x, P, rnd, W, H } = K, [u0, v0, u1, v1] = box;
+  for (let r = 0; r < 30; r++) for (let i = 0; i < 90; i++) { const u = g + 0.01 + i * 0.0076 + (r % 2) * 0.0038, v = v0 + 0.006 + r * (v1 - v0) / 31; x.strokeStyle = `rgba(${dark},0.18)`; x.lineWidth = 0.8; x.beginPath(); x.arc(...P(u, v), 3.4, -1.1, 1.1); x.stroke(); }
+  for (let i = 0; i < 2200; i++) { const u = u0 + rnd() * (u1 - u0), v = v0 + rnd() * (v1 - v0); x.fillStyle = rnd() < 0.5 ? `rgba(${dark},${(0.05 + rnd() * 0.10).toFixed(3)})` : `rgba(${light},${(0.05 + rnd() * 0.12).toFixed(3)})`; x.fillRect(u * W, v * H, 1.6, 1.6); }
+  for (let i = 0; i < 46; i++) { const u = g + rnd() * 0.56; strokeQ(K, [u, 0.50 + rnd() * 0.10], [u + 0.05, 0.496 + rnd() * 0.10], [u + 0.10, 0.504 + rnd() * 0.10], `rgba(${light},0.2)`, 1.2 + rnd() * 2); } }
+const SALMON = [[0.040, 0.510, 1], [0.090, 0.450], [0.190, 0.390], [0.340, 0.350], [0.500, 0.355], [0.670, 0.400], [0.810, 0.464], [0.862, 0.476, 1], [0.862, 0.534, 1], [0.810, 0.546], [0.670, 0.610], [0.500, 0.665], [0.340, 0.670], [0.190, 0.640], [0.090, 0.580]];
+const spots = (K, n, box, r0, r1, col, pow = 1.2) => { const { x, P, rnd } = K; for (let i = 0; i < n; i++) { const u = box[0] + rnd() * (box[2] - box[0]), v = box[1] + Math.pow(rnd(), pow) * (box[3] - box[1]), r = r0 + rnd() * (r1 - r0); x.fillStyle = col; x.beginPath(); x.ellipse(...P(u, v), r * (1 + rnd() * 0.5), r, rnd() * 3, 0, 7); x.fill(); } };
+
+//   Atlantic Salmon (55, Salmo salar): a clean silver torpedo with a small head; blue-green back, bright silver flank,
+//   white belly; a scatter of black x-shaped spots above the lateral line only, a few on the gill cover, almost none on
+//   the tail; the tail slightly forked, the stalk slender
+function paintSalmonAtlantic() {
+  const K = canvasKit(55, 1024, 448), { x, P, fill, lin, inside, rnd, W, H } = K, BODY = SALMON;
+  salmonFins(K, BODY, [84, 92, 96], { fork: 0.035 });
+  fill(BODY, lin(0.4, 0.35, 0.4, 0.67, [[0, '#26342e'], [0.28, '#5c7068'], [0.5, '#b8c4c2'], [0.8, '#e8ecea'], [1, '#f6f6f4']]));
+  inside(BODY, () => { salmonSkin(K, [0.04, 0.35, 0.862, 0.67], 0.215, '20,30,26', '255,255,255');
+    for (let i = 0; i < 46; i++) { const u = 0.10 + rnd() * 0.66, v = 0.37 + Math.pow(rnd(), 1.3) * 0.12, [cx, cy] = P(u, v), r = 3 + rnd() * 2.4; x.strokeStyle = 'rgba(14,16,14,0.85)'; x.lineWidth = 2.2; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx - r, cy - r); x.lineTo(cx + r, cy + r); x.moveTo(cx + r, cy - r); x.lineTo(cx - r, cy + r); x.stroke(); }
+    strokeQ(K, [0.220, 0.486], [0.540, 0.494], [0.860, 0.506], 'rgba(40,54,50,0.5)', 1.4);
+    salmonHead(K, 0.215, 0.39, 0.64, 'rgba(20,30,26,0.6)', [120, 128, 128]); });
+  fishEye(K, 0.126, 0.478, 12, '#c8c4a8', '#10140e', { pupil: 0.5 });
+  jaws(K, [0.042, 0.510], [0.048, 0.538], [0.140, 0.560], { bend: 0.003, w: 3.2, lean: 0.001, bone: 'rgba(70,84,80,0.98)', bone2: 'rgba(200,206,204,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.050, zedge: 0.008, thick: 0.6, eye: [0.126, 0.478], scaleK: 0.4, gloss: 0.9 });
+}
+PAINTED[55] = { paint: paintSalmonAtlantic, swim: 'tail', pec: null };
+
+//   Chinook Salmon (56, Oncorhynchus tshawytscha): the king: the deepest and heaviest; blue-green back going to
+//   silver, turning olive-brown and dull red as it runs; black spots on the back and over BOTH lobes of the tail; the
+//   gums black along the lower jaw; a thick stalk
+function paintSalmonChinook() {
+  const K = canvasKit(56, 1024, 480), { x, P, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.040, 0.510, 1], [0.090, 0.440], [0.190, 0.370], [0.340, 0.325], [0.500, 0.335], [0.670, 0.390], [0.810, 0.458], [0.862, 0.470, 1], [0.862, 0.540, 1], [0.810, 0.552], [0.670, 0.630], [0.500, 0.690], [0.340, 0.695], [0.190, 0.660], [0.090, 0.590]];
+  softFin(K, [[0.850, 0.470], [0.975, 0.350, 1], [0.955, 0.505], [0.975, 0.660, 1], [0.850, 0.540]], [0.862, 0.474], [0.862, 0.536], [0.99, 0.34], [0.99, 0.67], 20, [90, 84, 70], null); spots(K, 60, [0.875, 0.38, 0.965, 0.63], 2.2, 4.4, 'rgba(14,14,10,0.85)', 1);
+  salmonFins(K, BODY, [90, 84, 70], { spread: 0.001, fork: 0, tu: 0.99 });
+  fill(BODY, lin(0.4, 0.325, 0.4, 0.695, [[0, '#283228'], [0.28, '#5e6a50'], [0.5, '#a8a48c'], [0.72, '#c88e82'], [1, '#e6dcd2']]));
+  inside(BODY, () => { salmonSkin(K, [0.04, 0.325, 0.862, 0.695], 0.215, '20,26,18', '255,250,240'); spots(K, 170, [0.08, 0.335, 0.84, 0.50], 2.2, 5, 'rgba(14,14,10,0.85)', 1.4);
+    strokeQ(K, [0.220, 0.494], [0.540, 0.500], [0.860, 0.506], 'rgba(40,40,30,0.5)', 1.4);
+    salmonHead(K, 0.215, 0.37, 0.66, 'rgba(20,26,18,0.6)', [110, 104, 90]); });
+  fishEye(K, 0.126, 0.470, 12, '#b8b08c', '#10120a', { pupil: 0.5 });
+  jaws(K, [0.042, 0.508], [0.046, 0.546], [0.150, 0.574], { bend: 0.004, w: 3.6, lean: 0.001, bone: 'rgba(60,66,52,0.98)', bone2: 'rgba(20,18,14,0.98)', teeth: [...Array(10)].map((_, i) => [i % 2, 0.08 + i * 0.08, 0.007, 0.001]) });
+  return relief(K.c, BODY, { zmax: 0.056, zedge: 0.008, thick: 0.6, eye: [0.126, 0.470], scaleK: 0.4, gloss: 0.8 });
+}
+PAINTED[56] = { paint: paintSalmonChinook, swim: 'tail', pec: null };
+
+//   Sockeye Salmon (57, Oncorhynchus nerka; a male on its run): the red one: the whole body scarlet, the head olive-
+//   green with a pale lower jaw, the back humped behind the head, the snout hooked over; no spots at all; fins red, the
+//   tail a darker red
+function paintSalmonSockeye() {
+  const K = canvasKit(57, 1024, 496), { x, P, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.036, 0.530, 1], [0.060, 0.480], [0.130, 0.430], [0.210, 0.360], [0.330, 0.300], [0.500, 0.320], [0.670, 0.390], [0.810, 0.460], [0.862, 0.472, 1], [0.862, 0.538, 1], [0.810, 0.550], [0.670, 0.620], [0.500, 0.680], [0.340, 0.690], [0.190, 0.660], [0.090, 0.600], [0.044, 0.560]];
+  salmonFins(K, BODY, [170, 30, 30], { fork: 0.03 });
+  fill(BODY, lin(0.4, 0.30, 0.4, 0.69, [[0, '#8a1418'], [0.35, '#d02428'], [0.75, '#e23a34'], [1, '#c4302c']]));
+  inside(BODY, () => { salmonSkin(K, [0.2, 0.30, 0.862, 0.69], 0.225, '90,8,10', '255,180,160');
+    x.fillStyle = lin(0.03, 0.5, 0.25, 0.5, [[0, 'rgba(96,110,60,1)'], [0.82, 'rgba(84,100,54,1)'], [1, 'rgba(84,100,54,0)']]); x.fillRect(0, 0, W * 0.25, H);
+    for (let i = 0; i < 700; i++) { const u = 0.04 + rnd() * 0.18, v = 0.42 + rnd() * 0.22; x.fillStyle = rnd() < 0.5 ? `rgba(30,40,16,${(0.1 + rnd() * 0.16).toFixed(3)})` : `rgba(200,210,150,${(0.06 + rnd() * 0.12).toFixed(3)})`; x.fillRect(u * W, v * H, 1.6, 1.6); }
+    x.fillStyle = lin(0.1, 0.56, 0.1, 0.66, [[0, 'rgba(236,232,214,0)'], [1, 'rgba(236,232,214,0.9)']]); x.fillRect(0, H * 0.56, W * 0.2, H * 0.12);
+    strokeQ(K, [0.230, 0.490], [0.540, 0.500], [0.860, 0.506], 'rgba(110,10,14,0.5)', 1.4);
+    salmonHead(K, 0.225, 0.37, 0.66, 'rgba(30,40,16,0.7)', [190, 44, 40]); });
+  fishEye(K, 0.130, 0.500, 12, '#d8c890', '#141a08', { pupil: 0.5 });
+  jaws(K, [0.036, 0.536], [0.050, 0.578], [0.150, 0.596], { bend: 0.012, w: 3.6, lean: 0.001, bone: 'rgba(70,84,44,0.98)', bone2: 'rgba(226,222,200,0.98)', teeth: [...Array(12)].map((_, i) => [i % 2, 0.06 + i * 0.07, 0.009, 0.001]) });
+  return relief(K.c, BODY, { zmax: 0.056, zedge: 0.008, thick: 0.6, eye: [0.130, 0.500], scaleK: 0.4, gloss: 0.7 });
+}
+PAINTED[57] = { paint: paintSalmonSockeye, swim: 'tail', pec: null };
+
+//   Pink Salmon (291, Oncorhynchus gorbuscha; a male on its run): the smallest; a tall hump behind the head (the
+//   humpback), olive-grey back, a pink flush along the flank, white belly; LARGE oval black blotches on the back and
+//   all over the tail; very fine scales
+function paintSalmonPink() {
+  const K = canvasKit(291, 1024, 512), { x, P, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.036, 0.540, 1], [0.070, 0.480], [0.140, 0.430], [0.220, 0.330], [0.340, 0.270, 1], [0.500, 0.310], [0.670, 0.390], [0.810, 0.462], [0.862, 0.474, 1], [0.862, 0.538, 1], [0.810, 0.550], [0.670, 0.615], [0.500, 0.670], [0.340, 0.680], [0.190, 0.655], [0.090, 0.605]];
+  softFin(K, [[0.850, 0.474], [0.975, 0.360, 1], [0.950, 0.506], [0.975, 0.650, 1], [0.850, 0.538]], [0.862, 0.478], [0.862, 0.534], [0.99, 0.35], [0.99, 0.66], 20, [104, 104, 90], null); spots(K, 24, [0.880, 0.39, 0.960, 0.62], 5, 9, 'rgba(14,14,10,0.85)', 1);
+  salmonFins(K, BODY, [104, 104, 90], { spread: 0.001, fork: 0, tu: 0.99, d0: 0.47 });
+  fill(BODY, lin(0.4, 0.27, 0.4, 0.68, [[0, '#2e3628'], [0.3, '#667058'], [0.5, '#c8a8a8'], [0.68, '#e6c0c2'], [1, '#f6f4f0']]));
+  inside(BODY, () => { salmonSkin(K, [0.04, 0.27, 0.862, 0.68], 0.225, '24,30,20', '255,246,246'); spots(K, 44, [0.24, 0.285, 0.84, 0.44], 5, 10, 'rgba(14,14,10,0.8)', 1.5);
+    strokeQ(K, [0.230, 0.500], [0.540, 0.504], [0.860, 0.508], 'rgba(50,50,40,0.5)', 1.4);
+    salmonHead(K, 0.225, 0.40, 0.66, 'rgba(24,30,20,0.6)', [130, 130, 116]); });
+  fishEye(K, 0.130, 0.506, 12, '#c8c098', '#12140a', { pupil: 0.5 });
+  jaws(K, [0.036, 0.544], [0.050, 0.582], [0.150, 0.600], { bend: 0.010, w: 3.4, lean: 0.001, bone: 'rgba(70,80,60,0.98)', bone2: 'rgba(220,214,206,0.98)', teeth: [...Array(10)].map((_, i) => [i % 2, 0.08 + i * 0.08, 0.008, 0.001]) });
+  return relief(K.c, BODY, { zmax: 0.054, zedge: 0.008, thick: 0.55, eye: [0.130, 0.506], scaleK: 0.2, gloss: 0.8 });
+}
+PAINTED[291] = { paint: paintSalmonPink, swim: 'tail', pec: null };
+
+//   Coho Salmon (292, Oncorhynchus kisutch; from published descriptions: no photograph came back): the silver: a
+//   bright silver flank under a dark blue-green back; small black spots on the back and on the UPPER lobe of the tail
+//   only; the gums white at the base of the teeth (the chinook's are black); a nearly square tail
+function paintSalmonCoho() {
+  const K = canvasKit(292, 1024, 448), { x, P, fill, lin, inside, rnd, W, H } = K, BODY = SALMON;
+  softFin(K, [[0.850, 0.474], [0.975, 0.350, 1], [0.962, 0.505], [0.975, 0.660, 1], [0.850, 0.536]], [0.862, 0.478], [0.862, 0.532], [0.99, 0.34], [0.99, 0.67], 20, [76, 88, 100], null); spots(K, 26, [0.880, 0.38, 0.962, 0.49], 2, 4, 'rgba(10,12,14,0.85)', 1);
+  salmonFins(K, BODY, [76, 88, 100], { spread: 0.001, fork: 0, tu: 0.99 });
+  fill(BODY, lin(0.4, 0.35, 0.4, 0.67, [[0, '#182838'], [0.26, '#3e5a70'], [0.46, '#aebcc6'], [0.8, '#eef0f0'], [1, '#f8f8f6']]));
+  inside(BODY, () => { salmonSkin(K, [0.04, 0.35, 0.862, 0.67], 0.215, '14,24,36', '255,255,255'); spots(K, 70, [0.12, 0.36, 0.84, 0.455], 1.8, 3.8, 'rgba(10,12,14,0.85)', 1.3);
+    strokeQ(K, [0.220, 0.486], [0.540, 0.494], [0.860, 0.506], 'rgba(30,46,60,0.5)', 1.4);
+    salmonHead(K, 0.215, 0.39, 0.64, 'rgba(14,24,36,0.6)', [120, 132, 144]); });
+  fishEye(K, 0.126, 0.478, 12, '#c4c8c0', '#0c1218', { pupil: 0.5 });
+  jaws(K, [0.042, 0.510], [0.046, 0.542], [0.144, 0.564], { bend: 0.004, w: 3.4, lean: 0.001, bone: 'rgba(50,70,88,0.98)', bone2: 'rgba(244,244,240,0.98)', teeth: [...Array(8)].map((_, i) => [i % 2, 0.1 + i * 0.1, 0.007, 0.001]) });
+  return relief(K.c, BODY, { zmax: 0.050, zedge: 0.008, thick: 0.6, eye: [0.126, 0.478], scaleK: 0.4, gloss: 0.68 });
+}
+PAINTED[292] = { paint: paintSalmonCoho, swim: 'tail', pec: null };
+
+//   Steelhead (293, Oncorhynchus mykiss; the sea-run rainbow trout): a slimmer, rounder-headed fish; steel-blue back,
+//   silver side with a faint pink band along it; peppered everywhere with small black spots: back, flank, the back fin
+//   and the whole square tail
+function paintSteelhead() {
+  const K = canvasKit(293, 1024, 432), { x, P, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.045, 0.510, 1], [0.090, 0.450], [0.190, 0.400], [0.340, 0.368], [0.500, 0.372], [0.670, 0.410], [0.810, 0.466], [0.862, 0.476, 1], [0.862, 0.534, 1], [0.810, 0.544], [0.670, 0.600], [0.500, 0.650], [0.340, 0.655], [0.190, 0.630], [0.090, 0.575]];
+  softFin(K, [[0.850, 0.476], [0.975, 0.370, 1], [0.966, 0.505], [0.975, 0.640, 1], [0.850, 0.534]], [0.862, 0.480], [0.862, 0.530], [0.99, 0.36], [0.99, 0.65], 20, [112, 124, 130], null); spots(K, 110, [0.872, 0.39, 0.968, 0.62], 1.4, 2.8, 'rgba(10,12,14,0.85)', 1);
+  salmonFins(K, BODY, [112, 124, 130], { spread: 0.001, fork: 0, tu: 0.99 }); spots(K, 40, [0.45, 0.25, 0.58, 0.36], 1.4, 2.6, 'rgba(10,12,14,0.8)', 1);
+  fill(BODY, lin(0.4, 0.368, 0.4, 0.655, [[0, '#283844'], [0.26, '#5e7684'], [0.44, '#b8c2c6'], [0.52, '#dcbcc0'], [0.62, '#e2e6e6'], [1, '#f6f6f4']]));
+  inside(BODY, () => { salmonSkin(K, [0.045, 0.368, 0.862, 0.655], 0.215, '18,28,36', '255,255,255'); spots(K, 520, [0.06, 0.375, 0.85, 0.56], 1.3, 2.8, 'rgba(10,12,14,0.85)', 1.2);
+    salmonHead(K, 0.215, 0.40, 0.63, 'rgba(18,28,36,0.6)', [140, 150, 156]); x.fillStyle = 'rgba(220,150,160,0.3)'; x.beginPath(); x.ellipse(...P(0.176, 0.510), 30, 26, 0, 0, 7); x.fill(); /* the flushed gill cover */ });
+  fishEye(K, 0.124, 0.482, 12, '#c8c4a4', '#0e1216', { pupil: 0.5 });
+  jaws(K, [0.047, 0.512], [0.052, 0.538], [0.130, 0.556], { bend: 0.003, w: 3, lean: 0.001, bone: 'rgba(70,90,100,0.98)', bone2: 'rgba(214,218,218,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.048, zedge: 0.008, thick: 0.6, eye: [0.124, 0.482], scaleK: 0.4, gloss: 0.9 });
+}
+PAINTED[293] = { paint: paintSteelhead, swim: 'tail', pec: null };
+
+//   Arctic Char (290, Salvelinus alpinus; a male held at the water's edge): dark olive-green back sprinkled with PALE
+//   spots (a char has light spots on dark, never dark on light), the lower flank and belly burning orange-red; the
+//   lower fins orange with a clean white leading edge; a forked tail
+function paintChar() {
+  const K = canvasKit(290, 1024, 448), { x, P, path, fill, lin, inside, rnd, W, H } = K, BODY = SALMON;
+  salmonFins(K, BODY, [80, 84, 64], { fork: 0.05 });
+  const e = (u, s) => edgeAt(BODY, u, s) - s * 0.012;
+  softFin(K, [[0.660, e(0.660, 1)], [0.680, e(0.660, 1) + 0.095, 1], [0.780, e(0.760, 1) + 0.03], [0.760, e(0.760, 1)]], [0.660, e(0.660, 1)], [0.760, e(0.760, 1)], [0.670, e(0.660, 1) + 0.11], [0.810, e(0.760, 1) + 0.035], 11, [226, 96, 40], null); strokeQ(K, [0.660, e(0.660, 1)], [0.668, e(0.660, 1) + 0.05], [0.680, e(0.660, 1) + 0.095], 'rgba(250,250,244,0.98)', 4);
+  softFin(K, [[0.470, e(0.470, 1)], [0.510, e(0.510, 1)], [0.540, e(0.49, 1) + 0.085, 1], [0.500, e(0.49, 1) + 0.070]], [0.472, e(0.472, 1)], [0.508, e(0.508, 1)], [0.505, e(0.49, 1) + 0.095], [0.556, e(0.49, 1) + 0.085], 7, [226, 96, 40], null); strokeQ(K, [0.470, e(0.470, 1)], [0.482, e(0.49, 1) + 0.04], [0.500, e(0.49, 1) + 0.070], 'rgba(250,250,244,0.98)', 4);
+  fill(BODY, lin(0.4, 0.35, 0.4, 0.67, [[0, '#28301e'], [0.34, '#4e5a3a'], [0.56, '#8a7a4e'], [0.74, '#e0702c'], [1, '#ee5a22']]));
+  inside(BODY, () => { salmonSkin(K, [0.04, 0.35, 0.862, 0.67], 0.215, '18,22,10', '255,230,200'); spots(K, 190, [0.20, 0.37, 0.85, 0.58], 2, 4.4, 'rgba(244,226,196,0.9)', 1);
+    strokeQ(K, [0.220, 0.486], [0.540, 0.494], [0.860, 0.506], 'rgba(20,24,12,0.5)', 1.4);
+    salmonHead(K, 0.215, 0.39, 0.64, 'rgba(18,22,10,0.6)', [226, 100, 44]); });
+  fishEye(K, 0.126, 0.478, 12, '#c8b888', '#10120a', { pupil: 0.5 });
+  jaws(K, [0.042, 0.510], [0.048, 0.542], [0.146, 0.566], { bend: 0.004, w: 3.4, lean: 0.001, bone: 'rgba(60,66,44,0.98)', bone2: 'rgba(236,226,206,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.050, zedge: 0.008, thick: 0.6, eye: [0.126, 0.478], scaleK: 0.2, gloss: 0.75 });
+}
+PAINTED[290] = { paint: paintChar, swim: 'tail', pec: null };
+
+//   Capelin (294, Mallotus villosus; photographed in a school over sand): a small slim smelt: translucent olive-green
+//   back, a bright silver flank with a soft dark line where back meets side, white belly; large eye; a small adipose
+//   fin; a neatly forked tail; the male carries a ridge of raised hairy scales along the side
+function paintCapelin() {
+  const K = canvasKit(294, 1024, 352), { x, P, fill, lin, inside, rnd, W, H } = K;
+  const BODY = [[0.040, 0.510, 1], [0.090, 0.460], [0.200, 0.420], [0.360, 0.400], [0.520, 0.406], [0.690, 0.440], [0.820, 0.474], [0.868, 0.482, 1], [0.868, 0.528, 1], [0.820, 0.536], [0.690, 0.572], [0.520, 0.612], [0.360, 0.620], [0.200, 0.604], [0.090, 0.560]];
+  salmonFins(K, BODY, [150, 160, 140], { fork: 0.07, spread: 0.19, tu: 0.868, d0: 0.47, an: 0.68 });
+  fill(BODY, lin(0.4, 0.40, 0.4, 0.62, [[0, '#4a5632'], [0.3, '#84905e'], [0.42, '#3e4a3a'], [0.5, '#d6dcd8'], [1, '#f6f6f4']]));
+  inside(BODY, () => { salmonSkin(K, [0.04, 0.40, 0.868, 0.62], 0.200, '30,38,20', '255,255,255');
+    for (let i = 0; i < 90; i++) { const u = 0.26 + i * 0.0064; needle(K, u, 0.492 + (u - 0.26) * 0.02, 0.004, -0.014, 0.0014, 'rgba(210,216,206,0.7)'); } /* the male's ridge of hairy scales */
+    salmonHead(K, 0.200, 0.43, 0.60, 'rgba(30,38,20,0.6)', [170, 178, 160]); });
+  fishEye(K, 0.120, 0.490, 15, '#d8dcd4', '#10140c', { pupil: 0.52 });
+  jaws(K, [0.044, 0.506], [0.042, 0.530], [0.120, 0.548], { bend: 0.002, w: 2.8, lean: 0.0008, bone: 'rgba(90,100,70,0.98)', bone2: 'rgba(214,218,210,0.98)', teeth: [] });
+  return relief(K.c, BODY, { zmax: 0.040, zedge: 0.007, thick: 0.6, eye: [0.120, 0.490], scaleK: 0.2, gloss: 0.9 });
+}
+PAINTED[294] = { paint: paintCapelin, swim: 'tail', pec: null };

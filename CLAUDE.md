@@ -886,6 +886,10 @@ last desktop build is kept on the branch `desktop-4.25.5`).
 - (7.19.3) The cold-water rock dwellers: Yelloweye 69, China 300, Vermilion 301 and Blue 302 Rockfish, Lingcod 68,
   Cabezon 298, Kelp Greenling 299, Atlantic Wolffish 70, Lumpsucker 289. `spinyFin` (separate spines, the web notched
   between them), `rockFins`, `rockPec` (the big fan pectoral laid over the flank), `rockHead`. Painted: 174 of 579.
+- (7.19.4) The salmon and kin: Atlantic 55 (x-shaped spots), Chinook 56 (spots on both tail lobes, black gums), Sockeye
+  57 (red, green head), Pink 291 (the hump, large oval blotches), Coho 292 (from descriptions), Steelhead 293, Arctic
+  Char 290 (pale spots on dark, white-edged orange fins), Capelin 294. `salmonFins`, `salmonHead`, `salmonSkin`,
+  `spots`. Painted: 182 of 579.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
