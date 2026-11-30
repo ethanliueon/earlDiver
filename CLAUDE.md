@@ -1013,6 +1013,15 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   kelp and plants (to become baked scenery), the three hunting squids (live-drawn for their arms), the Anglerfish 100.
   Weak ones to redo alone: Queen Conch and Triton's Trumpet (the mouth is a plain oval, no flared lip), Giant Larvacean
   (its house hardly shows), Lettuce Sea Slug, the sea cucumbers' feet and warts.
+- (7.24.2, owner on the shells and worms: "things like the nautilus are not connected to their shells, parts are floating ...
+  you've gone down in your level of attention and detail") **Every part is rooted in the part it grows from**: its root points
+  lie well inside that part's outline (arms inside the head, the head deep inside the shell's outline, a lip inside the last
+  whorl, bristles just inside the body's edge at that place along it, a crown on a stalk that comes out of its tube), and
+  this is looked for on the sheet, part by part, before anything is shown. The cause was painting a whole group from a few
+  shared templates and glancing at the sheet. **For animals that are not plain fish, paint one at a time from its photograph
+  again** (as 7.18.2), templates only for what a family truly shares. Redone: the Chambered Nautilus 141 (hood, eye and arms
+  in the shell's mouth), Queen Conch and Triton's Trumpet (a flared lip joined to the whorl), Christmas Tree Worm (stalks),
+  Bearded Fireworm, Bobbit Worm's jaws, the Giant Larvacean's house.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
