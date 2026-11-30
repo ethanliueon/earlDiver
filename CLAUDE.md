@@ -1132,6 +1132,17 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   them, the gape cut out to the water. Bench: lab/bite.cjs; in the sea: lab/biojaw.cjs (jaws forced open and shut).
   Not built: jaws for the morays, the sperm whale, the orca, the deep hunters and the billfish (they do not bite by jaw
   in play, or only lunge).
+- (7.28.1) **A gap found and closed: life fixed to the floor was still its old drawing in the sea.** Every species whose
+  habitat is 'floor' or 'plant' (crabs, lobsters, shrimps, octopuses, seahorses, flatfish, stars, urchins, shells, worms,
+  frogfish, stonefish, tripod fish, isopods, and all the scenery) is placed by world.js as `W.statics` and drawn by render.js
+  drawStatic / drawStaticChunks, which never went through the new renderer; earlier sea tests had put these animals into
+  the swimmers' list by hand, so the claim that they showed in the sea was wrong. Now a painted kind is drawn once by the
+  new renderer in its resting pose, stood with its foot on the floor, veiled by depth and kept (one made a frame; the old
+  drawing stands in until then); stars are laid down (LAID); basket stars, feather stars and garden eels keep their old
+  floor drawings (FLOOR_OLD: their paintings are views from above or swimming). They do not move yet on the floor (they
+  did not before either). Bench: the scratchpad's lab/statb.cjs (painting above, old drawing below, on a floor line);
+  **test the sea without adding animals by hand** (lab/statshot.cjs). Seen weak on the floor, to redo alone: the Giant
+  Tube Worm (no red plumes), the frogfish, the monkfish (a dark sliver from above), the octopus sitting (small).
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

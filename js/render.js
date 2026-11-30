@@ -84,6 +84,7 @@ export const fishDrawLen = (len) => Math.max(len * (1.1 + 0.1 * smoothstep(0.3, 
 export const EARL_H = EARL_SIZE; // (7.11.2)
 const SPRITE_PERIOD = (Math.PI * 2) / 3, SPRITE_FRAMES = 16; // (16 frames a swim cycle: half the building of 32, and it still reads smooth)
 // seabed life that bends with the water (the rest is stone, shell or stiff)
+const LAID = new Set(['star']); const FLOOR_OLD = new Set(['basketstar', 'gardeneel']); /* (7.28.1) kept as their old floor drawings: the paintings show a basket star and a feather star from above and a garden eel swimming, where on the floor they stand up as bushes and out of burrows */ /* (7.28.1) floor animals painted from above that the floor picture lays down */
 const SWAY = new Set(['anemone', 'plumose', 'seagrass', 'sealettuce', 'sugarkelp', 'oarweed', 'tubeworm', 'xmastree', 'basketstar', 'seasquirt']);
 const CACHE_SKIP = new Set(['jelly', 'siphonophore', 'manowar', 'oarfish', 'gulper', 'dragon', 'comb', 'eel', 'viper', 'sperm', 'orca', 'dolphin', 'sleeper']); // what's left of a beam after a few metres of seawater
 
@@ -604,6 +605,7 @@ export class Renderer {
     const layer = () => fl || (fl = this.layerBegin(ctx));
     // the still seabed life of the lit shallows (corals, sponges, shells: nothing that sways, glows or
     // is a rare form) is baked into one picture per 16 m stretch and drawn as a handful of images
+    this._stB = 0; /* (7.28.1) at most one floor animal's picture made a frame */
     const bakedS = this.drawStaticChunks(g, ctx, S, Sy, ppm, x0, x1, y0, y1);
     for (const s of g.world.statics) {
       if (s.x < x0 - 3 || s.x > x1 + 3 || s.y < y0 - 6 || s.y > y1 + 6) continue;
@@ -2356,7 +2358,7 @@ export class Renderer {
   // Seabed life (corals, anemones, sponges, seagrass, crabs...) never goes anywhere, so each kind is
   // drawn once per size into a picture and reused; soft things sway by bending the picture gently.
   // which statics can be baked: still, unlit by their own light, ordinary, and in the lit shallows
-  staticBakeable(s) { return !s.variant && !s.sp.v.glow && !SWAY.has(s.sp.v.s) && s.y < 160; }
+  staticBakeable(s) { return !s.variant && !s.sp.v.glow && !SWAY.has(s.sp.v.s) && s.y < 160 && (this.noA3D || NO_A3D || !A3D.painted(s.sp) || FLOOR_OLD.has(s.sp.v.s)); /* (7.28.1) a painted kind is drawn by the new renderer, not baked into the floor's chunks as its old drawing */ }
   drawStaticChunks(g, ctx, S, Sy, ppm, x0, x1, y0, y1) {
     const CH = 16, W = g.world, ver = W.staticsVer || 0;
     const ppmB = ppm / (this.quality || 1); // baked at the full-quality scale: the adaptive quality never forces a rebake
@@ -2404,6 +2406,24 @@ export class Renderer {
     const sp = s.sp, cache = this.staticCache || (this.staticCache = new Map());
     const bucket = Math.round(Math.log(Math.max(4, L)) / Math.log(1.15)), bl = Math.pow(1.15, bucket), key = sp.id + ':' + bucket + ':' + veil.band;
     let e = cache.get(key);
+    // (7.28.1) Life fixed to the floor (crabs, stars, shells, urchins, slugs, resting octopuses...) was still its old drawing
+    // in the sea: only the swimmers went through the new renderer. A painted kind is now drawn once by that renderer (its
+    // resting pose), stood on the same line of the floor as its old drawing stood, veiled by its depth, and kept.
+    const pk = 'p' + key, pOn = !this.noA3D && !NO_A3D && A3D.painted(sp) && !FLOOR_OLD.has(sp.v.s); if (pOn) e = cache.get(pk) || null; /* the painted picture first: the old one may have stood in while this one was made */
+    if (!e && pOn && A3D.settled(sp, (this._stB || 0) < 1)) {
+      if (!e && bl <= 420) {
+        const bw = Math.ceil(bl * 2.6), bh = Math.ceil(bl * 2.6);
+        const foot = (cv, w, h) => { const d = cv.getContext('2d').getImageData(0, 0, w, h).data; for (let y = h - 1; y >= 0; y--) for (let x = 0, i = y * w * 4 + 3; x < w; x++, i += 4) if (d[i] > 90) return y + 1; return -1; };
+        const c = document.createElement('canvas'); c.width = bw; c.height = bh; const x = c.getContext('2d'); x.translate(bw / 2, bh / 2);
+        const seq = sp.v.s === 'octopus' ? 'sit' : 'rest';
+        if (A3D.draw(x, sp, bl, { face: 1, side: 1, phase: s.phase || 0, vit: 1, still: 1, time: 0, seed: 0, seq, seqT: 0.1, sea: true, water: veil.col.map((v) => v / 255), haze: 0, rim: 0.5, caus: 0, lamp: null })) {
+          const fy = foot(c, bw, bh); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = rgbStr(veil.col, veil.a); x.fillRect(0, 0, bw, bh);
+          e = { c, bw, bh, oy: (fy < 0 ? bh / 2 : fy) - bl * 0.03 /* its foot a little into the sand */, bl, lay: LAID.has(sp.v.s) ? 0.42 : 1, glow: sp.v.glow ? [] : null }; this._stB = (this._stB || 0) + 1;
+          cache.set(pk, e); cache.delete(key); if (cache.size > 500) cache.delete(cache.keys().next().value);
+        }
+      }
+    }
+    if (!e) e = cache.get(key);
     if (!e) {
       const bw = Math.ceil(bl * 2.4), bh = Math.ceil(bl * 2.4), oy = Math.ceil(bh * 0.82);
       const c = document.createElement('canvas'); c.width = bw; c.height = bh;
@@ -2416,6 +2436,7 @@ export class Renderer {
     }
     const k = L / e.bl;
     if (SWAY.has(sp.v.s)) ctx.transform(1, 0, Math.sin(t * 0.8 + s.phase) * 0.07, 1, 0, 0); // the top leans with the swell
+    if (e.lay && e.lay < 1) { ctx.translate(0, -bl * 0.02 * k); ctx.scale(1, e.lay); } /* (7.28.1) painted from above: laid on the floor, seen at a low angle */
     ctx.drawImage(e.c, -e.bw / 2 * k, -e.oy * k, e.bw * k, e.bh * k);
     return e.glow ? e.glow.map(([gx, gy, sz]) => [gx * k, gy * k, sz]) : null;
   }

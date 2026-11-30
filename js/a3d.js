@@ -21,6 +21,8 @@ function ready() {
   return !failed;
 }
 export const painted = (sp) => !!PAINTED[sp.id];
+// (7.28.1) is this kind built, with its baked sequence (if it has one) arrived? `build`: build it now if it is not
+export function settled(sp, build) { if (failed || !ready()) return false; try { let M = MODELS.get(sp.id); if (!M || (M.wait && M.wait.ready)) { if (!build) return false; M = model(sp); } return !M.wait; } catch (e) { return false; } }
 export const canDraw = (sp) => !failed && !!(sp && sp.v) && !sp.v.sq && !!(PAINTED[sp.id] || projected(sp) || hasBody(sp));
 
 // an animal without a painter: its old drawing as the picture, its relief from its own silhouette (a lens as thick as its
