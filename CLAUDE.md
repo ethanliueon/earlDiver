@@ -723,6 +723,20 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   along his body stays (his outline can just be made out) and a marker lamp on his helmet shows as one very faint dull-red
   point below 60 m. Both are kept very faint on purpose, so living light and the light skills are never made pointless:
   do not brighten them. Not looked at: the snow below 1,300 m (the deepest suit's limit; `stage` cannot yet use the sub).
+- (7.18.0-7.18.1, owner: every fish through the new renderer, each from a reference photograph; then his feedback on the first
+  batch) **paintShape** (a3d_paint.js) is one painter for a body shape (fins, body, marks, lights, teeth, eye, always in that
+  order); families built on it: paintTorpedo (lanternfish, bristlemouths, deep-sea smelts and owlfish, argentine,
+  slickheads), paintHatchet, paintGrenadier (and the legend Grenadier), paintEel (cutthroat, snipe and sawtooth eels,
+  halosaur, spiny eel, the cusk-eels, vent fish, jellynose), paintGulper (pelican eel, whiptail gulper, the legend Gulper
+  Eel). Reference sheets: scratchpad refs/sheet.py (iNaturalist, twelve photographs to a sheet, looked at before painting).
+  **What he rejected in the first batch, now rules:** no cartoon eye (a black disc with a white dot): `fishEye` paints a
+  socket, a streaked metal iris, a large deep pupil with the lens dim inside it, a brow shadow, no white dot. No smile and no
+  mouth that is a line or a cut-out: `jaws` paints two jaws a little open with the bone along each, the corner never curling
+  up. Not rounded: a point marked sharp ([u, v, 1]) is a corner in an outline (smooth). No two species the same fish
+  recoloured: each hatchetfish has its own outline (HATCH), a stepped, angular keel. Light organs must not read as teeth
+  or as a grin: on the hatchetfish each is its own dark upright flask with a dull violet lens, never a band. Bodies are
+  never one flat pale colour: uneven tarnish and mottling. Sub: the second lamp (under the bow) has its own beam in the
+  water and the two beams run into one another (a soft flood between them). Painted: 67 of 579.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
