@@ -961,6 +961,11 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   settings, so the fins' ripple (uRip, 7.19.0) never ran over time; it does now (checked with diff.cjs on a
   lanternfish: fin tips move a little, the body as before). The owner once preferred his own sperm whale drawing over a
   generated 2.5D body (7.13.3): the Sperm Whale's new painting is to be shown to him against the old one.
+- (7.22.4, owner, with a photograph: "it actually looks like this") The Giant Phantom Jelly 476: a hat: a rounded crown of
+  milky half-clear pink with a red glow inside, a wide thick brim that flares and rolls under (cream-pink edge, deep
+  red finely frilled underside), four broad heavy wine-red arms like wet curtains with paler rolled edges that taper to
+  points, one long thin pale ribbon. A jelly painted from a generic dome was wrong: a deep-sea jelly with a known
+  look is painted from its photograph like any fish. The other generic `jelly(...)` ones are to be checked the same way.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
