@@ -8,7 +8,7 @@
 const WALK = { crab: 0.26, lobster: 0.2, shrimp: 0.17, isopod: 0.11, octopus: 0.15 }, CREEP = { star: 0.012, urchin: 0.016, cucumber: 0.008, seapig: 0.02, conch: 0.014, abalone: 0.01, bobbit: 0.03 };
 const rnd = (a, b) => a + Math.random() * (b - a);
 export function updateFloorLife(g, dt) { if (!(dt > 0) || !g.world || !g.world.statics) return; const W = g.world, e = g.earl, px = e.x, py = e.y, near = !e.inSub;
-  for (const s of W.statics) { if (Math.abs(s.x - px) > 34 || Math.abs(s.y - py) > 26 || s.variant) continue; const k = s.sp.v.s, wv = WALK[k], cv = CREEP[k]; if (!wv && !cv && k !== 'scallop') continue;
+  for (const s of W.statics) { if (Math.abs(s.x - px) > 34 || Math.abs(s.y - py) > 26) continue; const k = s.sp.v.s, wv = WALK[k], cv = CREEP[k]; if (!wv && !cv && k !== 'scallop') continue;
     const m = s.m || (s.m = { home: s.x, st: 'rest', t: rnd(0.5, 6), dir: Math.random() < 0.5 ? -1 : 1, v: 0, cool: 0, px: s.x }), d = Math.hypot(s.x - px, s.y - 0.3 - py), away = s.x >= px ? 1 : -1; m.t -= dt; m.cool -= dt;
     if (k === 'scallop') { /* it lies shut; close to him it claps itself away in three hops */
       if (m.st !== 'hop' && near && d < 1.6 && m.cool <= 0) { m.st = 'hop'; m.t = 1.5; m.dir = away; }

@@ -13,7 +13,7 @@ import { clamp, lerp, dist, makeRng, formatTime, TAU, smoothstep } from './util.
 import { markOf, SUB_MARKS, BOAT_U, BOAT_LADDER, BOAT_DOOR, deckLine } from './earl_draw.js';
 import { AREA2, AREA2_OPEN, RADIO_X, GATE_X, SIGN, SIGN2, waterRes } from './world.js';
 import { maxHealth, damageFor, injuryLevel, tickHealth, VENT_HP } from './health.js';
-import { generateWorld, RESOURCES, BOAT, BOAT_HOME, BOAT_MIN, BOAT_MAX, ISLE, CAVE, CANYON, WHALE_FALL, SEEP, TRENCH, boatDock, SAIL, SAIL_OFF, yardX } from './world.js';
+import { generateWorld, RESOURCES, BOAT, BOAT_HOME, BOAT_MIN, BOAT_MAX, ISLE, CAVE, CANYON, TRENCH, boatDock, SAIL, SAIL_OFF, yardX } from './world.js';
 import { SPECIES, SPECIES_BY_ID } from './species.js';
 import { speciesIcon } from './creatures_draw.js';
 import { Chart } from './chart.js';
@@ -22,7 +22,6 @@ import { Earl, Sub, updateEarl, diverDrainMult, subDrainMult, subLeak } from './
 import { Autopilot } from './autopilot.js';
 import { activeTool, findCatch, useTool, updateCapture, updateSpecimens, bagSlots, loadKg, loadSpeed, loadAir, pressUsed, pressSlots, seal, chamberRating, fireSubNet, canFireSubNet, netsOf, netKinds, netTotal, NETS_SUB, updateSubNet, tankFits, BIG, tooBig, bagUsed, spacesOf, overencumbered } from './capture.js';
 import { specimenValue, conditionName, rarityOf, canTakeLive } from './specimens.js';
-import { variantLabel, rollVariant, canBeRare, variantMult } from './variants.js';
 import { SETTINGS } from './settings.js';
 import { photoTarget, startPhoto, updatePhoto } from './survey.js';
 import { prepareMonster } from './monster_draw.js';
@@ -235,18 +234,12 @@ function newGame(mode) {
     autopilot: new Autopilot(), addons: P.addons || {}, anchored: true,
     bag: [], subTank: [], captureFx: [], capture: null, toolSel: 'net', capPrompt: null,
     darts: [], tags: [], photos: Array.isArray(P.roll) ? P.roll.slice() : [], photo: null, camFlash: 0,
-    traps: [], armGame: null, contracts: [],
+    traps: [], armGame: null,
   };
-  // the radio's jobs: the ones he took before carry over; the rest of the board is new each dive
   if (mode === 'play') fillQuests(P); // (3.0.0) quests in place of the radio's contracts
   g.hurt = (dmg, sp, how) => hurt(dmg, sp, how);
   g.damageSub = (amt, sp) => damageSub(amt, sp);
   g.sub.docked = true;
-  // rare variants: unlocked per species by catching a normal one first
-  g.fauna.caught = new Set(P.caught || []);
-  for (const st of world.statics) {
-    if (g.fauna.caught.has(st.sp.id) && canBeRare(st.sp)) { const v = rollVariant(rng, st.y, false); if (v) { st.variant = v; if (v === 'giant') st.scale *= 1.7; } }
-  }
   // upgrades bought on earlier dives
   g.earl.o2Max = g.earl.o2 = airMax(P);
   g.earl.finSpeed = statValue(P, 'swim'); g.earl.sprintMul = statValue(P, 'sprint');
@@ -551,16 +544,16 @@ function damageSub(amt, sp) {
 const subAtBoat = () => !g.sub.imploded && Math.hypot(g.sub.x - boatDock(), g.sub.y - 2.6) < 20;
 function sellSpecimens(list, lines) {
   const groups = new Map();
-  // the dead go in their own lot: half the plain market price and no rare-form bonus
-  for (const sp of list) { const k = sp.id + ':' + (sp.cond <= 0.05 ? 'dead' : sp.variant || ''); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(sp); }
+  // the dead go in their own lot: half the plain market price
+  for (const sp of list) { const k = sp.id + ':' + (sp.cond <= 0.05 ? 'dead' : ''); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(sp); }
   for (const [gk, specs] of groups) {
     const [id, v] = gk.split(':');
     const dead = v === 'dead';
     const deepK = (s) => (g.earl.challengerSet && (s.from || 0) > 500 ? 1.4 : 1); // the Challenger set: the deep sells for more
-    const key = 'sp' + id + (v && !dead ? ':' + v : ''), base = specs.reduce((a, s) => a + specimenValue(s) * deepK(s), 0) / specs.length;
+    const key = 'sp' + id, base = specs.reduce((a, s) => a + specimenValue(s) * deepK(s), 0) / specs.length;
     const worst = specs.reduce((a, s) => Math.min(a, s.cond), 1);
     const acc = !dead && specs.every((s) => s.acc);
-    const name = dead ? `${SPECIES_BY_ID[id].name} (dead, half price)` : variantLabel(SPECIES_BY_ID[id], v || null) + (acc ? ' (acclimated)' : worst < 0.8 ? ` (${conditionName(worst)})` : '');
+    const name = dead ? `${SPECIES_BY_ID[id].name} (dead, half price)` : SPECIES_BY_ID[id].name + (acc ? ' (acclimated)' : worst < 0.8 ? ` (${conditionName(worst)})` : '');
     lines.push(sell(profile, key, specs.length, base * statValue(profile, 'payFish'), name));
   }
 }
@@ -741,7 +734,7 @@ function sellAll() {
   return { lines, total };
 }
 // sell only what is in the basket (2.5.2): the rest is set aside, everything left is sold as usual, and
-// what was set aside goes back. Keys as the sell screen makes them: sp:id:variant, tag:key, photo:key, good:k
+// what was set aside goes back. Keys as the sell screen makes them: sp:id:, tag:key, photo:key, good:k
 // (2.6.8) Keep on the Sell tab marks an animal (s.kept): it stays in the catch, every sale leaves it alone,
 // and it goes into the aquarium only when the player puts it there, at the aquarium. Each press marks (or
 // unmarks) one: the healthiest live one of that kind not yet kept (or the weakest kept one, to unmark).
@@ -769,7 +762,7 @@ function aquariumCandidates() {
 }
 function sellSome(keys) {
   const sel = new Set(keys); if (!sel.size) return null;
-  const ak = (s) => 'sp:' + s.id + ':' + (s.variant || '');
+  const ak = (s) => 'sp:' + s.id + ':';
   const keep = { bag: g.bag.filter((s) => !sel.has(ak(s))), sub: g.subTank.filter((s) => !sel.has(ak(s))), tags: g.tags.filter((t) => !sel.has('tag:' + t.key)), photos: g.photos.filter((p) => !sel.has('photo:' + p.key)), inv: {} };
   g.bag = g.bag.filter((s) => sel.has(ak(s))); g.subTank = g.subTank.filter((s) => sel.has(ak(s)));
   g.tags = g.tags.filter((t) => sel.has('tag:' + t.key)); g.photos = g.photos.filter((p) => sel.has('photo:' + p.key));
@@ -840,8 +833,8 @@ function caveOffer() {
   const crave = cravingOf(), pay = statValue(profile, 'payFish');
   const groups = new Map();
   for (const L of cavePools()) for (const s of L) {
-    const k = s.id + ':' + (s.variant || '');
-    if (!groups.has(k)) groups.set(k, { key: k, id: s.id, variant: s.variant || null, n: 0, total: 0, craving: s.id === crave });
+    const k = s.id + ':';
+    if (!groups.has(k)) groups.set(k, { key: k, id: s.id, n: 0, total: 0, craving: s.id === crave });
     const gr = groups.get(k);
     gr.n++; gr.total += specimenValue(s) * pay * (s.id === crave && s.cond > 0.05 ? CRAVE_RATE : ANGLER_RATE);
   }
@@ -853,10 +846,10 @@ function caveTrade(keys) {
   const off = caveOffer(), want = new Set(keys);
   const lines = [];
   let coins = 0;
-  for (const L of cavePools()) for (const s of L) if (want.has(s.id + ':' + (s.variant || ''))) coins += coinsFor(s) + (s.id === off.craving.id ? 1 : 0);
-  for (const gr of off.groups) if (want.has(gr.key)) lines.push({ label: variantLabel(SPECIES_BY_ID[gr.id], gr.variant) + (gr.craving ? ' (craved)' : ''), n: gr.n, total: gr.total });
+  for (const L of cavePools()) for (const s of L) if (want.has(s.id + ':')) coins += coinsFor(s) + (s.id === off.craving.id ? 1 : 0);
+  for (const gr of off.groups) if (want.has(gr.key)) lines.push({ label: SPECIES_BY_ID[gr.id].name + (gr.craving ? ' (craved)' : ''), n: gr.n, total: gr.total });
   if (!lines.length) return null;
-  for (const L of cavePools()) for (let i = L.length - 1; i >= 0; i--) if (want.has(L[i].id + ':' + (L[i].variant || ''))) L.splice(i, 1);
+  for (const L of cavePools()) for (let i = L.length - 1; i >= 0; i--) if (want.has(L[i].id + ':')) L.splice(i, 1);
   const total = Math.round(lines.reduce((a, l) => a + l.total, 0) * 100) / 100;
   profile.cash = Math.round((profile.cash + total) * 100) / 100;
   profile.lifetime = Math.round((profile.lifetime + total) * 100) / 100;
@@ -904,8 +897,7 @@ function galleryAction(act, key, v) {
     delete A.display[key]; hud.toast(`Sold ${who} for ${money(pay)}`); audio.ready && audio.sale();
   } else if (act === 'tosub') {
     if (g.sub.imploded || Math.hypot(g.sub.x - boatDock(), g.sub.y - 2.6) > 20) { hud.toast('Bring the sub alongside first', 'warn'); return false; }
-    const spec = { id: d.id, len: d.len || sp.len, cond: d.cond, from: d.from || Math.round((sp.dmin + sp.dmax) / 2), t: g.time, variant: d.variant || undefined, aq: { name: d.name, happy: isHappy(d), famous: !!d.famous } };
-    if (d.variant) spec.mult = variantMult(d.variant);
+    const spec = { id: d.id, len: d.len || sp.len, cond: d.cond, from: d.from || Math.round((sp.dmin + sp.dmax) / 2), t: g.time, aq: { name: d.name, happy: isHappy(d), famous: !!d.famous } };
     if (!seal(g, spec, spec.len >= 1.2 ? BIG : -1) && !seal(g, spec, BIG)) { hud.toast(spec.len >= 1.2 ? 'Needs room in the large tank' : 'No free chamber in the sub', 'warn'); return false; }
     g.subTank.push(spec); delete A.display[key];
     hud.toast(`${who[0].toUpperCase() + who.slice(1)} is in the sub · release it at ${spec.from} m`, 'big');
@@ -963,7 +955,7 @@ function tankAction(act, where, i, to = -1) {
       const home = s.home ?? s.from ?? 0;
       if (Math.abs(g.sub.y - home) > 60) { hud.toast(`Release it at about ${home} m`, 'warn'); return false; }
       L.splice(i, 1);
-      const r = { id: s.id, variant: s.variant || null, name: s.aq.name || '', famous: !!s.aq.famous, x: Math.round(g.sub.x), y: Math.round(g.sub.y), when: Date.now() };
+      const r = { id: s.id, name: s.aq.name || '', famous: !!s.aq.famous, x: Math.round(g.sub.x), y: Math.round(g.sub.y), when: Date.now() };
       profile.released = [...(profile.released || []), r]; saveProfile(profile);
       spawnReleased(r);
       hud.toast(`${r.name || 'The ' + SPECIES_BY_ID[s.id].name.toLowerCase()} swims home`, 'big');
@@ -975,7 +967,6 @@ function tankAction(act, where, i, to = -1) {
       // (5.15.3) thrown back from the bag while swimming (or from the deck), it goes back in beside Earl, not the sub
       const e = g.earl, out = where === 'bag' && !e.inSub, fc = out ? (e.facing || 1) : g.sub.facing;
       const c = g.fauna.makeFish(SPECIES_BY_ID[s.id], out ? e.x + fc * 2 : g.sub.x + g.sub.facing * 3, out ? Math.max(1.5, e.y + 0.5) : g.sub.y + 1, fc, g.fauna.groupId++, true);
-      if (s.variant) c.variant = s.variant;
       g.fauna.list.push(c);
       hud.toast(`The ${SPECIES_BY_ID[s.id].name.toLowerCase()} goes back into the dark`);
     } else hud.toast('It sinks away');
@@ -1019,7 +1010,6 @@ function spawnReleased(r) {
   const sp = SPECIES_BY_ID[r.id];
   if (!sp) return;
   const c = g.fauna.makeFish(sp, r.x + (Math.random() - 0.5) * 6, r.y + (Math.random() - 0.5) * 3, Math.random() < 0.5 ? -1 : 1, g.fauna.groupId++, true);
-  if (r.variant) c.variant = r.variant;
   c.pet = r; c.flee = 0; c.placed = true;
   g.fauna.list.push(c);
 }
@@ -2930,8 +2920,6 @@ function update(dt) {
       if (!g.aboard) dropGlow(); // (5.17.1) snapped and let go where he is
     }
     g.airMul = 1; g.luck = 0; g.stillMul = 1;
-    // rare forms turn up more at the whale fall and the seep
-    g.fauna.rareMult = Math.abs(e.x - WHALE_FALL.x) < 60 && e.y > 2900 ? 3 : Math.abs(e.x - SEEP.x) < 50 && e.y > 2300 ? 2 : 1;
     // the legendary moment: the first sight of a legend on this dive. The music falls away, a pale
     // light comes up on it for a few seconds, and its name: something to remember.
     if (g.markGuide && Math.hypot(g.markGuide.x - e.x, g.markGuide.y - e.y) < 8) { hud.toast(`Arrived: ${g.markGuide.name}`); g.markGuide = null; } // (4.10.0) a followed marker, reached
@@ -3027,7 +3015,7 @@ function update(dt) {
       hud.toast(armEv.crushed ? `The ${armEv.name.toLowerCase()} was gripped too hard` : `${armEv.name} caught`, armEv.crushed ? 'warn' : 'note');
       const sp = armEv.sp;
       if (!g.journal.has(sp.id)) { g.journal.set(sp.id, { depth: Math.round(e.y), time: g.survival, at: Date.now() }); ui.journalDirty = true; }
-      if (!(profile.caught || []).includes(sp.id)) { profile.caught = [...(profile.caught || []), sp.id]; g.fauna.caught.add(sp.id); }
+      if (!(profile.caught || []).includes(sp.id)) { profile.caught = [...(profile.caught || []), sp.id]; }
       profile.journal = [...g.journal.entries()]; saveProfile(profile);
     } else if (armEv && armEv.type === 'armMiss') hud.toast(`The ${armEv.name.toLowerCase()} slips out of the claw`);
     if (!e.inSub && g.armGame) g.armGame = null;
@@ -3046,7 +3034,7 @@ function update(dt) {
       audio.ready && audio.click();
       if (ph.empty) hud.toast('Nothing in frame');
       else {
-        const pic = { key: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), sk: ph.sk, id: ph.sp.id, variant: ph.variant || null, name: ph.name, q: ph.q, grade: ph.grade, value: ph.value, first: ph.first, again: ph.again, dist: ph.frame ? Math.round(ph.frame.d * 10) / 10 : null, at: Math.round(e.y), img: renderer.snapshot(ph.frame, 1 - ph.sharp) };
+        const pic = { key: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), sk: ph.sk, id: ph.sp.id, name: ph.name, q: ph.q, grade: ph.grade, value: ph.value, first: ph.first, again: ph.again, dist: ph.frame ? Math.round(ph.frame.d * 10) / 10 : null, at: Math.round(e.y), img: renderer.snapshot(ph.frame, 1 - ph.sharp) };
         g.photos.push(pic); profile.roll = g.photos.slice(); if (!(profile.photoed || []).includes(ph.sp.id)) profile.photoed = [...(profile.photoed || []), ph.sp.id]; saveProfile(profile); // (7.4.16) every kind ever photographed: an Exclusive pet's unlock
         audio.calmBoost && audio.calmBoost(0.08);
         hud.toast(ph.again ? `${ph.name}: this one is photographed already` : `${ph.name} · ${ph.grade}`, 'note'); // (5.10.10)
@@ -3063,7 +3051,7 @@ function update(dt) {
         if (ev.spec && ev.spec.cursed) (g.obsLabels || (g.obsLabels = [])).push({ c: null, x: ev.x ?? g.earl.x, y: (ev.y ?? g.earl.y) - 0.6, text: 'Cursed', rar: null, nameCol: '#b8402c', t: 0 });
         if (ev.ambushed && !ev.extra) (g.obsLabels || (g.obsLabels = [])).push({ c: null, x: ev.x ?? g.earl.x, y: ev.y ?? g.earl.y, text: 'Ambushed', rar: null, nameCol: '#d8d0b4', t: 0 }); // (7.4.0, owner) Ambush held it still: said beside it
         if (g.toolTip && g.bubbles) for (let i = 0; i < 7; i++) g.bubbles.push({ x: g.toolTip.x + (Math.random() - 0.5) * 0.5, y: g.toolTip.y + (Math.random() - 0.5) * 0.4, r: 0.02 + Math.random() * 0.06, w: Math.random() * 6, t: -Math.random() * 0.2 }); // (5.8.0) a catch stirs up a few more bubbles
-        const sp = ev.sp, v = ev.spec.variant;
+        const sp = ev.sp;
         questEvent(profile, 'catch', { id: sp.id, depth: ev.spec.from || e.y, alive: ev.spec.cond > 0.05 });
         giveXp(catchXp((rarityOf(sp) || {}).id, ev.spec.from || e.y, !(profile.caught || []).includes(sp.id))); // (7.9.14) by rarity times depth, a first-time species five times
         legendPearls(sp, ev.x, ev.y);
@@ -3072,22 +3060,16 @@ function update(dt) {
         if ((QUEST_MAIN[questsOf(profile).main] || {}).id === 'firstfish' && !g.journal.has(sp.id)) {
           g.journal.set(sp.id, { depth: Math.round(e.y), time: g.survival, at: Date.now() }); ui.journalDirty = true; profile.journal = [...g.journal.entries()]; saveProfile(profile);
         }
-        if (v) {
-          hud.toast(`${ev.name}!`, 'big');
-          audio.ready && audio.sapphire(); audio.cue && audio.cue('rare');
-          const vk = sp.id + ':' + v;
-          if (!(profile.variants || []).includes(vk)) profile.variants = [...(profile.variants || []), vk];
-        }
         const rr = rarityOf(sp);
         audio.calmBoost && audio.calmBoost(0.12);
         // (2.5.0: just the name, in its rarity's colour; "hurt" only when it is. The price, the pressure
         // tolerance and the bag count were too much: the bag shows on the HUD, the price at the boat)
         const hurt = ''; // (5.0) just the name: its condition is on its card
         const extra = capEvs.filter((q) => q.type === 'caught' && q.extra).length; // (the bait-ball net: more from the same school)
-        if (!v && !ev.extra) hud.toast(`${ev.name}${extra ? ` ×${extra + 1}` : ''}${hurt}`, 'rar:' + rr.col);
+        if (!ev.extra) hud.toast(`${ev.name}${extra ? ` ×${extra + 1}` : ''}${hurt}`, 'rar:' + rr.col);
         audio.ready && audio.pickup();
         if (!g.journal.has(sp.id)) { g.journal.set(sp.id, { depth: Math.round(e.y), time: g.survival, at: Date.now() }); ui.journalDirty = true; }
-        if (!(profile.caught || []).includes(sp.id)) { profile.caught = [...(profile.caught || []), sp.id]; g.fauna.caught.add(sp.id); }
+        if (!(profile.caught || []).includes(sp.id)) { profile.caught = [...(profile.caught || []), sp.id]; }
         profile.journal = [...g.journal.entries()]; saveProfile(profile);
       } else if (ev.type === 'missed') {
         provoke(ev.c); // (7.9.15)
@@ -3560,7 +3542,6 @@ function update(dt) {
     }
   }
   // ----- life -----
-  g.fauna.entityNear = ent.marked || (ent.dist ?? 999) < 300;
   g.fauna.update(g.frozen ? 0 : dt, renderer.cam, e, ent, fx.dread, g.time, g.day.light < 0.3);
   updateFloorLife(g, g.frozen ? 0 : dt); /* (7.31.0) the floor's animals walk, creep and answer him */ // (4.7.0) a lesson holds the sea still
   if (!g.frozen) updatePet(g, dt, fx.dread);

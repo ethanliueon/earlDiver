@@ -4,7 +4,6 @@
 // enough to live on: the sea pays, the gallery is for keeping what you love.
 import { SPECIES, SPECIES_BY_ID } from './species.js';
 import { liveValue, canTakeLive } from './specimens.js';
-import { VARIANTS, variantMult, canBeRare } from './variants.js';
 
 export const DAY = 600; // seconds of play per gallery day
 // room for animals: four to start, two more for each refit, up to twenty
@@ -30,7 +29,7 @@ export function zoneOf(spec) {
   if (sp.cat === 'Cold Water Fish' || (sp.dmin >= 20 && sp.cat !== 'Reef Fish')) return 'kelp';
   return 'reef';
 }
-export const displayKey = (spec) => spec.id + (spec.variant ? ':' + spec.variant : '');
+export const displayKey = (spec) => String(spec.id);
 
 export function aquariumOf(P) {
   if (!P.aquarium) P.aquarium = { wings: [], display: {}, clock: 0, days: 0, earned: 0, lastDay: null };
@@ -46,7 +45,7 @@ export function displayRefusal(P, spec) {
 }
 export function display(P, spec) {
   const A = aquariumOf(P), zone = zoneOf(spec);
-  A.display[displayKey(spec)] = { id: spec.id, variant: spec.variant || null, wing: zone, since: Date.now(),
+  A.display[displayKey(spec)] = { id: spec.id, wing: zone, since: Date.now(),
     len: spec.len || SPECIES_BY_ID[spec.id].len, cond: spec.cond ?? 1, from: spec.from || 0, name: '', happyT: 0, famT: 0, famous: !!spec.famous };
 }
 
@@ -75,7 +74,7 @@ export function tickGallery(P, dt) {
 // what one on display would fetch at the boat (before the pay upgrade)
 export function gallerySale(d) {
   const sp = SPECIES_BY_ID[d.id];
-  const base = liveValue(sp, d.len || sp.len) * variantMult(d.variant);
+  const base = liveValue(sp, d.len || sp.len);
   return d.cond <= 0.05 ? base * 0.1 : base * lifeMult(d);
 }
 
@@ -85,7 +84,7 @@ export function earnsOf(d) {
   if (d.cond <= 0.05) return 0;
   const sp = SPECIES_BY_ID[d.id];
   const k = d.cond >= 0.7 ? 1 : d.cond >= 0.3 ? 0.5 : 0.25;
-  return liveValue(sp, d.len || sp.len) * variantMult(d.variant) * lifeMult(d) * 0.02 * k;
+  return liveValue(sp, d.len || sp.len) * lifeMult(d) * 0.02 * k;
 }
 // (7.3.0, owner) the gallery's takings have a ceiling: with legends worth up to $435,000, one on show paid about
 // $8,700 a gallery day (ten minutes), more than diving itself. At most $1,500 a day: a side income, a third or so of
@@ -95,7 +94,7 @@ export const dailyIncomeUncapped = (P) => Object.values(aquariumOf(P).display).r
 export function dailyIncome(P) { return Math.round(Math.min(AQUA_CAP, dailyIncomeUncapped(P)) * 100) / 100; }
 export function visitors(P) {
   const list = Object.values(aquariumOf(P).display).filter((d) => d.cond > 0.05);
-  return list.length ? Math.round(6 + list.length * 4 + list.filter((d) => d.famous).length * 15 + list.filter((d) => d.variant).length * 6) : 0;
+  return list.length ? Math.round(6 + list.length * 4 + list.filter((d) => d.famous).length * 15) : 0;
 }
 // advance the gallery's clock; returns the day's result when a day ends
 export function tickAquarium(P, dt) {
@@ -113,12 +112,11 @@ export function tickAquarium(P, dt) {
   return income > 0 ? A.lastDay : null;
 }
 
-// completion: species on display out of every species that can be kept, plus rare forms
+// completion: species on display out of every species that can be kept
 const KEEPABLE = SPECIES.filter((s) => canTakeLive(s)).length;
 export function completion(P) {
   const A = aquariumOf(P);
   const list = Object.values(A.display);
   const species = new Set(list.map((d) => d.id)).size;
-  const rare = list.filter((d) => d.variant).length;
-  return { species, of: KEEPABLE, rare, rareOf: SPECIES.filter(canBeRare).length * Object.keys(VARIANTS).length };
+  return { species, of: KEEPABLE };
 }

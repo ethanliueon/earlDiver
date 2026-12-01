@@ -1,10 +1,12 @@
+// (7.36.1) The game's panels as page overlays over the canvas: the journal, the bag and the locker, the workshop and
+// sell screen at the boat, the tank room's cards, the shops' pages, the pause and profile, settings and the creator's
+// name plate. main.js builds it and hands it hooks (onBuy, onSell...); it reads the game and the profile through them.
 import './item_data.js'; // (6.5.1)
 import { drawHourglass, blessedURL } from './coin_art.js';
 import { drawTierEmblemMask } from './scrolls.js'; // (7.5.7) Apex's emblem on a Blessed animal's status
 import { drawCash } from './coins.js';
 import { setUnits, imperial } from './units.js';
 import { fmtLeft, abilityOf, maxLoad, chargePrice, nextCharge } from './abilities.js';
-// DOM overlays: home screen, journal, boat workshop, pause, run log.
 import { SPECIES_BY_ID, SPECIES } from './species.js';
 const SPECIES_COUNT = SPECIES.length;
 // (4.14.2) a few words about each sub, for its own page
@@ -30,7 +32,6 @@ import { TRAPS, hullCap } from './economy.js';
 import { toolIcon } from './tools_draw.js';
 import { livesOnBottom, isSessile, specimenValue, deepPremium, conditionName, rarityOf, rarityStars, rarityCls, rarityCol } from './specimens.js';
  // (animals that can't be captured show no rarity)
-import { VARIANTS, variantLabel } from './variants.js';
 import { Gallery } from './gallery.js';
 import { DaveShop } from './dave.js';
 import { Cabin } from './cabin.js';
@@ -70,7 +71,6 @@ import { tankSlots, pressSlots, NETS_SUB, netsOf, slotsOf, BIG as BIG_CH, gapOf,
 import { readSlot, lastSlot, deleteSlot, getSlot, SLOTS } from './economy.js';
 import { statAt } from './economy.js';
 import { UPGRADES, TRACKS, GEAR, lv, statValue, upgradeCost, owns, gear, fmtStat } from './economy.js';
-import { refreshIn, ready as contractReady } from './contracts.js';
 import { Q as questsOf, MAIN as QUEST_MAIN, boardIn, refreshPrice, questLeft, fillQuests, tutorialOn, stepLabel, GROUPS as QUEST_GROUPS, groupSpecies } from './quests.js';
 import { SUBS, SUB_ADDONS, SUPPLIES, supplyMax, GOODS, marketTick, money, moneyExact } from './economy.js';
 import { clamp } from './util.js';
@@ -280,8 +280,6 @@ export class UI {
       }
       else if (act === 'buy' && b.classList.contains('pay-tag')) { const nm = (b.closest('.yd-refit, .yd-card, .yd-info') || b).querySelector('b, h4, h3'); this.confirm(`Buy ${nm ? nm.textContent.replace(/^No\. \d+(of \d+)?\s*/, '').trim() : 'it'}?`, money(h.costOf(arg), false), 'Buy', 'Cancel', () => { h.onBuyNow(arg); this.renderWorkshop(); }); } // (4.16.4) the sub page's price tags ask first
       else if (act === 'buy') h.onBuy(arg);
-      else if (act === 'take') { h.onTakeContract(arg); }
-      else if (act === 'refresh') { h.onRefreshContracts(); }
       else if (act === 'sellall') { const sale = h.onSellAll(); if (sale) this.showLedger(sale); }
       else if (act === 'tobasket') { (this.sellPick || (this.sellPick = new Set())).add(arg); }
       else if (act === 'frombasket') { this.sellPick && this.sellPick.delete(arg); }
@@ -1152,7 +1150,7 @@ export class UI {
     return `<div class="item-pop fish-pop"><div class="sp-panel${R2 && R2.id === 'legendary' ? ' leg' : ''}" style="--rc:${col}"><button class="ip-close" aria-label="Close">×</button>
       <div class="sp-tank"><canvas class="sp-aq"></canvas><p class="sp-about">${aboutOf(sp)}</p></div>
       <div class="sp-info"><span class="sp-kind">${(sp.cat || '').replace(/&/g, 'and')}</span>${R2 ? `<span class="sp-rar">${R2.name}${rarityStars(sp)}</span>` : ''}<b class="sp-name">${sp.name}</b>
-        ${sp.species || sp.sci ? `<span class="sp-sci">${sp.species ? `${sp.species}, ` : ''}<i>${sp.sci || ''}</i></span>` : ''}${s2.variant ? `<span class="sp-var">Rare form: ${s2.variant}</span>` : ''}
+        ${sp.species || sp.sci ? `<span class="sp-sci">${sp.species ? `${sp.species}, ` : ''}<i>${sp.sci || ''}</i></span>` : ''}
         <dl class="sp-rows">${rows}</dl>
         ${acts ? `<div class="sp-acts">${inSub ? '<span>Move to</span>' : ''}${acts}</div>` : remark ? `<p class="sp-remark">${remark}</p>` : ''}</div></div></div>`;
   }
@@ -1971,7 +1969,7 @@ export class UI {
         const on = this.caveSel.has(gr.key);
         if (on) total += gr.total;
         const sp = SPECIES_BY_ID[gr.id];
-        return `<tr class="pick${on ? ' on' : ''}" data-cave="${gr.key}"><td><i class="tick">${on ? '✓' : ''}</i>${this.mini(sp)}${gr.variant ? `<span class="rare r-${gr.variant}">${VARIANTS[gr.variant].name}</span> ` : ''}${sp.name}${gr.craving ? ' <em class="crave">craved</em>' : ''}</td><td>${gr.n}</td><td>${money(gr.total)}</td></tr>`;
+        return `<tr class="pick${on ? ' on' : ''}" data-cave="${gr.key}"><td><i class="tick">${on ? '✓' : ''}</i>${this.mini(sp)}${sp.name}${gr.craving ? ' <em class="crave">craved</em>' : ''}</td><td>${gr.n}</td><td>${money(gr.total)}</td></tr>`;
       }).join('');
       html += `<table class="manifest"><thead><tr><th>Fish</th><th>Qty</th><th>It pays</th></tr></thead><tbody>${rows}</tbody></table>`;
       html += `<button class="primary" data-cave="!trade" ${this.caveSel.size ? '' : 'disabled'}>Feed the old one<span>${money(total)}</span></button>`;
@@ -2147,8 +2145,8 @@ export class UI {
   }
 
   // (5.1) the journal is a field notebook: the left page a grid of the animals found, each drawn with its name under
-  // it (newest first); tap one and the right page turns to its entry (a large drawing, what it is, where it lives,
-  // its rare forms). With nothing chosen the right page is the notes
+  // it (newest first); tap one and the right page turns to its entry (a large drawing, what it is, where it lives).
+  // With nothing chosen the right page is the notes
   renderJournal() {
     if ((this.tab || 'species') !== 'species') return this.renderJournalTab(this.tab);
     const g = this.h.getGame();
@@ -2187,7 +2185,7 @@ export class UI {
       <p class="jd-sci">${sp.species ? sp.species + ', ' : ''}<i>${sp.sci || ''}</i>${R && !R.hidden ? `, <span style="color:${R.col}">${R.name.toLowerCase()}</span>` : ''}</p>
       <p class="jd-desc">${sp.desc}</p>
       <dl class="jd-rows"><div><dt>Lives at</dt><dd>${hab[0].toLocaleString()} to ${hab[1].toLocaleString()} m</dd></div><div><dt>Grows to</dt><dd>${sp.size}</dd></div><div><dt>First seen</dt><dd>at ${info.depth ?? '?'} m</dd></div></dl>
-      ${this.variantRow(sp)}<button class="jd-back">Back to the notes</button>`;
+      <button class="jd-back">Back to the notes</button>`;
     det.querySelector('.jd-back').addEventListener('click', () => { this.jSel = null; this.renderJournal(); });
   }
   // (4.12.4) every animal in the sea, from the surface down: the ones found in their colours and names, the rest
@@ -2214,8 +2212,6 @@ export class UI {
     else { const c = document.createElement('canvas'); c.width = icon.width; c.height = icon.height; const x = c.getContext('2d'); x.drawImage(icon, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#14120e'; x.fillRect(0, 0, c.width, c.height); url = c.toDataURL(); }
     this.afCache.set(key, url); return url;
   }
-  // six slots for the rare variants of a species: locked until a normal one is caught
-  variantRow() { return ''; } // (6.5.0) rare forms are gone: no row of their names under a journal page
 
   // the details that used to crowd the screen live here
   renderJournalTab(tab) {
@@ -2280,12 +2276,12 @@ export class UI {
       const pick = this.sellPick || (this.sellPick = new Set());
       const items = []; // { key, html, value, keep }
       const groups = new Map();
-      for (const sp of g.bag.concat(atBoat ? g.subTank : [])) { const k = sp.id + ':' + (sp.variant || ''); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(sp); }
+      for (const sp of g.bag.concat(atBoat ? g.subTank : [])) { const k = sp.id + ':'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(sp); }
       for (const [gk, list] of groups) {
-        const [id, v] = gk.split(':'), spc = SPECIES_BY_ID[id], dk = gk.replace(/:$/, '');
+        const [id] = gk.split(':'), spc = SPECIES_BY_ID[id], dk = gk.replace(/:$/, '');
         const keptL = list.filter((x) => x.kept), rest = list.filter((x) => !x.kept); // what is left to sell
         const pay = statValue(P, 'payFish');
-        const name = (L) => { const worst = L.reduce((a, x) => Math.min(a, x.cond), 1), cn = conditionName(worst); return `${this.mini(spc)}<span class="sell-name">${v ? `<span class="rare r-${v}">${VARIANTS[v].name}</span> ` : ''}${spc.name}${worst < 0.7 ? ` <em class="cond c-${cn}">${cn}</em>` : ''}</span>` + (L.length > 1 ? `<span class="sell-n">×${L.length}</span>` : ''); };
+        const name = (L) => { const worst = L.reduce((a, x) => Math.min(a, x.cond), 1), cn = conditionName(worst); return `${this.mini(spc)}<span class="sell-name">${spc.name}${worst < 0.7 ? ` <em class="cond c-${cn}">${cn}</em>` : ''}</span>` + (L.length > 1 ? `<span class="sell-n">×${L.length}</span>` : ''); };
         const canKeep = rest.some((x) => x.cond > 0.05); // a live one (the dead can only be sold)
         const keepBtn = canKeep ? `<button class="sell-keep" data-sell="keep" data-arg="${dk}" title="Hold it back from the sale (put it in the aquarium at the aquarium)">Keep</button>` : '';
         if (!this.fitPics) this.fitPics = new Map(); if (!this.fitPics.has(spc.id)) this.fitPics.set(spc.id, fittedIcon(spc, 300, 180).toDataURL());
@@ -2418,17 +2414,6 @@ export class UI {
         const mx = supplyMax(P, k), have = g.items[k] || 0, full = have >= mx;
         html += card(it.name, it.desc, `carrying (${have}/${mx})`, full ? null : it.price, 'buy', k, full ? 'Full' : 'Buy', '', '', SUPPLY_SPECS[k]);
       }
-    } else if (tab === 'radio') {
-      const lists = [g.bag].concat(!sub.imploded && Math.hypot(sub.x - (BOAT.x + 8.5), sub.y - 2.6) < 20 ? [g.subTank] : []);
-      if (!g.contracts.length) html += '<p class="shop-empty">Static. Nobody is calling.</p>';
-      for (const c of g.contracts) {
-        const r = contractReady(g, c, lists);
-        html += `<div class="contract${r && c.taken ? ' ready' : ''}${c.taken ? ' taken' : ''}">${c.id ? this.mini(SPECIES_BY_ID[c.id]) : ''}<div><span>${c.who} wants</span><b>${c.text}</b></div><div class="pay">${money(c.pay)}${c.taken ? (r ? '<em>aboard: paid when you sell</em>' : '<em>accepted</em>') : `<button data-act="take" data-arg="${c.key}">Accept contract</button>`}</div></div>`;
-      }
-      const wait = refreshIn(P), left = Math.ceil(wait / 60000), hrs = Math.floor(left / 60), mins = left % 60;
-      html += `<div class="radio-refresh">${wait ? `<span>New contracts in ${hrs ? hrs + ' h' : ''}${hrs && mins ? ' ' : ''}${mins || !hrs ? mins + ' min' : ''}</span>` : '<button data-act="refresh" data-arg="">New contracts</button><span>free every 3 hours; the ones you accepted stay</span>'}</div>`;
-      html += '<p class="shop-note">Accept a contract and it shows on the right while you dive. It is paid when you sell with the goods aboard.</p>';
-      html += this.upgradeGroups(P, ['Buyers'], icon, can); // (2.6.0) better buyers, found on the radio
     } else if (tab === 'aquarium') {
       const A = aquariumOf(P), C = completion(P), list = Object.entries(A.display), slots = gallerySlots(P);
       html += `<div class="aq-head"><div><b>${list.length}<small>/${slots}</small></b><span>in the aquarium</span></div><div><b>${C.species}</b><span>of ${C.of} species kept</span></div><div><b>${visitors(P)}</b><span>visitors a day</span></div><div><b>${list.length ? money(dailyIncome(P), false) : '—'}</b><span>a day in tickets</span></div></div>`;
@@ -2440,7 +2425,7 @@ export class UI {
           if (!this.toolImgs) this.toolImgs = new Map();
           if (!this.toolImgs.has(key)) this.toolImgs.set(key, speciesIcon(sp, 120, 68).toDataURL());
           const st = d.cond <= 0.05 ? 'dead' : d.cond < 0.3 ? 'dying' : d.cond < 0.7 ? 'stressed' : d.famous ? 'famous' : isHappy(d) ? 'happy' : 'settling in';
-          return `<div class="tank-cell st-${st.replace(' ', '-')}" style="border-color:${rarityOf(sp).col}" title="${variantLabel(sp, d.variant)}, ${st}, about ${money(earnsOf(d))} a day"><img src="${this.toolImgs.get(key)}" alt="">${d.variant ? `<i class="r-${d.variant}">${VARIANTS[d.variant].name}</i>` : ''}<span>${d.name ? d.name : sp.name}</span><em>${st}</em></div>`;
+          return `<div class="tank-cell st-${st.replace(' ', '-')}" style="border-color:${rarityOf(sp).col}" title="${sp.name}, ${st}, about ${money(earnsOf(d))} a day"><img src="${this.toolImgs.get(key)}" alt=""><span>${d.name ? d.name : sp.name}</span><em>${st}</em></div>`;
         }).join('') + Array.from({ length: slots - list.length }, () => '<div class="tank-cell empty"></div>').join('');
         html += `<div class="wing"><div class="wing-h"><b>Aboard</b><em>${list.length}/${slots}</em></div><div class="tanks">${cells}</div></div>`;
       }

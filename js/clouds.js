@@ -1,4 +1,5 @@
-// Sky clouds, generated once at load as large textures and drawn as parallax layers.
+// Sky clouds: three parallax layers drawn by render.js. bake() below makes a layer's picture (tools/bake_clouds.cjs
+// calls it); the game loads the baked pictures (7.33.3, below).
 //
 // Each layer is a seamless (horizontally tiling) image built from fractal noise, shaped into a
 // cloud type and lit from the sun: density is sampled again a little toward the sun, and the

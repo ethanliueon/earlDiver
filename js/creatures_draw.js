@@ -3942,5 +3942,3 @@ function drawBrain2(ctx, L, v) {
 }
 Object.assign(FAM, { jelly2: { draw: drawJelly2 }, frilled: { draw: drawFrilled }, flatocto: { draw: drawFlatOcto }, geoduck: { draw: drawGeoduck }, oyster2: { draw: drawOyster2 }, brain2: { draw: drawBrain2 } });
 
-// (7.13.2) the bony fish families' shapes and fin outlines, read by js/bodies.js to loft their 2.5D bodies
-export { FAM, FINS };

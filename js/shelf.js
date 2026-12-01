@@ -1,6 +1,6 @@
-import { packPicture } from './pearl_art.js';
 // (7.6.2, owner) the shop's pearl pages: the scroll shelf, coins for pearls, and pearl packs (docs/PLAN_SKILLS.md).
 // Pearls are a fuel spent every day; every price here is the same for every player (never scaled by the hidden level).
+import { packPicture } from './pearl_art.js';
 import { ITEMS, RARITY } from './items.js';
 import { ALL_ABILITIES, abilityOf } from './abilities.js';
 

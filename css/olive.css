@@ -86,7 +86,7 @@ html body :is(#inventory .inv-catch2 h4 i, #inventory .lk-head span) { font: 14p
 html body #inventory .lk-head small, html body .shop .yd-stencil small { font: 16px var(--o-text) !important; font-variant: normal !important; text-transform: none !important; color: var(--o-cream-faint) !important; }
 
 /* ---- words in the reading face, wherever the code font had crept into sentences */
-html body :is(:is(#settings, #inventory) .set-row em, #title .slot .info span, #title .hint, .shop .shop-note, .shop-empty, #inventory .eq-note, #inventory .ct-cap, .gl-catch p, #pause .small, #quests .qs-t span, #quests .qs-t small, .radio-refresh) {
+html body :is(:is(#settings, #inventory) .set-row em, #title .slot .info span, #title .hint, .shop .shop-note, .shop-empty, #inventory .eq-note, #inventory .ct-cap, .gl-catch p, #pause .small, #quests .qs-t span, #quests .qs-t small) {
   font-family: var(--o-text) !important; font-style: normal !important; letter-spacing: 0 !important; text-transform: none !important; }
 html body :is(#settings, #inventory) .set-row em { font-size: 14px !important; color: var(--o-cream-dim) !important; }
 html body :is(#settings, #inventory) .set-row { font: 18px var(--o-text) !important; color: var(--o-cream) !important; }

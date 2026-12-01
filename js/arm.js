@@ -3,7 +3,6 @@
 // claw. In the green: a clean grip. In the amber: it holds, but too hard. Outside: it slips away.
 import { clamp, dist } from './util.js';
 import { canTakeLive, liveValue, deepPremium } from './specimens.js';
-import { variantMult, variantName } from './variants.js';
 import { overencumbered } from './capture.js';
 import { gear, owns } from './economy.js';
 
@@ -27,12 +26,12 @@ export function findArmTarget(g) {
     if ((x - b.x) * sub.facing < -1) return;
     const d = dist(b.x, b.y, x, y) - len * 0.4;
     if (d >= D.reach) return;
-    const score = (liveValue(sp, len) * variantMult(ref.variant) + 0.5) / (1 + Math.max(0, d) * 0.6);
+    const score = (liveValue(sp, len) + 0.5) / (1 + Math.max(0, d) * 0.6);
     if (score > bs) { bs = score; best = { sp, x, y, len, ...ref }; }
   };
-  for (const c of g.fauna.list) if (!c.dead && !c.pet && !c.companion && !(c.att && c.att.s !== 'idle')) test(c.sp, c.x, c.y, c.len, { c, variant: c.variant });
-  for (const s of g.world.statics) if (Math.abs(s.x - b.x) < D.reach + 3) test(s.sp, s.x, s.y - s.sp.len * s.scale * 0.3, s.sp.len * s.scale, { s, variant: s.variant });
-  if (best) { best.value = liveValue(best.sp, best.len) * variantMult(best.variant) * deepPremium(best.y); best.name = variantName(best.sp, best.variant); }
+  for (const c of g.fauna.list) if (!c.dead && !c.pet && !c.companion && !(c.att && c.att.s !== 'idle')) test(c.sp, c.x, c.y, c.len, { c });
+  for (const s of g.world.statics) if (Math.abs(s.x - b.x) < D.reach + 3) test(s.sp, s.x, s.y - s.sp.len * s.scale * 0.3, s.sp.len * s.scale, { s });
+  if (best) { best.value = liveValue(best.sp, best.len) * deepPremium(best.y); best.name = best.sp.name; }
   return best;
 }
 
@@ -73,7 +72,6 @@ export function updateArm(g, dt, pressSpace) {
     if (A.empty) return null;
     const tg = A.tgt;
     const spec = { id: tg.sp.id, len: tg.len, cond: A.result === 'clean' ? 0.95 : 0.35, from: Math.round(g.sub.y), t: g.time };
-    if (tg.variant) { spec.variant = tg.variant; spec.mult = variantMult(tg.variant); }
     g.bag.push(spec); // into the catch bag: Earl moves it to a chamber or the tank himself
     return { type: 'armCatch', spec, sp: tg.sp, name: tg.name, crushed: A.result === 'crushed' };
   }
@@ -87,5 +85,5 @@ export function armPose(g) {
   if (A.phase === 'reach') ext = clamp(A.t / A.D.out, 0, 1);
   if (A.phase === 'retract') ext = 1 - clamp(A.t / A.D.back, 0, 1);
   const closed = A.phase === 'retract' && !A.empty;
-  return { ext, closed, tx: A.tgt.x, ty: A.tgt.y, sp: closed ? A.tgt.sp : null, len: A.tgt.len, variant: A.tgt.variant };
+  return { ext, closed, tx: A.tgt.x, ty: A.tgt.y, sp: closed ? A.tgt.sp : null, len: A.tgt.len };
 }

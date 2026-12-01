@@ -1,4 +1,5 @@
-// The entity.
+// The thing in the deep (the entity): its states (roam, hunt, search, linger, away), the hidden attention that marks
+// him, red water and the jaws. Updated by main.js each frame; drawn by render.js with monster_draw.js. (7.36.1)
 //
 // It lives in the deep: 2,200-4,000 m by day (the trench and the plain), rising to 900-2,800 m at night. It is not hunting Earl
 // at the start of a run; it roams its range. A hidden attention meter fills when Earl disturbs the

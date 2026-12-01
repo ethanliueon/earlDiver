@@ -1,16 +1,15 @@
-import { money } from './economy.js';
-import { tankWater, tankRays } from './tankroom.js';
-import { rarityStars, rarityCls, rarityCol, livesOnBottom, isSessile } from './specimens.js';
 // The aquarium gallery, walked aboard the Margaret: one big lit tank, every animal in it together (a deep
 // one lives here well enough if it came up healthy). Tap one for its brass tag: its name, how it is doing (Happy after five
 // minutes healthy, Famous fifteen minutes after that), and what can be done: pet it, feed it, sell
 // it, or send it down to the sub's pressure tank to be released at home. The lighting can be set
 // for the whole gallery: daylight, dim, or the red light deep animals can't see.
+import { money } from './economy.js';
+import { tankWater, tankRays } from './tankroom.js';
+import { rarityStars, rarityCls, rarityCol, livesOnBottom, isSessile } from './specimens.js';
 import { SPECIES_BY_ID } from './species.js';
 import { drawSpecies } from './creatures_draw.js';
 import * as A3D from './a3d.js'; // (7.16.0, owner) the animals' new renderer in the aquarium too
 import { aquariumOf, isHappy, HAPPY_AFTER, FAMOUS_AFTER, gallerySale, gallerySlots, GALLERY_STEPS, placesUsed, placesTaken } from './aquarium.js';
-import { VARIANTS, makeVariantSprite } from './variants.js';
 import { clamp, lerp, TAU } from './util.js';
 import { usualDepth } from './fauna.js';
 import { paintedText } from './fittings.js';
@@ -29,22 +28,6 @@ export function xEyes(ctx, L, sp) {
   ctx.save(); ctx.strokeStyle = 'rgba(20,20,20,0.9)'; ctx.lineWidth = Math.max(1, L * 0.012); ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.stroke();
   ctx.restore();
-}
-
-// a rare form (albino, melanistic...) drawn as the sea draws it: the species drawn plain into a square,
-// then the variant applied (cached by species, form, size and one of 12 swim frames)
-const VCACHE = new Map();
-function drawVariantFish(ctx, sp, v, L, ph) {
-  const PER = TAU / 3, f = Math.floor(((ph % PER) + PER) % PER / PER * 12) % 12, Lb = Math.round(L / 4) * 4 || 4;
-  const key = sp.id + v + ':' + Lb + ':' + f;
-  let c = VCACHE.get(key);
-  if (!c) {
-    const box = Math.ceil(Lb * 2.4), base = document.createElement('canvas'); base.width = base.height = box;
-    const bx = base.getContext('2d'); bx.translate(box / 2, box / 2); drawSpecies(bx, sp, Lb, f / 12 * PER, 0.6, 0);
-    c = makeVariantSprite(base, v, Lb, sp); VCACHE.set(key, c);
-    if (VCACHE.size > 300) VCACHE.delete(VCACHE.keys().next().value);
-  }
-  const k = L / Lb; ctx.drawImage(c, -c.width * k / 2, -c.height * k / 2, c.width * k, c.height * k);
 }
 
 export class Gallery {
@@ -107,7 +90,7 @@ export class Gallery {
     const roomBtn = step !== undefined ? `<button class="gl-room" data-room="1" ${P.cash + 1e-6 < step ? 'disabled' : ''}>Room for ${gallerySlots({ galleryLv: lvG + 1 })} <span>${money(step, false)}</span></button>` : '<p>The aquarium is as big as the Margaret can hold.</p>';
     this.root.querySelector('.gl-catch').innerHTML = !cand.length ? '<h4>Your catch</h4><p>Nothing alive aboard yet. Bring something up and choose Keep when you sell, and it will wait here.</p>' : `<h4>Your catch</h4>` + cand.slice(0, 12).map((c) => {
       const sp = SPECIES_BY_ID[c.s.id], why = c.why;
-      return `<button data-place="${c.where}:${c.i}" ${why ? `disabled title="${esc(why)}"` : 'title="Put it into the tank"'} class="${c.s.kept ? 'kept' : ''}">${c.s.variant ? `<em class="rarel r-${c.s.variant}">${VARIANTS[c.s.variant].name}</em> ` : ''}${esc(sp.name)}<small>${placesTaken(P, c.s)} place${placesTaken(P, c.s) > 1 ? 's' : ''}</small>${c.s.kept ? '<small>kept</small>' : ''}${why ? `<small>${esc(why)}</small>` : ''}</button>`;
+      return `<button data-place="${c.where}:${c.i}" ${why ? `disabled title="${esc(why)}"` : 'title="Put it into the tank"'} class="${c.s.kept ? 'kept' : ''}">${esc(sp.name)}<small>${placesTaken(P, c.s)} place${placesTaken(P, c.s) > 1 ? 's' : ''}</small>${c.s.kept ? '<small>kept</small>' : ''}${why ? `<small>${esc(why)}</small>` : ''}</button>`;
     }).join('') + (full ? '<p>The tank is full: sell one, or buy more room below.</p>' : '');
     this.root.querySelector('.gl-catch').insertAdjacentHTML('beforeend', roomBtn);
     let html = '';
@@ -121,7 +104,7 @@ export class Gallery {
       const x = clamp(a.sx, 150, G.W - 150), y = a.sy + 30 > G.H - 220 ? a.sy - 230 : a.sy + 30;
       html += `<div class="btag open gl-tag${rarityCls(sp)}" style="left:${x}px;top:${y}px">${rarityStars(sp)}
         ${dead ? '' : `<input data-name="${esc(this.open)}" maxlength="18" placeholder="give it a name" value="${esc(d.name || '')}">`}
-        <b${rarityCol(sp) ? ` style="color:${rarityCol(sp)}"` : ''}>${d.name ? esc(d.name) + ', ' : ''}${sp.name}</b>${d.variant ? `<em class="rarel r-${d.variant}">${VARIANTS[d.variant].name}</em>` : ''}
+        <b${rarityCol(sp) ? ` style="color:${rarityCol(sp)}"` : ''}>${d.name ? esc(d.name) + ', ' : ''}${sp.name}</b>
         <small>${st}${prog ? ', ' + prog : ''}</small>
         <small>sells for about ${money(gallerySale(d) * (this.h.pay ? this.h.pay() : 1), false)}${!dead && (happy || d.famous) ? ` (x${((happy ? 1.2 : 1) * (d.famous ? 2 : 1)).toFixed(1)})` : ''}</small>
         <div class="acts">
@@ -299,9 +282,9 @@ export class Gallery {
         a.sx = r.x + clamp(a.x, mx, 1 - mx) * r.w; a.sy = r.y + clamp(a.y, 0.1, 0.93) * r.h;
         ctx.save(); ctx.translate(a.sx, a.sy);
         if (k === this.open) { ctx.strokeStyle = 'rgba(200,230,220,0.45)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.ellipse(0, 0, L * 0.62, L * 0.32, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
-        if (dead) { ctx.scale(1, -1); ctx.globalAlpha = 0.85; if (d.variant) drawVariantFish(ctx, sp, d.variant, L, 0); else drawSpecies(ctx, sp, L, 0, 0, 0); xEyes(ctx, L, sp); }
+        if (dead) { ctx.scale(1, -1); ctx.globalAlpha = 0.85; drawSpecies(ctx, sp, L, 0, 0, 0); xEyes(ctx, L, sp); }
         else { const f = Math.abs(a.face) < 0.1 ? 0.1 * Math.sign(a.face || 1) : a.face; if (a.side === undefined) a.side = Math.random() < 0.5 ? 1 : -1;
-          if (!(!d.variant && A3D.canDraw(sp) && A3D.draw(ctx, sp, L, { face: a.face, side: a.side, phase: a.ph, vit: clamp(d.cond ?? 1, 0.3, 1), time: a.ph, dim: press || A.light !== 'day', water: press ? [0.03, 0.10, 0.14] : A.light === 'day' ? [0.20, 0.42, 0.44] : [0.05, 0.16, 0.20], haze: 0.06 + 0.30 * (a.dz ?? (a.dz = Math.random())), rim: 0.75 }))) { ctx.scale(-f, 1); if (d.variant) drawVariantFish(ctx, sp, d.variant, L, a.ph); else drawSpecies(ctx, sp, L, a.ph, press ? 0.9 : 0.6, 0); } } /* (7.16.0) a solid, lit body that turns; the old drawing if the new renderer cannot */
+          if (!(A3D.canDraw(sp) && A3D.draw(ctx, sp, L, { face: a.face, side: a.side, phase: a.ph, vit: clamp(d.cond ?? 1, 0.3, 1), time: a.ph, dim: press || A.light !== 'day', water: press ? [0.03, 0.10, 0.14] : A.light === 'day' ? [0.20, 0.42, 0.44] : [0.05, 0.16, 0.20], haze: 0.06 + 0.30 * (a.dz ?? (a.dz = Math.random())), rim: 0.75 }))) { ctx.scale(-f, 1); drawSpecies(ctx, sp, L, a.ph, press ? 0.9 : 0.6, 0); } } /* (7.16.0) a solid, lit body that turns; the old drawing if the new renderer cannot */
         ctx.restore();
         if (k === this.open) { const el = this.over.querySelector('.gl-tag'); if (el) { el.style.left = `${clamp(a.sx + L * 0.35, 150, G.W - 150)}px`; el.style.top = `${a.sy + 30 > G.H - 220 ? a.sy - 230 : a.sy - L * 0.25 + 30}px`; } } // (4.5.0) the tag follows its fish
         if (d.famous && !dead) { ctx.fillStyle = '#f0d070'; ctx.font = '10px serif'; ctx.textAlign = 'center'; ctx.fillText('★', a.sx, a.sy - L * 0.32 - 4); }

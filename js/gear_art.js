@@ -1,9 +1,9 @@
-import { glint } from './scrolls.js';
 // (5.12.6) Gear photographed for the shop, as the suits are (suit_art.js): each thing drawn as a solid object lit from
 // the top, its real parts and its own shape, a faint shadow round its outline, nothing flat or stencilled. Rarity shows
 // as craft: a stripe, then better hardware, then stitching and brass, then a glow and sparks at the top.
 // Fins: a pair, one lying across the other. Each kind its own blade: rubber (classic, flared), split (cut down the
 // middle), long (a long, narrow blade), free (very long freediving carbon) and jet (short, stiff and square, vented).
+import { glint } from './scrolls.js';
 const TAU = Math.PI * 2;
 const RK = { common: 0, uncommon: 1, rare: 2, exotic: 3, legendary: 4 };
 const hex = (c) => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (m) { const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; } const r = /rgba?\(([^)]+)\)/.exec(c || ''); if (r) return r[1].split(',').slice(0, 3).map((v) => +v); return [40, 42, 44]; };

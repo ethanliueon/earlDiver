@@ -14,7 +14,6 @@ import { TRAPS, TRAP_ORDER } from './economy.js';
 import { SPECIES } from './species.js';
 import { canTakeLive, spawnLen, rarityShare, pressureTolerance } from './specimens.js';
 import { SPECIES_BY_ID } from './species.js';
-import { rollVariant, variantMult, canBeRare } from './variants.js';
 import { bagSlots, bagUsed } from './capture.js';
 import { BOAT } from './world.js';
 import { climateOk } from './fauna.js';
@@ -112,10 +111,6 @@ export function syncTraps(g) {
 // a fish drawn to a trap: if the trap is in sight a real fish swims in through a funnel; otherwise it is simply there
 function lure(g, t, sp, cam) {
   const spec = { id: sp.id, len: Math.min(spawnLen(sp), TRAPS[t.type].maxLen), cond: 0.92 + Math.random() * 0.06, from: t.depth, t: g.time };
-  if (g.fauna.caught && g.fauna.caught.has(sp.id) && canBeRare(sp)) {
-    const v = rollVariant(Math.random, t.depth, g.fauna.entityNear);
-    if (v) { spec.variant = v; spec.mult = variantMult(v); if (v === 'giant') spec.len = Math.min(spec.len * 1.7, TRAPS[t.type].maxLen); }
-  }
   const seen = cam && t.state === 'set' && Math.abs(t.x - cam.x) < cam.w * 0.9 && Math.abs(t.y - cam.y) < cam.h * 0.9;
   if (!seen) { t.catch.push(spec); return; }
   const F = g.fauna;

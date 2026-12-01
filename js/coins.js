@@ -1,9 +1,9 @@
-import { drawTrawl3, drawTrap3 } from './kit_art.js'; // (6.5.3)
 // (5.6) The touch buttons as painted coins, in the manner of a mobile RPG's skill buttons: a deep, muted face
 // (darker to the rim, a soft light behind the art, brushed through), the art of the thing itself centred on it,
 // and a worn dark lip. The art is drawn here at a size of its own (no flat symbols): the net and the camera from
 // the player's own gear, the eye, the fins, the sub, the glove, the torch, the crab pot, the claw. Each look is
 // painted once into a picture and reused.
+import { drawTrawl3, drawTrap3 } from './kit_art.js'; // (6.5.3)
 import { ABILITY_FAMILIES, drawTierEmblemMask, ACCENT } from './scrolls.js';
 import { drawGlyph } from './glyphs.js';
 import { drawNet, netLook } from './tools_draw.js';

@@ -141,7 +141,7 @@ const EXOTIC_CAP = 4000; // (3.1.0) an Exotic never fetches more than $4,000
 // (3.1.0) what each Legendary pays: $25,000 to $60,000, by how rare and how strange
 const LEG_PRICE = { 100: 40000, 101: 30000, 104: 35000, 105: 45000, 107: 25000, 108: 60000, 54: 55000, 2102: 30000, 2103: 35000, 2106: 28000, 2150: 40000, 2146: 38000, 2162: 25000, 2110: 32000, 2109: 50000 };
 const PRICE_CACHE = new Map();
-// what one of this species pays (before size, condition, rare form, upgrades)
+// what one of this species pays (before size, condition, upgrades)
 // (4.16.6) what a healthy legend pays: by the depth it usually keeps to, $60,000 for the coelacanth in the shallows
 // (about 245 m) up to $150,000 for the tripod fish of the abyss (about 3,350 m), on a log scale
 const LEG_VALUE = {"54":96000,"100":135000,"101":134000,"104":97000,"105":136000,"107":108000,"108":80000,"2102":134000,"2103":121000,"2106":134000,"2109":129000,"2110":150000,"2146":147000,"2150":104000,"2162":123000};
@@ -273,8 +273,7 @@ export function conditionMult(c) {
 export function conditionName(c) {
   return c <= 0.05 ? 'dead' : c >= 0.8 ? 'healthy' : c >= 0.5 ? 'stressed' : 'weak';
 }
-// a dead animal is worth half the plain market price of its kind: no rare-form or contract
-// bonus. One brought slowly up to surface pressure in a chamber (acclimated) is worth a quarter more.
+// a dead animal is worth half the plain market price of its kind. One brought slowly up to surface pressure in a chamber (acclimated) is worth a quarter more.
 export const isDead = (s) => s.cond <= 0.05;
 // (claude-polish) the deep pays: anything brought up from below 1,500 m is worth more the deeper it was caught,
 // half as much again at 2,500 m, twice at 3,500 m, up to 2.4 times from 4,300 m down (legendaries included)
@@ -282,7 +281,7 @@ export const deepPremium = (y) => 1; // (7.3.0) retired: the price now follows w
 export function specimenValue(s) {
   const sp = SPECIES_BY_ID[s.id], dk = deepPremium(s.from);
   if (isDead(s)) return liveValue(sp, s.len) * 0.5 * dk;
-  return liveValue(sp, s.len) * conditionMult(s.cond) * (s.mult || 1) * (s.acc ? 1.25 : 1) * (s.blessed ? 2 : 1) * (s.cursed ? 5 : 1) * dk; // (5.16.0) Blessed: worth twice as much. (7.6.6, owner) Cursed (Bloodmoon): five times
+  return liveValue(sp, s.len) * conditionMult(s.cond) * (s.acc ? 1.25 : 1) * (s.blessed ? 2 : 1) * (s.cursed ? 5 : 1) * dk; // (5.16.0) Blessed: worth twice as much. (7.6.6, owner) Cursed (Bloodmoon): five times
 }
 // fragile animals (jellies, comb jellies) take more harm from a net
 export const fragile = (sp) => sp.cat === 'Jellyfish & Drifters';

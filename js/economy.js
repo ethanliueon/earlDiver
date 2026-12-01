@@ -1,15 +1,13 @@
-import { mapX, MAP_V } from './mapx.js';
-import { VERSION as GAME_VERSION } from './version.js';
-import { ITEMS, kitOf, worn as wornItem, skillLv, setOn, pocketsBonus } from './items.js';
 // The money side of the game: the save (what survives death), prices, the market, and the
 // catalogue of things Earl can buy at the boat.
 //
 // What persists between runs lives in the *profile*: cash, upgrades, the journal, notes, the
 // market. A run (one life, one generated ocean) holds only what Earl is carrying and has not sold.
+import { mapX, MAP_V } from './mapx.js';
+import { VERSION as GAME_VERSION } from './version.js';
+import { ITEMS, kitOf, worn as wornItem, skillLv, setOn, pocketsBonus } from './items.js';
 
-// Nothing about a game is saved: every page load is a fresh start. Within one sitting, cash and
-// gear carry over from one dive to the next (and through death). Only the deepest depth ever
-// reached is remembered between visits.
+// (7.36.1) the deepest depth ever reached, kept apart from the save slots (below)
 const BEST_KEY = 'earlDiver.best.v1';
 
 // ---------------- upgrades ----------------
@@ -218,7 +216,7 @@ export const GEAR = {
 };
 // ---------------- old gold coins ----------------
 // A second currency, only from the deep: animals caught below 500 m when they are sold (1 a head,
-// 2 below 1,500 m, 3 below 2,500 m, one more for a rare form), the old one's trades, and sapphires.
+// 2 below 1,500 m, 3 below 2,500 m), the old one's trades, and sapphires.
 // They are never turned into cash: they buy her wares, the deepest refits and the abyss tank.
 export function coinsFor(spec) { return 0; // (3.0.0) old gold coins are gone
 }

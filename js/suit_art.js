@@ -1,5 +1,3 @@
-import { glint } from './scrolls.js';
-import { eraOf } from './gear_art.js';
 // (5.11.4) The shop's suits as a supplier photographs them: each suit upright as if worn (no stand, no one in it),
 // turned about 35 degrees away and lit from one side, then cut out and turned on its side, head to the left, to lie
 // across the picture (mirrored before turning, so the light falls from the top). No floor shadow (it is a turned photograph), only a faint shadow round its own outline.
@@ -7,6 +5,8 @@ import { eraOf } from './gear_art.js';
 // a rebreather's harness and breathing bag; a hardsuit plated as the game draws it on Earl), its own colours, its
 // rarity's work (piping, seams, a maker's patch, glowing seams and sparks) and a small turn of the limbs of its own.
 // The drawing is the approved proof of concept (docs/poc/suits_samples.html, hardsuit_A.html), on an 800 x 900 page.
+import { glint } from './scrolls.js';
+import { eraOf } from './gear_art.js';
 const TAU = Math.PI * 2;
 let x = null, C = { width: 800, height: 900 }, seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);

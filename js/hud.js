@@ -1,3 +1,6 @@
+// (7.36.1) The HUD, drawn on its own canvas over the scene (the dread filters never touch it): the anglerfish plate
+// (hud_plate.js), the depth, radar and pressure column, the left menu's tiles, the action arc and its skill buttons,
+// prompts and the marked eye. Drawn by main.js each frame; presses on its buttons come back through touch.js and input.js.
 import { perf as A3D_PERF } from './a3d.js';
 import { uiUnit } from './settings.js';
 import { depthUnit } from './units.js';
@@ -13,7 +16,6 @@ import { rarityOf } from './specimens.js';
 import { legendMotes, glint, ember, drawScroll3 } from './scrolls.js';
 import { drawGlyph } from './glyphs.js';
 import { calState } from './store.js';
-// (olive) a small plate of the locker's painted steel (the same painter, so the same material), cached by size
 // (4.27) the painted HUD icons (tools/icon_kit.py)
 const ICONS = {};
 
@@ -24,12 +26,8 @@ import { TITLES, LEGEND_OF } from './species.js';
 // (3.0.42) a Legendary's title in a message: never 'the the fangtooth', always 'the Fangtooth'
 const TITLE_RE = Object.values(TITLES).concat(Object.values(LEGEND_OF).map((x) => x[0])).map((t) => [new RegExp(`\\b(?:the |an? )?${t}\\b`, 'gi'), t]);
 export function titled(text) { let out = String(text); for (const [re, t] of TITLE_RE) out = out.replace(re, t); return out.charAt(0).toUpperCase() + out.slice(1); }
-// HUD drawn on its own canvas (not affected by the dread filters):
-// survival timer + oxygen bar (top right), the right-hand dive monitor
-// (depth, radar, heart rate, journal), item slots and prompts.
 import { clamp, lerp, TAU } from './util.js';
 import { gear, owns } from './economy.js';
-import { VARIANTS } from './variants.js';
 import { speciesIcon } from './creatures_draw.js';
 import { toolIcon, netLook } from './tools_draw.js';
 import { bagSlots, bagUsed, tankSlots, pressSlots, NETS_SUB, TOW_MAX, netKinds, netsOf, tankUsed, BIG, hasBigTank, bigIn } from './capture.js';
@@ -335,7 +333,7 @@ export class Hud {
         ctx.fillStyle = '#163a4a'; ctx.fillRect(-cw / 2 + 8 * s, -ch / 2 + 8 * s, cw - 16 * s, ch - 34 * s);
         ctx.drawImage(pc.img, -cw / 2 + 10 * s, -ch / 2 + 10 * s, cw - 20 * s, ch - 38 * s);
         ctx.fillStyle = '#2b2620'; ctx.font = `600 ${13 * s}px ${HUDF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText((pc.variant ? VARIANTS[pc.variant].name + ' ' : '') + pc.sp.name, 0, ch / 2 - 13 * s);
+        ctx.fillText(pc.sp.name, 0, ch / 2 - 13 * s);
         ctx.restore();
       }
     }
@@ -359,13 +357,6 @@ export class Hud {
     const
       cx = W - pad - R, cy = H - pad - R; // (5.3.1) small: about 1.3 cm // (5.4) a tablet (no page scaling): 1.3x, so the small buttons reach 44 pt
     const held = this.held || new Set();
-    
-    // (5.3.1) a button is a dark translucent disc with a thin light rim (as a phone game's), a real picture on it
-    // (5.5) each a brass-bezelled enamel fitting (tokens.js), not a see-through disc
-    
-    
-    // the pictures on the buttons: plain shapes in the deck's cream paint
-    
     const glyph = (kind, x, y, r) => drawGlyph(ctx, kind, x, y, r * 2.35); // (5.3.3) one set of bold white symbols (glyphs.js)
     
     // ---- the actions, in fixed places ----
@@ -960,7 +951,7 @@ e.inSub ? [
       ctx.beginPath(); ctx.arc(hx, hy, r, 0, TAU); ctx.stroke(); ctx.fillStyle = 'rgba(230,222,196,0.9)'; ctx.beginPath(); ctx.arc(hx, hy, 2 * s, 0, TAU); ctx.fill(); ctx.restore();
     }
     
-    const aboard = !!g.aboard && !dying; // on the Margaret's deck or in her cabin: only cash, the prompt and the contracts
+    const aboard = !!g.aboard && !dying; // on the Margaret's deck or in her cabin: only cash and the prompt
 
     // ---------- (4.27) the instruments ----------
     // Top right, one instrument on one plate: the depth large in a dark window and under it the air (and in the sub

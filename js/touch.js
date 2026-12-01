@@ -1,5 +1,3 @@
-import { uiUnit } from './settings.js';
-import { act } from './input.js';
 // (5.3) Touch: a floating joystick and the HUD's buttons, for phones and tablets.
 //
 // Every finger is followed on its own. One that lands on a HUD button sends that button's action (input.js: held
@@ -8,6 +6,8 @@ import { act } from './input.js';
 // swims slowly, the rim is full speed, and pushed to the very edge he sprints. The base stays where the thumb landed
 // and the knob stops at its rim (7.6.68, owner). The emulated mouse events a browser makes after a touch are
 // suppressed, so a tap never also counts as a click.
+import { uiUnit } from './settings.js';
+import { act } from './input.js';
 export class Touch {
   constructor(canvas, { buttonAt, active, onMessage, onTap, aim, onPress }) {
     this.c = canvas; this.buttonAt = buttonAt; this.active = active; this.onMessage = onMessage; this.onTap = onTap; this.aim = aim; this.onPress = onPress; // (5.16.0) aim: a tap that Dash is waiting for

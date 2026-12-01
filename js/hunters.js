@@ -1,4 +1,3 @@
-import { routeStep } from './routes.js';
 // Animals that attack Earl (or the submersible). Every attack is telegraphed:
 //  - sharks circle, close in, bump, then bite
 //  - billfish line up level with Earl, hold still, then charge in a straight line (dodge it)
@@ -7,6 +6,7 @@ import { routeStep } from './routes.js';
 //  - morays, nesting triggerfish, blue/reef sharks and Humboldt squid only when provoked
 // Defences: hiding (the animal loses interest), a sea lantern or the necklace, a pod of dolphins
 // nearby (sharks leave), or flashing the lamp (L) at a charging animal at the last moment.
+import { routeStep } from './routes.js';
 import { clamp, dist } from './util.js';
 import { X0 as SEA_X0 } from './mapx.js';
 import { MORE_SPECIES } from '../data/species_more.js';

@@ -21,7 +21,7 @@ export function updatePet(g, dt, dread) {
     const host = e.inSub ? g.sub : e;
     c = F.makeFish(sp, host.x - (e.facing || 1) * 2, Math.max(1, host.y + 0.5), e.facing || 1, 'pet', true);
     const tier = (PET_BY_ID.get(sp.id) || {}).tier || 'exotic';
-    Object.assign(c, { companion: true, flee: 0, placed: true, devKeep: true, len: sp.len * petScale(P, sp.id), petLeg: tier === 'legendary' || tier === 'mythical', petMyth: tier === 'mythical', variant: pet.variant || undefined, huntCool: 6 });
+    Object.assign(c, { companion: true, flee: 0, placed: true, devKeep: true, len: sp.len * petScale(P, sp.id), petLeg: tier === 'legendary' || tier === 'mythical', petMyth: tier === 'mythical', huntCool: 6 });
     F.list.push(c); g.petC = c;
   }
   const host = e.inSub ? g.sub : e, W = g.world, t = g.time;

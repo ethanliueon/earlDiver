@@ -1,13 +1,12 @@
-const FAST_IDS = new Set([42, 43, 44, 39, 40, 41, 82, 52, 45, 185, 186, 187]); // (6.0.16) as fauna.js FAST: the swimmers quick enough to beat a slow swing
 // Catching animals alive: the net and the slurp gun, the specimen bag, the sub's tank, and what
 // happens to an animal between the catch and the sale (handling, time, coming up too fast).
+const FAST_IDS = new Set([42, 43, 44, 39, 40, 41, 82, 52, 45, 185, 186, 187]); // (6.0.16) as fauna.js FAST: the swimmers quick enough to beat a slow swing
 import { LEGENDARY, PROTECTED } from './specimens.js';
 import { clamp, dist, EARL_SIZE } from './util.js';
 import { pressureTolerance } from './specimens.js';
 import { SPECIES_BY_ID } from './species.js';
 import { WEIGHT, gear, owns, statValue } from './economy.js';
 import { canTakeLive, isTagOnly, liveValue, deepPremium, fragile, conditionName } from './specimens.js';
-import { variantMult, variantName } from './variants.js';
 import { netGeom } from './tools_draw.js';
 
 // (5.14.0) the bag and the sub's open tank are measured in spaces, and an animal takes spaces by its length (owner's
@@ -131,13 +130,13 @@ export function findCatch(g, at = null) {
     if (why) { if (d < bbd) { bbd = d; blocked = { sp, why, d }; } return; }
     if (d < bd) { bd = d; best = { sp, x, y, len, d, ...ref }; }
   };
-  for (const c of g.fauna.list) if (!c.dead && !c.pet && !c.companion && !(c.att && c.att.s !== 'idle')) consider(c.sp, c.x, c.y, c.len, { c, variant: c.variant });
+  for (const c of g.fauna.list) if (!c.dead && !c.pet && !c.companion && !(c.att && c.att.s !== 'idle')) consider(c.sp, c.x, c.y, c.len, { c });
   for (const s of W.statics) {
     if (Math.abs(s.x - (at ? at.x : h.x)) > (at ? at.r + 3 : reach + 3)) continue;
-    consider(s.sp, s.x, s.y - Math.min(0.5, s.sp.len * s.scale * 0.3), s.sp.len * s.scale, { s, variant: s.variant });
+    consider(s.sp, s.x, s.y - Math.min(0.5, s.sp.len * s.scale * 0.3), s.sp.len * s.scale, { s });
   }
   if (best) {
-    best.value = liveValue(best.sp, best.len) * variantMult(best.variant) * deepPremium(best.y); best.name = variantName(best.sp, best.variant);
+    best.value = liveValue(best.sp, best.len) * deepPremium(best.y); best.name = best.sp.name;
     best.chance = catchChance(def, kind, best, g.luck || 0);
   }
   return best ? { ok: true, ...best } : blocked ? { ok: false, ...blocked } : null;
@@ -214,7 +213,7 @@ export function updateCapture(g, dt) {
     const L = cap.lock;
     if (cap.kind === 'net' && !g.tutForce) { // (7.4.0) only what the hoop passed over (the tutorial's fish keeps the old slack)
       const H = cap.hit; tgt = H && !(H.c && H.c.dead) && !(H.s && !g.world.statics.includes(H.s)) ? H : cap.why || null;
-      if (tgt && tgt.ok && tgt.c && tgt.value === undefined) { tgt.value = liveValue(tgt.sp, tgt.len) * variantMult(tgt.variant) * deepPremium(tgt.y); tgt.name = variantName(tgt.sp, tgt.variant); }
+      if (tgt && tgt.ok && tgt.c && tgt.value === undefined) { tgt.value = liveValue(tgt.sp, tgt.len) * deepPremium(tgt.y); tgt.name = tgt.sp.name; }
     } else if (L && !(L.c && L.c.dead) && !(L.s && !g.world.statics.includes(L.s))) {
       const h = handPos(g), x = L.c ? L.c.x : L.x, y = L.c ? L.c.y : L.y;
       if (Math.hypot(x - h.x, (y - h.y) * 0.75) - L.len * 0.5 < cap.def.range * (g.reachMul || 1) + 1.3) tgt = Object.assign({}, L, { x, y });
@@ -232,7 +231,6 @@ export function updateCapture(g, dt) {
       if (force === 'catch' || (force !== 'miss' && g.sureCatch) || (force !== 'miss' && Math.random() < catchChance(def, kind, tgt, g.luck || 0))) {
         const harm = def.harm * (fragile(tgt.sp) ? 2 : 1) + Math.random() * 0.05;
         const spec = { id: tgt.sp.id, len: tgt.len, cond: clamp(1 - harm, 0.05, 1), from: Math.round(Math.max(e.y, tgt.y)), t: g.time };
-        if (tgt.variant) { spec.variant = tgt.variant; spec.mult = variantMult(tgt.variant); if (tgt.variant === 'crimson') g.entity.disturb(g, 0.08); }
         if (tgt.c) tgt.c.dead = true;
         if (tgt.s) { g.world.statics.splice(g.world.statics.indexOf(tgt.s), 1); g.world.staticsVer = (g.world.staticsVer || 0) + 1; }
         if (g.blessCatch) { spec.cond = 1; spec.blessed = true; } // (5.16.0) Apex: what it catches comes back whole, and Blessed
@@ -244,7 +242,7 @@ export function updateCapture(g, dt) {
           g.netCatch = { sp: tgt.sp, len: tgt.len, t: 0, dur: clamp(0.7 + tgt.len * 1.1, 0.75, 1.7) };
           g.tug = { dir: tgt.c ? (tgt.c.dir || 1) : e.facing, str: clamp(0.4 + tgt.len * 2.2, 0.5, 3.2), t: 0, dur: clamp(0.3 + tgt.len * 1.2, 0.3, 1.2) };
         } else g.slurpHeld = { sp: tgt.sp, len: tgt.len, t: 0 };
-        ev.push({ type: 'caught', sp: tgt.sp, spec, name: variantName(tgt.sp, tgt.variant), ambushed: !!(tgt.c && tgt.c.ambushed), x: tgt.x, y: tgt.y }); // (7.4.0) held still by Ambush: written beside it
+        ev.push({ type: 'caught', sp: tgt.sp, spec, name: tgt.sp.name, ambushed: !!(tgt.c && tgt.c.ambushed), x: tgt.x, y: tgt.y }); // (7.4.0) held still by Ambush: written beside it
         if (def.multi > 1 && tgt.c && tgt.c.gid != null) {
           let more = def.multi - 1;
           for (const c of g.fauna.list) {
@@ -271,7 +269,7 @@ export function updateCapture(g, dt) {
           }
         }
       } else {
-        ev.push({ type: 'missed', sp: tgt.sp, name: variantName(tgt.sp, tgt.variant), c: tgt.c || null, x: tgt.x, y: tgt.y });
+        ev.push({ type: 'missed', sp: tgt.sp, name: tgt.sp.name, c: tgt.c || null, x: tgt.x, y: tgt.y });
         // (5.0) a miss you can see: the fish flinches and bolts with a kick of speed and a puff of silt and bubbles
         // (now and then the rim clips it instead, and it hangs dazed a moment: a second chance)
         const c = tgt.c;
@@ -492,7 +490,7 @@ export function updateSubNet(g, dt, canTake) {
       // and anemones too (a coral is taken whole and is gone from that spot). The mouth reaches generously: an
       // animal counts as soon as any part of it is in the hoop or just inside the bag, not only its middle.
       const r = T.mouth * n.open, x0 = n.mx - n.dir * 3.2, x1 = n.mx + n.dir * 1.2, lo = Math.min(x0, x1), hi = Math.max(x0, x1);
-      const take = (sp, len, variant, c) => {
+      const take = (sp, len, c) => {
         if (n.got.length >= T.max) return false;
         if (c && Math.random() < escapeOdds(T, c)) { // (4.11.1) too big for the net: it may break out, and that may tear the net
           if (Math.random() < T.tear) { tearNet(g, c); return 'torn'; }
@@ -506,7 +504,7 @@ export function updateSubNet(g, dt, canTake) {
         const reach = r + 0.5 + c.len * 0.4;
         if (c.x + c.len * 0.5 < lo || c.x - c.len * 0.5 > hi || Math.abs(c.y - n.my) > reach) continue;
         if (!canTake(c.sp)) continue;
-        const ok = take(c.sp, c.len, c.variant, c);
+        const ok = take(c.sp, c.len, c);
         if (ok === 'torn') return { torn: c.sp };
         if (!ok) continue;
         n.got.push(c); c.dead = true; c.netted = true;
@@ -519,7 +517,7 @@ export function updateSubNet(g, dt, canTake) {
         if (sp.cat === 'Kelp & Plants' || PROTECTED.has(sp.id) || len > T.maxLen) continue; /* kelp and seagrass stay; corals and anemones carry hab 'plant' too, but they are taken */
         if (n.got.length >= T.max) break;
         g.world.statics.splice(k, 1); g.world.staticsVer = (g.world.staticsVer || 0) + 1;
-        n.got.push({ sp, len, variant: st.variant, y: st.y, fromFloor: true });
+        n.got.push({ sp, len, y: st.y, fromFloor: true });
       }
     }
     if (n.pt >= (n.T.tow || TOW_MAX) && !(g.trawlOnly && !g.trawlOnly.netted)) { /* (7.4.26, owner) in the lesson it stays open until its jellyfish is in (the old check looked for a lesson kind never set, so it closed at 8 s) */ n.phase = 'purse'; n.pt = 0; } // (4.12.2) in the lesson it stays out until it is closed
@@ -538,7 +536,6 @@ export function updateSubNet(g, dt, canTake) {
       g.subNet = null;
       const haul = n.got.map((c) => {
         const spec = { id: c.sp.id, len: c.len, cond: clamp(0.85 + Math.random() * 0.1, 0, 1), from: Math.round(c.y), t: g.time, pile: true };
-        if (c.variant) { spec.variant = c.variant; spec.mult = variantMult(c.variant); }
         return spec;
       });
       for (const s of haul) g.subTank.push(s);
@@ -555,7 +552,6 @@ function tearNet(g, big) {
   for (const c of n.got) {
     if (c.fromFloor) continue; // (5.10.10) a coral torn loose sinks away; it does not swim off
     const f = g.fauna.makeFish(c.sp, n.mx + (Math.random() - 0.5) * 2, n.my + (Math.random() - 0.5) * 2, Math.random() < 0.5 ? -1 : 1, g.fauna.groupId++, true);
-    if (c.variant) f.variant = c.variant;
     g.fauna.list.push(f);
   }
   n.got = []; n.phase = 'torn'; n.pt = 0; n.big = big.sp;

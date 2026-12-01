@@ -1,12 +1,11 @@
 // Tagging and photographs: survey work for the research program and the institute.
 // Tags: a dart fired at a big animal; the program pays per tag (each one less than the last for
-// the same species). Photos: the institute pays once for the first picture of each species and
-// each rare form. Both are paid at the boat; neither survives his death (the data dies with him).
+// the same species). Photos: the institute pays once for the first picture of each species. Both are
+// paid at the boat; neither survives his death (the data dies with him).
 import { depthMultOf } from './specimens.js';
 import { dist } from './util.js';
 import { gear, owns } from './economy.js';
 import { liveValue } from './specimens.js';
-import { variantMult, variantName } from './variants.js';
 
 // (5.10.10) what an animal is worth to a photograph: the same worth it has alive, for every species, the ones no net
 // can take (whale sharks, corals, kelp) included. A photo pays a share of it: the camera's Quality (per cent), then
@@ -16,9 +15,9 @@ import { variantMult, variantName } from './variants.js';
 // curve (that pays for bringing it up alive from the deep, which a photo does not do), and one photo never more than
 // PHOTO_CAP: with the legendary camera an excellent photo paid 90 % of the animal, up to about $390,000 for a legend
 export const PHOTO_CAP = 50000;
-export function photoValue(sp, variant) { return liveValue(sp) / depthMultOf(sp) * variantMult(variant); }
+export function photoValue(sp) { return liveValue(sp) / depthMultOf(sp); }
 export const GRADES = { Poor: 0.5, Good: 1, Excellent: 2 };
-export const photoKey = (sp, variant) => sp.id + (variant ? ':' + variant : '');
+export const photoKey = (sp) => String(sp.id);
 
 // which way he is aiming (the cursor, if he uses the mouse; otherwise straight ahead)
 export function aimAngle(g) {
@@ -38,8 +37,8 @@ function inCone(g, range, cone, pick) {
     const score = pick(sp, ref, d, da);
     if (score !== null && score < bs) { bs = score; best = { sp, x, y, len, d, ...ref }; }
   };
-  for (const c of g.fauna.list) if (!c.dead && !c.pet && !c.companion) test(c.sp, c.x, c.y, c.len, { c, variant: c.variant });
-  for (const s of g.world.statics) if (Math.abs(s.x - e.x) < range + 5) test(s.sp, s.x, s.y - s.sp.len * s.scale * 0.3, s.sp.len * s.scale, { s, variant: s.variant });
+  for (const c of g.fauna.list) if (!c.dead && !c.pet && !c.companion) test(c.sp, c.x, c.y, c.len, { c });
+  for (const s of g.world.statics) if (Math.abs(s.x - e.x) < range + 5) test(s.sp, s.x, s.y - s.sp.len * s.scale * 0.3, s.sp.len * s.scale, { s });
   return best;
 }
 
@@ -53,14 +52,14 @@ function inCone(g, range, cone, pick) {
 export function photoTarget(g) {
   if (!owns(g.profile, 'camera')) return null;
   const def = gear(g.profile, 'cam');
-  const t = inCone(g, def.range, 0.45, (sp, ref, d, da) => d + da * 4 - (ref.variant ? 3 : 0) + (sp.len < 0.04 ? 20 : 0));
-  return t ? { ...t, name: variantName(t.sp, t.variant) } : null;
+  const t = inCone(g, def.range, 0.45, (sp, ref, d, da) => d + da * 4 + (sp.len < 0.04 ? 20 : 0));
+  return t ? { ...t, name: t.sp.name } : null;
 }
 export function startPhoto(g) {
   if (g.photo) return null;
   if (!((g.items.film || 0) > 0)) return 'No film: buy it at the boat';
   const def = gear(g.profile, 'cam'), t = photoTarget(g);
-  g.photo = { t: 0, dur: def.exp || 1.6, def, s: t ? { c: t.c || null, st: t.s || null, sp: t.sp, variant: t.variant || null, x: t.x, y: t.y, len: t.len, name: t.name } : null, moved: 0 };
+  g.photo = { t: 0, dur: def.exp || 1.6, def, s: t ? { c: t.c || null, st: t.s || null, sp: t.sp, x: t.x, y: t.y, len: t.len, name: t.name } : null, moved: 0 };
   return null;
 }
 const subjPos = (S) => (S.c ? { x: S.c.x, y: S.c.y } : { x: S.x, y: S.y });
@@ -92,15 +91,15 @@ export function updatePhoto(g, dt) {
   const q = Math.round((centre * 0.4 + sharp * 0.4 + size * 0.2) * 100) / 100;
   // (5.10.10) three grades, never a percentage: centred, sharp and filling the frame is Excellent
   const grade = q >= 0.78 ? 'Excellent' : q >= 0.5 ? 'Good' : 'Poor';
-  const sk = photoKey(S.sp, S.variant), have = new Set(g.profile.photos || []), first = !have.has(sk) && !g.photos.some((p) => p.sk === sk);
+  const sk = photoKey(S.sp), have = new Set(g.profile.photos || []), first = !have.has(sk) && !g.photos.some((p) => p.sk === sk);
   const who = S.c || S.st, again = !!(who && who.photoPaid); // this very animal has been paid for already
-  let value = again ? 0 : photoValue(S.sp, S.variant) * (def.idx || 10) / 100 * GRADES[grade];
+  let value = again ? 0 : photoValue(S.sp) * (def.idx || 10) / 100 * GRADES[grade];
   if (!again && def.small && S.sp.len < 0.15) value *= def.small; // the macro camera: small animals pay more
   value = Math.min(value, PHOTO_CAP);
   if (!again) { value = Math.max(1, Math.round(value * 100) / 100); if (who) who.photoPaid = true; } if (S.c && !S.c.pet) S.c.photoFlee = true; // (5.16.0) the flash: it darts off, and is gone once out of sight // a photo always pays at least a dollar
   // where the frame was: along the aim at the animal's distance, steadied toward it by the camera
   const fx = ox + Math.cos(a) * Math.hypot(dx, dy), fy = oy + Math.sin(a) * Math.hypot(dx, dy);
-  return { type: 'photo', sp: S.sp, variant: S.variant, name: S.name, sk, first, again, q, grade, sharp, value,
+  return { type: 'photo', sp: S.sp, name: S.name, sk, first, again, q, grade, sharp, value,
     frame: { x: fx + (q0.x - fx) * Math.max(assist, 0.35), y: fy + (q0.y - fy) * Math.max(assist, 0.35), len: S.len, d,
-      sub: { x: q0.x, y: q0.y, sp: S.sp, variant: S.variant, len: S.len, dir: S.c ? S.c.dir || 1 : 1, tilt: S.c ? Math.max(-0.5, Math.min(0.5, Math.atan2(S.c.vy || 0, Math.abs(S.c.vx || 0) + 0.2))) - (S.c.tired > 0 ? -0.3 : 0) : 0, phase: S.c ? S.c.phase || 0 : 0, still: !S.c, flash: !!def.flash } } };
+      sub: { x: q0.x, y: q0.y, sp: S.sp, len: S.len, dir: S.c ? S.c.dir || 1 : 1, tilt: S.c ? Math.max(-0.5, Math.min(0.5, Math.atan2(S.c.vy || 0, Math.abs(S.c.vx || 0) + 0.2))) - (S.c.tired > 0 ? -0.3 : 0) : 0, phase: S.c ? S.c.phase || 0 : 0, still: !S.c, flash: !!def.flash } } };
 }

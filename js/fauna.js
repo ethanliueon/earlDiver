@@ -4,7 +4,6 @@
 //    around Earl and pull into a tight ball when a predator comes
 //  - predators hunt nearby small fish and eat them
 //  - everything flees the entity
-import { rollVariant, canBeRare } from './variants.js';
 import { X0 as SEA_X0 } from './mapx.js';
 import { SPECIES, SPECIES_BY_ID, isSwimHab } from './species.js';
 import { MORE_SPECIES } from '../data/species_more.js';
@@ -486,14 +485,6 @@ export class Fauna {
       energy: 1, drain: FAST.has(sp.id) ? 0.42 : len < 0.3 ? 0.32 : len < 1 ? 0.24 : 0.13, tired: 0, dazed: 0, startle: 0,
       kick: rng() * 6.28, kickHz: rng.range(0.7, 1.1),
     };
-    // rare variants, once Earl has caught a normal one of this species
-    if (this.caught && this.caught.has(sp.id) && canBeRare(sp) && !this.schools.has(gid)) {
-      const v = rollVariant(rng, y, this.entityNear, this.rareMult || 1);
-      if (v) {
-        c.variant = v;
-        if (v === 'giant') { const k = rng.range(1.6, 2.0); c.len *= k; if (sp.len < 4) c.len = Math.min(c.len, 3.99); /* (6.2.0) a giant of a catchable kind stays catchable */ c.flee *= 0.75; c.cruise = c.speed = Math.min(c.cruise * 1.2, 2); }
-      }
-    }
     return c;
   }
 
@@ -950,7 +941,6 @@ export class Fauna {
         if (c.y < band[0] - 20) ay += 2;
         if (c.y > band[1] + 20) ay -= 2;
       }
-      if (c.variant === 'abnormal') { ay += Math.sin(time * 2.7 + c.wob) * 2.5; ax += Math.sin(time * 1.9 + c.wob * 2) * 0.8; } // it swims wrong
       // (5.7.3) version 4's steady swim: no burst and glide
       c.vx += ax * dt; c.vy += ay * dt;
       const v = Math.hypot(c.vx, c.vy);

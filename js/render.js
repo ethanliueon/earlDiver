@@ -28,7 +28,6 @@ import { drawPrompt, HUDF } from './fittings.js'; // (4.3.2) the tutorial's prom
 import { Wake } from './trail.js';
 import { TRAPS, lv, statValue } from './economy.js';
 import { armPose } from './arm.js';
-import { makeVariantSprite } from './variants.js';
 import { SPECIES_BY_ID } from './species.js';
 import { LEGENDARY } from './specimens.js';
 import { glint, ember, ACCENT } from './scrolls.js'; // (7.4.3) the legendary sparkle, for a legendary pet
@@ -437,7 +436,7 @@ export class Renderer {
         x.rotate(-S2.tilt);
         const fl = [blur > 0.25 ? `blur(${(blur * 3).toFixed(1)}px)` : '', lit < 0.98 ? `brightness(${lit.toFixed(2)})` : ''].filter(Boolean).join(' ');
         if (fl) x.filter = fl;
-        try { if (S2.variant) this.drawVariant(x, S2.sp, S2.variant, Ld, S2.phase); else drawSpecies(x, S2.sp, Ld, S2.phase, S2.still ? 0 : 1, 0); } catch (e) { /* the water alone, then */ }
+        try { drawSpecies(x, S2.sp, Ld, S2.phase, S2.still ? 0 : 1, 0); } catch (e) { /* the water alone, then */ }
         x.restore();
       }
       const v = x.createRadialGradient(OW / 2, OH / 2, OH * 0.3, OW / 2, OH / 2, OW * 0.62); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.38)');
@@ -667,27 +666,24 @@ export class Renderer {
     if (AREA2_OPEN && x1 > WRECK2.x - 30 && x0 < SIGN2.x + 6) { this.drawWreck2(g, ctx, S, Sy, ppm, t); this.drawSign(ctx, S, Sy, ppm, SIGN2.x, g.world.floorAt(SIGN2.x), ['WARNING', 'DROP-OFF AHEAD'], t, { reflect: true, lean: 0.03 }); } // (7.9.0)
     if (AREA2_OPEN && x1 > AREA2.cliff - 4) this.drawEastCliff(g, ctx, S, Sy, ppm, t); // (7.9.0)
     // Seabed life and animals are drawn straight onto the scene with the water's tint built into
-    // their stored pictures (one per depth band). Only what is still drawn live (rare forms, jellies,
+    // their stored pictures (one per depth band). Only what is still drawn live (jellies,
     // eels, the great whales...) goes through a layer, and only when one is on screen.
     let fl = null;
     const layer = () => fl || (fl = this.layerBegin(ctx));
-    // the still seabed life of the lit shallows (corals, sponges, shells: nothing that sways, glows or
-    // is a rare form) is baked into one picture per 16 m stretch and drawn as a handful of images
+    // the still seabed life of the lit shallows (corals, sponges, shells: nothing that sways or
+    // glows) is baked into one picture per 16 m stretch and drawn as a handful of images
     REEF.drawPieces(ctx, g.world, S, Sy, ppm, x0, x1, (d) => this.veilFor(d)); /* (7.30.0) the reef's baked scenery */
     this._stB = 0; /* (7.28.1) at most one floor animal's picture made a frame */
     const bakedS = this.drawStaticChunks(g, ctx, S, Sy, ppm, x0, x1, y0, y1);
     for (const s of g.world.decor ? g.world.decor.concat(g.world.statics) : g.world.statics) { /* (7.30.0) decoration first, the animals on it after */
       if (s.x < x0 - 3 || s.x > x1 + 3 || s.y < y0 - 6 || s.y > y1 + 6) continue;
       if (bakedS.has(s)) continue;
-      if (!glowOf(s) && !s.variant && !visible(s.x, s.y, Math.max(0.18, s.sp.len) * s.scale)) continue;
+      if (!glowOf(s) && !visible(s.x, s.y, Math.max(0.18, s.sp.len) * s.scale)) continue;
       const L = Math.max(0.18, s.sp.len) * s.scale * ppm;
-      const sl = s.variant ? layer() : ctx;
-      if (s.variant) this.lgrow(S(s.x), Sy(s.y) - L * 0.5, L * 1.3);
       const pose = staticPose(g.world, s);
-      sl.save(); sl.translate(S(s.x), Sy(s.y) + pose.sink * ppm); sl.rotate(pose.rot); sl.scale(s.flip, 1);
-      const r = s.variant ? this.drawVariant(sl, s.sp, s.variant, L, t * 0.3 + s.phase) : this.drawStatic(sl, s, L, t, this.veilFor(s.y));
-      sl.restore();
-      if (s.variant === 'crimson') glowPts.push([S(s.x), Sy(s.y) - L * 0.3, '#ff3018', Math.max(ppm * 0.6, L * 0.6), 1]);
+      ctx.save(); ctx.translate(S(s.x), Sy(s.y) + pose.sink * ppm); ctx.rotate(pose.rot); ctx.scale(s.flip, 1);
+      const r = this.drawStatic(ctx, s, L, t, this.veilFor(s.y));
+      ctx.restore();
       if (r && glowOf(s)) emitOrgans(orgPts, s, S(s.x), Sy(s.y) - L * 0.3, L, 0, t); // (7.9.18) its organs as pinpricks
     }
     if (this.slush && cam.y + cam.h / 2 > AREA2.ice - 12 && x1 > AREA2.drop2 && x0 < AREA2.cliff - 470) this.slush.drawBody(ctx, S, Sy, ppm, this.W, this.H, t, cam.y, (x) => g.world.floorAt(x)); // (7.9.1, owner) the mush becomes the ice: no floor line
@@ -716,7 +712,7 @@ export class Renderer {
     const a3F = this.a3F = (this.a3F || 0) + 1, a3On = !this.noA3D && !NO_A3D && A3D.frameBegin(), a3S = Math.hypot(baseM.a, baseM.b) || 1;
     const a3V = this.veilFor(cam.y), a3W = [a3V.col[0] / 255, a3V.col[1] / 255, a3V.col[2] / 255], a3C = 0.7 * (g.dayEff ?? 1); /* (7.17.1, owner) the water's colour here (its edges and its haze take it); the surface's net of light on backs in the top 45 m by day */
     if (a3On) for (const c of g.fauna.list) {
-      if (c.variant || c.sqFx || (c.jaw > 0.05 && !A3D.painted(c.sp)) || !A3D.canDraw(c.sp)) continue; /* (7.27.0, owner: the biggest concern is everything in WebGL) a repainted hunter stays its solid self while it bites (before, it dropped to its old flat drawing for the moment its jaws opened); an unpainted one still shows its drawing's open jaw */
+      if (c.sqFx || (c.jaw > 0.05 && !A3D.painted(c.sp)) || !A3D.canDraw(c.sp)) continue; /* (7.27.0, owner: the biggest concern is everything in WebGL) a repainted hunter stays its solid self while it bites (before, it dropped to its old flat drawing for the moment its jaws opened); an unpainted one still shows its drawing's open jaw */
       if (!inView(c.x, c.y, c.len)) { if (a3F % 10 === 0 && fishDrawLen(c.len) * ppm >= (A3D.painted(c.sp) ? 8 : 16)) A3D.warm(c.sp); continue; } /* not in view yet: its body made ready, one kind at a time */
       const Ld = fishDrawLen(c.len) * ppm; if (Ld < (A3D.painted(c.sp) ? 8 : 16)) continue; /* a repainted kind from 8 px, so it is the same animal in the sea as in the journal */
       if (!glowOf(c) && !c.petLeg && !visible(c.x, c.y, fishDrawLen(c.len))) continue;
@@ -757,7 +753,7 @@ export class Renderer {
             ctx.restore(); }
           ctx.restore(); }
       }
-      if (!glowOf(c) && !c.variant && !c.petLeg && !visible(c.x, c.y, fishDrawLen(c.len))) continue; // black in the black (a legendary pet always shows)
+      if (!glowOf(c) && !c.petLeg && !visible(c.x, c.y, fishDrawLen(c.len))) continue; // black in the black (a legendary pet always shows)
       if (LEGENDARY.has(c.sp.id) && g.earl.legends && g.earl.legends.has('eye')) /* (6.5.0) legends glow now: rare forms are gone */ glowPts.push([S(c.x), Sy(c.y), '#ffe6a0', Math.max(ppm * 0.9, fishDrawLen(c.len) * ppm), 0.85]); // (2.8.0) Eye of the Sea
       const Ld = fishDrawLen(c.len) * ppm;
       const shape = c.sp.v.s;
@@ -769,7 +765,7 @@ export class Renderer {
       // colour under the water's tint: at a few pixels the full drawing only shimmered, and it cost the most
       // (5.6.9) on a phone (drawn at 1x) the cut-off is lower, so fish a few millimetres long on its screen are drawn as
       // themselves; and the silhouettes of fish keep a forked tail, so even the tiniest read as fish, not ovals
-      if (Ld < (this.phone ? 7 : 12) && !c.variant && !LEGENDARY.has(c.sp.id) && c._a3f !== a3F) {
+      if (Ld < (this.phone ? 7 : 12) && !LEGENDARY.has(c.sp.id) && c._a3f !== a3F) {
         let fb = flatB.get(c.sp.id);
         if (!fb) { fb = { sp: c.sp, path: new Path2D() }; flatB.set(c.sp.id, fb); }
         const x = S(c.x), y = Sy(c.y), rot = c.dir > 0 ? tilt : Math.PI - tilt, hl = Math.max(1.2, Ld * 0.5), hh = Math.max(0.8, Ld * Math.min(0.22, c.sp.v.h * 0.5 + 0.06));
@@ -779,7 +775,7 @@ export class Renderer {
         if (glowOf(c)) emitOrgans(orgPts, c, x, y, Ld, tilt, t, 3); // (7.9.18) a far fish: a few of its organs
         continue;
       }
-      if (SIMPLE_SMALL && Ld < 20 && !c.variant && (shape === 'fish' || shape === 'shrimp' || shape === 'hatchet')) {
+      if (SIMPLE_SMALL && Ld < 20 && (shape === 'fish' || shape === 'shrimp' || shape === 'hatchet')) {
         let bt = batches.get(c.sp.id);
         if (!bt) { bt = { sp: c.sp, back: new Path2D(), belly: new Path2D(), flash: new Path2D(), eyes: new Path2D(), nf: 0 }; batches.set(c.sp.id, bt); }
         const x = S(c.x), y = Sy(c.y);
@@ -813,7 +809,7 @@ export class Renderer {
       }
       const sqOn = !!(c.sqFx && (c.squid || c.sqFx.reach > 0.01 || Math.abs(c.sqFx.flash) > 0.05)); // (7.11.0) a hunting squid is drawn live: its tentacles reach for him
       const A3 = c._a3f === a3F ? c._a3 : null, a3k = A3 ? -c._a3face : 1; /* (7.17.0) its cell from the new renderer; it faces its own way there, so nothing is mirrored and every lean turns with its facing */
-      const isLive = !A3 && (c.variant || Ld > 150 || CACHE_SKIP.has(shape) || sqOn);
+      const isLive = !A3 && (Ld > 150 || CACHE_SKIP.has(shape) || sqOn);
       if (shape === 'sleeper') sleeperState.jaw = c.jaw || 0; // how far its jaw is open (see hunters.js)
       const tg = isLive && Ld >= 6 ? layer() : ctx;
       if (tg !== ctx) this.lgrow(S(c.x), Sy(c.y), Ld * 1.4);
@@ -863,9 +859,9 @@ export class Renderer {
         if (held) this.heldDraw = { m: tg.getTransform(), sp: c.sp, Ld, phase: c.phase, wob: c.wob, st: { ...squidState, part: 'front' } };
         try { drawSpecies(tg, c.sp, Ld, c.phase, 1, c.wob); } finally { squidState.on = false; squidState.wrap = null; squidState.part = 'all'; }
       } else if (A3) { tg.scale(1 / a3S, 1 / a3S); A3D.frameBlit(tg, A3); }
-      else if (c.variant) this.drawVariant(tg, c.sp, c.variant, Ld, c.phase); else this.drawCached(tg, c.sp, Ld, c.phase, c.wob, isLive || this.litAt(S(c.x), Sy(c.y)) > 0.3 ? null : this.veilFor(c.y)); /* (7.14.0, owner) in a lamp's light an animal shows its own colours (a deep red animal is red only there); out of it the water's veil lies over it */
+      else this.drawCached(tg, c.sp, Ld, c.phase, c.wob, isLive || this.litAt(S(c.x), Sy(c.y)) > 0.3 ? null : this.veilFor(c.y)); /* (7.14.0, owner) in a lamp's light an animal shows its own colours (a deep red animal is red only there); out of it the water's veil lies over it */
       tg.restore();
-      if (!A3 && Ld >= 6 && (c.variant || Ld > 150 || CACHE_SKIP.has(shape))) {
+      if (!A3 && Ld >= 6 && (Ld > 150 || CACHE_SKIP.has(shape))) {
         const sx = S(c.x), sy = Sy(c.y), rr = Ld * 1.4;
         rbox[0] = Math.min(rbox[0], sx - rr); rbox[1] = Math.min(rbox[1], sy - rr); rbox[2] = Math.max(rbox[2], sx + rr); rbox[3] = Math.max(rbox[3], sy + rr);
       }
@@ -875,8 +871,6 @@ export class Renderer {
         ctx.strokeStyle = '#e8b02a'; ctx.lineWidth = Math.max(1, ppm * 0.03); ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx - c.dir * Ld * 0.08, ty - Ld * 0.06 + Math.sin(t * 8 + c.wob) * Ld * 0.02, tx - c.dir * Ld * 0.16, ty - Ld * 0.03); ctx.stroke(); ctx.lineCap = 'butt';
       }
-      // a crimson animal glows: a red light that carries in the dark
-      if (c.variant === 'crimson') glowPts.push([S(c.x), Sy(c.y), '#ff3018', Math.max(ppm * 0.6, Ld * 0.6), 0.9 + 0.3 * Math.sin(t * 1.7 + c.wob)]);
       if (glowOf(c)) emitOrgans(orgPts, c, S(c.x), Sy(c.y), Ld, c.sp.v.hab === 'drift' ? 0 : tilt, t); // (7.9.18) the organs, pinpricks in their places
     }
     // the small fish, batched: their colours mixed with the water's, as the veil would have done
@@ -1936,7 +1930,7 @@ export class Renderer {
     // fish keep places in a long ragged shoal along its heading, each facing the way it swims, and they flash together
     // as the school turns. More fish, and a longer school, by tier
     // (7.6.6, owner) Revel: the water flickers with warm lantern colours in time with the music (Carnival: stronger, and
-    // the glows in the water pulse with it); Ink: the water round him tinted its colour, a fading trail behind (Inkstorm)
+    // the glows in the water pulse with it)
     // (7.6.7, owner) Revel: the sea lit in vivid lantern colours. The water's own colour swings through crimson, amber,
     // violet and kelp green in time; from Revel+ soft-edged coloured shafts fall from above, swaying; lantern jellies (a
     // ribbed bell with a hot heart and trailing threads, each its own colour) drift round him, lighting the water round
@@ -2336,28 +2330,6 @@ export class Renderer {
   // Full-detail creatures are expensive to draw (gradients, scales, fins), so each species' swim
   // cycle is rendered once per size into a strip of animation frames and replayed. Same detail,
   // a fraction of the cost. Long or very large animals are still drawn live.
-  // A rare variant: the species' frame, with the variant worked into it, cached per size and frame.
-  drawVariant(ctx, sp, v, Ld, phase) {
-    const cache = this.variantCache || (this.variantCache = new Map());
-    const Lc = Math.min(Ld, 220);
-    const bucket = Math.round(Math.log(Math.max(4, Lc)) / Math.log(1.18)), bl = Math.pow(1.18, bucket);
-    const f = Math.floor((((phase % SPRITE_PERIOD) + SPRITE_PERIOD) % SPRITE_PERIOD) / SPRITE_PERIOD * 16) % 16;
-    const key = sp.id + v + ':' + bucket + ':' + f;
-    let e = cache.get(key);
-    if (!e) {
-      const box = Math.ceil(bl * 2.4);
-      const base = document.createElement('canvas'); base.width = base.height = box;
-      const bx = base.getContext('2d'); bx.translate(box / 2, box / 2);
-      drawSpecies(bx, sp, bl, (f / 16) * SPRITE_PERIOD, 1, 0);
-      e = { c: makeVariantSprite(base, v, bl, sp), box, bl };
-      cache.set(key, e);
-      if (cache.size > 400) cache.delete(cache.keys().next().value);
-    }
-    const k = Ld / e.bl;
-    ctx.drawImage(e.c, -e.box / 2 * k, -e.box / 2 * k, e.box * k, e.box * k);
-    return null;
-  }
-
   // A cached sprite's size: bucketed on the full-quality scale, so the adaptive quality stepping up or
   // down never throws the cache away (a smaller canvas just draws the same sprite smaller).
   spriteKey(sp, Ld) {
@@ -2395,7 +2367,7 @@ export class Renderer {
   // Seabed life (corals, anemones, sponges, seagrass, crabs...) never goes anywhere, so each kind is
   // drawn once per size into a picture and reused; soft things sway by bending the picture gently.
   // which statics can be baked: still, unlit by their own light, ordinary, and in the lit shallows
-  staticBakeable(s) { return !s.variant && !s.sp.v.glow && !SWAY.has(s.sp.v.s) && s.y < 160 && (this.noA3D || NO_A3D || !A3D.painted(s.sp) || FLOOR_OLD.has(s.sp.v.s)); /* (7.28.1) a painted kind is drawn by the new renderer, not baked into the floor's chunks as its old drawing */ }
+  staticBakeable(s) { return !s.sp.v.glow && !SWAY.has(s.sp.v.s) && s.y < 160 && (this.noA3D || NO_A3D || !A3D.painted(s.sp) || FLOOR_OLD.has(s.sp.v.s)); /* (7.28.1) a painted kind is drawn by the new renderer, not baked into the floor's chunks as its old drawing */ }
   drawStaticChunks(g, ctx, S, Sy, ppm, x0, x1, y0, y1) {
     const CH = 16, W = g.world, ver = W.staticsVer || 0;
     const ppmB = ppm / (this.quality || 1); // baked at the full-quality scale: the adaptive quality never forces a rebake
