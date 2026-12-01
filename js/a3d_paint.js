@@ -8343,3 +8343,40 @@ frogfish(12, { lite: '#e0c64a', mid: '#c2a430', dark: '#84681a', poreLite: 'rgba
 //   Warty Frogfish (247): cream yellow under round warts, with rust-red patches edged dark like scabs across the back,
 //   round the eye and on the sail
 frogfish(247, { lite: '#efe090', mid: '#d8c05c', dark: '#96782a', poreLite: 'rgba(255,248,200,0.4)', poreDark: 'rgba(110,80,14,0.3)', iris: '#e0c880', bait: '#f6eccc', marks: (K) => { const { x, P, rnd } = K; for (const [u, v, rx, ry] of [[0.34, 0.26, 60, 30], [0.52, 0.30, 70, 34], [0.66, 0.46, 40, 30], [0.28, 0.40, 30, 22], [0.44, 0.70, 52, 26], [0.22, 0.58, 26, 20]]) { blotch(K, u, v, rx * 1.12, ry * 1.15, 'rgba(70,24,14,0.5)', 5); blotch(K, u, v, rx, ry, 'rgba(160,62,40,0.72)', 5); } for (let i = 0; i < 110; i++) knob(K, 0.14 + rnd() * 0.62, 0.22 + rnd() * 0.56, 4 + rnd() * 5, rnd() < 0.3 ? '#c87a54' : '#f2e6a0', 'rgba(255,255,255,0.3)'); } });
+
+// (7.32.2, owner, on the monkfish stood on its edge: "it looks off, no fish swims perfectly vertically") The Monkfish (67)
+// is painted from the side as it rests on the floor, not from above: seen from above and tilted toward us (7.32.1) it
+// read as a fish on its side. From the photograph (sheet weak1) and the owner's old drawing, whose pose this keeps: a
+// huge flat head that is most of the animal, a wide mouth with the lower jaw thrust out and needle teeth rooted on both
+// jaws, the gape cut out to the water, a fringe of skin tassels along the jaw, small eyes up on the head, a rod with a
+// rag of bait, a body that falls away fast to a small tail; mottled olive brown.
+pic(67, 1000, 600, (K) => { const { x, P, fill, lin, rad, inside, rnd } = K, also = [];
+  const B = [[0.070, 0.560, 1], [0.110, 0.440], [0.200, 0.330], [0.330, 0.270], [0.470, 0.290], [0.600, 0.370], [0.720, 0.450], [0.800, 0.500], [0.800, 0.580], [0.700, 0.660], [0.540, 0.740], [0.340, 0.770], [0.180, 0.740], [0.090, 0.680, 1]];
+  const part = (pts, c0, c1, u0, v0, u1, v1) => { fill(pts, lin(u0, v0, u1, v1, [[0, c0], [1, c1]])); also.push(pts.map(([u, v]) => [u, v])); return pts; };
+  const TAIL = part([[0.770, 0.490], [0.860, 0.430], [0.950, 0.400], [0.970, 0.540], [0.950, 0.680], [0.860, 0.650], [0.780, 0.590]], '#6a6040', '#3c3622', 0.78, 0.5, 0.97, 0.5);
+  const PEC = part([[0.420, 0.620], [0.520, 0.600], [0.620, 0.680], [0.640, 0.800], [0.540, 0.850], [0.440, 0.780]], '#7c7048', '#463e26', 0.42, 0.62, 0.62, 0.84);
+  const D1 = part([[0.560, 0.350], [0.600, 0.250], [0.680, 0.290], [0.720, 0.440]], '#6a6040', '#463e26', 0.6, 0.25, 0.7, 0.44);
+  for (const pts of [TAIL, PEC, D1]) inside(pts, () => { const c = pts.reduce((a, q) => [a[0] + q[0] / pts.length, a[1] + q[1] / pts.length], [0, 0]); for (let i = 0; i < 9; i++) { const a = -1.2 + i * 0.3; strokeQ(K, [c[0] - 0.09, c[1]], [c[0] + Math.cos(a) * 0.04, c[1] + Math.sin(a) * 0.05], [c[0] + Math.cos(a) * 0.2, c[1] + Math.sin(a) * 0.22], 'rgba(30,26,14,0.3)', 3); } });
+  fill(B, rad(0.34, 0.42, 0.52, [[0, '#8c805a'], [0.6, '#6a6042'], [1, '#3e3824']]));
+  inside(B, () => { for (let i = 0; i < 30; i++) blotch(K, 0.1 + rnd() * 0.66, 0.3 + rnd() * 0.44, 26 + rnd() * 26, 18 + rnd() * 16, rnd() < 0.6 ? 'rgba(40,34,18,0.26)' : 'rgba(170,156,110,0.2)', 4); lumps(K, 420, 3, 8, 'rgba(176,164,120,0.34)', 'rgba(30,26,12,0.34)', 0.06, 0.82, 0.26, 0.78); grain(K, 1500, 0.8); });
+  formLight(K, B, 0.32, 0.36, 0.42, 0.16, 0.5);
+  // the mouth: the upper lip's line, the lower jaw a scoop thrust out beyond it, the gape between them given back to the water
+  const UP = (k) => [0.085 + k * 0.300, 0.535 - Math.sin(k * 3.14) * 0.030 + k * 0.020], LO = (k) => [0.060 + k * 0.330, 0.640 + Math.sin(k * 3.14) * 0.034 - k * 0.030];
+  const GAPE = [...[0, 0.25, 0.5, 0.75, 1].map(UP), ...[1, 0.75, 0.5, 0.25, 0].map(LO)];
+  x.save(); x.beginPath(); GAPE.forEach(([u, v], i) => (i ? x.lineTo(...P(u, v)) : x.moveTo(...P(u, v)))); x.closePath(); x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,0.78)'; x.fill(); x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgba(16,10,8,0.5)'; x.fill(); x.restore();
+  const tooth = (r, tip, w) => fill([[r[0] - w, r[1]], [tip[0], tip[1], 1], [r[0] + w, r[1]]], '#e8e0c8');
+  for (let i = 0; i < 9; i++) { const k = 0.06 + i * 0.105 + (rnd() - 0.5) * 0.02, r = UP(k), l = 0.040 + rnd() * 0.030; tooth(r, [r[0] + 0.006, r[1] + l], 0.0055); } /* each tooth rooted on its jaw's line */
+  for (let i = 0; i < 10; i++) { const k = 0.04 + i * 0.098 + (rnd() - 0.5) * 0.02, r = LO(k), l = 0.046 + rnd() * 0.034; tooth(r, [r[0] + 0.004, r[1] - l], 0.0055); }
+  x.strokeStyle = '#4a4228'; x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); [0, 0.25, 0.5, 0.75, 1].map(UP).forEach(([u, v], i) => (i ? x.lineTo(...P(u, v)) : x.moveTo(...P(u, v)))); x.stroke(); x.strokeStyle = '#584e30'; x.lineWidth = 12; x.beginPath(); [0, 0.25, 0.5, 0.75, 1].map(LO).forEach(([u, v], i) => (i ? x.lineTo(...P(u, v)) : x.moveTo(...P(u, v)))); x.stroke(); /* the lips over the teeth's roots */
+  for (let i = 0; i < 12; i++) { const k = i / 11, r = LO(k), F = [[r[0] - 0.008, r[1] + 0.004], [r[0] + (rnd() - 0.5) * 0.02, r[1] + 0.040 + rnd() * 0.030, 1], [r[0] + 0.008, r[1] + 0.004]]; fill(F, '#5a5032'); } /* the fringe of skin tassels under the jaw */
+  { const [ex, ey] = P(0.300, 0.330); x.fillStyle = '#2c2614'; x.beginPath(); x.ellipse(ex, ey, 17, 13, -0.2, 0, 7); x.fill(); x.fillStyle = '#b8a060'; x.beginPath(); x.ellipse(ex, ey, 12, 9, -0.2, 0, 7); x.fill(); x.fillStyle = '#0c0a08'; x.beginPath(); x.ellipse(ex, ey, 7, 5, -0.2, 0, 7); x.fill(); x.strokeStyle = 'rgba(40,34,18,0.6)'; x.lineWidth = 4; x.beginPath(); x.arc(ex, ey + 2, 20, 3.5, 5.9); x.stroke(); }
+  strokeQ(K, [0.170, 0.360], [0.130, 0.160], [0.050, 0.170], '#5a5032', 3.4); fill([[0.050, 0.150], [0.022, 0.160], [0.014, 0.200], [0.040, 0.214], [0.060, 0.190]], '#a89c78'); /* the rod and its rag of bait */
+  return { body: B, also, z: 0.16, gloss: 0.3 }; }, { swim: 'box', lie: 0 });
+
+//   Elkhorn Coral (415), a third time (owner: "I prefer branchier coral than gradient blobs"): thick flattened branches
+//   that fork like an elk's antlers, spreading wide and low from a short trunk; the plates of 7.32.1 ran together into
+//   a blob. Built as the staghorn is, with heavier branches, wider forks and blunt paler ends.
+scen(415, 1100, 760, (K) => { const { fill, lin, inside } = K, foot = [[0.330, 0.965, 1], [0.360, 0.890], [0.450, 0.850], [0.560, 0.850], [0.650, 0.890], [0.680, 0.965, 1]];
+  const also = antler(K, { depth: 2, fork: 0.62, lite: '#e2b46c', mid: '#be8a3c', dark: '#6a4618', cupLite: 'rgba(250,220,150,0.5)', cupDark: 'rgba(80,46,10,0.4)', tip: '#f2e2bc', stems: [[0.44, 0.90, -2.55, 0.30, 0.050], [0.50, 0.90, -1.75, 0.26, 0.052], [0.56, 0.90, -0.62, 0.30, 0.050], [0.47, 0.92, -2.95, 0.24, 0.044], [0.54, 0.92, -0.22, 0.24, 0.044]] });
+  fill(foot, lin(0.33, 0.86, 0.68, 0.97, [[0, '#b07c30'], [1, '#4a3212']])); inside(foot, () => lumps(K, 80, 3, 7, 'rgba(240,204,140,0.4)', 'rgba(60,34,8,0.45)', 0.3, 0.7, 0.84, 0.97));
+  return { body: foot, also, z: 0.09, gloss: 0.15 }; });

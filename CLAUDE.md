@@ -1249,6 +1249,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   slim blades from one point read as a hand); still the least sure of the reef's corals. **A flatfish or the monkfish
   on the floor is seen from higher up** (render.js drawStatic passes `lie: 0.5`): laid quite flat it was a dark sliver.
   Not redone: the stonefish, the lionfish, the sea cucumbers' feet, the lettuce sea slug.
+- (7.32.2, owner on the monkfish stood on its edge: "no fish swims perfectly vertically"; "I prefer branchier coral than
+  gradient blobs") **The Monkfish 67 is painted from the side, resting** (the old drawing's pose: the flat head, the
+  thrust lower jaw, needle teeth rooted on both jaws, the gape cut out, the jaw's fringe of tassels, the rod and bait);
+  a view from above tilted toward the viewer reads as a fish on its side: **never tilt a from-above painting up to show
+  it.** Flatfish on the floor lie at `lie: 0.78` (a little of the back shows). **Elkhorn Coral 415 is branches again**
+  (`antler`, heavier and wider-forked than the staghorn): broad plates ran together into a blob. He prefers branching
+  coral to rounded masses where the animal allows it.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
