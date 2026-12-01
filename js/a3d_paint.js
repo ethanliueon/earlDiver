@@ -561,12 +561,17 @@ function paintFangtooth(o = {}) {
   const TAIL = leg ? [[0.848, 0.482], [0.925, 0.350], [0.998, 0.235], [0.968, 0.400], [0.990, 0.468], [0.948, 0.525], [0.992, 0.590], [0.965, 0.670], [0.996, 0.820], [0.920, 0.700], [0.848, 0.570]]
     : [[0.848, 0.488], [0.935, 0.380], [0.990, 0.345], [0.962, 0.455], [0.985, 0.500], [0.950, 0.528], [0.984, 0.560], [0.960, 0.605], [0.990, 0.700], [0.930, 0.670], [0.848, 0.570]];
   const ANAL = [[0.650, 0.660], [0.705, 0.790], [0.770, 0.745], [0.785, 0.585]], PELV = [[0.445, 0.760], [0.470, 0.890], [0.530, 0.868], [0.530, 0.730]]; /* (7.17.7) roots well inside the body */
+  // (8.0.0, owner: "the fins should be more frayed"; his photograph of one in the hand: every fin's web is torn back between
+  // its rays, the tail's most) the web cut away in uneven notches between the rays, from the free edge in toward the root
+  const fray = (a0, a1, b0, b1, n, sd0) => { let sd = sd0; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647), at = (p, q, k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]; x.save(); x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000';
+    for (let i = 0; i < n - 1; i++) { if (r() < 0.15) continue; const k = (i + 0.5) / (n - 1), hw = (0.20 + r() * 0.22) / (n - 1), dep = (leg ? 0.18 : 0.12) + r() * r() * (leg ? 0.55 : 0.42), A = at(a0, a1, k), T = at(b0, b1, k), out = (q) => at(A, q, 1.5), ap = at(T, A, dep);
+      x.beginPath(); x.moveTo(...P(...out(at(b0, b1, k - hw)))); x.lineTo(...P(...ap)); x.lineTo(...P(...out(at(b0, b1, k + hw)))); x.closePath(); x.fill(); } x.restore(); };
   const FIN = leg ? '#2a1c18' : '#3a2620', RAY = leg ? '#9a8674' : '#8a705c';
-  for (const [f, a0, a1, b0, b1, n] of [[TAIL, [0.85, 0.495], [0.85, 0.56], [0.99, 0.25], [0.99, 0.80], 20], [ANAL, [0.68, 0.70], [0.79, 0.615], [0.71, 0.785], [0.77, 0.745], 8], [PELV, [0.46, 0.80], [0.52, 0.775], [0.475, 0.885], [0.53, 0.865], 6]]) { fill(f, FIN); rays(f, a0, a1, b0, b1, n, 'rgba(150,120,98,0.45)', 1.5); }
+  for (const [f, a0, a1, b0, b1, n] of [[TAIL, [0.85, 0.495], [0.85, 0.56], [0.99, 0.25], [0.99, 0.80], 20], [ANAL, [0.68, 0.70], [0.79, 0.615], [0.71, 0.785], [0.77, 0.745], 8], [PELV, [0.46, 0.80], [0.52, 0.775], [0.475, 0.885], [0.53, 0.865], 6]]) { fill(f, FIN); rays(f, a0, a1, b0, b1, n, 'rgba(150,120,98,0.45)', 1.5); fray(a0, a1, b0, b1, n, 5 + n); }
   // the dorsal fin: a low web, each ray's tip standing free of it (the legend's: long bare spines, none alike, the web torn low between them)
   { let sd = leg ? 31 : 17; const r2 = () => ((sd = (sd * 16807) % 2147483647) / 2147483647), sp = [], u0 = leg ? 0.300 : 0.430, u1 = leg ? 0.800 : 0.730;
     for (let u = u0; u < u1; u += (leg ? 0.034 : 0.024) + r2() * 0.012) { const k = (u - u0) / (u1 - u0), h = leg ? (0.075 + 0.105 * Math.sin(Math.min(1, k * 1.25) * Math.PI)) * (0.72 + r2() * 0.5) : (0.030 + 0.045 * Math.sin(k * Math.PI)) * (0.85 + r2() * 0.3); sp.push([u, back(u) + 0.016, u + h * (leg ? 0.42 : 0.55), back(u) - h]); }
-    x.fillStyle = FIN; x.beginPath(); x.moveTo(...P(sp[0][0], sp[0][1])); for (const [u, v, tu, tv] of sp) { x.lineTo(...P(u + (tu - u) * (leg ? 0.45 : 0.78), v + (tv - v) * (leg ? 0.45 : 0.78))); x.lineTo(...P(u + 0.020, v + (tv - v) * (leg ? 0.26 : 0.62))); } x.lineTo(...P(sp[sp.length - 1][0] + 0.03, sp[sp.length - 1][1])); x.closePath(); x.fill();
+    x.fillStyle = FIN; x.beginPath(); x.moveTo(...P(sp[0][0], sp[0][1])); for (const [u, v, tu, tv] of sp) { { const q1 = (leg ? 0.40 : 0.62) * (0.75 + r2() * 0.4), q2 = (leg ? 0.16 : 0.26) * (0.5 + r2() * 0.9); x.lineTo(...P(u + (tu - u) * q1, v + (tv - v) * q1)); x.lineTo(...P(u + 0.020, v + (tv - v) * q2)); } /* (8.0.0, owner) the web torn low between the rays, no two gaps alike */ } x.lineTo(...P(sp[sp.length - 1][0] + 0.03, sp[sp.length - 1][1])); x.closePath(); x.fill();
     for (const [u, v, tu, tv] of sp) { x.fillStyle = RAY; const w = leg ? 0.0055 : 0.0026; x.beginPath(); x.moveTo(...P(u - w, v)); x.lineTo(...P(tu, tv)); x.lineTo(...P(u + w, v)); x.closePath(); x.fill(); } }
   fill(BODY, lin(0.4, 0.15, 0.4, 0.90, [[0, '#1c120e'], [0.3, leg ? '#3a241c' : '#4a2a1e'], [0.65, '#24160f'], [1, '#100a08']]));
   const jx = leg ? -0.025 : 0, jy = leg ? 0.03 : 0; // (the legend's jaw corner and lower jaw sit lower and further out)
@@ -606,19 +611,20 @@ function paintFangtooth(o = {}) {
   // (7.17.6, owner: "its teeth must fit on it") every tooth is rooted ON its jaw bone, at a place along the strap, and the
   // straps are painted after the teeth so each root sits in the bone, never afloat in the mouth
   inside(BODY, () => {
-    for (const [k, l, w] of leg ? [[0.03, 0.150, 0.0064], [0.12, 0.172, 0.0066], [0.24, 0.096, 0.0052], [0.38, 0.070, 0.0046], [0.54, 0.050, 0.0042], [0.70, 0.036, 0.0038]] : [[0.04, 0.112, 0.0048], [0.13, 0.128, 0.0050], [0.26, 0.060, 0.0040], [0.42, 0.040, 0.0036], [0.60, 0.028, 0.0034]]) { const [u, v] = qp(LO, k); fang(u, v, -0.006 + k * 0.012, -l, w); }
-    for (const [k, l, w] of leg ? [[0.03, 0.105, 0.0054], [0.13, 0.078, 0.0046], [0.30, 0.052, 0.0042], [0.50, 0.040, 0.0038], [0.72, 0.028, 0.0036]] : [[0.04, 0.085, 0.0044], [0.14, 0.060, 0.0040], [0.30, 0.036, 0.0034], [0.50, 0.028, 0.0032], [0.72, 0.020, 0.0030]]) { const [u, v] = qp(UP, k); fang(u, v, 0.003 + k * 0.006, l, w); }
+    /* (8.0.0, owner: "teeth slightly longer", "some fish need more teeth") a fifth longer, and smaller ones between and behind the long ones */ const TL = 1.2;
+    for (const [k, l, w] of leg ? [[0.03, 0.150, 0.0064], [0.12, 0.172, 0.0066], [0.185, 0.066, 0.0040], [0.24, 0.096, 0.0052], [0.31, 0.052, 0.0038], [0.38, 0.070, 0.0046], [0.46, 0.040, 0.0036], [0.54, 0.050, 0.0042], [0.62, 0.030, 0.0034], [0.70, 0.036, 0.0038], [0.80, 0.022, 0.0032]] : [[0.04, 0.112, 0.0048], [0.13, 0.128, 0.0050], [0.195, 0.046, 0.0034], [0.26, 0.060, 0.0040], [0.34, 0.034, 0.0032], [0.42, 0.040, 0.0036], [0.51, 0.024, 0.0030], [0.60, 0.028, 0.0034], [0.72, 0.018, 0.0028]]) { const [u, v] = qp(LO, 0.055 + k * 0.945); fang(u, v, -0.006 + k * 0.012, -l * TL, w); } /* the lower teeth stand a little behind the upper ones' places, so the long front pairs pass each other and are not one white lump */
+    for (const [k, l, w] of leg ? [[0.03, 0.105, 0.0054], [0.13, 0.078, 0.0046], [0.21, 0.044, 0.0036], [0.30, 0.052, 0.0042], [0.40, 0.032, 0.0034], [0.50, 0.040, 0.0038], [0.61, 0.024, 0.0032], [0.72, 0.028, 0.0036], [0.84, 0.018, 0.0030]] : [[0.04, 0.085, 0.0044], [0.14, 0.060, 0.0040], [0.22, 0.030, 0.0030], [0.30, 0.036, 0.0034], [0.40, 0.022, 0.0028], [0.50, 0.028, 0.0032], [0.61, 0.018, 0.0026], [0.72, 0.020, 0.0030]]) { const [u, v] = qp(UP, k); fang(u, v, 0.003 + k * 0.006, l * TL, w); }
     // the jaw bones: pale straps round the mouth's dark (the upper running down and back, the lower along the chin)
-    for (const [a, b, c, w, col] of [[...UP, leg ? 15 : 12, 'rgba(176,128,98,1)'], [...LO, leg ? 22 : 13, 'rgba(150,106,80,1)']]) {
+    for (const [a, b, c, w, col] of [[...UP, leg ? 15 : 12, 'rgba(126,80,60,1)'], [...LO, leg ? 22 : 13, 'rgba(112,70,52,1)'] /* (8.0.0, owner: "its lips less differently coloured") the jaw bones a shade off the head's own red-brown, no longer pale straps */]) {
       x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = w + 4; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(a[0], a[1] + 0.008)); x.quadraticCurveTo(...P(b[0], b[1] + 0.008), ...P(c[0], c[1] + 0.008)); x.stroke();
       x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(...P(...a)); x.quadraticCurveTo(...P(...b), ...P(...c)); x.stroke();
-      x.strokeStyle = 'rgba(230,190,160,0.35)'; x.lineWidth = w * 0.25; x.beginPath(); x.moveTo(...P(a[0], a[1] - 0.006)); x.quadraticCurveTo(...P(b[0], b[1] - 0.006), ...P(c[0], c[1] - 0.006)); x.stroke(); }
+      x.strokeStyle = 'rgba(214,160,130,0.22)'; x.lineWidth = w * 0.25; x.beginPath(); x.moveTo(...P(a[0], a[1] - 0.006)); x.quadraticCurveTo(...P(b[0], b[1] - 0.006), ...P(c[0], c[1] - 0.006)); x.stroke(); }
   });
-  eye(leg ? 0.175 : 0.128, leg ? 0.335 : 0.352, leg ? 19 : 24, leg ? '#c88a5a' : '#7e96a6', '#070505');
+  eye(leg ? 0.175 : 0.128, leg ? 0.335 : 0.352, leg ? 23 : 28, /* (8.0.0, owner) a little larger */ leg ? '#c88a5a' : '#7e96a6', '#070505');
   return relief(K.c, BODY, { zmax: 0.080, zedge: 0.007, thick: 0.46, eye: [leg ? 0.175 : 0.128, leg ? 0.335 : 0.352], scales: [0.44, 0.24, 0.016, 0.02, 0.05], glow });
 }
 PAINTED[510] = { paint: () => paintFangtooth(), swim: 'tail', pec: [0.415, 0.620, [0.30, 0.20, 0.15]] };
-PAINTED[101] = { paint: () => paintFangtooth({ legend: true }), swim: 'tail', pec: [0.440, 0.560, [0.15, 0.11, 0.09]] };
+PAINTED[101] = { paint: () => paintFangtooth({ legend: true }), swim: 'tail', fin: 0.016 /* (8.0.0) its crest is bone: the spines barely give */, pec: [0.440, 0.560, [0.15, 0.11, 0.09]] };
 
 // THE HUMPBACK ANGLERFISH (7.17.5, owner: redone from the owner's reference photograph of a female, with the Australian
 // Museum's description of Melanocetus johnsonii; the Anglerfish, the legend, keeps its own body). What the reference shows:
