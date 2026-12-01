@@ -1256,6 +1256,19 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   it.** Flatfish on the floor lie at `lie: 0.78` (a little of the back shows). **Elkhorn Coral 415 is branches again**
   (`antler`, heavier and wider-forked than the staghorn): broad plates ran together into a blob. He prefers branching
   coral to rounded masses where the animal allows it.
+- (7.33.0, owner, with a photograph of a nodule field: "polymetallic nodules ... as the basis where it would otherwise be
+  bare"; decoration only) **The abyssal plain's ground** (tools/seabed_nodules.py -> assets/textures/seabed_nod.png: pale
+  silt strewn with dark nodules in drifts with bare lanes, drawn larger than life): render.js's graded floor lays it below
+  about 2,700 m on ground under about 42 degrees, in fields about 30 m long, the silt paler than the rock round it. **The
+  abyss is nearly all slope**: below 2,700 m only about 150 m of floor is under 32 degrees and about 270 m under 42 (of
+  1,470 m), so the fields are short; long stretches would need the abyss's floor reshaped (world.js), not built.
+  `W.zoneAt` has a fifth water, `abyss` (below 2,900 m): sea lilies, sea pens, glass sponges, xenophyophores standing on
+  nodule rubble (bake_reef.cjs ZONES.abyss, `rbK`/`rbR`: more and rounder dark rubble). Deep pieces stand on faces up to
+  about 75 degrees (none stood between 1,000 and 2,600 m). **The foreground never hides him** (js/reef.js drawNear): where it
+  passes in front of the diver or the sub, it is drawn on its own canvas and a soft oval round him is mostly taken out.
+  Test bench for lit deep shots: the scratchpad's lab/fixlit.cjs (`depth range`, optional x) and flatlit.cjs (the
+  flattest ground in a range; the brine pool counts as flat: skip it). Seen: the whale skeleton is drawn over the sub
+  (it was before this version too).
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

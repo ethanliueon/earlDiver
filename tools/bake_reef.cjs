@@ -59,6 +59,15 @@ const ZONES = {
     [6.5, 0.4, [[422, -1.6, 1.9, 0], [131, 1.4, 2.0, 0], [130, -0.2, 1.3, 1], [483, 2.7, 0.5, 1]]],
     [6.0, 0.3, [[130, -1.4, 1.6, 0], [494, 1.0, 0.7, 0], [132, -2.6, 0.7, 1], [429, 1.8, 1.2, 1]]],
     [5.5, 0.2, [[421, 0.2, 1.7, 0], [423, -1.8, 0.5, 1], [495, 1.6, 0.4, 1], [483, 2.3, 0.45, 1]]]] },
+  abyss: { g: ['#b4ae9c', '#96907f', '#666258'], rb: ['#2a2826', '#383634', '#201e1c'], rbK: 5, rbR: 2.1, r: [
+    [7.0, 0.16, [[483, -2.2, 0.5, 0], [494, 0.4, 0.65, 0], [495, 1.8, 0.4, 1], [483, 2.8, 0.45, 1]]],
+    [6.0, 0.12, [[494, -1.4, 0.7, 0], [132, 1.2, 0.6, 0], [495, -0.2, 0.4, 1]]],
+    [8.0, 0.20, [[429, -1.6, 1.1, 1], [483, 0.6, 0.5, 0], [483, 1.4, 0.45, 0], [494, 2.9, 0.6, 0]]],
+    [5.5, 0.10, [[495, -1.2, 0.4, 1], [495, 0.9, 0.36, 1], [483, 0.0, 0.5, 0]]],
+    [6.5, 0.14, [[132, -1.8, 0.65, 0], [494, 0.2, 0.7, 0], [429, 1.9, 1.0, 1]]]], n: [
+    [7.0, 0.14, [[494, -1.8, 0.7, 0], [483, 0.2, 0.5, 0], [132, 2.0, 0.65, 0], [495, -0.6, 0.4, 1]]],
+    [6.0, 0.12, [[483, -1.4, 0.5, 0], [429, 0.8, 1.1, 1], [495, 2.2, 0.4, 1]]],
+    [6.5, 0.10, [[495, -2.0, 0.4, 1], [494, 0.0, 0.65, 0], [483, 1.8, 0.5, 0]]]] },
   vent: { g: ['#3c3832', '#2a2826', '#1a1a1c'], rb: ['#b0a468', '#6a6250', '#34322e'], r: [
     [5.5, 0.8, [[180, -1.2, 1.5, 0], [180, 1.0, 1.3, 0], [435, -2.3, 0.5, 1], [480, 0.0, 0.35, 1], [480, 0.4, 0.3, 1], [480, 2.2, 0.35, 1]]],
     [5.0, 0.5, [[180, 0.0, 1.7, 0], [435, -1.4, 0.5, 1], [435, 1.5, 0.45, 1], [480, -0.4, 0.33, 1], [480, 2.1, 0.3, 1]]],
@@ -85,15 +94,15 @@ const ZONES = {
       for (let i = 0; i < W / 22; i++) { const u = rnd() * W, v = gy - top(u) * 0.8 + rnd() * PX * 0.7, r = 3 + rnd() * 7; x.fillStyle = 'rgba(14,16,12,0.6)'; x.beginPath(); x.ellipse(u, v, r, r * 0.6, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(220,214,180,0.3)'; x.beginPath(); x.ellipse(u, v + r * 0.6, r, r * 0.25, 0, 0, 7); x.fill(); }
       const sh = x.createLinearGradient(0, gy - PX * 0.2, 0, gy + PX * 1.2); sh.addColorStop(0, 'rgba(10,14,12,0)'); sh.addColorStop(1, 'rgba(10,14,12,0.5)'); x.fillStyle = sh; x.fillRect(0, 0, W, gy + PX * 1.4); x.restore();
       x.strokeStyle = 'rgba(232,226,196,0.35)'; x.lineWidth = 2; x.beginPath(); pts.forEach((q, i) => (i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]))); x.stroke(); };
-    const rubble = (x, W, gy, n) => { for (let i = 0; i < n; i++) { const u = rnd() * W, v = gy + (rnd() - 0.35) * PX * 0.5, r = 2 + rnd() * rnd() * 11, a = rnd() * 3; x.fillStyle = 'rgba(10,14,12,0.3)'; x.beginPath(); x.ellipse(u + 1, v + r * 0.4, r, r * 0.5, a, 0, 7); x.fill(); x.fillStyle = rnd() < 0.3 ? PAL.rb[0] : rnd() < 0.5 ? PAL.rb[1] : PAL.rb[2]; x.beginPath(); if (rnd() < 0.3) { x.save(); x.translate(u, v); x.rotate(a); x.fillRect(-r * 1.4, -r * 0.25, r * 2.8, r * 0.5); x.restore(); } else { x.ellipse(u, v, r, r * 0.6, a, 0, 7); x.fill(); } } };
+    const rubble = (x, W, gy, n) => { for (let i = 0; i < n; i++) { const u = rnd() * W, v = gy + (rnd() - 0.35) * PX * 0.5, r = (2 + rnd() * rnd() * 11) * (PAL.rbR || 1), a = rnd() * 3; x.fillStyle = 'rgba(10,14,12,0.3)'; x.beginPath(); x.ellipse(u + 1, v + r * 0.4, r, r * 0.5, a, 0, 7); x.fill(); x.fillStyle = rnd() < 0.3 ? PAL.rb[0] : rnd() < 0.5 ? PAL.rb[1] : PAL.rb[2]; x.beginPath(); if (!PAL.rbR && rnd() < 0.3) { x.save(); x.translate(u, v); x.rotate(a); x.fillRect(-r * 1.4, -r * 0.25, r * 2.8, r * 0.5); x.restore(); } else { x.ellipse(u, v, r, r * 0.6, a, 0, 7); x.fill(); } } };
     // the edges melt away: the lower part and both ends fade to nothing, so the piece lies in the sand, not on it
     const melt = (c, gy) => { const x = c.getContext('2d'), W = c.width, H = c.height; x.globalCompositeOperation = 'destination-out'; let g = x.createLinearGradient(0, gy + PX * 0.1, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)'); x.fillStyle = g; x.fillRect(0, gy + PX * 0.1, W, H); /* ('destination-in' wipes the whole canvas outside what is drawn) */
       for (const sd of [0, 1]) { g = x.createLinearGradient(sd ? W : 0, 0, sd ? W - PX * 0.9 : PX * 0.9, 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(sd ? W - PX * 0.9 : 0, gy - PX * 0.05, PX * 0.9, H); } x.globalCompositeOperation = 'source-over'; };
     for (const zn in ZONES) { const Z = ZONES[zn]; PAL = Z; index.z[zn] = { r: [], n: [] }; for (const kind of ['r', 'n']) Z[kind].forEach(([wm, hm, items], k) => { seed = 101 + k * 37 + zn.length * 7 + (kind === 'n' ? 500 : 0); const W = wm * PX, top0 = Math.max(hm, 0.1) * PX, tallest = Math.max(...items.map(([id, , w]) => { const A = art(id); return A.h / A.w * w * PX; })), gy = Math.ceil(tallest + top0 + 12), c = mk(W, gy + PX * 1.3), x = c.getContext('2d'), ph = [rnd() * 6, rnd() * 6, rnd() * 6];
       const top = (px) => { const u = px / W, e = Math.pow(Math.max(0, Math.sin(u * 3.1416)), 0.6); return top0 * e * (0.72 + 0.16 * Math.sin(u * 9 + ph[0]) + 0.12 * Math.sin(u * 23 + ph[1])) + 3 * Math.sin(u * 61 + ph[2]); };
-      rubble(x, W, gy, wm * 5); for (const it of items.filter((q) => !q[3])) stamp(x, it[0], W / 2 + it[1] * PX, gy - top(W / 2 + it[1] * PX) * 0.9, it[2] * PX * 0.92, it[4] || (rnd() < 0.5 ? -1 : 1), 'rgba(36,84,104,0.30)');
+      rubble(x, W, gy, wm * 5 * (PAL.rbK || 1)); for (const it of items.filter((q) => !q[3])) stamp(x, it[0], W / 2 + it[1] * PX, gy - top(W / 2 + it[1] * PX) * 0.9, it[2] * PX * 0.92, it[4] || (rnd() < 0.5 ? -1 : 1), 'rgba(36,84,104,0.30)');
       mound(x, W, gy, hm, top); for (const it of items.filter((q) => q[3]).sort((a, b2) => b2[2] - a[2])) stamp(x, it[0], W / 2 + it[1] * PX, gy - top(W / 2 + it[1] * PX) * 0.55, it[2] * PX, it[4] || (rnd() < 0.5 ? -1 : 1), null);
-      rubble(x, W, gy + PX * 0.12, wm * 4); melt(c, gy); files[zn + '_' + kind + k] = c.toDataURL('image/webp', 0.9); index.z[zn][kind].push({ w: c.width, h: c.height, gy }); }); }
+      rubble(x, W, gy + PX * 0.12, wm * 4 * (PAL.rbK || 1)); melt(c, gy); files[zn + '_' + kind + k] = c.toDataURL('image/webp', 0.9); index.z[zn][kind].push({ w: c.width, h: c.height, gy }); }); }
     return { files, index }; }, { ZONES });
   let kb = 0; for (const k in res.files) { const buf = Buffer.from(res.files[k].split(',')[1], 'base64'); kb += buf.length; fs.writeFileSync(path.join(out, k + '.webp'), buf); }
   res.index.v = Date.now().toString(36); fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify(res.index)); console.log(Object.keys(res.files).length, 'pictures', Math.round(kb / 1024), 'KB'); await b.close(); })();
