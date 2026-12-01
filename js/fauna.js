@@ -41,16 +41,27 @@ const BAIT = [
   { id: 450, min: 300, max: 900, nightMin: 20, nightMax: 220, n: [25, 45] }, // glacier lanternfish
 ];
 
-// (3.0.22) the twilight's everyday animals: most of the lone fish out there are these
-// (7.3.0) the deep's ordinary animals for the dark-water fill below 2,000 m: k how much more often each is met; any: in open
-// water anywhere (else only near the floor)
-const DEEP_FILL = { 497: { k: 5, any: true }, 370: { k: 4, any: true }, 332: { k: 2, any: true }, 327: { k: 2, any: true }, 490: { k: 2 }, 489: { k: 2 }, 491: { k: 2 }, 496: { k: 4 }, 383: { k: 1 }, 493: { k: 2 } };
-// (7.3.7, owner) the sea made less uniform where it was one fish deep (docs/PLAN_7.4.md): below 1,000 m the bristlemouth
-// swarms thin out (to a fifth by 2,000 m); from 1,100 to 2,900 m the deep's rare hunters and the mid-water's better
-// fish (dragonfish, seadevil, cutthroat eel, halosaur, grenadier, sucker octopus) are met several times as often; below
-// 4,000 m the trench's own animals (abyssal snailfish, grenadier, supergiant amphipod, the great pale snailfish) grow
-// commoner toward the pit, so the deepest water is the richest
-const MID_HUNTERS = new Set([447, 453, 460, 459, 334, 474]), TRENCH_KIN = new Set([491, 493, 509, 490]);
+// (7.34.0, owner; docs/PLAN_SPAWN.md) THE LOOSE CROWD: the lone animals scattered all through the water (spawnGlimmer:
+// most of what is met below 220 m), k how much more often each is met than any other small animal there. Each is met only
+// inside its own range, so the crowd changes with depth: the twilight's lanternfish, hatchetfish and bristlemouths; from
+// 1,000 m the anglemouth and bigscale with the common hunters (viperfish, triplewart seadevil); from 2,000 m blacksmelts and
+// the sucker octopus; from 3,000 m the red prawn and fangtooth; from 4,000 m the cusk-eel, with the near-floor swimmers
+// (grenadiers, snailfish, amphipods) over the plain
+const CROWD_FILL = {
+  98: 4, 99: 4, 327: 4, 151: 4, 370: 4, 484: 4, 450: 4, 161: 4, // the twilight (as 3.0.22)
+  525: 8, 485: 2, 518: 2, 319: 2.5, 323: 2, 523: 1.5, 329: 1.5, 150: 1, 176: 1.5, 407: 1.5, // 1,000-2,000 m
+  516: 4, 474: 2, // from 2,000 m
+  497: 5, 510: 2, // from 3,000 m
+  332: 3, // from 4,000 m
+  334: 2, 333: 2, 460: 1, 459: 1, 489: 2, 490: 3, 491: 3, 493: 2.5, 496: 3, 562: 1.5, 383: 1, // near-floor swimmers
+};
+// (7.34.0, owner) the near-floor swimmers: real grenadiers, cusk-eels, snailfish, scavenging amphipods and cirrate octopuses
+// swim free above the floor, so they are met up to 500 m above it (as often as beside it in the lowest 250 m, fading to
+// none at 500 m), not only within 25 m of it
+const NEAR_FLOOR = new Set([333, 334, 460, 459, 489, 490, 491, 493, 496, 562, 383, 109, 520, 504, 505, 509, 540, 541, 539, 146, 492]);
+const floorK = (sp, above) => (!NEAR_FLOOR.has(sp.id) ? 1 : above <= 250 ? 1 : Math.max(0, 1 - (above - 250) / 250));
+// below 4,000 m the trench's own animals grow commoner toward the pit, so the deepest water is the richest (7.3.7)
+const TRENCH_KIN = new Set([491, 493, 509, 490]);
 // (7.9.12, owner) regions read from the map's profile: each kind more or less common in each, none banned. The seamount
 // (Station 7 and Dave's on its flanks) is the mid-game hunting ground; the home water eases a diver in (big animals
 // only less often); the deep plain and the trench are empty and hostile
@@ -63,31 +74,44 @@ function regionK(sp, x) {
   if (R === 'plain' || R === 'trench') return (shark || big || orca) ? 0.5 : 1;
   return 1;
 }
-function depthBoost(sp, y) {
-  if (sp.id === 327 && y > 1000) return Math.max(0.2, 1 - 0.8 * (y - 1000) / 1000);
-  if (MID_HUNTERS.has(sp.id)) return 1 + 3 * smoothstep(1100, 1600, y) * (1 - smoothstep(2400, 2900, y));
-  if (TRENCH_KIN.has(sp.id)) return 1 + 4 * smoothstep(4000, 4800, y);
-  return 1;
-}
-const FILLER = new Set([98, 99, 327, 151, 370, 484, 450, 161]);
-// (3.7.3) the height of the deep's spawning curve q^1.4 (1-q)^0.55, at its peak (q = 1.4 / 1.95)
-const DEEP_PEAK = Math.pow(1.4 / 1.95, 1.4) * Math.pow(0.55 / 1.95, 0.55);
-// (3.7.3) where an animal is usually met in this sea, for its card and the journal: not the extremes ever
-// recorded but the stretch where most of them are. A deep animal's spawning curve (see depthPref) is skewed
-// down its band, so that is roughly from a third of the way down its band to near its foot; a shallow one's is
-// its everyday band. Rounded to tidy figures.
+function depthBoost(sp, y) { return TRENCH_KIN.has(sp.id) ? 1 + 4 * smoothstep(4000, 4800, y) : 1; }
+// (7.34.0, owner; docs/PLAN_SPAWN.md) ONE RANGE PER ANIMAL. The range its journal shows is where it is met and what sets
+// its price: inside it, common (busiest through its middle and lower part); above it, now and then a stray that thins
+// fast; below it, never. A range that runs below the map's floor (5,100 m) is squeezed to end there (gameBand). RANGE sets
+// it outright for the animals the 7.34.0 pass moved, from their real records; the rest keep their everyday band (CORE,
+// or a species' own core), or for a deep animal with only its recorded extremes the stretch where most are caught
+const RANGE = {
+  98: [450, 1000], 450: [500, 1400], 327: [450, 1300], 370: [500, 2200], 176: [700, 2400], 407: [600, 3000], // twilight and its tails
+  525: [800, 2700], 485: [900, 3000], 518: [800, 2600], 319: [900, 2800], 323: [800, 2000], 523: [900, 2800], 329: [700, 2000], 150: [600, 1200],
+  516: [1800, 4800], 474: [1800, 3900], 497: [2600, 5100], 510: [2400, 4800], 332: [3600, 5100],
+  334: [900, 2800], 489: [2000, 4200], 490: [3000, 5100], 491: [4200, 5100], 493: [4200, 5100], 496: [2800, 5100], 562: [2500, 4500], 383: [2500, 5100],
+  326: [2500, 4800], 461: [2500, 4600], 513: [2000, 4200], 320: [2000, 3800], 146: [2500, 4000], 539: [2500, 4300], // deep exotics, their real depths
+  506: [3000, 4000], 508: [3500, 4500], 499: [3500, 4500], 500: [3700, 4300], 501: [4000, 5000], 498: [4000, 5000], 502: [4500, 5000], // the undocumented, in the abyss
+};
+const SEA_FLOOR = 5100, squeeze = (r) => (r[1] > SEA_FLOOR ? [r[0] * SEA_FLOOR / r[1], SEA_FLOOR] : r);
+// an animal's recorded extremes, squeezed into this sea the same way
+const REC = new Map();
+export const recOf = (sp) => { let q = REC.get(sp.id); if (!q) { q = squeeze([sp.dmin, sp.dmax]); REC.set(sp.id, q); } return q; };
+const inRec = (sp, y) => { const q = recOf(sp); return y >= q[0] && y <= q[1]; };
 export function usualDepth(sp) {
-  const kin = sp.legendOf || sp.id, day = CORE[kin] || [sp.dmin, sp.dmax], deepKind = day[0] >= 150 || sp.cat === 'Deep Sea Fish';
-  let lo = day[0], hi = day[1];
-  if (DEEP_HUNTER(sp)) { lo = Math.max(lo, 500); hi = Math.max(hi, lo + 100, Math.min(sp.dmax, 3000)); }
-  if (deepKind) { const R = rarityOf(sp); if (R && R.i >= 2) lo = Math.max(lo, 100); const a = lo + (hi - lo) * 0.33, b = lo + (hi - lo) * 0.95; lo = a; hi = b; }
-  else if (!CORE[kin] && hi > lo * 4 + 60) hi = lo + (hi - lo) * 0.6; // a wide recorded range, no everyday band: its upper part
+  const kin = sp.legendOf || sp.id;
+  let lo, hi;
+  if (RANGE[kin]) [lo, hi] = RANGE[kin];
+  else {
+    const core = CORE[kin], day = core || [sp.dmin, sp.dmax], deepKind = day[0] >= 150 || sp.cat === 'Deep Sea Fish';
+    lo = day[0]; hi = day[1];
+    if (DEEP_HUNTER(sp)) { lo = Math.max(lo, 500); hi = Math.max(hi, lo + 100, Math.min(sp.dmax, 3000)); } // (3.0.21) the deep's hunters never above 500 m, and down to 3,000 m
+    // (3.7.3) a deep animal's journal shows the stretch where most are met: from a third of the way down its band to near
+    // its foot (7.34.0: kept as it was, so no price moves but for the animals moved on purpose)
+    if (deepKind) { const R = rarityOf(sp); if (R && R.i >= 2) lo = Math.max(lo, 100); const a = lo + (hi - lo) * 0.33, b = lo + (hi - lo) * 0.95; lo = a; hi = b; }
+    else if (!core && hi > lo * 4 + 60) hi = lo + (hi - lo) * 0.6; // a wide recorded range, no everyday band: its upper part
+    [lo, hi] = squeeze([lo, hi]);
+  }
   const nice = (v) => (v < 20 ? Math.round(v) : v < 100 ? Math.round(v / 5) * 5 : v < 300 ? Math.round(v / 10) * 10 : v < 1000 ? Math.round(v / 50) * 50 : Math.round(v / 100) * 100);
   lo = nice(lo); hi = Math.max(lo + 1, nice(hi));
   return [lo, hi];
 }
 // (7.3.0) prices follow it (specimens.js depthCurve); called when this module has loaded, below
-const DEEP_QPEAK = 1.4 / 1.95; // (7.3.0) where q^1.4 (1-q)^0.55 is greatest: the deep band's busiest point
 const DEEP_HUNTER = (sp) => sp.cat === 'Deep Sea Fish' && /viper|dragon|angler|seadevil|sea devil|football|fangtooth|sabertooth|daggertooth|snaggletooth|gulper|swallower|loosejaw|barbeled|dreamer|wolftrap|fanfin|whipnose/i.test(sp.name);
 // Species that migrate up toward the surface at night and back down by day.
 const MIGRATORS = new Set([98, 99, 102, 103, 105, 148, 150, 151, 161, 88, 104, 90, 42]);
@@ -230,6 +254,7 @@ function habitatOk(sp, x, y, W) {
   const above = fl - y;
   if (above < 0.5) return false;
   if (W.rockAt(x, y, 1)) return false;
+  if (NEAR_FLOOR.has(sp.id)) return above <= 500; // (7.34.0) the near-floor swimmers rise up to 500 m off it
   switch (sp.v.hab) {
     case 'reef': return false; // reef animals appear only around a home of their own (see HOME)
     case 'floor-swim': return above < 3;
@@ -365,11 +390,11 @@ export class Fauna {
     const cands = SWIMMERS.filter((s) => {
       if (HOME[s.id]) return false; // reef and bottom animals are residents of their homes (see settle)
       if (OFFSHORE.has(s.id) && floorHere < 90) return false;           // open-ocean animals: only over deep water
-      return y >= s.dmin && y <= s.dmax && habitatOk(s, x, y, W) && climateOk(s.id, x) && this.depthPref(s, x, y, this.night) > 0; // (and in its own climate) // within what has ever been recorded (how likely: depthPref)
+      return inRec(s, y) && habitatOk(s, x, y, W) && climateOk(s.id, x) && this.depthPref(s, x, y, this.night) > 0; // (and in its own climate) // within what has ever been recorded (how likely: depthPref)
     });
     if (!cands.length) return;
     const wOf = (c) => {
-      let w = weightOf(c) * this.depthPref(c, x, y, this.night) * richK(c, y) * depthBoost(c, y) * regionK(c, x); // (7.3.7) (7.9.12: by region)
+      let w = weightOf(c) * this.depthPref(c, x, y, this.night) * richK(c, y) * depthBoost(c, y) * regionK(c, x) * floorK(c, floorHere - y); // (7.3.7) (7.9.12: by region) (7.34.0: near-floor swimmers thin above 250 m)
       if (this.bleeding && /Shark/.test(c.cat)) w *= 3;           // blood in the water
       if (this.night && /Shark/.test(c.cat)) w *= 1.6;            // sharks hunt at night
       if (c.id === 185 || c.id === 186) w *= 2.5;                 // dolphin pods are fairly common near the surface
@@ -385,7 +410,9 @@ export class Fauna {
     let tot = 0; for (const [, w] of pool) tot += w;
     let r = rng() * tot, sp = cands[0];
     for (const [c, w] of pool) { r -= w; if (r <= 0) { sp = c; break; } }
-    const n = Math.max(1, Math.min(14, Math.round((sp.v.sch || 1) * rng.range(0.35, 0.8)))); // (4.12.5) smaller groups
+    // (4.12.5) smaller groups; (7.34.0, owner) an exotic, a legend or an undocumented animal always alone; below 1,000 m
+    // nothing schools (no light to school by): two or three at most
+    const R0 = rarityOf(sp), n = R0 && R0.i >= 3 ? 1 : Math.max(1, Math.min(y > 1000 ? 3 : 14, Math.round((sp.v.sch || 1) * rng.range(0.35, 0.8))));
     const gid = this.groupId++;
     const dir = side < 0 ? 1 : -1;
     const home = homes.get(sp.id) || null, H = HOME[sp.id];
@@ -480,7 +507,7 @@ export class Fauna {
       const a = rnd() * Math.PI * 2, r = R * Math.sqrt(0.0004 + 0.9996 * rnd()), /* (7.9.22, owner) anywhere in its reach, near ones too (it never came closer than a fifth of the range: an empty ring round him) */ px = clamp(x + Math.cos(a) * r, SEA_X0 + 8, 4950), fl = W.floorAt(px), py = y + Math.sin(a) * r;
       if (py < 4 || py > fl - 4 || (W.rockAt && W.rockAt(px, py, 1.5))) continue;
       const want = rnd() < legP ? 'legendary' : 'exotic';
-      const L = SWIMMERS.filter((s) => s.len <= 4 && py >= s.dmin && py <= s.dmax && (rarityOf(s) || {}).id === want && habitatOk(s, px, py, W) && climateOk(s.id, px));
+      const L = SWIMMERS.filter((s) => s.len <= 4 && inRec(s, py) && (rarityOf(s) || {}).id === want && habitatOk(s, px, py, W) && climateOk(s.id, px));
       if (!L.length) continue;
       let tot = 0; const w = L.map((s) => { const v = this.depthPref(s, px, py, this.night) + 1e-4; tot += v; return v; }); let q = rnd() * tot, sp = L[L.length - 1]; for (let i = 0; i < L.length; i++) { q -= w[i]; if (q <= 0) { sp = L[i]; break; } }
       const ha = rnd() * Math.PI * 2, spd = 0.3 + rnd() * 0.9; out.push({ x: px, y: py, sp, rk: want, vx: Math.cos(ha) * spd, vy: Math.sin(ha) * spd * 0.25 }); // (7.9.22, owner) each swims its own way
@@ -493,7 +520,7 @@ export class Fauna {
   // edge on its own bearing and given his place as a home to swim in to and mill round. Returns the fish made
   callSchool(cam, x, y, n, exoP, legP, rnd = Math.random, skip = null) {
     const W = this.W, floor = W.floorAt(x);
-    const cands = SWIMMERS.filter((s) => !HOME[s.id] && !PREDATORS.has(s.id) && !(skip && skip(s)) && s.len <= 2 && s.id !== 188 && y >= s.dmin && y <= s.dmax && !(OFFSHORE.has(s.id) && floor < 90) && habitatOk(s, x, y, W) && climateOk(s.id, x) && this.depthPref(s, x, y, this.night) > 0);
+    const cands = SWIMMERS.filter((s) => !HOME[s.id] && !PREDATORS.has(s.id) && !(skip && skip(s)) && s.len <= 2 && s.id !== 188 && inRec(s, y) && !(OFFSHORE.has(s.id) && floor < 90) && habitatOk(s, x, y, W) && climateOk(s.id, x) && this.depthPref(s, x, y, this.night) > 0);
     if (!cands.length) return [];
     const by = { exotic: [], legendary: [], rest: [] };
     for (const c of cands) { const R = (rarityOf(c) || {}).id; (R === 'exotic' ? by.exotic : R === 'legendary' ? by.legendary : by.rest).push(c); }
@@ -536,15 +563,14 @@ export class Fauna {
     if (fl - 3 < ymin || dist(x, y, cam.x, cam.y) < 12) return;
     const pool = [];
     for (const sp of SPECIES) {
-      const filler = FILLER.has(sp.id);
-      // (7.3.0, owner) below 2,000 m the deep's ordinary animals fill the dark water too: prawns and cusk-eels anywhere,
-      // the bottom's swimmers (grenadiers, rattails, snailfish, amphipods) within 80 m of the floor; prawns most of all
-      // (7.3.6, owner) faded in from 1,400 m to full at 2,000 m: no line in the sea where the deep's animals switch on
-      const deepFill = y > 1400 && DEEP_FILL[sp.id] && (DEEP_FILL[sp.id].any || fl - y < 80 || (y > 4200 && TRENCH_KIN.has(sp.id))), fillK = smoothstep(1400, 2000, y);
-      if (!deepFill && ((!sp.v.glow && !filler) || (sp.v.hab !== 'pelagic' && !filler))) continue;
-      if (sp.len > 1 || y < sp.dmin || y > sp.dmax) continue;
+      // (7.34.0) the loose crowd (CROWD_FILL) and any other small glowing swimmer, each inside its own range; a near-floor
+      // swimmer only within 500 m of the floor
+      const k = CROWD_FILL[sp.id];
+      if (!k && !NEAR_FLOOR.has(sp.id) && (!sp.v.glow || sp.v.hab !== 'pelagic')) continue;
+      if (sp.len > 1 || !inRec(sp, y)) continue;
+      const fk = floorK(sp, fl - y); if (fk <= 0 || (NEAR_FLOOR.has(sp.id) && fl - y > 500)) continue;
       const w = this.depthPref(sp, x, y, night);
-      if (w >= 0.12) pool.push([sp, w / (0.3 + sp.len) * (filler ? 4 : 1) * (deepFill ? DEEP_FILL[sp.id].k * fillK : 1) * depthBoost(sp, y)]); // (7.3.7) the sea less uniform // the small and common first, the filler most of all
+      if (w >= 0.12) pool.push([sp, w / (0.3 + sp.len) * (k || 1) * fk * depthBoost(sp, y)]);
     }
     if (!pool.length) return;
     const pool2 = rarityShare(pool); // (7.3.0, owner) exotics 3 % of what is met, legendaries 0.05 % (it was 70 % exotic at 1,700 m)
@@ -565,47 +591,34 @@ export class Fauna {
     return 0.3 + c.len * 0.2;
   }
 
+  // (7.34.0, owner; docs/PLAN_SPAWN.md) how likely an animal is to be met at y, by its one range (usualDepth; at night a
+  // migrator's night range): inside it, busiest a little over halfway down (0.45 at its top, 1 at six tenths, 0.73 at its
+  // foot; a legend more likely the deeper, as 4.12.0); below its foot never; above its top a stray, about a tenth as
+  // likely a quarter of its top's depth higher up and almost never beyond. A deep animal rare or rarer is never met above
+  // 100 m (3.7.3), and the deep's hunters never above 450 m (3.0.21)
   depthPref(sp, x, y, night) {
     const [lo, hi] = this.depthBand(sp, x, night);
-    // (3.7.3) a deep-living animal (its everyday band starts at 150 m, or it is a deep-sea fish): never met above
-    // its band, and if it is rare or rarer, never above 100 m at all, night migrations included
-    const kin = sp.legendOf || sp.id, day = CORE[kin] || [sp.dmin, sp.dmax], deepKind = day[0] >= 150 || sp.cat === 'Deep Sea Fish';
-    if (deepKind) {
-      const R = rarityOf(sp), floorY = R && R.i >= 2 ? Math.max(100, lo - 10) : lo - Math.min(40, (hi - lo) * 0.1);
-      if (y < floorY) return 0;
+    if (y > hi) return 0;
+    if (y >= lo) {
+      const q = (y - lo) / Math.max(1, hi - lo);
+      if (rarityOf(sp) && rarityOf(sp).id === 'legendary') return 0.5 + q;
+      return 0.45 + 0.55 * Math.max(0, 1 - ((q - 0.6) / 0.6) ** 2);
     }
-    // a deep animal (one that lives from 150 m down) is never met far above its band: none of the
-    // rare strays into the shallows the records allow (no anglerfish at 130 m)
-    if (lo >= 150 && y < lo - (DEEP_HUNTER(sp) ? 20 : Math.max(50, lo * 0.25))) return 0; // (3.0.21: the deep's hunters, never above their band)
-    // (3.0.21) the deep's hunters grow commoner the deeper it is: a fifth as likely at 500 m, full from ~1,300 m, more below
-    const deepK = DEEP_HUNTER(sp) ? clamp(0.2 + (y - 500) / 1000, 0.2, 1.4) : 1;
-    if (y >= lo && y <= hi) {
-      // (3.7.3) the deep's animals are few at the top of their band, most common about seven tenths of the way
-      // down and still common near its foot; shallow animals stay best through the middle
-      if (rarityOf(sp) && rarityOf(sp).id === 'legendary') { const q = (y - lo) / Math.max(1, hi - lo); return (0.5 + q) * deepK; } // (4.12.0) a legend is three times as likely at the foot of its band as at the top
-      if (deepKind) { const q = (y - lo) / Math.max(1, hi - lo); if (q > DEEP_QPEAK) return (1 - 0.15 * (q - DEEP_QPEAK) / (1 - DEEP_QPEAK)) * deepK; return (0.08 + 0.92 * Math.pow(q, 1.4) * Math.pow(1 - q, 0.55) / DEEP_PEAK) * deepK; } // (7.3.0, owner) past its busiest it only eases a little
-      const half = Math.max(1, (hi - lo) / 2); return (0.6 + 0.4 * (1 - Math.abs(y - (lo + hi) / 2) / half)) * deepK;
-    }
-    if (deepKind && y < lo) return 0;
-    // (7.3.0, owner) below its band an animal keeps turning up all the way to the deepest it has been recorded, fading only
-    // gently (to about a third), so a fish whose band stops at 1,100 m is still met at 1,400 m; above its band it falls
-    // away quickly, as before. (Everything overlaps, so no one depth is a swarm of one kind)
-    if (y > hi) { if (y > sp.dmax) return 0; const foot = deepKind ? 0.85 : 0.6, t = (y - hi) / Math.max(50, sp.dmax - hi); return foot * (1 - 0.67 * t) * deepK; }
-    const d = lo - y, scale = Math.max(30, (hi - lo) * 0.3);
-    return 0.07 * Math.exp(-d / scale);
+    const kin = sp.legendOf || sp.id, deepKind = (CORE[kin] || [sp.dmin])[0] >= 150 || sp.cat === 'Deep Sea Fish';
+    if (deepKind && rarityOf(sp) && rarityOf(sp).i >= 2 && y < 100) return 0;
+    if (DEEP_HUNTER(sp) && y < 450) return 0;
+    return 0.5 * Math.exp(-(lo - y) / Math.max(20, lo * 0.15));
   }
-  // the depth band this animal wants to be in right now (migrators move up at night)
+  // the range this animal keeps to right now: its one range, or a night migrator's night range; never below the floor
+  // here, and the air-breathers near the top
   depthBand(sp, x, night) {
     const kin = sp.legendOf || sp.id; // (3.0.42) a Legendary giant lives where its ordinary kind does
-    const core = (night && NIGHT[kin]) || CORE[kin];
-    let lo = core ? core[0] : sp.dmin, hi = Math.min(core ? core[1] : sp.dmax, this.W.floorAt(x) - 2);
-    // (3.0.21) the deep's hunters (viperfish, dragonfish, anglers and seadevils, fangtooths, gulpers, swallowers)
-    // never come above 500 m, day or night, whatever the records allow
-    if (DEEP_HUNTER(sp)) { lo = Math.max(lo, 500); hi = Math.min(Math.max(hi, lo + 100, Math.min(sp.dmax, 3000)), this.W.floorAt(x) - 2); } // (and down as deep as each is ever found, to 3,000 m)
-    if (MIGRATORS.has(kin) && !core) {
+    let [lo, hi] = (night && NIGHT[kin]) || usualDepth(sp);
+    if (MIGRATORS.has(kin) && !NIGHT[kin] && !CORE[kin] && !RANGE[kin]) { // a migrator with no ranges of its own: up toward the surface at night
       if (night) hi = Math.min(hi, Math.max(lo + 30, 250));
       else lo = Math.max(lo, Math.min(hi - 30, 280));
     }
+    hi = Math.min(hi, this.W.floorAt(x) - 2);
     if (sp.id === 185 || sp.id === 186 || sp.id === 187) hi = Math.min(hi, 120); // air-breathers stay fairly shallow
     return [Math.max(0.8, lo), Math.max(lo + 1, hi)];
   }
@@ -929,10 +942,11 @@ export class Fauna {
       if (c.y < surf + 0.6) ay += 6;
       if (!school && !c.home) {
         if (c.sp.v.hab === 'reef' && fl - c.y > 10) ay += 1.5;
-        if ((c.sp.v.hab === 'floor-swim' || c.sp.v.hab === 'drift-low') && fl - c.y > 2.5) ay += 1.5;
-        if (c.sp.v.hab === 'demersal' && fl - c.y > 20) ay += 1;
+        if (NEAR_FLOOR.has(c.sp.id)) { if (fl - c.y > 400) ay += 1; } // (7.34.0) near-floor swimmers range up to 500 m off the floor
+        else if ((c.sp.v.hab === 'floor-swim' || c.sp.v.hab === 'drift-low') && fl - c.y > 2.5) ay += 1.5;
+        else if (c.sp.v.hab === 'demersal' && fl - c.y > 20) ay += 1;
         if (c.sp.id === 351) { const up = fl - c.y, want = c.len * 0.55; ay += up > want + 1.5 ? 2.2 : up < want ? -3 : 0; c.vx *= 0.985; } /* (7.24.0, owner) the bigfin squid hangs upright just over the floor, its arms' ends near the mud, and hardly drifts */
-        const kin = c.sp.legendOf || c.sp.id, band = (night && NIGHT[kin]) || CORE[kin] || [c.sp.dmin, c.sp.dmax];
+        const band = this.depthBand(c.sp, c.x, night); // (7.34.0) its one range
         if (c.y < band[0] - 20) ay += 2;
         if (c.y > band[1] + 20) ay -= 2;
       }

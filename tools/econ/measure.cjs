@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const N = +(process.argv[2] || 6000), CURVE = process.argv.includes('curve'), TRENCH = process.argv.includes('trench'), ORD = process.argv.includes('ord'), AT = (process.argv.find((a) => a.startsWith('at=')) || '').slice(3).split(',').filter(Boolean).map(Number); // at=255,425,...: these depths // 'curve': the income at every 150 m instead of at each sub
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
-  await p.goto('http://localhost:8765/index.html?noshell', { waitUntil: 'domcontentloaded' });
+  await p.goto('http://localhost:' + (process.env.PORT || 8765) + '/index.html?noshell', { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__earl && window.__earl.g && window.__earl.g.fauna, null, { timeout: 90000 }); await p.waitForTimeout(1500);
   const out = await p.evaluate(async ([N, CURVE, TRENCH, AT, ORD]) => {
     const S = await import('/js/specimens.js'), E = await import('/js/economy.js'), Sv = await import('/js/survey.js');
@@ -17,8 +17,9 @@ const N = +(process.argv[2] || 6000), CURVE = process.argv.includes('curve'), TR
     const rateAt = (y) => { const D = E.SUBS.map((s) => s.rated * 0.85); if (y <= D[0]) return RATE[0]; for (let i = 1; i < D.length; i++) if (y <= D[i]) return RATE[i - 1] + (RATE[i] - RATE[i - 1]) * (y - D[i - 1]) / (D[i] - D[i - 1]); return RATE[RATE.length - 1]; };
     for (let si = 0; si < DEPTHS.length; si++) {
       const y0 = DEPTHS[si], counts = new Map(); let n = 0;
-      for (const x0 of [300, 900, 1500, 2100, 4200]) {
-        const floor = F.W.floorAt(x0); if (floor < y0 + 20) continue;
+      // (7.34.0) five places spread across the water deep enough here (the old fixed places were off today's map)
+      const xs = []; for (let x = 2230; x < 4960; x += 7) if (F.W.floorAt(x) > y0 + 60) xs.push(x);
+      for (const x0 of xs.length ? [0, 1, 2, 3, 4].map((i) => xs[Math.floor((i + 0.5) * xs.length / 5)]) : []) {
         for (let k = 0; k < N / 5; k++) {
           F.list.splice(0); const cam = { x: x0, y: y0, w: 40, h: 22 }; F.trySpawn(cam, 0); if (y0 > 150) F.spawnGlimmer(cam, false); // a school or a loner, and one of the loose filler
           for (const c of F.list) { counts.set(c.sp.id, (counts.get(c.sp.id) || 0) + 1); n++; }

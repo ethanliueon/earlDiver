@@ -57,7 +57,9 @@ for (const [k, C] of Object.entries(CHESTS)) {
 // takes to earn them), so each keeps its 7.2.8 value for money; Poseidon's chest still the top. 7.2.8: crate $900, case
 // $1,700, crate3 $3,100, tea $3,800, case3 $5,000, footlocker $7,500, salvage $14,000, strongbox $15,000, expedition
 // $20,000, siren $27,000, leviathan $50,000, poseidon $100,000
-const SET_PRICE = { crate: 1400, case: 3000, crate3: 4700, tea: 8000, case3: 9000, footlocker: 20000, salvage: 36000, strongbox: 41000, expedition: 53000, siren: 179000, leviathan: 256000, poseidon: 682000 }; // (7.3.8) each moved with what is in it, at the re-measured prices; (7.3.9) again, on the slower subs' income // (owner) Poseidon $5M
+// (7.34.0) each moved again with what is in it, after the spawn pass raised the income and the gear priced from it
+// (tools: the average contents of 20,000 openings, before and after)
+const SET_PRICE = { crate: 1500, case: 3400, crate3: 5100, tea: 19000, case3: 10000, footlocker: 61000, salvage: 105000, strongbox: 136000, expedition: 158000, siren: 460000, leviathan: 690000, poseidon: 1700000 }; // (7.3.8) each moved with what is in it, at the re-measured prices; (7.3.9) again, on the slower subs' income // (owner) Poseidon $5M
 for (const [k, p] of Object.entries(SET_PRICE)) CHESTS[k].price = ITEMS['chest_' + k].price = p;
 export const chestsOf = (shop) => Object.entries(CHESTS).filter(([, c]) => c.shop === shop).map(([key, c]) => ({ key, ...c }));
 

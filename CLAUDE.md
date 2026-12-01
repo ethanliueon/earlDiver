@@ -1304,6 +1304,26 @@ last desktop build is kept on the branch `desktop-4.25.5`).
 - (7.33.3, owner) The sky's clouds are baked once into assets/sky/clouds_{high,mid,low}.png (tools/bake_clouds.cjs) and loaded,
   no longer generated at every start (the missing drop-in files were the three 404s every test reported). A painted picture of
   the same name replaces a layer.
+- (7.34.0, owner; docs/PLAN_SPAWN.md) **Who is met where, and what it pays.** One range per animal (fauna.js usualDepth: RANGE
+  for the animals moved, else the old journal range; squeezed to the 5,100 m floor): the journal's range is where it is met
+  (busiest a little over halfway down) and what sets its price; above it a rare stray, below it never. The loose crowd
+  (CROWD_FILL, spawnGlimmer: most of what is met below 220 m) turns over with depth: the twilight's lanternfish,
+  hatchetfish and bristlemouths; from 1,000 m the Veiled Anglemouth and Crested Bigscale with the common hunters (Pacific
+  Viperfish, Triplewart Seadevil, ~7-9 %); from 2,000 m the blacksmelts and the Glowing Sucker Octopus; near 3,000 m the
+  Abyssal Red Prawn and the Common Fangtooth; from about 3,600 m the Abyssal Cusk-eel; over the plain the snailfish and
+  amphipods. Near-floor swimmers (NEAR_FLOOR) are met up to 500 m off the floor, full in the lowest 250 m. Schooling
+  animals and the deep's real commons are rare, never exotic (specimens.js RARE_NOW); an exotic, legend or undocumented
+  animal always comes alone; below 1,000 m nothing schools (groups of three at most). The deep exotics have their real
+  deeper ranges and the undocumented live in the abyss (3,000-5,100 m), each in its place: they are the deep's jackpots.
+  MID_HUNTERS, the Bristlemouth's cut below 1,000 m and the old DEEP_FILL/FILLER are gone. Checked by running the fauna's
+  own update at eleven depths and counting what is in view (scratchpad lab/census.cjs). **Money**: each animal still pays
+  x3 per 1,000 m of its range's middle (no correction table: forcing a perfectly steady income bent single animals' prices
+  out of order, so it was dropped). The income rose (the deep's commons now count as everyday catches), so, as the rule says,
+  everything priced in hours was re-priced to keep its hours: ORD_INCOME (exotics and legends) and INCOME_PER_HOUR
+  re-measured; the subs keep the hours each cost (1.0-4.0 of the one before's: refit $550 ... full-ocean $1.6M); rare,
+  exotic and legendary gear moved with the subs' income (items.js REMAP); quest pay moved; each chest moved with the
+  average worth of what is in it. tools/econ/measure.cjs samples places over today's map (its fixed places were off it).
+  Traps' prices (half a typical haul) were not re-measured.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

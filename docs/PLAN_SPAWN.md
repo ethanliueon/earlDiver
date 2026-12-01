@@ -1,4 +1,4 @@
-# Who you meet, and what it pays (planned with the owner after 7.33.2; not built, waiting for a go)
+# Who you meet, and what it pays (planned with the owner after 7.33.2; built in 7.34.0, see CLAUDE.md for what changed in the money)
 
 The real ocean decides **who** is met and in what proportions; the game decides **how many** and **what each pays**.
 Income = animals met per minute x caught x price. Value per animal is the engine of progression; realism shapes the mix.

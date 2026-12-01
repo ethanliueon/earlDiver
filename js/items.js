@@ -502,7 +502,7 @@ for (const it of Object.values(ITEMS)) {
 // hour of the work subs', exotic one to two hours at research depth, legendary three to five hours of the deepest sub's
 // (7.3.8, owner) the same rule on the re-measured income (tools/econ/measure.cjs): rare half an hour of the work subs', exotic
 // an hour and a half of the research sub's to two of the deep research sub's, legendary three to five hours of the deepest's
-{ const REMAP = { uncommon: [[300, 1000], [400, 1200]], rare: [[1000, 2000], [2100, 4600]], exotic: [[8000, 30000], [24000, 78000]], legendary: [[54000, 90000], [1070000, 1790000]] }; // (7.3.9) on the slower subs' income
+{ const REMAP = { uncommon: [[300, 1000], [400, 1200]], rare: [[1000, 2000], [2500, 5600]], exotic: [[8000, 30000], [64000, 292000]], legendary: [[54000, 90000], [2420000, 4050000]] }; // (7.3.9) on the slower subs' income; (7.34.0) moved with the income re-measured after the spawn pass (rare x1.21, exotic x2.7-3.7, legendary x2.26: the same hours as before)
   const nice = (p) => (p < 1000 ? Math.round(p / 10) * 10 : p < 10000 ? Math.round(p / 100) * 100 : p < 1e6 ? Math.round(p / 1000) * 1000 : Math.round(p / 50000) * 50000);
   for (const it of Object.values(ITEMS)) { const R = REMAP[it.rarity]; if (!R || !(it.price > 0)) continue;
     const [[a, b], [c, d]] = R, t = Math.min(1, Math.max(0, Math.log(it.price / a) / Math.log(b / a)));

@@ -150,10 +150,13 @@ const LEG_VALUE = {"54":96000,"100":135000,"101":134000,"104":97000,"105":136000
 export const LEG_PHOTO = { 77: 70000, 87: 85000, 86: 95000, 476: 100000, 88: 110000, 351: 115000, 149: 125000, 184: 130000, 350: 140000 };
 // (3.7.0) the list price: it sets the rarity tier (and how often the animal is met) and nothing else now
 const BASE_CACHE = new Map();
+// (7.34.0, owner; docs/PLAN_SPAWN.md) schooling animals are never exotic, and nor are the deep's real commons (the most
+// caught animals in deep trawls): listed at a rare's price, so their tier is rare and they are met as the crowd
+const RARE_NOW = { 525: 32, 519: 40, 545: 45, 546: 40, 516: 34, 518: 34, 520: 45, 319: 50, 510: 45, 523: 40, 329: 40, 150: 55, 323: 45 };
 export function basePrice(sp) {
   let p = BASE_CACHE.get(sp.id);
   if (p !== undefined) return p;
-  p = PRICE[sp.id] !== undefined ? PRICE[sp.id] : formulaPrice(sp);
+  p = RARE_NOW[sp.id] ?? (PRICE[sp.id] !== undefined ? PRICE[sp.id] : formulaPrice(sp));
   if (isDeep(sp)) p = Math.max(30, p); // nothing from the deep is common
   if (LEGENDARY.has(sp.id)) p = LEG_PRICE[sp.id] || 30000;
   else if (!isTagOnly(sp)) p = Math.min(EXOTIC_CAP, p);
@@ -216,8 +219,8 @@ export const depthMultOf = (sp) => depthCurve(midDepth(sp)); // (7.3.0) for phot
 // the first submersible's): an exotic about an hour of it, a legend about fifteen. The deeper, the more dangerous and
 // slower to reach, so the jackpots grow as steeply as the water's pay. Within that, an exotic's size and place in its
 // tier move it by -25 % to +35 %
-export const ORD_INCOME = [[255, 400], [450, 2200], [750, 4800], [1050, 6200], [1350, 8000], [1650, 12500], [1950, 19500], [2250, 28500],
-  [2550, 45000], [2850, 70000], [3000, 110000], [3300, 230000], [3600, 320000], [3900, 365000], [4200, 420000], [4500, 485000], [4800, 735000], [5100, 900000]];
+export const ORD_INCOME = [[255, 530], [450, 2200], [750, 5600], [1050, 8400], [1350, 13000], [1650, 20000], [1950, 33000], [2250, 53000],
+  [2550, 91000], [2850, 140000], [3000, 210000], [3300, 270000], [3600, 330000], [3900, 390000], [4200, 490000], [4500, 650000], [4800, 850000], [5100, 1000000]]; // (7.34.0) measured again after the spawn pass, smoothed
 export function ordIncome(y) {
   const T = ORD_INCOME; if (y <= T[0][0]) return T[0][1];
   for (let i = 1; i < T.length; i++) if (y <= T[i][0]) { const [a, pa] = T[i - 1], [b, pb] = T[i], t = (y - a) / (b - a); return pa * Math.pow(pb / pa, t); }

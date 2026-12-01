@@ -67,12 +67,12 @@ const payK = (P) => 0.35 + (playerLevel(P) - 1) * 0.13;
 const KINDS = {
   // (7.3.0, economy v2) each tier pays a quarter to a full hour of the income at the depth it asks for (docs/PLAN_7.4.md);
   // (7.3.8) moved with the re-measured income; (7.3.9) again, with the slower subs'
-  catch: (r) => ({ n: [25, 50, 100, 200][r], pay: [50, 450, 1700, 7600][r], text: (q) => `Catch ${q.n} animals` }),
-  deep: (r) => ({ d: [100, 200, 600, 1500][r], n: [1, 2, 3, 3][r], pay: [90, 910, 3900, 15800][r], // (4.0.0) the deep pays most
+  catch: (r) => ({ n: [25, 50, 100, 200][r], pay: [70, 950, 2100, 14700][r], text: (q) => `Catch ${q.n} animals` }),
+  deep: (r) => ({ d: [100, 200, 600, 1500][r], n: [1, 2, 3, 3][r], pay: [130, 1900, 4700, 30600][r], // (4.0.0) the deep pays most; (7.34.0) all quest pay moved with the re-measured income
     text: (q) => `Catch ${q.n > 1 ? q.n + ' animals' : 'an animal'} below ${q.d} m` }),
-  sell: (r) => ({ n: [450, 2000, 9000, 45000][r], pay: [30, 370, 1600, 7300][r], text: (q) => `Sell ${money(q.n, false)} of catch` }),
-  photo: (r) => ({ n: [1, 3, 6, 12][r], pay: [50, 480, 1600, 6900][r], text: (q) => `Photograph ${q.n} new species` }),
-  tag: (r) => ({ n: [1, 2, 4, 8][r], pay: [60, 530, 2000, 8200][r], text: (q) => `Tag ${q.n} animal${q.n > 1 ? 's' : ''}` }),
+  sell: (r) => ({ n: [450, 2000, 9000, 45000][r], pay: [45, 780, 1900, 14200][r], text: (q) => `Sell ${money(q.n, false)} of catch` }),
+  photo: (r) => ({ n: [1, 3, 6, 12][r], pay: [70, 1000, 1900, 13400][r], text: (q) => `Photograph ${q.n} new species` }),
+  tag: (r) => ({ n: [1, 2, 4, 8][r], pay: [90, 1100, 2400, 15900][r], text: (q) => `Tag ${q.n} animal${q.n > 1 ? 's' : ''}` }),
   species: (r, rnd, P) => {
     const deep = [60, 250, 700, 1600][r];
     // (4.0.0) never a legendary (they are met, not ordered) nor an undocumented one

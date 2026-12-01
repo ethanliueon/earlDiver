@@ -24,17 +24,19 @@ export const FINS = [
 // (7.3.9, owner) the subs are not fast: the best goes 2.5 times the first, each step about 14 % quicker, and none sinks
 // or climbs faster than it drives (no ballast of its own: sinking is the sub's own speed)
 // (7.3.8, owner) prices re-set from the measured income: each 1, 1.5, 2, 2.5, 3, 4, 5 hours of the one before's
+// (7.34.0) re-set again after the spawn pass raised the income: each keeps the hours it cost before (1.0, 1.5, 1.8, 2.3, 2.8,
+// 3.8 and 4.0 hours of the one before's income, measured with tools/econ/measure.cjs)
 export const SUBS = [
   // (4.14.0) each sub comes with everything built in: speed, sink and rise (+10 % a step, compounding), the
   // chambers' rating and the open tank; there are no separate upgrades for them
   { name: 'Б-7 bathyscaphe', rated: 300, crush: 1.6, o2: 170, speed: 1, ballast: 0, rating: 300, tank: 3, price: 0 },
-  { name: 'Б-7М refit', rated: 500, crush: 1.55, o2: 180, speed: 1.14, ballast: 0, rating: 500, tank: 5, price: 370 },
-  { name: 'Work submersible', rated: 900, crush: 1.5, o2: 195, speed: 1.3, ballast: 0, rating: 900, tank: 7, price: 2800 },
-  { name: 'Heavy work submersible', rated: 1300, crush: 1.45, o2: 210, speed: 1.48, ballast: 0, rating: 1300, tank: 9, price: 10000 }, // (7.3.0) $12,000 was under an hour of the work sub's income
-  { name: 'Research submersible', rated: 1900, crush: 1.38, o2: 225, speed: 1.69, ballast: 0, rating: 1900, tank: 12, price: 19000 },
-  { name: 'Deep research submersible', rated: 2500, crush: 1.32, o2: 240, speed: 1.92, ballast: 0, rating: 2500, tank: 15, price: 47000 },
-  { name: 'Titanium research submersible', rated: 3300, crush: 1.28, o2: 260, speed: 2.19, ballast: 0, rating: 3300, tank: 19, price: 155000 },
-  { name: 'Full-ocean-depth submersible', rated: 4500, crush: 1.25, o2: 280, speed: 2.5, ballast: 0, rating: 4500, tank: 24, price: 420000 },
+  { name: 'Б-7М refit', rated: 500, crush: 1.55, o2: 180, speed: 1.14, ballast: 0, rating: 500, tank: 5, price: 550 },
+  { name: 'Work submersible', rated: 900, crush: 1.5, o2: 195, speed: 1.3, ballast: 0, rating: 900, tank: 7, price: 5900 },
+  { name: 'Heavy work submersible', rated: 1300, crush: 1.45, o2: 210, speed: 1.48, ballast: 0, rating: 1300, tank: 9, price: 11000 }, // (7.3.0) $12,000 was under an hour of the work sub's income
+  { name: 'Research submersible', rated: 1900, crush: 1.38, o2: 225, speed: 1.69, ballast: 0, rating: 1900, tank: 12, price: 34000 },
+  { name: 'Deep research submersible', rated: 2500, crush: 1.32, o2: 240, speed: 1.92, ballast: 0, rating: 2500, tank: 15, price: 120000 },
+  { name: 'Titanium research submersible', rated: 3300, crush: 1.28, o2: 260, speed: 2.19, ballast: 0, rating: 3300, tank: 19, price: 550000 },
+  { name: 'Full-ocean-depth submersible', rated: 4500, crush: 1.25, o2: 280, speed: 2.5, ballast: 0, rating: 4500, tank: 24, price: 1600000 },
 ];
 export const SUB_TIERS = SUBS; // (old name)
 // No hull survives the bottom of the pit (5,100 m): she always goes before 5,080 m.
@@ -96,7 +98,7 @@ export const PATCH_PRICE = 25;      // +40 % hull integrity
 export const HOSPITAL_SHARE = 0.10;  // a death costs this share of cash...
 // (7.3.0, economy v2) ...but never more than half an hour of what his submersible earns (measured, docs/PLAN_7.4.md)
 // (7.3.8) measured with tools/econ/measure.cjs (each sub at its working depth; exotics in, legends out)
-export const INCOME_PER_HOUR = [372, 1859, 5089, 7586, 15775, 38778, 84183, 357556]; // (7.3.9) re-measured with the slower subs
+export const INCOME_PER_HOUR = [545, 3892, 6160, 14735, 42307, 145073, 399486, 807338]; // (7.3.9) re-measured with the slower subs; (7.34.0) again, after the spawn pass
 export const hospitalCap = (P) => Math.round(0.5 * INCOME_PER_HOUR[Math.max(0, Math.min(7, lv(P, 'depth')))]);
 // a replacement sub after an implosion: built to the same rating, a share of what it cost
 export function replacementPrice(P) {
