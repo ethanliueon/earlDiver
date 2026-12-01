@@ -1,6 +1,8 @@
 # The animals: solid, lit, moving as they do (owner, 7.13.5; Fable)
 
-Status (7.15.0): passed on the owner's phone (150 fish: 59 frames a second, against 5 drawn live the old way) and in the
+Status (8.0.0): every animal is drawn by this renderer everywhere (the sea, the rooms, the journal, the aquarium, piles
+and dead ones); fins, long bodies, pumping bells and comb rows move by kind; far living lights are in. Currents are not
+built (a change to play: the owner's call). Earlier status (7.15.0): passed on the owner's phone (150 fish: 59 frames a second, against 5 drawn live the old way) and in the
 game's tank room (js/a3d*.js). The sea, the journal and the aquarium still draw the old way. The first test: Branch `claude/fish-lab`, page `lab/index.html` (opened on the phone:
 https://raw.githack.com/ethanliueon/earlDiver/claude/fish-lab/lab/index.html). Nothing here ships until the owner has
 judged the look and the phone has given its numbers.

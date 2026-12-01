@@ -6,6 +6,7 @@
 // The size it shows can be set back to any level reached (the level stays). Pearls top up points: 1 pearl for 10.
 import { SPECIES_BY_ID } from './species.js';
 import { drawSpecies, fittedIcon, speciesBox } from './creatures_draw.js';
+import { drawAs } from './a3d.js'; // (8.0.0)
 import { RARITY } from './item_data.js';
 import { rarityOf } from './specimens.js';
 import {
@@ -96,7 +97,7 @@ export function openPetFeed(ctx) {
   function drawCreature(s, cx, cy, L, dir, phase, rot = 0, swim = 1) {
     x.setTransform(dpr, 0, 0, dpr, 0, 0); x.globalAlpha = x.globalAlpha; x.save(); x.translate(cx, cy); x.rotate(rot); if (dir > 0) x.scale(-1, 1);
     const bb = speciesBox(s); x.translate(-(bb.x0 + bb.w / 2) * L, -(bb.y0 + bb.h / 2) * L);
-    try { drawSpecies(x, s, L, phase, swim, 0); } catch (e) { /* skip */ }
+    try { drawAs(x, s, L, phase, swim, 0); } catch (e) { /* skip */ }
     x.restore();
   }
   function step(dt, t) {
@@ -144,7 +145,7 @@ export function openPetFeed(ctx) {
     const base = Math.min(w * 0.26, h * 0.4 / Math.max(0.3, B.h / B.w)), gk = ease(clamp((k - 0.2) / 0.4, 0, 1)), sc = Math.pow(PET_GROW, G.from + (G.to - G.from) * gk) / Math.pow(PET_GROW, MAX_LEVEL) * 1.25;
     gx.save(); gx.globalAlpha = dark; gx.translate(w / 2, h * 0.46);
     const gl = gx.createRadialGradient(0, 0, 0, 0, 0, base * sc * 0.9); gl.addColorStop(0, 'rgba(232,220,180,0.22)'); gl.addColorStop(1, 'rgba(232,220,180,0)'); gx.fillStyle = gl; gx.fillRect(-w, -h, w * 2, h * 2);
-    gx.scale(-1, 1); const L = base * sc; gx.translate(-(B.x0 + B.w / 2) * L, -(B.y0 + B.h / 2) * L); try { drawSpecies(gx, sp, L, t * 1.5, 0.6, 0); } catch (e) { /* skip */ } gx.restore();
+    gx.scale(-1, 1); const L = base * sc; gx.translate(-(B.x0 + B.w / 2) * L, -(B.y0 + B.h / 2) * L); try { drawAs(gx, sp, L, t * 1.5, 0.6, 0); } catch (e) { /* skip */ } gx.restore();
     gx.save(); gx.globalAlpha = clamp((k - 0.45) / 0.1, 0, 1) * dark; gx.textAlign = 'center'; gx.fillStyle = '#efe8d2'; gx.font = '600 30px "Barlow Semi Condensed", sans-serif'; gx.fillText(`Level ${G.to}`, w / 2, h * 0.84);
     gx.font = '600 24px "Barlow Semi Condensed", sans-serif'; for (let i = 0; i < MAX_LEVEL; i++) { gx.fillStyle = i < G.to ? '#f0d488' : 'rgba(230,222,198,0.22)'; gx.fillText('★', w / 2 + (i - (MAX_LEVEL - 1) / 2) * 26, h * 0.84 + 30); } gx.restore();
     if (G.t >= T) { growFx = null; grow.hidden = true; foot(); }

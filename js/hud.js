@@ -1,7 +1,7 @@
 // (7.36.1) The HUD, drawn on its own canvas over the scene (the dread filters never touch it): the anglerfish plate
 // (hud_plate.js), the depth, radar and pressure column, the left menu's tiles, the action arc and its skill buttons,
 // prompts and the marked eye. Drawn by main.js each frame; presses on its buttons come back through touch.js and input.js.
-import { perf as A3D_PERF } from './a3d.js';
+import { perf as A3D_PERF, drawAs } from './a3d.js';
 import { uiUnit } from './settings.js';
 import { depthUnit } from './units.js';
 import { drawBagIcon, drawTankIcon, drawChamberIcon } from './coin_art.js';
@@ -274,7 +274,7 @@ export class Hud {
       const P2 = this.bagPop; if (P2 && SPECIES_BY_ID[P2.sp.id]) { P2.t += dt; const k = P2.t < 0.25 ? P2.t / 0.25 : P2.t > 1.6 ? Math.max(0, 1 - (P2.t - 1.6) / 0.4) : 1;
         if (k <= 0) this.bagPop = null; else { ctx.shadowBlur = 0; ctx.globalAlpha = k; ctx.translate(x0 + sz + 8 * s + tw + 34 * s, wy); ctx.scale(0.8 + 0.2 * k, 0.8 + 0.2 * k);
           // (7.7.2, owner) centred on the bag's line by what the drawing covers: a jelly's bell no longer rides above it
-          try { const sp2 = SPECIES_BY_ID[P2.sp.id], B = speciesBox(sp2), L2 = Math.min(44 * s, 30 * s / Math.max(0.05, B.h)) / 1; ctx.translate(-(B.x0 + B.w / 2) * L2, -(B.y0 + B.h / 2) * L2); drawSpecies(ctx, sp2, L2, g.time * 2, 1, 0); } catch (err) { /* only the count, then */ } } }
+          try { const sp2 = SPECIES_BY_ID[P2.sp.id], B = speciesBox(sp2), L2 = Math.min(44 * s, 30 * s / Math.max(0.05, B.h)) / 1; ctx.translate(-(B.x0 + B.w / 2) * L2, -(B.y0 + B.h / 2) * L2); drawAs(ctx, sp2, L2, g.time * 2, 1); } catch (err) { /* only the count, then */ } } }
       ctx.restore();
       if (this.hots) this.hots.push({ x: (x0 + this.safeL) * (window.innerWidth / this.c.width), y: (wy - sz / 2 + this.safeT) * (window.innerWidth / this.c.width), w: (sz + 8 * s + tw) * (window.innerWidth / this.c.width), h: sz * (window.innerWidth / this.c.width), key: 'b' }); // a tap opens the bag
     }

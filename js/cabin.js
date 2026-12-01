@@ -14,6 +14,7 @@ import { promptHtml } from './fittings.js';
 import { drawEarl } from './earl_draw.js';
 import { clamp, TAU } from './util.js';
 import { drawSpecies } from './creatures_draw.js';
+import { drawAs } from './a3d.js'; // (8.0.0) the cabin's tank shows the new paintings
 import { SPECIES_BY_ID } from './species.js';
 
 // positions across the room, in screen widths: the room is wider than the screen (2.5.0) and the view
@@ -412,7 +413,7 @@ export class Cabin {
         const span = tw / 2 - L * 0.7, ph = t * (0.12 + (i % 4) * 0.03) + i * 1.7, xq = Math.sin(ph), dir = Math.cos(ph) >= 0 ? 1 : -1;
         const fy = dead ? gt + 10 * k : gt + gh * (0.22 + ((i * 0.37) % 0.6)) + Math.sin(t * 0.7 + i) * 3 * k;
         ctx.save(); ctx.translate(tx + xq * span, fy); if (dir > 0) ctx.scale(-1, 1); if (dead) ctx.rotate(Math.PI);
-        try { drawSpecies(ctx, sp, L, t * 2 + i, dead ? 0 : 0.8, 0); } catch (e) { /* a shape that cannot be drawn this small */ }
+        try { drawAs(ctx, sp, L, t * 2 + i, dead ? 0 : 0.8, 0); } catch (e) { /* a shape that cannot be drawn this small */ }
         ctx.restore();
       });
       ctx.fillStyle = 'rgba(230,245,255,0.35)'; for (let i = 0; i < 7; i++) { const bx = tx + tw * 0.4 + Math.sin(t * 2 + i) * 2 * k, by = gb - ((t * 30 * k + i * 23 * k) % gh); ctx.beginPath(); ctx.arc(bx, by, (1.2 + (i % 3) * 0.6) * k, 0, TAU); ctx.fill(); } // the air stone's bubbles

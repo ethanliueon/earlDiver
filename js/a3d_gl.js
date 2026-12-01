@@ -22,12 +22,15 @@ const VS = `
 attribute vec3 aPos; attribute vec3 aNrm; attribute vec2 aUV; attribute vec2 aAux; // aAux: x = place along the body 0 nose .. 1 tail (for the swim wave), y = flutter weight (a fin's free edge)
 uniform mat4 uModel, uVP; uniform vec4 uSwim; // phase, amplitude at the tail, at the head, wave number
 uniform vec4 uMot, uUVr; uniform vec3 uSplit, uCen; /* (7.25.0) uMot: [how this kind moves (0 the fish's wave, 1 a jet, 2 walking legs, 3 creeping, 4 an umbrella), how far, how fast, its own clock]; uSplit: the line beyond which its arms (web, legs) lie [nx, ny, d]; uCen: its body's middle and how far it rocks */
-uniform float uBend, uFlut, uPulse, uLoose, uWing, uVert, uShell, uFin, uFinT; /* (fish-motion) uShell: a painted body, whose normal's x, y carry the way out from the body across a thin part; uFin: how far a fin's rays lean and ripple from their roots (0: the older ripple); uFinT: the fins' own clock */ /* (7.24.0) uVert: the swimming wave runs up and down (a dolphin, a whale), not side to side */ uniform vec2 uRip, uBell; uniform mediump float uTime;    // a turn's curl; time; fin flutter; a squid mantle's breathing
+uniform vec3 uPump; /* (8.0.0) a bell or barrel at the animal's head end that pumps: [how far it draws in, how fast, how far along the body it reaches] */ uniform float uBend, uFlut, uPulse, uLoose, uWing, uVert, uShell, uFin, uFinT; /* (fish-motion) uShell: a painted body, whose normal's x, y carry the way out from the body across a thin part; uFin: how far a fin's rays lean and ripple from their roots (0: the older ripple); uFinT: the fins' own clock */ /* (7.24.0) uVert: the swimming wave runs up and down (a dolphin, a whale), not side to side */ uniform vec2 uRip, uBell; uniform mediump float uTime;    // a turn's curl; time; fin flutter; a squid mantle's breathing
 varying vec3 vN, vP, vL; varying vec2 vUV; varying float vSide;
 void main() {
   vec3 p = aPos, n = aNrm; float u = aAux.x; vec2 fd = vec2(0.0); if (uShell > 0.5) { fd = aNrm.xy; n = vec3(0.0, 0.0, aNrm.z); } vec3 n0 = n;
   // (7.22.2) a jellyfish's bell: its upper part draws in and opens again (uBell: how far, how fast)
   p.x *= 1.0 - uBell.x * (0.5 + 0.5 * sin(uTime * uBell.y)) * smoothstep(-0.10, 0.20, aPos.y);
+  // (8.0.0) a jelly painted side on (its bell leading, its arms trailing) and a salp: the bell or barrel draws in quickly
+  // and opens slowly, and the animal slips forward on each stroke
+  if (uPump.x > 0.0) { float pk = fract(uTime * uPump.y * 0.159), sq = smoothstep(0.0, 0.22, pk) * (1.0 - smoothstep(0.22, 0.95, pk)), pw = 1.0 - smoothstep(uPump.z * 0.5, uPump.z, u); p.yz *= 1.0 - uPump.x * sq * pw; p.x += uPump.x * 0.10 * sq; }
   // (7.25.0, owner: "all of them are kind of undulating") an animal that is not a fish does not swim with a fish's wave.
   // 1 a jet (octopus, squid, cuttlefish, nautilus): the mantle squeezes fast and fills slowly; on the squeeze the arms are
   //   drawn together behind it and it surges, on the glide they spread a little and sway, lagging; a nautilus also rocks
@@ -87,7 +90,7 @@ void main() {
 const FS = `
 precision mediump float;
 varying vec3 vN, vP, vL; varying vec2 vUV; varying float vSide;
-uniform float uMode, uTime, uFlash, uTwo, uCaus, uFog, uAlpha, uDetail, uHaze, uRim, uLod; uniform vec3 uGlow; /* (7.24.0) uGlow: the light organs' own life: x how bright their rare moments are, y a sweep's place along the body (0 nose .. 1 tail, under 0 none), z a startle's flash */ /* uLod: 0 near (everything), 1 middle (no surface net of light), 2 far (see below) */ /* (7.17.1) uHaze: how much water lies between it and the eye; uRim: the water's colour taken at its turning edges */ // uDetail: 0 a speck on screen .. 1 large (fine relief and glints only show on a large animal: small, they flicker)
+uniform float uComb; /* (8.0.0) a comb jelly's rows: how strongly light runs down them in colours */ uniform float uMode, uTime, uFlash, uTwo, uCaus, uFog, uAlpha, uDetail, uHaze, uRim, uLod; uniform vec3 uGlow; /* (7.24.0) uGlow: the light organs' own life: x how bright their rare moments are, y a sweep's place along the body (0 nose .. 1 tail, under 0 none), z a startle's flash */ /* uLod: 0 near (everything), 1 middle (no surface net of light), 2 far (see below) */ /* (7.17.1) uHaze: how much water lies between it and the eye; uRim: the water's colour taken at its turning edges */ // uDetail: 0 a speck on screen .. 1 large (fine relief and glints only show on a large animal: small, they flicker)
 uniform vec3 uCam, uLamp, uLampCol, uAmbTop, uAmbLow, uWater, uColA, uColB, uColC;
 uniform sampler2D uTex, uNrm;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -136,6 +139,10 @@ void main() {
   } else if (uMode < 2.5) {     // a painted animal: its picture, its own surface relief
     vec4 t = texture2D(uTex, vUV, -0.9); if (t.a < 0.06) discard; /* (7.18.2, owner: thin, almost clear fins) a part painted part see-through stays so: its alpha becomes coverage (below), no longer cut at a half */ /* (7.17.0) a step sharper than the mip the size asks for: small in the sea, its marks blurred away */
     alb = t.rgb / max(t.a, 0.06); a = smoothstep(0.06, 0.92, t.a);
+    // (8.0.0) a comb jelly does not pulse: it rows with eight lines of beating plates, and the beat shows as bands of
+    // colour running down each line (light split by the plates). The painted rows are its palest marks; the colour is laid
+    // only on them, in waves that travel tailward, most of each row dark at any moment.
+    if (uComb > 0.0) { float lum = dot(alb, vec3(0.333)), sat = max(alb.r, max(alb.g, alb.b)) - min(alb.r, min(alb.g, alb.b)); float cm = smoothstep(0.40, 0.72, lum) * (1.0 - smoothstep(0.22, 0.55, sat)); float cp = vUV.y * 24.0 + vUV.x * 7.0 - uTime * 3.0; vec3 rb = 0.55 + 0.45 * cos(6.2831 * (cp * 0.11 + vec3(0.0, 0.33, 0.67))); alb = mix(alb, rb, cm * uComb * pow(0.5 + 0.5 * sin(cp), 3.0)); }
     if (uLod < 1.5) { /* (7.17.2, owner) far: the picture on the body's plain shape, no fine relief, sheen or light organs to work out */
     vec3 nm = texture2D(uNrm, vUV).xyz * 2.0 - 1.0; nm.xy *= uDetail; nm = normalize(nm);
     // the relief is painted for the near side; the far side is its mirror

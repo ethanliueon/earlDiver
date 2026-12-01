@@ -59,6 +59,7 @@ import { isTestStore } from './purchases.js';
 import { ACH, STARS, achStars, achReady, achValue, achReadyCount } from './achievements.js';
 import { startTitleArt } from './title_art.js'; // (7.0.0) the name as artwork // (6.9.0) the Test tab, behind ?dev
 import { tankPicture, tankZoom } from './journal_tank.js';
+import { drawAs } from './a3d.js'; // (8.0.0) the specimen tank shows the animal's new painting
 // (7.2.8) the name plate's pencil: a turned, lit object like every item (hexagonal barrel, one face lit, one in shade,
 // a bronze ferrule, a rust eraser, the shaved wood and its lead), small, at the plate's end
 const PENCIL = `<svg class="cr-pen" viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-45 20 20)"><path d="M6 17h22v3H6z" fill="#d6ccb0"/><path d="M6 20h22v3H6z" fill="#a69a7a"/><path d="M6 16.6h22" stroke="#efe6cc" stroke-width="0.8"/><path d="M3.5 17h3v6h-3z" fill="#9a7848"/><path d="M3.5 18.2h3M3.5 21.6h3" stroke="#5e4a2c" stroke-width="0.6"/><path d="M1 17.4h2.6v5.2H1z" fill="#8a4e3a"/><path d="M28 17l6 3-6 3z" fill="#c4a476"/><path d="M28 20l6 0-6 3z" fill="#9c8058"/><path d="M32.4 19.2l2.6 0.8-2.6 0.8z" fill="#2a2824"/></g></svg>`;
@@ -1216,7 +1217,7 @@ export class UI {
     x.scale(-face, Math.abs(flipY) < 0.08 ? 0.08 * Math.sign(flipY || 1) : flipY);
     x.translate(-(B.x0 + B.w / 2) * L, -(B.y0 + B.h / 2) * L);
     if (dead) x.filter = 'saturate(0.35) brightness(0.8)'; else if (dyingNow) x.filter = 'saturate(0.55)'; else if (stressed) x.filter = 'saturate(0.8)';
-    try { drawSpecies(x, A.sp, L, dead ? 0 : t * (dyingNow ? 0.4 : stressed ? 0.8 : 1.4), dead ? 0 : dyingNow ? 0.15 : stressed ? 0.35 : 0.6, 0); if (dead) xEyes(x, L, A.sp); } catch (e) { /* the empty tank, then */ }
+    try { drawAs(x, A.sp, L, dead ? 0 : t * (dyingNow ? 0.4 : stressed ? 0.8 : 1.4), dead ? 0 : dyingNow ? 0.15 : stressed ? 0.35 : 0.6, 0); if (dead) xEyes(x, L, A.sp); } catch (e) { /* the empty tank, then */ }
     x.filter = 'none';
     x.restore();
     // the glass walls: a sheen, then thick green-edged glass at each side with a silicone bead in the corner

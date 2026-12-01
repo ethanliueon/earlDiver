@@ -526,7 +526,7 @@ export class TankRoom {
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.sin(this.t * 9) * 0.12);
     if (d.s.cond <= 0.05) ctx.scale(1, -1);
     ctx.globalAlpha = tgt ? 1 : 0.85;
-    drawSpecies(ctx, sp, L, this.t * 2, d.s.cond > 0.05 ? 1 : 0, 0);
+    A3D.drawAs(ctx, sp, L, this.t * 2, d.s.cond > 0.05 ? 1 : 0, 0);
     ctx.restore();
   }
 
@@ -901,7 +901,7 @@ export class TankRoom {
       const x = P.x + P.w * (0.15 + ((i * 0.37) % 0.7)), y = P.y - 10 - (i % 3) * 14 - Math.floor(i / 3) * 6;
       this.pileFish.push({ s, x, y, L });
       ctx.save(); ctx.translate(x, y); ctx.rotate((i % 2 ? -0.18 : 0.22) + (dead ? 0 : Math.sin(t * 6 + i * 3) * 0.06 * (Math.sin(t * 0.7 + i) > 0.6 ? 1 : 0)));
-      ctx.scale(i % 2 ? -1 : 1, dead ? -1 : 1); drawSpecies(ctx, sp, L, 0, 0, 0); if (dead) xEyes(ctx, L, sp); ctx.restore();
+      ctx.scale(i % 2 ? -1 : 1, dead ? -1 : 1); A3D.drawAs(ctx, sp, L, 0, 0, 0); if (dead) xEyes(ctx, L, sp); ctx.restore();
     });
     // the mesh over the top of it all
     ctx.save(); ctx.clip(hp); ctx.strokeStyle = 'rgba(150,170,150,0.45)'; ctx.lineWidth = 1;
@@ -1038,8 +1038,8 @@ export class TankRoom {
       this.bagFish.push({ i, x: hk.x - 8 + x, y: hk.y + 8 + y, L });
       if (this.drag && this.drag.s === s) return; // in hand
       ctx.save(); ctx.translate(x, y);
-      if (dead) { ctx.rotate(0.25); ctx.scale(i % 2 ? 1 : -1, -1); drawSpecies(ctx, sp, L, 0, 0, 0); xEyes(ctx, L, sp); }
-      else { const vit = clamp(s.cond, 0, 1), tw = Math.sin(this.t * lerp(2, 9, vit) + i * 2) * lerp(0.02, 0.18, vit); ctx.rotate((i % 2 ? -0.3 : 0.3) + tw); ctx.scale(i % 2 ? -1 : 1, 1); drawSpecies(ctx, sp, L, this.t * lerp(0.2, 1.2, vit) + i, lerp(0.1, 0.6, vit), 0); }
+      if (dead) { ctx.rotate(0.25); ctx.scale(i % 2 ? 1 : -1, -1); A3D.drawAs(ctx, sp, L, 0, 0, 0); xEyes(ctx, L, sp); }
+      else { const vit = clamp(s.cond, 0, 1), tw = Math.sin(this.t * lerp(2, 9, vit) + i * 2) * lerp(0.02, 0.18, vit); ctx.rotate((i % 2 ? -0.3 : 0.3) + tw); ctx.scale(i % 2 ? -1 : 1, 1); A3D.drawAs(ctx, sp, L, this.t * lerp(0.2, 1.2, vit) + i, lerp(0.1, 0.6, vit), 0); }
       ctx.restore();
     });
     ctx.restore();
@@ -1100,7 +1100,7 @@ export class TankRoom {
     const sp = SPECIES_BY_ID[s.id], dead = s.cond <= 0.05;
     ctx.save(); ctx.translate(a.x, a.y - (STAND[s.id] && s.cond > 0.05 ? Math.max(0, STAND[s.id] - 0.05) * L : 0)); /* (7.19.0) a standing animal's middle is held up off the sand (its stilts or fins reach it) */
     { const m = ctx.getTransform(), d = Math.min(2, window.devicePixelRatio || 1); (this.seenAt || (this.seenAt = new Map())).set(s, { x: m.e / d, y: m.f / d, L: L * Math.hypot(m.a, m.b) / d }); } // (4.5.0) where it is on screen, for its tag
-    if (dead) { ctx.scale(1, -1); ctx.globalAlpha = 0.85; drawSpecies(ctx, sp, L, 0, 0, 0); xEyes(ctx, L, sp); ctx.restore(); return; }
+    if (dead) { ctx.scale(1, -1); ctx.globalAlpha = 0.85; A3D.drawAs(ctx, sp, L, 0, 0, 0); xEyes(ctx, L, sp); ctx.restore(); return; }
     const f = Math.abs(a.face) < 0.08 ? 0.08 * Math.sign(a.face || 1) : a.face;
     ctx.rotate((clamp(a.vy * 0.02, -0.3, 0.3) + a.roll) * Math.sign(f));
     // a roll: over onto its back and up again

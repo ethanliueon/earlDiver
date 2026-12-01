@@ -1477,3 +1477,23 @@ last desktop build is kept on the branch `desktop-4.25.5`).
 - Owner: the fins on the diver follow the equipped fins (before, every fin without a special look drew the same blue).
 - Owner: the bag's stats centred; the diver on the stand with legs slightly apart (first tried wider; "not this far apart").
 
+## 8.0.0 — Tapping an animal, fins, long bodies, jellies, the fangtooths
+
+- (8.0.0, owner) **Tapping an animal observes it, at any depth.** The cause of "tapping fish does nothing": tapFish asked
+  render.js litAt for the lamps' light with the animal's place in the sea, and litAt answers for a place on the picture,
+  so below about 210 m (where daylight stops counting) no animal was ever lit and no tap reached one. Asked at its place
+  on the picture now; the reach is the screen (was 9 m; the lamp shows animals to 21 m); an animal with its own light can
+  be tapped in the dark when near. A crash from 7.38.0 guarded (render.js set a helmet on no gear when he held nothing).
+  **Fins** (owner: the big fish's fins "do not move realistically"): the ripple slid a fin sideways by under a hundredth
+  of the body's length; now each ray rocks about its root (shell() keeps the way out from the body in the mesh; uFin).
+  **Long bodies** (owner: "real eels like cusk eels move through undulating motions using their fins not their body"): 57
+  animals shared one eel wave; split into fin, eel, slink, whip, sub and drift. **Jellies and drifters with no stroke**:
+  the Giant Phantom Jelly's bell and the salp's barrel pump; four comb jellies carry colour down their rows. **The
+  fangtooths** repainted to the owner's notes and photograph: fins frayed, a larger eye, the jaw bones nearer the head's
+  colour, about eight teeth a jaw placed by hand, long through the middle of the mouth (two denser tries were rejected:
+  "way too many teeth"; teeth are counted from a reference and never generated in a row). **The old flat drawings** are
+  gone from the tank room's dead and piled animals, the specimen tank, a pet's dinner, the cabin's tank and the HUD's pet
+  (a3d.js drawAs). **Far living lights** in the dark (render.js farLights). Checked and left: the rays' wingbeats (they
+  flap as they should); the three hunting squid (squids.js draws them, on purpose); the Anglerfish legend (the owner's
+  drawing, already drawn by the renderer); cash under $100 shows cents and above does not (economy.js money, on purpose).
+  README rewritten for the phone game.

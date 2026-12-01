@@ -662,6 +662,7 @@ export class Renderer {
     this.drawStoryPlaces(g, ctx, S, Sy, ppm, t, inView); // (7.37.0) the main quest's things in the world
     // statics on the floor
     const glowPts = [], orgPts = this.orgPts = []; this.extraLights = [];
+    this.farLights(g, ppm, t, orgPts); // (8.0.0) living light far off in the dark
     if (AREA2_OPEN && x1 > SIGN.x - 6 && x0 < KEEPER.x + 6) this.drawEdgeKeeper(g, ctx, S, Sy, ppm, t); // (7.8.0)
     if (!AREA2_OPEN && x1 > RADIO_X - 3 && x0 < RADIO_X + 3) { const R = radioPicture(), u = ppm / 40; ctx.drawImage(R.c, S(RADIO_X) - R.ox * u, Sy(g.world.floorAt(RADIO_X) + 0.1) - R.oy * u, R.w * u, R.h * u); } // (7.9.9, owner) the radio box at the island's end
     if (AREA2_OPEN && x1 > WRECK2.x - 30 && x0 < SIGN2.x + 6) { this.drawWreck2(g, ctx, S, Sy, ppm, t); this.drawSign(ctx, S, Sy, ppm, SIGN2.x, g.world.floorAt(SIGN2.x), ['WARNING', 'DROP-OFF AHEAD'], t, { reflect: true, lean: 0.03 }); } // (7.9.0)
@@ -2473,6 +2474,26 @@ export class Renderer {
   // (7.13.0, owner) depth round him: a few animals of the kinds about him swim far behind the scene, smaller, slower to
   // scroll (a far plane at 45-67 % of the camera's motion), kinds of half a metre and up, sunk into the water's colour; never caught, never in the way.
   // Only where there is light to see them (the deep's dark hides them, as it should)
+  // (8.0.0, docs/PLAN_FISH.md: far living lights) Below the daylight the far animals cannot be seen, and the dark was
+  // empty beyond the lamp. Now and then, far off, something answers: a point or a short uneven run of points lights for
+  // a second and is gone (real deep water is full of this). Each is a far animal that is never drawn, standing in its own
+  // place on a far plane (it scrolls at half the camera's pace), dark nearly all the time, with its own clock; its points
+  // light one after another when it has more than one. Blue, pinpricks (the organs' own drawing), never over the seabed.
+  farLights(g, ppm, t, out) {
+    const cam = this.cam, depth = cam ? cam.y : 0; if (!cam || g.mode !== 'play' || g.aboard || depth < 220) return;
+    const sm = (a, b, x) => { const q = clamp((x - a) / (b - a), 0, 1); return q * q * (3 - 2 * q); }, dens = sm(220, 420, depth) * (1 - 0.45 * sm(2600, 4200, depth));
+    const P = 0.5, fp = ppm * 0.6, cell = 7, W = this.W, H = this.H, cx = cam.x * P, cy = cam.y * P, hw = W / 2 / fp + 1.5, hh = H / 2 / fp + 1.5;
+    const hash = (i, j, k) => { let h = (i * 374761393 + j * 668265263 + k * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+    for (let i = Math.floor((cx - hw) / cell); i <= Math.floor((cx + hw) / cell); i++) for (let j = Math.floor((cy - hh) / cell); j <= Math.floor((cy + hh) / cell); j++) {
+      if (hash(i, j, 1) > 0.24 * dens) continue;
+      const per = 7 + hash(i, j, 2) * 16, ph = (t + hash(i, j, 3) * per) % per, n = 1 + Math.floor(hash(i, j, 4) * hash(i, j, 5) * 4.5), dur = 0.5 + hash(i, j, 6) * 0.9;
+      if (ph > dur + n * 0.14) continue; // dark
+      const qx = (i + 0.15 + hash(i, j, 7) * 0.7) * cell + Math.sin(t * 0.11 + i) * 0.4, qy = (j + 0.15 + hash(i, j, 8) * 0.7) * cell + Math.cos(t * 0.09 + j) * 0.3, ang = hash(i, j, 9) * 6.283, len = 0.25 + hash(i, j, 10) * 0.9, top = 0.35 + hash(i, j, 11) * 0.5;
+      for (let m = 0; m < n; m++) { const q = (ph - m * 0.14) / dur; if (q <= 0 || q >= 1) continue; const u = n > 1 ? (m / (n - 1) - 0.5) * len * (0.8 + hash(i, j, 20 + m) * 0.4) : 0;
+        const sx = W / 2 + (qx + Math.cos(ang) * u - cx) * fp, sy = H / 2 + (qy + Math.sin(ang) * u - cy) * fp; if (sx < 0 || sx > W || sy < 0 || sy > H) continue;
+        const wx = cam.x + (sx - W / 2) / ppm, wy = cam.y + (sy - H / 2) / ppm; if (wy > g.world.floorAt(clamp(wx, 0, WORLD_W - 1)) - 0.6) continue;
+        out.push([sx, sy, top * Math.sin(Math.PI * q) * dens, 0.4, [120, 176, 255]]); } }
+  }
   drawBgAnimals(g, ppm, t) {
     const ctx = this.ctx, cam = this.cam, W = this.W, H = this.H, L = this.bgA || (this.bgA = []), dt = Math.min(0.1, Math.max(0, t - (this.bgT ?? t))); this.bgT = t;
     if (g.mode !== 'play' || g.aboard || cam.y < 4) { L.length = 0; return; }

@@ -163,7 +163,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   and waits under the portrait (7.34.1). A finger on the right half turns the lamp relative to his body, by how far it
   moves, never snapping (7.34.1). The action arc bottom right: the big button is only the net or the camera (greyed
   aboard), the interact button (a brass porthole ring) does everything else and changes with where he is; three skill
-  buttons; the lamp coin above, and the glow switch beside it when worn gear glows. Every tappable thing has the same press
+  buttons; the lamp coin above, and the glow switch beside it when worn gear glows. **Tapping an animal observes it**: any
+  animal on the screen that can be seen (in daylight, in a lamp's light, or by its own light when near), at any depth (8.0.0). Every tappable thing has the same press
   (sinks, brightens, a soft ring from the fingertip, a short vibration). One red "!" everywhere (coins.js `drawBang`).
 - **Panels**: one close cross on screen at a time, in the panel's top right (about 40 pt in, 14 pt down on full-screen
   rooms). Item names always in their rarity's colour; every item has a card line and description (js/item_words.js),
@@ -208,8 +209,15 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   scale; a legend is a different animal from its ordinary kind both ways, stranger and more intricate, never the ordinary
   one enlarged or recoloured. New painters go at the end of a3d_paint.js (a later entry replaces an earlier one), and a
   helper's name is checked for clashes (one clash stops the whole file). Count what is painted with a script.
-- **How an animal moves**: fish bend with a wave, held on a slant, loose parts trailing and rippling; ribbon fish hang
-  head up; floor fish rest (fauna.js STAND). Animals with arms, legs, flippers or a bell play posed frame sequences baked
+- **How an animal moves**: fish bend with a wave, held on a slant, loose parts trailing; ribbon fish hang head up; floor
+  fish rest (fauna.js STAND). **Fins are rays rooted in the body** (8.0.0; a3d_gl.js uFin): each ray rocks about its root,
+  the rocking runs tailward along the fin as a wave, the free edge rises and dips; a root never slides. Hard spines are
+  set stiff by their painter (`fin`). **Long bodies move by kind** (a3d_paint.js SWIM and the table at the file's end):
+  'fin' a nearly straight body driven by its long back and belly fins (cusk-eels, grenadiers, halosaurs), 'eel' the whole
+  body (morays, hagfish, snipe eels), 'slink' (dragonfish), 'whip' (gulpers), 'sub' (wolffish, ling, eelpouts), 'drift'
+  (siphonophores, Venus' girdle, pyrosomes). A side-on bell or a salp's barrel pumps (`pump`); comb jellies do not pulse,
+  colour runs down their rows (`comb`). The new painting is shown wherever an animal is drawn (a3d.js drawAs), dead ones
+  and piles included. Far off in the dark, points of living light answer now and then (render.js farLights). Animals with arms, legs, flippers or a bell play posed frame sequences baked
   into assets/seq (tools/bake_seq.cjs; swim, rest, startle, crawl). Sharks that attack open their jaws. The floor's
   animals walk, crawl, creep and flee (floorlife.js, 7.31.0).
 - **The giant and Humboldt squid hunt** (squids.js, 7.11): Humboldt packs circle flashing, then strike and drag him down;

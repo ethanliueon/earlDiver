@@ -246,7 +246,14 @@ export const PAINTED = {
 // full pace]. 'row': rowing with the pectorals, the body nearly still (wrasses, tangs, angelfish, damsels); 'tail': the
 // back half only (most fish); 'stiff': a rigid body and a fast narrow tail (tunas, jacks, billfish); 'eel': the whole
 // body; 'box': a rigid box sculled by small fins
-export const SWIM = { row: [0.040, 0.0, 4.2, 1.3], tail: [0.070, 0.008, 5.0, 1.6], stiff: [0.045, 0.0, 3.2, 2.6], eel: [0.115, 0.05, 9.0, 1.0], box: [0.012, 0.0, 3.0, 1.0], flat: [0.05, 0.012, 7.0, 1.0] /* (7.19.0) a flatfish: a wave through the flat of its body */, ribbon: [0.022, 0.004, 6.0, 0.7] /* (7.19.0) a ribbon fish: the body held nearly straight, the back fin doing the swimming */ };
+export const SWIM = { row: [0.040, 0.0, 4.2, 1.3], tail: [0.070, 0.008, 5.0, 1.6], stiff: [0.045, 0.0, 3.2, 2.6], eel: [0.115, 0.05, 9.0, 1.0], box: [0.012, 0.0, 3.0, 1.0], flat: [0.05, 0.012, 7.0, 1.0] /* (7.19.0) a flatfish: a wave through the flat of its body */, ribbon: [0.022, 0.004, 6.0, 0.7] /* (7.19.0) a ribbon fish: the body held nearly straight, the back fin doing the swimming */,
+  // (8.0.0, owner: "real eels like cusk eels move through undulating motions using their fins not their body") the one eel
+  // wave split into how each kind really goes: 'fin' the body held nearly straight with only a slow shallow wave, the long
+  // back and belly fins carrying the ripple that drives it (cusk-eels, grenadiers, halosaurs, spiny eels); 'slink' a long
+  // stiff body with a small wave in its last third (dragonfish); 'whip' the head still and the thin tail lashing
+  // (gulpers); 'sub' a wave in the back two thirds only (wolffish, ling, eelpouts, snailfish); 'drift' not swimming at
+  // all, a slow slack sway (siphonophores, Venus' girdle, a pyrosome). 'eel' stays the whole body (morays, hagfish, snipe eels).
+  fin: [0.034, 0.006, 6.0, 0.8], slink: [0.050, 0.006, 6.5, 0.8], whip: [0.150, 0.003, 8.0, 0.9], sub: [0.075, 0.012, 7.0, 1.0], drift: [0.045, 0.030, 3.5, 0.35] };
 const FAM_SWIM = { disc: 'row', tang: 'row', damsel: 'row', wrasse: 'row', parrot: 'row', trigger: 'row', puffer: 'box', tuna: 'stiff', jack: 'stiff', needle: 'tail', goby: 'tail' };
 const KIND_SWIM = { eel: 'eel', gloweel: 'eel', oarfish: 'eel', billfish: 'stiff', box: 'box', mola: 'box', frog: 'box', stone: 'box', blob: 'box' };
 export const swimOf = (sp) => (PAINTED[sp.id] ? PAINTED[sp.id].swim : sp.v.s === 'fish' ? FAM_SWIM[sp.v.fam] || 'tail' : KIND_SWIM[sp.v.s] || 'tail');
@@ -8294,3 +8301,25 @@ pic(394, 1000, 520, (K) => { const { x, P, fill, lin, inside, rnd } = K, also = 
     inside(R, () => { for (let q = 0; q < 9; q++) { const uu = u - w + q / 8 * w * 2; strokeQ(K, [uu, 0.62], [uu + (rnd() - 0.5) * 0.02, (0.62 + top) / 2], [uu + (rnd() - 0.5) * 0.03, top + 0.02], 'rgba(30,70,110,0.32)', 1.6); } for (let q = 0; q < 8; q++) { x.fillStyle = 'rgba(244,248,232,0.75)'; x.beginPath(); x.arc(...P(u + (rnd() - 0.5) * w * 1.6, top + 0.04 + rnd() * (0.5 - top)), 2.2, 0, 7); x.fill(); } });
     x.strokeStyle = 'rgba(248,250,236,0.9)'; x.lineWidth = 3; x.beginPath(); R.slice(1, 8).forEach(([uu, vv], k) => (k ? x.lineTo(...P(uu, vv)) : x.moveTo(...P(uu, vv)))); x.stroke(); also.push(R); }
   return { body: FOOT, also, z: 0.12, gloss: 0.5 }; });
+
+// (8.0.0) How the long-bodied animals move, set here in one place over whatever their painters said (a later entry
+// replaces an earlier one). References for the modes: NOAA Ocean Exploration's ROV footage and dive logs (a cusk-eel's
+// slow swimming, grenadiers holding station with the long anal fin rippling, Okeanos Explorer EX1605 and the Gulf of
+// Alaska 2019 dives); Lindsey 1978's swimming modes (anguilliform, sub-anguilliform, the median-fin modes).
+// fin: how far the fins' rays rock; rip: [pace, waves along the body]; finDrive: the ripple keeps time with its pace.
+{ const set = (ids, o) => { for (const id of ids) if (PAINTED[id]) Object.assign(PAINTED[id], o); };
+  set([332, 541, 489, 505, 539, 540, 109, 333, 334, 490, 2109, 459, 544, 330], { swim: 'fin', fin: 0.09, rip: [5.5, 15], finDrive: 1.3 });
+  set([103, 321, 322, 527, 528, 529, 2103], { swim: 'slink' });
+  set([105, 512, 524], { swim: 'whip' });
+  set([70, 287, 335, 491, 509, 547, 305], { swim: 'sub' });
+  set([178, 566, 412, 410], { swim: 'drift' });
+  set([117, 446], { swim: 'box', fin: 0.05, rip: [13, 30] }); /* pipefish: a rigid body, driven by the small back fin's fast flutter */
+  set([462, 543], { swim: 'row' }); /* chimaeras fly on their pectoral fins, the body and tail trailing */
+  set([328], { swim: 'tail' });
+  // (8.0.0) the jellies and drifters that had no stroke of their own. References: MBARI's footage of Stygiomedusa gigantea
+  // (a slow bell, the four ribbon arms trailing far behind), of Bathocyroe fosteri and Lampocteis (comb rows flickering
+  // with colour, no pulse), and of salp chains (the barrel pumping).
+  set([476], { pump: [0.17, 1.3, 0.45], bell: [0, 1], loose: 1.7 });
+  set([411], { pump: [0.10, 2.6, 2.0] });
+  set([177, 408, 409, 567], { comb: 0.75 }); }
+
