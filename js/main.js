@@ -35,6 +35,7 @@ import { suitOf, kit, worn } from './economy.js';
 import { DAVE_FINDS, DAVE_RATE } from './dave.js';
 import { STATION_COLLAR } from './station_draw.js';
 import { oldStock, overTable, leftOf, nearLure } from './oldone.js';
+import { STORY_IDS, storyOf, storyPlace } from './story.js'; // (7.37.0)
 import { CHESTS } from './chests.js';
 import { giveRolled, wornInst, putOn2, equipScroll, slotKey, bagSlotOf, fixMythSlot, SLOT_HOOK, SLOT_KEYS } from './items.js';
 // (7.6.71) when two skill slots trade scrolls, their running states trade too
@@ -357,9 +358,10 @@ const ui = new UI({
     const mNext = QUEST_MAIN[questsOf(P).main], lastTut = which === 'main' && tutWas && (!mNext || !TUT_IDS.has(mNext.id));
     if (lastTut) ui.closeQuestsAfterTutorial(); // (4.12.2) the last step: the board stays as it was, fades out, and the new quests come 3 s after
     else if (which === 'main' && tutWas && !(mNext && mNext.id === 'sell' && !P.tutJournal)) setTimeout(() => ui.toggleQuests(false), 250); // (4.3.5) the tutorial goes straight on to the next step; (7.1.0) but after the first catch the book stays open and points at its Journal tab
-    if (r.pay) { P.cash = Math.round((P.cash + r.pay) * 100) / 100; P.lifetime = Math.round((P.lifetime + r.pay) * 100) / 100; }
+    if (r.pay) { P.cash = Math.round((P.cash + r.pay) * 100) / 100; if (r.pay > 0) P.lifetime = Math.round((P.lifetime + r.pay) * 100) / 100; } /* (7.37.0) a story payment (Margaret's debt) is taken */
+    if (r.get) { storyOf(P)[r.get] = true; } // (7.37.0) a story object: the tin, the tag, the file, the lamp
     if (r.pearls) P.pearls = (P.pearls || 0) + r.pearls; // (7.6.2, owner)
-    giveXp(questXp(r.pay)); // (7.9.14) a quest's experience by its pay (200-5,000)
+    giveXp(questXp(Math.max(0, r.pay))); // (7.9.14) a quest's experience by its pay (200-5,000)
     let gift = null; if (r.gift) gift = giveItem(P, r.gift);
     // (4.0.6) a tutorial step gives what it taught him to use: a net, a backup air tank, a trawl net, a trap
     const got = [];
@@ -373,7 +375,8 @@ const ui = new UI({
     saveProfile(P); audio.ready && audio.sale(); audio.cue && audio.cue('sale');
     const cards = (r.gift && gift ? [{ kind: 'item', id: r.gift }] : []).concat((r.kit || []).map(([kind, id]) => ({ kind, id }))).map((c) => ({ ...c, how: 'For the quest' }));
     if (cards.length) ui.showGains(cards); // (4.6.0)
-    { if (!(ui.questTag(`+${money(r.pay)}`))) hud.toast(`Quest done: +${money(r.pay)}`, 'big'); if (r.pearls) hud.pearlsWon(r.pearls); } /* (7.6.22, owner) the pearls on their own, flying to their counter */ // (5.7.0) on a phone always the stamped tag, panel open or not // (5.5.6) on a phone, a tag from the clipboard
+    { if (r.pay < 0) hud.toast(`Paid Margaret ${money(-r.pay)}`, 'note'); else if (!(ui.questTag(`+${money(r.pay)}`))) hud.toast(`Quest done: +${money(r.pay)}`, 'big'); if (r.pearls) hud.pearlsWon(r.pearls); }
+    if (r.next && STORY_IDS.has(r.next.id)) storyCard(r.next, 900); // (7.37.0) the next step's sender speaks /* (7.6.22, owner) the pearls on their own, flying to their counter */ // (5.7.0) on a phone always the stamped tag, panel open or not // (5.5.6) on a phone, a tag from the clipboard
     return true;
   },
   tutHide: () => !!(g && g.tutHidePrompts), // (4.4.0) the cabin's own prompts, off during the tutorial
@@ -2523,6 +2526,23 @@ function useAbility() {
 // (7.4.15, owner) every mythical, as it fires: 10 s of at least Flare+ light, at least Sprint+ speed and air coming back
 // (+5 % a second up to +50 %, none lost meanwhile); a burst of embers off him. Whalesong: its deep call, and light
 // washing over the screen
+// (7.37.0, owner) the main quest's few moments (js/story.js). A step's card: its sender's words, held until he taps on
+function storyCard(st, delay = 0) { setTimeout(() => { if (!st || !st.say) return; ui.confirm(st.who, st.say, 'Go on', null, () => {}); }, delay); }
+// each frame: Kade's beacon calling the thing, June's lamp keeping it off him on the last run, and the end at Station 7
+function juneLamp() { const P = profile; if (!P || !P.story || !P.story.lamp || P.story.ended) return false; const m = QUEST_MAIN[questsOf(P).main]; return !!m && (m.id === 's_lead'); }
+function storyTick() {
+  const P = profile; if (!P || g.mode !== 'play' || !g.earl) return;
+  const S = questsOf(P), m = QUEST_MAIN[S.main]; if (!m || !STORY_IDS.has(m.id)) return;
+  const story = storyOf(P), ent = g.entity, e = g.earl, me = e.inSub ? g.sub : e;
+  // the beacon: reached, it calls the thing to him from 750 m below, marking him (Bloodmoon's summoning without its red)
+  if (m.id === 's_beacon' && (S.seen.s_beacon || 0) >= 1 && !story.beacon && ent) { story.beacon = true; saveProfile(P);
+    ent.placeFar(me, 750); ent.marked = true; ent.state = 'search'; ent.lastX = me.x; ent.lastY = me.y; ent.attn = 1;
+    say('The beacon is calling', 'earl'); audio.ready && audio.scare && audio.scare(); }
+  // the last run: marked, the thing on the radar, at the station's door with June's lamp
+  if (m.id === 's_lead' && story.lamp && !story.ended && ent && ent.marked && ent.dist < 500) { const L = storyPlace(g.world, 'station');
+    if (L && Math.hypot(me.x - L.x, me.y - L.y) < L.r && me.y >= L.deep) { story.ended = true; saveProfile(P); g.stationDarkT = 0;
+      wardAway(ent); ent.marked = false; audio.ready && audio.drop && audio.drop(); } }
+}
 // (7.35.0, owner) the Warden Heart's sending: the thing is put 1,500 m off and below him (far past the 500 m radar) and keeps
 // off a while, as after a revive; its own pace is unchanged
 function wardAway(ent) { const m = g.earl.inSub ? g.sub : g.earl; ent.faceLock = null; ent.state = 'search'; ent.attn = 0; ent.placeFar(m, 1500); if (ent.goAway) ent.goAway(m.x, m.y, ent.band(g)[0], 60); }
@@ -2831,7 +2851,8 @@ function update(dt) {
     }
     if (atDave) g.prompt = "F  Dave's Haul" + (e.inSub ? '   ·   hold F  Leave sub' : '');
     // (3.0.0) the old one trades no more: her things lie on the table below her
-    g.oldHover = g.atLure ? null : overTable(e.x, e.y); // (6.1.8) at her lure, the lure
+    g.oldHover = g.atLure ? null : overTable(e.x, e.y);
+    if (g.oldHover && profile) questEvent(profile, 'oldone'); // (7.37.0) at the Old One's table: the story's trades // (6.1.8) at her lure, the lure
     if (g.oldHover) {
       const st = oldStock(profile), H = g.oldHover;
       if (H.kind === 'item') { const it = st.items[H.i]; g.prompt = it ? `F  Look at the ${ITEMS[it.id].name}` : ''; }
@@ -3038,7 +3059,7 @@ function update(dt) {
         g.photos.push(pic); profile.roll = g.photos.slice(); if (!(profile.photoed || []).includes(ph.sp.id)) profile.photoed = [...(profile.photoed || []), ph.sp.id]; saveProfile(profile); // (7.4.16) every kind ever photographed: an Exclusive pet's unlock
         audio.calmBoost && audio.calmBoost(0.08);
         hud.toast(ph.again ? `${ph.name}: this one is photographed already` : `${ph.name} · ${ph.grade}`, 'note'); // (5.10.10)
-        questEvent(profile, 'photo', { id: ph.sp.id });
+        questEvent(profile, 'photo', { id: ph.sp.id, depth: e.inSub ? g.sub.y : e.y }); // (7.37.0) its depth, for the story's deep photographs
         if (!ph.again) giveXp(photoXp((rarityOf(ph.sp) || {}).id, e.y, !g.journal.has(ph.sp.id))); // (7.9.14) a photo half a catch
         if (!g.journal.has(ph.sp.id)) { g.journal.set(ph.sp.id, { depth: Math.round(e.y), time: g.survival, at: Date.now() }); ui.journalDirty = true; profile.journal = [...g.journal.entries()]; saveProfile(profile); }
       }
@@ -3117,7 +3138,7 @@ function update(dt) {
     profile.playT = (profile.playT || 0) + dt; // (3.0.0) play time: the old one's days
     if (g.questT > 1) { g.questT = 0; g.chambersFull = pressSlots(g) > 0 && pressUsed(g) >= pressSlots(g); if (questTick(g, profile)) saveProfile(profile); }
     if (profile.tut === 'on' && !profile.tutJournal && !document.getElementById('journal').hidden) { profile.tutJournal = true; saveProfile(profile); }
-    tutor(); tutDragGhost(); refreshAir(); // (4.2.0; 4.3.4: the first dive's extra air, and back to normal after it)
+    tutor(); tutDragGhost(); refreshAir(); storyTick(); // (7.37.0) the story's moments // (4.2.0; 4.3.4: the first dive's extra air, and back to normal after it)
     // (5.6.8) on a phone, what F (or U) acts on is done by tapping the thing itself: the ladder, the cabin door, the sub,
     // something to pick up, a trap; the Margaret when there is a catch to sell. The renderer brackets each (thin cream
     // corners, as an animal to observe gets) and keeps where it drew them for the tap (renderer.tapRects)
@@ -3395,7 +3416,8 @@ function update(dt) {
       if (R.t > 26) { g.reveal = null; ent.y = Math.max(ent.y, e.y + 200); }
     } else if (!g.kill && !g.frozen) r = ent.update(g, dt);
     if (ent.x > 4960) { ent.x = 4960; ent.vx = Math.min(0, ent.vx || 0); } // (7.8.0, owner) it never comes past the island
-    if (r === 'grab' || r === 'swallow') startKill();
+    if ((r === 'grab' || r === 'swallow') && juneLamp()) { const ent = g.entity, m0 = g.earl.inSub ? g.sub : g.earl; if (ent && ent.goAway) ent.goAway(m0.x, m0.y, ent.band(g)[0], 6); } /* (7.37.0) June's lamp: on the last run it will not come into its light; it draws off a moment and follows again */
+    else if (r === 'grab' || r === 'swallow') startKill();
     for (const ev of g.events) {
       if (ev === 'marked') {
         // something has noticed him: a deep sound, a pulse through the screen, a line in the journal

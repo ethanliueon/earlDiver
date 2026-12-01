@@ -4495,8 +4495,8 @@ export class Renderer {
       } else this.netLamp = null;
     }
     // (3.0.0) the research station: its windows and dome, cool and white, and the docking light
-    const Sn = g.world.station;
-    if (Sn) { const sx2 = S(Sn.x), sy2 = Sy(Sn.y - STATION_TOP - 2);
+    const Sn = g.world.station, stDark = !!(g.profile && g.profile.story && g.profile.story.ended); // (7.37.0, owner) after the story's end Station 7 is dark: no windows, no docking light
+    if (Sn && !stDark) { const sx2 = S(Sn.x), sy2 = Sy(Sn.y - STATION_TOP - 2);
       if (sx2 > -800 && sx2 < this.W + 800 && sy2 > -800 && sy2 < this.H + 800) {
         radial(S(Sn.x - 5.5), sy2, 8 * ppm, [210, 235, 232], 0.3); radial(S(Sn.x + 4.6), sy2, 7 * ppm, [210, 235, 232], 0.28); radial(sx2, sy2, 5 * ppm, [170, 220, 215], 0.3);
         radial(S(Sn.x + 10), Sy(Sn.y - STATION_TOP - 3.2), 4 * ppm, [255, 200, 110], 0.5); lamps.push({ x: sx2, y: sy2, r: 10 * ppm, a: 0.5 });
@@ -4715,7 +4715,7 @@ export class Renderer {
         ctx.fillStyle = gg; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
       const Dh = g.world.dave, Sn = g.world.station;
       if (Dh) haze(Dh.x, Dh.y - 4, 50, [70, 66, 52], 0.5);
-      if (Sn && Sn.y > 250) haze(Sn.x, Sn.y - STATION_TOP, 50, [50, 70, 74], 0.45);
+      if (Sn && Sn.y > 250 && !(g.profile && g.profile.story && g.profile.story.ended)) haze(Sn.x, Sn.y - STATION_TOP, 50, [50, 70, 74], 0.45); /* (7.37.0) dark after the story ends */
       haze(CAVE.x + 14, CAVE.y, 50, [34, 48, 54], 0.4);
       // (7.0.0) the deep places show themselves faintly, each in its own light: the vents' mouths a dull warm heat, the
       // brine pool a cool sheen on its surface, the whale fall the pale glow of the mats on its bones

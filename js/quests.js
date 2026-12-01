@@ -10,6 +10,7 @@ import { usualDepth } from './fauna.js';
 import { money, SUBS } from './economy.js';
 import { canTakeLive, liveValue, rarityOf, LEGENDARY } from './specimens.js';
 import { kitOf, ITEMS } from './items.js';
+import { STORY, storyPlace, storyOf } from './story.js'; // (7.37.0) the main quest line after the tutorial
 
 // (4.3.0) a thing he paid for (marked when it is bought; a tutorial gift, like the flick net, is not)
 const paidFor = (it) => !!(it && it.paid);
@@ -39,6 +40,8 @@ export const MAIN = [
   // (6.8.0) the basics after the sub trip (60 m, air, trawl, chamber, surfacing, aquarium, trap) left the Log: the first
   // board teaches the dive, the live catch and the trap, and the first-time lessons teach the trawl, chamber and air tank
   { id: 'done', text: 'Basics learned', help: 'The board pays cash. The rest of the sea is yours to find.', need: 0, on: null, pay: 0, gift: 'split' },
+  // (7.37.0, owner) then the story, "Margaret's Lost Friend" (js/story.js), a step at a time
+  ...STORY.map((st) => ({ need: 1, ...st })),
 ];
 const MAIN_I = Object.fromEntries(MAIN.map((m, i) => [m.id, i]));
 const ALIAS = { swim: 'firstfish', observe: 'firstfish', net: 'firstfish' }; // (4.3.4) learned('net'): the first-fish step
@@ -226,6 +229,9 @@ export function questEvent(P, type, data = {}) {
     if (type === 'observe' && !S.seen.ff_obs) { S.seen.ff_reach = 1; S.seen.ff_obs = 1; changed = true; }
     if (type === 'catch' && !S.seen.ff_catch) { S.seen.ff_reach = 1; S.seen.ff_obs = 1; S.seen.ff_catch = 1; changed = true; }
   }
+  // (7.37.0) the story's own events: a photo from deep enough, a kind caught alive
+  if (st && st.on === 'photoDeep' && type === 'photo' && (data.depth || 0) >= st.d) changed = mark(S, st, (S.seen[st.id] || 0) + 1) || changed;
+  if (st && st.on === 'catchGroup' && type === 'catch' && data.alive && GROUPS[st.g] && SPECIES_BY_ID[data.id] && GROUPS[st.g].test(SPECIES_BY_ID[data.id])) changed = mark(S, st, 1) || changed;
   changed = follow(S) || changed;
   // the board (it opens once the tutorial is over)
   if (tutorialOn(P)) return changed;
@@ -263,6 +269,15 @@ export function questTick(g, P) {
     }
     if (st.on === 'surfaceSafe' && g.subTank.some((s) => s.safe && s.cond > 0.05)) ch = mark(S, st, 1) || ch;
     if (st.on === 'aquarium' && P.aquarium && Object.keys(P.aquarium.display || {}).length) ch = mark(S, st, 1) || ch;
+    // (7.37.0) the story's checks, read off the game
+    const me = e.inSub ? g.sub : e, ent = g.entity, story = storyOf(P);
+    if (st.on === 'cash') ch = mark(S, st, Math.floor(P.cash || 0)) || ch;
+    if (st.on === 'visit') { const L = storyPlace(g.world, st.place); if (L && Math.hypot(me.x - L.x, me.y - L.y) < L.r && me.y >= L.deep) ch = mark(S, st, 1) || ch; }
+    if (st.on === 'liveFrom' && g.subTank.some((s) => s.safe && s.cond > 0.05 && (s.from || 0) >= st.d)) ch = mark(S, st, 1) || ch;
+    if (st.on === 'marked' && ent && ent.marked) ch = mark(S, st, 1) || ch;
+    if (st.on === 'markedLive') { if (ent && ent.marked && !story.wasMarked) { story.wasMarked = true; ch = true; } if (story.wasMarked && g.aboard) ch = mark(S, st, 1) || ch; }
+    if (st.on === 'aboard' && g.aboard) ch = mark(S, st, 1) || ch;
+    if (st.on === 'lead' && story.ended) ch = mark(S, st, 1) || ch;
   }
   // (4.8.0) the board's challenges read off the game: a depth reached, every chamber full
   if (!tutorialOn(P)) for (const q of S.board) {
@@ -278,8 +293,9 @@ export function claim(P, which) {
   const S = Q(P);
   if (which === 'main') {
     const m = MAIN[S.main]; if (!m || S.mainProg < m.need) return null;
+    if (m.pay < 0 && (P.cash || 0) < -m.pay) return null; // (7.37.0) a payment: only with the money in hand
     S.main++; S.mainProg = 0; S.done++; follow(S); // the next step: already done, if he has done it
-    return { pay: m.pay, gift: m.gift || null, kit: m.kit || null, text: m.text, pearls: TUT_IDS.has(m.id) ? 5 : 15 }; // (7.6.2, owner) pearls with every Log step
+    return { pay: m.pay, gift: m.gift || null, kit: m.kit || null, text: m.text, pearls: TUT_IDS.has(m.id) ? 5 : 15, get: m.get || null, next: MAIN[S.main] || null }; // (7.6.2, owner) pearls with every Log step
   }
   if (tutorialOn(P)) return null; // (4.3.0) the board opens after the tutorial
   const i = S.board.findIndex((q) => q.key === which); if (i < 0) return null;
