@@ -1,4 +1,4 @@
-# Origins: the full script, second draft (every step, every line)
+# Origins: the full script, draft 3 (every step, every line)
 
 Status: a draft for the owner to read and mark. Nothing is built. It replaces the first draft and takes in the owner's
 notes on it (red writing, steps 1 and 2) and applies them to every part.
@@ -11,6 +11,7 @@ notes on it (red writing, steps 1 and 2) and applies them to every part.
 - Money and depths are written as figures.
 - A speaker's lines come as several boxes, one after another. Each bullet below is one box.
 - Trimmed: Ossie's second spanner, the ladder, Kade's kettle whistle.
+- Third pass (owner's notes on draft 2): lines run on as speech does, with fewer full stops; the hut is simply "off limits"; Ossie says only "Oh no" and goes in, with nothing said to the diver and no choice put to him.
 
 **How to read it.** The player sees one quest called Origins, with no parts or chapters; the part headings are only for
 planning. Each step says where it is, about how long it takes with its travel, what the player does, and every line.
@@ -35,13 +36,15 @@ boots and a voice under an awning. Nobody says what it is to be followed; they s
 **1. The woman under the boat.** *Margaret's hut, 15 m. 5 min.*
 Straight down the Margaret's anchor chain, on the sand at 15 m: a small steel hut on four legs, a hatch in its floor, one lit port, pots stacked against it. Outside it, a diver in an old patched suit is mending a wire pot with pliers. A red "!" stands over her.
 - **Margaret**, without looking up: You're in my light.
-- **Margaret:** You're the one off the notice. I thought they'd send somebody bigger.
+- **Margaret:** You're the one off the notice, are you, I thought they'd send somebody bigger.
 - Diver: "..." / "I'm the one."
-- **Margaret:** That gear you're wearing came out of my locker. The tank, the fins, the lot.
+- **Margaret:** That gear you're wearing came out of my locker, the tank, the fins, the lot of it.
 - **Margaret:** It's $1,000, and it's mine until I've had it.
 - Diver: "*say nothing*" / "$1,000?"
-- **Margaret:** There's fish on this reef and a door on my boat that buys them. You'll work it out.
-- **Margaret:** And don't come in the hut. You'd drip on the charts.
+- **Margaret:** There's fish on this reef and a door on my boat that buys them, you'll work it out.
+- **Margaret:** And the hut's off limits.
+- Diver: "What's in it?" / "..."
+- **Margaret:** It's off limits.
 She goes back to the pot.
 Mark: the slate on the hut's leg, chalked "OWED $1,000".
 
@@ -50,7 +53,7 @@ The Log reads: *Pay Margaret $1,000.* He can pay it whenever he has it. A grey "
 - **Margaret** counts it, twice.
 - **Margaret:** That's the gear.
 - Diver: "So we're square."
-- **Margaret:** We're not square. That's the gear. There's the interest.
+- **Margaret:** We're not square, that's the gear, and now there's the interest.
 
 **3. The interest.** *The hut. 3 min.*
 - **Margaret:** You've had it 11 days. Call it another $1,000.
@@ -80,7 +83,7 @@ She wedges it under the hut's near leg and hits it twice with the heel of her ha
 - **Margaret:** $600.
 - Diver: "$500?"
 - **Margaret:** I heard you the first time.
-- **Margaret:** That pot. It goes off the east buoy at 60 m, on the sand, mouth to the current. Not near the buoy. At the buoy.
+- **Margaret:** That pot goes off the east buoy at 60 m, on the sand, mouth to the current, and I mean at the buoy, not somewhere near it.
 - **Margaret:** Set it right and it's $500, and I don't want to hear another number out of you.
 Mark: the timber under the hut's leg. The slate reads $600.
 
@@ -144,7 +147,7 @@ Mark: the Shoals on the chart.
 A rust-red barge on four anchors. Under a canvas awning, a pair of boots on an upturned crate. The rest of him stays in the shade.
 - **Ossie:** If she's sent you about the mooring, I've paid the mooring.
 - Diver: "The kettle."
-- **Ossie:** The kettle. Yes. Lovely kettle.
+- **Ossie:** The kettle, yes, lovely kettle.
 - **Ossie:** She can have it the minute I've my 19 mm spanner back, which went over the side Tuesday and is sitting on the bank right under us. I can see it when the sun's right.
 - Diver: "You can't get it?"
 - **Ossie:** I don't go in.
@@ -152,11 +155,11 @@ A rust-red barge on four anchors. Under a canvas awning, a pair of boots on an u
 Do: find the glint on the bank under the barge and bring it up.
 
 **14. Thursday.** *The barge. 5 min.*
-- **Ossie:** That's her. Look at that. Not a mark on it.
+- **Ossie:** That's her, look at that, not a mark on it.
 - **Ossie:** I'll tell you what, I'll bring her kettle across myself. Thursday. I'd like to see her face.
 - **Ossie:** Take my tin one for now. Mind the handle, it's only on with wire.
 - Diver: "Thursday."
-- **Ossie:** Thursday. I'm a man of my word, ask anybody. Don't ask her.
+- **Ossie:** Thursday, and I'm a man of my word, ask anybody, only don't ask her.
 Mark: the 19 mm hangs on a nail on the barge. Item: Ossie's tin kettle.
 
 **15. Tea.** *The hut. 5 min.*
@@ -224,18 +227,18 @@ The radio, a warm voice, no hurry in it.
 **21. Tomás.** *The bell at 280 m. 10 min.*
 First only a green-blue glow in the dark. Closer, a white frame, gas bottles, a platform hanging below, and a diver in a yellow helmet standing on it with a hose running up into the bell. A red "!" over him. He lets go of the rail and swims out.
 - **Tomás** (his voice high and thin from the gas he breathes): You're real? Oh, thank God.
-- **Tomás:** Say something. Anything. I've had nobody but the heater for 3 weeks.
+- **Tomás:** Say something, anything, I've had nobody but the heater for 3 weeks.
 - Diver: "3 weeks?" / "..."
 - **Tomás:** In the bell, yes. And 10 days more to breathe it off before they can let me up. It's all in the contract. I didn't read the contract.
 - **Tomás:** Don't mind the voice, it's the helium. My mother thinks I'm doing it on purpose.
 - **Tomás:** Tomás. You're for Mr Kade, aren't you? Come on, I'll show you the door, it's not where you'd think.
 Do: follow him to the hatch under the station (under a minute; he waits if the diver falls behind).
-- **Tomás:** That's as far as my hose goes. Come and see me on your way out, will you? Bring news. Any news.
+- **Tomás:** That's as far as my hose goes, but come and see me on your way out, will you, and bring news, any news at all.
 
 **22. Victor, please.** *Kade's office, Station 7. 15 min.*
 A long room, walked from the wet hatch to the far end: wet suits dripping on hooks, a wall of empty tanks, a desk with a kettle and two cups, and beyond it a wall of photographs. The left half of that wall is full, every picture a place under water. The right half is bare cork. At the far end, a wide window looking down into the dark. Kade stands at the desk with a red "!" over him.
-- **Kade:** There you are. Victor, please. Nobody calls me Mr Kade except people I owe money to.
-- **Kade:** Sit, sit. You're dripping. Everyone drips, it's a station.
+- **Kade:** There you are, and it's Victor, please, nobody calls me Mr Kade except people I owe money to.
+- **Kade:** Sit, sit, you're dripping, but everyone drips, it's a station.
 He pours one cup and gives it to the diver. The other cup stays where it is.
 - **Kade:** I'll tell you what I do and you can tell me if it's dull.
 - **Kade:** I keep a record of this seamount. The same places, photographed again, year on year. I've rather fallen behind.
@@ -246,7 +249,7 @@ Do: photograph the Organ from the south. A better picture pays more.
 
 **23. The first pair.** *Kade's office. 5 min.*
 He pins the diver's picture on the bare cork, level with one on the left.
-- **Kade:** There. See that? The third pipe's come down since.
+- **Kade:** There, do you see that, the third pipe's come down since.
 - **Kade:** My wife took the first set.
 - Diver: "Your wife?"
 - **Kade:** She's away. More tea?
@@ -299,7 +302,7 @@ He pins it. In the old picture the mat is half the size.
 He straightens the pin.
 - **Kade:** You didn't hear anything while you were down? No sort of sound?
 - Diver: "No." / "What sort of sound?"
-- **Kade:** No. Good. Good.
+- **Kade:** No, well, that's good, that's good.
 
 ---
 
@@ -315,19 +318,16 @@ The boots are on the crate. On the deck beside them, a copper kettle polished un
 - **Ossie:** I did it up for her. Look at that, you could shave in it.
 - **Ossie:** I was going to row it over, and then I thought, what am I going to say to her. So I didn't.
 - Diver: "I'll take it."
-- **Ossie:** You take it. Tell her I... no. Don't tell her anything. Here.
+- **Ossie:** You take it, and tell her I... no, don't tell her anything, here.
 The boots stand up. A hand comes out of the shade with the kettle, and at the edge of the deck it catches the rail. The kettle goes over the side and down, turning, bright for a long way.
-- **Ossie:** Oh, you stupid... no.
-- **Ossie:** No, that's all right. That's all right.
-The boots walk to the edge. For the first time he is out of the shade: an old man, heavy, looking at the water the way you look at a dog that bit you once.
-- **Ossie:** Don't worry about me, I'll go and grab it. I did this for a living, you know. Years.
-- **Ossie:** You get back to the reef. She's waiting, and she's worse when she's kept waiting.
+- **Ossie:** Oh no.
+The boots walk to the edge. For the first time he is out of the shade: an old man, heavy, looking at the water the way you look at a dog that bit you once. He says nothing else, and nothing is offered to the diver to say.
 He goes in, boots and all.
-The Log reads: **Return to the reef.**
+The Log does not change. It still reads: *Bring Margaret her kettle.*
 
-*If the diver leaves,* nothing more is seen.
+*If the diver stays on the barge or leaves,* nothing more is seen. He does not come up.
 
-*If the diver follows him down:* Ossie swims well, better than he walks, straight down the anchor chain toward the glint. At 60 m he looks back, sees the diver, and waves him up, annoyed. At 80 m a red dot comes onto the radar from below, fast. It is the first one the player has ever seen. There is nothing to be done about it. The diver dies as he would on any dive and wakes aboard the Margaret. Nobody knows he went.
+*If the diver follows him down:* Ossie swims well, better than he walks, straight down the anchor chain toward the glint. At 60 m he looks back, sees the diver, and waves him up, annoyed. At 80 m a red dot comes onto the radar from below, fast. It is the first one the player has ever seen. It takes them both. The diver wakes aboard the Margaret as after any death. Ossie does not. Nobody knows the diver went.
 
 **31. Where's my kettle.** *The hut. 5 min.*
 - **Margaret:** Where's my kettle.
@@ -350,7 +350,7 @@ She is outside, sitting on a stack of pots, not working.
 - Diver: "Why?"
 - **Margaret:** He heard something once. Out past the bank. He came up and sold his gear the same week.
 - Diver: "Heard what?"
-- **Margaret:** He never said. I never asked. That was the arrangement.
+- **Margaret:** He never said and I never asked, that was the arrangement.
 - **Margaret:** For a kettle.
 - **Margaret:** That was my mother's kettle. I've put it on the slate.
 She does not look at the slate when she says it, and the figure on it does not change.
@@ -402,7 +402,7 @@ It goes into the largest of the empty tanks. Kade puts his hand flat on the glas
 - Diver: "What is doing it?"
 - **Kade:** My wife thought they change the nearer they live to the bottom of things. She had a theory. She had a great many theories, I used to tease her.
 He takes his hand off the glass.
-- **Kade:** Thank you. Really. Ask Ellis to put a bit extra through for you.
+- **Kade:** Thank you, really, and ask Ellis to put a bit extra through for you.
 Mark: the lanternfish in its tank. (The second haul, in Part 3, opens now.)
 
 **41. One cold leg.** *The bell. 10 min.*
@@ -410,9 +410,9 @@ Mark: the lanternfish in its tank. (The second haul, in Part 3, opens now.)
 - **Tomás:** My suit's meant to run hot water all round and it's stopped doing the left leg, and I can't reach the valves, they're up on the frame behind me.
 - **Tomás:** It's the red one. I think it's the red one.
 Do: turn a valve on the bell's frame. The first one he tries is the wrong one, and Tomás's helmet lamps go out.
-- **Tomás:** That's my light. That's my light, that's... yes. Other red one.
+- **Tomás:** That's my light, that's my light, that's... yes, the other red one.
 The second.
-- **Tomás:** Oh. Oh, that's lovely. I can feel my foot. You don't know what that's like, three days with one foot.
+- **Tomás:** Oh, that's lovely, I can feel my foot, you don't know what that's like after three days with one foot.
 
 **42. The overhang.** *The west wall, 800 m. 20 min.*
 - **Kade:** One more wall and I'll leave you in peace for a week. The west face at 800 m, there's an overhang with a fan of white coral under it.
@@ -442,7 +442,7 @@ He holds the wire. She does not say anything else, and she does not send him awa
 
 **45. Show me on the chart.** *Kade's office, the next day. 8 min.*
 Everything is lit again. The kettle has just boiled as he comes in.
-- **Kade:** There you are. I was worried. Sit. No, sit.
+- **Kade:** There you are, I was worried, sit down, no, sit.
 - **Kade:** Was it low? Like an engine, a long way off, and you couldn't say where from?
 - Diver: "Yes." / "*say nothing*"
 - **Kade:** Yes. Yes.
@@ -451,13 +451,13 @@ Everything is lit again. The kettle has just boiled as he comes in.
 He marks the place with a pin of a different colour. There are other pins that colour.
 - **Kade:** I'm paying you three times for that picture. Don't argue, I'm in a good mood.
 - Diver: "Where was everyone?"
-- **Kade:** A drill. We have drills. More tea?
+- **Kade:** A drill, we have drills, now will you have more tea?
 
 **46. Don't say I said.** *The bell. 5 min.*
 Tomás is on the stage. He does not swim out.
-- **Tomás:** Hello. Sorry. I'd have said something, they just haul, you don't get a say.
+- **Tomás:** Hello, sorry, I'd have said something only they just haul, you don't get a say.
 - Diver: "A drill?"
-- **Tomás:** Is that what he... yes. A drill. No. Look, they tell us to come up when one of you's heard it. I didn't ask why.
+- **Tomás:** Is that what he... yes, a drill, well, no, look, they tell us to come up when one of you's heard it and I didn't ask why.
 - **Tomás:** That overhang's where the last one heard it too, the diver who had this bell before me. Don't say I said. Please.
 
 ---
@@ -542,13 +542,13 @@ Ellis takes it, clips it to a charger under the console, and turns back to the g
 One cup on the desk. Kade is standing, not sitting.
 - **Kade:** You haven't seen a cup? White, a blue line round it.
 - Diver: "No."
-- **Kade:** No. No, of course. I've had the whole place up.
+- **Kade:** No, no, of course you haven't, I've had the whole place up looking.
 He sits down and for a moment has nothing to say, which has not happened before.
 - **Kade:** It's my wife's. It's the only thing of hers I kept out.
 
 **57. Not today.** *Kade's office. 1 min.*
 - Diver: "Anything I can do?"
-- **Kade:** Not today. No. Thank you. Come tomorrow.
+- **Kade:** Not today, no, thank you, come tomorrow.
 There is no job. The step is leaving.
 
 ---
@@ -571,11 +571,11 @@ Mark: Dave's Haul on the chart.
 
 **59. Stew.** *Dave's Haul, 1,200 m. 15 min.*
 - **Dave:** Come in, come in, shut that, you'll let the warm out. Sit anywhere, not there, that's the good chair, it's broken. You eaten?
-- **Dave:** I've got... well, it's tinned, but it's hot. It's nearly hot.
+- **Dave:** I've got... well, it's tinned, but it's hot, or it's nearly hot.
 He talks while it heats: the heater, which has a rattle; the stew, which he gets by the case; a fish outside the port that comes at the same time every day.
 - **Dave:** No salt, that's my only complaint. I've been out since spring. You forget what things taste of.
 - Diver: "I'll get some."
-- **Dave:** Would you? Margaret'll have it. Tell her... no, she knows who it's for.
+- **Dave:** Would you? Margaret'll have it, tell her... no, she knows who it's for.
 
 **60. A jar.** *The hut, then the Haul. 20 min.*
 - Diver: "Dave's out of salt."
@@ -586,13 +586,13 @@ She goes in through the hatch and comes back with a jar.
 - Diver: "Two?"
 - **Margaret:** One of them owes me a kettle.
 At the Haul, Dave holds the jar up to the light.
-- **Dave:** She's a hard woman. She labelled it. Look, "SALT".
+- **Dave:** She's a hard woman, she's labelled it, look at that, "SALT".
 Mark: the jar on his shelf.
 
 **61. Company.** *Dave's Haul. 3 min.*
 - Diver: "Anything I can do?"
 - **Dave:** There is, actually, and you'll think I've gone strange. I've a tank, see, it's been empty a long while.
-- **Dave:** There's a little octopus lives at 1,500 m, on the flat, with ears. Flaps about. I'd like one of them. For the company.
+- **Dave:** There's a little octopus lives at 1,500 m on the flat, with ears, flaps about, and I'd like one of them for the company.
 Mark: the flat on the chart.
 
 **62. Don't tell me its real name.** *The flat, 1,500 m, and back. 20 min.*
@@ -603,7 +603,7 @@ Do: bring him a dumbo octopus, alive.
 Mark: Gordon in Dave's tank.
 
 **63. The argument.** *Dave's Haul. 3 min.*
-- **Dave:** While you're here. I had an argument with somebody once about hagfish. Whether they can tie themselves in a knot. An actual knot.
+- **Dave:** While you're here, I had an argument with somebody once about hagfish and whether they can tie themselves in a knot, an actual knot.
 - **Dave:** She said yes, I said that's a thing people say. 3 years I've been meaning to find out.
 - Diver: "Who?"
 - **Dave:** Somebody. There's hagfish on the slope at 1,300 m, they come to anything dead.
@@ -635,7 +635,7 @@ It is quiet without the rattle. Dave has not put the stew on.
 - Diver: "I know what it is." / "..."
 - **Dave:** I was her bellman. 11 years. That bell up there with the lad in it, that was ours.
 - Diver: "June?"
-- **Dave:** June. Who told you June? No. Doesn't matter. June.
+- **Dave:** June, yes, and who told you June? No, it doesn't matter, June.
 
 **67. The rest of it.** *Dave's Haul. 5 min.*
 Do: play him the recorder, charged.
@@ -646,7 +646,7 @@ Nothing from the speaker.
 The recorder runs on, with nothing on it, for a long time.
 
 **68. It didn't break.** *Dave's Haul. 3 min.*
-- **Dave:** I know it. You needn't have. I know every word of it.
+- **Dave:** I know it, you needn't have, I know every word of it.
 He looks at the radio on his wall, then away from it.
 - **Dave:** I had the line in my hand the whole time, that's the thing, I had it, I'd got both hands on it. And it didn't break.
 - **Dave:** They'll tell you it parted. It never. I'd have felt it break.
@@ -657,7 +657,7 @@ He looks at the radio on his wall, then away from it.
 - **Dave:** Would you do one thing for me? Take a picture of it. The bell. As it is now. I've not seen it since.
 
 **70. Is this for a calendar.** *The bell. 10 min.*
-- **Tomás:** A picture? Of me? Hang on.
+- **Tomás:** A picture, of me? Hang on a minute.
 He stands very straight, one hand on the rail, the other on his hip, then changes his mind and waves.
 - **Tomás:** Is this for a calendar? Tell me if it's for a calendar.
 Do: photograph the bell with the diver on its stage.
@@ -695,7 +695,7 @@ Ellis pulls the rag out of the grille and sits down again, facing the gauges.
 - **Ellis:** When it's done. Whatever it is you're doing. Don't leave me on here.
 
 **75. I thought he was praying.** *The bell. 5 min.*
-- **Tomás:** Can I tell you something odd? He doesn't dive. Mr Kade. Ever. Ellis says 3 years, not so much as a hand in the pool.
+- **Tomás:** Can I tell you something odd? He doesn't dive, Mr Kade, ever, Ellis says 3 years and not so much as a hand in the pool.
 - **Tomás:** And every evening he goes down to that big window at the bottom and I can see him from here, just his shape, and he talks.
 - **Tomás:** Out loud, to the glass. I thought he was praying. I don't think he's praying.
 - Diver: "What does he say?"
@@ -736,7 +736,7 @@ He has lit the lamp on the desk and put the kettle on, and it is as if the windo
 - **Kade:** She had an accident. They do.
 He pours the tea.
 - **Kade:** My wife's last picture was of that whale's skull, from the tail end, looking along it. I've never had its pair.
-- **Kade:** It's at 3,300 m, it'll want a better boat than yours. I can wait. I've been waiting.
+- **Kade:** It's at 3,300 m and it'll want a better boat than yours, but I can wait, I've been waiting.
 Mark: the whale fall on the chart.
 
 ---
@@ -759,7 +759,7 @@ While he lines it up, the sound, close. The red dot crosses the radar's edge and
 
 **81. Its pair.** *Kade's office. 5 min.*
 He does not pin this one straight away. He puts the two side by side on the desk.
-- **Kade:** There. Do you see? In hers the skull's empty. Look in the eye of yours.
+- **Kade:** There, do you see, in hers the skull's empty, now look in the eye of yours.
 In the socket, pale and long, something looking out.
 - **Kade:** That wasn't there. Would you fetch it for me? I'm sorry to ask you to go back. I do know what I'm asking.
 
@@ -815,7 +815,7 @@ The glow is there. The stage is empty. The hose hangs down from the bell with no
 On the Calder, Ellis is sitting on both hands.
 - **Ellis:** I didn't. I didn't touch it. Look at the guard, it's locked, look at it.
 In the office the kettle has just boiled.
-- **Kade:** I heard. I'm so sorry, I know you'd grown fond. He'll be looked after, I do believe that. Sit down. More tea?
+- **Kade:** I heard, and I'm so sorry, I know you'd grown fond of him, but he'll be looked after, I do believe that, so sit down and have more tea.
 There is one cup on the desk and he pours it for the diver.
 Mark: "2-0" still chalked on the bell's frame. Nobody rubs it out.
 
@@ -841,10 +841,10 @@ Mark: the Old One's cave on the chart.
 The Old One does not speak. On its table, set apart from the rest, a brass dive lamp with a cracked lens. Beside it, what it wants in trade, shown as it always shows it: the Fangtooth, the great one.
 
 **92. A prawn for Gordon.** *Dave's Haul, the slope, the Haul. 20 min.*
-- **Dave:** The big fangtooth? I know where that keeps, I've watched it go past this port for years, it works a gully at 2,200 m. I'll mark it.
+- **Dave:** The big fangtooth? I know where that keeps, I've watched it go past this port for years, it works a gully at 2,200 m and I'll mark it.
 - **Dave:** Do one thing first, Gordon's off his food, he wants a prawn. A red one. He won't look at the tinned.
 Do: one red prawn from the slope.
-- **Dave:** There. Look at that. He was sulking.
+- **Dave:** There, look at that, he was only sulking.
 Mark: the gully on the chart.
 
 **93. The Fangtooth.** *The gully, 2,200 m. 20 min.*
@@ -877,14 +877,14 @@ The lamp is dead. Ellis charges it without being asked what it is.
 Ellis says all of this to the gauges, in the voice of someone reading out a rota.
 
 **97. He'd walk in for less.** *Dave's Haul. 8 min.*
-- **Dave:** Docked. Dry. And he walks in.
+- **Dave:** Docked and dry, and he walks in.
 He is quiet for a while. Gordon flaps.
 - **Dave:** He won't stay in it, though, he'll look at his seals and walk out. You'd want him in there a minute longer than he meant.
 - **Dave:** You'd want something in there he'd stop for.
 - Diver: "A cup."
 - **Dave:** What cup?
 - Diver: "His wife's."
-- **Dave:** Oh, that's low. That's very low. Yes.
+- **Dave:** Oh, that's low, that's very low, yes.
 He looks at the lamp.
 - **Dave:** I can't work a winch from down here.
 
@@ -955,7 +955,7 @@ Nothing else is seen or heard.
 
 **103b. Bring him up.**
 The diver pulls the lever. The cable comes in.
-- **Kade:** Thank you. Thank you. I knew you were sensible.
+- **Kade:** Thank you, thank you, I knew you were sensible.
 - **Dave** gets up out of Ellis's chair.
 - **Dave:** I'll see myself down.
 He takes June's lamp and goes over the side without another word.
@@ -1056,7 +1056,7 @@ With it in the bag, every fish he passes turns to face him and holds there until
 Do: set it on the bench beside the radio.
 The static thins. Under it, a woman's voice, level, reading:
 - **The voice:** ...2,100. 2,140. 2,200.
-- **The keeper:** There she is. 11 years I've said there was somebody. There she is.
+- **The keeper:** There she is, 11 years I've said there was somebody and there she is.
 
 **112. No kettle.** *The radio hut. 2 min.*
 - **The keeper:** I'd make us tea for this. I've no kettle, I never have had. Ossie was going to lend me one.
@@ -1068,11 +1068,11 @@ Then it says the diver's name, once, as if reading it off a list.
 Then another voice, close, young, thin and high as though breathing the wrong gas:
 - **Tomás:** Hello? Is that... can you hear me? It's very... I'm all right. I think I'm all right. Was it really 2-0?
 - Diver: "Where are you?"
-- **Tomás:** I don't know. It's not dark. They say you can come, if you want to. I'd bring a coat.
+- **Tomás:** I don't know, it's not dark, and they say you can come if you want to, I'd bring a coat.
 The static closes over it.
 
 **114. Origins.** *The radio hut.*
-- **The keeper:** That's an offer, that is. I've waited 11 years for her to make somebody an offer and it's you. I'm not sore. I've bad knees.
+- **The keeper:** That's an offer, that is, I've waited 11 years for her to make somebody an offer and it's you, and I'm not sore, I've bad knees.
 The quest reads: **Go after them.** Under it: *The second water. A future update.*
 Origins ends.
 
