@@ -5,8 +5,8 @@
 // difference gives bright sunlit tops and grey, self-shadowed undersides, the way real cumulus
 // look. Layers:  high thin cirrus streaks, mid-level cumulus, a low haze band on the horizon.
 //
-// Real photos can replace any layer: put a wide, horizontally tileable PNG with transparency at
-// assets/sky/clouds_high.png, clouds_mid.png or clouds_low.png and it is used instead.
+// (7.33.3) Baked once into assets/sky/clouds_high.png, clouds_mid.png and clouds_low.png (tools/bake_clouds.cjs) and
+// loaded from there; a painted picture of the same name (wide, tiling sideways, transparent sky) replaces a layer.
 
  // noise lattice cells across one tile, so the texture wraps seamlessly
 
@@ -34,7 +34,7 @@ function fbm(x, y, oct, seed, yScale, per, gain = 0.5) {
 }
 
 // type: 'cumulus' | 'cirrus' | 'haze'
-function bake(W, H, type, seed) {
+export function bake(W, H, type, seed) {
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
@@ -117,14 +117,16 @@ export class Clouds {
   build() {
     if (this.layers) return;
     const t0 = performance.now();
+    // (7.33.3) the layers are baked once into assets/sky (tools/bake_clouds.cjs) and loaded as pictures; a layer is only
+    // generated here if its picture is missing. Any of the three can be replaced by a painted picture of the same name
+    // (wide, tiling sideways, transparent sky)
     this.layers = [
-      { img: bake(1600, 240, 'cirrus', 11), name: 'high', y0: 0.3, h: 0.28, speed: 1.2, par: 0.05, alpha: 0.75 },
-      { img: bake(2000, 500, 'cumulus', 23), name: 'mid', y0: 0.46, h: 0.5, speed: 3.0, par: 0.12, alpha: 1 },
-      { img: bake(1024, 120, 'haze', 37), name: 'low', y0: 0.86, h: 0.16, speed: 5.0, par: 0.25, alpha: 0.6 },
+      { img: null, gen: [1600, 240, 'cirrus', 11], name: 'high', y0: 0.3, h: 0.28, speed: 1.2, par: 0.05, alpha: 0.75 },
+      { img: null, gen: [2000, 500, 'cumulus', 23], name: 'mid', y0: 0.46, h: 0.5, speed: 3.0, par: 0.12, alpha: 1 },
+      { img: null, gen: [1024, 120, 'haze', 37], name: 'low', y0: 0.86, h: 0.16, speed: 5.0, par: 0.25, alpha: 0.6 },
     ];
+    for (const L of this.layers) tryPhoto(`assets/sky/clouds_${L.name}.png`).then((im) => { L.img = im || bake(...L.gen); });
     this.buildMs = performance.now() - t0;
-    // drop-in photos replace generated layers
-    for (const L of this.layers) tryPhoto(`assets/sky/clouds_${L.name}.png`).then((im) => { if (im) L.img = im; });
   }
   // Draw the clouds into the sky band above `horizon` (screen px). skyH = how tall the sky band is.
   // tint: [r,g,b] colour of the light on them (white by day, orange at sunset, dark blue at night)
@@ -145,6 +147,7 @@ export class Clouds {
     tctx.clearRect(0, 0, tc.width, tc.height);
     tctx.setTransform(k, 0, 0, k, 0, 0);
     for (const L of this.layers) {
+      if (!L.img) continue; // (7.33.3) its picture still loading
       const dh = skyH * L.h, dw = dh * (L.img.width / L.img.height);
       const y = hz - skyH + skyH * L.y0 - dh * 0.25;
       // drift with the wind, and slide slowly as Earl moves (far layers move least). The position is

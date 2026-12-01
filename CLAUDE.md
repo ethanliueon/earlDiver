@@ -1301,6 +1301,9 @@ last desktop build is kept on the branch `desktop-4.25.5`).
 - (after 7.33.2, owner) **Who is met where, and what it pays: planned in docs/PLAN_SPAWN.md** (the journal's depth range is the
   rule; schooling animals never exotic; the deep's crowd many solitary kinds; each depth its natives; x3 per 1,000 m kept and
   made steady). Not built: wait for the owner's go.
+- (7.33.3, owner) The sky's clouds are baked once into assets/sky/clouds_{high,mid,low}.png (tools/bake_clouds.cjs) and loaded,
+  no longer generated at every start (the missing drop-in files were the three 404s every test reported). A painted picture of
+  the same name replaces a layer.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
