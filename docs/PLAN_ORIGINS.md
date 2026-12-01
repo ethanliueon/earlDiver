@@ -1,5 +1,9 @@
 # Origins: the main quest, planned in full (owner, after 7.38.0; replaces "Margaret's Lost Friend")
 
+**Out of date: the current story, with every step and line, is docs/ORIGINS_SCRIPT.md. Sections 1-5 below are two
+drafts behind it (no cage, no token, Kade's wife, the bell as the trap, characters kept apart) and will be rewritten to
+match once the owner has marked the script.**
+
 Status: a plan, third draft (107 steps). Nothing here is built until the owner says go. Once he does, it is built
 straight through in the order of section 10, without stopping to ask. Where this and docs/PLAN_STORY.md disagree, this holds.
 
