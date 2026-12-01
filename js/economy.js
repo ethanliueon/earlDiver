@@ -13,14 +13,6 @@ import { ITEMS, kitOf, worn as wornItem, skillLv, setOn, pocketsBonus } from './
 const BEST_KEY = 'earlDiver.best.v1';
 
 // ---------------- upgrades ----------------
-// Diver tanks: seconds of air at the surface rate.
-export const TANKS = [
-  { name: 'Aluminium 80', air: 50, price: 0, desc: 'The tank you started with. Dented, honest.' },
-  { name: 'Steel 100', air: 90, price: 280, desc: 'Heavier steel cylinder, more gas.' },
-  { name: 'Steel 130', air: 140, price: 5000, desc: 'A big high-pressure steel tank.' },
-  { name: 'Twin set', air: 200, price: 59000, desc: 'Two cylinders on a manifold.' },
-  { name: 'Closed-circuit rebreather', air: 300, price: 450000, desc: 'Recycles every breath. No bubbles: almost nothing to hear.', quiet: true },
-];
 export const FINS = [
   { name: 'Rubber fins', speed: 1, price: 0, desc: 'Standard blades.' },
   { name: 'Long-blade fins', speed: 1.15, price: 800, desc: 'Stiffer, longer blades. +15 % speed.' },
@@ -69,38 +61,6 @@ export const SUB_ADDONS = {
   airBank: { name: 'Spare air bank', price: 8000, desc: 'A rack of air bottles strapped behind the sphere and plumbed into the cabin: half as much cabin air again, on every sub.' },
   sonar: { name: 'Seafloor sonar', price: 2400, desc: 'A sonar head under the sphere. In the cabin, a strip under the radar draws the seafloor below and around the sub, and how far down it is.' },
 };
-// ---------------- catching gear ----------------
-// range: reach beyond his hand (m) · time: sweep / reload (s) · maxLen: biggest animal (m)
-// success: chance on a calm animal · harm: condition it costs the animal · noise: attention below 200 m
-export const NETS = [
-  { name: 'Hand net', price: 0, range: 1.2, time: 1.0, maxLen: 0.45, success: 0.65, harm: 0.15, noise: 0.01,
-    desc: 'A small green nylon net on a short aluminium handle.' },
-  { name: 'Fine-mesh net', price: 130, range: 1.5, time: 0.8, maxLen: 0.60, success: 0.78, harm: 0.08, noise: 0.01,
-    desc: 'Soft knotless mesh that does not split fins. Lighter, quicker.' },
-  { name: 'Long-handle net', price: 2400, range: 2.4, time: 1.1, maxLen: 0.85, success: 0.82, harm: 0.10, noise: 0.015,
-    desc: 'A telescopic pole and a deep bag. Reach animals before they bolt.' },
-  { name: 'Pro capture net', price: 43500, range: 2.4, time: 0.6, maxLen: 1.10, success: 0.93, harm: 0.04, noise: 0.008,
-    desc: 'D-frame with a padded rim and a clear rubber bag, as public aquaria use.' },
-];
-export const SLURPS = [
-  { name: 'Slurp gun', price: 530, range: 1.8, time: 2.0, maxLen: 0.20, success: 0.85, harm: 0.05, noise: 0.005,
-    desc: 'A clear tube and a spring plunger. Sucks in small fish, even fast ones.' },
-  { name: 'Pro slurp gun', price: 14000, range: 2.5, time: 1.2, maxLen: 0.28, success: 0.95, harm: 0.03, noise: 0.004,
-    desc: 'Longer barrel, stronger spring, a one-way valve and a pistol grip.' },
-];
-// Tag guns: put a research tag on an animal too big to bring up. provoke: chance a miss (or a
-// clumsy hit) turns an aggressive animal on him. pay: multiplier on what the program pays.
-export const TAGGERS = [
-  { name: 'Pole tagger', price: 1600, range: 2.5, time: 4, provoke: 0.5, pay: 1, desc: 'A tag dart on the end of a pole, driven by a rubber sling. You have to get close.' },
-  { name: 'Pneumatic tag gun', price: 35500, range: 6, time: 3, provoke: 0.25, pay: 1, desc: 'Air-powered, accurate to six metres. Big animals barely notice.' },
-  { name: 'Satellite tag gun', price: 225000, range: 10, time: 3, provoke: 0.15, pay: 2, desc: 'Fires pop-up satellite tags that report for months. The program pays double.' },
-];
-// Cameras: the institute pays for the first photograph of each species (and each rare form).
-export const CAMERAS = [
-  { name: 'Waterproof compact', price: 280, range: 8, shots: 5, flash: true, desc: 'A yellow plastic compact. Five pictures a dive, and a flash.' },
-  { name: 'Housed camera', price: 11000, range: 12, shots: 24, flash: true, desc: 'A real camera in an aluminium housing, with two strobes on arms.' },
-  { name: 'Low-light camera', price: 120000, range: 12, shots: 24, flash: false, desc: 'A huge sensor that needs no flash. Nothing in the dark sees you take the picture.' },
-];
 // Box traps on a line from a buoy, set from the surface at a chosen depth (or let down to rest on the
 // bottom). The bait works for five minutes: count is how many fish come in over that time. size is the
 // box [width, height] in metres; line: how it hangs (a string, a line, a rope); winch: hauled with
@@ -117,16 +77,6 @@ export const TRAPS = {
   cage: { name: 'Deep trap', rarity: 'exotic', price: 4500, /* (7.3.0, economy v2) half an average haul (800-1,400 m, brought up dead by the winch: $5,000-13,000) */ max: 3, maxDepth: 1500, dur: 14400, count: 20, holds: 20, maxLen: 2.0, size: [1.4, 2.0], line: 'rope', funnels: 2, winch: true, lure: true, shop: 'dave',
     desc: 'A tall weighted cage with a lit lure, on a heavy rope, emptied with the boat\'s winch. Twenty animals in four hours. The light draws deep animals, and other things.' },
 };
-export const BAGS = [
-  { name: 'Mesh goody bag', slots: 3, price: 0, desc: 'Clipped to your belt.' },
-  { name: 'Large catch bag', slots: 5, price: 220, desc: 'A bigger mesh bag with a spring-loaded mouth.' },
-  { name: 'Divided specimen bag', slots: 8, price: 5000, desc: 'Separate pockets, so nothing eats anything else.' },
-];
-export const SUB_TANKS = [
-  { slots: 4, price: 0 },
-  { slots: 8, price: 2400 },
-  { slots: 12, price: 43500 },
-];
 export const CANISTERS = { name: 'Pressure canisters', price: 1200, desc: 'Sealed steel canisters that keep a deep animal at the pressure it lives at. No barotrauma on the way up.' };
 // what things weigh (kg) - a heavy load slows him and costs air
 export const WEIGHT = { iron: 4, rock: 3, clam: 0.8, mussel: 0.3, kelp: 0.5, glass: 1, tentacle: 0.5, ink: 0.2, scale: 0, pearl: 0, sapphire: 0.5, coral: 0.3, nodule: 1.5, bone: 2 };
@@ -144,7 +94,6 @@ export const ARMS = [
 ];
 export const PATCH_PRICE = 25;      // +40 % hull integrity
 export const HOSPITAL_SHARE = 0.10;  // a death costs this share of cash...
-export const HOSPITAL_CAP = 25000;    // (kept for old callers)
 // (7.3.0, economy v2) ...but never more than half an hour of what his submersible earns (measured, docs/PLAN_7.4.md)
 // (7.3.8) measured with tools/econ/measure.cjs (each sub at its working depth; exotics in, legends out)
 export const INCOME_PER_HOUR = [372, 1859, 5089, 7586, 15775, 38778, 84183, 357556]; // (7.3.9) re-measured with the slower subs
@@ -190,8 +139,6 @@ export const GOODS = {
   bone: { name: 'Whalebone', price: 130 },
   necklace: { name: 'Fangtooth necklace', price: 220 },
 };
-export const SATURATE = 0.15;       // each sale knocks this much off the next one
-      // the market forgets: ~4 minutes to recover from a glut
 
 // ---------------- upgrades: small steps, always another one ----------------
 // Every stat is levelled one step at a time; each step costs a little more than the last
@@ -260,76 +207,6 @@ export const SUITS = {
 };
 // (2.8.0) the suit he has on, as an item: press (m), air (×), speed (×), bite, warm, quiet, look
 export const suitOf = (P) => { const S = (P && worn(P, 'suit')) || ITEMS.wet; return setOn(P, 'bathysphere') ? { ...S, press: S.press + 130 } : S; }; // (3.0.12: +130 m, scaled with the suits)
-
-// what each upgrade is, in a sentence (the shop shows it when you hover the row)
-export const UPGRADE_DESC = {
-  payFish: 'Better buyers. Every live animal, tag and photograph sells for 5 % more per level.',
-  paySalvage: 'Contacts in the scrap trade. Clams, iron, ink, pearls and sapphires sell for 5 % more per level.',
-  air: 'A bigger cylinder: 5 more seconds of air per level.',
-  sprint: 'Stronger kicks when you sprint. Sprinting still uses air twice as fast.',
-  swim: 'Better fins and technique: +15 % everyday swimming speed per level, at no extra air. 2.5x at level 10.',
-  bag: 'One more pocket in the catch bag for a live animal.',
-  netSize: 'A wider hoop and a deeper bag: the net takes bigger fish.',
-  netReach: 'A longer handle: sweep from further away, before a fish notices you.',
-  netSpeed: 'A lighter frame: the swing is quicker, so less time for the fish to slip away.',
-  netGrip: 'Practice. A better chance that a sweep actually lands the fish.',
-  netSoft: 'Softer, knotless mesh: netted fish are less harmed, so they sell for more.',
-  slurpSize: 'A wider barrel: the slurp gun takes slightly bigger fish.',
-  slurpReach: 'A stronger spring: it pulls fish in from further away.',
-  slurpSpeed: 'A smoother plunger: reloads faster between shots.',
-  tagReach: 'More pressure behind the dart: tag from further off.',
-  tagReload: 'Reloads faster after a shot.',
-  tagPay: 'Better tags that send more data. The research program pays 8 % more per level.',
-  tagCalm: 'A cleaner shot. A miss is less likely to turn a shark on you.',
-  camShots: 'A bigger memory card: one more picture per dive.',
-  camRange: 'A better lens: photograph animals from further away.',
-  ballast: 'Bigger ballast tanks and faster pumps: the sub dives and rises 12 % faster per level.',
-  depth: 'The yard builds you the next submersible: a deeper rating and more cabin air. Past its rating, the cabin leaks air faster and faster, and the hull is gambling.',
-  subSpeed: 'A stronger motor: faster everywhere.',
-  subTank: 'A bigger open tank in the back of the sub: three or four more places each time (you start with three, the biggest holds 24).',
-  airTanks: 'Room in the sub for one more backup air tank (you start with room for one, up to three).',
-  pressTanks: 'One more pressure chamber in the tank room (you start with one). An animal sealed in one is pumped back up to the pressure it was caught at, takes no harm on the way up, and slowly recovers. T in the sub.',
-  pressRating: 'Thicker acrylic and stronger seals: every chamber holds 150 m more over the water outside. A chamber keeps an animal at its own pressure until the sub climbs above its home depth less the rating.',
-  armReach: 'A longer arm: grab from further off.',
-  armSize: 'Bigger jaws: the claw takes bigger animals.',
-  armSpeed: 'Better hydraulics: the arm reaches out and back faster.',
-  armGrip: 'Finer control: a wider green window on the grip gauge.',
-};
-
-// the shop's one line for each upgrade: what it feels like, not what it does
-export const UPGRADE_LINE = {
-  payFish: 'A better buyer waiting on the quay.',
-  paySalvage: 'Friends in the scrapyard.',
-  air: 'A deeper breath, carried on your back.',
-  sprint: 'Harder kicks, for when something is behind you.',
-  swim: 'Longer fins, easier water.',
-  bag: 'One more pocket for a living thing.',
-  netSize: 'A wider mouth for bigger fish.',
-  netReach: 'A longer handle, a quieter approach.',
-  netSpeed: 'A lighter frame that swings before the fish can think.',
-  netGrip: 'Hands that have done this a thousand times.',
-  netSoft: 'Knotless mesh that leaves no marks.',
-  slurpSize: 'A wider throat.',
-  slurpReach: 'A spring wound tighter.',
-  slurpSpeed: 'A plunger that sighs back faster.',
-  tagReach: 'More breath behind the dart.',
-  tagReload: 'Quicker hands between shots.',
-  tagPay: 'Tags that speak longer from the deep.',
-  tagCalm: 'A clean shot leaves no grudge.',
-  camShots: 'Room for one more face from the dark.',
-  camRange: 'Glass that sees farther into the blue.',
-  ballast: 'Iron lungs: the sub sinks and climbs like a stone, then a cork.',
-  depth: 'Thicker steel between you and the weight of the sea.',
-  subSpeed: 'A stronger heart in the engine room.',
-  subTank: 'A longer tank, and room for three or four more.',
-  airTanks: 'Another steel bottle strapped behind the seat.',
-  pressTanks: "Clear blue cylinders that keep the deep's own weight on what you bring up.",
-  pressRating: 'Walls that hold back a little more of the sea.',
-  armReach: 'A longer reach into the dark.',
-  armSize: 'Bigger jaws on the old claw.',
-  armSpeed: 'Hydraulics that answer quicker.',
-  armGrip: 'A gentler, surer hand.',
-};
 
 // one-off gear: bought once, then its stats are levelled above
 export const GEAR = {
@@ -570,15 +447,8 @@ export function readSlot(n) {
 }
 export function deleteSlot(n) { try { localStorage.removeItem(SLOT_KEY(n)); } catch (e) { /* storage unavailable */ } if (curSlot === n) pending = null; }
 // (7.6.33, owner) saves carry over: the first time a new version writes a slot, the old version's save is kept beside it
-// (restorable from Settings), and the save can be copied out as one line of text and pasted back in
-const PREV_KEY = (n) => `earl.save.slot${n}.prev`, SAVE_TAG = 'HFSAVE1:', prevChecked = new Set();
-export function exportSave() { flushSave(); const n = curSlot || lastSlot() || 1; try { const raw = localStorage.getItem(SLOT_KEY(n)); return raw ? SAVE_TAG + btoa(unescape(encodeURIComponent(raw))) : null; } catch (e) { return null; } }
-export function importSave(text) {
-  try { let t = String(text || '').trim(); if (t.startsWith(SAVE_TAG)) t = decodeURIComponent(escape(atob(t.slice(SAVE_TAG.length).replace(/\s+/g, ''))));
-    const data = JSON.parse(t); if (!migrate(data)) return false; const n = curSlot || lastSlot() || 1; pending = null; if (pendingT) { clearTimeout(pendingT); pendingT = null; }
-    localStorage.setItem(SLOT_KEY(n), JSON.stringify(data)); setSlot(n); return true; } catch (e) { return false; } }
-export function hasPrevSave() { try { return !!localStorage.getItem(PREV_KEY(curSlot || lastSlot() || 1)); } catch (e) { return false; } }
-export function restorePrevSave() { const n = curSlot || lastSlot() || 1; try { const raw = localStorage.getItem(PREV_KEY(n)); if (!raw) return false; pending = null; localStorage.setItem(SLOT_KEY(n), raw); return true; } catch (e) { return false; } }
+// (its restore and the copy-out of 7.6.33 were removed in 7.33.2: nothing called them)
+const PREV_KEY = (n) => `earl.save.slot${n}.prev`, prevChecked = new Set();
 function write(p) {
   if (!curSlot || !p) return;
   if (!prevChecked.has(curSlot)) { prevChecked.add(curSlot); try { const old = localStorage.getItem(SLOT_KEY(curSlot)); if (old) { const d = JSON.parse(old); if (d && d.game !== GAME_VERSION) localStorage.setItem(PREV_KEY(curSlot), old); } } catch (e) { /* nothing to keep */ } } // once a session
@@ -596,7 +466,6 @@ export function saveProfile(p) {
   return true;
 }
 export function loadBest() { try { return +(localStorage.getItem(BEST_KEY) || 0) || 0; } catch (e) { return 0; } }
-export function clearProfile() { if (curSlot) deleteSlot(curSlot); }
 
 // ---------------- the market ----------------
 // (v2: no more market softening: every fish sells for its price however many you bring. The market

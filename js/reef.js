@@ -2,7 +2,6 @@
 // (assets/reef, made by tools/bake_reef.cjs from the game's own paintings): pieces of reef laid on the floor at the
 // world's fixed places (world.js W.reef), a far ridge behind the play, and a few tall dark shapes close to the screen.
 // Nothing here can be caught, tapped or met: it is the sea floor. Pictures load once, the first time the reef is in view.
-import { REEF_D } from './world.js';
 const IMG = {}; let INDEX = null, asked = false;
 const img = (name) => { if (!name) return null; let e = IMG[name]; if (!e) { e = IMG[name] = { im: new Image(), ok: false, tint: new Map() }; e.im.onload = () => { e.ok = true; }; e.im.src = 'assets/reef/' + name + '.webp?v=' + INDEX.v; } return e.ok ? e : null; };
 const ready = () => { if (!asked) { asked = true; fetch('assets/reef/index.json').then((r) => r.json()).then((j) => { INDEX = j; }).catch(() => {}); } return !!INDEX; };
@@ -30,7 +29,6 @@ const NEAR_GAP = { reef: 1, cold: 1.15, slope: 1.7, deep: 2.6, abyss: 1.6, vent:
 const mix3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 // one ground: its line across the screen (every 16 px), from the play floor's line moved by off(layer x, depth) metres
 function ground(W, cam, ppm, Wpx, par, off) { const pts = []; for (let sx = -16; sx <= Wpx + 16; sx += 16) { const xw = cam.x + (sx - Wpx / 2) / ppm, lx = cam.x + (sx - Wpx / 2) / (ppm * par), d = (W.floorAt(xw - 3) + W.floorAt(xw) + W.floorAt(xw + 3)) / 3; pts.push([sx, d + off(lx, d), d]); } return pts; }
-const lineAt = (pts, sx) => { const k = Math.min(pts.length - 2, Math.max(0, Math.floor((sx + 16) / 16))), a = pts[k], b = pts[k + 1], t = (sx - a[0]) / 16; return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
 const along = (cam, ppm, Wpx, par, step, fn) => { const half = Wpx / ppm / 2 / par + step, i0 = Math.floor((cam.x - half) / step), i1 = Math.ceil((cam.x + half) / step); for (let i = i0; i <= i1; i++) fn(i, (i + hash(i) * 0.6) * step); };
 // (7.30.4, owner, on a marked screenshot: "the closer area [reads] as a different section, the sea floor looks awkward ...
 // it appears empty, we need a layer there", his line drawn along the screen's foot) The near ground of 7.30.3 lay only

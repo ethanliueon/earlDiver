@@ -13,7 +13,7 @@ import { clamp, lerp, dist, makeRng, formatTime, TAU, smoothstep } from './util.
 import { markOf, SUB_MARKS, BOAT_U, BOAT_LADDER, BOAT_DOOR, deckLine } from './earl_draw.js';
 import { AREA2, AREA2_OPEN, RADIO_X, GATE_X, SIGN, SIGN2, waterRes } from './world.js';
 import { maxHealth, damageFor, injuryLevel, tickHealth, VENT_HP } from './health.js';
-import { generateWorld, RESOURCES, BOAT, BOAT_HOME, BOAT_MIN, BOAT_MAX, WORLD_W, ISLE, CAVE, CANYON, WHALE_FALL, SEEP, TRENCH, boatDock, SAIL, SAIL_OFF, yardX } from './world.js';
+import { generateWorld, RESOURCES, BOAT, BOAT_HOME, BOAT_MIN, BOAT_MAX, ISLE, CAVE, CANYON, WHALE_FALL, SEEP, TRENCH, boatDock, SAIL, SAIL_OFF, yardX } from './world.js';
 import { SPECIES, SPECIES_BY_ID } from './species.js';
 import { speciesIcon } from './creatures_draw.js';
 import { Chart } from './chart.js';
@@ -156,7 +156,7 @@ function airWith(P, swap) { // swap: an item instance tried on in place of what 
   const lvR = skillLv(P, 'rebreathing') - rb(cur) + rb(swap), suitAir = (swap && ITEMS[swap.id].kind === 'suit' ? ITEMS[swap.id] : suitOf(P)).air || 1;
   const tank = Math.min(300, (def('tank').air || 20) * (1 + 0.1 * lvR) * (setOn(P, 'sealab') ? 1.5 : 1)) * (firstDive(P) ? 1.5 : 1);
   return tank / (suitAir * (def('fins').airUse || 1)); }
-function statRows(P) { if (!P) return []; const S = suitOf(P), tk = worn(P, 'tank') || {}, nt = worn(P, 'net'), res = Math.max(0.4, 1 - 0.15 * skillLv(P, 'resilience'));
+function statRows(P) { if (!P) return []; const S = suitOf(P), tk = worn(P, 'tank') || {}, nt = worn(P, 'net');
   return [
     ['air', 'Air', airWith(P, null), (v) => (v >= 60 ? `${Math.floor(v / 60)} min ${String(Math.round(v % 60)).padStart(2, '0')} s` : `${Math.round(v)} s`), 1],
     ['hp', 'Health', maxHealth(P, S), (v) => `${Math.round(v)}`, 1], // (7.11.4) base, level and suit
@@ -593,7 +593,6 @@ function showOldCard(H) {
 const needsConfirm = (price) => !!profile && price > 0 && price <= profile.cash && price > 0.2 * profile.cash;
 function guardBuy(price, fn, after) {
   if (guardBuy.ok || !needsConfirm(price)) return fn();
-  const pct = Math.round((price / profile.cash) * 100);
   ui.confirm(`Spend ${money(price)}?`, `That's quite a bit.`, 'Buy it', 'Not now', () => {
     guardBuy.ok = true; let r; try { r = fn(); } finally { guardBuy.ok = false; }
     if (r && after) after();
@@ -1428,7 +1427,7 @@ function tutor() {
   if (!P.tutJournal || (P.tutJTour || 0) < 4) { P.tutJournal = true; P.tutJTour = 4; } /* (7.6.26, owner) no journal part in the tutorial */
   const done = S.mainProg >= m.need, dir = Math.sign(Math.cos(BOAT.yaw || 0) || 1);
   const ladder = { x: BOAT.x + LADDER_M * dir, y: 1 }, nearBoat = Math.abs(e.x - BOAT.x) < 14 && e.y < 4;
-  const inCabin = shown('cabin'), qOpen = shown('quests'), invOpen = shown('inventory'), catOpen = shown('catalog'), jOpen = shown('journal'), shopOpen = shown('workshop');
+  const inCabin = shown('cabin'), invOpen = shown('inventory'), catOpen = shown('catalog'), jOpen = shown('journal'), shopOpen = shown('workshop');
   // (4.3.2) words drawn beside the fish: { text, col }
   const netPrompt = () => ({ text: g.toolSel !== 'net' ? 'Take out your net' : 'Swing your net' });
   let text = null, to = null, fish = null, prompt = null, spot = null, door = false, action = null, sellDoor = false;
@@ -2464,7 +2463,7 @@ function causeText(kind) {
 function atSurface() { const e = g && g.earl; if (!e) return false; return !!(g.aboard || (ui.cabinOpen && ui.cabinOpen()) || (e.inSub ? (g.sub.docked || g.sub.y <= 3.6) : e.y <= 0.8)); } // (7.6.26, owner) the sub at the top counts too (it floats a little under)
 // (7.6.48, owner) after any change in the bag: a Heart sits in the bag's first slot, and a lone scroll is always the one on the
 // button (in the kit's own 'ability' key), wherever the bag shows it
-function normAbil() { const P = profile; if (!P) return; fixMythSlot(P); const K = kitOf(P);
+function normAbil() { const P = profile; if (!P) return; fixMythSlot(P); kitOf(P);
   if (g && g.earl) applyKit(g.earl, P); }
 function slotAbility(n) { const q = profile && wornInst(profile, 'ability' + n); const A = q ? abilityOf(q.id) : null; if (A) { A.loaded = q.load || 0; A.inst = q; } return A; }
 function currentAbility() { const q = profile && wornInst(profile, 'ability'); const A = q ? abilityOf(q.id) : null; if (A) { A.loaded = q.load || 0; A.inst = q; } return A; } // (7.6.3) with its loaded charges
@@ -2518,7 +2517,7 @@ function useAbility() {
   if (A.blood) bloodmoon(A);
   if (A.shoal) { g.shoalFx = { t: 0, lv: A.shoal, dur: A.dur, fish: A.fish || 49, guard: A.guard || 1, used: 0 }; } // (7.6.15) its strikes to take
   if (A.revel) g.revelFx = { t: 0, lv: A.revel, dur: A.dur };
-  if (A.echo) { g.echoT = A.dur; g.echoLv = A.echo; g.echoAt = g.time; g.echoSweep = 0; const m0 = g.earl.inSub ? g.sub : g.earl, sh = [0.4, 0.6, 0.8, 1][Math.min(4, A.echo) - 1]; g.echoKey = Math.random(); g.echoC = g.fauna.echoContacts(m0.x, m0.y, ECHO[Math.min(4, A.echo)].r, [0, 3, 6, 9, 12][Math.min(4, A.echo)], [0, 0, 0.12, 0.15, 0.18][Math.min(4, A.echo)]).filter((C) => echoHears(A.echo, C.rk, g.echoKey + ':' + C.x.toFixed(1))); } // (7.6.30, owner) far contacts by the sea's own rules // (5.16.0) the screen-wide sweep (render.js), then the marks on the radar (hud.js)
+  if (A.echo) { g.echoT = A.dur; g.echoLv = A.echo; g.echoAt = g.time; g.echoSweep = 0; const m0 = g.earl.inSub ? g.sub : g.earl; g.echoKey = Math.random(); g.echoC = g.fauna.echoContacts(m0.x, m0.y, ECHO[Math.min(4, A.echo)].r, [0, 3, 6, 9, 12][Math.min(4, A.echo)], [0, 0, 0.12, 0.15, 0.18][Math.min(4, A.echo)]).filter((C) => echoHears(A.echo, C.rk, g.echoKey + ':' + C.x.toFixed(1))); } // (7.6.30, owner) far contacts by the sea's own rules // (5.16.0) the screen-wide sweep (render.js), then the marks on the radar (hud.js)
   if (A.tide) { // (7.4.15) The Last Tide: any time. In red water as Tidewarden; marked, the mark washed off; else only its light and air
     const red = g.bloodT > 0 || (g.fx && (g.fx.redTint || 0) > 0.03) || (g.entity && g.entity.dist < 160 && (g.entity.marked || g.entity.state === 'hunt' || g.entity.state === 'stalk'));
     if (red || !A.any) g.tideFx = { t: 0 };
@@ -2898,7 +2897,6 @@ function update(dt) {
     if (pressed.has('u') && !g.aboard && !e.inSub && Math.abs(e.x - BOAT.x) < 14 && e.y < 4) { if (ui.anyOpen()) ui.closeAll(); else ui.openShop('sell', e.inSub ? ['sell', 'sub'] : ['sell']); } // (4.11.1) the Margaret: Sell (U) and the yard (P); supplies and the aquarium are online
     if (pressed.has('t')) { if (e.inSub && !g.sub.imploded) ui.toggleTank(); else hud.toast('The tank room is in the sub', 'warn'); }
     // the helm: drive the Margaret along the surface (the docked sub rides in its cradle)
-    const atBoat = (Math.abs(e.x - BOAT.x) < 14 && e.y < 4 && !e.inSub) || (e.inSub && g.sub.docked);
     if (pressed.has('b')) ui.toggleInventory();
     if (pressed.has('store')) ui.toggleStore(); // (6.4.0)
     if (pressed.has('cashshop')) { ui.storeTab = 'coins'; ui.toggleStore(true); const st = document.getElementById('store'); if (st && ui.pearlPage) st.innerHTML = ui.pearlPage(); } // (7.6.72, owner) the + by the money: money for pearls
@@ -3186,7 +3184,6 @@ function update(dt) {
       g.capRarity = at ? rarityOf(at.sp) : null;
     } else if (e.inSub) g.capPrompt = g.armGame && g.armGame.phase === 'grip' ? 'Space  Close the claw in the green' : null;
     else if (g.toolSel === 'trap') {
-      const fl = g.world.floorAt(e.x);
       const why = canSetHere(g);
       g.capPrompt = why ? `Traps: ${why.charAt(0).toLowerCase() + why.slice(1)}` : 'Space  Set a trap here';
     } else if (!e.inSub && tool.kind === 'cam') {
@@ -3511,7 +3508,6 @@ function update(dt) {
   fx.shake = Math.max(fx.disorient * 0.45, fx.shake - dt * 1.5);
   fx.flash = Math.max(0, fx.flash - dt * 1.2);
   // sky darkens and the sea rises when it is close and shallow
-  const shallowness = clamp((450 - ent.y) / 450, 0, 1);
   const near = Math.pow(clamp((500 - d) / 500, 0, 1), 0.6); // the surface reacts early
   
   // only a faint, uneasy swell at the surface when it is near; the sky is left alone
@@ -3907,7 +3903,7 @@ window.addEventListener('actdown', (ev) => {
 // deepest-rated suit, the largest tank, lamp as asked, lessons done, the tutorial off), so nothing blurs, warns or kills
 // him while the picture is taken. Past the best suit's 1,300 m take the sub.
 function stageAt(depth, o = {}) {
-  const P = profile, K = kitOf(P);
+  const P = profile; kitOf(P);
   for (const [kind, key] of [['suit', 'press'], ['tank', 'air']]) { let best = null; for (const id in ITEMS) if (ITEMS[id].kind === kind && !ITEMS[id].retired && (!best || (ITEMS[id][key] || 0) > (ITEMS[best][key] || 0))) best = id;
     if (best && !(wornInst(P, kind) && wornInst(P, kind).id === best)) { const q = giveItem(P, best); if (q) putOn(P, q.u); } }
   for (const k of ['lessonTrawl', 'lessonChamber', 'lessonAir', 'lessonTank']) P[k] = 'done';

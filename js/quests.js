@@ -9,8 +9,7 @@ import { SPECIES, SPECIES_BY_ID } from './species.js';
 import { usualDepth } from './fauna.js';
 import { money, SUBS } from './economy.js';
 import { canTakeLive, liveValue, rarityOf, LEGENDARY } from './specimens.js';
-import { kitOf, ITEMS, FREE } from './items.js';
-const STARTER = new Set(Object.values(FREE)); // (4.0.6) what he starts with is not bought, nor new to put on
+import { kitOf, ITEMS } from './items.js';
 
 // (4.3.0) a thing he paid for (marked when it is bought; a tutorial gift, like the flick net, is not)
 const paidFor = (it) => !!(it && it.paid);
@@ -23,7 +22,6 @@ const LADDER = [100, 300, 1000, 2500, 5000];
 const windowOver = (S, now) => now >= (S.freeAt || 0);
 export const boardIn = (P, now = Date.now()) => Math.max(0, (Q(P).freeAt || 0) - now);
 export const refreshPrice = (P) => { const S = Q(P); return LADDER[Math.min(LADDER.length - 1, windowOver(S, Date.now()) ? 0 : S.paidN || 0)]; };
-export const QUEST_RARITY = { common: { name: 'Common', odds: 72 }, uncommon: { name: 'Uncommon', odds: 21 }, rare: { name: 'Rare', odds: 6.5 }, exotic: { name: 'Exotic', odds: 0.5 }, legendary: { name: 'Legendary', odds: 0 } };
 
 // the main line: [id, what to do, a line of help, the check, the reward]
 // (4.0.6) the Log is the tutorial: each step teaches one thing, and the things a step uses are given

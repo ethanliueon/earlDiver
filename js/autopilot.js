@@ -3,7 +3,7 @@
 // It never goes below its rated depth: past that it holds and waits.
 import { clamp, lerp, dist } from './util.js';
 import { X0 as SEA_X0 } from './mapx.js';
-import { collide, WORLD_W, boatDock } from './world.js';
+import { collide, boatDock } from './world.js';
 import { SUB_SPEED, ballastBoost } from './player.js';
 
 const CELL = 3;            // routing grid, metres

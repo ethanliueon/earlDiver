@@ -364,16 +364,6 @@ export function paintMythCoin(x, mask) {
   x.save(); x.globalAlpha = 0.8; x.drawImage(sh, -46.5, -45, 96, 96); x.globalAlpha = 1; x.shadowColor = 'rgba(255,120,70,0.55)'; x.shadowBlur = 8; x.drawImage(c, -48, -48, 96, 96); x.restore();
   mythRim(x);
 }
-export function paintAbility(x, fam, tier) {
-  const f = ABIL_ART[fam]; if (!f) return false;
-  const my = tier === 'mythical'; // (7.4.15) a mythical: the legendary's picture, its gilt warmed to ember, on an oxblood rim
-  if (my) { // the picture painted on its own and warmed there, so the coin's face under it keeps its own colour
-    const c = document.createElement('canvas'); c.width = c.height = 240; const y = c.getContext('2d'); y.translate(120, 120); y.scale(2.4, 2.4); y.scale(1.06, 1.06); f(y, 'legendary');
-    y.setTransform(1, 0, 0, 1, 0, 0); y.globalCompositeOperation = 'source-atop'; y.fillStyle = 'rgba(214,78,44,0.34)'; y.fillRect(0, 0, 240, 240);
-    x.drawImage(c, -50, -50, 100, 100); mythRim(x); return true; }
-  x.save(); x.scale(1.06, 1.06); f(x, tier); x.restore(); tierRim(x, tier);
-  return true;
-}
 // (7.9.6, owner) the picture alone (no rarity rim), for coins.js to fit to the coin; the rim is drawn after at its own size
 export function paintAbilityArt(x, fam, tier) { const f = ABIL_ART[fam]; if (!f || tier === 'mythical') return false; x.save(); x.scale(1.06, 1.06); f(x, tier); x.restore(); return true; }
 export function paintTierRim(x, tier) { tierRim(x, tier); }

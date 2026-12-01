@@ -71,7 +71,6 @@ export function stow(g, spec) {
   if (freeChamber(g, spec) >= 0) { seal(g, spec); g.subTank.push(spec); return 'press'; }
   return null;
 }
-export const subFull = (g) => tankUsed(g) >= tankSlots(g) && pressUsed(g) >= pressSlots(g);
 
 // the tool in his hand: 'net' or 'slurp' (if he owns one)
 export function activeTool(g) {
@@ -403,12 +402,6 @@ export function updateSpecimens(g, dt) {
   for (const s of g.subTank) tick(s, false);
   deaths.events = events;
   return deaths;
-}
-// boarding the sub: specimens move from the bag into the tank (as many as fit)
-export function transferToTank(g) {
-  let n = 0;
-  while (g.bag.length && stow(g, g.bag[0])) { g.bag.shift(); n++; }
-  return n;
 }
 
 // what he is carrying, in kg (salvage only; animals in the bag weigh little)

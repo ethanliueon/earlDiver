@@ -15,10 +15,4 @@ export function mapX(x) {
   const t = (x - OLD[k - 1]) / (OLD[k] - OLD[k - 1]);
   return NEW[k - 1] + t * (NEW[k] - NEW[k - 1]);
 }
-// how much a stretch of the old sea was squeezed at x (for widths that should shrink with it)
-export function squeezeAt(x) {
-  if (x >= 4330) return 1;
-  let k = 1; while (k < OLD.length - 1 && OLD[k] < x) k++;
-  return (NEW[k] - NEW[k - 1]) / (OLD[k] - OLD[k - 1]);
-}
 export const MAP_V = 2; // the map version a save's positions are in

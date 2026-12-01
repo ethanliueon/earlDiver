@@ -143,7 +143,7 @@ export class Catalog {
       const tr = P.traps || {};
       // (7.3.0) the wire pot and fish trap at the boat's shops, the deep trap at Dave's
       const LINE = { pot: 'A galvanised box with one funnel.', fish: 'A mesh box with a funnel at each end.', cage: TRAPS.cage.desc }, GOOD = { pot: 'Five animals in five minutes', fish: 'Fifteen animals in half an hour', cage: 'Twenty animals in four hours' };
-      return (this.id === 'dave' ? ['cage'] : ['pot', 'fish']).map((k) => { const T = TRAPS[k], have = tr[k] || 0, i = ['pot', 'fish', 'cage'].indexOf(k); return { key: 'trap:' + k, id: k, kind: 'trap', name: T.name, rarity: T.rarity, price: T.price, line: LINE[k], good: GOOD[k], bad: T.winch ? "Emptied with the Margaret's winch" : '', count: `you have (${have}/${T.max})`, full: have >= T.max, pic: ['trap', k] }; void i; });
+      return (this.id === 'dave' ? ['cage'] : ['pot', 'fish']).map((k) => { const T = TRAPS[k], have = tr[k] || 0; return { key: 'trap:' + k, id: k, kind: 'trap', name: T.name, rarity: T.rarity, price: T.price, line: LINE[k], good: GOOD[k], bad: T.winch ? "Emptied with the Margaret's winch" : '', count: `you have (${have}/${T.max})`, full: have >= T.max, pic: ['trap', k] }; });
     }
     if (cat === 'supply') {
       return Object.entries(SUPPLIES).filter(([k, S]) => !S.needs || owns(P, S.needs)).map(([k, S]) => { const have = ((g && g.items[k]) || 0) + ((P.spare && P.spare[k]) || 0), mx = supplyMax(P, k); return { key: k, id: k, kind: 'supply', name: S.name, price: S.price, line: S.desc, count: `you have (${have}/${mx})`, full: have >= mx, pic: ['supply', k] }; });

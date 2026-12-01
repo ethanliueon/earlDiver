@@ -635,7 +635,7 @@ export class Fauna {
 
     const hunting = this.list.filter((h) => h.prey && !h.dead);
     // ---- bait school centres ----
-    for (const [gid, s] of this.schools) {
+    for (const [, s] of this.schools) {
       // a slowly wandering heading
       const wander = fbm1(time * 0.04 + s.wob, 2, 7);
       let ax = s.dir * 0.5, ay = wander * 0.7 + Math.sin(time * 0.09 + s.wob) * 0.25; // (6.5.7) it travels, rising and falling as one

@@ -18,13 +18,12 @@ export const ROUTES = {
   // orcas: a set loop round the shelf: patrol the shallows, hunt down over the wrecks, rest at the surface
   187: () => [{ k: 'patrol', dur: 60, band: [12, 50], speed: 3.2 }, { k: 'to', dy: 70, speed: 3, dur: 25 }, { k: 'patrol', dur: 35, band: [60, 140], speed: 2.6 }, { k: 'to', dy: -110, speed: 2.4, dur: 35 }, { k: 'rest', dur: 25 }],
 };
-export const routed = (sp) => !!ROUTES[sp.id];
 
 // one frame of an animal's route: sets its steering (c.ctrl) for the section it is on, or null when it has none
 export function routeStep(g, c, dt) {
   const R = ROUTES[c.sp.id]; if (!R) return null;
   if (!c.route) c.route = { secs: R(c, g), i: 0, t: 0, y0: c.y, dir: c.dir || (Math.random() < 0.5 ? 1 : -1) };
-  const Q = c.route, S = Q.secs[Q.i], W = g.world, floor = W.floorAt(c.x), dir = Q.dir;
+  const Q = c.route, S = Q.secs[Q.i], W = g.world, dir = Q.dir;
   Q.t += dt;
   const ahead = c.x + dir * 30;
   let ctrl = null;

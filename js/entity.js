@@ -11,7 +11,6 @@ import { clamp, lerp, dist } from './util.js';
 import { X0 as SEA_X0 } from './mapx.js';
 import { MONSTER_LEN, MONSTER_EYE } from './monster_draw.js';
 export const ENTITY_SPEED = 12; // m/s: its travelling speed, far faster than Earl, and than the sub
-export const ENTITY_BURST = 15; // m/s: a burst, only once it is in sight of him and only if he is getting away
 // every speed above and in the approaches below is scaled by this at the moment it moves (the owner
 // asked for it 0.6x as fast as v1.30: 7.2 m/s travelling, a 9 m/s burst)
 export const ENTITY_PACE = 0.6;

@@ -3,8 +3,7 @@ import { uiUnit } from './settings.js';
 import { depthUnit } from './units.js';
 import { drawBagIcon, drawTankIcon, drawChamberIcon } from './coin_art.js';
 import { parsePrompt, dymo, brassBezel, oliveNine, HUDF } from './fittings.js';
-import { lockerTexture } from './textures.js';
-import { drawCoin, drawCash, drawTile, drawBang } from './coins.js';
+import { drawCoin, drawTile, drawBang } from './coins.js';
 import { drawPlate, piece } from './hud_plate.js';
 import { abilityState, whyNot, cooldownLeft, minLeft, MIN_CD, fmtLeft, withSlot } from './abilities.js';
 import { drawNet3, drawCam3 } from './gear_art.js';
@@ -15,16 +14,6 @@ import { legendMotes, glint, ember, drawScroll3 } from './scrolls.js';
 import { drawGlyph } from './glyphs.js';
 import { calState } from './store.js';
 // (olive) a small plate of the locker's painted steel (the same painter, so the same material), cached by size
-const PLATES = new Map();
-function steelPlate(ctx, x, y, w, h, s) {
-  const W2 = Math.round(w), H2 = Math.round(h), k = W2 + 'x' + H2;
-  let im = PLATES.get(k);
-  if (!im) { im = new Image(); im.src = lockerTexture(W2, H2, { plain: true }); PLATES.set(k, im); }
-  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 6 * s; ctx.shadowOffsetY = 2 * s;
-  ctx.fillStyle = '#3b4434'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 4 * s); ctx.fill(); ctx.restore();
-  if (im.complete && im.naturalWidth) { ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 4 * s); ctx.clip(); ctx.drawImage(im, x, y, w, h); ctx.restore(); }
-  ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x + 0.5, y + 0.5, w - 1, h - 1, 4 * s); ctx.stroke();
-}
 // (4.27) the painted HUD icons (tools/icon_kit.py)
 const ICONS = {};
 
@@ -39,10 +28,9 @@ export function titled(text) { let out = String(text); for (const [re, t] of TIT
 // survival timer + oxygen bar (top right), the right-hand dive monitor
 // (depth, radar, heart rate, journal), item slots and prompts.
 import { clamp, lerp, TAU } from './util.js';
-import { moneyExact, gear, owns } from './economy.js';
+import { gear, owns } from './economy.js';
 import { VARIANTS } from './variants.js';
 import { speciesIcon } from './creatures_draw.js';
-import { SETTINGS } from './settings.js';
 import { toolIcon, netLook } from './tools_draw.js';
 import { bagSlots, bagUsed, tankSlots, pressSlots, NETS_SUB, TOW_MAX, netKinds, netsOf, tankUsed, BIG, hasBigTank, bigIn } from './capture.js';
 import { SPECIES_BY_ID } from './species.js';
@@ -51,7 +39,6 @@ import { ECHO, echoHears } from './abilities.js';
 
 // (7.2.8) the tutorial's pointing glove (painted by tools/action_icons.py point()), pointing down in its picture, the
 // fingertip at 0.451, 0.883 of it
-const PEARL_ROW = 24; // (7.3.9) the pearls' row under the money (in the HUD's unit): everything under the money moves down by it
 // (7.6.80, owner) an empty ability slot's mark: the game's own scroll drawn as an engraving, its rolls, turns and edges traced
 // from the painted scroll (drawScroll3, its light and dark edges found once) with no paper colour, and in the middle,
 // where a scroll's emblem sits, a shaped question mark (a tapering hook and a dot, never a typed "?")
@@ -372,7 +359,6 @@ export class Hud {
     const
       cx = W - pad - R, cy = H - pad - R; // (5.3.1) small: about 1.3 cm // (5.4) a tablet (no page scaling): 1.3x, so the small buttons reach 44 pt
     const held = this.held || new Set();
-    const parts = g.prompt && !g.tutHidePrompts ? parsePrompt(g.prompt) : [], partOf = (k) => parts.find((p) => p.key && p.key.toLowerCase() === k);
     
     // (5.3.1) a button is a dark translucent disc with a thin light rim (as a phone game's), a real picture on it
     // (5.5) each a brass-bezelled enamel fitting (tokens.js), not a see-through disc
@@ -383,12 +369,10 @@ export class Hud {
     const glyph = (kind, x, y, r) => drawGlyph(ctx, kind, x, y, r * 2.35); // (5.3.3) one set of bold white symbols (glyphs.js)
     
     // ---- the actions, in fixed places ----
-    const F = partOf('f'), ap = g.autopilot, sub = g.sub;
+    const ap = g.autopilot, sub = g.sub;
     
     // the near ring: the three things done most (always there, greyed when they can't be done); the top row: the
     // rarer ones, small, beside pause and the bag
-    // (5.5) the tutorial's own action (its F, or the observe button) keeps its button up even while it hides prompts
-    const ta = g.tutAction && !g.tutAction.cabinOnly && g.tutAction.id !== 'cabin' /* (7.6.25, owner) no glove at the cabin door: the door glows */ ? String(g.tutAction.key).toLowerCase() : null;
     // (5.6) as a mobile RPG's skills: four fixed coins in an arc round the big button (one that cannot be used now is
     // dimmed, never moved), and a quiet row of small round icons along the bottom for the rest
     // (5.7.1) the same four in the sub as in the water, each doing its own job there: the sub's slot lets him out (in
@@ -638,7 +622,7 @@ e.inSub ? [
     // (5.6.8) the top left is what is his: a painted stack of banknotes and the sum (no coin round it, as it is not a
     // button), the journal's coin beside it (HTML, placed by main.js at this.journalAt). The settings coin goes to the
     // top right corner, where a phone game keeps it; the depth moves left to make room (this.gearSpace)
-    { const ch = 0, my = 0; // (7.10.0, owner) the anglerfish plate (hud_plate.js) in place of the money's steel plate
+    { // (7.10.0, owner) the anglerfish plate (hud_plate.js) in place of the money's steel plate
       const plusStud = (qx, qy, key, QR) => { const qr = QR; ctx.save(); const pd = pressFx(key, qx, qy, qr), oy = pd ? 0.9 * u : 0;
         { const im = piece('plus_stud'); if (im) { ctx.restore(); ctx.save(); /* (7.13.4, owner) the painted stud from the owner's picture: pressed, it sinks and brightens */ if (pd) ctx.filter = 'brightness(1.25)'; ctx.drawImage(im, qx - qr, qy - qr + oy, qr * 2, qr * 2); ctx.restore(); hot(qx - qr - 6 * u, qy - qr - 6 * u, qr * 2 + 12 * u, qr * 2 + 12 * u, key); return; } }
         ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 4 * u; ctx.shadowOffsetY = (pd ? 0.6 : 1.8) * u; ctx.fillStyle = '#1b1e15'; ctx.beginPath(); ctx.arc(qx, qy + oy * 0.4, qr + 1.6 * u, 0, TAU); ctx.fill(); ctx.restore(); ctx.save();
@@ -669,7 +653,7 @@ e.inSub ? [
         ctx.restore(); }
       this.pearlRect = null;
       this.topLeftBottom = (PL.bottom + 4 * u + this.safeT) * kx; this.topLeftX = (12 * u + this.safeL) * kx;
-      const rg = 0; /* (7.10.0, owner) no settings coin: the portrait opens the profile page, which holds them */
+      /* (7.10.0, owner) no settings coin: the portrait opens the profile page, which holds them */
       // (5.6.9b) the journal and the bag (and in the sub what else is carried) hang in a column right under the settings
       // coin, at the very right edge; the depth and the radar sit to the left of that column
       // (5.15.6) the journal, the bag (and in the sub the tank room, the autopilot, the spare air) in a row under the
@@ -714,7 +698,6 @@ e.inSub ? [
      // (5.6.8) aboard, the big button is his hand: the door, the computer, the bunk
     const can = aboard ? false /* (6.5.0) the net waits aboard */ : e.inSub ? !!(armT && g.capPrompt && g.capPrompt.startsWith('Space')) : sel === 'net' ? !!g.catchTarget : !!(g.capPrompt && /^Space/.test(g.capPrompt));
     ctx.save(); ctx.globalAlpha *= this.inKill ? 0.32 : 1; /* (5.16.7) opaque: an unusable tool shows its greyed face, not the water through it */ /* (5.10.10) dim in its jaws */ // (5.3.6) on deck: there, greyed
-    const bdown = held.has(' ');
     const bKey = ' '; // (6.5.0) never the hand: aboard the hand is the arc's interact slot
     // (5.16.7) a legendary net or camera shows its rarity on its button: the legendary coin face, a slow glow behind it and
     // a few sparks round its rim (legendaries give off sparks wherever they are shown); every other tool stays plain
@@ -1031,21 +1014,6 @@ e.inSub ? [
           ctx.restore(); }
         const tw0 = ctx.measureText(String(this.dShown)).width; this.depthSeen = true; this.depthReserveX = xr - dwOf(ctx) * 5 * 0.94 - 8 * s; /* (7.10.5, owner) room for five figures always, so the banner never shifts as a digit is added */ this.depthRect = { x: xr - tw0 * 0.94 - 8 * s, y: base - lh - 18 * s, w: tw0 + 26 * s + (rx0 - xr) + 8 * s, h: lh + 34 * s }; }
       ctx.restore(); ctx.textBaseline = 'top'; ctx.textAlign = 'right';
-      // a thin line with its painted icon at the left
-      // (5.0) a short line with its mark in the same letters as the depth: O2 for his air, HULL for the sub's
-      const lineW = 132 * s, lx = rx0 - lineW, lh = (10) * s; // (5.9.6) thicker on a phone: new divers did not see it
-      const line = (name, y, frac, col, pulse = 1) => {
-        ctx.save(); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 4 * s;
-        ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.8 * lit).toFixed(3)})`;
-        if (name === 'air') { ctx.font = `600 ${15 * s}px ${HUDT}`; const sw2 = ctx.measureText('2').width * 0.7; ctx.fillText('O', lx - 8 * s - sw2 - 1 * s, y + lh / 2 + 1 * s); ctx.font = `600 ${10 * s}px ${HUDT}`; ctx.fillText('2', lx - 8 * s, y + lh / 2 + 5 * s); }
-        else { ctx.font = `600 ${12 * s}px ${HUDT}`; ctx.fillText('HULL', lx - 8 * s, y + lh / 2 + 1 * s); }
-        ctx.restore();
-        ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.roundRect(lx, y, lineW, lh, lh / 2); ctx.fill();
-        ctx.strokeStyle = `rgba(255,255,255,${(0.14 * lit).toFixed(3)})`; ctx.lineWidth = 1; ctx.stroke();
-        ctx.globalAlpha = lit * pulse; ctx.fillStyle = `rgb(${col.join(',')})`; ctx.shadowColor = `rgba(${col.join(',')},0.6)`; ctx.shadowBlur = 6 * s;
-        ctx.beginPath(); ctx.roundRect(lx + 1, y + 1, Math.max(lh - 2, (lineW - 2) * clamp(frac, 0, 1)), lh - 2, (lh - 2) / 2); ctx.fill(); ctx.restore();
-      };
-      const bk = Math.min(1, g.breathGlow || 0), oc = o2 > 0.25 || bk > 0 ? [Math.round(96 + 40 * bk), Math.round(172 + 40 * bk), Math.round(226 + 20 * bk)] : [226, 66, 52]; // (5.0) blue, then red: no orange. (7.6.5) Breath: lit brighter while it runs
       const ay = base + 16 * s;
       // (7.10.0, owner) his air lives on the anglerfish plate now (hud_plate.js); under the depth only the sub's hull
       /* (7.10.10, owner) no hull bar here: in the sub the plate's health bar is the hull's (hud_plate.js) */
@@ -1082,7 +1050,6 @@ e.inSub ? [
     }
     const left = e.inSub && !onTank ? g.sub.o2 / Math.max(0.0001, g.subDrain) : e.o2 / Math.max(0.0001, g.diverDrain);
     const sec = Math.max(0, Math.floor(left));
-    const flash = (a, b2) => (Math.sin(g.time * 8) > 0 ? a : b2);
     if (g.noAir && !e.atSurface) { /* (4.28) the message line says it; not twice */ }
     else if (!e.atSurface && o2 < 0.25 && !g.firstDive) notes.push([sec >= 60 ? `${Math.floor(sec / 60)} min ${sec % 60} s of air` : `${sec} s of air`, '#f06a5c']);
     // (4.28) no pressure multiplier: the air line draining faster says it
@@ -1264,7 +1231,7 @@ e.inSub ? [
       if (!this.wasMarked) { this.wasMarked = true; this.markT0 = g.time; }
       const mt = g.time - this.markT0, big = mt < 4.6 ? 1 : clamp(1 - (mt - 4.6) / 1.4, 0, 1), ease = (q) => q * q * (3 - 2 * q);
       // (6.2.0) back under the money, as in 6.0.7, but the larger, thicker eye: it opens at its largest, then settles
-      const E = eyePicture(), RA = this.radarAt, uE = (this.pxPt || 1.5) * (this.U || 1), ew = (10.5 + 10.5 * ease(big)) * uE * E.ew / E.eh, sc = ew / E.ew; // (7.10.0, owner) half its old size, under the radar (opening at the old size when the mark lands)
+      const E = eyePicture(), uE = (this.pxPt || 1.5) * (this.U || 1), ew = (10.5 + 10.5 * ease(big)) * uE * E.ew / E.eh, sc = ew / E.ew; // (7.10.0, owner) half its old size, under the radar (opening at the old size when the mark lands)
       const PLm = this.plate, ex = PLm ? PLm.x0 + 1098 * PLm.K : W - 60 * uE, ey = PLm ? PLm.y0 + 348 * PLm.K : 200 * uE; // (7.10.5, owner) on the plate, under the tail, past the money and pearls: every sign of being marked together
       const close = near > 0.82, pulse = 0.5 + 0.5 * Math.sin(this.eyePh = (this.eyePh || 0) + clamp(g.time - (this.eyeT ?? g.time), 0, 0.1) * (2 + 5 * near)); this.eyeT = g.time; /* (7.2.8) the beat's phase moves by its speed each frame: the clock times a changing speed made it jump as the thing came near */
       const per = 9 - 3 * near, bt = g.time % per, blink = !close && mt > 6 && bt < 0.32 ? Math.sin(bt / 0.32 * Math.PI) : 0;

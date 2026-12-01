@@ -229,7 +229,6 @@ export const TITLES = { 100: 'the Anglerfish', 101: 'the Fangtooth', 104: 'the B
 // (3.0.42) Legendary versions of eight deep animals: the ordinary kind stays; this one is a giant of it, met rarely,
 // with its own id (2000 + the ordinary one's), its title, and the species shown in its details
 export const LEGEND_OF = { 102: ['the Viperfish', 2.6], 103: ['the Dragonfish', 3.0], 106: ['the Swallower', 2.4], 150: ['the Vampire Squid', 2.2], 146: ['the Dumbo', 2.2], 162: ['the Isopod', 1.8], 110: ['the Tripod', 2.6], 109: ['the Grenadier', 3.2] }; // (6.2.0) larger
-export const LEGEND_IDS = Object.keys(LEGEND_OF).map((id) => 2000 + +id);
 // (3.0.37) undocumented as well: the abyssal sleeper shark, the deep's own monster
 const UNDOC_ALSO = new Set([188]);
 // the reference list and the species added since (data/species_more.js, which carry their own look)
@@ -257,9 +256,5 @@ for (const s of ALL_SPECIES) if (isDecor(s)) s.decor = true;
 for (let i = SPECIES.length - 1; i >= 0; i--) if (SPECIES[i].decor) SPECIES.splice(i, 1);
 export const SPECIES_BY_ID = Object.fromEntries(ALL_SPECIES.map((s) => [s.id, s]));
 
-// Which species can live at a given depth, filtered by habitat class.
-export function speciesAt(depth, filter) {
-  return SPECIES.filter((s) => depth >= s.dmin && depth <= s.dmax && filter(s.v.hab, s));
-}
 export const isStaticHab = (h) => h === 'plant' || h === 'floor';
 export const isSwimHab = (h) => !isStaticHab(h) && h !== 'surface-plant';

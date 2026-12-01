@@ -32,7 +32,6 @@ export function calWeek(P) {
 }
 // (7.4.12, owner) pearls with every daily gift. (7.6.2, owner: pearls are fuel) 10 a day, and 100 more at the end of each week
 export const giftPearls = (day) => (day === 6 ? 110 : 10);
-export const CAL = WEEK1; // (the old name, for the first week)
 // (7.4.26, owner) the next gift a full 24 hours after the last was claimed, timed by the server's clock (the Date of a
 // reply from the game's own host; the phone's clock only until that has answered), not the phone's midnight
 export const GIFT_MS = 24 * 3600e3;
@@ -102,7 +101,6 @@ export function storeHtml(P, test = false) {
 // Events: the daily gift, seven days in a row
 // (6.5.0) today's gift and its Claim button pulse slowly; once claimed, the next day's button is greyed with the time
 // left until it can be claimed beside it. A tap on any day shows what it is (a chest, its odds)
-export const untilTomorrow = (t = new Date()) => { const n = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1); return n - t; };
 export function eventsHtml(P, coinPic, glowPic, picOf, cashPic) {
   const st = calState(P), W = calWeek(P);
   const days = W.map((r, i) => {

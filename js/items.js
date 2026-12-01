@@ -22,9 +22,7 @@ export const MAIN_KINDS = ['net', 'fins', 'tank', 'bag', 'suit'];
 export const SIDE_KINDS = ['cam'];
 export const RETIRED_KINDS = new Set(['slurp', 'tag']);
 export const RETIRED = {}; // id -> what it cost: a save that owned one is paid this back
-export const KIND_NAME = { net: 'Hand nets', cam: 'Cameras', suit: 'Suits', fins: 'Fins', tank: 'Air', bag: 'Bags' };
 export const FREE = { net: 'hand', fins: 'rubber', tank: 'al80', bag: 'mesh', suit: 'wet' }; // what he starts with, all on (the tools 2-4 start empty)
-export const SHOP_OF = { catalog: 'Bayside Marine Supply', dave: "Dave's Haul", station: 'The research station', old: 'The old one' };
 export const LOCKER = 100; // (7.6.84, owner) a hundred // (3.0.31) the locker's spaces; what he has on is not in it. (7.5.2, owner) sixty, the grid scrolls
 
 // ---------- archetypes: a Common's stats; a rarity scales them by its power p ----------
@@ -336,10 +334,7 @@ export function totals(P) {
   return t;
 }
 export const skillLv = (P, k) => (totals(P).sk[k] || 0);
-export const hasLegend = (P, k) => totals(P).legends.has(k);
 export const setOn = (P, k) => totals(P).setsOn.has(k);
-// a chest roll: a random chest item of the rarity given
-export function chestPick(rarity, rnd = Math.random) { const pool = CHEST_POOL.filter((it) => it.rarity === rarity); return pool[Math.floor(rnd() * pool.length)]; }
 
 // (3.0.12) rescaled once the list is built, generated items included: a suit's pressure limit is a third of
 // what it was (the wetsuit: 100 m, the toughest about 290 m). (3.0.13) Only the beginner bags are smaller:

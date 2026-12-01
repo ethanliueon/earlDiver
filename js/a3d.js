@@ -4,14 +4,20 @@
 // they are. A species with a painter (a3d_paint.js PAINTED) is its new painting; any other swimming animal is made from
 // its old drawing (flatter, but it turns and is lit all the same). If WebGL is missing or fails, canDraw says no and the
 // room draws the old way; nothing depends on it.
-import { makeGL, M4, pose, shell, sheet } from './a3d_gl.js';
+import { makeGL, pose, shell, sheet } from './a3d_gl.js';
 import { PAINTED, SWIM, swimOf, SKINS } from './a3d_paint.js';
 import { drawSpecies, speciesBox, setIconHook } from './creatures_draw.js';
-import { projected, widthOf } from './body_proj.js';
 import { setPainted } from './biolight.js';
-import { hasBody } from './bodies.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// (7.33.2) the animals made from their old drawing when they have no painter (moved here from the old 2.5D body code,
+// js/body_proj.js, when that was removed): the ones that swim and turn; plants, shells, crabs, jellies, octopus, squid and
+// rays keep their flat drawing
+const SHAPES = new Set(['fish', 'stone', 'frog', 'box', 'eel', 'billfish', 'mola', 'oarfish', 'angler', 'ratfish', 'hatchet', 'fangtooth', 'viper', 'dragon', 'barreleye', 'gulper', 'swallower', 'blob', 'rattail', 'pipefish', 'turtle', 'sperm', 'dolphin', 'orca', 'sleeper', 'shark', 'mirrorfish', 'gloweel', 'emberangler']);
+// how wide the body is for its depth, by family (a disc fish thin as a plate, a tuna nearly round) or by kind
+const WIDTH = { disc: 0.3, tang: 0.32, damsel: 0.4, goby: 0.66, scorp: 0.6, parrot: 0.5, wrasse: 0.44, puffer: 0.85, trigger: 0.4, snapper: 0.48, grouper: 0.56, pike: 0.6, jack: 0.42, herring: 0.46, tuna: 0.7, salmon: 0.56, cod: 0.58, sculpin: 0.7, wolf: 0.6, squirrel: 0.5, blenny: 0.66, needle: 0.85 };
+const KIND_W = { eel: 0.72, billfish: 0.55, mola: 0.28, oarfish: 0.3, angler: 0.85, hatchet: 0.28, mirrorfish: 0.3, sperm: 0.8, dolphin: 0.78, orca: 0.8, turtle: 0.5, shark: 0.78, sleeper: 0.8, box: 0.7, frog: 0.8, stone: 0.7, blob: 0.85, gloweel: 0.7 };
+const widthOf = (v) => (v.s === 'fish' ? WIDTH[v.fam] ?? 0.48 : KIND_W[v.s] ?? 0.6);
 let R = null, cv = null, failed = false, tick = 0, fTick = 0; const MODELS = new Map(), MAX = 28, BIG = typeof screen !== 'undefined' && Math.max(screen.width, screen.height) > 1100, CW = BIG ? 2048 : 1024, CH = CW; /* (7.17.0) the hidden canvas: a phone's is a quarter the size (its animals are small on screen) */
 function ready() {
   if (failed) return false; if (R) return true;
@@ -25,7 +31,7 @@ export const painted = (sp) => !!PAINTED[sp.id];
 export const seqOf = (sp, name) => { const PD = PAINTED[sp.id], q = PD && PD.seq && PD.seq[name]; return q ? { fps: q.fps, n: q.poses.length, once: !!q.once } : null; };
 // (7.28.1) is this kind built, with its baked sequence (if it has one) arrived? `build`: build it now if it is not
 export function settled(sp, build) { if (failed || !ready()) return false; try { let M = MODELS.get(sp.id); if (!M || (M.wait && M.wait.ready)) { if (!build) return false; M = model(sp); } return !M.wait; } catch (e) { return false; } }
-export const canDraw = (sp) => !failed && !!(sp && sp.v) && !sp.v.sq && !!(PAINTED[sp.id] || projected(sp) || hasBody(sp));
+export const canDraw = (sp) => !failed && !!(sp && sp.v) && !sp.v.sq && !!(PAINTED[sp.id] || SHAPES.has(sp.v.s));
 
 // an animal without a painter: its old drawing as the picture, its relief from its own silhouette (a lens as thick as its
 // family is wide; thin parts stay thin)
@@ -109,7 +115,7 @@ function model(sp) {
     return R.mesh(sheet((k) => [hx + ch * 0.35 - k * sw, hy - drop * k, z0 + s * out * k], (k) => [hx - ch * 0.65 - k * sw * 0.72 - ch * 0.2 * Math.sin(k * Math.PI), hy - drop * k, z0 + s * out * k], 8, al, 0)); }) })); /* (7.19.0) flut: how far loose parts ripple; rip: the ripple's pace and waves; loose: how far they trail the body's wave; lie: a flatfish's roll onto its side (its picture is its upper side); wing: a ray's wingbeat */
   if (PD && PD.pec) { const [pu, pv, col] = PD.pec; M.pecCol = col; M.pec = [1, -1].map((s) => { const z0 = s * (A.zAt(pu, pv) + 0.004), hx = 0.5 - pu, hy = (0.5 - pv) * A.aspect, A0 = [hx, hy + 0.03, z0], B0 = [hx, hy - 0.035, z0], T = [hx - 0.15, hy - 0.03, z0 + s * 0.075];
     return R.mesh(sheet((k) => [A0[0] + (T[0] - A0[0]) * k, A0[1] + (T[1] - A0[1]) * k + 0.03 * Math.sin(k * Math.PI), A0[2] + (T[2] - A0[2]) * k], (k) => [B0[0] + (T[0] - B0[0]) * k, B0[1] + (T[1] - B0[1]) * k - 0.03 * Math.sin(k * Math.PI), B0[2] + (T[2] - B0[2]) * k], 8, () => 0.15, 0.03)); }); }
-  if (PD && A.glow && A.glow.length && !M.org) { const leg = sp.id >= 2000 ? 1.3 : 1; M.org = true; /* (7.17.1) its painted organs are its lights in the sea: [along, across, size, group, colour] in the body's own lengths */
+  if (PD && A.glow && A.glow.length && !M.org) { M.org = true; /* (7.17.1) its painted organs are its lights in the sea: [along, across, size, group, colour] in the body's own lengths */
     if (!sp.v.glow) { const c = (A.glow.find((q) => q[3]) || [])[3] || [150, 200, 236]; sp.v.glow = '#' + c.map((n) => n.toString(16).padStart(2, '0')).join(''); } /* (7.17.3) a painting with light organs makes its animal one that glows in the sea */
     setPainted(sp, A.glow.map(([u, v, r, col]) => [(0.5 - u) * A.span, (v - 0.5) * A.aspect * A.span, clamp(r * A.span * (sp.len || 0.3) / 0.017, 0.4, r > 0.009 ? 1.8 : 0.9), r > 0.009 ? 2 : 0, col && r > 0.009 && col[0] > col[1] * 1.5 && col[0] > col[2] * 1.5 ? col : null /* (7.24.0, owner: "most deep sea bioluminescence is blue ... blue pinpricks, not blinding light particles") every organ is a small blue point; only a truly red one (the dragonfish's) keeps its colour; a lure is a little larger, never a blob */] /* (7.17.6) a point as large as the organ really is on this animal: a big animal's lure is a real light, a small fish's organ a pinprick */)); }
   M.id = sp.id; MODELS.set(sp.id, M);

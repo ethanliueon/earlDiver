@@ -1,7 +1,7 @@
 // World generation: seafloor profile, rocks/overhangs, kelp, wrecks, vents,
 // sea lanterns, pickups, sapphires and the static (seafloor) creatures.
 import { makeRng, fbm1, clamp, lerp, smoothstep, pointInPoly, closestOnSeg } from './util.js';
-import { SPECIES, ALL_SPECIES, isStaticHab } from './species.js';
+import { ALL_SPECIES, isStaticHab } from './species.js';
 import { climateOk } from './fauna.js';
 import { mapX, X0 } from './mapx.js';
 export const REEF_D = 40; /* (7.30.0) how deep the reef's baked scenery goes, m */
@@ -30,7 +30,6 @@ export const SIGN = { x: 5021.4 }, SIGN2 = { x: 5262 }, KEEPER = { x: 5018.4 }, 
 // the palm: "Area available in a future update"
 export const ISLE = { x0: 4974, top0: 4982, top1: 4988, x1: 4994, palm: 4989.5, stop: 4990.6, pool0: 4995, pool1: 5015 };
 export const SEA_END = 4966; // nothing of the sea (rock, coral, kelp, statics, fish) is placed past here
-export const WORLD_D = 45500; // (7.8.0) to the ice under the second sea (7.8.3: 44,444 m)
 export const EAST = 4000;
 // v2: a 2,000 m wide hadal trench was opened west of the old one; everything east of it moved by SH
 export const SH = 2000;
@@ -57,7 +56,6 @@ export const BOAT = { x: BOAT_HOME, yaw: 0 }; // (3.0.0) yaw: 0 = bow to the lef
 // bought there (the subs, their refits, the yard's work), not on the cabin computer
 export const yardX = () => BOAT.x - 16.5 * (Math.sign(Math.cos(BOAT.yaw || 0)) || 1);
 export const boatDock = () => BOAT.x + 8.5 * Math.cos(BOAT.yaw || 0); // the sub's cradle, which turns with her
-export const BOAT_X = BOAT_HOME; // (where she starts)
 export const SPAWN = { x: BOAT_HOME - 12, y: 5 };
 // the anglerfish's cave: a hollow in the west wall
 export const CAVE = { x: mapX(52), y: 1800 };
@@ -509,14 +507,10 @@ export function generateWorld(seed) {
     if (sp.decor) continue; /* (7.32.0) all fixed life is in the baked pieces of its water (below); none stands singly */
     put({ sp, x, y: d, scale, phase: rng() * 6, flip: rng() < 0.5 ? -1 : 1 });
   }
-  // Tube worm colonies around vents
-  for (const v of W.vents) for (let i = 0; i < 9; i++) {
-    const x = v.x + rng.range(-6, 6);
-  }
-  // and at the seep
-  for (let i = 0; i < 10; i++) {
-    const x = SEEP.x + rng.range(-8, 8);
-  }
+  // (7.33.2) the tube worms became baked scenery (7.32.0); their old random draws are kept, so everything placed after
+  // them stays where it was
+  for (let n = W.vents.length * 9; n > 0; n--) rng.range(-6, 6);
+  for (let i = 0; i < 10; i++) rng.range(-8, 8);
   // coral heads: a real reef is built of them (the shallow reef by the beach, and the wall's cap)
   {
     const heads = [].map((id) => ALL_SPECIES.find((s) => s.id === id)); /* (7.30.0) coral heads are in the baked pieces now */

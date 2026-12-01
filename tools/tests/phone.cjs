@@ -25,6 +25,8 @@ require('fs').mkdirSync(OUT, { recursive: true });
   await shot('creator'); await check();
   const skip = await E(() => { const b = [...document.querySelectorAll('button')].find((x) => /^\s*skip/i.test(x.textContent) && x.offsetParent); if (!b) return null; const q = b.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; });
   if (skip) await tapAt(skip[0], skip[1]); await wait(3500);
+  // (7.33.2) the loading screen can outlast a fixed wait on a slow machine: wait for the welcome card itself
+  await p.waitForFunction(() => { const y = document.querySelector('#confirm .cf-yes'); return !!(y && y.offsetParent); }, null, { timeout: 60000 }).catch(() => console.log('no welcome card'));
   await shot('welcome'); await check(); await tapEl('#confirm .cf-yes'); await wait(1500);
   await shot('deck'); await check();
   const state = () => E(() => { const g = window.__earl.g, P = window.__earl.profile, l = document.querySelector('#tut-spot .ts-line'); const hole = document.querySelector('#tut-spot .ts-hole'); const hs = hole && getComputedStyle(hole).display !== 'none' ? hole.getBoundingClientRect() : null;

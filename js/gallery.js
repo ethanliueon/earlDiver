@@ -98,7 +98,7 @@ export class Gallery {
     if (sig === this.sig) return;
     this.sig = sig;
     this.root.querySelector('.gl-lights').innerHTML = Object.entries(LIGHTS).map(([k, L]) => `<button data-light="${k}" class="${k === light ? 'on' : ''}">${L.name}</button>`).join('');
-    const nShown = Object.keys(A.display).length, used = placesUsed(P);
+    const used = placesUsed(P);
     this.root.querySelector('.gl-sub').textContent = `${used} of ${gallerySlots(P)} places taken`; // (4.1.1) by size
     // the catch aboard, the kept ones first: one button each to put it into the tank
     const full = used >= gallerySlots(P);
@@ -274,7 +274,6 @@ export class Gallery {
       if (press) this.deepFloor(ctx, r);
       else { this.decor(ctx, r); }
       const shown = shownAll.filter(([, d]) => { const sp = SPECIES_BY_ID[d.id]; return sp && deepKeeper(sp) === press; });
-      const maxL = clamp(Math.min(r.h * 0.4, r.w * 0.38), 40, 240);
       // (4.1.3) one true scale for the whole aquarium, both tanks: its biggest animal (at least 1.2 m) spans 90 % of
       // its glass and every other one, in either tank, is drawn against it at its real length (never under 26 px)
       const biggest = Math.max(1.2, ...shownAll.map(([, d]) => d.len || SPECIES_BY_ID[d.id].len)), pxm = r.w * 0.9 / biggest;

@@ -1280,6 +1280,24 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   cucumbers stand on feet, the sea pig shows its legs. `needle` registers what it draws as a solid part when the painter
   keeps `K.also`. Floor animals were watched moving at last (scratchpad lab/floorclip.cjs, an mp4): a crab walks, rests
   and scuttles off when he comes close.
+- (7.33.2, owner: "do the code cleanup ... catch all breaks") **Dead code removed, nothing the player sees changed** (about 1,200
+  lines). Gone: the old 2.5D body system (js/bodies.js, body3d.js, body_proj.js, body_sprites.js, tools/bake_bodies.cjs,
+  tools/webgl_test.html, assets/bodies, 11 MB; the only animal still reaching it, an idle Humboldt squid, now shows the
+  owner's own squid drawing, as it already did while hunting); js/aquarium_draw.js and js/tokens.js (never loaded); the
+  rushed painter families (paintShape, paintTorpedo, paintGrenadier, paintEel, paintGulper: every id they painted is
+  painted later in the file); the old per-animal glow in render.js (replaced by biolight.js in 7.9.18); Eagle Eye's
+  switched-off lids; about 60 exports nothing called (old gear tables, the save copy-out and restore, the contracts' filler,
+  tag guns, chalk and plates, the second scroll look) and their helpers; unused locals. Kept on purpose: paintAnglerLegend
+  (the owner's turned-down repaint), the variant plumbing (canBeRare/rollVariant answer false/null; ~50 call sites to
+  unpick separately), the radio tab's contract code. world.js keeps the tube worms' old random draws so the world is
+  laid out exactly as before. **How it was checked** (scratchpad lab/): ESLint no-undef and unused (scratchpad lint/run.sh),
+  every import resolved against its module's exports (impcheck.cjs), a hash of all 572 paintings before and after
+  (fingerprint.cjs: identical), the old build served beside the new (port 8766) and compared (oldnew.cjs: the world from
+  one seed, every price and rarity, every scroll, coin and species icon identical), every panel opened on both
+  (tour.cjs), sea shots at eight depths, and tools/tests/phone.cjs at 844 x 390 and 667 x 375. **A test fix**: phone.cjs
+  waited a fixed 3.5 s after the creator's Skip; on a slow machine the loading screen outlasts it and the tutorial never
+  began (it had been failing before this version): it now waits for the welcome card. ESLint finds a3d_paint.js's
+  unused destructured helpers (path, rad, W, H...) noise only; they were left.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

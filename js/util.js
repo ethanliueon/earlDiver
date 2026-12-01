@@ -44,21 +44,9 @@ export function noise1(x, seed = 0) {
   const a = hash2(i, 0, seed), b = hash2(i + 1, 0, seed);
   return lerp(a, b, smooth(f)) * 2 - 1;
 }
-export function noise2(x, y, seed = 0) {
-  const ix = Math.floor(x), iy = Math.floor(y);
-  const fx = smooth(x - ix), fy = smooth(y - iy);
-  const a = hash2(ix, iy, seed), b = hash2(ix + 1, iy, seed);
-  const c = hash2(ix, iy + 1, seed), d = hash2(ix + 1, iy + 1, seed);
-  return lerp(lerp(a, b, fx), lerp(c, d, fx), fy) * 2 - 1;
-}
 export function fbm1(x, oct = 4, seed = 0) {
   let s = 0, a = 1, f = 1, n = 0;
   for (let i = 0; i < oct; i++) { s += noise1(x * f, seed + i * 17) * a; n += a; a *= 0.5; f *= 2.03; }
-  return s / n;
-}
-export function fbm2(x, y, oct = 4, seed = 0) {
-  let s = 0, a = 1, f = 1, n = 0;
-  for (let i = 0; i < oct; i++) { s += noise2(x * f, y * f, seed + i * 31) * a; n += a; a *= 0.5; f *= 2.01; }
   return s / n;
 }
 

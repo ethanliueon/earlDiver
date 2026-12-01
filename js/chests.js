@@ -59,7 +59,6 @@ for (const [k, C] of Object.entries(CHESTS)) {
 // $20,000, siren $27,000, leviathan $50,000, poseidon $100,000
 const SET_PRICE = { crate: 1400, case: 3000, crate3: 4700, tea: 8000, case3: 9000, footlocker: 20000, salvage: 36000, strongbox: 41000, expedition: 53000, siren: 179000, leviathan: 256000, poseidon: 682000 }; // (7.3.8) each moved with what is in it, at the re-measured prices; (7.3.9) again, on the slower subs' income // (owner) Poseidon $5M
 for (const [k, p] of Object.entries(SET_PRICE)) CHESTS[k].price = ITEMS['chest_' + k].price = p;
-export const chestItem = (k) => ITEMS['chest_' + k];
 export const chestsOf = (shop) => Object.entries(CHESTS).filter(([, c]) => c.shop === shop).map(([key, c]) => ({ key, ...c }));
 
 export function rollRarity(odds, rnd = Math.random) {

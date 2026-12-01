@@ -824,7 +824,7 @@ function drawViper(ctx, L, v, t, swim = 1) {
   const P = photophores(ctx, B, 0.08, 0.9, 16, 0.72, Math.max(0.6, L * 0.004), rgba(glow, 0.85));
   P.push(...photophores(ctx, B, 0.12, 0.6, 9, 0.3, Math.max(0.5, L * 0.003), rgba(glow, 0.6)));
   // the head: a large eye, the gill cover, a light below the eye; the jaw opened, the fangs reaching past the eye
-  const [hx, hy, hh] = B.at(0.04);
+  const [, hy, hh] = B.at(0.04);
   ctx.fillStyle = '#060506'; ctx.beginPath(); ctx.moveTo(-L * 0.5, hy - hh * 0.1); ctx.lineTo(-L * 0.38, hy + hh * 0.2); ctx.lineTo(-L * 0.5, hy + hh * 0.75); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = rgba(shade(c1, 0.3), 0.5); ctx.lineWidth = Math.max(0.5, L * 0.004); ctx.beginPath(); ctx.moveTo(-L * 0.4, hy - hh * 0.8); ctx.quadraticCurveTo(-L * 0.36, hy, -L * 0.41, hy + hh * 0.9); ctx.stroke();
   eye(ctx, -L * 0.455, hy - hh * 0.45, Math.max(1, hh * 0.32), '#7a9aa8');
@@ -1093,7 +1093,7 @@ function drawRattail(ctx, L, v, t, swim = 1) {
   for (let i = 0; i < 24; i++) { const [x, y, h] = B.at(0.1 + i * 0.035); for (let j = -2; j <= 2; j++) { const yy = y + j * h * 0.38; ctx.beginPath(); ctx.arc(x, yy, Math.max(1, h * 0.25), -0.5 * PI, 0.5 * PI); ctx.stroke(); } }
   ctx.restore();
   // the head: armoured snout ridge, a huge silver eye, the mouth under the snout, the chin barbel, the gill cover
-  const [hx, hy, hh] = B.at(0.08);
+  const [, hy, hh] = B.at(0.08);
   ctx.fillStyle = shade(c1, 0.12); ctx.beginPath(); ctx.moveTo(-L * 0.5, hy - hh * 0.1); ctx.quadraticCurveTo(-L * 0.44, hy - hh * 0.9, -L * 0.34, hy - hh * 1.0); ctx.lineTo(-L * 0.38, hy - hh * 0.2); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = rgba(shade(c0, -0.45), 0.7); ctx.lineWidth = Math.max(0.6, L * 0.004);
   ctx.beginPath(); ctx.moveTo(-L * 0.33, hy - hh * 0.95); ctx.quadraticCurveTo(-L * 0.28, hy, -L * 0.33, hy + hh * 0.95); ctx.stroke();
@@ -2809,7 +2809,7 @@ function drawSwallower(ctx, L, v, t, swim = 1) {
   ctx.restore();
   const bg = ctx.createLinearGradient(0, -H, 0, H); bg.addColorStop(0, shade(c0, -0.2)); bg.addColorStop(0.5, c1); bg.addColorStop(1, shade(c0, -0.1)); ctx.fillStyle = bg; ctx.fill(B.path);
   // the head: big jaws lined with hooked teeth, the eye well forward
-  const [hx, hy, hh] = B.at(0.05);
+  const [, hy, hh] = B.at(0.05);
   ctx.fillStyle = '#060404'; ctx.beginPath(); ctx.moveTo(-L * 0.5, hy - hh * 0.05); ctx.lineTo(-L * 0.36, hy + hh * 0.3); ctx.lineTo(-L * 0.5, hy + hh * 0.7); ctx.closePath(); ctx.fill();
   for (let k = 0; k < 6; k++) { glassFang(ctx, -L * 0.49 + k * L * 0.022, hy + hh * 0.02, hh * 0.35, 1, Math.max(0.4, L * 0.003), 0.25); glassFang(ctx, -L * 0.49 + k * L * 0.022, hy + hh * 0.68, hh * 0.32, -1, Math.max(0.4, L * 0.003), 0.25); }
   eye(ctx, -L * 0.44, hy - hh * 0.45, Math.max(1, hh * 0.3), '#7a8a8a');
@@ -2833,7 +2833,7 @@ function drawDragon(ctx, L, v, t, swim = 1) {
   const P = photophores(ctx, B, 0.06, 0.82, 22, 0.75, Math.max(0.5, L * 0.003), rgba(shade(glow, 0.2), 0.75));
   if (v.rows2) P.push(...photophores(ctx, B, 0.1, 0.8, 18, -0.3, Math.max(0.5, L * 0.0028), rgba(shade(v.glow2 || glow, 0.2), 0.7))); // the legend: a second row of lights along its back
   // the head, the jaw open, fangs
-  const [hx, hy, hh] = B.at(0.03);
+  const [, hy, hh] = B.at(0.03);
   ctx.fillStyle = '#050304'; ctx.beginPath(); ctx.moveTo(-L * 0.5, hy - hh * 0.15); ctx.lineTo(-L * 0.42, hy + hh * 0.15); ctx.lineTo(-L * 0.505, hy + hh * 0.8); ctx.closePath(); ctx.fill();
   const fk = v.fangk || 1;
   if (v.nofloor) { ctx.strokeStyle = rgba(shade(c1, 0.3), 0.6); ctx.lineWidth = Math.max(0.4, L * 0.002); ctx.beginPath(); ctx.moveTo(-L * 0.42, hy + hh * 0.15); ctx.lineTo(-L * 0.53, hy + hh * 1.4); ctx.stroke(); } // the loosejaw: a jaw with no floor, a hinge of bone
@@ -2888,7 +2888,6 @@ function drawSperm(ctx, L, v, t, swim) {
   const b = cetaceanBody(L, t, swim * 0.6, top, bot, 0.1);
   const body = new Path2D();
   body.moveTo(b.top[0][0], b.top[0][1]);
-  const tp = new Path2D(); // build manually for smoothness
   ctx.beginPath(); smoothPath(ctx, b.top, true);
   for (let i = b.bot.length - 1; i >= 0; i--) ctx.lineTo(b.bot[i][0], b.bot[i][1]);
   ctx.closePath();

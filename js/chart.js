@@ -3,7 +3,7 @@
 // tutorial's trail leads there) or take it off. Markers are kept with the save, and show in the sea as small pins.
 import { X0 as SEA_X0, mapX } from './mapx.js';
 const SEA_X1 = 4994; // (7.8.2, owner) the chart ends at the island: the second sea is never on the map
-import { WORLD_W, BOAT, STATION, DAVE, SAIL, SAIL_OFF } from './world.js';
+import { BOAT, STATION, DAVE, SAIL, SAIL_OFF } from './world.js';
 
 const DEPTH = 5200, MAX_MARKS = 24;
 export const MARK_COLS = ['#d9cfae', '#b0603c', '#8a9a5a', '#7f97a0', '#b8924a']; // (6.9.1) the game's own palette: bone, rust, olive, sea-grey, ochre (no bright gold, cyan or lilac)
@@ -90,7 +90,7 @@ export class Chart {
   flash(t) { const a = this.el.querySelector('.ch-at'); a.textContent = t; a.classList.add('warn'); clearTimeout(this.fT); this.fT = setTimeout(() => a.classList.remove('warn'), 1600); }
   // the plate where a marker is named: its name, its colour, and what to do with it
   openEdit(m, isNew) {
-    this.sel = m; const { W, H, X, Y } = this.geo, r = this.cv.getBoundingClientRect(), k = r.width / W;
+    this.sel = m; const { W, X, Y } = this.geo, r = this.cv.getBoundingClientRect(), k = r.width / W;
     const ed = this.edit, following = this.h.following() === m;
     ed.innerHTML = `<div class="ce-head">${isNew ? 'New marker' : 'Marker'} <small>${Math.round(m.y).toLocaleString()} m deep</small></div>
       <input class="ce-name" maxlength="28" value="${esc(m.name)}" spellcheck="false">

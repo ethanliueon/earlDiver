@@ -1,9 +1,7 @@
-// Rare variants. Once Earl has caught (or tagged) a normal animal of a species, any new one of
-// that species has a 5 % chance to be rare. Each variant is a layer over the species' own drawing:
-// a colour change worked into the pixels, a size change, or a deformity.
+// Rare variants (gone since 6.5.0: none is ever rolled). Each was a layer over the species' own drawing: a colour change
+// worked into the pixels, a size change, or a deformity.
 import { clamp } from './util.js';
 
-export const VARIANT_CHANCE = 0.05;
 export const VARIANTS = {
   giant: { name: 'Giant', share: 0.35, mult: 2, desc: 'Far bigger than any normal adult, and old: scarred, slower to bolt.' },
   albino: { name: 'Albino', share: 0.20, mult: 2.5, desc: 'No pigment at all: bone white, pink-eyed, fins like frosted glass.' },
@@ -12,34 +10,11 @@ export const VARIANTS = {
   abnormal: { name: 'Abnormal', share: 0.10, mult: 3, desc: 'Wrong in some way: a bent spine, a second dorsal fin, a clouded eye. It swims wrong.' },
   crimson: { name: 'Crimson', share: 0.05, mult: 5, desc: 'Lit from inside by a dull red glow, veins of light under the skin. Only in the deep, and more often when something else is near.' },
 };
-export const VARIANT_KEYS = Object.keys(VARIANTS);
 
-// Only bigger, solitary fish come in rare forms: no schooling fish, nothing small, no crabs,
-// starfish, jellies or other invertebrates. Deep-sea fish keep theirs even when small.
-const FISH = new Set(['Reef Fish', 'Cold Water Fish', 'Open Ocean Fish', 'Deep Sea Fish', 'Sharks & Rays']);
-const SCHOOLING = new Set([48, 49, 50, 51, 62, 161, 98, 99, 41, 28, 29, 27]);
-export function canBeRare(sp) {
-  return false; // (6.5.0) rare forms are gone
-  if (!FISH.has(sp.cat) || SCHOOLING.has(sp.id) || (sp.v.sch || 1) > 2) return false;
-  return sp.len >= 0.2 || sp.cat === 'Deep Sea Fish';
-}
-
-// pick a variant for a new animal (or null): depth decides whether crimson is possible, and the
-// entity being close makes it three times likelier
-export function rollVariant(rng, depth, entityNear, mult = 1) {
-  return null; // (6.5.0) rare forms are gone from the game: no animal is ever albino, golden, giant...
-  if (rng() >= VARIANT_CHANCE * mult) return null;
-  const w = {};
-  let tot = 0;
-  for (const k of VARIANT_KEYS) {
-    let s = VARIANTS[k].share;
-    if (k === 'crimson') s = depth > 200 ? s * (entityNear ? 3 : 1) : 0;
-    w[k] = s; tot += s;
-  }
-  let r = rng() * tot;
-  for (const k of VARIANT_KEYS) { r -= w[k]; if (r <= 0) return k; }
-  return 'giant';
-}
+// (6.5.0) rare forms are gone from the game: no animal is ever albino, golden, giant... These two stay so the code that
+// asks still gets its answer; the names, values and pictures above and below still read a stored variant
+export const canBeRare = () => false;
+export const rollVariant = () => null;
 export const variantName = (sp, v) => (v ? `${VARIANTS[v].name} ${sp.name.charAt(0).toLowerCase()}${sp.name.slice(1)}` : sp.name);
 export const variantLabel = (sp, v) => (v ? `${VARIANTS[v].name} ${sp.name}` : sp.name);
 export const variantMult = (v) => (v ? VARIANTS[v].mult : 1);

@@ -7,14 +7,6 @@ import { liveValue, canTakeLive } from './specimens.js';
 import { VARIANTS, variantMult, canBeRare } from './variants.js';
 
 export const DAY = 600; // seconds of play per gallery day
-// the four tanks set into the gallery's bulkhead (an animal goes in the one for its water)
-export const WINGS = [
-  { id: 'reef', name: 'Warm reef tank', water: ['#2a7a90', '#0c3644'], desc: 'Warm shallow water: reef fish, seahorses, crabs, starfish.' },
-  { id: 'kelp', name: 'Cold water tank', water: ['#2a6a6a', '#0a2a2c'], desc: 'Chilled, green, with a little kelp: the cold-water fish.' },
-  { id: 'open', name: 'Open water tank', water: ['#1f5f8a', '#08243a'], desc: 'Long and blue, for swimmers, sharks and drifting jellies.' },
-  { id: 'deep', name: 'Dark tank', water: ['#0c1a26', '#020608'], desc: 'Black and cold, for the animals of the deep.' },
-];
-export const WING_BY_ID = Object.fromEntries(WINGS.map((w) => [w.id, w]));
 // room for animals: four to start, two more for each refit, up to twenty
 // (3.0.16) the aquarium's size by level: 5, then 7 ($200), 11 ($1,000), 15 ($3,500), 20 ($10,000)
 export const GALLERY_SIZES = [5, 7, 11, 15, 20];
@@ -44,9 +36,6 @@ export function aquariumOf(P) {
   if (!P.aquarium) P.aquarium = { wings: [], display: {}, clock: 0, days: 0, earned: 0, lastDay: null };
   return P.aquarium;
 }
-// the tank an animal on display swims in (older saves had more wings: their deep ones share the dark tank)
-export const tankOf = (d) => (WING_BY_ID[d.wing] ? d.wing : 'deep');
-export function wingUsed(P, wing) { return Object.values(aquariumOf(P).display).filter((d) => tankOf(d) === wing).length; }
 // can this specimen go on display? returns null if yes, or the reason it can't
 export function displayRefusal(P, spec) {
   const A = aquariumOf(P);

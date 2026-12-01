@@ -8,7 +8,6 @@ import { X0 as SEA_X0 } from './mapx.js';
 import { UPRIGHT, STAND } from './fauna.js';
 import { clamp, lerp, smoothstep, sampleTable, rgbStr, TAU, fbm1, hexToRgb, mixRgb, EARL_SIZE } from './util.js';
 import { drawSpecies, squidState } from './creatures_draw.js';
-import { bodySheet, veiledSheet } from './body_sprites.js';
 import * as A3D from './a3d.js';
 import * as REEF from './reef.js';
 import { SPECIES } from './species.js';
@@ -18,7 +17,7 @@ import { drawMonster, drawMonsterLights, drawMonsterShape, drawMonsterRim, MONST
 import { sleeperState } from './sleeper_draw.js';
 import { activeTool, hatchAt, NET_DROP, NET_HAUL } from './capture.js';
 import { drawShipwreck, drawVentChimney, drawRockArt } from './scenery_draw.js';
-import { drawDart, drawBoxTrap, drawTrapBuoy, netGeom } from './tools_draw.js';
+import { drawDart, drawBoxTrap, drawTrapBuoy } from './tools_draw.js';
 import { drawStation, STATION_TOP } from './station_draw.js';
 import { drawSailBuoy } from './buoy_draw.js';
 import { drawTable, TABLE, LURE } from './oldone.js';
@@ -27,7 +26,7 @@ const NO_A3D = typeof location !== 'undefined' && /[?&]noa3d/.test(location.sear
 const SIMPLE_SMALL = false; // (4.3.7) small animals as generic shapes (off: each is drawn as itself)
 import { drawPrompt, HUDF } from './fittings.js'; // (4.3.2) the tutorial's prompt beside the fish
 import { Wake } from './trail.js';
-import { TRAPS, lv, statValue, gear } from './economy.js';
+import { TRAPS, lv, statValue } from './economy.js';
 import { armPose } from './arm.js';
 import { makeVariantSprite } from './variants.js';
 import { SPECIES_BY_ID } from './species.js';
@@ -111,18 +110,10 @@ const FEATHER = 10;
 const TORCH = 0.62;
 // base brightness of every creature's living light (halo, the light it casts, and the organ itself)
 const BIO_BRIGHT = 0.6;
-// a creature's own light: a slow breathing pulse at its own rhythm, flaring when it is startled
 let HUSH = 0; // 0..1: the thing below is close and hunting, and the living lights go out
-function bioPulse(c, t) {
-  const rate = 0.45 + (c.wob % 1) * 0.6, hush = 1 - 0.88 * HUSH;
-  // a lone deep fish flashes: a dim glow, now and then a bright blink (as lanternfish signal)
-  if (c.glimmer) return hush * (0.45 + 1.2 * Math.pow(Math.max(0, Math.sin(t * rate * 0.7 + c.wob)), 10)) * (c.fleeT > 0 ? 1.7 : 1);
-  return hush * (0.8 + 0.2 * Math.sin(t * rate + c.wob)) * (c.fleeT > 0 ? 1.7 : 1);
-}
 
 // what the yard has done to the sub, from the profile: the hull mark (from her depth rating) and
 // each upgrade's fittings, for drawSub
-export const deckSurfAt = (g) => (g.surfY ? g.surfY(BOAT.x) * 0.8 : 0);
 export function subLook(P, addons) {
   if (!P) return { mark: 0 };
   return {
@@ -139,19 +130,6 @@ export function subLook(P, addons) {
 // that come up at night are seen by the lamp like anything else), except now and then a deep animal come up, which
 // still carries its light
 const glowOf = (o) => { const v = o.sp.v.glow; if (!v) return 0; return o.y >= 100 || (o.sp.dmin || 0) >= 150 ? v : 0; };
-// (7.9.10, owner) living light as real deep animals show it: light organs in their own places, dim, never the whole
-// body. Each kind has a pattern: a belly strip that glows most of the time with irregular dark moments (lanternfish,
-// hatchetfish), a blink (viperfish), one small cheek lamp (dragonfish, rust-red), a lure that pulses softly (anglers), or
-// dark until startled (jellies, squid, gulpers); every one brighter when startled. Colours muted toward a greyed sea-green
-// (never bright cyan). One brightness per animal, changed smoothly at random: no per-organ work
-const BIO_KIND = { hatchet: 'belly', viper: 'blink', dragon: 'cheek', angler: 'lure', gulper: 'startle', jelly: 'startle', siphonophore: 'faint', squid: 'startle', vampire: 'startle', shark: 'belly' };
-const bioKind = (sp) => BIO_KIND[sp.v.s] || (sp.v.photo ? 'belly' : 'faint');
-const MUTED = new Map();
-function mutedGlow(hex, kind) { const key = hex + kind; let m = MUTED.get(key); if (m) return m;
-  const c = hexToRgb(hex); let o;
-  if (kind === 'cheek') o = [176, 84, 66]; // a small, dull red lamp
-  else { const t = mixRgb(c, [128, 176, 170], 0.55), gr = (t[0] + t[1] + t[2]) / 3; o = t.map((v) => Math.round((v * 0.7 + gr * 0.3) * 0.92)); }
-  m = '#' + o.map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join(''); MUTED.set(key, m); return m; }
 // (7.9.20) where the headland's rock meets the reef's sand: a ragged line leaning east as it goes down
 const cliffEdgeX = (y) => SEA_X0 + 0.5 + Math.max(0, y - 24) * 0.55 + 0.6 * Math.sin(y * 1.7) + 0.35 * Math.sin(y * 4.3 + 1.1);
 // (7.9.18, owner) living light: each organ a pinprick at its place (biolight.js), pushed as [x, y, level, size, colour];
@@ -171,17 +149,6 @@ function emitOrgans(out, c, x, y, Ld, tilt, t, every = 1) {
     for (let j = n0; j < out.length; j++) { const q = out[j], dx = q[0] - px, dy = q[1] - py; if (dx * dx + dy * dy < gap * gap) { near = j; break; } }
     if (near >= 0) { if (out[near][2] < k) out[near] = [px, py, k, sz, out[near][4]]; continue; }
     out.push([px, py, leg ? Math.min(1, k * 1.25) : k /* (7.24.0, owner) a legend's lights live more, they do not burn steadily (the half-strength floor read as LEDs) */, sz, P.pts[i][4] || ((P.kind === 'loosejaw' && i === 1) ? P.c1 : P.c0), leg]); }
-}
-function bioLevel(c, t, kind) {
-  const n = fbm1(t * 0.32 + (c.wob || 0) * 13.7, 2, 41); let k;
-  if (kind === 'belly') { k = 0.32 + 0.12 * n; if (n < -0.42) k *= 0.12; }
-  else if (kind === 'blink') k = n > 0.3 ? 0.55 : 0.06;
-  else if (kind === 'cheek') k = n < -0.5 ? 0.08 : 0.42 + 0.1 * n;
-  else if (kind === 'lure') k = 0.5 + 0.12 * Math.sin(t * (0.8 + ((c.wob || 0) % 1)));
-  else if (kind === 'startle') k = 0.04;
-  else k = 0.2 + 0.08 * n;
-  if (c.fleeT > 0) k = Math.max(k, 1.0);
-  return k * (1 - 0.88 * HUSH);
 }
 // (7.0.6) The whale fall: a great whale's skeleton, about 32 m, lying on its belly on a shelf of rock, painted once into
 // a picture (40 px a metre) and laid in. As the real thing: a long low skull with its flat rostrum resting on the rock
@@ -390,7 +357,7 @@ export class Renderer {
     // (2.3.1) a little closer in the shallows, where Earl works by hand (22 m across above 40 m, 26 m by
     // 120 m), and in the sub in the deep, where the animals are small lights (46 m across near the surface,
     // 38 m below 400 m)
-    const dv = clamp((e.y - 40) / 80, 0, 1), ds = clamp((e.y - 150) / 250, 0, 1);
+    const dv = clamp((e.y - 40) / 80, 0, 1);
     const targetView = g.debugView || (g.mode === 'menu' ? 40 : g.helm ? 36 : (e.inSub ? 32 : lerp(19, 22, dv)) /* (7.11.2, owner) closer: 19-22 m across in the water (was 22-26), 32 m in the sub (was 46-38) */ * (this.zoomMul || 1) * (this.aimZoom || 1) * (g.lookZoom || 1)); /* (7.6.5) Lookout draws the view out */ /* (5.16.0) Dash's aim opens the view by its tier */ // (3.0.0) only the wheel changes the view; on deck it is the same as in the water
     const lk = g.legendK || 0; // (4.9.0) the legendary moment: the view leans in on it, about a tenth, and back
     // (7.6.66, owner) the view eases to where it should be (the zoom on entering, the skills' zooms: kept, the owner likes
@@ -633,7 +600,6 @@ export class Renderer {
     this.rimSun = this.lite || cam.y + cam.h / 2 <= 0 ? 0 : clamp(1 - Math.max(0, cam.y) / 260, 0.25, 1) * (0.55 + 0.45 * (g.dayEff || 0));
     const rbox = [1e9, 1e9, -1e9, -1e9]; // animals drawn live (not from baked frames) get the rim the old way
     const batches = new Map(), flatB = new Map();
-    let glowSkip = 0;
     // (7.6.6, owner) Cast waiting for its tap: every fish its net can take, within its throw, lit from behind in the long
     // shape of its own body (a soft bone light along it, breathing; never a ring round it)
     if (g.castAim && g.mode === 'play') { const A = g.castAim.A, e = g.earl, q = 0.7 + 0.3 * Math.sin(t * 3); ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -746,20 +712,8 @@ export class Renderer {
         continue;
       }
       const sqOn = !!(c.sqFx && (c.squid || c.sqFx.reach > 0.01 || Math.abs(c.sqFx.flash) > 0.05)); // (7.11.0) a hunting squid is drawn live: its tentacles reach for him
-      // (7.13.0, owner) a 2.5D body, baked (js/bodies.js): side on it plays its swim stroke; when it changes direction it turns
-      // through the head-on view over 0.3-0.8 s by its size, instead of the flat drawing squashing and flipping
       const A3 = c._a3f === a3F ? c._a3 : null, a3k = A3 ? -c._a3face : 1; /* (7.17.0) its cell from the new renderer; it faces its own way there, so nothing is mirrored and every lean turns with its facing */
-      let B = !A3 && !c.variant && !sqOn && !(c.jaw > 0.05) && Ld >= 24 ? bodySheet(c.sp.id) : null; /* (7.13.3) a jaw opening in an attack: the flat drawing, which draws it, until the bodies have attack rows */ /* (7.13.2) small on screen: the cheap flat sprite (a sheet costs memory) */ let bRow = 0, bCol = 0, bMir = c.dir > 0;
-      const bSide = B ? Math.floor(((((c.phase || 0) % SPRITE_PERIOD) + SPRITE_PERIOD) % SPRITE_PERIOD) / SPRITE_PERIOD * 6) % 6 : 0;
-      if (B && shape !== 'squid') { const dur = 0.3 + 0.5 * clamp(c.len / 5, 0, 1); if (c._yd === undefined) c._yd = c.dir;
-        if (c.dir !== c._yd) { if (!(c._yt0 > t - dur)) { c._yfrom = c._yd; c._yt0 = t; } c._yd = c.dir; }
-        const tk = c._yt0 != null ? (t - c._yt0) / dur : 2, sideF = Math.floor(((((c.phase || 0) % SPRITE_PERIOD) + SPRITE_PERIOD) % SPRITE_PERIOD) / SPRITE_PERIOD * 6) % 6;
-        if (tk < 1) { const yaw = 180 * tk * tk * (3 - 2 * tk), fi = Math.round(yaw / 15); bMir = c._yfrom > 0;
-          if (fi <= 0) { bRow = 0; bCol = sideF; } else if (fi >= 12) { bRow = 0; bCol = sideF; bMir = !bMir; } else { bRow = 1; bCol = fi - 1; } }
-        else { bRow = 0; bCol = sideF; } }
-      // (7.13.3, owner) a turned drawing (js/body_proj.js) is shown only through the turn; side on, the flat drawing itself
-      const bP = !!(B && B.meta.proj); if (bP && bRow !== 1) B = null;
-      const isLive = !A3 && !B && (c.variant || Ld > 150 || CACHE_SKIP.has(shape) || sqOn);
+      const isLive = !A3 && (c.variant || Ld > 150 || CACHE_SKIP.has(shape) || sqOn);
       if (shape === 'sleeper') sleeperState.jaw = c.jaw || 0; // how far its jaw is open (see hunters.js)
       const tg = isLive && Ld >= 6 ? layer() : ctx;
       if (tg !== ctx) this.lgrow(S(c.x), Sy(c.y), Ld * 1.4);
@@ -782,19 +736,13 @@ export class Renderer {
         if (aim) { ax = g.earl.x - c.x; ay = g.earl.y - 0.3 - c.y; } else if (sv > 0.3) { ax = -(c.vx || 0); ay = -(c.vy || 0); } else { ax = c.dir > 0 ? -1 : 1; ay = 0; }
         const want = Math.atan2(ay, ax), sdt = Math.min(0.1, Math.max(0, t - (c.sqT ?? t))); c.sqT = t;
         if (c.sqA === undefined) c.sqA = want; const dA = Math.atan2(Math.sin(want - c.sqA), Math.cos(want - c.sqA)); c.sqA += dA * Math.min(1, sdt * (aim ? 7 : 3));
-        if (B) { const wu = Math.cos(want), wf = big ? (wu > 0 ? 1 : -1) : (wu < 0 ? 1 : -1); if (c._sqf !== undefined && wf !== c._sqf) c.sqA = want; } // (7.13.0) a baked body turns by its frames: its heading snaps to the new side, never swung through upright
         const ux = Math.cos(c.sqA), uy = Math.sin(c.sqA), lim = st === 'grab' ? (big ? 1.05 : 1.42) : aim ? (big ? 0.6 : 1.1) : (big ? 0.4 : 0.9);
         const fl = big ? (ux > 0 ? 1 : -1) : (ux < 0 ? 1 : -1);
         let th = big ? (fl > 0 ? Math.atan2(uy, ux) : Math.atan2(uy, -ux)) : (fl > 0 ? Math.atan2(-uy, -ux) : Math.atan2(-uy, ux));
         th = clamp(th, -lim, lim);
-        if (B) { // (7.13.0) the baked body: its pose flipping sides is a turn through the head-on view (frames canonical with fl 1)
-          const dur = 0.3 + 0.5 * clamp(c.len / 5, 0, 1); if (c._sqf === undefined) c._sqf = fl; if (fl !== c._sqf) { if (!(c._sqt0 > t - dur)) { c._sqfrom = c._sqf; c._sqt0 = t; } c._sqf = fl; }
-          const tk = c._sqt0 != null ? (t - c._sqt0) / dur : 2;
-          if (tk < 1) { const fi = Math.round(180 * tk * tk * (3 - 2 * tk) / 15); if (fi > 0 && fi < 12) { bRow = 1; bCol = fi - 1; th *= Math.abs(1 - 2 * tk); sqPose = { th }; tg.scale(c._sqfrom, roll); } else { bRow = 0; bCol = bSide; sqPose = { th }; tg.scale(fi >= 12 ? -c._sqfrom : c._sqfrom, roll); } }
-          else { bRow = 0; bCol = bSide; sqPose = { th }; tg.scale(fl, roll); } }
-        else { const edge = aim ? 1 : Math.max(0.2, Math.min(1, Math.abs(ux) * 2.5)); // swinging round past upright it shows edge on
+        { const edge = aim ? 1 : Math.max(0.2, Math.min(1, Math.abs(ux) * 2.5)); // swinging round past upright it shows edge on
           sqPose = { th }; tg.scale(fl * edge, roll); }
-      } else { const fl = A3 ? 1 : B || bP ? (bMir ? -1 : 1) : c.dir > 0 ? -turnK : turnK; tg.scale(fl, roll); }
+      } else { const fl = A3 ? 1 : c.dir > 0 ? -turnK : turnK; tg.scale(fl, roll); }
       if ((c.sp.v.hab === 'floor' || STAND[c.sp.id]) && c.y > g.world.floorAt(c.x) - 0.6 - (STAND[c.sp.id] || 0) * c.len) { /* (7.19.0) and whatever stands or lies on it */
         // a crab, an octopus, a starfish on the bottom: along the slope under it, not level
         const a = seabedPose(g.world, c.x, Math.max(0.1, c.len * 0.5), true).rot;
@@ -803,7 +751,6 @@ export class Renderer {
       else if (sqPose) tg.rotate(sqPose.th + Math.sin(t * 0.5 + (c.wob || 0)) * 0.03 + extra * 0.5); // (7.11.2) see above; (7.4.17) a giant never turns over
       else tg.rotate(((c.sp.v.hab === 'drift' ? 0 : -tilt) + extra) * a3k);
       if (c.upright > 0.01) tg.rotate(Math.PI / 2 * 0.85 * c.upright * a3k); // (7.13.1, P10) resting on its route, a sperm whale hangs upright, head up
-      let r;
       if (sqOn) { // (7.11.0) his place in the squid's own drawing space, for its tentacles and arms
         const M = tg.getTransform().inverse(), pd = B0.transformPoint(new DOMPoint(S(g.earl.x), Sy(g.earl.y - 0.3))), lp = M.transformPoint(pd);
         // (7.11.2, owner) holding him, its arms go round his body: his head-to-foot line and width in its own space (from last
@@ -814,12 +761,9 @@ export class Renderer {
           const hh = toL(Hd * 0.36, 0), ff = toL(-Hd * 0.62, 0), mm = toL(-Hd * 0.1, 0), ss = toL(-Hd * 0.1, Hd * 0.15); wrap = { hx: hh.x, hy: hh.y, fx: ff.x, fy: ff.y, w: Math.hypot(ss.x - mm.x, ss.y - mm.y) }; }
         Object.assign(squidState, { on: true, reach: c.sqFx.reach, grab: c.sqFx.grab, flash: c.sqFx.flash, tx: lp.x, ty: lp.y, wrap, part: held ? 'back' : 'all' });
         if (held) this.heldDraw = { m: tg.getTransform(), sp: c.sp, Ld, phase: c.phase, wob: c.wob, st: { ...squidState, part: 'front' } };
-        try { r = drawSpecies(tg, c.sp, Ld, c.phase, 1, c.wob); } finally { squidState.on = false; squidState.wrap = null; squidState.part = 'all'; }
+        try { drawSpecies(tg, c.sp, Ld, c.phase, 1, c.wob); } finally { squidState.on = false; squidState.wrap = null; squidState.part = 'all'; }
       } else if (A3) { tg.scale(1 / a3S, 1 / a3S); A3D.frameBlit(tg, A3); }
-      else if (B && B.meta.proj) { const M = B.meta, k = Ld / M.L; tg.drawImage(veiledSheet(B, this.veilFor(c.y)), bCol * M.W, 0, M.W, M.H, -M.ox * k, -M.oy * k, M.W * k, M.H * k); } // (7.13.3) the drawing's own origin
-      else if (B) { const M = B.meta, k = Ld / (M.ext * M.scale), img = veiledSheet(B, this.veilFor(c.y)); // (7.13.0) the baked body's frame, its drawn length matched to the animal's
-        tg.drawImage(img, bCol * M.W, bRow * M.H, M.W, M.H, (-M.W / 2 - M.cx * M.scale) * k, -M.H / 2 * k, M.W * k, M.H * k); }
-      else r = c.variant ? this.drawVariant(tg, c.sp, c.variant, Ld, c.phase) : this.drawCached(tg, c.sp, Ld, c.phase, c.wob, isLive || this.litAt(S(c.x), Sy(c.y)) > 0.3 ? null : this.veilFor(c.y)); /* (7.14.0, owner) in a lamp's light an animal shows its own colours (a deep red animal is red only there); out of it the water's veil lies over it */
+      else if (c.variant) this.drawVariant(tg, c.sp, c.variant, Ld, c.phase); else this.drawCached(tg, c.sp, Ld, c.phase, c.wob, isLive || this.litAt(S(c.x), Sy(c.y)) > 0.3 ? null : this.veilFor(c.y)); /* (7.14.0, owner) in a lamp's light an animal shows its own colours (a deep red animal is red only there); out of it the water's veil lies over it */
       tg.restore();
       if (!A3 && Ld >= 6 && (c.variant || Ld > 150 || CACHE_SKIP.has(shape))) {
         const sx = S(c.x), sy = Sy(c.y), rr = Ld * 1.4;
@@ -1771,7 +1715,7 @@ export class Renderer {
         let side = S(g.earl.x) > ax ? -1 : 1;
         // (5.6.7) the name is turned to the side it fits on, so it never runs off the screen
         ctx.font = '500 15px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; ctx.letterSpacing = '2px';
-        const tw = Math.max(ctx.measureText(L.text).width, L.rar ? L.rar.length * 9.2 : 0) + 8, off = Math.max(30, ppm * 0.7); /* (6.5.7) the wider of its two lines (the guardian jellyfish's second line ran off the screen) */
+        const tw = Math.max(ctx.measureText(L.text).width, L.rar ? L.rar.length * 9.2 : 0) + 8; /* (6.5.7) the wider of its two lines (the guardian jellyfish's second line ran off the screen) */
         // (7.1.0) the name and rarity alone, centred over the animal: no line drawn to it
         side = 0; const tx = Math.min(this.W - tw / 2 - 8, Math.max(tw / 2 + 8, ax)), ty = Math.min(Math.max(70, ay - Math.max(18, ppm * ((L.c && L.c.len) || 0.4) * 0.32 + 12) - rise * 0.4) /* (7.4.0, owner) just above its back, rising only a little */, (side > 0 ? tx : tx - tw) < this.W * 0.3 ? this.H * 0.55 : Infinity); // above it, clear of words beside it; (5.6.9) on a phone, never down in the stick's corner
         if (tx < -200 || tx > this.W + 200) continue;
@@ -1791,7 +1735,7 @@ export class Renderer {
     // arc in the water where the net now reaches. Flare: light round him. Echo: a ring going out. Bulwark: a shimmer
     // round the sub. Tidewarden: the red washed out to blue.
     for (const AS of [g.abil, g.abil2, g.abil3]) if (g.mode === 'play' && AS && AS.activeT > 0 && AS.def) { // (7.6.4) both scrolls' effects, the one on the button and the other still running
-      const A = AS.def, e = g.earl, mover = e.inSub ? g.sub : e, ex = S(mover.x), ey = Sy(mover.y), spd = Math.hypot(mover.vx || 0, mover.vy || 0);
+      const A = AS.def, e = g.earl, mover = e.inSub ? g.sub : e, spd = Math.hypot(mover.vx || 0, mover.vy || 0);
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
       if (A.speed && spd > 0.6) {
         // (7.2.8) the water itself is drawn just after this block: only what it needs is handed over here
@@ -1963,7 +1907,7 @@ export class Renderer {
         for (const pts of strands) for (let i = 1; i < pts.length; i++) { const u = i / pts.length; ctx.strokeStyle = `rgba(36,24,30,${(0.34 * a * (1 - u * 0.6)).toFixed(3)})`; ctx.lineWidth = Math.max(0.5, ppm * 0.05 * p.r * (1 - u * 0.85)); ctx.beginPath(); ctx.moveTo(pts[i - 1][0], pts[i - 1][1]); ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke(); }
         const kr = ppm * p.r * 0.28 * (1 + p.t * 0.2), kg = ctx.createRadialGradient(x, y, 0, x, y, kr); kg.addColorStop(0, `rgba(30,20,26,${(0.2 * a).toFixed(3)})`); kg.addColorStop(1, 'rgba(30,20,26,0)'); ctx.fillStyle = kg; ctx.fillRect(x - kr, y - kr, kr * 2, kr * 2); } // the dense knot it came from
       ctx.restore(); }
-    if (g.mode === 'play' && g.siphon && this.siphLead) { const Q = g.siphon, Ld = this.siphLead, J = Q.A.dur, tj = Q.t - SIPH_FO, on = tj > -0.1 && tj < J + 0.15 ? 1 : 0, A2 = Q.A.siphon;
+    if (g.mode === 'play' && g.siphon && this.siphLead) { const Q = g.siphon, Ld = this.siphLead, A2 = Q.A.siphon;
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter';
       /* (7.6.11, owner) no beam ahead: the water round him is lit as by a Flare (the light map), nothing more */
       if (A2.eyes && Ld.a > 0.05) { const Lp = Ld.Lp, H = Lp * 0.11, at = (lx, ly) => Ld.mx.transformPoint(new DOMPoint(lx, ly)), E = at(Lp * 0.015, -H * 0.06);
@@ -1972,18 +1916,8 @@ export class Renderer {
         for (let i = 0; i < 18; i++) { const u = 0.06 + ((i * 0.37) % 0.4), v = (((i * 0.61) % 1) - 0.5) * H * 1.2, fl = Math.max(0, Math.sin(g.time * 6 + i * 2.3)); if (fl < 0.3) continue; const p0 = at(u * Lp, v), p1 = at(u * Lp + Lp * 0.014, v - Lp * 0.003);
           ctx.globalAlpha = fl * Ld.a; ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke(); } ctx.globalAlpha = 1; }
       ctx.restore(); }
-    // (7.6.5, owner) Eagle Eye: the screen's edges darkened into the almond of a lid, a faint amber in the middle, while it runs
-    // (7.6.8, owner) Eagle Eye: real lids. The top and the bottom close in as dark curved shapes, feathered at their edge,
-    // a fringe of lash shadows along each, leaving an almond of sharp sight; the light inside warm
-    if (false && g.mode === 'play' && (g.eagle || 0) > 0.01) { // (7.6.26, owner) Eagle Eye no longer closes lids over the screen const k = g.eagle, W0 = this.W, H0 = this.H, cx = W0 / 2, cy = H0 / 2, op = H0 * (0.62 - 0.12 * k), sp = W0 * 0.62;
-      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-      const lid = (sd) => { const P2 = new Path2D(); P2.moveTo(cx - sp, cy); P2.bezierCurveTo(cx - sp * 0.45, cy + sd * op, cx + sp * 0.45, cy + sd * op, cx + sp, cy); P2.lineTo(cx + sp + W0, cy); P2.lineTo(cx + sp + W0, cy + sd * H0 * 2); P2.lineTo(cx - sp - W0, cy + sd * H0 * 2); P2.lineTo(cx - sp - W0, cy); P2.closePath(); return P2; };
-      const fl = 'filter' in ctx;
-      for (const sd of [-1, 1]) { const L2 = lid(sd); for (const [bl, al] of [[18, 0.35], [8, 0.35], [0, 0.4]]) { if (fl) ctx.filter = bl ? `blur(${bl}px)` : 'none'; ctx.fillStyle = `rgba(10,7,4,${(al * k).toFixed(3)})`; ctx.fill(L2); } if (fl) ctx.filter = 'none';
-        ctx.strokeStyle = `rgba(8,5,3,${(0.55 * k).toFixed(3)})`; ctx.lineCap = 'round'; for (let i = 1; i < 34; i++) { const u = i / 34, bx = (1 - u) ** 3 * (cx - sp) + 3 * (1 - u) ** 2 * u * (cx - sp * 0.45) + 3 * (1 - u) * u * u * (cx + sp * 0.45) + u ** 3 * (cx + sp), by = (1 - u) ** 3 * cy + 3 * (1 - u) ** 2 * u * (cy + sd * op) + 3 * (1 - u) * u * u * (cy + sd * op) + u ** 3 * cy, ln = H0 * (0.02 + 0.025 * Math.sin(u * Math.PI)) * (0.7 + 0.3 * Math.sin(i * 2.7));
-          ctx.lineWidth = Math.max(0.8, H0 * 0.004); ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + (u - 0.5) * ln * 0.8, by + sd * ln); ctx.stroke(); } }
-      ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = `rgba(214,160,84,${(0.18 * k).toFixed(3)})`; ctx.fillRect(0, 0, W0, H0); ctx.restore(); }
-    if (g.mode === 'play' && g.pressFx && !g.earl.inSub) { const F = g.pressFx, e = g.earl, sub0 = false, tt = g.time, kk = g.pressK || 0, dkT = smoothstep(0.5, 1, kk), dkk = (this.pressDk = (this.pressDk ?? dkT) + (dkT - (this.pressDk ?? dkT)) * Math.min(1, Math.max(0, tt - (this.pressT0 ?? tt)) * 1.5)), _pt = (this.pressT0 = tt), jit = dkk * ppm * 0.035 * (1 + ({ rare: 0, exotic: 1, legendary: 2, mythical: 3 }[F.tier] ?? 0) * 0.3), mx = S(e.x) + Math.sin(tt * 5.1) * jit + Math.sin(tt * 3.3) * jit * 0.6, my = Sy(e.y) + Math.cos(tt * 4.4) * jit + Math.sin(tt * 2.7) * jit * 0.5; /* (7.6.29, owner) nothing abrupt: the strain eases in from half the limit to the full limit, smoothed over time, and every shake is slow (no flicker) */ // (7.4.22) the diver only; it shakes harder the nearer the limit
+    // (7.6.26, owner) Eagle Eye draws no lids over the screen (the lids of 7.6.5-7.6.8 were removed in 7.33.2)
+    if (g.mode === 'play' && g.pressFx && !g.earl.inSub) { const F = g.pressFx, e = g.earl, tt = g.time, kk = g.pressK || 0, dkT = smoothstep(0.5, 1, kk), dkk = (this.pressDk = (this.pressDk ?? dkT) + (dkT - (this.pressDk ?? dkT)) * Math.min(1, Math.max(0, tt - (this.pressT0 ?? tt)) * 1.5)), _pt = (this.pressT0 = tt), jit = dkk * ppm * 0.035 * (1 + ({ rare: 0, exotic: 1, legendary: 2, mythical: 3 }[F.tier] ?? 0) * 0.3), mx = S(e.x) + Math.sin(tt * 5.1) * jit + Math.sin(tt * 3.3) * jit * 0.6, my = Sy(e.y) + Math.cos(tt * 4.4) * jit + Math.sin(tt * 2.7) * jit * 0.5; /* (7.6.29, owner) nothing abrupt: the strain eases in from half the limit to the full limit, smoothed over time, and every shake is slow (no flicker) */ // (7.4.22) the diver only; it shakes harder the nearer the limit
       const TI = { rare: 0, exotic: 1, legendary: 2, mythical: 3 }[F.tier] ?? 0, k = g.pressK || 0, dk = dkk, /* (7.4.25, owner) distortion: none up to 80 % of the limit, full at 100 % */ vis = (0.5 + 0.5 * k) * (0.8 + 0.12 * TI);
       const open = Math.min(1, F.t / 0.55), ease = 1 - Math.pow(1 - open, 3), over = open < 1 ? 1 + Math.sin(open * Math.PI) * 0.12 : 1;
       const close = F.end > 0 ? Math.min(1, F.end / 0.9) : 0, shut = close > 0 ? Math.pow(1 - close, 2.2) : 1;
@@ -2740,7 +2674,7 @@ export class Renderer {
     const im = this.cliffIm || (this.cliffIm = (() => { const i = new Image(); i.onload = () => { i.ok = true; if (this.floorCache) this.floorCache.ppm = 0; }; i.src = 'assets/textures/cliff_rock.png'; return i; })());
     if (!im.ok) return;
     const X = SEA_X0 + 0.5, hsh = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-    const k = ppm / 40, tw = 512 * k, top = Sy(-14), xa = Math.max(x0 - 1, SEA_X0 - 80), xb = Math.min(x1 + 1, X + 14);
+    const k = ppm / 40, tw = 512 * k, top = Sy(-14), xa = Math.max(x0 - 1, SEA_X0 - 80);
     // the rock's own region: everything west of a ragged line that leans east as it goes down (the rock under the sand)
     ctx.save(); ctx.beginPath(); ctx.moveTo(S(xa), Sy(-16));
     const bx = cliffEdgeX;
@@ -4155,7 +4089,7 @@ export class Renderer {
     // comes a few letters at a time, as if he were thinking it, and fades
     const ctx = this.ctx;
     if (g.earlSay && g.mode === 'play' && !g.earl.inSub) { const L = g.earlSay, e = g.earl, a = clamp(L.t / 0.4, 0, 1) * clamp((5.4 - L.t) / 0.9, 0, 1);
-      if (a > 0.01) { const hx = S(e.x), hy = Sy(e.y) - ppm * 0.7, n = clamp(Math.floor((L.t - 0.25) * 22), 0, L.text.length), fs = 17;
+      if (a > 0.01) { const hx = S(e.x), fs = 17;
         ctx.save(); ctx.font = `500 ${fs}px ${HUDF}`; const w = ctx.measureText(L.text).width, tx = Math.min(this.W - w - 12, Math.max(12, hx - w / 2)), ty = Math.max(fs + 70, Sy(e.y) - Math.max(26, ppm * 1.25)); /* (7.10.12, owner) just above him, centred on him, as every word in the scene (it sat up by the plate) */
         ctx.globalAlpha = a; ctx.strokeStyle = 'rgba(236,230,210,0.7)'; ctx.lineWidth = 1.3; ctx.lineCap = 'round';
         /* (7.5.0, owner) no line to him: the words alone, beside him */

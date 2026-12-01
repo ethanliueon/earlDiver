@@ -218,4 +218,3 @@ function swapSlot(g, P, K, n) { const r = 'abilReadyAt' + n, m = 'abilMinAt' + n
   if (K && K.on) [K.on.ability, K.on[kk]] = [K.on[kk] || null, K.on.ability || null];
 }
 export function withSlot(g, P, K, n, fn) { if (n === 1 || SLOT === n) return fn(); if (SLOT !== 1) throw new Error('nested slot'); swapSlot(g, P, K, n); SLOT = n; try { return fn(); } finally { SLOT = 1; swapSlot(g, P, K, n); } }
-export const withSlot2 = (g, P, K, fn) => withSlot(g, P, K, 2, fn);

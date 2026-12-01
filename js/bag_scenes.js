@@ -7,7 +7,6 @@
 import { fittedIcon } from './creatures_draw.js';
 import { SPECIES_BY_ID } from './species.js';
 const TAU = Math.PI * 2;
-const lerp = (a, b, t) => a + (b - a) * t;
 
 // ---------- small painted things, shared ----------
 // a seabed band: an uneven top edge, darker below, speckled with grit and the odd pebble

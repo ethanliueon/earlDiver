@@ -7,7 +7,7 @@ import { drawTrawl3, drawTrap3 } from './kit_art.js'; // (6.5.3)
 import { ABILITY_FAMILIES, drawTierEmblemMask, ACCENT } from './scrolls.js';
 import { drawGlyph } from './glyphs.js';
 import { drawNet, netLook } from './tools_draw.js';
-import { PAINTED, paintSprint, paintMask, paintAbility, paintAbilityArt, paintTierRim, paintMythCoin } from './coin_art.js';
+import { PAINTED, paintSprint, paintMask, paintAbilityArt, paintTierRim, paintMythCoin } from './coin_art.js';
 
 const TAU = Math.PI * 2;
 const cache = new Map();
@@ -587,7 +587,6 @@ export function drawCoin(ctx, cx, cy, r, kind, state = 'on', look = null, tint =
   if (state === 'press') { const k = 0.92, hh = t.half * k; ctx.drawImage(t.c, cx - hh, cy - hh + r * 0.05, hh * 2, hh * 2); return; } // (5.7.0) pressed in: smaller and a little lower
   ctx.drawImage(t.c, cx - t.half, cy - t.half + (state === 'down' ? r * 0.04 : 0));
 }
-export const COIN_ART = Object.keys(ART);
 
 // (5.6.2) a coin as a picture, for the page's own buttons (the quest group's)
 export function coinURL(kind, px = 112, state = 'on') {

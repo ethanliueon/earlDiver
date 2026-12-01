@@ -5,7 +5,8 @@
 // every rare variant of a few species, drawn the way the game draws them
 import { drawSpecies } from '../js/creatures_draw.js';
 import { SPECIES_BY_ID } from '../js/species.js';
-import { VARIANT_KEYS, VARIANTS, makeVariantSprite } from '../js/variants.js';
+import { VARIANTS, makeVariantSprite } from '../js/variants.js';
+const VARIANT_KEYS = Object.keys(VARIANTS); // (7.33.2) no longer exported by the game
 const ids = (new URLSearchParams(location.search).get('ids') || '1,2,5,10,23,112,142,154,100,80,21,147').split(',').map(Number);
 const L = 64, box = Math.ceil(L * 2.4);
 const t = document.getElementById('t');

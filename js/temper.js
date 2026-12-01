@@ -36,6 +36,5 @@ export const HAZARD = {
   167: { hp: 3 }, 378: { hp: 6, pois: [1, 3] }, 379: { hp: 3 }, 380: { hp: 3 },               // urchins
   419: { hp: 4, pois: [1, 4] }, 434: { hp: 4, pois: [1, 4] },        // fire coral, bearded fireworm
 };
-export const tempOf = (id) => (GENTLE.has(id) ? 'gentle' : DEFENSIVE[id] ? 'defensive' : TERRITORIAL[id] ? 'territorial' : HAZARD[id] ? 'stinger' : 'skittish');
 // how near counts as touching it: its drawn body (about half its length round its middle), and his own reach
 export const touchR = (c) => 0.35 + Math.min(1.2, c.len * 0.45);

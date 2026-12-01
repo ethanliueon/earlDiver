@@ -36,7 +36,6 @@ export function tankPicture(hab, W = 480, H = 260, z = 1, bare = false) {
   if (light) { x.save(); x.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 4; i++) { const sx = ix + iw * (0.08 + r() * 0.75), sw = iw * (0.03 + r() * 0.06), a = (0.035 + r() * 0.035) * (hab === 'hb-blue' ? 0.7 : 1);
       x.save(); x.beginPath(); x.moveTo(sx, iy); x.lineTo(sx + sw, iy); x.lineTo(sx + sw * 1.8 + lean, iy + ih * 0.8); x.lineTo(sx + lean, iy + ih * 0.8); x.closePath(); x.clip();
-      const across = x.createLinearGradient(sx, 0, sx + sw * 1.8 + lean, 0); // feathered: a soft core, nothing at its sides
       const down = x.createLinearGradient(0, iy, 0, iy + ih * 0.8); down.addColorStop(0, `rgba(226,238,226,${a.toFixed(3)})`); down.addColorStop(0.55, `rgba(226,238,226,${(a * 0.35).toFixed(3)})`); down.addColorStop(1, 'rgba(226,238,226,0)');
       x.fillStyle = down; x.filter = `blur(${Math.max(2, sw * 0.35).toFixed(1)}px)`; x.fillRect(sx - sw, iy, sw * 4 + lean, ih * 0.8); x.filter = 'none'; x.restore(); }
     x.restore(); }

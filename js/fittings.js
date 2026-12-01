@@ -5,7 +5,6 @@
 import { clamp, lerp, TAU } from './util.js';
 
 const STENCIL = '"Barlow Semi Condensed", "Arial Narrow", sans-serif';
-const HAND = '"Barlow Semi Condensed", "Arial Narrow", sans-serif'; // (6.9.0) no handwriting fonts: the game's own type
 const MONO = '"Barlow Semi Condensed", "Arial Narrow", sans-serif';
 const ease = (q) => 1 - Math.pow(1 - clamp(q, 0, 1), 3);
 
@@ -184,38 +183,6 @@ export function paperTag(ctx, x, y, w, h, { title = 'BAYSIDE MARINE SUPPLY', for
   ctx.restore();
 }
 
-// ---------------- engraved plates ----------------
-// an instruction plate: brushed aluminium, two rivets, the words engraved and filled black, as the labels on
-// real equipment are. `alpha` fades it (a plate taken down once he knows).
-export function instructionPlate(ctx, x, y, lines, { align = 'left', alpha = 1, arrow = 0 } = {}) {
-  ctx.save(); ctx.globalAlpha = alpha;
-  ctx.font = `600 10.5px ${MONO}`;
-  const lw = Math.max(...lines.map((l) => ctx.measureText(l).width)), w = lw + 40 + (arrow ? 22 : 0), h = 14 + lines.length * 15;
-  const x0 = align === 'right' ? x - w : x;
-  ctx.translate(x0, y);
-  ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.roundRect(1, 2, w, h, 3); ctx.fill();
-  const al = ctx.createLinearGradient(0, 0, 0, h); al.addColorStop(0, '#c9cbc6'); al.addColorStop(0.5, '#a9aca6'); al.addColorStop(1, '#8c8f8a');
-  ctx.fillStyle = al; ctx.beginPath(); ctx.roundRect(0, 0, w, h, 3); ctx.fill();
-  // brushing
-  const r = rng(hash(lines.join('|'))); ctx.save(); ctx.beginPath(); ctx.roundRect(0, 0, w, h, 3); ctx.clip();
-  for (let i = 0; i < h; i += 1) { ctx.fillStyle = `rgba(255,255,255,${(r() * 0.08).toFixed(3)})`; ctx.fillRect(0, i, w, 1); }
-  ctx.restore();
-  ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(3, 0.5); ctx.lineTo(w - 3, 0.5); ctx.stroke();
-  ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.roundRect(0.5, 0.5, w - 1, h - 1, 3); ctx.stroke();
-  for (const rx of [8, w - 8]) { ctx.fillStyle = '#6e716c'; ctx.beginPath(); ctx.arc(rx, h / 2, 2.6, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.arc(rx - 0.7, h / 2 - 0.7, 1, 0, TAU); ctx.fill(); }
-  // the engraving: cut dark, a bright lip under each stroke
-  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  const tx = 20 + (arrow < 0 ? 22 : 0);
-  lines.forEach((l, i) => { const ly = 7 + 7.5 + i * 15; ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillText(l, tx, ly + 0.8); ctx.fillStyle = '#1c1e1d'; ctx.fillText(l, tx, ly); });
-  if (arrow) { // an engraved arrowhead, pointing the way
-    const ax = arrow > 0 ? w - 22 : 16, ay = h / 2;
-    ctx.fillStyle = '#1c1e1d'; ctx.beginPath();
-    if (arrow > 0) { ctx.moveTo(ax - 4, ay - 6); ctx.lineTo(ax + 5, ay); ctx.lineTo(ax - 4, ay + 6); } else { ctx.moveTo(ax + 4, ay - 6); ctx.lineTo(ax - 5, ay); ctx.lineTo(ax + 4, ay + 6); }
-    ctx.closePath(); ctx.fill();
-  }
-  ctx.restore();
-  return { x: x0, y, w, h };
-}
 
 // ---------------- an empty bay ----------------
 // where equipment will go: the bulkhead there cleaner (no grime or rust collected where it is kept clear), a
@@ -273,36 +240,6 @@ export function hazardTape(ctx, x0, x1, y, h = 9) {
   ctx.restore();
 }
 
-// ---------------- chalk ----------------
-// chalk on steel: a little rough, a little smudged
-export function chalkText(ctx, text, x, y, size, { align = 'left', alpha = 0.6, rot = -0.03 } = {}) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-  ctx.font = `600 ${size}px ${HAND}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
-  ctx.fillStyle = `rgba(236,234,222,${(alpha * 0.25).toFixed(3)})`; ctx.fillText(text, 1.2, 1.2); // the smudge
-  ctx.fillStyle = `rgba(236,234,222,${alpha.toFixed(3)})`; ctx.fillText(text, 0, 0);
-  ctx.restore();
-}
-// a chalk arrow along a gentle curve, from (x0,y0) to (x1,y1)
-export function chalkArrow(ctx, x0, y0, x1, y1, { alpha = 0.6, bend = 30 } = {}) {
-  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 - bend;
-  ctx.save(); ctx.strokeStyle = `rgba(236,234,222,${alpha.toFixed(3)})`; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
-  for (const j of [0, 1.2]) { ctx.globalAlpha = j ? 0.35 : 1; ctx.beginPath(); ctx.moveTo(x0 + j, y0 + j); ctx.quadraticCurveTo(mx + j, my, x1 + j, y1); ctx.stroke(); }
-  const a = Math.atan2(y1 - my, x1 - mx);
-  ctx.globalAlpha = 1; ctx.beginPath();
-  ctx.moveTo(x1 - Math.cos(a - 0.5) * 14, y1 - Math.sin(a - 0.5) * 14); ctx.lineTo(x1, y1); ctx.lineTo(x1 - Math.cos(a + 0.5) * 14, y1 - Math.sin(a + 0.5) * 14); ctx.stroke();
-  ctx.restore();
-}
-// chalk along a path: a few rough passes, broken here and there
-export function chalkStroke(ctx, path, { alpha = 0.45, width = 2.4, seed = 3 } = {}) {
-  const r = rng(seed);
-  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  for (let pass = 0; pass < 3; pass++) {
-    ctx.setLineDash([18 + r() * 40, 3 + r() * 7, 6 + r() * 20, 2 + r() * 4]); ctx.lineDashOffset = r() * 50;
-    ctx.strokeStyle = `rgba(236,234,222,${(alpha * (pass ? 0.45 : 1)).toFixed(3)})`; ctx.lineWidth = width * (pass ? 0.7 : 1);
-    ctx.save(); ctx.translate((r() - 0.5) * 1.6, (r() - 0.5) * 1.6); ctx.stroke(path); ctx.restore();
-  }
-  ctx.restore();
-}
 
 // ---------------- brass you operate ----------------
 // a toggle switch on a small steel plate: up for the first label, down for the second; a pilot lamp
@@ -479,33 +416,6 @@ export function dymo(ctx, text, xr, y, s = 1, { tape = '#1c1d1b', align = 'right
   ctx.fillStyle = '#e6dec4'; ctx.fillText(word, x + w / 2, cy);
   ctx.restore();
   return w;
-}
-export function tubeGauge(ctx, x, y, w, h, frac, s = 1, { col = [80, 170, 240], alpha = 1, ticks = 4 } = {}) {
-  const r = h / 2, rim = Math.max(1.5, 2.2 * s);
-  ctx.save();
-  // the brass rim
-  const bz = ctx.createLinearGradient(0, y - rim, 0, y + h + rim);
-  bz.addColorStop(0, '#7c8a64'); bz.addColorStop(0.5, '#4b5541'); bz.addColorStop(1, '#262c20'); // (olive) the tube's rim in the panels' painted steel
-  ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 4 * s; ctx.shadowOffsetY = 1 * s;
-  ctx.fillStyle = bz; ctx.beginPath(); ctx.roundRect(x - rim, y - rim, w + rim * 2, h + rim * 2, r + rim); ctx.fill();
-  ctx.shadowColor = 'transparent';
-  // the glass, dark inside
-  ctx.fillStyle = 'rgba(6,10,12,0.92)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();
-  ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.clip();
-  // what is left, lit from above
-  const f = clamp(frac, 0, 1), c = col;
-  if (f > 0) {
-    const lg = ctx.createLinearGradient(0, y, 0, y + h);
-    lg.addColorStop(0, `rgba(${Math.min(255, c[0] + 70)},${Math.min(255, c[1] + 60)},${Math.min(255, c[2] + 40)},${alpha})`);
-    lg.addColorStop(0.45, `rgba(${c[0]},${c[1]},${c[2]},${alpha})`); lg.addColorStop(1, `rgba(${c[0] * 0.55 | 0},${c[1] * 0.55 | 0},${c[2] * 0.55 | 0},${alpha})`);
-    ctx.fillStyle = lg; ctx.fillRect(x, y, w * f, h);
-    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(x + w * f - 1, y, 1, h); // the meniscus
-  }
-  // the quarter ticks etched on the glass, and its glint
-  ctx.fillStyle = 'rgba(0,0,0,0.55)';
-  for (let i = 1; i < ticks; i++) ctx.fillRect(x + (w * i) / ticks - 0.5, y, 1, h * 0.45);
-  ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x + r * 0.6, y + h * 0.18, w - r * 1.2, Math.max(1, h * 0.16));
-  ctx.restore();
 }
 export function brassBezel(ctx, cx, cy, R, s = 1) {
   ctx.save();

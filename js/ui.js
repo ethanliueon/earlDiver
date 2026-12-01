@@ -30,7 +30,7 @@ import { TRAPS, hullCap } from './economy.js';
 import { toolIcon } from './tools_draw.js';
 import { livesOnBottom, isSessile, specimenValue, deepPremium, conditionName, rarityOf, rarityStars, rarityCls, rarityCol } from './specimens.js';
  // (animals that can't be captured show no rarity)
-import { VARIANTS, VARIANT_KEYS, variantLabel, canBeRare } from './variants.js';
+import { VARIANTS, variantLabel } from './variants.js';
 import { Gallery } from './gallery.js';
 import { DaveShop } from './dave.js';
 import { Cabin } from './cabin.js';
@@ -38,7 +38,6 @@ import { Catalog, pictureOf, drawGoldCoins, MEASURES, measureHtml, crossBoosts, 
 import { BAG_SCENES, BAG_SCENE_IDS } from './bag_scenes.js';
 import { ITEMS, kitOf, RARITY, LEGEND, SETS, LOCKER, totals, sellValue, FREE as FREE_IDS, slotKey, bagSlotOf } from './items.js';
 const SLOT_NAME = { 1: 'Ability 1', 2: 'Ability 2', 3: 'Ability 3' }; // (7.6.71, owner) the three skill slots, as the bag names them
-const SIDE_TOOLS = new Set(['cam']);
 import { kit as ensureKit } from './economy.js';
 import { drawEarl, setDiverLook } from './earl_draw.js';
 import { rankOf, xpNeed } from './levels.js';
@@ -51,7 +50,7 @@ import { lockerTexture } from './textures.js';
 import { gaugeFace, gaugeNeedle, gaugeGlass } from './gauge_art.js';
 import { daveTalkPlate } from './dave_art.js';
 import { ChestReveal, chestsOf, oddsText, chestPicture, chestOddsHtml, CHESTS } from './chests.js';
-import { petsHtml, petStars, storeHtml, eventsHtml, calWeek, untilTomorrow, testHtml, giftWait, hms, shopTabs } from './store.js';
+import { petsHtml, petStars, storeHtml, eventsHtml, calWeek, testHtml, giftWait, hms, shopTabs } from './store.js';
 import { scrollsHtml, coinsHtml, packsHtml, shelfOf, restock, shelfPrice, COIN_OFFERS, COIN_DEAL, takeDeal, dealTaken, RESTOCK_PEARLS, scrollSellPearls } from './shelf.js'; // (7.6.2)
 import { isTestStore } from './purchases.js';
 import { ACH, STARS, achStars, achReady, achValue, achReadyCount } from './achievements.js';
@@ -70,11 +69,11 @@ import { trapsFree, trapSets, trapLeft, timeLeftText } from './traps.js';
 import { tankSlots, pressSlots, NETS_SUB, netsOf, slotsOf, BIG as BIG_CH, gapOf, gapSigned, SAFE_GAP, hasBigTank, bigFits, tooBig, freeChamber, tankFits, bagSlots } from './capture.js';
 import { readSlot, lastSlot, deleteSlot, getSlot, SLOTS } from './economy.js';
 import { statAt } from './economy.js';
-import { loadBest, UPGRADES, TRACKS, GEAR, lv, statValue, upgradeCost, owns, gear, fmtStat } from './economy.js';
+import { UPGRADES, TRACKS, GEAR, lv, statValue, upgradeCost, owns, gear, fmtStat } from './economy.js';
 import { refreshIn, ready as contractReady } from './contracts.js';
 import { Q as questsOf, MAIN as QUEST_MAIN, boardIn, refreshPrice, questLeft, fillQuests, tutorialOn, stepLabel, GROUPS as QUEST_GROUPS, groupSpecies } from './quests.js';
 import { SUBS, SUB_ADDONS, SUPPLIES, supplyMax, GOODS, marketTick, money, moneyExact } from './economy.js';
-import { formatTime, clamp } from './util.js';
+import { clamp } from './util.js';
 import { VERSION } from './version.js';
 import { markOf, SUB_MARKS } from './earl_draw.js';
 import { previewOf, drawShowcase } from './showcase.js';
@@ -399,7 +398,7 @@ export class UI {
     const rows = o.list.slice(0, 6).map((r) => { const R = rarityOf(r.sp); return `<div class="rv-fish"><img src="${fittedIcon(r.sp, 150, 90).toDataURL()}" alt=""><b style="color:${R ? R.col : '#efe8d2'}">${r.sp.name}</b><span>${r.n > 1 ? '×' + r.n + ' · ' : ''}${money(r.value)}</span></div>`; }).join('')
       + (o.list.length > 6 ? `<div class="rv-more">+${o.list.length - 6} more</div>` : '');
     // (7.3.9, owner) a revive costs fifty pearls: the pearl and the figure on the button; greyed when he has fewer
-    const pc = o.pearls || 100, have = Math.floor((this.h.getProfile && this.h.getProfile().pearls) || 0), enough = have >= pc;
+    const pc = o.pearls || 100;
     // (7.7.2, owner) never greyed: with too few pearls a press says so, and offers the pearl shop
     const way = `<button class="rv-go" data-rv="pearls">Revive <span class="rv-price"><img class="rv-pearl" src="assets/ui/icons/pearl.png" alt="">${pc}</span></button>`;
     el.innerHTML = `<div class="rv-box"><p class="rv-cause">${o.cause}</p>${heart}<h4>Revive</h4>
@@ -698,13 +697,13 @@ export class UI {
     x.fillStyle = '#0d2230'; x.fillRect(0, 0, W, H);
     x.fillStyle = '#4a4234'; x.beginPath(); x.moveTo(0, H); for (let m = A0; m <= Wd; m += 10) x.lineTo(X(m), Y(Math.max(0, Math.min(D, g.world.floorAt(m))))); x.lineTo(W, H); x.closePath(); x.fill();
     x.font = '600 13px "Barlow Semi Condensed", "Arial Narrow", sans-serif';
-    const e = g.earl.inSub ? g.sub : g.earl; let best = null, bd = Infinity, bestY = 0;
+    const e = g.earl.inSub ? g.sub : g.earl; let best = null, bd = Infinity;
     if (bed) {
       // (4.8.2) bottom animals: the seabed itself lit where it lies within their depths
       const lit = (m) => { const f = g.world.floorAt(m); return f > 1 && bed.some(([a, b]) => f >= a && f <= b); };
       x.strokeStyle = 'rgba(170,214,150,0.75)'; x.lineWidth = 2.5; x.lineCap = 'round'; // (4.8.3) a quiet line along the bottom, no glow
       x.beginPath(); let on = false;
-      for (let m = A0; m <= Wd; m += 5) { const f = g.world.floorAt(m); if (lit(m)) { if (!on) { x.moveTo(X(m), Y(f)); on = true; } else x.lineTo(X(m), Y(f)); if (Math.abs(m - e.x) < bd) { bd = Math.abs(m - e.x); best = m; bestY = f; } } else on = false; }
+      for (let m = A0; m <= Wd; m += 5) { const f = g.world.floorAt(m); if (lit(m)) { if (!on) { x.moveTo(X(m), Y(f)); on = true; } else x.lineTo(X(m), Y(f)); if (Math.abs(m - e.x) < bd) { bd = Math.abs(m - e.x); best = m; } } else on = false; }
       x.stroke();
       // (no 'nearest place' for the bottom: the lit seabed says where)
     } else {
@@ -759,7 +758,6 @@ export class UI {
   renderQuests() {
     const P = this.h.getProfile(); if (!P || this.qFreeze) return;
     if (this.boardWait && Date.now() < this.boardWait) { // the new board is being posted
-      const m0 = QUEST_MAIN[questsOf(P).main];
       $('quests').querySelector('.qs-body').innerHTML = `<h3>The board</h3><p class="qs-locked">New quests are being posted…</p>`;
       clearTimeout(this.boardT); this.boardT = setTimeout(() => { if (!$('quests').hidden) this.renderQuests(); }, this.boardWait - Date.now() + 30); return;
     }
@@ -976,7 +974,6 @@ export class UI {
     if (!g || !P) { $('inventory').querySelector('.inv-body').innerHTML = '<p class="inv-empty">Nothing yet: start a dive.</p>'; return; }
     // (3.0.32) two pages: his gear, and his catch
     const tab = this.invTab || 'gear';
-    const hasPh = owns(P, 'camera') || (g.photos || []).length;
     const tabs = `<nav class="inv-tabs"><button data-invtab="gear" class="${tab === 'gear' ? 'on' : ''}">Gear</button><button data-invtab="catch" class="${tab === 'catch' ? 'on' : ''}">Catch <i>(${g.bag.length + g.subTank.length})</i></button></nav>`;
     const body = $('inventory').querySelector('.inv-body');
     { const lg = body.querySelector('.lk-grid'); if (lg) this.lkScroll = lg.scrollTop; } // (7.5.2) the locker keeps its place when drawn again
@@ -1024,7 +1021,6 @@ export class UI {
     const bigCap = big.some(tooBig) ? 1 : 3;
     const subName = g.sub.imploded ? 'lost' : `${M.named ? (P.subName || 'EARL') + ', ' : ''}${M.name}`;
     this.catchShown = Math.max(5, pCap);
-    const hasPh = owns(P, 'camera') || (g.photos || []).length;
     // (5.14.1) the bag as a fixed grid of spaces, ten across: the spaces his bag has are open wells, the rest padlocked, so
     // nothing moves as he changes bags or fills it. An animal lies across as many spaces as it takes, left to right
     // (1, 2, 4, then 8 and 16 over two rows), drawn bigger the more it takes, on a wash of the water it lives in; one that
@@ -1121,7 +1117,6 @@ export class UI {
     if (!this.fitPics) this.fitPics = new Map();
     if (!this.fitPics.has(sp.id)) this.fitPics.set(sp.id, fittedIcon(sp, 300, 180).toDataURL());
     const dying = s2.cond > 0.05 && gapOf(g, s2, at.place === 'bag') > SAFE_GAP;
-    const st = s2.cond <= 0.05 ? ['dead', '#8a6a5a'] : dying ? ['dying: barotrauma', '#e8806a'] : [conditionName(s2.cond), s2.cond < 0.3 ? '#d08a5a' : s2.cond < 0.6 ? '#c8b060' : '#8ac88a'];
     
     // (3.6.1) the specimen station: a small lit aquarium on the left, the animal swimming in water the colour of
     // its own depth (drawCatch keeps it moving); its record on the right
@@ -1136,8 +1131,8 @@ export class UI {
     const row = (k, v, cls = '') => `<div class="sp-r${cls}"><dt>${k}</dt><dd>${v}</dd></div>`;
     // (3.6.2) metric, with feet and pounds beside it
     const hab = usualDepth(sp); // (3.7.3) where it is usually met here, not the record extremes
-    const LB = 2.20462, u = (t) => ` <span class="sp-u">(${t})</span>`, u2 = () => ''; // (6.0.3) one system only, as chosen in Settings (the page turns the metric figures)
-    const kgTxt = kg < 0.1 ? kg.toFixed(3) : kg < 10 ? kg.toFixed(kg < 1 ? 2 : 1) : Math.round(kg).toLocaleString(), lb = kg * LB, lbTxt = lb < 10 ? lb.toFixed(lb < 1 ? 2 : 1) : Math.round(lb).toLocaleString();
+    const u = (t) => ` <span class="sp-u">(${t})</span>`, u2 = () => ''; // (6.0.3) one system only, as chosen in Settings (the page turns the metric figures)
+    const kgTxt = kg < 0.1 ? kg.toFixed(3) : kg < 10 ? kg.toFixed(kg < 1 ? 2 : 1) : Math.round(kg).toLocaleString();
     const rows = row('Found at', `${Math.round(s2.from || 0).toLocaleString()} m${u2()}`) + row('Habitat', `${hab[0].toLocaleString()}–${hab[1].toLocaleString()} m${u2()}`)
       + row('Length', `${len.toFixed(2)} m${u2()}${tooBig(s2) ? ' <small>over chamber limit</small>' : ''}`) + row('Weight', `${kgTxt} kg${u2()}`)
       + row('Location', where) + row('Status', `<i class="${cursedNow ? 'sp-apex sp-curse' : blessedNow ? 'sp-apex' : 'sp-dot'}"></i>${status[0]}`, ` st-${status[1]}`) + row('Value', money(specimenValue(s2) * statValue(P, 'payFish')) + (deepPremium(s2.from) > 1.001 ? u(`deep catch, ×${deepPremium(s2.from).toFixed(1)}`) : ''), ' val');
@@ -1163,7 +1158,7 @@ export class UI {
   }
   // a move made from the Catch page; a refusal is said here too (in the sub's rooms the room says it)
   tankDo(act, w, i, to) {
-    const r = this.h.onTank(act, w, i, to), g = this.h.getGame();
+    const r = this.h.onTank(act, w, i, to);
     return r;
   }
   // (3.6.1) the specimen station's aquarium: a glass box on a steel base, its water the colour of the animal's
@@ -1574,7 +1569,7 @@ export class UI {
     const K = kitOf(P), q = K.items.find((x) => x.u === this.lkSel); if (!q) { this.lkSel = null; return ''; }
     const K0 = K; // (7.4.11) for the scrolls' Combine
     if (q.isNew) { delete q.isNew; this.h.onSaveProfile && this.h.onSaveProfile(); }
-    const it = ITEMS[q.id], scr = it.kind === 'ability', bsl = scr ? bagSlotOf(K, q.u) : 0, on2 = bsl === 2, on = scr ? bsl > 0 : K.on[it.kind] === q.u, seller = this.h.canSellGear && this.h.canSellGear();
+    const it = ITEMS[q.id], scr = it.kind === 'ability', bsl = scr ? bagSlotOf(K, q.u) : 0, on = scr ? bsl > 0 : K.on[it.kind] === q.u, seller = this.h.canSellGear && this.h.canSellGear();
     const curKey = scr ? slotKey(K, 1) : it.kind, myth = it.rarity === 'mythical';
     const curQ = !on && K.on[curKey] ? K.items.find((x) => x.u === K.on[curKey]) : null, cur = curQ ? ITEMS[curQ.id] : null, M = MEASURES[it.kind];
     let body, acts = '';
@@ -2051,12 +2046,7 @@ export class UI {
   setLoading(k, label) { const el = $('loading'), sp = el.querySelector(':scope > span'); if (sp && label && sp.textContent !== label) sp.textContent = label;
     const n = el.querySelector('.g-needle'); if (n && typeof k === 'number') n.style.setProperty('--deg', (225 + 270 * Math.max(0, Math.min(1, k))).toFixed(1) + 'deg'); }
   // (4.17.1) on a short screen, the title menu is scaled down to fit its height (measured, so nothing is cut off)
-  fitTitle() {
-    return; // (5.2) the title is laid out for the whole screen now; nothing to scale
-    const t = $('title'), pnl = t && t.querySelector('.title-panel'); if (!pnl) return;
-    pnl.style.zoom = 1; const h = pnl.scrollHeight, room = window.innerHeight - 20;
-    pnl.style.zoom = h > room ? Math.max(0.5, room / h).toFixed(3) : '';
-  }
+  fitTitle() { /* (5.2) the title is laid out for the whole screen now; nothing to scale */ }
   // (6.8.1) Sail here: a short loading screen over everything (the buoy's number, the place, a line that fills), the
   // move made under it, then it clears
   sailScreen(pt, done) {
@@ -2225,15 +2215,7 @@ export class UI {
     this.afCache.set(key, url); return url;
   }
   // six slots for the rare variants of a species: locked until a normal one is caught
-  variantRow(sp) {
-    return ''; // (6.5.0) rare forms are gone: no row of their names under a journal page
-    const P = this.h.getProfile && this.h.getProfile();
-    if (!P || !sp || !canBeRare(sp)) return '';
-    const caught = (P.caught || []).includes(sp.id);
-    const found = new Set(P.variants || []);
-    if (!caught) return '<div class="variants locked">Rare forms: catch one first</div>';
-    return `<div class="variants">${VARIANT_KEYS.map((k) => `<span class="${found.has(sp.id + ':' + k) ? 'got r-' + k : ''}" title="${VARIANTS[k].desc}">${VARIANTS[k].name}</span>`).join('')}</div>`;
-  }
+  variantRow() { return ''; } // (6.5.0) rare forms are gone: no row of their names under a journal page
 
   // the details that used to crowd the screen live here
   renderJournalTab(tab) {

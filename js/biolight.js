@@ -21,7 +21,7 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 // a slow irregular wobble in -1..1 from a seed (no allocation)
 const wob = (t, s) => Math.sin(t * 0.73 + s * 5.1) * 0.55 + Math.sin(t * 1.91 + s * 2.3) * 0.3 + Math.sin(t * 3.7 + s * 7.7) * 0.15;
 
-const BLUE = [120, 176, 255], RED = [196, 74, 58], GREEN = [150, 206, 164];
+const BLUE = [120, 176, 255], RED = [196, 74, 58];
 const BY_ID = { 320: 'loosejaw', 151: 'firefly', 506: 'firefly', 371: 'krill', 370: 'startle', 477: 'startle', 412: 'wave', 178: 'chain', 474: 'chain',
   176: 'rim', 407: 'rim', 401: 'rim', 403: 'rimdim', 471: 'tailtip', 105: 'tailtip', 469: 'flash', 352: 'speckle', 356: 'belly', 472: 'startle',
   150: 'vampire', 2150: 'vampire', 2109: 'belly', 2106: 'faint', 448: 'faint', 305: 'belly', 499: 'lantern', 501: 'hatchet', 508: 'cheek' };

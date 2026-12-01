@@ -245,7 +245,6 @@ export function tube(pts, rad, M = 7, out) {
       V[o++] = pts[i][0] + ox * r; V[o++] = pts[i][1] + oy * r; V[o++] = pts[i][2] + oz * r; V[o++] = ox; V[o++] = oy; V[o++] = oz; V[o++] = i / (n - 1); V[o++] = j / M; V[o++] = 0; V[o++] = 0; } }
   return V;
 }
-export function tubeIndex(n, M = 7) { const idx = []; for (let i = 0; i < n - 1; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); } return new Uint16Array(idx); }
 // a painted animal as a thin solid: a grid over its picture, each point pushed out by the picture's own depth, the far
 // side its mirror; cells with nothing painted in them are left out
 export function shell(depthAt, alphaAt, { gw = 44, gh = 34, w = 1, h = 0.75, alongOf = (ux) => ux }) {

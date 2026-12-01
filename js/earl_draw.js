@@ -87,7 +87,6 @@ export function drawEarl(ctx, L, kick, moving, lampCol, rim, gear) {
   const look = Array.isArray(gear && gear.suit) ? gear.suit : SUIT_LOOK[(gear && gear.suit) || 'wet'] || SUIT_LOOK.wet; // (2.8.0: a Rare-and-up suit brings its own colours)
   [SUIT, SUIT_HI, SUIT_PANEL, SUIT_SEAM, GLOVE] = look;
   const m = moving;
-  const s1 = Math.sin(kick);
   const stK = 1 - 0.55 * Math.min(1, (gear && gear.stiff) || 0); // (7.9.1, owner) in thick water: short, stiff strokes
 
   // ---------- legs (drawn far leg first) ----------
@@ -884,7 +883,7 @@ export function drawSub(ctx, Lp, t, stress, lights, arm, look = {}) {
     // a thin thread of bubbles leaking out and up
     ctx.fillStyle = 'rgba(210,235,245,0.7)';
     ctx.beginPath(); // (4.5.0) one path for the thread
-    for (let k = 0; k < 4; k++) { const ph = ((t * 0.9 + k / 4 + q.seed) % 1); const bx = cx + Math.sin(ph * 9 + k) * u * 0.8; ctx.arc(cx + Math.sin(ph * 9 + k) * u * 0.8, cy - r * 0.6 - ph * 14 * u, (0.35 + 0.35 * (1 - ph)) * u, 0, TAU); ctx.closePath(); }
+    for (let k = 0; k < 4; k++) { const ph = ((t * 0.9 + k / 4 + q.seed) % 1); ctx.arc(cx + Math.sin(ph * 9 + k) * u * 0.8, cy - r * 0.6 - ph * 14 * u, (0.35 + 0.35 * (1 - ph)) * u, 0, TAU); ctx.closePath(); }
     ctx.fill();
     ctx.restore();
   }
@@ -1029,7 +1028,7 @@ export function drawBoat(ctx, Lp, t, sub, mirrored = false, opts = {}) {
     ctx.fillStyle = `rgb(${tone - 34},${tone - 40},${tone - 52})`; ctx.fillRect(x0 * u, yt * u, 0.5 * u, h * u); ctx.fillRect((x0 + w - 0.5) * u, yt * u, 0.5 * u, h * u); // corner battens
     ctx.fillStyle = 'rgba(200,190,160,0.5)'; for (const [nx, ny] of [[0.25, 0.4], [w - 0.25, 0.4], [0.25, h - 0.4], [w - 0.25, h - 0.4]]) { ctx.beginPath(); ctx.arc((x0 + nx) * u, (yt + ny) * u, 0.1 * u, 0, TAU); ctx.fill(); } // nails
     return [x0, yt, w, h]; };
-  const c1 = crate(-42.5, 5.6, 3.4, 116), c2 = crate(-36.4, 3.8, 2.4, 104);
+  const c1 = crate(-42.5, 5.6, 3.4, 116); crate(-36.4, 3.8, 2.4, 104);
   ctx.strokeStyle = '#8a7a56'; ctx.lineWidth = 0.28 * u; ctx.beginPath(); ctx.moveTo((c1[0] + 1.6) * u, (c1[1] - 0.6) * u); ctx.lineTo((c1[0] + 1.4) * u, (c1[1] + c1[3]) * u); ctx.moveTo((c1[0] + 4.2) * u, (c1[1] - 0.6) * u); ctx.lineTo((c1[0] + 4.4) * u, (c1[1] + c1[3]) * u); ctx.stroke(); // the lashing
   { const nx = -28, base = deckY(nx), pts = []; for (let k = 0; k <= 16; k++) { const tt = k / 16, xx = nx - 4.5 + 9 * tt, hump = Math.sin(tt * Math.PI) * (2.3 + 0.5 * Math.sin(tt * 9)) ; pts.push([xx, deckY(xx) - hump]); } // a heap of netting
     const np = new Path2D(); np.moveTo((nx - 4.5) * u, deckY(nx - 4.5) * u); for (const [px, py] of pts) np.lineTo(px * u, py * u); np.lineTo((nx + 4.5) * u, deckY(nx + 4.5) * u); np.closePath();
