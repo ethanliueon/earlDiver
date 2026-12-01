@@ -1,4 +1,5 @@
 // Hatchetfish (Earl is the default diver) — game loop, state, interactions and UI glue.
+import { finColours, FIN_SHAPE } from './gear_art.js';
 import { updateFloorLife } from './floorlife.js';
 import { squidEncounters, updateSquids } from './squids.js'; // (7.11.0, owner)
 import { scrollSellPearls } from './shelf.js'; // (7.6.2) scrolls sell for pearls
@@ -72,6 +73,16 @@ import { Messages } from './messages.js';
 import { updatePet, toggleStay } from './pets.js';
 import { PET_BY_ID, petsOwned, petUnlocked } from './petshop.js'; // (7.4.14) pets come only from pearls
 import { openPetFeed as petFeedOpen } from './petfeed.js'; // (7.4.14) the pet's aquarium, where it is fed
+// (7.38.0, owner) the fins he wears drawn on him as they are: their own rubber's colours (the same as the item's picture,
+// gear_art.js finColours) and their blade's length by kind; a special fin keeps its painted look and takes the length too
+const finRGBA = (h, a) => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return h; const v = parseInt(m[1], 16); return `rgba(${v >> 16},${(v >> 8) & 255},${v & 255},${a})`; };
+function wornFinLook(wf) {
+  if (!wf) return null;
+  const len = Math.max(0.85, Math.min(1.3, ((FIN_SHAPE[wf.arch] || FIN_SHAPE.rubber).L) / 560));
+  if (wf.finLook) return { ...wf.finLook, len };
+  const C = finColours(wf), plain = !wf.rarity || wf.rarity === 'common';
+  return { c: [C.body, C.mid, finRGBA(C.mid, 0.6)], stripe: plain ? null : finRGBA(C.acc, 0.7), len };
+}
 // (5.4) many HUD bits set .hidden every frame to what it already is; on a phone each such write still costs a style
 // pass. Writing the value it already has now does nothing.
 { const d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
@@ -184,7 +195,7 @@ function applyKit(e, P) {
   e.ambushLv = L('ambush'); // (7.4.0) Ambush I-IV: 25 % a level that a fish holds still (capture.js ambushChance)
   e.hardened = L('hardened'); e.composure = L('composure'); e.prospector = L('prospector');
   e.biolumHas = !!L('biolum'); e.biolum = e.biolumHas && !P.bioOff; /* (7.10.0, owner) its own switch beside the lamp */ e.glows = T.glows; e.trail = T.trail; e.trailKind = T.trailKind; e.legends = T.legends;
-  const wf = worn(P, 'fins'), wt = worn(P, 'tank'), ws = worn(P, 'suit'); e.finLook = (wf && wf.finLook) || null; e.tankLook = (wt && wt.tankLook) || null; e.suitGlow = (ws && ws.suitGlow) || null; // (2.8.1) how his special gear looks on him
+  const wf = worn(P, 'fins'), wt = worn(P, 'tank'), ws = worn(P, 'suit'); e.finLook = wornFinLook(wf); e.tankLook = (wt && wt.tankLook) || null; e.suitGlow = (ws && ws.suitGlow) || null; // (2.8.1) how his special gear looks on him
   e.kelpSet = setOn(P, 'kelp'); e.nightSet = setOn(P, 'night'); e.triesteSet = setOn(P, 'trieste'); e.challengerSet = setOn(P, 'challenger');
   // (5.0) a camera comes with one roll of film, the first time he has one; after that film is bought at the boat
   if (g && owns(P, 'camera') && g.items.film == null) g.items.film = gear(P, 'cam').shots;
@@ -2573,7 +2584,7 @@ function storyHandIn(m) {
   if (m.get) { story[m.get] = true; if (m.card) setTimeout(() => ui.confirm(m.card[0], m.card[1], 'Keep it', null, () => storyFollow(m)), 500); }
   if (m.id === 's_tag') { setTimeout(() => talk('june', ['A photograph, pinned over the chart table. June Harrow, the year she signed with Station 7.'], ['Go on', () => storyFollow(m)]), 500); m = { ...m, card: true }; } // (7.38.0) June's face, at last
   if (m.id === 's_beacon') storyBeacon();
-  if (m.id === 's_home' && story.ended === 'june') { story.lampHelmet = true; story.token = true; setTimeout(() => ui.confirm(TOKEN[0], TOKEN[1], 'Keep it', null, () => {}), 600); } // (7.37.0, owner) June's lamp, his to wear (helmets), and the radio token
+  if (m.id === 's_home' && story.ended === 'june') { story.lampHelmet = true; story.token = true; if (!ownsItem(P, 'h_june')) giveItem(P, 'h_june'); /* (7.38.0) her helmet, his to wear */ setTimeout(() => ui.confirm(TOKEN[0], TOKEN[1], 'Keep it', null, () => {}), 600); } // (7.37.0, owner) June's lamp, his to wear (helmets), and the radio token
   saveProfile(P);
   if (!m.card) storyFollow(m);
 }
@@ -4008,7 +4019,7 @@ function stageAt(depth, o = {}) {
     tlv(P, 'tHull'); P.tlv.tHull = o.hull ?? 99; /* o.hull: which sub (0 the first .. the deepest by default) */ const sub = g.sub; applySub(sub, P); sub.x = e.x; sub.y = depth; sub.vx = sub.vy = 0; sub.docked = false; sub.imploded = false; sub.o2 = sub.o2V; if (sub.hull !== undefined) sub.hull = 1; sub.lightsOn = o.lamp !== false; e.inSub = true; e.x = sub.x; e.y = sub.y; }
   return { x: e.x, y: e.y, suit: wornInst(P, 'suit') && wornInst(P, 'suit').id, sub: o.sub ? g.sub.ratedV : 0 };
 }
-window.__earl = { stage: (d, o) => stageAt(d, o), storyAt: (w) => storyAt(w), /* (7.37.0) tests play the story */ die: (c, k) => die(c, k), get g() { return g; }, get touch() { return touch; }, get profile() { return profile; }, set profile(p) { profile = p; }, newProfile, startRun, renderer, SPECIES_BY_ID, ui, step: (dt) => update(dt), keys, pressed, hud, leaveSub: () => leaveSub(), boardDeck: () => boardDeck(), tapFish: (x, y) => tapFish(x, y), say: (t, at) => say(t, at) };
+window.__earl = { stage: (d, o) => stageAt(d, o), storyAt: (w) => storyAt(w), /* (7.37.0) tests play the story */ applyKit: () => g && applyKit(g.earl, profile), /* (7.38.0) tests put gear on */ die: (c, k) => die(c, k), get g() { return g; }, get touch() { return touch; }, get profile() { return profile; }, set profile(p) { profile = p; }, newProfile, startRun, renderer, SPECIES_BY_ID, ui, step: (dt) => update(dt), keys, pressed, hud, leaveSub: () => leaveSub(), boardDeck: () => boardDeck(), tapFish: (x, y) => tapFish(x, y), say: (t, at) => say(t, at) };
 
 // leaving the page: whatever has changed is written to the slot at once
 function saveNow() { if (!profile) return; if (g.mode === 'play') syncProfile(); saveProfile(profile); flushSave(); }

@@ -16,7 +16,9 @@ export function suitHealth(suit) {
   return Math.round(base * (0.8 + 0.4 * Math.min(1, press / 1300)) / 10) * 10;
 }
 export const levelOf = (P) => Math.max(1, Math.min(50, (P && P.level) || 1));
-export function maxHealth(P, suit) { return 100 + 10 * (levelOf(P) - 1) + suitHealth(suit); }
+export function maxHealth(P, suit) { return 100 + 10 * (levelOf(P) - 1) + suitHealth(suit) + helmetHealth(P); }
+// (7.38.0) a helmet adds its own health
+function helmetHealth(P) { const K = P && P.kit, u = K && K.on && K.on.helmet, q = u && K.items.find((x) => x.u === u); return (q && ITEMS[q.id] && ITEMS[q.id].health) || 0; }
 
 // damage in health points by attacker (species id); anything not listed takes the old injury points x 30
 export const DAMAGE = {

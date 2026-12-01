@@ -12,6 +12,7 @@
 // An owned thing is an instance in the locker: { u, id, sk: [[skill, level], ...], leg }.
 import { WORDS, ARCH_WORDS } from './item_words.js';
 import { designFor } from './designs.js';
+import { HELMETS } from './helmets.js'; // (7.38.0)
 import { ABILITY_DEFS, abilityId } from './abilities.js';
 import { RARITY, SKILLS, FREE_ROWS, BAYSIDE_ROWS, DAVE_ROWS, STATION_ROWS, EXOTICS, LEGENDARIES, SETS, SET_PIECE, MAKERS, MODELS, NOUN, ARCH_LINE, CHEST_COUNTS, LOOKS, EXOTIC_LOOK } from './item_data.js';
 export { RARITY, RARITIES, SKILLS, LEGEND, SETS } from './item_data.js';
@@ -555,3 +556,7 @@ for (const it of Object.values(ITEMS)) if (it.kind === 'ability' && it.rarity ==
   for (const [rar, L] of Object.entries(by)) { const B = BAND[rar] || BAND.common; L.sort((a, b) => (a.price || 0) - (b.price || 0));
     L.forEach((it, i) => { it.success = +(B[0] + (B[1] - B[0]) * (L.length > 1 ? i / (L.length - 1) : 0.5)).toFixed(3); }); }
   if (ITEMS.hand) ITEMS.hand.success = 0.40; }
+// (7.38.0, owner) the helmets (js/helmets.js): bought for pearls in the shop's Helmets tab, worn in the bag's helmet slot,
+// their own health added to his; never sold (as pets are not); June's lamp only from the story's end
+for (const h of HELMETS) { WORDS[h.id] = [h.line, h.desc]; } // their card line and description
+for (const h of HELMETS) ITEMS[h.id] = { id: h.id, kind: 'helmet', arch: 'helmet', rarity: h.rarity, name: h.name, line: h.line, desc: h.desc, good: `${h.health} health`, bad: '', price: 0, health: h.health, pearls: h.pearls || 0, story: !!h.story, noSell: true, sk: null };

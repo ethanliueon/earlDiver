@@ -95,8 +95,8 @@ export function drawHelmet(c, id, hx, hy, u, o = {}) {
       c.strokeStyle = 'rgba(90,84,70,0.55)'; c.lineWidth = 0.25 * u; c.stroke(); }
     c.fillStyle = shade(c, hx, hy, u, 10 * u, [[0, '#f4efe2'], [0.45, '#c8c0aa'], [1, '#5c574a']]); ell(c, hx + 0.6 * u, hy + 0.4 * u, 8.4 * u, 8.2 * u); c.fill(); // the enamel shell
     c.strokeStyle = 'rgba(60,54,42,0.5)'; c.lineWidth = 0.35 * u; c.stroke();
-    c.fillStyle = '#0c1014'; c.beginPath(); c.moveTo(hx + 4.6 * u, hy + 3.4 * u); c.quadraticCurveTo(hx + 2 * u, hy + 8.8 * u, hx - 1.6 * u, hy + 8.0 * u); c.lineTo(hx - 1.0 * u, hy + 6.6 * u); c.quadraticCurveTo(hx + 1.8 * u, hy + 6.8 * u, hx + 3.6 * u, hy + 3.2 * u); c.closePath(); c.fill(); // the narrow visor
-    c.strokeStyle = 'rgba(200,220,226,0.35)'; c.lineWidth = 0.3 * u; c.beginPath(); c.moveTo(hx + 3.8 * u, hy + 4.4 * u); c.quadraticCurveTo(hx + 2 * u, hy + 7.4 * u, hx, hy + 7.4 * u); c.stroke();
+    c.fillStyle = '#0c1014'; c.beginPath(); c.moveTo(hx + 2.4 * u, hy + 8.4 * u); c.lineTo(hx + 1.9 * u, hy + 3.2 * u); c.lineTo(hx + 0.9 * u, hy + 3.2 * u); c.lineTo(hx + 1.3 * u, hy + 8.3 * u); c.closePath(); c.fill(); // the narrow visor: one slit across the face
+    c.strokeStyle = 'rgba(200,220,226,0.35)'; c.lineWidth = 0.25 * u; c.beginPath(); c.moveTo(hx + 1.85 * u, hy + 3.6 * u); c.lineTo(hx + 2.2 * u, hy + 7.6 * u); c.stroke();
     c.strokeStyle = 'rgba(150,120,70,0.7)'; c.lineWidth = 0.35 * u; c.beginPath(); c.arc(hx + 0.6 * u, hy + 0.4 * u, 7.4 * u, -1.6, 1.0); c.stroke(); // a thin gilt line round it
     // the halo: a worn brass ring above the crown, seen nearly edge on, set with small lights that breathe
     const zx = hx + 11.2 * u; c.strokeStyle = '#8a6c34'; c.lineWidth = 0.6 * u; ell(c, zx, hy + 0.4 * u, 1.2 * u, 6.4 * u); c.stroke(); c.strokeStyle = 'rgba(240,220,170,0.4)'; c.lineWidth = 0.25 * u; c.beginPath(); c.ellipse(zx, hy + 0.4 * u, 1.2 * u, 6.4 * u, 0, 3.6, 5.6); c.stroke();
@@ -121,11 +121,16 @@ export function drawHelmet(c, id, hx, hy, u, o = {}) {
   return null;
 }
 // a small lamp clipped to a helmet (the diver's own head lamp, moved onto the helmet)
-function lampBox(c, x, y, u, col) { c.fillStyle = '#2c3034'; c.beginPath(); c.roundRect(x - 1.6 * u, y - 1.6 * u, 3.2 * u, 3.2 * u, 0.8 * u); c.fill(); if (col) { c.fillStyle = col; c.fillRect(x + 0.9 * u, y - 1.2 * u, 0.8 * u, 2.4 * u); } }
+function lampBox(c, x, y, u, col) { // a small lamp clamped to the helmet: a steel can seen from the side, its lens toward his front (+y), a band and a screw
+  const g = c.createLinearGradient(x - 1.4 * u, 0, x + 1.4 * u, 0); g.addColorStop(0, '#1c1e20'); g.addColorStop(0.45, '#5a5e60'); g.addColorStop(1, '#202224');
+  c.fillStyle = g; c.beginPath(); c.moveTo(x - 1.2 * u, y - 1.8 * u); c.lineTo(x + 1.2 * u, y - 1.8 * u); c.lineTo(x + 1.4 * u, y + 1.6 * u); c.lineTo(x - 1.4 * u, y + 1.6 * u); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(10,10,10,0.6)'; c.fillRect(x - 1.3 * u, y - 0.4 * u, 2.6 * u, 0.35 * u); // its band
+  c.fillStyle = col || '#3a4448'; c.beginPath(); c.ellipse(x, y + 1.6 * u, 1.4 * u, 0.5 * u, 0, 0, Math.PI * 2); c.fill(); // the lens, edge on
+  c.strokeStyle = 'rgba(230,234,228,0.45)'; c.lineWidth = 0.25 * u; c.beginPath(); c.moveTo(x - 0.9 * u, y - 1.6 * u); c.lineTo(x - 1.0 * u, y + 1.4 * u); c.stroke(); }
 
 // the helmet's picture for the bag and the shop: stood upright, its face to the right, on a soft contact shadow
-export function drawHelmetPicture(c, id, w, h) {
-  const s = Math.min(w, h) / 30; c.save();
+export function drawHelmetPicture(c, id, w, h, zoom = 1) { // (7.38.0) zoom: the tab's icon shows the helmet filling its box
+  const s = Math.min(w, h) / 30 * zoom; c.save();
   c.fillStyle = 'rgba(0,0,0,0.22)'; c.beginPath(); c.ellipse(w / 2, h * 0.86, w * 0.22, h * 0.05, 0, 0, TAU); c.fill();
   c.translate(w / 2 - s * (id === 'h_angel' ? 1.5 : 0), h * 0.55); c.rotate(-Math.PI / 2);
   drawHelmet(c, id, -1.5 * s, -1 * s, s, { noHead: true, t: 0 });

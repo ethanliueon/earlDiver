@@ -1469,3 +1469,11 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   flat), flattened by the family's width, the drawing laid on from the side; one baked row of turn frames
   (tools/bake_bodies.cjs), shown only while it turns; side on the game draws the flat drawing itself. Before any visual
   change: the old and the new side by side at game size, and say how the new is better; if it is not, it does not go in.
+
+## 7.38.0 — Helmets, worn fins, the bag's stand
+- Helmets (owner: designed and drawn, for pearls, health plus decoration, may cover or show the head): five in the shop,
+  June's from her ending. Pictures drawn at 1.2x so they sit as large as other gear; the Helmets tab icon zoomed to fill
+  its box. Seven shop tabs: each tab a little narrower so the row clears the pearl count and the close cross at 667 px.
+- Owner: the fins on the diver follow the equipped fins (before, every fin without a special look drew the same blue).
+- Owner: the bag's stats centred; the diver on the stand with legs slightly apart (first tried wider; "not this far apart").
+

@@ -1444,6 +1444,7 @@ export class Renderer {
       const sm0 = g.siphon && !g.siphon.sub ? siphMix(g.siphon)[0] : 1; if (sm0 < 1) { ctx.globalAlpha *= sm0; if ('filter' in ctx) ctx.filter = `grayscale(${(1 - sm0).toFixed(2)})`; } // (7.6.8) Siphon: he greys and fades
       if (gear && !g.aboard && !g.ashore) gear.stiff = e.labour || 0; // (7.9.1) stiff, short strokes in thick water
       if (gear) gear.ice = !g.aboard && !g.ashore && !e.inSub && e.limbs && ((e.iceK || 0) > 0 || e.limbs.some((q) => q.held > 0 || Math.abs(q.off) > 0.01 || Math.abs(q.jit) > 0.005)) ? e.limbs : null; // (7.9.7, owner) limbs held by the ice
+      { const K0 = g.profile && g.profile.kit, hu = K0 && K0.on && K0.on.helmet; gear.helmet = hu && !gear.noMask ? (K0.items.find((q) => q.u === hu) || {}).id || null : null; } // (7.38.0) the helmet he wears, in the water
       const h = drawEarl(ctx, (g.aboard || g.ashore ? 1.7 : EARL_H) * ppm, e.kick, moving, lampCol, amb, gear); // (standing on deck he is drawn at a man's height)
       if (sm0 < 1 && 'filter' in ctx) ctx.filter = 'none';
       // (7.24.0, owner: "why does the diver have a perfect oval glow around him?") his own lamp's stray light shows HIM, never the

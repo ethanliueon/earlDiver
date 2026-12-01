@@ -286,6 +286,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   rising, bleeding dark with drops falling from it, stunned greyed with a dull band crossing it, dragged with streaks
   pulled along it.
 
+### Helmets (7.38.0; js/helmets.js)
+- Sold in the shop's Helmets tab for pearls, never for cash, never sold back: glass bubble, copper dress, the drowned
+  order's armet, the seraph helm, the abyss helm; June's helmet comes only from her ending. Each adds health (60-260) and is
+  drawn on his head in the water and on the bag's stand (some show the face, some cover it). Bag slot `helmet`.
+- The diver wears the fins he has on: every fin's colours and blade length come from its item picture (gear_art.js
+  finColours, main.js wornFinLook). On the bag's stand he stands at ease, legs a little apart (owner: only a little).
+  The bag's figures are centred in their columns.
+
 ### Sound
 - Ambient on iOS (follows the silent switch, never "now playing"). No breathing or noise from Earl.
 

@@ -2536,3 +2536,13 @@ html body #storytalk .dt-box.painted .dt-line:not(#_a):not(#_b):not(#_c):not(#_d
 html body #storytalk .dt-acts button[hidden] { display: none !important; }
 html body #storytalk .dt-line .ch { opacity: 0; transition: opacity 0.22s ease-out; }
 html body #storytalk .dt-line .ch.on { opacity: 1; }
+/* (7.38.0) seven tabs since Helmets: a little less air in each so the row clears the pearl count on its left and the close cross on its right */
+html body #store .st-tabs:not(#_a):not(#_b):not(#_c) { padding-left: 30px; }
+html body #store .st-tabs button:not(#_a):not(#_b):not(#_c) { padding: 9px 7px 6px 5px; gap: 3px; }
+html body #store .st-tabs button.on:not(#_a):not(#_b):not(#_c) { padding-top: 14px; }
+html body #store .st-tabs button:not(#_a):not(#_b):not(#_c) .st-ti { width: 22px; }
+html body #store .st-tabs button[data-tab="test"]:not(#_a):not(#_b):not(#_c) { padding: 9px 8px 6px; }
+/* (7.38.0, owner) the bag's figures centred in their columns, label over figure */
+html body #inventory .inv-stats .st-grid .st-cell { text-align: center; align-items: center; }
+html body #inventory .inv-stats .st-grid .st-cell b { align-self: center; transform-origin: 50% 60%; }
+html body #inventory .inv-stats h5 { text-align: center; }

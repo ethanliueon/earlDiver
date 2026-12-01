@@ -52,8 +52,9 @@ import { gaugeFace, gaugeNeedle, gaugeGlass } from './gauge_art.js';
 import { daveTalkPlate } from './dave_art.js';
 import { STORY_IDS, PEOPLE, storyOf } from './story.js'; // (7.37.0)
 import { ChestReveal, chestsOf, oddsText, chestPicture, chestOddsHtml, CHESTS } from './chests.js';
+import { drawHelmetPicture } from './helmets.js';
 import { petsHtml, petStars, storeHtml, eventsHtml, calWeek, testHtml, giftWait, hms, shopTabs } from './store.js';
-import { scrollsHtml, coinsHtml, packsHtml, shelfOf, restock, shelfPrice, COIN_OFFERS, COIN_DEAL, takeDeal, dealTaken, RESTOCK_PEARLS, scrollSellPearls } from './shelf.js'; // (7.6.2)
+import { helmetsHtml, scrollsHtml, coinsHtml, packsHtml, shelfOf, restock, shelfPrice, COIN_OFFERS, COIN_DEAL, takeDeal, dealTaken, RESTOCK_PEARLS, scrollSellPearls } from './shelf.js'; // (7.6.2)
 import { isTestStore } from './purchases.js';
 import { ACH, STARS, achStars, achReady, achValue, achReadyCount } from './achievements.js';
 import { startTitleArt } from './title_art.js'; // (7.0.0) the name as artwork // (6.9.0) the Test tab, behind ?dev
@@ -571,7 +572,7 @@ export class UI {
   petsPage() { if (!this.fitPics) this.fitPics = new Map(); const fit = (id) => { const sp3 = SPECIES_BY_ID[id], k = 'pet' + id; if (!this.fitPics.has(k)) this.fitPics.set(k, petIcon(sp3, 300, 180).toDataURL()); return this.fitPics.get(k); }; return petsHtml(this.h.getProfile(), isTestStore(), fit, (id) => SPECIES_BY_ID[id].name, this.petCat || 'pets'); }
   // (7.6.2, owner) the scroll shelf, coins for pearls and pearl packs (shelf.js), each asked first
   pearlPage() { const P = this.h.getProfile(), t = this.storeTab || 'scrolls', tabs = shopTabs(t, isTestStore(), P);
-    return t === 'coins' ? coinsHtml(P, tabs, this.cashPicture()) : t === 'pearls' ? packsHtml(P, tabs) : scrollsHtml(P, tabs, (it) => pictureOf(it.kind, it, 220, 160, true)); }
+    return t === 'coins' ? coinsHtml(P, tabs, this.cashPicture()) : t === 'pearls' ? packsHtml(P, tabs) : t === 'helmets' ? helmetsHtml(P, tabs, (it) => pictureOf('helmet', it, 220, 160, true)) /* (7.38.0) */ : scrollsHtml(P, tabs, (it) => pictureOf(it.kind, it, 220, 160, true)); }
   pearlBuy(b, el) {
     const P = this.h.getProfile(), save = () => this.h.onSaveProfile && this.h.onSaveProfile(), redraw = () => { if (!el.hidden) el.innerHTML = this.pearlPage(); };
     const pay = (n) => { if ((P.pearls || 0) < n) { this.h.toast && this.h.toast('Not enough pearls', 'warn'); return false; } P.pearls -= n; return true; };
@@ -580,6 +581,8 @@ export class UI {
       this.confirm('Buy ' + it.name + '?', RARITY[it.rarity].name + ' scroll · ' + num(price) + ' pearls', 'Buy', 'Keep looking', () => {
         if ((P.pearls || 0) < price) { this.h.toast && this.h.toast('Not enough pearls', 'warn'); return; }
         if (!(this.h.giveItem && this.h.giveItem(s.id))) return; pay(price); s.sold = true; save(); redraw(); this.showGains([{ kind: 'item', id: s.id, how: 'Bought' }]); }); return; }
+    if (b.dataset.helmetbuy) { const it = ITEMS[b.dataset.helmetbuy]; if (!it) return; // (7.38.0) a helmet, for pearls, asked first
+      this.confirm('Buy ' + it.name + '?', RARITY[it.rarity].name + ' helmet · +' + it.health + ' health · ' + num(it.pearls) + ' pearls', 'Buy', 'Keep looking', () => { if ((P.pearls || 0) < it.pearls) { this.h.toast && this.h.toast('Not enough pearls', 'warn'); return; } if (!(this.h.giveItem && this.h.giveItem(it.id))) return; pay(it.pearls); save(); redraw(); this.showGains([{ kind: 'item', id: it.id, how: 'Bought' }]); }); return; }
     if (b.dataset.restock) { this.confirm('Restock the shelf?', 'Three new scrolls · ' + RESTOCK_PEARLS + ' pearls', 'Restock', 'Keep these', () => { if (!pay(RESTOCK_PEARLS)) return; restock(P); save(); redraw(); }); return; }
     if (b.dataset.coins != null) { const deal = b.dataset.coins === 'deal', o = deal ? COIN_DEAL : COIN_OFFERS[+b.dataset.coins]; if (!o || (deal && dealTaken(P))) return;
       this.confirm('Cash, ' + money(o.cash, false) + '?', o.pearls + ' pearls', 'Buy', 'Not now', () => { if (!pay(o.pearls)) return; if (deal) takeDeal(P); P.cash = Math.round((P.cash + o.cash) * 100) / 100; save(); redraw(); this.showGains([{ kind: 'cash', n: o.cash, how: 'Bought' }]); }); return; }
@@ -589,6 +592,7 @@ export class UI {
   tabIcons() { if (this.tabIconsSet) return; this.tabIconsSet = true; const root = document.documentElement.style, set = (k, url) => { if (url) root.setProperty('--ti-' + k, `url("${url}")`); };
     try { set('shop', chestPicture(CHESTS.crate.look, 96, 72)); } catch (e) { /* no chest art yet */ }
     try { const sc = ITEMS.ab_sprint_rare || Object.values(ITEMS).find((it) => it.kind === 'ability'); if (sc) set('scrolls', pictureOf(sc.kind, sc, 96, 72, true)); } catch (e) { /* none */ }
+    try { const cv = document.createElement('canvas'); cv.width = 64; cv.height = 60; drawHelmetPicture(cv.getContext('2d'), 'h_copper', 64, 60, 2.1); set('helmets', cv.toDataURL()); /* (7.38.0) the copper helmet filling the tab's picture box like its neighbours */ } catch (e) { /* none */ } // (7.38.0)
     set('pets', 'assets/ui/icons/act-pet.png'); set('coins', this.cashPicture()); set('pearls', 'assets/ui/icons/pearl.png'); }
   storeWire(el) { this.tabIcons(); if (el.__w) return; el.__w = true; el.addEventListener('click', (ev) => {
     if (ev.target.closest('.st-x') || ev.target === el) { el.hidden = true; return; }
@@ -596,8 +600,8 @@ export class UI {
     const pc = ev.target.closest('[data-petcat]'); if (pc) { this.petCat = pc.dataset.petcat; el.innerHTML = this.petsPage(); return; } // (7.4.16) Pets / Exclusive
     const pb = ev.target.closest('[data-pet]'); if (pb) { this.h.onBuyPet && this.h.onBuyPet(+pb.dataset.pet, () => { if (!el.hidden) el.innerHTML = this.petsPage(); }); return; } // (7.3.9, 7.4.14) a buy is asked first
     const tb0 = ev.target.closest('[data-tab]'); if (tb0 && tb0.dataset.tab === 'pets') { el.innerHTML = this.petsPage(); return; } // (7.3.9) the pets, for pearls
-    if (tb0 && ['scrolls', 'coins', 'pearls'].includes(tb0.dataset.tab)) { this.storeTab = tb0.dataset.tab; el.innerHTML = this.pearlPage(); return; } // (7.6.2, owner) the pearl pages
-    { const pb2 = ev.target.closest('[data-shelf],[data-restock],[data-coins],[data-pack]'); if (pb2) { this.pearlBuy(pb2, el); return; } }
+    if (tb0 && ['scrolls', 'coins', 'pearls', 'helmets'].includes(tb0.dataset.tab)) { this.storeTab = tb0.dataset.tab; el.innerHTML = this.pearlPage(); return; } // (7.6.2, owner) the pearl pages
+    { const pb2 = ev.target.closest('[data-shelf],[data-restock],[data-coins],[data-pack],[data-helmetbuy]'); if (pb2) { this.pearlBuy(pb2, el); return; } }
     if (tb0 && tb0.dataset.tab === 'shop' && !isTestStore()) { el.innerHTML = storeHtml(this.h.getProfile(), false); return; }
     const tb = ev.target.closest('[data-tab]'); if (tb && isTestStore()) { el.innerHTML = tb.dataset.tab === 'test' ? testHtml(this.h.getProfile(), Object.values(ITEMS).filter((it) => !it.free).sort((a, c) => a.name.localeCompare(c.name))) : storeHtml(this.h.getProfile(), true); return; } // (6.9.0)
     const tt = ev.target.closest('[data-test]'); if (tt && isTestStore()) { const [act, arg] = tt.dataset.test.split('|'); if (act === 'item' || act === 'item3') { const sel = el.querySelector('.' + (arg || 'tt-item')), v = sel && sel.value; if (v) for (let k = 0; k < (act === 'item3' ? 3 : 1); k++) this.h.onTest && this.h.onTest('item', v); return; } this.h.onTest && this.h.onTest(act, arg); return; }
@@ -1457,7 +1461,7 @@ export class UI {
     const pTier = psp && PET_BY_ID.get(psp.id) ? PET_BY_ID.get(psp.id).tier : 'common';
     const petGear = `<div class="eq-slot sq petg${pet ? ` r-${pTier}` : ' empty'}" data-petslot title="${pet ? psp.name : 'Pet: empty'}">${pet ? `<img src="${fit(psp)}" alt="">` : ''}${!pet && nOwned ? '<i class="badge-x">!</i>' : ''}<small class="slot-nm">Pet</small></div>`;
     const petPick = (this.petPick ? this.petsPanel(P, g, fit) : '') + (this.scenePick ? this.scenesPanel(P) : '');
-    const helmetSlot = `<div class="eq-slot sq empty helmet" data-helmet title="Helmet: none yet"><small class="slot-nm">Helmet</small></div>`;
+    const helmetSlot = slot(['helmet', 'Helmet']).replace('class="eq-slot sq', 'class="eq-slot sq helmet'); // (7.38.0) a real slot now
     const nSpare = ['necklace', 'glowAdv'].filter((k) => (SP[k] || 0) > 0).length + trapKinds.length + Math.ceil(nGold / 10) + MEDS.length;
     const pop = this.lkSel ? this.itemPop(P, g, free) : '';
     return `<div class="inv-sec wide eq inv-split${free ? '' : ' locked'}"><div class="inv-left"><div class="cash-plate"><span>CASH</span><b>${moneyExact(P.cash)}</b></div>`
@@ -1602,7 +1606,7 @@ export class UI {
       if (free && !scr) acts += `<button data-lk="on:${q.u}">Put it on</button>`;
       if (free && scr) for (const n of myth ? [1] : [1, 2, 3]) acts += this.slotBtn(K, n, q, myth ? 'Equip' : SLOT_NAME[n]); // (7.6.71, owner) a scroll into one of the three slots; a Heart only into the mythic slot
       // (7.4.11, owner) three of the same scroll at the same rarity, none of them on: they combine into one of the next rarity
-      if (seller) acts += it.kind === 'ability' ? `<button class="sell" data-lk="sellscroll:${q.u}">Sell <img class="st-pearl" src="assets/ui/icons/pearl.png" alt="">${scrollSellPearls(q.id).toLocaleString('en-US')}</button>` /* (7.6.2, owner) scrolls sell for pearls */ : `<button class="sell" data-lk="sellgear:${q.u}">Sell ${money(sellValue(q), false)}</button>`;
+      if (seller && !it.noSell) acts += it.kind === 'ability' ? `<button class="sell" data-lk="sellscroll:${q.u}">Sell <img class="st-pearl" src="assets/ui/icons/pearl.png" alt="">${scrollSellPearls(q.id).toLocaleString('en-US')}</button>` /* (7.6.2, owner) scrolls sell for pearls */ : `<button class="sell" data-lk="sellgear:${q.u}">Sell ${money(sellValue(q), false)}</button>`;
       else acts += '<small>Sell it on the Margaret, at the station, or to Dave.</small>';
     }
     // (7.6.3, owner) charges: a notch for each one loaded, then Load (one) and Load full, priced in pearls; only at the surface
@@ -1623,7 +1627,7 @@ export class UI {
     const cv = root.querySelector('.eq-earl');
     if (cv) {
       const sp = this.spin || (this.spin = { a: 0.35, v: 0 });
-      const e = g && g.earl, look = () => ({ kind: 'none', tier: 0, t: performance.now() / 1000, suit: (e && e.suit) || 'wet', bag: [], finLook: e && e.finLook, tankLook: e && e.tankLook, suitGlow: e && e.suitGlow });
+      const e = g && g.earl, look = () => ({ kind: 'none', tier: 0, t: performance.now() / 1000, suit: (e && e.suit) || 'wet', bag: [], finLook: e && e.finLook, tankLook: e && e.tankLook, suitGlow: e && e.suitGlow, stance: 0.4, /* (7.38.0, owner) standing at ease: the legs only a little apart (owner: not as far as 1) */ helmet: (() => { const K = P.kit, hu = K && K.on && K.on.helmet; return hu ? (K.items.find((q) => q.u === hu) || {}).id || null : null; })() /* (7.38.0) the helmet he wears */ });
       this.spinCv = cv; // the panel is redrawn often; the loop always draws on the canvas that's there now
       const draw = () => {
         const cv = this.spinCv, c = cv.getContext('2d'), W2 = cv.width, H2 = cv.height, t = performance.now() / 1000, k = Math.cos(sp.a);

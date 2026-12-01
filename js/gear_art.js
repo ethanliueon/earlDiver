@@ -82,11 +82,11 @@ function rivetRow(x, pts, r, col) { for (const [px, py, a = 1] of pts) { x.fillS
 let CYL_ERA = null; // (set while a tank is drawn: its cylinders are riveted, seamed, strapped for their era)
 
 // ---------------------------------------------------------------- fins ----------------------------------------------------------------
-const FIN_SHAPE = { // L: blade length; r0: half width at the root; r1: half width at the tip; flare: how the edge bows out
+export const FIN_SHAPE = { // L: blade length; r0: half width at the root; r1: half width at the tip; flare: how the edge bows out
   rubber: { L: 560, r0: 62, r1: 112, flare: 0.25 }, split: { L: 600, r0: 62, r1: 104, flare: 0.15, split: true }, long: { L: 700, r0: 56, r1: 78, flare: 0.05 },
   free: { L: 790, r0: 52, r1: 70, flare: 0.02, carbon: true }, jet: { L: 450, r0: 72, r1: 118, flare: 0, vents: true, square: true },
 };
-function finColours(def) {
+export function finColours(def) { // (7.38.0) exported: the diver's fins take the same colours as their item picture
   const L = def.finLook, arch = def.arch || 'rubber', E = eraOf(def);
   // (5.15.4) an exotic's rubber is its era's: wooden paddles on the old pearl and sponge boats, red-brown gum rubber
   // between the wars, black rubber after, with the expedition's colour as its stripe

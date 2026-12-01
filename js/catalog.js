@@ -11,6 +11,7 @@ import { NETS_SUB, netsOf } from './capture.js';
 import { toolIcon } from './tools_draw.js';
 import { drawSpecialPicture, drawSuitFlat } from './item_art.js';
 import { drawChest } from './chest_art.js';
+import { drawHelmetPicture } from './helmets.js'; // (7.38.0)
 import { drawFins3, drawCam3, drawTank3, drawBag3, drawNet3 } from './gear_art.js';
 import { TAU } from './util.js';
 import { chestsOf, oddsText, chestPicture } from './chests.js';
@@ -270,6 +271,7 @@ export function pictureOf(kind, v, w, h, plain = false) {
       const fl = ctx.createLinearGradient(0, h * 0.62, 0, h); fl.addColorStop(0, 'rgba(90,104,112,0)'); fl.addColorStop(1, 'rgba(90,104,112,0.32)'); ctx.fillStyle = fl; ctx.fillRect(0, h * 0.62, w, h * 0.38);
       let sd = 7; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); for (let i = 0; i < w * h / 70; i++) { ctx.fillStyle = `rgba(${rnd() < 0.5 ? '40,48,52' : '255,255,250'},${(rnd() * 0.05).toFixed(3)})`; ctx.fillRect(rnd() * w, rnd() * h, 1, 1); } }
     if (kind === 'gold') { drawGoldCoins(ctx, w, h, v | 0); const url = c.toDataURL(); PICS.set(key, url); return url; } // (6.1.0)
+    if (kind === 'helmet' || (v && typeof v === 'object' && v.kind === 'helmet')) { drawHelmetPicture(ctx, v && v.id ? v.id : v, w, h, 1.2) /* (7.38.0) as large in its frame as the other gear */; const url = c.toDataURL(); PICS.set(key, url); return url; } // (7.38.0)
     if (kind === 'chest') { drawChest(ctx, (v && v.look) || 'crate', w, h, 0); const url = c.toDataURL(); PICS.set(key, url); return url; } // (6.4.0) a chest in the locker
     if (v && typeof v === 'object' && v.kind === 'ability') { drawScroll3(ctx, w / 2, h / 2, Math.min(w, h) * 0.98, v.fam, v.tier, v.sat == null ? 1 : v.sat); const url = c.toDataURL(); PICS.set(key, url); return url; } // (5.9.0) an ability's scroll
     if (v && typeof v === 'object' && v.id && kind === 'net') { drawNet3(ctx, w, h, v); const url = c.toDataURL(); PICS.set(key, url); return url; } // (5.12.9)

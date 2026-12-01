@@ -1,4 +1,5 @@
 // Earl, the submersible and the boat. All drawn in local pixel space.
+import { drawHelmet } from './helmets.js'; // (7.38.0)
 import { TAU, clamp, lerp, shade } from './util.js';
 import { drawNet, drawSlurp, drawBeltBag, drawTagger, drawCamera } from './tools_draw.js';
 import { drawSpecies } from './creatures_draw.js';
@@ -115,6 +116,7 @@ export function drawEarl(ctx, L, kick, moving, lampCol, rim, gear) {
     }
     if (!near && gear && gear.land) thighA -= 0.09; // (4.0.0) standing, the far foot a little ahead: both boots show
     if (!near && !(gear && (gear.land || gear.walk != null || gear.climb != null))) thighA += 0.05; // and both fins in the water
+    if (gear && gear.stance) { thighA += near ? -0.13 * gear.stance : 0.11 * gear.stance; bend += (near ? 0.05 : 0.12) * gear.stance; } // (7.38.0, owner) on the bag's stand the legs a little apart, the near one forward, the far knee softer: standing at ease, not a post
     const shinA = thighA + bend;
     const hx = hipX, hy = near ? 1.6 * u : -1.2 * u;
     const [kx, ky] = at(hx, hy, thighA, 25 * u);
@@ -158,6 +160,7 @@ export function drawEarl(ctx, L, kick, moving, lampCol, rim, gear) {
     ctx.beginPath(); ctx.ellipse(3 * u, 0, 6 * u, 3.2 * u, 0, 0, Math.PI * 2); ctx.fill(); // foot pocket
     ctx.fillStyle = WEBBING; ctx.fillRect(-1 * u, -2.9 * u, 1.4 * u, 5.4 * u); // heel strap
     const FL = gear && gear.finLook, bg = ctx.createLinearGradient(6 * u, 0, 34 * u, 0);
+    if (FL && FL.len && FL.len !== 1) { ctx.translate(6 * u, 0); ctx.scale(FL.len, 1); ctx.translate(-6 * u, 0); } // (7.38.0) the blade as long as the worn fin's kind (long and free-diving fins longer, jet fins shorter)
     if (FL) { bg.addColorStop(0, FL.c[0]); bg.addColorStop(0.6, FL.c[1]); bg.addColorStop(1, FL.c[2]); if (!near) ctx.globalAlpha = 0.85; }
     else { bg.addColorStop(0, near ? '#1d3346' : '#172a3a'); bg.addColorStop(0.6, near ? '#24506a' : '#1c4058'); bg.addColorStop(1, near ? 'rgba(60,120,150,0.55)' : 'rgba(48,96,122,0.5)'); } // (4.0.0) both fins read
     ctx.fillStyle = bg;
@@ -291,8 +294,11 @@ export function drawEarl(ctx, L, kick, moving, lampCol, rim, gear) {
   // ---------- head ----------
   const hx = 41 * u, hy = -0.5 * u;
   const beamA = 0.35 + (1 - m) * (Math.PI / 2 - 0.45);
-  const lx = hx + 5.4 * u, ly = hy + 0.6 * u;
-  if (gear && gear.noMask) {
+  let lx = hx + 5.4 * u, ly = hy + 0.6 * u;
+  if (gear && gear.helmet && !gear.noMask) { // (7.38.0, owner) a helmet instead of the hood and mask: drawn over his neck, its own lamp where the beam leaves
+    seg(ctx, 32 * u, -0.5 * u, 37 * u, -0.5 * u, 8 * u, 7.6 * u, SUIT);
+    const L = drawHelmet(ctx, gear.helmet, hx, hy, u, { look: DIVER_LOOK, lampCol, t: gear.t || 0 }); if (L) { lx = L.lx; ly = L.ly; }
+  } else if (gear && gear.noMask) {
     // aboard, between dives: the hood rolled down round his neck, mask and lamp off. A weathered
     // man in profile (his front is +y, the top of his head +x): short greying hair, stubble, an ear
     seg(ctx, 32 * u, -0.5 * u, 37 * u, -0.5 * u, DIVER_LOOK.sex === 'f' ? 6.2 * u : 7 * u, DIVER_LOOK.sex === 'f' ? 5.6 * u : 6.4 * u, (SKINS[DIVER_LOOK.skin] || SKINS[2])[1]); // neck (6.7.0) in the diver's own skin
