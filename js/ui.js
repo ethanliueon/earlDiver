@@ -1935,6 +1935,33 @@ export class UI {
     type();
   }
   storyTalkOpen() { const el = document.getElementById('storytalk'); return !!el && !el.hidden; }
+  // (8.1.0, owner) the level's moment (main.js levelMoment holds the world still while it shows). W: { from, to, frac,
+  // pearls, rank }. The scene dims a little; his level and its bar, which fills; the next level slides down from above and
+  // settles; then its pearls. Nothing boxed, the game's own letters, bone on the dark; a tap, once the pearls are up, takes them.
+  levelUp(W, done) {
+    let el = document.getElementById('levelup');
+    if (!el) { el = document.createElement('div'); el.id = 'levelup';
+      el.style.cssText = 'position:fixed;inset:0;z-index:9300;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(4,9,11,0);transition:background 0.6s ease;font-family:"Barlow Semi Condensed",sans-serif;color:#e6dcc0;text-shadow:0 2px 12px rgba(0,0,0,0.85);touch-action:none;-webkit-user-select:none;user-select:none';
+      el.innerHTML = '<div class="lu-k" style="font-weight:500;font-size:14px;letter-spacing:0.5em;opacity:0;transition:opacity 0.6s ease">LEVEL</div>' +
+        '<div class="lu-box" style="position:relative;height:84px;width:220px;overflow:hidden;margin-top:2px"><div class="lu-a" style="position:absolute;left:0;right:0;top:0;text-align:center;font-weight:600;font-size:72px;line-height:84px;transition:transform 0.7s cubic-bezier(.3,.9,.3,1),opacity 0.5s ease"></div><div class="lu-b" style="position:absolute;left:0;right:0;top:0;text-align:center;font-weight:600;font-size:72px;line-height:84px;transform:translateY(-84px);opacity:0;transition:transform 0.7s cubic-bezier(.3,.9,.3,1),opacity 0.5s ease"></div></div>' +
+        '<div class="lu-bar" style="width:200px;height:4px;margin-top:6px;background:rgba(230,220,192,0.16);opacity:0;transition:opacity 0.6s ease"><div class="lu-fill" style="height:100%;width:0;background:#cfc4a2;transition:width 0.9s cubic-bezier(.4,0,.2,1)"></div></div>' +
+        '<div class="lu-rank" style="height:20px;margin-top:12px;font-weight:500;font-size:15px;letter-spacing:0.32em;opacity:0;transition:opacity 0.7s ease"></div>' +
+        '<div class="lu-p" style="display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:600;font-size:26px;opacity:0;transform:translateY(8px);transition:opacity 0.6s ease,transform 0.6s ease"><img src="assets/ui/icons/pearl.png" alt="" style="width:24px;height:24px"><span class="lu-n"></span></div>';
+      document.body.appendChild(el); }
+    const q = (c) => el.querySelector(c), a = q('.lu-a'), b = q('.lu-b'), fill = q('.lu-fill'), k = q('.lu-k'), bar = q('.lu-bar'), rank = q('.lu-rank'), p = q('.lu-p'); let open = false, gone = false;
+    for (const t of this.luT || []) clearTimeout(t); this.luT = []; const at = (ms, fn) => this.luT.push(setTimeout(fn, ms));
+    a.textContent = String(W.from); b.textContent = String(W.to); q('.lu-n').textContent = '+' + (W.pearls || 0); rank.textContent = W.rank ? String(W.rank).toUpperCase() : '';
+    a.style.transition = b.style.transition = fill.style.transition = 'none'; a.style.transform = 'translateY(0)'; a.style.opacity = '1'; b.style.transform = 'translateY(-84px)'; b.style.opacity = '0'; fill.style.width = Math.round((W.frac || 0) * 100) + '%'; rank.style.opacity = '0'; p.style.opacity = '0'; p.style.transform = 'translateY(8px)';
+    el.style.display = 'flex'; void el.offsetWidth; a.style.transition = b.style.transition = 'transform 0.7s cubic-bezier(.3,.9,.3,1),opacity 0.5s ease'; fill.style.transition = 'width 0.9s cubic-bezier(.4,0,.2,1)';
+    el.style.background = 'rgba(4,9,11,0.46)'; k.style.opacity = '0.8'; bar.style.opacity = '1';
+    at(350, () => { fill.style.width = '100%'; });
+    at(1350, () => { a.style.transform = 'translateY(84px)'; a.style.opacity = '0'; b.style.transform = 'translateY(0)'; b.style.opacity = '1'; fill.style.transition = 'none'; fill.style.width = '0'; });
+    at(2100, () => { if (W.rank) rank.style.opacity = '0.85'; p.style.opacity = '1'; p.style.transform = 'translateY(0)'; });
+    at(2500, () => { open = true; });
+    const close = (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } if (!open || gone) return; gone = true; el.style.background = 'rgba(4,9,11,0)'; k.style.opacity = bar.style.opacity = rank.style.opacity = p.style.opacity = b.style.opacity = '0';
+      at(520, () => { el.style.display = 'none'; el.onpointerdown = null; done && done(); }); };
+    el.onpointerdown = close;
+  }
   // (7.37.0, owner) a chapter's card: its number and name over the scene for three seconds, in the game's own letters,
   // easing in and out (no box); the world goes on under it and nothing waits for it
   chapterCard(num, name) {

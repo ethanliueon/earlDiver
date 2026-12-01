@@ -261,6 +261,13 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   radar's tiers: 100 / 250 / 375 / 500 m. Durations, figures and each family's look are in docs/PLAN_SKILLS.md and
   docs/HISTORY.md (7.6.5-7.6.33, 7.12-7.13.3).
 
+### Levels (levels.js; 8.1.0)
+- **A new level is its own moment** (main.js levelMoment, ui.js levelUp): the world pauses and dims a little with the HUD
+  still there, his level shows and its bar fills, the next level slides down from above and settles, then its pearls; a
+  tap takes them. It waits for a quiet moment (in play, nothing open, not the tutorial). Pearls for a level arrive only
+  there: 5 a level to 10 and 10 a level after, with 20 at level 5, 50 at 10 and 20, 100 at 30 and 40, 500 at 50.
+- Experience comes from catches, photographs, quests, depth stars and sales (levels.js sellXp).
+
 ### Money, pearls and shops
 - **Pearls** are spent every day: daily gift (10, 100 at the week's end), legendary catches, Log quests, first depths,
   packs. The shop's tabs: Chests, Scrolls (a shelf of three on 12-hour clocks), Pets, Coins, Pearls; and Test while the

@@ -15,13 +15,18 @@ export const photoXp = (rar, depth, first) => Math.round(catchXp(rar, depth, fir
 export const questXp = (pay) => Math.round(Math.max(200, Math.min(5000, Math.sqrt(Math.max(0, pay || 0)) * 20)) / 10) * 10;
 // the depth achievement's stars (100, 500, 1,000, 3,000, 5,000 m), in experience
 export const DEPTH_XP = [200, 1000, 2000, 5000, 10000];
-export const LEVEL_PEARLS = (lv) => (lv % 10 === 0 ? 50 : 5); // a rank's first level gives more
+// (8.1.0, owner) pearls for reaching a level: 5 a level up to 10 and 10 a level after; more at 5, 10, 20, 30, 40 and 50.
+// They are given in the level's own moment (ui.js levelUp) and never arrive any other way.
+const LEVEL_MARKS = { 5: 20, 10: 50, 20: 50, 30: 100, 40: 100, 50: 500 };
+export const LEVEL_PEARLS = (lv) => LEVEL_MARKS[lv] || (lv <= 10 ? 5 : 10);
+// (8.1.0, owner) selling gives experience too: by what the sale fetched, small beside a catch (60 for $100, 600 for $10,000)
+export const sellXp = (pay) => Math.round(Math.min(2000, Math.sqrt(Math.max(0, pay || 0)) * 6));
 
-// add experience; returns the levels gained (each with its pearls) so the caller can show them
+// add experience; returns the levels gained (each with its pearls) so the caller can show them and, in their moment, give them
 export function addXp(P, n) {
   if (!P || !(n > 0)) return [];
   P.level = Math.max(1, P.level || 1); P.xp = (P.xp || 0) + Math.round(n); const ups = [];
-  while (P.level < MAX_LEVEL && P.xp >= xpNeed(P.level)) { P.xp -= xpNeed(P.level); P.level++; const p = LEVEL_PEARLS(P.level); P.pearls = (P.pearls || 0) + p; ups.push({ level: P.level, pearls: p, rank: P.level % 10 === 0 ? rankOf(P.level) : null }); }
+  while (P.level < MAX_LEVEL && P.xp >= xpNeed(P.level)) { P.xp -= xpNeed(P.level); P.level++; const p = LEVEL_PEARLS(P.level); /* (8.1.0) the pearls wait for the level's moment: main.js levelMoment gives them */ ups.push({ level: P.level, pearls: p, rank: P.level % 10 === 0 ? rankOf(P.level) : null }); }
   if (P.level >= MAX_LEVEL) P.xp = 0;
   return ups;
 }

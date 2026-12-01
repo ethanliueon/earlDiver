@@ -55,7 +55,7 @@ import { isTestStore } from './purchases.js';
 import { CODES, normCode } from './codes.js';
 import { achClaim, achReadyCount, ACH } from './achievements.js'; // (6.5.9)
 import { HAZARD, DEFENSIVE, TERRITORIAL, GENTLE, touchR } from './temper.js'; // (7.9.15)
-import { addXp, catchXp, photoXp, questXp, DEPTH_XP, xpNeed, MAX_LEVEL } from './levels.js'; // (7.9.14)
+import { addXp, catchXp, photoXp, questXp, sellXp, DEPTH_XP, xpNeed, MAX_LEVEL } from './levels.js'; // (7.9.14)
 import { calState, calClaimed, calWeek, giftPearls, syncServerTime } from './store.js';
 syncServerTime(); setInterval(syncServerTime, 10 * 60e3); /* (7.4.26) the daily gift's clock */
 import { hullCap } from './economy.js';
@@ -667,9 +667,20 @@ function provoke(c) {
 // (7.9.14, owner) experience: added to the profile; each level reached gives its pearls (flying to their counter) and a
 // note at the top; a new rank says its name. The placeholder bar shows the level and how far to the next
 function giveXp(n) {
-  const P = profile; if (!P || !(n > 0)) return; const ups = addXp(P, n); saveProfile(P); if (g) g.xpFlash = g.time;
-  if (!ups.length) return; const last = ups[ups.length - 1], rank = ups.map((u) => u.rank).filter(Boolean).pop(), pearls = ups.reduce((a, u) => a + u.pearls, 0); // several at once: one note, for the last
-  hud.toast(rank ? `Level ${last.level}: ${rank}` : `Level ${last.level}`, 'big'); hud.pearlsWon(pearls); audio.ready && audio.sale && audio.sale(); if (g) g.lvlUpAt = g.time;
+  const P = profile; if (!P || !(n > 0)) return; const lv0 = Math.max(1, P.level || 1), f0 = lv0 >= MAX_LEVEL ? 1 : clamp((P.xp || 0) / xpNeed(lv0), 0, 1), ups = addXp(P, n); if (g) g.xpFlash = g.time;
+  // (8.1.0, owner) a new level is its own moment (levelMoment, below): what it gives waits on the profile until then, so
+  // nothing is lost if the game is closed first. Several levels at once are one moment, for the last of them.
+  if (ups.length) { const W = P.lvlWait || (P.lvlWait = { from: lv0, frac: f0, pearls: 0 }); W.to = ups[ups.length - 1].level; W.pearls += ups.reduce((a, u) => a + u.pearls, 0); const rk = ups.map((u) => u.rank).filter(Boolean).pop(); if (rk) W.rank = rk; }
+  saveProfile(P);
+}
+// (8.1.0, owner) The level's moment: the world behind pauses and dims a little, his level shows and its bar fills, the next
+// level slides down from above and settles, and then its pearls are shown. A tap takes them. It waits for a quiet
+// moment (in play, nothing open, not the tutorial, not being killed), so it never lands on top of something else.
+let lvlShowing = false;
+function levelMoment() {
+  const P = profile, W = P && P.lvlWait; if (!W || lvlShowing || !g || g.mode !== 'play' || g.paused || g.kill || g.frozen || g.lesson || g.legend || P.tut === 'on' || hud.panel || ui.anyOpen()) return;
+  lvlShowing = true; g.paused = true; g.lvlHold = true; audio.ready && audio.sale && audio.sale();
+  ui.levelUp(W, () => { const n = W.pearls || 0; P.pearls = (P.pearls || 0) + n; delete P.lvlWait; saveProfile(P); lvlShowing = false; g.paused = false; g.lvlHold = false; g.lvlUpAt = g.time; hud.pearlsWon(n); });
 }
 // (7.6.2, owner) pearls for the first time at a depth: 100 m 5, 500 m 50, 1,000 m 100, then every 1,000 m 100 plus 10 for
 // each 1,000 m past the first (2,000 m 110, 3,000 m 120, 4,000 m 130), except 5,000 m, which pays 500; on into the trench
@@ -742,6 +753,7 @@ function sellAll() {
   if (!lines.length) return null;
   const total = lines.reduce((a, l) => a + l.total, 0);
   g.earned += total;
+  giveXp(sellXp(total)); // (8.1.0, owner) a sale gives experience
   if (total > 0) questEvent(profile, 'sell', { total });
   if (total > 0) audio.cue && audio.cue('sale');
   saveProfile(profile);
@@ -3797,6 +3809,7 @@ function frame(now) {
   renderer.resize(); hud.resize();
   // (4.9.0) the legendary moment: time slows to a third for a few seconds, easing in and back out (counted in real
   // time); legendK is how far into it the moment is, for the camera and the greyed edges
+  levelMoment(); // (8.1.0) a new level waiting for its moment
   let ts = 1;
   if (g && g.legend && !g.paused) {
     const L = g.legend; L.rt = (L.rt || 0) + dt;
@@ -4023,7 +4036,7 @@ function stageAt(depth, o = {}) {
     tlv(P, 'tHull'); P.tlv.tHull = o.hull ?? 99; /* o.hull: which sub (0 the first .. the deepest by default) */ const sub = g.sub; applySub(sub, P); sub.x = e.x; sub.y = depth; sub.vx = sub.vy = 0; sub.docked = false; sub.imploded = false; sub.o2 = sub.o2V; if (sub.hull !== undefined) sub.hull = 1; sub.lightsOn = o.lamp !== false; e.inSub = true; e.x = sub.x; e.y = sub.y; }
   return { x: e.x, y: e.y, suit: wornInst(P, 'suit') && wornInst(P, 'suit').id, sub: o.sub ? g.sub.ratedV : 0 };
 }
-window.__earl = { stage: (d, o) => stageAt(d, o), storyAt: (w) => storyAt(w), /* (7.37.0) tests play the story */ applyKit: () => g && applyKit(g.earl, profile), /* (7.38.0) tests put gear on */ die: (c, k) => die(c, k), get g() { return g; }, get touch() { return touch; }, get profile() { return profile; }, set profile(p) { profile = p; }, newProfile, startRun, renderer, SPECIES_BY_ID, ui, step: (dt) => update(dt), keys, pressed, hud, leaveSub: () => leaveSub(), boardDeck: () => boardDeck(), tapFish: (x, y) => tapFish(x, y), say: (t, at) => say(t, at) };
+window.__earl = { xp: (n) => giveXp(n), /* (8.1.0) tests give experience */ stage: (d, o) => stageAt(d, o), storyAt: (w) => storyAt(w), /* (7.37.0) tests play the story */ applyKit: () => g && applyKit(g.earl, profile), /* (7.38.0) tests put gear on */ die: (c, k) => die(c, k), get g() { return g; }, get touch() { return touch; }, get profile() { return profile; }, set profile(p) { profile = p; }, newProfile, startRun, renderer, SPECIES_BY_ID, ui, step: (dt) => update(dt), keys, pressed, hud, leaveSub: () => leaveSub(), boardDeck: () => boardDeck(), tapFish: (x, y) => tapFish(x, y), say: (t, at) => say(t, at) };
 
 // leaving the page: whatever has changed is written to the slot at once
 function saveNow() { if (!profile) return; if (g.mode === 'play') syncProfile(); saveProfile(profile); flushSave(); }

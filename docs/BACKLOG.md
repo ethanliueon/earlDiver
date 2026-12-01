@@ -3,21 +3,11 @@
 Things the owner has decided in conversation and asked to be kept for later. Nothing here is built. When he asks
 "what is left to do", this is the list. Each is built only on his go.
 
-## The level-up moment (owner, after 8.0.0)
-- The world behind pauses and the screen dims slightly.
-- His level shows and the experience bar fills.
-- The next level slides down from above and settles.
-- Then his pearls are shown. Pearls from a level never arrive any other way (today they drop in on their own).
-- Pearls: each level from 2 to 10 gives 5; level 5 gives 20; level 10 gives 50; level 20 gives 50; level 30 gives 100;
-  level 40 gives 100; level 50 gives 500.
-- Open: what an ordinary level above 10 gives (suggested: 10).
-
-## Rewards are claimed (owner, on the first script)
-- Nothing arrives on its own. Log quests, first depths and achievements wait in the Log until tapped.
-- A story step's pay comes from the person it is handed back to, then.
-
-## Experience
-- Selling gives experience (today: quests, catching, photographing and first depths do; selling does not).
+## Built in 8.1.0 (kept here so the list is honest)
+- The level-up moment, with the owner's pearl table (an ordinary level above 10 gives 10: my suggestion, not yet confirmed).
+- Experience for selling.
+- Rewards: quests and depth stars already waited in the Log to be claimed; level pearls now come only in the level's
+  moment. Still automatic: a legendary catch's 100 pearls, shown beside the catch (an earlier decision of the owner's).
 
 ## Origins (the main quest)
 - The script is docs/ORIGINS_SCRIPT.md, draft 4 (51 steps, two endings), written to docs/ORIGINS_VOICE.md. Waiting for

@@ -1497,3 +1497,15 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   flap as they should); the three hunting squid (squids.js draws them, on purpose); the Anglerfish legend (the owner's
   drawing, already drawn by the renderer); cash under $100 shows cents and above does not (economy.js money, on purpose).
   README rewritten for the phone game.
+
+## 8.1.0 — The level's moment, pearls by level, experience for selling
+
+- (8.1.0, owner) **A new level is a moment, and its pearls come only in it.** Before, a level's pearls dropped onto the
+  counter with a note at the top ("giving you pearls randomly is confusing"). Now the world pauses and dims slightly,
+  the level shows with its bar filling, the next level slides down from above and settles, and the pearls are shown; a
+  tap takes them. What a level gives waits on the profile (P.lvlWait) until then. The HUD stays up through it (hud.js: a
+  card never makes it vanish). Pearls: 5 a level to 10, 10 a level after (the owner did not set this one; it was my
+  suggestion), and 20 / 50 / 50 / 100 / 100 / 500 at levels 5 / 10 / 20 / 30 / 40 / 50. **Selling gives experience**
+  (sellXp: by what the sale fetched). Checked and left: quests and depth stars already wait in the Log to be claimed; a
+  legendary catch still pays its pearls beside the catch (the owner's 7.6.2 decision; ask before changing).
+
