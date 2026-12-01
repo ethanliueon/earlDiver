@@ -20,6 +20,16 @@ Things the owner has decided in conversation and asked to be kept for later. Not
 - Selling gives experience (today: quests, catching, photographing and first depths do; selling does not).
 
 ## Origins (the main quest)
-- Planned in docs/ORIGINS_SCRIPT.md (draft 3), which is now behind the conversation: the world is being rebuilt as
-  its own place (the sealed sea, the Hunters, the Academy, the Listeners, the Drowned Order, wakelings, the word and
-  the Old One). No new draft until the owner asks for one.
+- The script is docs/ORIGINS_SCRIPT.md, draft 4 (51 steps, two endings), written to docs/ORIGINS_VOICE.md. Waiting for
+  the owner's notes. docs/PLAN_ORIGINS.md is the old world and is out of date.
+- Divers who swim beside him (Finn, the Hunters, Ellis's crew): the diver's own body in real game items, a clear helmet
+  showing some of the face, moving by the diver's own rules (a little late, a little imperfect), using air and turning
+  back for it, making room when he comes close, never snapping aside and never blocking.
+- The Squid Gun 2000: a quest item for now (Dave lends it and takes it back). Whether Dave sells it is decided later.
+- The map opens with the story: the western water (the Station, the Academy, Dave's Haul), then the trench, then the
+  far wall and the Old One.
+- Side content, after the main quest plays through: the Drowned Order's jobs (ghosts in a sunken ship; whatever they ask
+  for happens anyway, for another reason, and they take the credit); the Listeners' tents (listen with them up to five
+  times a day for a small reward: cash, pearls, a chest, rarely a scroll).
+- The hearstone: its own slot at the top of the bag, never sold or dropped, rarity "???" in grey and black, its own typeface.
+- Part 2 is "The Hunt for Kade", in the Second World: a future update.
