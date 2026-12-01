@@ -617,8 +617,8 @@ function paintFangtooth(o = {}) {
     // (8.0.0, owner: "more teeth pls", the back of the mouth circled) both jaws toothed all the way back to the corner: small
     // uneven needles between and behind the long ones, shorter toward the hinge, none the same length as its neighbour
     { let sd = leg ? 91 : 57; const r3 = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-      for (let k = 0.17; k < 0.965; k += 0.034 + r3() * 0.022) { const [u, v] = qp(LO, 0.055 + k * 0.945), l = (leg ? 0.046 : 0.036) * (1 - k * 0.55) * (0.6 + r3() * 0.8); fang(u, v, -0.004 + k * 0.010, -l, leg ? 0.0034 : 0.0028); }
-      for (let k = 0.19; k < 0.965; k += 0.036 + r3() * 0.022) { const [u, v] = qp(UP, k), l = (leg ? 0.052 : 0.046) * (1 - k * 0.45) * (0.6 + r3() * 0.8); fang(u, v, 0.003 + k * 0.006, l, leg ? 0.0034 : 0.0030); } }
+      for (let k = 0.17; k < 0.965; k += 0.046 + r3() * 0.026) { const [u, v] = qp(LO, 0.055 + k * 0.945), l = (leg ? 0.140 : 0.125) * Math.pow(1 - k, 0.75) * (0.5 + r3() * 0.6); fang(u, v, -0.004 + k * 0.010, -l, leg ? 0.0040 : 0.0036); }
+      for (let k = 0.19; k < 0.965; k += 0.048 + r3() * 0.026) { const [u, v] = qp(UP, k), l = (leg ? 0.160 : 0.145) * Math.pow(1 - k, 0.75) * (0.5 + r3() * 0.6); fang(u, v, 0.003 + k * 0.006, l, leg ? 0.0040 : 0.0036); } /* (8.0.0, owner's sketch: long teeth across the middle and back of the mouth, from both jaws) long through the middle, shortening only as the jaws close toward the hinge */ }
     // the jaw bones: pale straps round the mouth's dark (the upper running down and back, the lower along the chin)
     for (const [a, b, c, w, col] of [[...UP, leg ? 15 : 12, 'rgba(126,80,60,1)'], [...LO, leg ? 22 : 13, 'rgba(112,70,52,1)'] /* (8.0.0, owner: "its lips less differently coloured") the jaw bones a shade off the head's own red-brown, no longer pale straps */]) {
       x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = w + 4; x.lineCap = 'round'; x.beginPath(); x.moveTo(...P(a[0], a[1] + 0.008)); x.quadraticCurveTo(...P(b[0], b[1] + 0.008), ...P(c[0], c[1] + 0.008)); x.stroke();
