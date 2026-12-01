@@ -1298,6 +1298,9 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   waited a fixed 3.5 s after the creator's Skip; on a slow machine the loading screen outlasts it and the tutorial never
   began (it had been failing before this version): it now waits for the welcome card. ESLint finds a3d_paint.js's
   unused destructured helpers (path, rad, W, H...) noise only; they were left.
+- (after 7.33.2, owner) **Who is met where, and what it pays: planned in docs/PLAN_SPAWN.md** (the journal's depth range is the
+  rule; schooling animals never exotic; the deep's crowd many solitary kinds; each depth its natives; x3 per 1,000 m kept and
+  made steady). Not built: wait for the owner's go.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
