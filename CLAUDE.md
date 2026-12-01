@@ -1269,6 +1269,17 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   Test bench for lit deep shots: the scratchpad's lab/fixlit.cjs (`depth range`, optional x) and flatlit.cjs (the
   flattest ground in a range; the brine pool counts as flat: skip it). Seen: the whale skeleton is drawn over the sub
   (it was before this version too).
+- (7.33.1) The rest of the weak list, each from its photograph (sheet weak2): **Red Lionfish 10** (maroon bars of uneven
+  width with thin pale lines, a crest of separate banded spines webbed only at the root, the pectorals a fan of separate
+  banded feathers spread back and down, clear soft fins with rows of spots, a red bar through the eye and a flag above
+  it), **Reef Stonefish 11** (a knobbed warty lump crusted rose, rust and ochre, an upturned mouth, eyes on knobs, a
+  broad low fleshy pectoral), **Sea Apple 382** (upright egg, five rows of yellow feet, a crown of branched red
+  tentacles; `spanK` 0.42), **Lettuce Sea Slug 394** (broad ruffled folds edged cream over a foot, two rolled horns).
+  **A bug found in `cuke`**: its `G.top`/`G.bot` left out the canvas's shape (tubePoly stretches widths by it), so every
+  sea cucumber's feet and papillae were placed inside its body and painted over; fixed, so the leopard and California
+  cucumbers stand on feet, the sea pig shows its legs. `needle` registers what it draws as a solid part when the painter
+  keeps `K.also`. Floor animals were watched moving at last (scratchpad lab/floorclip.cjs, an mp4): a crab walks, rests
+  and scuttles off when he comes close.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
