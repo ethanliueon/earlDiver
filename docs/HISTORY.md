@@ -1509,3 +1509,17 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   (sellXp: by what the sale fetched). Checked and left: quests and depth stars already wait in the Log to be claimed; a
   legendary catch still pays its pearls beside the catch (the owner's 7.6.2 decision; ask before changing).
 
+
+## 8.2.0 — Origins, the main quest
+
+- **Origins replaces "Margaret's Lost Friend"** (owner: "implement this entire draft, make this draft the final
+  version"). Draft 4 of docs/ORIGINS_SCRIPT.md, built as 37 engine steps in js/story.js; the people, places, divers and
+  set pieces in the new js/origins.js. The old story's words and driver (7.37.0: 21 steps, June's guideline, Kade's
+  beacon, the cage's two endings) are gone from the code; its people's paintings are reused.
+- New step kinds in quests.js: `catchSp`, `flag`, `depth`; a step's text, help and hand-in person may depend on what
+  was said. The talk plate takes replies; a reply can set a flag on the story.
+- The Academy was first sited at 400 m on a wall so steep its domes were strewn down it: moved to the shelf at 170 m
+  and stood on a level deck. Rule: anything that must be level gets its own deck.
+- Fixed with it: a level-up could show over a story card; a speaker with no painting kept the last speaker's face.
+- Simplified against the script, and said so to the owner: no rooms inside the Station or Academy, the hearstone is not
+  a bag item, the crab gives no helmet, the chart and map do not open with the story, scenery is plain shapes.

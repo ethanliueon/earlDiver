@@ -787,9 +787,11 @@ export class UI {
       const ok = S.mainProg >= m.need;
       // (7.37.0) a story step: whom it was taken from or is handed back to, never a Claim button (it is handed to a person)
       const sto = STORY_IDS.has(m.id), taken = sto && storyOf(P).taken[m.id], who = (k) => (PEOPLE[k] || {}).name || '';
-      const t0 = sto && !taken ? (m.giver === 'table' ? "At the Old One's table" : `${who(m.giver)} has a job for you`) : m.text, h0 = sto && !taken ? (m.giver === 'kade' ? 'Station 7, on the seamount.' : m.giver === 'dave' ? "Dave's Haul, about 1,200 m." : m.giver === 'table' ? 'The cave in the west wall, about 1,800 m.' : 'In the cabin of the Margaret.') : m.help;
-      html += `<h3>${sto ? 'Margaret\'s Lost Friend' : 'Log'}</h3><div class="qs-q main${ok ? ' ready' : ''}"><div class="qs-t"><b>${t0}</b><span>${h0}</span>${m.need > 1 && (!sto || taken) ? bar(Math.min(S.mainProg, m.need), m.need) : ''}</div>
-        <div class="qs-pay">${sto ? (ok && m.back ? `<span class="qs-back">Back to ${who(m.back)}</span>` : '') : rewardHtml(m) + (ok ? `<button data-q="claim|main">Claim</button>` : '')}</div></div>`;
+      const WHERE = { margaret: 'At her hut on the reef, under the boat.', ossie: 'On his barge, out on the Shoals.', kade: 'Station 7, on the seamount.', finn: "On the Station's landing.", pryce: 'The Academy: glass domes on the shelf under the Shoals, about 170 m.', dave: "Dave's Haul, about 1,200 m.", crab: 'A ledge on the seamount, about 900 m.', june: 'The house with the blue door, on the island.', listener: "The oldest tent on the island's shore." };
+      const st8 = sto ? storyOf(P) : null, back8 = sto && typeof m.back === 'function' ? m.back(st8) : m.back; // (8.2.0) Origins: one thing to do, and who it goes back to
+      const t0 = sto && !taken ? `Speak to ${who(m.giver)}` : m.text, h0 = sto && !taken ? (WHERE[m.giver] || '') : (ok && back8 ? (WHERE[back8] || m.help) : m.help);
+      html += `<h3>${sto ? 'Origins' : 'Log'}</h3><div class="qs-q main${ok ? ' ready' : ''}"><div class="qs-t"><b>${t0}</b><span>${h0}</span>${m.need > 1 && (!sto || taken) ? bar(Math.min(S.mainProg, m.need), m.need) : ''}</div>
+        <div class="qs-pay">${sto ? (ok && back8 ? `<span class="qs-back">Back to ${who(back8)}</span>` : '') : rewardHtml(m) + (ok ? `<button data-q="claim|main">Claim</button>` : '')}</div></div>`;
     }
     const footAt = qt === 'ach' ? -1 : html.length; html += `</div><div class="qs-pg r"><h3>The board</h3>`;
     // (4.3.0) during the tutorial the board waits, so one step at a time is all there is to claim
@@ -1917,8 +1919,8 @@ export class UI {
   storyTalk(o) {
     let el = document.getElementById('storytalk');
     if (!el) { el = document.createElement('section'); el.id = 'storytalk'; el.hidden = true; el.innerHTML = '<div class="dt-box"><b class="dt-name"></b><p class="dt-line"></p><div class="dt-acts"><button class="dt-cont">Continue ›</button><button class="dt-a"></button><button class="dt-b"></button></div></div>'; document.body.appendChild(el); this.stPlates = {}; }
-    const bx = el.querySelector('.dt-box'), setPlate = (url) => { bx.classList.add('painted'); bx.style.setProperty('--dt-plate', `url(${url.url})`); bx.style.setProperty('--dt-left', (url.textLeft * 100).toFixed(1) + '%'); bx.style.setProperty('--dt-top', (url.top * 100).toFixed(1) + '%'); };
-    if (this.stPlates[o.who]) setPlate(this.stPlates[o.who]); else if (o.portrait) { bx.classList.remove('painted'); const im = new Image(); im.onload = () => { const P = daveTalkPlate(1640, 700, im); this.stPlates[o.who] = P; setPlate(P); }; im.src = o.portrait; }
+    if (o.dave && !o.portrait) o.portrait = davePortrait(); /* (8.2.0) Dave keeps his own drawing in the story too */ const bx = el.querySelector('.dt-box'), setPlate = (url) => { bx.classList.add('painted'); bx.style.setProperty('--dt-plate', `url(${url.url})`); bx.style.setProperty('--dt-left', (url.textLeft * 100).toFixed(1) + '%'); bx.style.setProperty('--dt-top', (url.top * 100).toFixed(1) + '%'); };
+    if (this.stPlates[o.who]) setPlate(this.stPlates[o.who]); else if (o.portrait) { bx.classList.remove('painted'); const im = new Image(); im.onload = () => { const P = daveTalkPlate(1640, 700, im); this.stPlates[o.who] = P; if (el.querySelector('.dt-name').textContent === o.who) setPlate(P); }; im.src = o.portrait; } else { const blank = document.createElement('canvas'); blank.width = 2; blank.height = 700; const P = daveTalkPlate(1640, 700, blank); this.stPlates[o.who] = P; setPlate(P); } /* (8.2.0) a speaker with no painting (the crab, Ossie) has the same plate with nobody on it, never the last speaker's face */
     el.querySelector('.dt-name').textContent = o.who;
     const p = el.querySelector('.dt-line'), cont = el.querySelector('.dt-cont'), A = el.querySelector('.dt-a'), B = el.querySelector('.dt-b');
     const lines = o.lines.slice(); let k = 0, i = 0, line = lines[0]; clearInterval(this.stT); clearTimeout(this.stN); el.hidden = false;

@@ -56,7 +56,7 @@ It is strictly a phone game, played sideways; there is no computer version (the 
 6. **Nothing is boxed.** A chosen or current thing shows it by itself (its plate a little brighter, a light rising in it);
    never a ring, outline or box drawn round it. Things to use breathe in their own shape.
 7. **Calm feedback.** Readable at a glance, never blinding, flickering or shouting. Presses and catches feel good. Nothing
-   abrupt: every effect eases in and fades out. Earl makes no sound and never speaks, with one exception: after Rebirth he
+   abrupt: every effect eases in and fades out. Earl makes no sound and never speaks aloud, with two exceptions: his short replies in the story's talks (8.2.0), and after Rebirth he
    thinks "What happened? I'm still here.", written beside him.
 8. **Order on screen.** One axis, even spacing, nothing overlapping, no lopsided panels or dead space, nothing important
    in a screen's very corner. Line things up with the edges and their neighbours, and check the pixels. A card or dialogue
@@ -281,22 +281,33 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   Image caches are bounded. Nothing behind a panel is drawn at a lower rate; paused, the still world is held. The owner
   has said lag is not the concern for now (7.27.0); `?fps` shows where a frame's time goes.
 
-### The story (7.37.0; docs/PLAN_STORY.md)
-- **"Margaret's Lost Friend"**, after the tutorial (js/story.js, quests.js MAIN after 'done'): 21 steps in five
-  chapters. People live in places (Margaret in the cabin, Kade at Station 7, Dave at his Haul, the Old One's table);
-  a step is taken from its giver on their talk plate ("Take the job") and handed back to whoever it names; the Log only
-  says what and to whom, never Claim. A bone "!" over a giver with a job, "?" over one waiting for something
-  (render.js drawStoryPlaces, main.js storyTick g.storyMarks). Kade also calls on the radio. Chapter cards (ui.js
-  chapterCard). Places: June's guideline into the deep wreck and her tin's glint, Kade's survey beacon by the whale fall,
-  the cage under Station 7. Steps that need him marked never wait on luck (3 min below 500 m and it notices him); dying
-  after the beacon sends him back to reset it. **The ending's choice** (owner): close the cage for Kade ($3,000,000, Pryce
-  confirms it, Margaret's contempt) or leave the door open (Station 7 goes dark; June's lamp, a helmet, and a radio token
-  for the island's old set, the keeper's: the way to the second world, a future update). Both point at the second world.
-- **The people are the owner's painted cast** (tools/people_src/cast_sheet.webp cut by tools/cut_people.py into
-  assets/people): Margaret, Kade, the keeper, Ellis, June, Tomás, Pryce, on Dave's talk plate (ui.js storyTalk). Dave
-  keeps his own drawing. Each one's outfit is in the plan.
-- Tests: window.__earl.storyAt(who) plays a person; the scratchpad's lab/story2.cjs plays the whole story (argument 0
-  Kade's ending, 1 June's).
+### The story: Origins (8.2.0; docs/ORIGINS_SCRIPT.md, docs/ORIGINS_VOICE.md)
+- **"Origins"** replaces "Margaret's Lost Friend" after the tutorial: 37 steps, one at a time, two endings, about
+  17-20 hours with the grind between. The words are js/story.js (STORY, SCENES, PEOPLE), written to the voice rules in
+  docs/ORIGINS_VOICE.md (dry, run-on, commas before full stops, figures for money and depths, no jargon, a
+  ten-year-old can follow it; "he died", never "taken"). The world's own names: the Hunters, the Academy, the
+  Listeners, the Station crew, wakelings, the hearstone.
+- **The diver answers** in the story, shortly: one or two replies on the talk plate's own buttons ("...", "*say
+  nothing*"); a reply that matters is kept on `profile.story` (this is the one exception to "Earl never speaks").
+- **People are in the water** (js/origins.js): Margaret's hut in the kelp at 30 m, Ossie's barge, Finn on the Station's
+  landing, Kade in the Station, Pryce on the Academy's deck (170 m, the shelf under the Shoals), the crab at 900 m, Dave
+  at his Haul, June and the Listener's tent on the island. A red "!" over whoever has the next job, a grey "?" over
+  whoever waits; the interact button talks. The Log names who to speak to and where. Places are found by floor depth
+  (origins.js placesOf), so build anything that must be level on its own deck, never per-x on the slope.
+- **Divers beside him** (origins.js npc, npcStep): his own body in real items, following a little late, making room.
+  Set pieces run from a step's `event` in originsTick (Ossie's dive, the squid fights with the borrowed gun, counting in
+  the dark, Finn at the lip, the ambush, the cave, the cage). Steps never wait on luck.
+- **The endings**: refuse Kade (the Old One's cave, Kade robs him of the hearstone and crosses second after Finn) or sell
+  Margaret's word (her cage drops, Kade cages him, the thing eats him, the radio is what is left). Both end on the
+  island's radio and the card for part 2, "The Hunt for Kade" (the second world, a future update).
+- **Not built yet** (docs/BACKLOG.md): the hearstone as a bag item, the crab's helmet, chart marks from people, the map
+  opening with the story, rooms inside the Station and the Academy, paintings for Ossie and the crab (they talk on an
+  empty plate), and the hut, barge and domes painted to the cabin's standard (they are plain shapes now).
+- A level-up never shows over a talk or a card. A speaker with no painting gets the empty plate, never the last face.
+- The people are the owner's painted cast (assets/people; Finn uses tomas.png, the Listener keeper.png); Dave keeps his
+  own drawing.
+- Tests: the scratchpad's lab/story.cjs plays the whole quest by `window.__earl` (main, claim, place, quest, gun,
+  storyAt); arguments: root, shot prefix, good|dark.
 - **Status effects are on the health bar only** (hud_plate.js statusFx; no words or symbols): poison green with bubbles
   rising, bleeding dark with drops falling from it, stunned greyed with a dull band crossing it, dragged with streaks
   pulled along it.

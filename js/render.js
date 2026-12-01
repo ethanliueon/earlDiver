@@ -4,6 +4,7 @@
 // then additive glows are layered on top.
 import { eyePicture } from './hud.js';
 import { bioPattern, bioLevels, bioStartle, startleAt } from './biolight.js'; // (7.9.18)
+import { drawOrigins } from './origins.js'; // (8.2.0)
 import { X0 as SEA_X0 } from './mapx.js';
 import { UPRIGHT, STAND } from './fauna.js';
 import { clamp, lerp, smoothstep, sampleTable, rgbStr, TAU, fbm1, hexToRgb, mixRgb, EARL_SIZE } from './util.js';
@@ -661,7 +662,7 @@ export class Renderer {
     this.drawDeepPlaces(g, ctx, S, Sy, ppm, t, inView);
     this.drawStoryPlaces(g, ctx, S, Sy, ppm, t, inView); // (7.37.0) the main quest's things in the world
     // statics on the floor
-    const glowPts = [], orgPts = this.orgPts = []; this.extraLights = [];
+    const glowPts = [], orgPts = this.orgPts = []; this.extraLights = this.origLights || []; this.origLights = null; // (8.2.0) the story's own lamps (a hut's window, a diver's lamp), set as its places were drawn
     this.farLights(g, ppm, t, orgPts); // (8.0.0) living light far off in the dark
     if (AREA2_OPEN && x1 > SIGN.x - 6 && x0 < KEEPER.x + 6) this.drawEdgeKeeper(g, ctx, S, Sy, ppm, t); // (7.8.0)
     if (!AREA2_OPEN && x1 > RADIO_X - 3 && x0 < RADIO_X + 3) { const R = radioPicture(), u = ppm / 40; ctx.drawImage(R.c, S(RADIO_X) - R.ox * u, Sy(g.world.floorAt(RADIO_X) + 0.1) - R.oy * u, R.w * u, R.h * u); } // (7.9.9, owner) the radio box at the island's end
@@ -3680,6 +3681,8 @@ export class Renderer {
   // station's 7, a transducer dome, a slow red pinger); the cage hanging under Station 7's deck on its chains (its door
   // shut after the end); and the marks over whoever has something for him: a bone "!" (a job) or "?" (a job to hand back)
   drawStoryPlaces(g, ctx, S, Sy, ppm, t, inView) {
+    return drawOrigins(this, g, ctx, S, Sy, ppm, t, inView); // (8.2.0) Origins: its places and people (js/origins.js); what follows was the earlier story's
+    // eslint-disable-next-line no-unreachable
     const W = g.world, P = g.profile, story = (P && P.story) || {};
     const rope = (pts, w, col) => { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, ppm * w); ctx.lineCap = 'round'; ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(S(x), Sy(y)) : ctx.moveTo(S(x), Sy(y)))); ctx.stroke(); };
     // June's line: from a cleat on the wreck's rail down into its torn hatch, sagging, furred with growth
@@ -4216,7 +4219,7 @@ export class Renderer {
     { const o = g.earl && g.earl.inSub ? g.sub : g.earl; if (o) g.earlScr = [S(o.x) / this.W, Sy(o.y) / this.H, ppm / this.W]; } /* as fractions of the screen: the HUD's canvas has its own size */
     // words on the side away from the screen's nearer edge; they fade after a few seconds
     if (g.says && g.says.length && g.mode === 'play') { const ctx = this.ctx, W = this.W; let row = 0;
-      for (const m of g.says) { const o = m.at === 'sub' ? g.sub : m.at === 'pet' ? (g.petC || g.earl) : m.at === 'keeper' ? { x: KEEPER.x, y: g.world.floorAt(KEEPER.x) - 1.1 } : m.at === 'radio' ? { x: RADIO_X, y: g.world.floorAt(RADIO_X) - 1.6 } : g.earl, a = clamp(m.t / 0.3, 0, 1) * clamp((4 - m.t) / 0.7, 0, 1); if (a < 0.01 || !o) continue;
+      for (const m of g.says) { const o = m.at && typeof m.at === 'object' ? m.at /* (8.2.0) said by somebody with a place of their own */ : m.at === 'sub' ? g.sub : m.at === 'pet' ? (g.petC || g.earl) : m.at === 'keeper' ? { x: KEEPER.x, y: g.world.floorAt(KEEPER.x) - 1.1 } : m.at === 'radio' ? { x: RADIO_X, y: g.world.floorAt(RADIO_X) - 1.6 } : g.earl, a = clamp(m.t / 0.3, 0, 1) * clamp((4 - m.t) / 0.7, 0, 1); if (a < 0.01 || !o) continue;
         const hx = S(o.x), hy = Sy(o.y) - ppm * (m.at === 'sub' ? 2.2 : 0.8) - row * 22, fs = 15; row++;
         ctx.save(); ctx.font = `500 ${fs}px ${HUDF}`; const w = ctx.measureText(m.text).width, left = hx > W * 0.5, d = Math.max(30, ppm * 1.2); let tx = left ? Math.max(150, hx - d - w) : Math.min(W - w - 150, hx + d); let ty = Math.max(fs + 70, hy - Math.max(30, ppm * 1.2));
         // (7.5.0, owner) every word written just above what it is about (him, the sub, the pet), with no line to it

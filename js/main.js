@@ -36,7 +36,8 @@ import { suitOf, kit, worn } from './economy.js';
 import { DAVE_FINDS, DAVE_RATE } from './dave.js';
 import { STATION_COLLAR } from './station_draw.js';
 import { oldStock, overTable, leftOf, nearLure } from './oldone.js';
-import { STORY_IDS, storyOf, storyPlace, giverPlace, PEOPLE, CHAPTERS, CHOICE, HOME, IDLE, TOKEN } from './story.js'; // (7.37.0)
+import { STORY_IDS, storyOf, storyPlace, giverPlace, PEOPLE, WHO, IDLE, val, setPlacer } from './story.js'; // (8.2.0) Origins
+import { placer, placesOf, originsTick, originsAfter, nearPerson, gunTap, JUNE_X } from './origins.js'; setPlacer(placer);
 import { CHESTS } from './chests.js';
 import { giveRolled, wornInst, putOn2, equipScroll, slotKey, bagSlotOf, fixMythSlot, SLOT_HOOK, SLOT_KEYS } from './items.js';
 // (7.6.71) when two skill slots trade scrolls, their running states trade too
@@ -678,7 +679,7 @@ function giveXp(n) {
 // moment (in play, nothing open, not the tutorial, not being killed), so it never lands on top of something else.
 let lvlShowing = false;
 function levelMoment() {
-  const P = profile, W = P && P.lvlWait; if (!W || lvlShowing || !g || g.mode !== 'play' || g.paused || g.kill || g.frozen || g.lesson || g.legend || P.tut === 'on' || hud.panel || ui.anyOpen()) return;
+  const P = profile, W = P && P.lvlWait; if (!W || lvlShowing || !g || g.mode !== 'play' || g.paused || g.kill || g.frozen || g.lesson || g.legend || P.tut === 'on' || hud.panel || ui.anyOpen() || ui.storyTalkOpen() || !document.getElementById('confirm').hidden /* (8.2.0) never over a talk or a card */) return;
   lvlShowing = true; g.paused = true; g.lvlHold = true; audio.ready && audio.sale && audio.sale();
   ui.levelUp(W, () => { const n = W.pearls || 0; P.pearls = (P.pearls || 0) + n; delete P.lvlWait; saveProfile(P); lvlShowing = false; g.paused = false; g.lvlHold = false; g.lvlUpAt = g.time; hud.pearlsWon(n); });
 }
@@ -1821,7 +1822,7 @@ function ashoreInput(dt, mv) {
   A.saidT = Math.max(0, A.saidT - dt);
   let nx = e.x + walk * pace * dt;
   // (7.9.9, owner) the radio box at the island's end: no further, whatever he has done (the second sea waits for its update)
-  if (!AREA2_OPEN && walk > 0 && nx > RADIO_X - 0.55) { nx = RADIO_X - 0.55; if (!A.saidT) { const tk = profile && profile.story && profile.story.token; /* (7.37.0, owner) June's token: the old set finds a frequency nobody uses; (7.38.0) the keeper of the old set says so */ if (!ui.storyTalkOpen() && (tk ? !A.tokenSaid : !profile.keeperRadio)) { if (tk) A.tokenSaid = true; else profile.keeperRadio = 1; talk('keeper', tk ? KEEPER_TOKEN : KEEPER_RADIO, ['Go on', () => say('Area available in a future update', 'radio')]); } else say('Area available in a future update', 'radio'); A.saidT = 4; } }
+  if (!AREA2_OPEN && walk > 0 && nx > RADIO_X - 0.55) { nx = RADIO_X - 0.55; if (!A.saidT) { if (!ui.storyTalkOpen() && !storyAt('listener')) say('Area available in a future update', 'radio'); A.saidT = 4; } } // (8.2.0) the oldest tent: the old Listener and the radio
   e.x = nx; if (walk) e.facing = walk;
   // back into the sea: where the water is deep enough to swim, either way (7.8.0: east, down the beach into the second sea)
   if (walk > 0 && W.floorAt(e.x) > 0.95) { g.ashore = null; e.y = 0.8; e.vx = 1.2; e.vy = 0.4; e.angle = 0; audio.ready && audio.splash && audio.splash(0.5); return; }
@@ -1962,6 +1963,7 @@ function tapFish(x, y) {
   for (const c of g.fauna.list) if (!c.dead && !c.pet && !c.companion && c.sp) tryOne(c.sp, c.x, c.y, c);
   for (const st of g.world.statics || []) if (st.sp) tryOne(st.sp, st.x, st.y - Math.min(1, st.sp.len * 0.4), null);
   if (!best) return false;
+  if (best.c && gunTap(g, best.c)) return true; // (8.2.0) the Squid Gun 2000, while Dave has lent it
   // (7.6.85, owner) a name shows again only 5 s after it last showed on that animal: tapping it over and over does nothing more
   { const T = g.tapNameT || (g.tapNameT = new Map()), key = best.c || best.sp.id + ':' + Math.round(best.x), last = T.get(key);
     if (last != null && g.time - last < 5 && g.journal.has(best.sp.id)) return true; T.set(key, g.time); if (T.size > 200) T.clear(); }
@@ -2402,7 +2404,7 @@ function revive(kind) {
 }
 function die(cause, kind = 'normal', declined = false) {
   if (g.mode !== 'play' || g.noDeath) return;
-  g.storyDied = true; // (7.37.0) the beacon's step goes back if he dies or is revived before the surface
+  g.storyDied = true; if (profile && profile.story) profile.story.stepDeaths = (profile.story.stepDeaths || 0) + 1; // (8.2.0) Victor Kade asks how many times
   if ((g.rebirthT || 0) > 0 && kind !== 'quit') return; // (5.16.0) the grace after a Rebirth
   if (kind !== 'quit' && g.earl.legends && g.earl.legends.has('rebirth') && powerReady('rebirth') && Math.random() < 0.5) { rebirth(kind); return; }
   if (!declined) { const o = reviveOfferFor(kind, cause);
@@ -2558,90 +2560,71 @@ function useAbility() {
 // (7.4.15, owner) every mythical, as it fires: 10 s of at least Flare+ light, at least Sprint+ speed and air coming back
 // (+5 % a second up to +50 %, none lost meanwhile); a burst of embers off him. Whalesong: its deep call, and light
 // washing over the screen
-// (7.37.0, owner) the main quest's people and moments (js/story.js, docs/PLAN_STORY.md). storyAt(who) is called when he
-// comes to a person (the cabin opened, the station's or Dave's door pressed, the Old One's table reached): it plays what
-// that person has for him (a job to take, or a job to hand back) and says whether it played anything
-// (7.38.0, owner) the people are the owner's own painted cast (tools/cut_people.py -> assets/people), Dave his own drawing
-const PORTRAIT = Object.fromEntries(['margaret', 'kade', 'keeper', 'ellis', 'june', 'tomas', 'pryce'].map((k) => [k, () => `assets/people/${k}.png`])); PORTRAIT.radio = PORTRAIT.kade;
+// (8.2.0, owner) Origins: the main quest's people and moments (js/story.js the steps and lines, js/origins.js the places,
+// the other divers and each step's event; docs/ORIGINS_SCRIPT.md). storyAt(who) is called when the diver comes to a
+// person: it plays what they have for him (a job to take, or a job to hand back) and says whether it played anything.
+const PORTRAIT = { margaret: 'margaret', kade: 'kade', ellis: 'ellis', june: 'june', finn: 'tomas', pryce: 'pryce', listener: 'keeper' };
 function storyNow() { const P = profile; if (!P || g.mode !== 'play') return null; const S = questsOf(P), m = QUEST_MAIN[S.main]; return m && STORY_IDS.has(m.id) ? { P, S, m, story: storyOf(P) } : null; }
-function talk(who, lines, end, choice) { const W = PEOPLE[who] || { name: who }; ui.storyTalk({ who: W.name, portrait: PORTRAIT[who] ? PORTRAIT[who]() : null, lines, end, choice }); }
-function chapterCard(ch) { const P = profile, story = storyOf(P); if ((story.chSeen || 0) >= ch) return; story.chSeen = ch; ui.chapterCard && ui.chapterCard(['', 'I', 'II', 'III', 'IV', 'V'][ch], CHAPTERS[ch]); }
-function storyTake(m) { const N = storyNow(); if (!N) return; N.story.taken[m.id] = true; saveProfile(N.P); chapterCard(m.ch); }
+const withName = (t) => { const n = (profile && profile.name) || ''; return n ? t.replace(/\[name\]/g, n) : t.replace(/\[name\]\. /g, '').replace(/, \[name\]([,.?])/g, '$1').replace(/\[name\]\? /g, '').replace(/\[name\], /g, '').replace(/\[name\]/g, 'diver'); };
+// a talk: its beats played on the plate. Lines by one person are boxes turned with Continue; the diver's replies are the
+// plate's own buttons (one or two); a reply that matters is remembered on the story
+function converse(beats, done) {
+  const story = storyOf(profile), B = (beats || []).slice(); let i = 0;
+  const next = () => {
+    if (i >= B.length) { done && done(); return; }
+    let who = null, lines = [];
+    while (i < B.length && B[i][0] !== 'y' && B[i][0] !== 'y!' && (who === null || B[i][0] === who)) { who = B[i][0]; lines.push(withName(B[i][1])); i++; }
+    if (who === null) { who = (B.slice(i + 1).find((b) => b[0] !== 'y' && b[0] !== 'y!') || [])[0] || 'y'; lines = ['...']; }
+    let acts = [['Go on', next]];
+    if (i < B.length && (B[i][0] === 'y' || B[i][0] === 'y!')) { const r = B[i]; i++; acts = r[0] === 'y' ? r.slice(1, 3).map((t) => [withName(t), next]) : r.slice(1, 3).map(([t, flag, v]) => [withName(t), () => { story[flag] = v; next(); }]); }
+    else if (i >= B.length) acts = [['Go on', next]];
+    const id = WHO[who] || who, W = PEOPLE[id] || { name: '' };
+    ui.storyTalk({ who: W.name, dave: id === 'dave', portrait: PORTRAIT[id] ? `assets/people/${PORTRAIT[id]}.png` : null, lines, end: acts.length === 1 ? acts[0] : null, choice: acts.length > 1 ? acts : null });
+  };
+  next();
+}
+function storyTake(m) { const N = storyNow(); if (!N) return; N.story.taken[m.id] = true; N.story.stepDeaths = 0; if (m.mark) (N.story.marks || (N.story.marks = {}))[m.mark] = 1; saveProfile(N.P); }
 function storyAt(who) {
   const N = storyNow(); if (!N) return false; const { S, m, story } = N;
-  const ready = story.taken[m.id] && S.mainProg >= m.need;
-  if (ready && m.back === who) { // a job handed back
-    const lines = m.id === 's_home' ? HOME[story.ended || 'june'] : m.outro || ['Good.'], go = () => talk(who, lines, [m.pay > 0 ? 'Take the money' : m.pay < 0 ? `Pay ${money(-m.pay)}` : 'Go on', () => storyHandIn(m)]);
-    if (m.pre) talk(m.pre.who, m.pre.lines, ['Go on', go]); else go(); return true; }
-  if (!story.taken[m.id] && m.giver === who) { // a job to take
-    if (who === 'table') { storyTake(m); ui.confirm("The Old One's table", m.intro.join(' '), 'Go on', null, () => { storyTable(); }); return true; }
-    talk(who, m.intro, ['Take the job', () => storyTake(m)]); return true; }
-  if (who === 'table' && story.taken[m.id]) { storyTable(); return false; }
-  // nothing for him: one line, the next each time, now and then
-  if (who === 'kade' && story.ended === 'june') { talk('ellis', IDLE.kadeGone, ['Shop', () => ui.toggleCatalog(undefined, 'station')]); return true; } // (7.38.0) Ellis keeps the station's shop after the end
-  const idle = IDLE[who]; if (!idle) return false;
-  story.idleN = (story.idleN || 0) + 1; if (who === 'margaret' && story.idleN % 3) return false;
-  say(idle[story.idleN % idle.length], 'earl'); return false;
+  const ready = story.taken[m.id] && S.mainProg >= m.need, back = val(m.back, story);
+  if (ready && back === who) { const go = () => storyHandIn(m), lines = val(m.outro, story); if (lines && lines.length) converse(lines, go); else go(); return true; } // a job handed back
+  if (!story.taken[m.id] && m.giver === who) { converse(val(m.intro, story), () => storyTake(m)); return true; } // a job to take
+  const idle = IDLE[who]; if (!idle) return false; // nothing for him: one line, the next each time
+  story.idleN = (story.idleN || 0) + 1; say(withName(idle[story.idleN % idle.length]), placer(g.world, '@' + who) || 'earl'); return who !== 'kade' && who !== 'dave';
 }
-// at the Old One's table: the tin for the tag, or a live exotic from the sub's tank for June's lamp
-function storyTable() {
-  const N = storyNow(); if (!N || !N.story.taken[N.m.id]) return; const { m, story } = N;
-  if (m.id === 's_trade' && story.tin) { story.tin = false; questEvent(profile, 'oldone'); return; }
-  if (m.id === 's_lamp') { const i = g.subTank.findIndex((s) => s.cond > 0.05 && (rarityOf(SPECIES_BY_ID[s.id]) || {}).id === 'exotic');
-    if (i < 0) { say('It wants an exotic animal, alive', 'earl'); return; }
-    g.subTank.splice(i, 1); questEvent(profile, 'oldone'); }
-}
-// a job handed in: its pay (through the quest claim, so money, pearls and experience go as every quest's do), the story
-// object it gives (its card), and what follows straight on (the next step's radio call, or the same person's next job)
+const ORIG = { talk: (b, done) => converse(b, done), say: (t, at) => say(withName(t), at), die: (c) => die(c, 'normal', true), save: () => saveProfile(profile), confirm: (a, b, c) => ui.confirm(a, b, c, null, () => {}),
+  cash: (n) => { const P = profile; P.cash = Math.round(((P.cash || 0) + n) * 100) / 100; P.lifetime = Math.round(((P.lifetime || 0) + n) * 100) / 100; hud.toast(`+${money(n)}`, 'big'); },
+  gain: (what) => { if (what === 'stone') hud.toast('???', 'big'); },
+  part2: () => setTimeout(() => ui.confirm('Origins', 'Part 1 ends here. The Hunt for Kade arrives in a future update.', 'Go on', null, () => {}), 1200) };
+// a job handed in: its pay (through the quest claim, so money and experience go as every quest's do), what it leaves
+// behind, and what follows straight on (the same person's next job)
 function storyHandIn(m) {
   const P = profile, story = storyOf(P);
-  if (m.id === 's_home' && story.ended === 'kade') g.storyNoPay = true; // Kade already paid
+  if (m.perDeath && story.stepDeaths) ORIG.cash(m.perDeath * story.stepDeaths);
   ui.h.onQuestClaim('story');
-  if (m.get) { story[m.get] = true; if (m.card) setTimeout(() => ui.confirm(m.card[0], m.card[1], 'Keep it', null, () => storyFollow(m)), 500); }
-  if (m.id === 's_tag') { setTimeout(() => talk('june', ['A photograph, pinned over the chart table. June Harrow, the year she signed with Station 7.'], ['Go on', () => storyFollow(m)]), 500); m = { ...m, card: true }; } // (7.38.0) June's face, at last
-  if (m.id === 's_beacon') storyBeacon();
-  if (m.id === 's_home' && story.ended === 'june') { story.lampHelmet = true; story.token = true; if (!ownsItem(P, 'h_june')) giveItem(P, 'h_june'); /* (7.38.0) her helmet, his to wear */ setTimeout(() => ui.confirm(TOKEN[0], TOKEN[1], 'Keep it', null, () => {}), 600); } // (7.37.0, owner) June's lamp, his to wear (helmets), and the radio token
-  saveProfile(P);
-  if (!m.card) storyFollow(m);
+  if (m.owed != null) story.owed = m.owed;
+  if (m.after) originsAfter(g, story, m.after, ORIG);
+  if (m.event === 'ridgeFight' || m.event === 'haulFight' || m.event === 'mouthFight') story.gun = false; // Dave wants it back
+  saveProfile(P); storyFollow(m);
 }
 function storyFollow(prev) {
   const N = storyNow(); if (!N) return; const { m, story } = N;
-  if (m.giver === 'radio' && !story.taken[m.id]) setTimeout(() => talk('radio', m.intro, ['Go on', () => storyTake(m)]), 900);
-  else if (m.giver && m.giver === prev.back && !story.taken[m.id]) setTimeout(() => talk(m.giver, m.intro, ['Take the job', () => storyTake(m)]), 700); // the same person goes straight on
+  if (m.giver && m.giver === val(prev.back, story) && !story.taken[m.id]) setTimeout(() => { const N2 = storyNow(); if (N2 && N2.m.id === m.id && !ui.storyTalkOpen()) storyAt(m.giver); }, 700); // the same person goes straight on
 }
-// Kade's beacon fires: it calls the thing to him from 750 m below, marking him (Bloodmoon's summoning without its red)
-function storyBeacon() { const ent = g.entity, me = g.earl.inSub ? g.sub : g.earl; storyOf(profile).beacon = true;
-  if (ent) { ent.placeFar(me, 750); ent.marked = true; ent.state = 'search'; ent.lastX = me.x; ent.lastY = me.y; ent.attn = 1; }
-  g.radarRipple = { t: 0 }; audio.ready && audio.scare && audio.scare(); } // the scope flashes as it calls
-function juneLamp() { const N = storyNow(); return !!N && N.m.id === 's_lead' && !!N.story.lamp && !N.story.ended; }
-// each frame: steps that need nobody (taken at once, finished where they happen), the radio, being noticed, the last run
+function juneLamp() { return false; }
+// each frame: the Log's words, a branch not his, steps nobody gives, the marks over people, who is near, the step's event
 function storyTick() {
-  { const cab = !!(ui.cabinOpen && ui.cabinOpen()); if (cab && !g.cabWas) setTimeout(() => storyAt('margaret'), 350); g.cabWas = cab; } // Margaret, at her chart table, when he comes into the cabin
-  const N = storyNow(); if (!N) { g.storyMarks = null; return; } const { P, S, m, story } = N, ent = g.entity, e = g.earl, me = e.inSub ? g.sub : e;
-  { const ready = story.taken[m.id] && S.mainProg >= m.need, who = ready ? m.back : (!story.taken[m.id] && m.giver !== 'radio' ? m.giver : null), dir = Math.sign(Math.cos(BOAT.yaw || 0) || 1); // the mark over whoever has something for him
-    const at = who === 'margaret' ? { x: BOAT.x + DOOR_M * dir, y: -6.5 } : who ? giverPlace(g.world, who) : null; g.storyMarks = at ? [{ ...at, k: ready ? '?' : '!' }] : null; }
-  if (!m.giver && !story.taken[m.id]) { story.taken[m.id] = true; saveProfile(P); }
-  if (m.giver === 'radio' && !story.taken[m.id] && !ui.storyTalkOpen() && !(g.radioAt > g.time - 4)) { g.radioAt = g.time; talk('radio', m.intro, ['Go on', () => storyTake(m)]); }
-  if (story.taken[m.id] && S.mainProg >= m.need && !m.back && m.id !== 's_lead' && !g.handingIn) { g.handingIn = true; setTimeout(() => { g.handingIn = false; const N2 = storyNow(); if (N2 && N2.m.id === m.id) storyHandIn(m); }, 400); }
-  // the steps that need him marked must not wait on luck: 3 minutes below 500 m and it notices him
-  if (story.taken[m.id] && (m.id === 's_mark' || m.id === 's_lead') && ent && !ent.marked && me.y > 500) { g.noticeT = (g.noticeT || 0) + (g.realDt || 1 / 60); if (g.noticeT > 180) { ent.marked = true; ent.attn = 1; g.noticeT = 0; } } else g.noticeT = 0;
-  // the beacon's step: dead or revived before the surface, Kade on the radio and the beacon again
-  if (m.id === 's_survive' && story.taken[m.id] && g.storyDied) { g.storyDied = false; S.main = QUEST_MAIN.findIndex((q) => q.id === 's_beacon'); S.mainProg = 0; S.seen.s_beacon = 0; story.taken.s_beacon = true; story.beacon = false; saveProfile(P);
-    setTimeout(() => talk('radio', ["Shame. The beacon's still there.", 'Go again.'], ['Go on', () => {}]), 1500); }
-  // the last run: marked, the thing on the radar, at the station's door with June's lamp: Kade's offer, and the choice
-  if (m.id === 's_lead' && story.taken[m.id] && story.lamp && !story.ended && !story.offered && ent && ent.marked && ent.dist < 500) { const L = storyPlace(g.world, 'station');
-    if (L && Math.hypot(me.x - L.x, me.y - L.y) < L.r && me.y >= L.deep) { story.offered = true;
-      talk('radio', CHOICE.lines, null, [[CHOICE.kade[0], () => storyEnd('kade')], [CHOICE.june[0], () => storyEnd('june')]]); } }
-}
-// the end, either way: the station goes dark and the thing is gone into the dark under it; or the cage closes on it and
-// Kade pays (and it is out again by morning: the sea goes on)
-function storyEnd(how) {
-  const N = storyNow(); if (!N) return; const { P, S, m, story } = N, ent = g.entity;
-  story.ended = how; S.mainProg = m.need; saveProfile(P); audio.ready && audio.drop && audio.drop();
-  if (ent) { wardAway(ent); ent.marked = false; }
-  if (how === 'kade') { P.cash = Math.round(((P.cash || 0) + 3000000) * 100) / 100; P.lifetime = Math.round(((P.lifetime || 0) + 3000000) * 100) / 100; hud.toast(`+${money(3000000)}`, 'big'); /* (7.37.0, owner) three million */
-    setTimeout(() => talk('radio', CHOICE.kade[1], ['Go on', () => talk('pryce', CHOICE.pryce, ['Go on', () => storyHandIn(m)])]), 2500); } // (7.38.0) then the money itself
-  else { g.stationDarkT = 0; setTimeout(() => storyHandIn(m), 3000); }
+  const N = storyNow(); if (!N) { g.storyMarks = null; g.storyNear = null; return; } const { P, S, m, story } = N, W = g.world;
+  if (m.cond && !m.cond(story)) { S.main++; S.mainProg = 0; saveProfile(P); return; } // the other ending's step
+  if (m.textFn) m.text = m.textFn(story); if (m.helpFn) m.help = m.helpFn(story);
+  if (!m.giver && !story.taken[m.id]) storyTake(m);
+  const ready = story.taken[m.id] && S.mainProg >= m.need, back = val(m.back, story), who = ready ? back : (!story.taken[m.id] ? m.giver : null), at = who ? giverPlace(W, who) : null;
+  g.storyMarks = at ? [{ x: at.x, y: at.y - 1.6, k: ready ? '?' : '!' }] : null;
+  if (ready && !back && !g.handingIn && !ui.storyTalkOpen()) { g.handingIn = true; setTimeout(() => { g.handingIn = false; const N2 = storyNow(); if (N2 && N2.m.id === m.id) storyHandIn(m); }, 400); }
+  originsTick(g, P, m, story, g.realDt || 1 / 60, ORIG);
+  g.storyNear = ui.storyTalkOpen() ? null : nearPerson(g, story);
+  // the island's two are met by walking up to them
+  if (g.ashore && !ui.storyTalkOpen() && !(g.ashore.metT > g.time)) { const e = g.earl; if (Math.abs(e.x - JUNE_X) < 0.7 && (who === 'june')) { g.ashore.metT = g.time + 6; storyAt('june'); } }
 }
 // (7.35.0, owner) the Warden Heart's sending: the thing is put 1,500 m off and below him (far past the 500 m radar) and keeps
 // off a while, as after a revive; its own pace is unchanged
@@ -2952,7 +2935,7 @@ function update(dt) {
     if (atDave) g.prompt = "F  Dave's Haul" + (e.inSub ? '   ·   hold F  Leave sub' : '');
     // (3.0.0) the old one trades no more: her things lie on the table below her
     g.oldHover = g.atLure ? null : overTable(e.x, e.y);
-    if (g.oldHover && profile && !g.oldWas) storyAt('table'); g.oldWas = !!g.oldHover; // (7.37.0) at the Old One's table: the story's trades // (6.1.8) at her lure, the lure
+    g.oldWas = !!g.oldHover; // (7.37.0) at the Old One's table: the story's trades // (6.1.8) at her lure, the lure
     if (g.oldHover) {
       const st = oldStock(profile), H = g.oldHover;
       if (H.kind === 'item') { const it = st.items[H.i]; g.prompt = it ? `F  Look at the ${ITEMS[it.id].name}` : ''; }
@@ -3001,6 +2984,7 @@ function update(dt) {
         deed(DEED_CALM.plant, 'The coral takes hold.');
       }
     } else g.plant = 0;
+    if (pressed.has('f-tap') && g.storyNear && !ui.storyTalkOpen()) { pressed.delete('f-tap'); storyAt(g.storyNear.who); } // (8.2.0) a person of the story, within reach
     if (pressed.has('f-tap') && g.oldHover) showOldCard(g.oldHover);
     else if (pressed.has('f-tap') && g.atLure) showOldShop();
     else if (pressed.has('f-tap') && atDave) { if (!ui.daveTalkOpen() && !ui.storyTalkOpen() && !storyAt('dave')) ui.daveTalk(); } // (6.5.4) he speaks at his door first; (7.37.0) the story first, when Dave has some
@@ -4036,7 +4020,7 @@ function stageAt(depth, o = {}) {
     tlv(P, 'tHull'); P.tlv.tHull = o.hull ?? 99; /* o.hull: which sub (0 the first .. the deepest by default) */ const sub = g.sub; applySub(sub, P); sub.x = e.x; sub.y = depth; sub.vx = sub.vy = 0; sub.docked = false; sub.imploded = false; sub.o2 = sub.o2V; if (sub.hull !== undefined) sub.hull = 1; sub.lightsOn = o.lamp !== false; e.inSub = true; e.x = sub.x; e.y = sub.y; }
   return { x: e.x, y: e.y, suit: wornInst(P, 'suit') && wornInst(P, 'suit').id, sub: o.sub ? g.sub.ratedV : 0 };
 }
-window.__earl = { xp: (n) => giveXp(n), /* (8.1.0) tests give experience */ stage: (d, o) => stageAt(d, o), storyAt: (w) => storyAt(w), /* (7.37.0) tests play the story */ applyKit: () => g && applyKit(g.earl, profile), /* (7.38.0) tests put gear on */ die: (c, k) => die(c, k), get g() { return g; }, get touch() { return touch; }, get profile() { return profile; }, set profile(p) { profile = p; }, newProfile, startRun, renderer, SPECIES_BY_ID, ui, step: (dt) => update(dt), keys, pressed, hud, leaveSub: () => leaveSub(), boardDeck: () => boardDeck(), tapFish: (x, y) => tapFish(x, y), say: (t, at) => say(t, at) };
+window.__earl = { main: () => (profile ? QUEST_MAIN[questsOf(profile).main] || null : null), claim: () => ui.h.onQuestClaim('main'), place: (id) => placer(g.world, id), quest: (t, d) => { const c = questEvent(profile, t, d); saveProfile(profile); return c; }, gun: (c) => gunTap(g, c), /* (8.2.0) tests play Origins */ xp: (n) => giveXp(n), /* (8.1.0) tests give experience */ stage: (d, o) => stageAt(d, o), storyAt: (w) => storyAt(w), /* (7.37.0) tests play the story */ applyKit: () => g && applyKit(g.earl, profile), /* (7.38.0) tests put gear on */ die: (c, k) => die(c, k), get g() { return g; }, get touch() { return touch; }, get profile() { return profile; }, set profile(p) { profile = p; }, newProfile, startRun, renderer, SPECIES_BY_ID, ui, step: (dt) => update(dt), keys, pressed, hud, leaveSub: () => leaveSub(), boardDeck: () => boardDeck(), tapFish: (x, y) => tapFish(x, y), say: (t, at) => say(t, at) };
 
 // leaving the page: whatever has changed is written to the slot at once
 function saveNow() { if (!profile) return; if (g.mode === 'play') syncProfile(); saveProfile(profile); flushSave(); }

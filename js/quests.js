@@ -41,7 +41,7 @@ export const MAIN = [
   // board teaches the dive, the live catch and the trap, and the first-time lessons teach the trawl, chamber and air tank
   { id: 'done', text: 'Basics learned', help: 'The board pays cash. The rest of the sea is yours to find.', need: 0, on: null, pay: 0, gift: 'split' },
   // (7.37.0, owner) then the story, "Margaret's Lost Friend" (js/story.js), a step at a time
-  ...STORY.map((st) => ({ need: 1, ...st })),
+  ...STORY.map((st) => ({ need: 1, pay: 0, ...st, textFn: typeof st.text === 'function' ? st.text : null, helpFn: typeof st.help === 'function' ? st.help : null, text: typeof st.text === 'function' ? st.text({}) : st.text, help: typeof st.help === 'function' ? st.help({}) : st.help })), // (8.2.0) Origins: a step's words may follow what he has done (main.js sets them as it goes)
 ];
 const MAIN_I = Object.fromEntries(MAIN.map((m, i) => [m.id, i]));
 const ALIAS = { swim: 'firstfish', observe: 'firstfish', net: 'firstfish' }; // (4.3.4) learned('net'): the first-fish step
@@ -232,6 +232,7 @@ export function questEvent(P, type, data = {}) {
   }
   // (7.37.0) the story's own events: a photo from deep enough, a kind caught alive
   if (st && st.on === 'photoDeep' && type === 'photo' && (data.depth || 0) >= st.d) changed = mark(S, st, (S.seen[st.id] || 0) + 1) || changed;
+  if (st && st.on === 'catchSp' && type === 'catch' && data.alive !== false && (st.sids || []).includes(data.id)) changed = mark(S, st, 1) || changed; // (8.2.0) one named animal, alive
   if (st && st.on === 'catchGroup' && type === 'catch' && data.alive && GROUPS[st.g] && SPECIES_BY_ID[data.id] && GROUPS[st.g].test(SPECIES_BY_ID[data.id])) changed = mark(S, st, 1) || changed;
   changed = follow(S) || changed;
   // the board (it opens once the tutorial is over)
@@ -276,6 +277,8 @@ export function questTick(g, P) {
     const me = e.inSub ? g.sub : e, ent = g.entity, story = storyOf(P);
     if (st.on === 'cash') ch = mark(S, st, Math.floor(P.cash || 0)) || ch;
     if (st.on === 'visit') { const L = storyPlace(g.world, st.place); if (L && Math.hypot(me.x - L.x, me.y - L.y) < L.r && me.y >= L.deep) ch = mark(S, st, 1) || ch; }
+    if (st.on === 'flag' && story[st.flag]) ch = mark(S, st, 1) || ch; // (8.2.0) something that happened (js/origins.js)
+    if (st.on === 'depth') ch = mark(S, st, Math.floor(Math.max(me.y, story.deepest || 0))) || ch;
     if (st.on === 'liveFrom' && g.subTank.some((s) => s.safe && s.cond > 0.05 && (s.from || 0) >= st.d)) ch = mark(S, st, 1) || ch;
     if (st.on === 'marked' && ent && ent.marked) ch = mark(S, st, 1) || ch;
     if (st.on === 'markedLive') { if (ent && ent.marked && !story.wasMarked) { story.wasMarked = true; ch = true; } if (story.wasMarked && g.aboard) ch = mark(S, st, 1) || ch; }
