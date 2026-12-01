@@ -472,10 +472,35 @@ export const POCKETS_BY_LV = [0, 2, 5, 10, 20];
 export function pocketsBonus(P) { const K = kitOf(P); let n = 0; for (const u of Object.values(K.on)) { const q = u && instOf(P, u); if (!q) continue; for (const [k, l] of q.sk || []) if (k === 'pockets') n += POCKETS_BY_LV[Math.min(4, l)] || 0; } return n; }
 // (5.15.3) a suit's line on its card says what it actually does, short and its own (hand-written lines had grown alike:
 // "pressure barely matters", "pressure hardly reaches him"): its depth, then what sets it apart
+// (7.35.0, owner) every suit its own health, a trade like everything else on it. The rarity sets the band (common 20-100,
+// uncommon 80-250, rare 200-500, exotic 400-800, legendary 950-1,030); inside it the kind of suit sets the place (a skin
+// carries least, then wet, rebreather, dry, chain mail, and a hardsuit most), turning a bite adds, and the better its air
+// the less health it gives (a rebreather that makes the air last is light and thin; armour costs breath). The starter
+// wetsuit is the floor (20); no two suits share a figure. The legends are set by hand: the Old One's skin the armour of the
+// game (1,030), the Abyssal Hide the best air and the least of the three (950)
+function suitHealthAll() {
+  const BAND = { common: [20, 100], uncommon: [80, 250], rare: [200, 500], exotic: [400, 800], legendary: [950, 1030], mythical: [1100, 1300] };
+  const HAND = { wet: 20, oldskin: 1030, hagmantle: 985, abyssalhide: 950 };
+  const ARCH = { skin: 0.05, wet: 0.25, rebreather: 0.32, dry: 0.5, mail: 0.66, hard: 0.8 };
+  const archOf = (it) => { const n = (it.id + ' ' + it.name).toLowerCase();
+    if (/chain|armour|mail|mesh/.test(n)) return 'mail'; if (it.arch && ARCH[it.arch] != null) return it.arch;
+    if (/hard|diving dress|skafandro|canvas suit|bathysphere 1934/.test(n)) return 'hard'; if (/rebreather|saturation|aquanaut|sealab|habitat/.test(n)) return 'rebreather';
+    if (/skin|woollens/.test(n)) return 'skin'; if (/wetsuit/.test(n)) return 'wet'; return 'dry'; };
+  const suits = Object.values(ITEMS).filter((it) => it.kind === 'suit'), mean = {}, pr = {};
+  for (const it of suits) { const r = it.rarity; (mean[r] = mean[r] || []).push(it.air || 1); (pr[r] = pr[r] || []).push(it.press || 0); }
+  const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length, used = new Set();
+  for (const it of suits.sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    if (it.health != null) { used.add(it.health); continue; }
+    if (HAND[it.id] != null) { it.health = HAND[it.id]; used.add(it.health); continue; }
+    const [lo, hi] = BAND[it.rarity] || BAND.common, r = it.rarity, pLo = Math.min(...pr[r]), pHi = Math.max(...pr[r]);
+    let k = ARCH[archOf(it)] + (it.bite ? 0.1 : 0) + ((it.air || 1) - avg(mean[r])) * 1.6 + (pHi > pLo ? ((it.press || 0) - pLo) / (pHi - pLo) - 0.5 : 0) * 0.14 + (it.warm ? 0.03 : 0);
+    k = Math.max(0, Math.min(1, k)); let v = Math.round((lo + 5 + k * (hi - lo - 10)) / 5) * 5;
+    v = Math.max(lo, Math.min(hi, v)); for (let d = 1; used.has(v) || v < lo || v > hi; d++) v += (d % 2 ? 5 * d : -5 * d); /* never two the same, never out of the band */
+    it.health = v; used.add(v); }
+}
+suitHealthAll();
 for (const it of Object.values(ITEMS)) {
   if (it.kind !== 'suit') continue;
-  // (7.11.4, PLAN_HEALTH) a suit's health set here once (health.js suitHealth reads it): by rarity, a little more the deeper it is rated
-  if (it.health == null) it.health = it.id === 'wet' ? 20 : Math.round(({ common: 20, uncommon: 60, rare: 150, exotic: 320, legendary: 800, mythical: 1200 }[it.rarity] || 20) * (0.8 + 0.4 * Math.min(1, (it.press || 0) / 1300)) / 10) * 10;
   const bits = [`Safe to ${it.press} m`, `${it.health} health`];
   if (it.air < 1) bits.push(`air lasts ×${+(1 / it.air).toFixed(2)}`);
   if (it.bite) bits.push('turns a bite'); if (it.warm) bits.push('keeps out the cold'); if (it.quiet) bits.push('no bubbles');

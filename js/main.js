@@ -2373,7 +2373,7 @@ function revive(kind) {
   e.o2 = e.o2Max * 0.3; g.noAir = 0; g.injury = 0; if (g.health) { g.health.hp = g.health.max * 0.5; g.health.bleedT = 0; g.health.stunT = 0; } g.kill = null; e.vx = e.vy = 0;
   const safe = (e.pressStart || 300) - 5; if (e.y > safe) e.y = Math.max(2, safe); // not straight back under the pressure that killed him
   if (sub.imploded || kind === 'implode') { sub.imploded = false; g.imploded = false; sub.failing = null; sub.hull = 1; sub.docked = false; sub.x = clamp(e.x + 9, SEA_X0 + 6, 4960); sub.y = Math.max(2, Math.min(e.y, g.world.floorAt(sub.x) - 3)); }
-  if (ent) { ent.faceLock = null; ent.placeFar(e, 1000); if (ent.goAway) ent.goAway(e.x, e.y, ent.band(g)[0], 30); } // (7.7.2, owner) it is gone from beside him: back at the radar's edge, 1,000 m off and below, and it keeps off a while; the mark stays
+  if (ent) { ent.faceLock = null; ent.placeFar(e, 1000); if (ent.goAway) ent.goAway(e.x, e.y, ent.band(g)[0], 30); } // (7.7.2, owner) it is gone from beside him: 1,000 m off and below (7.35.0: off the 500 m radar; the escape no shorter), and it keeps off a while; the mark stays
   g.rebirthT = 3; g.wake = { t: 0, eaten: false, plain: true }; ui.closeAll && ui.closeAll(); audio.ready && audio.drop && audio.drop();
 }
 function die(cause, kind = 'normal', declined = false) {
@@ -2474,7 +2474,10 @@ function currentAbility() { const q = profile && wornInst(profile, 'ability'); c
 // scroll has as many uses as it has charges, or one when it is ready with none: a Warden Heart with one charge,
 // ready or not, is one use
 function coolAfter(P, secs) { P.abilMinAt = Date.now() + MIN_CD * 1000; /* (7.6.47, owner) 15 s at least, charges or not */ const q = wornInst(P, 'ability'), was = g && g.prevReadyAt; if (g) g.prevReadyAt = 0;
-  if (q && q.load > 0) { q.load--; P.abilReadyAt = was && was > Date.now() ? was : Date.now() + secs * 1000; } else P.abilReadyAt = Date.now() + secs * 1000; }
+  // (7.35.0, owner) a loaded charge starts no cooldown at all, on every slot (only the 15 s floor): before, a charge spent
+  // with no cooldown already running started the full one, so the button showed it. With none left the cooldown runs as
+  // before, and it gives one use back at most (charges themselves come back only out of the dive: growCharges)
+  if (q && q.load > 0) { q.load--; P.abilReadyAt = was && was > Date.now() ? was : 0; } else P.abilReadyAt = Date.now() + secs * 1000; }
 function useAbility() {
   const A = currentAbility(), why = whyNot(g, profile, A);
   // (7.4.9, owner) cooling down: the wait can be skipped with pearls (abilities.js skipCost)
@@ -2520,13 +2523,19 @@ function useAbility() {
   if (A.echo) { g.echoT = A.dur; g.echoLv = A.echo; g.echoAt = g.time; g.echoSweep = 0; const m0 = g.earl.inSub ? g.sub : g.earl; g.echoKey = Math.random(); g.echoC = g.fauna.echoContacts(m0.x, m0.y, ECHO[Math.min(4, A.echo)].r, [0, 3, 6, 9, 12][Math.min(4, A.echo)], [0, 0, 0.12, 0.15, 0.18][Math.min(4, A.echo)]).filter((C) => echoHears(A.echo, C.rk, g.echoKey + ':' + C.x.toFixed(1))); } // (7.6.30, owner) far contacts by the sea's own rules // (5.16.0) the screen-wide sweep (render.js), then the marks on the radar (hud.js)
   if (A.tide) { // (7.4.15) The Last Tide: any time. In red water as Tidewarden; marked, the mark washed off; else only its light and air
     const red = g.bloodT > 0 || (g.fx && (g.fx.redTint || 0) > 0.03) || (g.entity && g.entity.dist < 160 && (g.entity.marked || g.entity.state === 'hunt' || g.entity.state === 'stalk'));
-    if (red || !A.any) g.tideFx = { t: 0 };
-    else if (g.entity && g.entity.marked) { g.entity.marked = false; g.markWashFx = { t: 0 }; hud.toast('The mark is washed off you', 'note'); }
+    if (red || !A.any) g.tideFx = { t: 0, warp: !!A.any };
+    // (7.35.0, owner) the Warden Heart, every use, anywhere: the mark is washed off and the thing is sent far away (in red
+    // water after the blue wave has held it a moment; otherwise at once, unseen)
+    if (A.any && g.entity) { const ent = g.entity, had = ent.marked; ent.marked = false; if (had) { g.markWashFx = { t: 0 }; hud.toast('The mark is washed off you', 'note'); }
+      if (!red) wardAway(ent); }
   }
 }
 // (7.4.15, owner) every mythical, as it fires: 10 s of at least Flare+ light, at least Sprint+ speed and air coming back
 // (+5 % a second up to +50 %, none lost meanwhile); a burst of embers off him. Whalesong: its deep call, and light
 // washing over the screen
+// (7.35.0, owner) the Warden Heart's sending: the thing is put 1,500 m off and below him (far past the 500 m radar) and keeps
+// off a while, as after a revive; its own pace is unchanged
+function wardAway(ent) { const m = g.earl.inSub ? g.sub : g.earl; ent.faceLock = null; ent.state = 'search'; ent.attn = 0; ent.placeFar(m, 1500); if (ent.goAway) ent.goAway(m.x, m.y, ent.band(g)[0], 60); }
 function mythFire(A) {
   g.mythT = MYTH.t; g.mythAir = 0; g.mythFx = { t: 0 };
   if (A.song) { g.songFx = { t: 0 }; audio.ready && audio.whalesong && audio.whalesong(); }
@@ -2574,7 +2583,7 @@ function callFish(A) {
 }
 function bloodmoon(A) { // the water to blood; the thing just past the radar's reach, marking him, hunting him
   const e = g.earl, ent = g.entity; g.bloodT = A.dur; g.echoT = A.dur; g.echoLv = 2; // (7.6.7) the radar's marks only, no sweep drawn across the water
-  if (ent) { ent.placeFar(g.earl.inSub ? g.sub : e, 1000); ent.marked = true; ent.state = 'search'; ent.lastX = e.x; ent.lastY = e.y; ent.attn = 1; } // (7.7.2, owner) it comes from the edge of the radar, 1,000 m off, from below: never beside him
+  if (ent) { ent.placeFar(g.earl.inSub ? g.sub : e, 750); ent.marked = true; ent.state = 'search'; ent.lastX = e.x; ent.lastY = e.y; ent.attn = 1; } // (7.35.0, owner) it comes from 750 m off, just past the 500 m radar, from below: never beside him
   hud.toast("It's here. Catch what you can.", 'warn'); audio.ready && audio.scare && audio.scare();
 }
 // (7.6.7, owner) every skill opens with a burst: a lens of light rolling out from him, bending the water as it passes, by
@@ -2588,7 +2597,7 @@ function fireBurst(A) {
   (g.bursts || (g.bursts = [])).push({ t: 0, x: m.x, y: m.y, tier: A.tier, fam: A.fam || '', ...B });
   if (g.bursts.length > 3) g.bursts.shift();
   if (A.tier === 'mythical') { g.radarRipple = { t: 0 };
-    const ent = g.entity; if (ent && !A.blood && !g.kill && !ent.frozen && !(ent.sleepT > 0) && ent.dist >= 100 && ent.dist <= 1000) { /* (7.7.2) on the radar: now its 1,000 m */
+    const ent = g.entity; if (ent && !A.blood && !g.kill && !ent.frozen && !(ent.sleepT > 0) && ent.dist >= 100 && ent.dist <= 500) { /* (7.35.0) on the radar: now its 500 m; the throw stays 200 m */
       const dx = ent.x - m.x, dy = ent.y - m.y, d = Math.hypot(dx, dy) || 1, k = (d + 200) / d;
       ent.x = m.x + dx * k; ent.y = clamp(m.y + dy * k * 0.5, 40, g.world.floorAt(ent.x) - 10); ent.vx = 0; ent.vy = 0; ent.dist = d + 200;
       if (ent.state === 'hunt' || ent.state === 'charge') ent.state = 'search'; g.pushFx = { t: 0, x: ent.x, y: ent.y }; } }
@@ -2724,7 +2733,7 @@ function tickAbility(dt) {
     else { g.abilOutK = Math.max(0, (g.abilOutK ?? 1) - dt / 1.5); g.abilLight = g.abilLightHold; if (g.abilOutK <= 0) { g.abilLightHold = L0; g.abilLight = L0; g.abilOutK = 1; } } }
   { const lh = !!(anyW((D) => D.light >= 2) && (g.lightFade ?? 1) > 0.5); if (document.documentElement.classList.contains('lighthouse') !== lh) document.documentElement.classList.toggle('lighthouse', lh); } /* (5.16.0) Lighthouse: the HUD comes to life */
   g.netRange = gear(profile, 'net').range || 1.2; g.wardOn = anyW((D) => D.ward && !D.tide); // (7.3.0) these two had slipped into the comment above: the Lighthouse never kept hunters off
-  { g.chargeTick = (g.chargeTick || 0) - (g.realDt || dt); if (g.chargeTick <= 0 && profile) { g.chargeTick = 1; if (growCharges(kitOf(profile).items, Date.now(), new Set([kitOf(profile).on.ability, kitOf(profile).on.ability2, kitOf(profile).on.ability3].filter(Boolean)))) { saveProfile(profile); ui.inventoryOpen && ui.inventoryOpen() && ui.renderInventory(); } } } // (7.6.30, owner) charges grow by themselves
+  { g.chargeTick = (g.chargeTick || 0) - (g.realDt || dt); if (g.chargeTick <= 0 && profile) { g.chargeTick = 1; if (growCharges(kitOf(profile).items, Date.now(), atSurface() ? new Set([kitOf(profile).on.ability, kitOf(profile).on.ability2, kitOf(profile).on.ability3].filter(Boolean)) : new Set())) /* (7.35.0, owner) only out of the dive: in the water every scroll's clock holds, as one in the locker does */ { saveProfile(profile); ui.inventoryOpen && ui.inventoryOpen() && ui.renderInventory(); } } } // (7.6.30, owner) charges grow by themselves
   if (g.echoT > 0) g.echoT = Math.max(0, g.echoT - dt);
   // (7.6.70, owner) the echo keeps listening as he moves: every couple of seconds, once he has gone a quarter of its reach
   // from where it last listened, it finds what is round him now and lets go of what is far behind (it found them once)
@@ -2747,7 +2756,7 @@ function tickAbility(dt) {
     // (entity.js flee); the red goes out of the water with it. It is never taken off the map
     if (ent && !T.sent) { ent.frozen = T.t < 1.2; ent.tideBlue = Math.min(1, T.t / 1.2); }
     if (T.t >= 1.2 && g.bloodT > 2) g.bloodT = 2; /* (7.7.2, owner) the blue wave ends Bloodmoon's red too (it fades out over 2 s) */
-    if (T.t >= 1.2 && !T.sent && ent) { T.sent = true; ent.frozen = false; ent.flee = { t: 0 }; ent.marked = false; if (g.kill) { /* in its jaws: it lets go */ } }
+    if (T.t >= 1.2 && !T.sent && ent) { T.sent = true; ent.frozen = false; ent.marked = false; if (T.warp) { ent.tideBlue = 0; wardAway(ent); } else ent.flee = { t: 0 }; }
     if (T.t >= 4.2) g.tideFx = null; }
 }
 

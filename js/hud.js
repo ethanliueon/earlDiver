@@ -592,7 +592,7 @@ e.inSub ? [
           else { ctx.strokeStyle = 'rgba(120,112,92,0.35)'; ctx.lineWidth = 1.4 * u; ctx.beginPath(); ctx.arc(x, y, rb, a2, a1); ctx.stroke(); } }
         ctx.restore(); }
       const cut = a.abil && this.chipCut; if (cut) { ctx.save(); ctx.beginPath(); ctx.rect(x - r * 3, y - r * 3, r * 6, r * 6); ctx.arc(cut.x, cut.y, cut.r, 0, TAU); ctx.clip('evenodd'); } // (7.6.15) the ring stops at the chip
-      if (a.abil) { const cd0 = cooldownLeft(P), mn0 = minLeft(P), cdl = Math.max(cd0, mn0), tot = cd0 >= mn0 ? (AB.dur || 0) + (AB.cd || 0) : MIN_CD; // (7.6.47) the 15 s floor shows as a cooldown too
+      if (a.abil) { const cd0 = (AB.loaded > 0) ? 0 : cooldownLeft(P) /* (7.35.0, owner) with charges only the short wait shows */, mn0 = minLeft(P), cdl = Math.max(cd0, mn0), tot = cd0 >= mn0 ? (AB.dur || 0) + (AB.cd || 0) : MIN_CD; // (7.6.47) the 15 s floor shows as a cooldown too
         if (ABS.activeT > 0) { const rr = r * 0.82; ctx.strokeStyle = 'rgba(4,6,6,0.35)'; ctx.lineWidth = 4.4 * u; ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.stroke(); /* its dark track */ ctx.strokeStyle = 'rgba(214,206,182,0.5)'; /* (7.6.71, owner) one bone ring for every rarity, thick and quiet, set inside the rim: the button keeps its size and touches nothing beside it */ ctx.lineWidth = 3.4 * u; ctx.beginPath(); ctx.arc(x, y, rr, -Math.PI / 2, -Math.PI / 2 + TAU * (ABS.activeT / Math.max(0.01, ABS.maxT))); ctx.stroke(); }
         else if (cdl > 0 && tot > 0 && !(AB.charges && ABS.charges > 0)) { ctx.fillStyle = 'rgba(4,6,6,0.6)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r * 0.92, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, cdl / tot)); ctx.closePath(); ctx.fill();
           // (5.16.0) a small painted hourglass and the time left in the middle of the greyed coin ("7h 42m", "38s")
@@ -1121,8 +1121,8 @@ e.inSub ? [
     const sg = ctx.createConicGradient ? ctx.createConicGradient(this.sweep - 1.1, rcx, rcy) : null;
     if (sg) { sg.addColorStop(0, 'rgba(160,200,120,0)'); sg.addColorStop(0.17, 'rgba(160,200,120,0.3)'); sg.addColorStop(0.175, 'rgba(160,200,120,0)'); ctx.fillStyle = sg; ctx.fillRect(rcx - rr, rcy - rr, rr * 2, rr * 2);
       ctx.strokeStyle = 'rgba(196,226,150,0.65)'; ctx.lineWidth = 1.6 * s; ctx.beginPath(); ctx.moveTo(rcx, rcy); ctx.lineTo(rcx + Math.cos(this.sweep) * rr, rcy + Math.sin(this.sweep) * rr); ctx.stroke(); }
-    // (7.6.30, owner) the radar's range: 200 m, drawn out to 1,000 m while an Echo skill runs (eased both ways, never a jump)
-    { const want = 1000; this.radarRange = this.radarRange || 1000; /* (7.7.2, owner) the radar reaches 1,000 m: the thing shows at its edge long before it is near */ this.radarRange += (want - this.radarRange) * Math.min(1, dt * 2.5); }
+    // (7.35.0, owner) the radar's range: 500 m, always (Echo searches its share of it)
+    { const want = 500; this.radarRange = this.radarRange || 500; /* (7.35.0, owner) the radar reaches 500 m (7.7.2: 1,000); the thing's own pace is unchanged */ this.radarRange += (want - this.radarRange) * Math.min(1, dt * 2.5); }
     const RR = this.radarRange;
     // his traps: small amber marks where their lines are
     for (const tr of g.traps || []) {
@@ -1135,7 +1135,7 @@ e.inSub ? [
     // 80 %, Whalesong 100 %) for the exotics and legendaries there (the real ones about and the far contacts the ping found,
     // main.js echoContacts), each a plain dot: one bone colour for Echo and Echo+, exotics purple and legendaries amber from
     // Fathom up. Nothing round them
-    if (g.echoT > 0) { const al = Math.min(1, g.echoT / 1.5), lv = Math.max(1, Math.min(4, g.echoLv || 1)), reach = ECHO[lv].r, split = lv >= 3; /* (7.7.2, owner) 200, 500, 750, 1,000 m, and only the share it hears */
+    if (g.echoT > 0) { const al = Math.min(1, g.echoT / 1.5), lv = Math.max(1, Math.min(4, g.echoLv || 1)), reach = ECHO[lv].r, split = lv >= 3; /* (7.35.0, owner) 100, 250, 375, 500 m (half of 7.7.2's), and only the share it hears */
       // (7.9.22, owner) as a real radar shows a contact: where the sweep last found it, fading until it comes round again
       // (as the thing's own blip), and smaller than the thing's mark
       const mem = this.echoMem || (this.echoMem = new Map()), live = new Set();

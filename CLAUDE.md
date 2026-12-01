@@ -1331,6 +1331,17 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   exact places (no pixel rounding: they snapped). The glow switch is half again as large, its gaps matched to the lamp's.
   **The lamp's angle is measured from his body** and the right finger turns it by how far it moves (relative, no snap to
   the finger: main.js `g.lampOff`). The depth figure rolls each digit in its own clipped window, never over its neighbours.
+- (7.35.0, owner) **Charges**: a loaded charge starts no cooldown, on every slot: the button shows only the 15 s wait (main.js
+  coolAfter; before, a charge spent with no cooldown running started the full one). Charges come back only out of the dive
+  (at the surface, aboard, or with the game closed: growCharges is handed no worn scrolls in the water, so their clocks
+  hold); with none left in a dive the cooldown runs and gives one use back. **The radar is 500 m** (Echo's reach halved: 100 /
+  250 / 375 / 500 m); a Heart still throws the thing 200 m when it is on the radar; Bloodmoon puts it 750 m off; a revive
+  still 1,000 m; its own pace is unchanged. **The Warden Heart** works anywhere: every use washes the mark off and sends the
+  thing 1,500 m away (in red water after the blue wave holds it; main.js wardAway). **Every suit its own health** (items.js
+  suitHealthAll): rarity sets the band (common 20-100, uncommon 80-250, rare 200-500, exotic 400-800, legendary 950-1,030),
+  the kind of suit the place in it (skin least, then wet, rebreather, dry, chain mail, hardsuit most), a bite adds, better
+  air gives less health; no two alike; Skin of the Old One 1,030, Hagfish Mantle 985, Abyssal Hide 950. Damage figures
+  were not re-tuned to the larger health: a mid-game diver is two to three times as hard to kill as before.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
