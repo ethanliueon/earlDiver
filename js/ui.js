@@ -50,6 +50,7 @@ import { TankRoom, sizeK, seaAt } from './tankroom.js'; // (sizeK: an animal's d
 import { lockerTexture } from './textures.js';
 import { gaugeFace, gaugeNeedle, gaugeGlass } from './gauge_art.js';
 import { daveTalkPlate } from './dave_art.js';
+import { STORY_IDS, PEOPLE, storyOf } from './story.js'; // (7.37.0)
 import { ChestReveal, chestsOf, oddsText, chestPicture, chestOddsHtml, CHESTS } from './chests.js';
 import { petsHtml, petStars, storeHtml, eventsHtml, calWeek, testHtml, giftWait, hms, shopTabs } from './store.js';
 import { scrollsHtml, coinsHtml, packsHtml, shelfOf, restock, shelfPrice, COIN_OFFERS, COIN_DEAL, takeDeal, dealTaken, RESTOCK_PEARLS, scrollSellPearls } from './shelf.js'; // (7.6.2)
@@ -779,8 +780,11 @@ export class UI {
           ${nbar(Math.min(v, mark), mark, `${f(Math.min(v, mark))} / ${f(mark)} ${a.unit}`)}${ready ? `<button data-q="ach|${a.id}">Claim</button>` : ''}</div>`; }
     } else if (m) {
       const ok = S.mainProg >= m.need;
-      html += `<h3>Log</h3><div class="qs-q main${ok ? ' ready' : ''}"><div class="qs-t"><b>${m.text}</b><span>${m.help}</span>${m.need > 1 ? bar(S.mainProg, m.need) : ''}</div>
-        <div class="qs-pay">${rewardHtml(m)}${ok ? `<button data-q="claim|main">Claim</button>` : ''}</div></div>`;
+      // (7.37.0) a story step: whom it was taken from or is handed back to, never a Claim button (it is handed to a person)
+      const sto = STORY_IDS.has(m.id), taken = sto && storyOf(P).taken[m.id], who = (k) => (PEOPLE[k] || {}).name || '';
+      const t0 = sto && !taken ? (m.giver === 'table' ? "At the Old One's table" : `${who(m.giver)} has a job for you`) : m.text, h0 = sto && !taken ? (m.giver === 'kade' ? 'Station 7, on the seamount.' : m.giver === 'dave' ? "Dave's Haul, about 1,200 m." : m.giver === 'table' ? 'The cave in the west wall, about 1,800 m.' : 'In the cabin of the Margaret.') : m.help;
+      html += `<h3>${sto ? 'Margaret\'s Lost Friend' : 'Log'}</h3><div class="qs-q main${ok ? ' ready' : ''}"><div class="qs-t"><b>${t0}</b><span>${h0}</span>${m.need > 1 && (!sto || taken) ? bar(Math.min(S.mainProg, m.need), m.need) : ''}</div>
+        <div class="qs-pay">${sto ? (ok && m.back ? `<span class="qs-back">Back to ${who(m.back)}</span>` : '') : rewardHtml(m) + (ok ? `<button data-q="claim|main">Claim</button>` : '')}</div></div>`;
     }
     const footAt = qt === 'ach' ? -1 : html.length; html += `</div><div class="qs-pg r"><h3>The board</h3>`;
     // (4.3.0) during the tutorial the board waits, so one step at a time is all there is to claim
@@ -1901,6 +1905,39 @@ export class UI {
     el.querySelector('.dt-box').onclick = (ev) => { if (ev.target.closest('button')) return; this.dtNext(); };
   }
   daveTalkOpen() { const el = document.getElementById('davetalk'); return !!el && !el.hidden; }
+  // (7.37.0, owner) the story's people speak on Dave's plate: their own portrait baked into it (cached per person), the
+  // lines typed in letter by letter, Continue between them; the last line carries the step's own word ("Take the job") or,
+  // once, a choice of two. o: { who, portrait (a data URL), lines: [...], end: [label, fn] | null, choice: [[label, fn],
+  // [label, fn]] | null }. The world goes on behind it, as with Dave
+  storyTalk(o) {
+    let el = document.getElementById('storytalk');
+    if (!el) { el = document.createElement('section'); el.id = 'storytalk'; el.hidden = true; el.innerHTML = '<div class="dt-box"><b class="dt-name"></b><p class="dt-line"></p><div class="dt-acts"><button class="dt-cont">Continue ›</button><button class="dt-a"></button><button class="dt-b"></button></div></div>'; document.body.appendChild(el); this.stPlates = {}; }
+    const bx = el.querySelector('.dt-box'), setPlate = (url) => { bx.classList.add('painted'); bx.style.setProperty('--dt-plate', `url(${url.url})`); bx.style.setProperty('--dt-left', (url.textLeft * 100).toFixed(1) + '%'); bx.style.setProperty('--dt-top', (url.top * 100).toFixed(1) + '%'); };
+    if (this.stPlates[o.who]) setPlate(this.stPlates[o.who]); else if (o.portrait) { bx.classList.remove('painted'); const im = new Image(); im.onload = () => { const P = daveTalkPlate(1640, 700, im); this.stPlates[o.who] = P; setPlate(P); }; im.src = o.portrait; }
+    el.querySelector('.dt-name').textContent = o.who;
+    const p = el.querySelector('.dt-line'), cont = el.querySelector('.dt-cont'), A = el.querySelector('.dt-a'), B = el.querySelector('.dt-b');
+    const lines = o.lines.slice(); let k = 0, i = 0, line = lines[0]; clearInterval(this.stT); clearTimeout(this.stN); el.hidden = false;
+    const close = () => { el.hidden = true; clearInterval(this.stT); clearTimeout(this.stN); };
+    const acts = o.choice || (o.end ? [o.end] : [['Leave', () => {}]]);
+    A.textContent = acts[0][0]; A.onclick = () => { close(); acts[0][1](); };
+    B.hidden = true; if (acts[1]) { B.textContent = acts[1][0]; B.onclick = () => { close(); acts[1][1](); }; }
+    const buttons = () => { const last = k >= lines.length - 1; cont.hidden = last; A.hidden = !last; B.hidden = !last || !acts[1]; };
+    const lay = () => { p.innerHTML = line.split('').map((c) => `<span class="ch">${c === ' ' ? ' ' : c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(''); return p.querySelectorAll('.ch'); };
+    const type = () => { clearInterval(this.stT); i = 0; p.style.opacity = 1; buttons(); const L = lay(); this.stT = setInterval(() => { for (let n = 0; n < 2 && i < L.length; n++) L[i++].classList.add('on'); if (i >= L.length) clearInterval(this.stT); }, 22); };
+    const next = () => { if (k >= lines.length - 1) return; k++; line = lines[k]; p.style.transition = 'opacity 0.25s'; p.style.opacity = 0; setTimeout(type, 260); };
+    const tap = () => { if (i < line.length) { clearInterval(this.stT); p.querySelectorAll('.ch').forEach((c) => c.classList.add('on')); i = line.length; } else next(); };
+    cont.onclick = tap; bx.onclick = (ev) => { if (ev.target.closest('button')) return; tap(); };
+    type();
+  }
+  storyTalkOpen() { const el = document.getElementById('storytalk'); return !!el && !el.hidden; }
+  // (7.37.0, owner) a chapter's card: its number and name over the scene for three seconds, in the game's own letters,
+  // easing in and out (no box); the world goes on under it and nothing waits for it
+  chapterCard(num, name) {
+    let el = document.getElementById('chaptercard');
+    if (!el) { el = document.createElement('div'); el.id = 'chaptercard'; el.style.cssText = 'position:fixed;left:0;right:0;top:34%;text-align:center;pointer-events:none;z-index:9200;opacity:0;transition:opacity 0.9s ease;font-family:"Barlow Semi Condensed",sans-serif;color:#e6dcc0;text-shadow:0 2px 10px rgba(0,0,0,0.8)'; el.innerHTML = '<div class="cc-n" style="font-weight:500;font-size:15px;letter-spacing:0.5em;opacity:0.8"></div><div class="cc-t" style="font-weight:600;font-size:34px;letter-spacing:0.18em;margin-top:4px"></div>'; document.body.appendChild(el); }
+    el.querySelector('.cc-n').textContent = num; el.querySelector('.cc-t').textContent = name.toUpperCase();
+    clearTimeout(this.ccT); el.style.opacity = '0'; requestAnimationFrame(() => { el.style.opacity = '1'; }); this.ccT = setTimeout(() => { el.style.opacity = '0'; }, 3200);
+  }
   toggleDave(force) {
     const el = $('dave'), open = force === undefined ? el.hidden : force;
     if (!open && this.catalogOpen && this.catalogOpen()) this.toggleCatalog(false); // (5.10.1) his shop is the catalogue in his colours: closing Dave closes it

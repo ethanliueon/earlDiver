@@ -139,19 +139,17 @@ export function drawPlate(hud, ctx, g, u, dt, opts) {
       ctx.beginPath(); ctx.moveTo(sx + w - 0.4 * u, sy); ctx.lineTo(sx + w + 1.6 * u, sy - 1.6 * u); ctx.lineTo(sx + w + 1.6 * u, sy + 1.6 * u); ctx.closePath(); ctx.fill(); ctx.restore(); } /* the tail fin */
     fig(`${Math.round(hi * 100)} %`, ym); }
   else { const Hh = g.health, [a0, b0, a1, b1] = PLATE.hp, ym = Y((b0 + b1) / 2), f = Hh ? clamp(Hh.hp / Math.max(1, Hh.max), 0, 1) : 1;
-    const mg = Math.min(1, g.mendGlow || 0), tint = Hh && Hh.poisonT > 0 ? [104, 118, 52] : Hh && Hh.bleedT > 0 ? [110, 30, 24] : null; // (7.9.15) poison sickly green, a bleed darker
+    const mg = Math.min(1, g.mendGlow || 0), stun = Hh && Hh.stunT > 0, tint = Hh && Hh.poisonT > 0 ? [104, 118, 52] : Hh && Hh.bleedT > 0 ? [110, 30, 24] : stun ? [120, 116, 106] : null; // (7.9.15) poison sickly green, a bleed darker; (7.37.0) stunned, greyed
     bar(ctx, X(a0), Y(b0), X(a1), Y(b1), f, 'bar_hp', tint, tint ? 0.85 : 0);
     if (mg > 0) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.4 * mg * (0.7 + 0.3 * Math.sin(g.time * 3)); ctx.fillStyle = 'rgb(220,150,120)'; ctx.fillRect(X(a0), Y(b0), (X(a1) - X(a0)) * f, Y(b1) - Y(b0)); ctx.restore(); } // (7.11.4) a health skill running: the rope warms
+    if (Hh) statusFx(ctx, g, Hh, X(a0), Y(b0), X(a1), Y(b1), f, u);
     heart(ym); fig(Hh ? Math.ceil(Hh.hp).toLocaleString('en-US') : '', ym); }
   // ---- the level in the tail ("Lv" is painted), a very small experience bar under it; a new level glows a moment ----
   { const [lx, ly] = PLATE.lv, up = g.lvlUpAt != null ? clamp(1 - (g.time - g.lvlUpAt) / 3, 0, 1) : 0, n = String(g.lvl || 1);
     ctx.save(); ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = '#ece4cc'; ctx.shadowColor = up > 0 ? `rgba(239,232,210,${0.9 * up})` : 'rgba(0,0,0,0.6)'; ctx.shadowBlur = (up > 0 ? 12 * up : 2) * u;
     ctx.font = `700 ${48 * K}px ${HUDF}`; ctx.fillText(n, X(lx), Y(ly)); ctx.restore();
     const [q0, r0, q1, r1] = PLATE.xp; ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(X(q0), Y(r0), X(q1) - X(q0), Y(r1) - Y(r0)); ctx.fillStyle = '#d8ccaa'; ctx.fillRect(X(q0), Y(r0), (X(q1) - X(q0)) * clamp(g.xpF || 0, 0, 1), Y(r1) - Y(r0)); }
-  // what ails him, small, after the tail (bleeding, poisoned, stunned)
-  { const Hh = g.health; if (Hh) { const tags = []; if (g.dragged) tags.push('Dragged'); /* (7.11.0) a squid holds him */ if (Hh.bleedT > 0) tags.push('Bleeding'); if (Hh.poisonT > 0) tags.push('Poisoned'); if (Hh.stunT > 0) tags.push('Stunned');
-    if (tags.length) { ctx.save(); ctx.font = `600 ${8.5 * u}px ${HUDF}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = '#f0a090'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 3 * u;
-      tags.forEach((t, i) => ctx.fillText(t, X(PLATE.status[0]) + 4 * u, Y(PLATE.status[1]) + (i - (tags.length - 1) / 2) * 11 * u)); ctx.restore(); } } }
+  // (7.37.0, owner) what ails him is shown on the health bar itself (statusFx), never as words or symbols beside it
   // ---- the name along the lower jaw, letter by letter round the porthole ----
   { const nm = String((P && P.name) || '').toUpperCase() /* (7.6.49) no stand-in name: the diver's own or none */, [rr, a0] = PLATE.name, rad = rr * K, step = 0.135; let a = (a0 * Math.PI / 180) + step * (nm.length - 1) / 2;
     ctx.save(); ctx.font = `600 ${24 * K}px ${HUDF}`; ctx.fillStyle = 'rgba(226,218,196,0.9)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 1.5 * u;
@@ -167,4 +165,24 @@ export function drawPlate(hud, ctx, g, u, dt, opts) {
   opts.plus(X(PLATE.plus2[0]), rowY, 'pearlshop', QR);
   const pearlAt = { x: X(PLATE.pearl[0]), y: rowY, r: PLATE.pearlR * K };
   return { x0, y0, K, R, cx, cy, bottom: Y(PLATE.h - 8), right: X(PLATE.w), rowY, sumEnd: X(PLATE.sum[0]) + sumW, pearlAt, countX: X(PLATE.count[0]), countY: Y(PLATE.count[1]), sumFont: sumF };
+}
+// (7.37.0, owner: "all the status effects like a health bar thing ... poison turning the health bar green and bubbling
+// effects; no status-effect symbols on screen") each ailment worked into the bar's own rope, inside its groove: poison
+// small bubbles rising through the green fill; bleeding dark drops gathering under the bar and falling away; stunned a
+// slow dull band crossing the greyed fill; dragged dark streaks pulled along it. Quiet, slow, never flickering
+function statusFx(ctx, g, H, x0, y0, x1, y1, f, u) {
+  const t = g.time || 0, w = x1 - x0, h = y1 - y0, fw = w * f;
+  const hash = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0 - h * 1.5, w, h * 4); ctx.clip();
+  if (H.poisonT > 0) { ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, fw, h); ctx.clip(); // bubbles inside the fill, each its own pace
+    for (let i = 0; i < 9; i++) { const ph = (t * (0.35 + hash(i) * 0.4) + hash(i + 9)) % 1, bx = x0 + fw * hash(i + 20) + Math.sin(t * 2 + i) * 1.2 * u, by = y1 - ph * h * 1.1, r = (0.6 + hash(i + 30) * 0.9) * u;
+      ctx.strokeStyle = `rgba(214,226,150,${(0.55 * (1 - ph)).toFixed(3)})`; ctx.lineWidth = Math.max(0.6, 0.5 * u); ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.restore(); }
+  if (H.bleedT > 0) for (let i = 0; i < 3; i++) { const ph = (t * 0.45 + i / 3 + hash(i) * 0.2) % 1, dx = x0 + Math.min(fw, w) * (0.2 + 0.3 * i + hash(i + 5) * 0.1); if (dx > x0 + fw) continue; // a drop swells under the bar, stretches and falls
+    const grow = Math.min(1, ph / 0.55), fall = Math.max(0, (ph - 0.55) / 0.45), dy = y1 + fall * fall * 7 * u, rr = (0.7 + 0.8 * grow) * u, a = 0.85 * (1 - fall);
+    ctx.fillStyle = `rgba(96,16,12,${a.toFixed(3)})`; ctx.beginPath(); ctx.moveTo(dx, dy - rr * (1.6 + fall * 1.5)); ctx.quadraticCurveTo(dx + rr, dy - rr * 0.2, dx, dy + rr); ctx.quadraticCurveTo(dx - rr, dy - rr * 0.2, dx, dy - rr * (1.6 + fall * 1.5)); ctx.fill(); }
+  if (H.stunT > 0) { const bx = x0 + ((t * 0.5) % 1.4 - 0.2) * w; const gr = ctx.createLinearGradient(bx - w * 0.15, 0, bx + w * 0.15, 0); gr.addColorStop(0, 'rgba(20,20,18,0)'); gr.addColorStop(0.5, 'rgba(20,20,18,0.35)'); gr.addColorStop(1, 'rgba(20,20,18,0)'); ctx.fillStyle = gr; ctx.fillRect(x0, y0, fw, h); } // a dull band crossing it
+  if (g.dragged) { ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, fw, h); ctx.clip(); ctx.strokeStyle = 'rgba(16,12,10,0.4)'; ctx.lineWidth = Math.max(1, 0.7 * u);
+    for (let i = 0; i < 7; i++) { const sx = x0 + (((hash(i) - t * 0.18) % 1) + 1) % 1 * w, len = (4 + hash(i + 3) * 6) * u; ctx.beginPath(); ctx.moveTo(sx, y0 + h * (0.3 + 0.4 * hash(i + 7))); ctx.lineTo(sx + len, y0 + h * (0.3 + 0.4 * hash(i + 7))); ctx.stroke(); } ctx.restore(); } // streaks pulled along it
+  ctx.restore();
 }

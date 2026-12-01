@@ -10,6 +10,7 @@ import { usualDepth } from './fauna.js';
 import { money, SUBS } from './economy.js';
 import { canTakeLive, liveValue, rarityOf, LEGENDARY } from './specimens.js';
 import { kitOf, ITEMS } from './items.js';
+import { STORY, STORY_IDS, storyPlace, storyOf } from './story.js'; // (7.37.0) the main quest line after the tutorial
 
 // (4.3.0) a thing he paid for (marked when it is bought; a tutorial gift, like the flick net, is not)
 const paidFor = (it) => !!(it && it.paid);
@@ -39,6 +40,8 @@ export const MAIN = [
   // (6.8.0) the basics after the sub trip (60 m, air, trawl, chamber, surfacing, aquarium, trap) left the Log: the first
   // board teaches the dive, the live catch and the trap, and the first-time lessons teach the trawl, chamber and air tank
   { id: 'done', text: 'Basics learned', help: 'The board pays cash. The rest of the sea is yours to find.', need: 0, on: null, pay: 0, gift: 'split' },
+  // (7.37.0, owner) then the story, "Margaret's Lost Friend" (js/story.js), a step at a time
+  ...STORY.map((st) => ({ need: 1, ...st })),
 ];
 const MAIN_I = Object.fromEntries(MAIN.map((m, i) => [m.id, i]));
 const ALIAS = { swim: 'firstfish', observe: 'firstfish', net: 'firstfish' }; // (4.3.4) learned('net'): the first-fish step
@@ -218,7 +221,8 @@ export function questEvent(P, type, data = {}) {
   const S = Q(P);
   let changed = false;
   // (4.3.0) the main line: only the step it is on. One thing done finishes one step, never the ones after it
-  const st = MAIN[S.main];
+  let st = MAIN[S.main];
+  if (st && STORY_IDS.has(st.id) && !storyOf(P).taken[st.id]) st = null; // (7.37.0) a story step counts only once taken from its giver
   if (st && st.on === type && st.on !== 'subDepth') changed = mark(S, st, (S.seen[st.id] || 0) + (data.n || 1)) || changed;
   // (4.3.4) the first fish: observing it, and catching it (which counts as having looked at it too); the surface
   // is read in questTick
@@ -226,6 +230,9 @@ export function questEvent(P, type, data = {}) {
     if (type === 'observe' && !S.seen.ff_obs) { S.seen.ff_reach = 1; S.seen.ff_obs = 1; changed = true; }
     if (type === 'catch' && !S.seen.ff_catch) { S.seen.ff_reach = 1; S.seen.ff_obs = 1; S.seen.ff_catch = 1; changed = true; }
   }
+  // (7.37.0) the story's own events: a photo from deep enough, a kind caught alive
+  if (st && st.on === 'photoDeep' && type === 'photo' && (data.depth || 0) >= st.d) changed = mark(S, st, (S.seen[st.id] || 0) + 1) || changed;
+  if (st && st.on === 'catchGroup' && type === 'catch' && data.alive && GROUPS[st.g] && SPECIES_BY_ID[data.id] && GROUPS[st.g].test(SPECIES_BY_ID[data.id])) changed = mark(S, st, 1) || changed;
   changed = follow(S) || changed;
   // the board (it opens once the tutorial is over)
   if (tutorialOn(P)) return changed;
@@ -253,6 +260,8 @@ export function questTick(g, P) {
   // (4.3.0) only the step the Log is on ('bought' comes as an event, from the purchase itself)
   for (let i = S.main; i <= S.main && i < MAIN.length; i++) {
     const st = MAIN[i]; if (!st.on || (S.seen[st.id] || 0) >= st.need) continue;
+    if (STORY_IDS.has(st.id) && !storyOf(P).taken[st.id]) continue; // (7.37.0) not taken yet
+    if (st.on === 'none') { ch = mark(S, st, 1) || ch; continue; } // (7.37.0) only a hand-in: done once taken
     if (st.on === 'wear' && Object.values(K.on).some((u) => paidFor(u && K.items.find((q) => q.u === u)))) ch = mark(S, st, 1) || ch;
     if (st.on === 'subDepth' && e.inSub) ch = mark(S, st, Math.floor(g.sub.y)) || ch;
     if (st.on === 'subAlive' && (g.subTank.some((s) => s.cond > 0.3) || g.subTank.length && g.sub.y < 3)) ch = mark(S, st, 1) || ch;
@@ -263,6 +272,15 @@ export function questTick(g, P) {
     }
     if (st.on === 'surfaceSafe' && g.subTank.some((s) => s.safe && s.cond > 0.05)) ch = mark(S, st, 1) || ch;
     if (st.on === 'aquarium' && P.aquarium && Object.keys(P.aquarium.display || {}).length) ch = mark(S, st, 1) || ch;
+    // (7.37.0) the story's checks, read off the game
+    const me = e.inSub ? g.sub : e, ent = g.entity, story = storyOf(P);
+    if (st.on === 'cash') ch = mark(S, st, Math.floor(P.cash || 0)) || ch;
+    if (st.on === 'visit') { const L = storyPlace(g.world, st.place); if (L && Math.hypot(me.x - L.x, me.y - L.y) < L.r && me.y >= L.deep) ch = mark(S, st, 1) || ch; }
+    if (st.on === 'liveFrom' && g.subTank.some((s) => s.safe && s.cond > 0.05 && (s.from || 0) >= st.d)) ch = mark(S, st, 1) || ch;
+    if (st.on === 'marked' && ent && ent.marked) ch = mark(S, st, 1) || ch;
+    if (st.on === 'markedLive') { if (ent && ent.marked && !story.wasMarked) { story.wasMarked = true; ch = true; } if (story.wasMarked && g.aboard) ch = mark(S, st, 1) || ch; }
+    if (st.on === 'aboard' && g.aboard) ch = mark(S, st, 1) || ch;
+    if (st.on === 'lead' && story.ended) ch = mark(S, st, 1) || ch;
   }
   // (4.8.0) the board's challenges read off the game: a depth reached, every chamber full
   if (!tutorialOn(P)) for (const q of S.board) {
@@ -276,10 +294,12 @@ export function questTick(g, P) {
 // claim: the main step (moves the line on) or a board quest (replaced at once by a new one)
 export function claim(P, which) {
   const S = Q(P);
-  if (which === 'main') {
+  if (which === 'main' || which === 'story') {
     const m = MAIN[S.main]; if (!m || S.mainProg < m.need) return null;
+    if (m.pay < 0 && (P.cash || 0) < -m.pay) return null; // (7.37.0) a payment: only with the money in hand
+    if (STORY_IDS.has(m.id) && which !== 'story') return null; // (7.37.0) a story step is handed to a person, never claimed from the Log
     S.main++; S.mainProg = 0; S.done++; follow(S); // the next step: already done, if he has done it
-    return { pay: m.pay, gift: m.gift || null, kit: m.kit || null, text: m.text, pearls: TUT_IDS.has(m.id) ? 5 : 15 }; // (7.6.2, owner) pearls with every Log step
+    return { pay: m.pay, gift: m.gift || null, kit: m.kit || null, text: m.text, pearls: TUT_IDS.has(m.id) ? 5 : 15, get: m.get || null, next: MAIN[S.main] || null }; // (7.6.2, owner) pearls with every Log step
   }
   if (tutorialOn(P)) return null; // (4.3.0) the board opens after the tutorial
   const i = S.board.findIndex((q) => q.key === which); if (i < 0) return null;
@@ -289,7 +309,7 @@ export function claim(P, which) {
 }
 // (7.6.2, owner) a board quest's pearls, 5 to 15, more for the bigger jobs ($100 5, $10,000 9, $1 million 13)
 export const questPearls = (pay) => Math.max(5, Math.min(15, Math.round(2 * Math.log10(Math.max(10, pay || 0))) + 1));
-export const readyCount = (P) => { const S = Q(P), m = MAIN[S.main]; return (m && m.on && S.mainProg >= m.need ? 1 : 0) + (m && !m.on ? 1 : 0) + (tutorialOn(P) ? 0 : S.board.filter((q) => q.prog >= q.n && !q.claimed).length); };
+export const readyCount = (P) => { const S = Q(P), m = MAIN[S.main]; return (m && m.on && !STORY_IDS.has(m.id) && S.mainProg >= m.need ? 1 : 0) + (m && !m.on ? 1 : 0) + (tutorialOn(P) ? 0 : S.board.filter((q) => q.prog >= q.n && !q.claimed).length); };
 // (4.3.0) the guided tutorial is running (the first six steps of the Log, until it hands over)
 export const TUT_IDS = new Set(['firstfish', 'sell', 'buy', 'wear', 'subtrip']); // (6.6.0) the sub trip ends the tutorial
 export function tutorialOn(P) { if (!P || P.tut !== 'on') return false; const m = MAIN[Q(P).main]; return !!m && TUT_IDS.has(m.id); }

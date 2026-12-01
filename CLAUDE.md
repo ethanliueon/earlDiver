@@ -266,6 +266,26 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   Image caches are bounded. Nothing behind a panel is drawn at a lower rate; paused, the still world is held. The owner
   has said lag is not the concern for now (7.27.0); `?fps` shows where a frame's time goes.
 
+### The story (7.37.0; docs/PLAN_STORY.md)
+- **"Margaret's Lost Friend"**, after the tutorial (js/story.js, quests.js MAIN after 'done'): 21 steps in five
+  chapters. People live in places (Margaret in the cabin, Kade at Station 7, Dave at his Haul, the Old One's table);
+  a step is taken from its giver on their talk plate ("Take the job") and handed back to whoever it names; the Log only
+  says what and to whom, never Claim. A bone "!" over a giver with a job, "?" over one waiting for something
+  (render.js drawStoryPlaces, main.js storyTick g.storyMarks). Kade also calls on the radio. Chapter cards (ui.js
+  chapterCard). Places: June's guideline into the deep wreck and her tin's glint, Kade's survey beacon by the whale fall,
+  the cage under Station 7. Steps that need him marked never wait on luck (3 min below 500 m and it notices him); dying
+  after the beacon sends him back to reset it. **The ending's choice** (owner): close the cage for Kade ($3,000,000, Pryce
+  confirms it, Margaret's contempt) or leave the door open (Station 7 goes dark; June's lamp, a helmet, and a radio token
+  for the island's old set, the keeper's: the way to the second world, a future update). Both point at the second world.
+- **The people are the owner's painted cast** (tools/people_src/cast_sheet.webp cut by tools/cut_people.py into
+  assets/people): Margaret, Kade, the keeper, Ellis, June, Tomás, Pryce, on Dave's talk plate (ui.js storyTalk). Dave
+  keeps his own drawing. Each one's outfit is in the plan.
+- Tests: window.__earl.storyAt(who) plays a person; the scratchpad's lab/story2.cjs plays the whole story (argument 0
+  Kade's ending, 1 June's).
+- **Status effects are on the health bar only** (hud_plate.js statusFx; no words or symbols): poison green with bubbles
+  rising, bleeding dark with drops falling from it, stunned greyed with a dull band crossing it, dragged with streaks
+  pulled along it.
+
 ### Sound
 - Ambient on iOS (follows the silent switch, never "now playing"). No breathing or noise from Earl.
 

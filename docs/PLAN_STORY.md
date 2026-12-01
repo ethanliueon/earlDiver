@@ -42,6 +42,23 @@ of people of that age and trade (looked up first, as with the animals), and as a
 - **The Old One.** Does not speak. Its table says what it wants by what it lays out (as today).
 - **The thing.** Never explained. Kade's file hints it came from somewhere else (the alien world's hook, left closed).
 
+### The cast as painted (owner, after the plan: assets/people, cut by tools/cut_people.py from his sheet)
+The portraits are the owner's own painted cast; his full-length sheet sets each one's whole outfit:
+- **Margaret:** dark hair in a low bun (short and with glasses on the full-length sheet); a cream roll-neck under a navy
+  jacket, a belted navy trench coat over it on deck, gloves. (She reads younger than the 58 first planned; age dropped.)
+- **Victor Kade:** dark swept hair; black tactical gear: a high-collared jacket with the station's 7 in a ring, a vest,
+  a belt of pouches, gloves, knee pads, boots (glasses on the full-length sheet).
+- **The keeper:** grey hair; an olive field jacket over a navy cable-knit, dark trousers, boots, a hand in his pocket.
+  Keeps the old radio on the island; tells him what June's token does.
+- **Ellis:** Station 7's technician: a pale grey work shirt with patches over a dark undershirt, cargo trousers, knee
+  pads, gloves. Runs the station's shop after June's ending.
+- **June Harrow:** red hair in a bun, freckles; a belted maroon jacket with a high collar, black trousers, boots. Seen
+  only on her photograph.
+- **Tomás:** Kade's replacement diver, young; an olive jacket over a dark shirt, cargo trousers, knee pads. Met at the
+  station in chapter IV.
+- **Aldous Pryce:** "the money": balding, glasses; a pale lab coat with an ID badge, shirt and tie. Confirms Kade's three
+  million on that ending, and hints at the water further out.
+
 ## 3. The places
 
 - **The Margaret (home).** Margaret is drawn at the cabin's chart table (a new figure in cabin.js; she looks up when he
@@ -136,6 +153,14 @@ Lines are what appears on the plate, one box each. Steps are numbered; "back to"
 21. **Margaret:** "Station 7 went quiet an hour ago. Lights, radio, everything." / "Nobody's going down to look." /
     "June's lamp is yours. She'd want it used." Chapter card: the end. Reward: June's lamp as a unique legendary helmet
     lamp (see helmets), the depth record pearls, and Margaret's two mugs on the table from then on.
+
+### The ending's choice (owner, after the plan)
+At the station's door, marked, the thing behind him, June's lamp lit: Kade on the radio ("Come under the platform. The
+cage is open... Three million. Or you can be stupid. Your choice, diver."). **Close the cage**: Kade pays $3,000,000 and
+promises "work, further out"; Margaret: "He wired you three million... She'd be ashamed of you. So am I. The cage was empty
+by morning." **Leave the door open**: Station 7 goes dark; Margaret gives June's lamp (a unique helmet) and **a radio
+token** from its battery case, which tunes the old radio on the island to "wherever that thing came from": the way to the
+second world in a future update. Either way the end points at the second world.
 
 ### Idle lines (a visit with nothing new; one line, rotating)
 - Margaret: "Sell it or tank it, don't stand there dripping." / "You've been deeper than she ever went." (after 3,400 m)

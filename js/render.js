@@ -659,6 +659,7 @@ export class Renderer {
     { const L = g.world.lip; if (L && x1 > L.x0 && x0 < L.x1 && y1 > L.y0 && y0 < L.y1) { ctx.save(); ctx.beginPath(); L.poly.forEach((p, i) => (i ? ctx.lineTo(S(p.x), Sy(p.y)) : ctx.moveTo(S(p.x), Sy(p.y)))); ctx.closePath(); ctx.clip(); this.paintWallSeabed(ctx, S, Sy, ppm, L.x0 - 1, L.x1 + 1, L.y0 - 1, L.y1, true); ctx.restore(); } } // (7.8.1) the wall's overhanging lip: the same seabed as the wall
     for (const rk of g.world.rocks) if (rk.kind !== 'oldone' && !rk.hidden && rk.x1 > x0 && rk.x0 < x1 && rk.y1 > y0 && rk.y0 < y1 && visible((rk.x0 + rk.x1) / 2, (rk.y0 + rk.y1) / 2, Math.max(rk.x1 - rk.x0, rk.y1 - rk.y0) * 0.6)) { if ((rk.x0 + rk.x1) / 2 < SEA_X0 + 16 && this.cliffIm && this.cliffIm.ok) this.drawCliffRock(ctx, rk, S, Sy, ppm); else this.drawRock(ctx, rk, S, Sy, ppm); } // (7.9.21, owner) a rock at the headland's foot is the headland's own stone
     this.drawDeepPlaces(g, ctx, S, Sy, ppm, t, inView);
+    this.drawStoryPlaces(g, ctx, S, Sy, ppm, t, inView); // (7.37.0) the main quest's things in the world
     // statics on the floor
     const glowPts = [], orgPts = this.orgPts = []; this.extraLights = [];
     if (AREA2_OPEN && x1 > SIGN.x - 6 && x0 < KEEPER.x + 6) this.drawEdgeKeeper(g, ctx, S, Sy, ppm, t); // (7.8.0)
@@ -3651,6 +3652,50 @@ export class Renderer {
     ctx.drawImage(C.c, C.ox * k, C.oy * k, C.cw * k, C.ch * k);
     ctx.restore();
   }
+  // (7.37.0, owner) the main quest's things in the world (docs/PLAN_STORY.md, the places), drawn in the world pass so the
+  // water's light falls on them: June's guideline still tied into the deep wreck (and, while her tin is there, its glint in
+  // the hatch); Kade's survey beacon on the plain by the whale fall (a tripod sunk in the ooze, a battery drum with the
+  // station's 7, a transducer dome, a slow red pinger); the cage hanging under Station 7's deck on its chains (its door
+  // shut after the end); and the marks over whoever has something for him: a bone "!" (a job) or "?" (a job to hand back)
+  drawStoryPlaces(g, ctx, S, Sy, ppm, t, inView) {
+    const W = g.world, P = g.profile, story = (P && P.story) || {};
+    const rope = (pts, w, col) => { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, ppm * w); ctx.lineCap = 'round'; ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(S(x), Sy(y)) : ctx.moveTo(S(x), Sy(y)))); ctx.stroke(); };
+    // June's line: from a cleat on the wreck's rail down into its torn hatch, sagging, furred with growth
+    const wk = W.wrecks && W.wrecks[1];
+    if (wk && inView(wk.x, wk.y, 40)) { const a = [wk.x - wk.len * 0.18, wk.y - 6.2], b = [wk.x + 1.5, wk.y - 2.2], pts = [];
+      for (let i = 0; i <= 16; i++) { const u = i / 16; pts.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + Math.sin(u * Math.PI) * 1.4 + Math.sin(u * 9 + t * 0.3) * 0.04]); }
+      rope(pts, 0.07, 'rgba(30,28,22,0.9)'); rope(pts, 0.04, 'rgba(170,160,132,0.85)');
+      for (let i = 2; i < 16; i += 3) { const [px, py] = pts[i]; ctx.fillStyle = 'rgba(120,112,86,0.6)'; ctx.fillRect(S(px) - 1, Sy(py) - 1, 2, 3); } // growth on it
+      ctx.fillStyle = 'rgba(40,36,28,0.95)'; ctx.fillRect(S(a[0]) - ppm * 0.18, Sy(a[1]) - ppm * 0.06, ppm * 0.36, ppm * 0.14); // the cleat
+      if (P && P.quests && !story.tin && !story.tag && !story.ended) { const k = 0.55 + 0.45 * Math.sin(t * 1.3); ctx.fillStyle = `rgba(214,206,180,${(0.5 * k).toFixed(3)})`; ctx.beginPath(); ctx.moveTo(S(b[0]) - ppm * 0.25, Sy(b[1]) + ppm * 0.1); ctx.lineTo(S(b[0]) + ppm * 0.25, Sy(b[1]) - ppm * 0.02); ctx.lineTo(S(b[0]) + ppm * 0.18, Sy(b[1]) + ppm * 0.08); ctx.closePath(); ctx.fill(); } } // the tin's edge catching the lamp
+    // Kade's beacon
+    if (W.whaleFall) { const bx = W.whaleFall.x - 30, by = W.floorAt(bx) + 0.25;
+      if (inView(bx, by, 20)) { const X = (dx) => S(bx + dx), Y = (dy) => Sy(by + dy), m = ppm;
+        ctx.lineCap = 'round'; ctx.strokeStyle = '#2a2a26'; ctx.lineWidth = Math.max(1.5, m * 0.12);
+        for (const [fx, tx] of [[-1.3, -0.35], [1.4, 0.35], [0.2, 0.05]]) { ctx.beginPath(); ctx.moveTo(X(fx), Y(0)); ctx.lineTo(X(tx), Y(-1.9)); ctx.stroke(); } // three legs, sunk in the ooze
+        ctx.strokeStyle = 'rgba(150,146,130,0.35)'; ctx.lineWidth = Math.max(1, m * 0.04); ctx.beginPath(); ctx.moveTo(X(-1.3) + 1, Y(0)); ctx.lineTo(X(-0.35) + 1, Y(-1.9)); ctx.stroke();
+        const dg = ctx.createLinearGradient(X(-0.6), 0, X(0.6), 0); dg.addColorStop(0, '#24262a'); dg.addColorStop(0.45, '#5a5c58'); dg.addColorStop(1, '#2a2c2e');
+        ctx.fillStyle = dg; ctx.fillRect(X(-0.55), Y(-3.1), m * 1.1, m * 1.3); // the battery drum
+        ctx.fillStyle = 'rgba(16,16,16,0.8)'; ctx.fillRect(X(-0.55), Y(-2.65), m * 1.1, m * 0.06); ctx.fillRect(X(-0.55), Y(-2.15), m * 1.1, m * 0.06); // its bands
+        ctx.fillStyle = 'rgba(110,60,30,0.5)'; for (let i = 0; i < 4; i++) ctx.fillRect(X(-0.45 + i * 0.27), Y(-2.6), m * 0.05, m * (0.3 + (i % 2) * 0.35)); // rust weeping
+        ctx.strokeStyle = 'rgba(200,192,170,0.6)'; ctx.lineWidth = Math.max(1, m * 0.035); ctx.beginPath(); ctx.arc(X(0), Y(-2.42), m * 0.17, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(X(-0.07), Y(-2.52)); ctx.lineTo(X(0.08), Y(-2.52)); ctx.lineTo(X(-0.03), Y(-2.3)); ctx.stroke(); // the 7 in its ring
+        const hg = ctx.createRadialGradient(X(-0.1), Y(-3.35), 1, X(0), Y(-3.2), m * 0.45); hg.addColorStop(0, '#8a8c86'); hg.addColorStop(1, '#202224'); ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(X(0), Y(-3.1), m * 0.42, m * 0.32, 0, Math.PI, 0); ctx.fill(); // the transducer dome
+        const on = ((t * 0.5) % 1) < 0.08; ctx.fillStyle = on ? 'rgba(210,60,40,0.95)' : 'rgba(80,24,18,0.9)'; ctx.beginPath(); ctx.arc(X(0.55), Y(-3.25), Math.max(1.5, m * 0.07), 0, TAU); ctx.fill(); /* the pinger, a slow red blink */ } }
+    // the cage under Station 7
+    const St = W.station; if (St && inView(St.x, St.y - 26, 20)) { const X = (dx) => S(St.x + dx), Y = (dy) => Sy(St.y + dy), m = ppm, cx = -7.5, top = -STATION_TOP + 3.6, bot = top + 3.4, hw = 1.5, shut = !!story.ended;
+      rope([[St.x + cx - 1.1, St.y - STATION_TOP], [St.x + cx - 1.0, St.y + top]], 0.05, 'rgba(26,26,24,0.95)'); rope([[St.x + cx + 1.1, St.y - STATION_TOP], [St.x + cx + 1.0, St.y + top]], 0.05, 'rgba(26,26,24,0.95)'); // its chains
+      ctx.fillStyle = 'rgba(8,10,12,0.55)'; ctx.fillRect(X(cx - hw), Y(top), m * hw * 2, m * (bot - top)); // its dark inside
+      ctx.strokeStyle = '#3a3c38'; ctx.lineWidth = Math.max(1.5, m * 0.1); ctx.strokeRect(X(cx - hw), Y(top), m * hw * 2, m * (bot - top)); // its frame
+      ctx.lineWidth = Math.max(1, m * 0.05); ctx.strokeStyle = 'rgba(70,72,66,0.95)'; for (let i = 1; i < 6; i++) { const xx = cx - hw + (hw * 2 * i) / 6; ctx.beginPath(); ctx.moveTo(X(xx), Y(top)); ctx.lineTo(X(xx), Y(bot)); ctx.stroke(); } // its bars
+      ctx.strokeStyle = 'rgba(160,156,140,0.3)'; ctx.lineWidth = Math.max(1, m * 0.03); ctx.beginPath(); ctx.moveTo(X(cx - hw), Y(top) + 1); ctx.lineTo(X(cx + hw), Y(top) + 1); ctx.stroke();
+      ctx.fillStyle = 'rgba(110,60,30,0.45)'; for (let i = 0; i < 5; i++) ctx.fillRect(X(cx - hw + 0.3 + i * 0.55), Y(top), m * 0.04, m * (0.4 + (i % 3) * 0.3)); // rust
+      if (!shut) { ctx.strokeStyle = 'rgba(60,62,58,0.9)'; ctx.lineWidth = Math.max(1, m * 0.06); ctx.beginPath(); ctx.moveTo(X(cx - hw), Y(bot)); ctx.lineTo(X(cx - hw - 1.2), Y(bot + 0.9)); ctx.stroke(); } // its door hanging open beneath
+    }
+    // the marks over the people (main.js storyTick sets g.storyMarks): a bone "!" or "?", easing in and out slowly
+    for (const mk of g.storyMarks || []) { if (!inView(mk.x, mk.y, 10)) continue; const k = 0.75 + 0.25 * Math.sin(t * 1.6), fs = Math.max(14, ppm * 1.3);
+      ctx.save(); ctx.font = `700 ${fs.toFixed(0)}px "Barlow Semi Condensed", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillText(mk.k, S(mk.x) + 1.5, Sy(mk.y) + 2); ctx.fillStyle = `rgba(232,222,196,${k.toFixed(3)})`; ctx.fillText(mk.k, S(mk.x), Sy(mk.y)); ctx.restore(); }
+  }
   drawDeepPlaces(g, ctx, S, Sy, ppm, t, inView) {
     const W = g.world;
     this.escaW = null;
@@ -4495,8 +4540,8 @@ export class Renderer {
       } else this.netLamp = null;
     }
     // (3.0.0) the research station: its windows and dome, cool and white, and the docking light
-    const Sn = g.world.station;
-    if (Sn) { const sx2 = S(Sn.x), sy2 = Sy(Sn.y - STATION_TOP - 2);
+    const Sn = g.world.station, stDark = !!(g.profile && g.profile.story && g.profile.story.ended); // (7.37.0, owner) after the story's end Station 7 is dark: no windows, no docking light
+    if (Sn && !stDark) { const sx2 = S(Sn.x), sy2 = Sy(Sn.y - STATION_TOP - 2);
       if (sx2 > -800 && sx2 < this.W + 800 && sy2 > -800 && sy2 < this.H + 800) {
         radial(S(Sn.x - 5.5), sy2, 8 * ppm, [210, 235, 232], 0.3); radial(S(Sn.x + 4.6), sy2, 7 * ppm, [210, 235, 232], 0.28); radial(sx2, sy2, 5 * ppm, [170, 220, 215], 0.3);
         radial(S(Sn.x + 10), Sy(Sn.y - STATION_TOP - 3.2), 4 * ppm, [255, 200, 110], 0.5); lamps.push({ x: sx2, y: sy2, r: 10 * ppm, a: 0.5 });
@@ -4715,7 +4760,7 @@ export class Renderer {
         ctx.fillStyle = gg; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
       const Dh = g.world.dave, Sn = g.world.station;
       if (Dh) haze(Dh.x, Dh.y - 4, 50, [70, 66, 52], 0.5);
-      if (Sn && Sn.y > 250) haze(Sn.x, Sn.y - STATION_TOP, 50, [50, 70, 74], 0.45);
+      if (Sn && Sn.y > 250 && !(g.profile && g.profile.story && g.profile.story.ended)) haze(Sn.x, Sn.y - STATION_TOP, 50, [50, 70, 74], 0.45); /* (7.37.0) dark after the story ends */
       haze(CAVE.x + 14, CAVE.y, 50, [34, 48, 54], 0.4);
       // (7.0.0) the deep places show themselves faintly, each in its own light: the vents' mouths a dull warm heat, the
       // brine pool a cool sheen on its surface, the whale fall the pale glow of the mats on its bones
