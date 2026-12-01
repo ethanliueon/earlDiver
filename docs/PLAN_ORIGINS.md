@@ -1,210 +1,289 @@
 # Origins: the main quest, planned in full (owner, after 7.38.0; replaces "Margaret's Lost Friend")
 
-Status: a plan. Nothing here is built until the owner says go. Once he does, it is built straight through in the order
-of section 9, without stopping to ask. Where this plan and docs/PLAN_STORY.md disagree, this one holds.
+Status: a plan, second draft (104 steps). Nothing here is built until the owner says go. Once he does, it is built
+straight through in the order of section 10, without stopping to ask. Where this and docs/PLAN_STORY.md disagree, this holds.
 
-The owner's brief, in his words where possible: dialogue that feels natural; a story that is interesting and full of
-twists, not generic; lean on random things (props, ledgers, tins, files) but never lean on detail, nuance or dialogue;
-more back and forth, more return visits, several hours long; all information comes from characters, never from found
-paper; Kade's office is a real place at the cabin's level of complexity and feel; nobody names or explains what it is
-to be followed by the thing; the player's goal is to find out what it is, and what the story gives is where it came from.
+The owner's brief, in his words where possible: dialogue that feels natural; interesting and full of twists, not
+generic; the dry humour and random things of Vampire's Fall: Origins (quests that are unique, dumb, and still gripping);
+lean on random props (no ledgers, tins, files, loose pages) but never lean on detail, nuance or dialogue; more back and
+forth, more return visits; over 100 steps, each about 10-20 minutes with its travel (some shorter), about 20 hours in
+all; all information from characters; Kade's office a real place at the cabin's level of complexity and feel; nobody
+names or explains what it is to be followed; the goal is to find out what the thing is, and what the story gives is
+where it came from.
 
-## 1. What is really going on (for us; the player pieces it together and is never told all of it)
+## 1. What is really going on (for us; the player is never told all of it)
 
-- The thing came into this sea from another water. The old radio set on the island was built to reach that water. It
-  needs a **tuning token**: a brass disc with teeth, the size of a coin. There is one in the world.
-- Three years ago **June Harrow**, Station 7's saturation diver, found the token on the bottom by the whale fall.
-  **Dave** was her bellman. She understood what Kade would do with it and gave it to **Margaret** the night before her
-  last dive. Margaret has had it ever since and has told no one.
-- **Victor Kade** heard the sound years ago. He believes he has an arrangement: he sends it divers, it leaves him be,
-  and when the way opens there is a place for him on the other side. He has not been in the water for three years. He
-  had June's line cut, calmly, when the thing came for her. Whether the thing bargains with anyone is never confirmed.
-- Everyone here who has heard the sound is tied to this water and each believes something different about the other
-  side: Kade a place promised to him, Dave that June is there, the keeper that the voices on his set are people,
-  Margaret that nothing good comes of it. The token is the only way any of them finds out.
-- June may not be dead. The keeper hears a woman on the old set some nights, reading depths. This is the hook for the
-  second world and is not resolved here.
+- The thing came into this sea from another water. The old radio on the island gives only static. With **a thing from
+  the abyss** beside it, a voice can be made out in the static, understood, and its offer to cross accepted.
+- That thing is **an ear stone**: white, leaf-shaped, ridged, its edge scalloped (the owner's photograph of a pair of
+  otoliths), the size of a fist, cold, from something that should not exist. There is one.
+- Three years ago **June Harrow**, Station 7's saturation diver, found it by the whale fall. **Dave** was her bellman.
+  She gave it to **Margaret** the night before her last dive. Margaret has had it ever since, on a cord round her neck.
+- **Victor Kade** heard the sound years ago and has not been in the water for three. He studies the animals that come
+  up wrong (single animals changed by the abyss: a lanternfish a metre long). He believes he has an arrangement with the
+  thing: he sends it divers, it leaves him be, and there is a place for him on the other side. He had June's line cut.
+  Whether the thing bargains with anyone is never confirmed.
+- June may not be dead. The keeper hears a woman in the static some nights, reading depths. Not resolved here.
 
 ## 2. Rules of the telling
 
-- **Nobody names it.** No character says "marked" or explains it. They talk about "the sound", "when you've heard it",
-  "it knows you now". The HUD's own signs stay as they are.
-- **Everything is said by someone.** No notes, files, ledgers or tags. The sources are the people, one recording (June's
-  helmet) and what the player sees happen (lights going out, a bell hauled up, a man at a window).
-- **People talk round things.** No line states the theme. They interrupt themselves, change the subject, answer late.
-- **Each has a habit:**
-  - Margaret answers a different question from the one asked, and gives orders when she means something kind.
-  - Kade offers tea, uses first names, and is never hurried. He is kindest just before he asks for something.
-  - Dave feeds you, talks too much about everything but June, and trails off looking at his radio.
-  - Tomás is young and bored and says more than he should, then asks you not to repeat it.
+- **Nobody names it.** No one says "marked". They say "the sound", "when you've heard it", "it knows you now".
+- **Everything is said by someone**, or seen to happen. The one recording is June's own voice in her helmet.
+- **People talk round things.** No line states the theme. They interrupt themselves and answer late.
+- **Humour comes only from people**, deadpan, about petty and oddly specific things. Nobody is ever funny about the
+  water, the sound or the thing. A dive stays frightening however silly its reason.
+- **Every errand leaves a mark that stays** (section 6). An errand that changes nothing is cut.
+- **Specific jobs.** One named animal or thing, one place, marked on the chart by whoever asks.
+- **Earl never speaks.** He is the straight man; everyone else is odd.
+- **Habits:**
+  - Margaret answers a different question from the one asked and gives orders when she means something kind.
+  - Kade offers tea, uses first names, is never hurried, and is kindest just before he asks for something.
+  - Dave feeds you, talks about everything but June, and trails off looking at his radio.
+  - Tomás is young, bored, says too much, then asks you not to repeat it.
   - Ellis does not look up from the console. Short answers. Ellis is the one who is ashamed.
-  - The keeper speaks slowly and treats the radio as a person.
-- **Specific jobs.** Every job names one animal and one place, and the giver marks the place on the chart (a new rule:
-  until now the chart marked only shops).
-- **A step is taken from a person and brought back to a person**, as now. Earl never speaks.
+  - The keeper speaks slowly and calls the radio "she".
+  - The crab considers June's helmet its property, is unimpressed by everything, and reviews what it is given in one word.
+  - Ossie, on the barge, is a pair of boots and a voice under an awning. He has borrowed something from everyone.
 
 ## 3. The cast and where they are
 
 | Who | Where | Body |
 |---|---|---|
-| Margaret | The cabin's chart table | Standing figure, as now |
-| Victor Kade | His office in Station 7; at night the lower window | Standing figure from the owner's sheet |
+| Margaret | The cabin's chart table; the beach, once, at the end | Standing figure, as now |
+| Victor Kade | His desk in Station 7; at night the lower window | Standing figure from the owner's sheet |
 | Ellis | Station 7's winch console and shop terminal | Standing figure from the sheet |
 | Tomás | The bell's stage at 280 m; swims out to meet the diver | New in-water body: yellow hat with lamps, hot-water suit, umbilical |
 | Dave | His Haul at 1,200 m | His own drawing, as now |
-| June | Her helmet on a ledge at 900 m (her voice); her photograph | The helmet; the photograph from the sheet |
-| Aldous Pryce | A voice on Kade's telephone; in person only in the cage ending | From the sheet |
+| June | Her voice in her helmet; her photograph; perhaps the static | The helmet; the photograph from the sheet |
+| The crab | June's helmet at 900 m, later Kade's teacup beside it | New, small, painted as the animals are |
+| Ossie | The shipyard barge | Boots under an awning; no portrait |
+| Aldous Pryce | A voice on Kade's telephone; in person in the cage ending | From the sheet |
 | The keeper | The radio hut on the island | Standing figure from the sheet |
 | The Old One | Its cave | As now, silent |
 
-Characters with bodies behave: Tomás swims out to meet the diver the first time and leads him to the moon pool (under a
-minute, matching his speed, waiting if he falls behind). When the diver has heard the sound, Station 7's people are
-gone from the water before he arrives.
-
 ## 4. The places
 
-### Station 7's interior (new; the cabin is the standard)
-Entered through a moon pool under the platform, as the cabin is entered by its door. A side view the diver walks along,
-painted and lit the way the cabin is (baked surfaces, a light map, things casting soft shadows). From the pool end to
-the far end:
-- **The wet room:** the moon pool's hatch, dripping suits on hooks, a rack of yellow helmets each with a name tape. One
-  hook has no helmet and its tape has been peeled off.
-- **Ellis's console:** the bell's winch, gauges, the intercom. The station's shop lives on its terminal (as the catalog
-  lives on the cabin's computer).
-- **The specimen tanks:** a wall of them. Each animal brought to Kade is in one from then on, so the room fills up as
-  the story goes.
-- **Kade's desk:** a kettle that is always warm, two cups, a telephone, a wall chart of the seamount with pins. He marks
-  the diver's chart from here.
-- **The lower window:** at the far end, a wide port looking down past the cage into the dark. By day nobody stands at it.
-After the open-door ending: emergency light only, the tanks dark, the far window broken inward.
+- **Station 7's interior** (new; the cabin is the standard). Entered by a moon pool under the platform. A side view the
+  diver walks along, painted and lit as the cabin is. From the pool end: the **wet room** (dripping suits, a rack of
+  yellow helmets with name tapes, one hook empty with its tape peeled off, a visitors' board in chalk); **Ellis's
+  console** (the bell's winch, the cutter's lever under a guard, the intercom, the shop on its terminal); **the tanks**
+  (a wall of them, filling with what he brings); **Kade's desk** (a kettle always warm, two cups, a telephone, a fuse
+  panel behind his chair, a chart of the seamount with pins); **the lower window**, wide, looking down past the cage.
+- **The bell** (new; from the owner's reference photographs): at 280 m on its cable, a white tubular cage round the
+  chamber, gas bottles, coiled umbilicals, a stage below. From far off only a green-blue glow. Not entered; no air.
+- **June's helmet:** a ledge at 900 m under where the bell hung that day. Yellow, on its side, grown over.
+- **The radio hut** (new, small): one room on the island past the palm. The old set, a cot, a chair, no kettle.
+- **Kept:** the cabin, the barge, the east trap buoy, Dave's Haul, the Old One's cave, the cage, the whale fall.
+- **Dropped:** June's tin and the wreck's locker, the tag, Kade's file, the survey beacon.
 
-### The bell (new; from the owner's reference photographs)
-At 280 m beside the station, hanging on its cable: a white tubular cage round the chamber, gas bottles strapped to it,
-umbilicals coiled on its side, a stage hanging below where the diver stands. From far off only a soft green-blue glow;
-the structure shows as he comes close. It cannot be entered and gives no air.
+## 5. The quest: 104 steps in ten stretches
 
-### June's helmet
-A ledge at 900 m, under where the bell hung that day. A yellow helmet on its side, grown over. A hermit crab lives in it
-and pulls in when the lamp finds it. The lamp wakes the helmet's recorder, which plays what it last kept.
+Depth and gear gate the stretches, so the quest pulls ahead of what the diver can reach and he grinds to follow.
+"->" is who he goes back to. Lines in italics show the voice; the full script is written first in the build.
 
-### The radio hut (new, small)
-On the island past the palm. One room: the old set (valves, a brass dial with a toothed socket the size of a coin), a
-cot, a chair. The keeper sits by the set.
-
-### Kept from the present game
-The cabin, Dave's Haul, the Old One's cave, the cage under the station, the whale fall.
-**Dropped:** June's tin and the wreck's locker, the tag, Kade's file, the survey beacon, the cut-cord card.
-
-## 5. The quest, step by step
-
-Sample lines show the voice; the full script is written out as the first step of the build (section 9) to this plan.
-
-### Debt
+### I. Debt (1-10; the surface to 60 m)
 1. **Margaret.** The gear is a loan: $1,000. *"You can stop looking at the boat like that. It floats."* Pay her.
-2. **Margaret.** She marks Station 7 on the chart. *"Kade buys what I can't sell. Take the sub. Don't sign anything."*
-3. **Radio, Kade**, as the sub passes 200 m: *"Is that the Margaret's new diver? Come and say hello. I've just boiled the kettle."*
+2. **Margaret** will not talk without tea and the kettle is dead. Her spare is on the barge. *"He borrowed it in spring."* -> Ossie.
+3. **Ossie** will give it back when he has his 19 mm spanner, which is on the bottom under the barge, 35 m. Find the glint.
+4. **Ossie:** *"That's a seventeen."* The nineteen is under his old skiff, 50 m, marked. Bring it.
+5. **Ossie** hands over the kettle. -> **Margaret** makes tea and drinks hers. *"A mackerel. One. I'm not feeding the navy."*
+6. One Atlantic mackerel, alive. -> **Margaret:** *"That's the smallest one, isn't it."*
+7. **Margaret:** her trap off the east buoy has not been hauled *"since someone left"*. Haul it. In it, a lobster and a
+   diver's glove. She takes the glove and says nothing.
+8. The cabin radio crackles when she leans over it. **Margaret:** tell the keeper to stop calling on the working
+   channel. -> **The keeper**, ashore. *"She's quiet today. Listen."* Static. *"No? ... No."*
+9. **The keeper:** his aerial's stay is fouled with weed, 20 m off the beach. Clear it. The static drops a tone. *"Better. She likes that."*
+10. -> **Margaret:** *"Did he make you listen to it."* She marks Station 7. *"Kade buys what I can't sell. Don't sign anything."*
 
-### Station 7
-4. **Tomás** swims out from the bell's glow to meet him. *"You're real? Thank God. Three weeks in that thing with a
-   heater for company. Come on, I'll show you the way in."* He leads to the moon pool.
-5. **Kade**, at his desk. Tea. *"Victor. Please."* First job: a Lovely Hatchetfish, alive, from the seamount's east
-   face at 320 m. He pins the chart.
-6. **Back to Kade.** It goes into a tank. Ellis pays without looking up. Kade: *"Ellis, say hello."* Ellis: *"Hello."*
-7. **Kade.** A photograph of a vampire squid at 700 m, place marked. On the way out Tomás, from the stage: *"He give you
-   the tea? He gives everyone the tea."*
-8. **Back to Kade.** He looks at the picture a long time. *"Hear anything down there? ... No. Good. Good."*
-9. **Kade.** A new animal found only for this job, at 1,000 m, place marked: **Harrow's lanternfish**. *"Named for a
-   diver of ours. She found the first one."* Where is she now? *"Inland, I think. People move on. More tea?"*
-10. **The sound.** Somewhere on that dive the diver hears it (if it has not happened after three minutes below 500 m on
-    this step, it happens). He comes back to Station 7. **Twist:** the bell has been hauled up, the lights are out, the
-    moon pool's hatch is shut, nobody answers.
-11. **Margaret.** He tells her nothing; she looks at him. *"Eat something."* Then: *"Was the bell up?"* She will not say more.
-12. **Back at the station**, lit again. Kade is delighted and pays three times the rate. *"Low, was it? Like an engine a
-    long way off? Where were you, exactly? Show me on the chart."* Tomás, later, not meeting his eye: *"They tell us to
-    come up when someone's heard it. I didn't ask why. Don't say I said."*
+### II. Station 7 (11-20; to 320 m, the first sub)
+11. The sub below 200 m. **Kade** on the radio: *"Is that the Margaret's new diver? Come and say hello. I've just boiled the kettle."*
+12. **Tomás** swims out of the bell's glow. *"You're real? Thank God. Three weeks with a heater for company."* He leads to the moon pool.
+13. **Ellis**, not looking up: nobody goes past the wet room without signing the board, and the chalk is gone. Tomás has it.
+14. **Tomás** has been drawing on the bell. Chalk for a favour: last Sunday's score. *"Nobody tells me anything down here."* -> Margaret.
+15. **Margaret:** *"How would I know."* Then: *"Two-nil. To whoever he wants."* -> **Tomás:** *"Two-nil? To THEM?"* He gives up the chalk.
+16. Sign the board, under a row of names with one rubbed out. -> **Kade**, at his desk. Tea. *"Victor. Please."*
+17. **Kade:** a Lovely Hatchetfish, alive, from the seamount's east face at 320 m. He pins the chart.
+18. -> **Kade.** It goes in the first tank. Ellis pays. *"Ellis, say hello."* *"Hello."*
+19. **Kade:** his second cup is chipped. The set came off the Margaret, years ago. Would she have the other? -> **Margaret:**
+    *"He can whistle."* She gives it anyway.
+20. -> **Kade:** two cups on the desk. *"She kept it. Well."*
 
-### June
-13. **Margaret**, at last. *"Harrow's lanternfish. He told you that, did he."* June was her friend. She worked for Kade.
-    She marks Dave's Haul. *"He'll feed you. Let him."*
-14. **Dave.** Warm, loud, tinned stew. Talks about the heater, the stew, the fish outside. Not June. He wants company
-    for his tank: a dumbo octopus, alive, place marked.
-15. **Back to Dave.** He is pleased with it for a full minute. Then, to the octopus more than to the diver: *"I was her
-    bellman. You know what that is? One in the water, one in the bell with the line."* **Twist:** June dived from that
-    same bell. He marks the ledge under where it hung.
-16. **June's helmet.** The crab pulls in. The recorder: June to Dave, easy, joking about his cooking, counting off her
-    depth. Then: *"Dave, do you hear that? ... Dave, tell Ellis to bring me up."*
-17. **Back to Dave.** He already knows every word. *"I had the line in my hand. Whole time. It didn't break."* He
-    looks at the radio. *"Ask Ellis who was on the intercom."*
-18. **Ellis**, at the console. Does not look up. *"He asked me. Like asking for the salt."* Then: *"She said she'd
-    found something on the bottom the day before. A brass thing, like a coin with teeth. He went very quiet when she
-    said it."*
+### III. The big ones (21-31; to 1,000 m, the second sub)
+21. **Kade:** a photograph of a vampire squid at 700 m, place marked.
+22. -> **Kade** looks at it a long time. *"Hear anything down there? ... No. Good. Good."*
+23. **Kade:** *"Some of them come up wrong. Too big, mostly. I like to know why."* One lanternfish, a metre long, on the
+    north spur at 1,000 m, marked. Alive.
+24. The dive. It does not run. Its lights are in the wrong order. Bring it up.
+25. -> **Kade** puts his hand flat on the glass. Ellis looks up for the first time.
+26. **Ellis:** a photograph of the surface at noon. Nothing else is said.
+27. -> **Ellis** pins it over the console.
+28. **Kade:** a second wrong one. A hatchetfish the size of a dinner plate, west wall, 800 m, marked.
+29. **The sound**, on that dive (it comes after three minutes below 500 m if it has not). Back at Station 7: the bell
+    hauled up, the lights out, the hatch shut. Nobody answers. **Twist.**
+30. -> **Margaret** looks at him. *"Eat something."* Then: *"Was the bell up?"* Her hand goes to her collar.
+31. The station lit again. **Kade**, delighted, pays three times the rate. *"Low, was it? Like an engine a long way
+    off? Show me on the chart."* **Tomás**, not meeting his eye: *"They tell us to come up when someone's heard it.
+    That's where the last one heard it too. The diver before me. Don't say I said."*
 
-### Kade
-19. **Kade**, warm as ever. A hagfish from the whale fall at 3,300 m, alive, place marked. *"It's a long way down. Take
-    your time."* It is where June found the token.
-20. **The whale fall.** The thing comes close. Getting back up alive is the step.
-21. **Tomás** swims out to meet him. *"He never goes in the water. Three years, Ellis says. And every time one of you
-    hears it he goes down to the big window at night and talks. I thought he was praying."*
-22. **The lower window, at night.** Kade is standing at it. He does not turn round. **Twist:** he is not afraid of it.
-    *"It keeps its word. I keep mine. That's rarer than you'd think."* He wants the brass thing June found. *"There's
-    room for two, where I'm going."* On the telephone, Pryce, who believes it is a specimen.
+### IV. The crab (32-42; 900 m)
+32. -> **Margaret.** June. Her friend. *"That's all you're getting on an empty kettle."* She marks where the bell hung that day.
+33. The ledge at 900 m. A yellow helmet. Something inside: *"Occupied."*
+34. **The crab** heard things. It will discuss them from a better house. A knobbed whelk's shell, from 60 m.
+35. -> **The crab:** *"Draughty."* A moon snail's shell.
+36. -> **The crab:** *"The previous owner is still in it."* Something manufactured. -> **Ossie:** *"My mug? For a crab?
+    ... Is it a big crab?"*
+37. -> **The crab:** *"Tastes of oil. The man with the kettle has a cup."*
+38. Kade's cup, taken from his desk while his back is turned at the tanks. Seen, he only says *"Thirsty?"* and it waits for another visit.
+39. -> **The crab** moves in. The helmet can be lifted. Its recorder: June to Dave, easy, rude about his stew, counting
+    off her depth. Then the battery dies.
+40. **The crab**, from the cup: *"She said a name a lot. Then the rope went past the door. Fast. The long one, from upstairs."*
+41. -> **Kade**, next visit: *"You haven't seen my cup? The good one."* A pause. *"No. No, of course."*
+42. The helmet's battery pack. -> **Ellis** knows it at once, charges it, and says: *"Don't play it in here."*
 
-### The token
-23. **Dave.** *"She had it when she came up. She didn't have it next morning. So who'd she see that night?"*
-24. **The keeper**, on the island (Dave marks it). He shows the empty socket. *"She's been missing her tooth a long
-    while."* He hears a woman on the set some nights, reading depths. *"Ask whoever June trusted."*
-25. **Margaret.** *"I don't know what you're talking about. Have you checked the oil?"* She sets a price on the
-    conversation: June's lamp, which the Old One keeps.
-26. **The Old One.** The lamp for a legendary animal of its choosing, alive.
-27. **Back to Margaret** with the lamp. She holds it a long time and still does not give up the token. *"It won't come
-    into that light. She worked that out. Take it to his door and see what he does."*
+### V. Dave (43-54; to 1,500 m)
+43. -> **Margaret** marks Dave's Haul. *"He'll feed you. Let him."*
+44. **Dave.** Stew. The heater, the stew, the fish outside. Not June. He has been out of salt since spring. -> **Margaret:**
+    *"Tell him he owes me a jar."*
+45. -> **Dave**, delighted. He wants company for his tank: a dumbo octopus, alive, 1,500 m, marked.
+46. -> **Dave** names it at once. *"Don't tell me its real name."*
+47. **Dave:** an argument three years old. Can a hagfish tie itself in a knot? June said yes. Bring one, 1,300 m. They
+    watch. It does. *"She'd have been unbearable."*
+48. His heater rattles. The part is in the station's store. -> **Ellis:** *"For Dave?"* A long time. No charge.
+49. -> **Dave**, quiet now. *"I was her bellman. One in the water, one in the bell with the line."* **Twist:** June dived from that bell.
+50. Play him the recording. *"Dave, do you hear that? ... Dave, tell Ellis to bring me up."*
+51. **Dave** knows every word. *"I had the line in my hand. It didn't break."* He looks at the radio. *"Ask Ellis who was on the intercom."*
+52. **Dave** wants a picture of the bell as it is now. Photograph it with the diver on its stage.
+53. **Tomás** poses badly. *"Is this for a calendar?"*
+54. -> **Dave** looks a long time. *"They painted it."*
 
-### The cage
-28. **To Station 7** with June's lamp lit and the thing following at the edge of its light.
-29. **The choice**, at the cage, Kade on the radio.
-    - **Close the cage.** Kade pays $3,000,000 and Pryce confirms it. Margaret: *"Three million. Did you count it?"*
-      She has the token and will sell it: $10,000,000. *"That's what it costs for me to stop minding what happens to you."*
-    - **Leave it open.** The station's lights go out one by one. Kade, on the radio, calm to the end: *"No. No, we
-      agreed."* In the cabin Margaret takes the token from the cord round her neck. **Twist:** she had it all along.
-      *"She said not to let anyone have it. Then she said, unless they'd go after her. I've been waiting to see which
-      you were."*
-30. **The keeper.** The token fits. The set warms up. A woman's voice, reading depths, stops, and says the diver's name.
-    The end of Origins. The way to the second world is open in a future update.
+### VI. Ellis and the line (55-64; in and round the station)
+55. **Ellis** will not talk with the intercom live. Its fuse is in the panel behind Kade's chair.
+56. Pull the fuse while Kade makes tea. **Kade:** *"Lights. Ellis, is that us?"* **Ellis:** *"It's us."*
+57. -> **Ellis**, hand on the guard over a lever. *"He asked me. Like asking for the salt."* **Twist.** And: *"She'd found
+    something the day before. White. Like a tooth, but for hearing. He went very quiet."*
+58. Put the fuse back before he notices. He has noticed. **Kade**, pleasant: *"Sit. You've been busy."* He is not angry.
+59. He hands over the telephone. **Pryce** takes the diver for the new specimen handler: how many tanks are full? Walk the
+    wall and count.
+60. -> **Pryce:** *"Thirteen? He told me forty."* **Kade:** *"Thank you for that."*
+61. **Kade:** three of anything with eyes, by Thursday, for the investors' photograph. Any three, alive.
+62. **Tomás:** his suit's hot water runs cold down one leg. The valve is on the stage. The first valve is his lamp.
+    *"That's my light. That's... yes. The other one."*
+63. **Tomás**, warm again: *"He never goes in the water. Three years, Ellis says. And when one of you has heard it he
+    goes down to the big window at night and talks. I thought he was praying."*
+64. -> **Margaret.** *"Talks."* Her hand at her collar. *"Don't go to the window."*
 
-## 6. How it shows in the Log
+### VII. Kade's window (65-75; to 3,300 m, the fourth sub)
+65. The lower window, at night. **Kade** does not turn round. **Twist:** he is not afraid of it. *"It keeps its word. I
+    keep mine. That's rarer than you'd think."*
+66. **Kade:** *"She found something down there that listens. I'd like it back. There's room for two, where I'm going."*
+    A job where she found it: a white eelpout, a metre and a half, that lives in the whale's skull at 3,300 m.
+67. -> **Margaret**, on the cost of the sub: *"What's he sending you down there for."* It is not a question.
+68. The whale fall. The thing comes close. The eelpout watches from the skull. Bring it up alive.
+69. -> **Kade** gives it the largest tank. It turns to face the lower window. So do the others. *"They know where home is."*
+70. -> **Dave:** *"She had it when she came up. She didn't have it in the morning. So who'd she see that night?"*
+71. -> **Ellis:** *"She took the boat up. The Margaret came out for her."*
+72. **Tomás**, frightened now: tell them he wants to come up. -> **Margaret:** *"He's got ten days to breathe off. Nobody can."*
+73. **Kade:** *"Tomás seems unsettled. Would you sit with him? I find you calming."* Two minutes on the stage. The bell's
+    lamp flickers. The sound, far off.
+74. -> **The crab:** *"Bit of a draught at the handle."* And: *"The woman with the boat came down the rope herself once.
+    After. Sat where you're sitting. Said nothing. I respected that."*
+75. -> **Margaret.** *"Have you checked the oil?"* She sets a price on the conversation: June's lamp. The Old One has it.
 
-- One entry, pinned at the top of the Log, taller than ordinary quests, named **Origins**.
-- Its emblem is a worn brass compass rose with deep-water blue enamel, the south point longer than the others.
-- Its name is in bone, not the grey of ordinary quests. Under it, what to do now and who to go back to.
-- A thin track shows how far along it is. No chapter headings in the Log; chapter cards stay as moments on screen.
+### VIII. The lamp (76-86; to 2,200 m)
+76. **The Old One's table.** The lamp lies apart. What it wants in trade is laid out beside it: the Fangtooth, the legend, alive.
+77. **Dave** knows where it keeps, and marks 2,200 m. First the octopus wants feeding: one prawn.
+78. The Fangtooth (it is there, at the marked place, while this step runs). Bring it up alive.
+79. -> **The Old One.** The lamp. It also pushes forward a glove: the pair to the one in the trap.
+80. -> **The crab:** *"That's hers. Turn it off. It's rude."*
+81. -> **Margaret**, with the lamp and the glove. She holds them a long time and gives up nothing. *"It won't come into that light. She worked that out."*
+82. The lamp is dead. -> **Ellis** charges it, and asks for one thing: *"When it's done. Whatever it is. Don't leave me on here."*
+83. **The keeper** wants it lit beside the set. The static pulls together, almost a voice. *"Closer than she's been."*
+84. **Kade** on the radio: *"I hear you've been shopping. Come and show me."* Tea. He looks at the lamp without fear.
+    *"Sentimental."* The terms: lead it to the cage. Three million.
+85. -> **Margaret:** *"Take it to his door and see what he does."*
+86. **Dave** gives him a tin of stew. *"For after."*
 
-## 7. Edge cases
+### IX. The cage (87-95)
+87. Heard, the lamp lit, he leads it up from 1,000 m. It circles at the edge of the light and does not come in.
+88. **Tomás** on the stage cannot leave it. *"Right. Right. I'll just stand here, then."*
+89. Tap the stage rail. **Ellis** hauls the bell. **Kade**, on the intercom: *"Ellis. Put him back."* **Ellis:** *"No."*
+90. The cage. **Kade** on the radio. The choice.
+91. **Closed:** the lights hold. *"There. Was that so hard."* $3,000,000. Pryce, in person, counts the tanks: *"Fourteen."*
+    **Open:** the lights go out one by one. **Kade**, calm to the end: *"No. No, we agreed."*
+92. The station after. **Closed:** Kade pours two cups; the diver's is the stolen one's twin. **Open:** emergency light,
+    the lower window broken inward, every tank empty.
+93. -> **The crab.** Closed: *"He'll want his cup back."* Open: *"Quiet upstairs."*
+94. -> **Dave** already knows, by what his radio is or is not doing.
+95. -> **Margaret.** **Closed:** *"Three million. Did you count it?"* She has the thing June found and will sell it:
+    $10,000,000. *"He offered twelve."* **Open:** she takes it off the cord round her neck. **Twist:** she had it all along.
+    *"She said don't let anyone have it. Then she said, unless they'd go after her. I've been waiting to see which you were."*
 
-- **Tutorial skipped:** Origins starts at step 1.
-- **Out of order:** a place visited before its step does not count. Story animals cannot be sold or lost.
-- **The sound never comes** (step 10): it comes after three minutes below 500 m on that step.
-- **Death:** no progress lost, except step 20 (the whale fall) is tried again.
-- **Depth:** the whale fall needs the fourth sub; pay through steps 5-18 must make it affordable by then.
-- **Night at the window** (step 22): if waiting for night is too slow in play, the window lights for two minutes in ten.
-- **The cage ending and $10,000,000:** the token stays for sale for good; nothing else in the game is locked behind it
-  until the second world exists.
+### X. The static (96-104)
+96. **Margaret,** before she lets go of it: haul the east trap once more. It is empty. *"Good."* (Closed: and the ten million.)
+97. The ear stone in the bag. Fish turn to face him. Pets hide. Carry it to the island.
+98. **The keeper.** With it beside the set there is a voice in the static. Depths, read out. *"There she is."*
+99. He will not sit down to it without tea, and has no kettle. -> **Ossie:** *"It's a popular kettle."*
+100. Tea. The voice reads depths, stops, and says the diver's name.
+101. **Margaret** comes ashore, for the first time. She listens. Her hand goes to her collar and finds nothing there.
+102. **Dave,** patched through from the Haul: *"Ask her if the stew's still bad."* The static answers in the rhythm of a laugh, or does not.
+103. The offer, from the static, not in June's voice: *"Come down. There is room."* Accepting it is the second world, in a
+     future update. Origins ends.
+104. **The crab** would like the helmet back, as a summer house.
+
+## 6. The marks that stay
+
+The kettle steams in the cabin; the cabin radio crackles near Margaret; Ossie's spanner hangs on the barge; the
+visitors' board carries his name; each animal is in its tank and, later, faces the window; two cups on Kade's desk, then
+one; Ellis's photograph of the surface over the console; the crab in the teacup beside the helmet; the octopus in Dave's
+tank, named; the salt on his shelf; the picture of the bell on his wall; June's glove, then the pair, on the chart
+table; the cord at Margaret's collar, gone at the end.
+
+## 7. The owner's concerns, settled here
+
+- **The middle sagging:** stretches IV to VI each end on a twist, and every errand has a mark in section 6.
+- **Humour softening the fear:** section 2's rule. Steps 24, 29, 68, 73 and 87 have no joke in them at all.
+- **Margaret's twist feeling cheap:** it is planted eight times: the glove in the trap (7), the radio (8), the cup (19),
+  her collar (30, 64), "the Margaret came out for her" (71), the crab (74), the second glove (79).
+- **The voice explaining too much:** it reads depths, says a name, makes one offer. It never says who or what it is.
+- **Pay:** each step pays about half the ordinary income of the time it takes at its depth, so 104 steps add about ten
+  hours of income over twenty hours of play. Re-measured when built.
+- **Length:** about 20 hours (this replaces the "about 10 hours" in CLAUDE.md).
+
+## 8. How it shows
+
+- **The Log:** one entry pinned at the top, taller than ordinary quests, named **Origins** in bone. Its emblem is a worn
+  brass compass rose in deep-water blue enamel, the south point longer than the others. Under it: what to do and who to
+  go back to. A thin track for how far along. No chapter headings; chapter cards stay as moments on screen.
+- **The ear stone in the bag:** its rarity reads "???" in grey and black; it is shaded in a different grey from every
+  other item; its name and card are set in a different font, the one exception to the one-font rule. It looks out of place.
+- **The chart** gains marks set by people (until now it marked only shops).
+
+## 9. Edge cases
+
+- **Tutorial skipped:** Origins starts at step 1. **Out of order:** a place visited before its step does not count.
+- **Story animals** cannot be sold, lost in death or fed to a pet. Each is at its marked place while its step runs.
+- **The sound never comes** (step 29): after three minutes below 500 m on that step it does.
+- **Death:** no progress lost, except steps 68 and 87 are tried again.
+- **Seen taking the cup** (38): no penalty; it waits for another visit.
+- **Night steps** (65): if waiting is too slow in play, the window is manned two minutes in ten.
+- **The cage ending:** the ear stone stays for sale at $10,000,000 for good.
 - **After the end:** the station's shop stays open under Ellis in both endings.
 
-## 8. What changes outside the story
+## 10. Build order (one run, no stops)
 
-- **Tapping an animal does nothing** (owner's report; the rules say a fish is observed by tapping it): found and fixed first.
-- **The chart** gains marks set by people.
-- **Fish motion** (fins, eels, jellies without a pulse, rays) is finished before the story, as 8.0.0.
+Before the story, as 8.0.0: tapping an animal observes it (fixed first); fin motion tuned across every fish; eels split
+by kind; the 13 jellies and drifters with no pulse; rays' wingbeats; the four animals outside the new renderer; the
+journal and aquarium checked; far animals and far lights; snow with depth.
 
-## 9. Build order (one run, no stops)
-
-1. The full script, every line, written into this file's section 5.
-2. Rename to Origins everywhere; the Log's pinned entry, compass and track.
-3. Station 7's interior, to the cabin's standard; Kade and Ellis in it; the shop moved onto Ellis's terminal.
-4. The bell and Tomás's in-water body; his meeting and leading.
-5. June's helmet, its crab and recording. The radio hut and the keeper.
-6. Harrow's lanternfish; people marking the chart; the station going dark and the bell hauled up.
-7. Steps 1-30 wired in js/story.js, the dropped props removed, both endings, the token.
-8. A script that plays the whole quest to each ending; the phone test at 844 x 390 and 667 x 375; screenshots of every
+Then Origins, as 8.1.0:
+1. The full script, every line of all 104 steps, written into this file.
+2. Rename to Origins; the Log's pinned entry, compass and track; people marking the chart.
+3. Station 7's interior to the cabin's standard; Kade, Ellis, the tanks, the desk, the fuse panel, the lower window.
+4. The bell; Tomás's in-water body, his meeting, leading and standing on the stage.
+5. June's helmet, the crab, the recording; the radio hut and the keeper; Ossie's barge lines.
+6. The changed animals as single placed animals; the station going dark and the bell hauled up.
+7. The ear stone as an item ("???", its grey, its font); the static and the voice.
+8. All 104 steps wired in js/story.js; the dropped props removed; both endings.
+9. A script that plays the whole quest to each ending; the phone test at 844 x 390 and 667 x 375; screenshots of every
    new screen at both sizes, judged against the philosophy.
-9. CLAUDE.md's story section and docs/HISTORY.md brought up to date; version 8.1.0; push; links and clips to the owner.
+10. CLAUDE.md and docs/HISTORY.md brought up to date; push; links and clips to the owner.
