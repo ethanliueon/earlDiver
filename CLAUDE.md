@@ -1324,6 +1324,13 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   exotic and legendary gear moved with the subs' income (items.js REMAP); quest pay moved; each chest moved with the
   average worth of what is in it. tools/econ/measure.cjs samples places over today's map (its fixed places were off it).
   Traps' prices (half a typical haul) were not re-measured.
+- (7.34.1, owner's playtest) **The stick grows where the left thumb lands** (touch.js: anywhere on the left half but the menu
+  column and the plate, `overLeftUi`); at rest it waits under the portrait, a little larger (radius 60 x 0.97 units). The left
+  column sits inside the Dynamic Island's margin (hud.js `safeRestL`), only just clear of it. The air and health ropes show
+  their spent length dark along the whole groove (no thin black edge as they drain). The barge and the boat are drawn at
+  exact places (no pixel rounding: they snapped). The glow switch is half again as large, its gaps matched to the lamp's.
+  **The lamp's angle is measured from his body** and the right finger turns it by how far it moves (relative, no snap to
+  the finger: main.js `g.lampOff`). The depth figure rolls each digit in its own clipped window, never over its neighbours.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

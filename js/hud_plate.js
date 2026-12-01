@@ -52,10 +52,17 @@ function rope(name) {
   for (let i = 0; i < n; i++) { tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, t.width, sh); tx.drawImage(im, 0, 0, body, sh, 0, 0, body, sh);
     if (i > 0) { const gr = tx.createLinearGradient(0, 0, t.width, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(ov / t.width, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); tx.globalCompositeOperation = 'destination-in'; tx.fillStyle = gr; tx.fillRect(0, 0, t.width, sh); } /* (one fill: 'destination-in' clears whatever it does not cover) */
     x.drawImage(t, i * step, 0); }
-  r = ROPE[name] = { c, im, sh, front, body }; return r;
+  // (7.34.1, owner) the spent rope: the same rope dulled and darkened, laid along the whole groove under the fill, so the
+  // emptied part is still the painting's rope (the see-through plate showed the water there as a thin dark or grey strip)
+  const d = document.createElement('canvas'); d.width = c.width; d.height = sh; const dx = d.getContext('2d'); dx.drawImage(c, 0, 0);
+  dx.globalCompositeOperation = 'saturation'; dx.fillStyle = 'rgb(128,128,128)'; dx.globalAlpha = 0.85; dx.fillRect(0, 0, d.width, sh);
+  dx.globalCompositeOperation = 'source-atop'; dx.globalAlpha = 0.72; dx.fillStyle = '#0c1012'; dx.fillRect(0, 0, d.width, sh);
+  r = ROPE[name] = { c, im, sh, front, body, dark: d }; return r;
 }
 function bar(ctx, x0, y0, x1, y1, f, name, tint, tk) {
-  const R = rope(name), w = x1 - x0, fw = w * clamp(f, 0, 1); if (!R || fw < 1) return;
+  const R = rope(name), w = x1 - x0, fw = w * clamp(f, 0, 1); if (!R) return;
+  { const k0 = (y1 - y0) / R.sh; ctx.drawImage(R.dark, 0, 0, Math.min(R.dark.width, w / k0), R.sh, x0, y0, Math.min(w, R.dark.width * k0), y1 - y0); }
+  if (fw < 1) return;
   const k = (y1 - y0) / R.sh, F = R.front * k, capA = 1 - clamp((f - 0.93) / 0.07, 0, 1), dw = Math.max(0, fw - F * capA);
   ctx.save();
   if (dw > 0) ctx.drawImage(R.c, 0, 0, Math.min(R.c.width, dw / k), R.sh, x0, y0, Math.min(dw, R.c.width * k), y1 - y0);

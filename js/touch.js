@@ -24,16 +24,23 @@ export class Touch {
   }
   get lampAt() { const L = this.lamp; return L && (L.far > 8 || performance.now() - L.t0 > 220) ? { x: L.x, y: L.y } : null; }
   key(k, down) { act(k, down); } // (7.2.4) the button's action (input.js), no longer a made-up key press
-  radius() { const k = window.__fingerK || 1; return 60 * 0.88 * uiUnit() * k; } // (7.10.0, owner) 12 % smaller // (7.7.0, owner) slightly bigger (was 53)
-  // (7.7.0, owner) a fixed stick: its place in the lower left, a little nearer the corner than before
-  restAt() { const R = this.radius(), k = (window.__fingerK || 1) * uiUnit(); return [R + 30 * k, window.innerHeight - R - 28 * k]; /* (7.10.0, owner) nearer the corner */ } // (7.4.0, owner) a little bigger (was 46) // (5.15.7) in the one unit, as the HUD: proportional on every screen // (5.4) in real points, on a page laid out wider than the screen // (5.3.1) CSS px centre to rim: about 1.6 cm across
+  radius() { const k = window.__fingerK || 1; return 60 * 0.97 * uiUnit() * k; } // (7.34.1, owner) a little bigger again (0.88 -> 0.97) // (7.10.0, owner) 12 % smaller // (7.7.0, owner) slightly bigger (was 53)
+  // (7.7.0, owner) the stick's resting place in the lower left (its faint ring when no thumb is down); (7.34.1, owner) a
+  // thumb anywhere on the left half grows the stick where it lands
+  restAt() { const R = this.radius(), k = (window.__fingerK || 1) * uiUnit(); return [Math.max(R + 38 * k, window.__hudPortraitX || 0) /* (7.34.1, owner) a little further right, on the portrait's vertical axis */, window.innerHeight - R - 28 * k]; /* (7.10.0, owner) nearer the corner */ } // (7.4.0, owner) a little bigger (was 46) // (5.15.7) in the one unit, as the HUD: proportional on every screen // (5.4) in real points, on a page laid out wider than the screen // (5.3.1) CSS px centre to rim: about 1.6 cm across
+  // (7.34.1) the left half's dead zones: the strip of buttons down the left (and a margin round it) and the anglerfish plate
+  overLeftUi(x, y) {
+    const M = window.__hudMenuRect, pad = 18; if (M && x < M[0] + M[2] + pad && y < M[1] + M[3] + pad && y > M[1] - pad) return true;
+    const P = window.__hudPlateRect; if (P && x < P[0] + P[2] && y < P[1] + P[3]) return true;
+    return false;
+  }
   start(e) {
     if (!this.active()) return;
     e.preventDefault();
     if (navigator.vibrate) this.vibe = true;
     for (const t of e.changedTouches) {
       const b = this.buttonAt(t.clientX, t.clientY);
-      const onStick = !b && t.clientX <= window.innerWidth * 0.5 && (() => { const [rx, ry] = this.restAt(); return Math.hypot(t.clientX - rx, t.clientY - ry) <= this.radius() * 1.7; })(); // (7.7.2, owner) the stick's thumb is never taken as a skill's tap (Snatch, Dash, Cast)
+      const onStick = !b && t.clientX <= window.innerWidth * 0.5 && !this.overLeftUi(t.clientX, t.clientY); // (7.7.2, owner) the stick's thumb is never taken as a skill's tap (Snatch, Dash, Cast); (7.34.1) the whole left half grows it
       if (!b && !onStick && this.aim && this.aim(t.clientX, t.clientY)) { this.fingers.set(t.identifier, {}); continue; } // (5.16.0) Dash's tap: taken, no stick
       if (b && b.key.startsWith('msg:')) { this.fingers.set(t.identifier, {}); this.onMessage && this.onMessage(b.key.slice(4)); continue; } // a greyed button: why
       if (b) { this.fingers.set(t.identifier, { key: b.key }); this.key(b.key, true); this.onPress && this.onPress(b.key); if (this.vibe) navigator.vibrate(8); continue; } // (5.17.0) its click
@@ -42,13 +49,12 @@ export class Touch {
       // (7.4.26, owner) two hands: the right half of the screen never grows the stick; a finger there turns the diver's lamp
       // toward it (kept in front of him), and a quick tap there is still a tap on the world
       if (t.clientX > window.innerWidth * 0.5) { if (!this.lamp) { this.lamp = { id: t.identifier, x: t.clientX, y: t.clientY, x0: t.clientX, y0: t.clientY, t0: performance.now(), far: 0 }; this.fingers.set(t.identifier, { lamp: true }); } else this.fingers.set(t.identifier, {}); continue; }
-      { const M = window.__hudMenuRect, pad = 18; if (M && t.clientX < M[0] + M[2] + pad && t.clientY < M[1] + M[3] + pad && t.clientY > M[1] - pad) { this.fingers.set(t.identifier, {}); continue; } } // (7.6.70, owner) not over the button strip on the left: those are its buttons
-      // (7.7.0, owner) the stick is fixed: only a thumb on it (or close round it) drives it, from its own centre; a touch
-      // anywhere else is a tap on the world (a fish), and no stick appears there
-      { const [rx, ry] = this.restAt(), R0 = this.radius(); if (Math.hypot(t.clientX - rx, t.clientY - ry) > R0 * 1.7) { this.fingers.set(t.identifier, { tap: true, x0: t.clientX, y0: t.clientY, t0: performance.now(), far: 0 }); continue; } }
+      if (this.overLeftUi(t.clientX, t.clientY)) { this.fingers.set(t.identifier, { tap: true, x0: t.clientX, y0: t.clientY, t0: performance.now(), far: 0 }); continue; } // (7.6.70) the button strip and the plate are their own
+      // (7.34.1, owner) a floating stick again (it was fixed in 7.7.0): its base grows where the thumb lands, kept a radius
+      // from the screen's edges; a quick touch that hardly moves is still a tap on the world (an animal to observe)
       if (!this.stick) {
-        const [rx, ry] = this.restAt();
-        this.stick = { id: t.identifier, x: rx, y: ry, x0: t.clientX, y0: t.clientY, t0: performance.now(), far: 0 };
+        const R0 = this.radius(), bx = Math.max(R0 + 6, Math.min(window.innerWidth * 0.5 - R0, t.clientX)), by = Math.max(R0 + 6, Math.min(window.innerHeight - R0 - 6, t.clientY));
+        this.stick = { id: t.identifier, x: bx, y: by, x0: t.clientX, y0: t.clientY, t0: performance.now(), far: 0 };
         this.fingers.set(t.identifier, { stick: true });
         this.update(t.clientX, t.clientY);
       }

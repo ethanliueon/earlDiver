@@ -613,11 +613,13 @@ e.inSub ? [
       btn(atHelm ? anchorBtn : light(), tx + r - rl, ly, rl); /* right-aligned with the coin under it */ this.arcTop = ly - rl; 
       // (7.10.0, owner) the glow's own switch, only when worn gear gives off light: much smaller than the lamp, beside it and
       // a little lower, into the arc's gap; three pinpricks of light; on, a faint light rising inside it (no ring)
-      if (e.biolumHas && !e.inSub && !aboard && !atHelm) { const br = 8 * u0, bx = tx + r - rl - rl - br - 5 * u0, by = ly + 8 * u0, on = !!e.biolum, dn = pressFx('bio', bx, by, br);
+      if (e.biolumHas && !e.inSub && !aboard && !atHelm) { /* (7.34.1, owner) half as big again, and placed so its gap to the lamp and to the coin under the lamp both equal the lamp's own gap to that coin (one even spacing in the corner) */
+        const br = 12 * u0, gp = (ty - r) - (ly + rl), Lx = tx + r - rl, d1 = rl + br + gp, d2 = r + br + gp, dd = Math.hypot(tx - Lx, ty - ly), aa = (d1 * d1 - d2 * d2 + dd * dd) / (2 * dd), hh = Math.sqrt(Math.max(0, d1 * d1 - aa * aa)), mx = Lx + aa * (tx - Lx) / dd, my = ly + aa * (ty - ly) / dd;
+        const c1 = [mx + hh * (ty - ly) / dd, my - hh * (tx - Lx) / dd], c2 = [mx - hh * (ty - ly) / dd, my + hh * (tx - Lx) / dd], [bx, by] = c1[0] < c2[0] ? c1 : c2, on = !!e.biolum, dn = pressFx('bio', bx, by, br);
         ctx.save(); const gg = ctx.createRadialGradient(bx - br * 0.3, by - br * 0.4, 0.5, bx, by, br); gg.addColorStop(0, dn ? 'rgba(54,56,48,0.95)' : 'rgba(70,72,64,0.9)'); gg.addColorStop(1, 'rgba(26,28,24,0.9)');
         ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(120,116,100,0.7)'; ctx.lineWidth = 1 * u0; ctx.stroke();
         if (on) { const ig = ctx.createRadialGradient(bx, by, 0, bx, by, br); ig.addColorStop(0, 'rgba(150,190,200,0.34)'); ig.addColorStop(1, 'rgba(150,190,200,0)'); ctx.fillStyle = ig; ctx.fill(); }
-        for (let i = 0; i < 3; i++) { ctx.fillStyle = on ? '#e8f0f0' : 'rgba(200,204,196,0.45)'; ctx.beginPath(); ctx.arc(bx + (i - 1) * 3.2 * u0, by + (i === 1 ? -1.2 : 0.6) * u0, 0.8 * u0, 0, TAU); ctx.fill(); }
+        for (let i = 0; i < 3; i++) { ctx.fillStyle = on ? '#e8f0f0' : 'rgba(200,204,196,0.45)'; ctx.beginPath(); ctx.arc(bx + (i - 1) * 4.8 * u0, by + (i === 1 ? -1.8 : 0.9) * u0, 1.2 * u0, 0, TAU); ctx.fill(); }
         ctx.restore(); hot(bx - br - 6 * u0, by - br - 6 * u0, br * 2 + 12 * u0, br * 2 + 12 * u0, 'bio'); } }
     // (5.6.8) the top left is what is his: a painted stack of banknotes and the sum (no coin round it, as it is not a
     // button), the journal's coin beside it (HTML, placed by main.js at this.journalAt). The settings coin goes to the
@@ -635,6 +637,7 @@ e.inSub ? [
         hot(qx - qr - 6 * u, qy - qr - 6 * u, qr * 2 + 12 * u, qr * 2 + 12 * u, key); };
       const PL = drawPlate(this, ctx, g, u0 * 0.85, dt, { plus: plusStud }); // (7.10.8, owner) the plate 15 % smaller than the mock-up
       hot(PL.cx - PL.R, PL.cy - PL.R, PL.R * 2, PL.R * 2, 'profile'); // (7.10.0, owner) the portrait opens the profile page (the pause, settings, the look, the name)
+      window.__hudPortraitX = (PL.cx + this.safeL) * kx; window.__hudPlateRect = [(PL.x0 + this.safeL) * kx, (PL.y0 + this.safeT) * kx, (PL.right - PL.x0) * kx, (PL.bottom - PL.y0) * kx]; // (7.34.1) the joystick never grows on the plate
       this.plate = PL; this.plateSeen = true; this.moneyTextX = PL.sumEnd; this.moneyRowBottom = PL.bottom; this.moneyAt = { x: (PL.x0 + 300 * PL.K + this.safeL) * kx, y: (PL.bottom + 2 * u + this.safeT) * kx }; /* (7.10.1) a sum paid shows under the money row, never over the pearls */
       const nowP = performance.now() / 1000, FL = (this.pFly || []).filter((f) => nowP - f.t0 < 1.5); this.pFly = FL;
       const pend = FL.reduce((a, f) => a + Math.round(f.n * (1 - Math.min(1, Math.max(0, (nowP - f.t0 - 0.55) / 0.7)))), 0);
@@ -669,7 +672,7 @@ e.inSub ? [
       // Folded, the strip is a short stub under the money with only the chevron, and the red dot when something waits
       // (7.2.3) one column down the left again, the buttons a little smaller so it stays clear of the stick; the marked
       // eye has its own fixed place beside the column's top (where the second column stood in 7.1.3). Nothing slides.
-      const rb = 12 * u, stepB = rb * 2 + 6 * u, top = PL.bottom + 4 * u /* (7.10.0) under the plate's jaw */, colX = 12 * u + rb, sw = rb * 2 + 12 * u, chevH = 20 * u;
+      const rb = 12 * u, stepB = rb * 2 + 6 * u, top = PL.bottom + 4 * u /* (7.10.0) under the plate's jaw */, colX = 12 * u + rb + (this.safeRestL || 0) /* (7.34.1, owner) the whole margin: in landscape the Dynamic Island covered the column */, sw = rb * 2 + 12 * u, chevH = 20 * u;
       this.eyeRow = null; // (7.10.0, owner) the marked eye lives under the radar now
       if (this.menuOpen == null) this.menuOpen = false; // (7.4.0, owner) folded when the game starts; its tab (or a tutorial step) opens it
       const tutIn = ROW.some((a) => a.key === tutKey || (a.dom && (tutKey === 'j' || tutKey === 'journal'))), open = this.menuOpen || tutIn || !!window.__tutMenu; /* (7.2.8) or any tutorial step about something in it */
@@ -684,10 +687,11 @@ e.inSub ? [
         chev('rgba(0,0,0,0.6)', 2.6 * u, -0.8 * u); chev('rgba(222,212,184,0.85)', 1.8 * u, 0); // engraved: a dark cut above, the bone line in it
         if (!open && wants) { const bx = colX + sw / 2 - 2 * u, by = top + 2 * u, br = 4.5 * u; ctx.fillStyle = '#c8402e'; ctx.strokeStyle = '#181a14'; ctx.lineWidth = 1.4 * u; ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.fill(); ctx.stroke(); }
         if (!tutIn) hot(colX - sw / 2, stripBot - chevH - 4 * u, sw + (cols - 1) * colGap, chevH + 8 * u, 'menu'); }
+      this.menuRightX = colX + sw / 2 + (cols - 1) * colGap; // (7.34.1) words under the plate start right of it
       this.journalAt = null; this.menuShown = open; window.__hudMenuRect = [(colX - sw / 2 + this.safeL) * kx, (top + this.safeT) * kx, (sw + (cols - 1) * colGap) * kx, (stripBot - top) * kx]; /* (7.6.70) the strip of buttons, in page px: the joystick never grows there */
       if (open) ROW.forEach((a, i) => btn({ ...a, tile: true }, colX + (i < rowsN ? 0 : colGap), y0 + (i % rowsN) * step, rb));
       this.underRadarH = 0;
-      this.topLeftBottom = (PL.bottom + 4 * u + this.safeT) * kx; this.topLeftX = (12 * u + rb * 2 + 14 * u + (cols - 1) * colGap + this.safeL) * kx; /* (7.1.3) the words clear of both columns */
+      this.topLeftBottom = (PL.bottom + 4 * u + this.safeT) * kx; this.topLeftX = (12 * u + rb * 2 + 14 * u + (cols - 1) * colGap + this.safeL + (this.safeRestL || 0)) * kx; /* (7.1.3) the words clear of both columns */
       this.gearSpace = 0; }
     // (5.6.8) what F does here is done by tapping the thing itself (render.js brackets it, main.js takes the tap): no tag
     // laid over the scene, and no picture that could say the wrong thing
@@ -854,7 +858,7 @@ e.inSub ? [
     this.plateSeen = false; this.depthSeen = false; // (7.10.1) set when the plate and the depth are drawn this frame
     // (7.7.0, owner) the sides use a little of the notch margin (60 % of it kept): the arc and the gear sit further right,
     // the money and pearls further left, filling the empty strips at the screen's edges, still clear of the rounded corners
-    const sf0 = this.safe || { l: 0, r: 0, t: 0, b: 0 }, sf = { l: sf0.l * 0.6, r: sf0.r * 0.6, t: sf0.t, b: sf0.b }; this.safeL = sf.l; this.safeT = sf.t;
+    const sf0 = this.safe || { l: 0, r: 0, t: 0, b: 0 }, sf = { l: sf0.l * 0.6, r: sf0.r * 0.6, t: sf0.t, b: sf0.b }; this.safeL = sf.l; this.safeT = sf.t; this.safeRestL = sf0.l - sf.l; /* (7.34.1, owner) the column at mid-height on the left moved in by the rest of the margin: only just clear of the Dynamic Island */
     this.ctx.clearRect(0, 0, this.c.width, this.c.height);
     this.ctx.save(); this.ctx.translate(sf.l, sf.t);
     try { this.drawIn(g, dt, this.c.width - sf.l - sf.r, this.c.height - sf.t - sf.b); } finally { this.ctx.restore(); }
@@ -994,16 +998,23 @@ e.inSub ? [
       { ctx.font = `500 ${56 * UU}px ${HUDT}`; /* (7.10.8, owner) less tall, as wide as before (narrowed less) */ /* (7.10.0, owner) not bold: lighter, taller, drawn a little narrow */
         const v = Math.max(0, e.y) * (depthUnit() === 'ft' ? 3.28084 : 1), xr = rx0 - 18 * UU, /* (6.0.3) in feet with Imperial */ lh = 56 * UU * 0.86, nowT = performance.now();
         if (this.dShown == null) { this.dShown = Math.floor(v); this.dPrev = null; this.dDir = 1; }
-        if (v >= this.dShown + 1.12 || v < this.dShown - 0.12) { this.dPrev = this.dShown; this.dShown = Math.floor(v); this.dT = nowT; this.dDir = this.dShown > this.dPrev ? 1 : -1; }
-        const k = this.dPrev == null ? 1 : clamp((nowT - (this.dT || 0)) / 260, 0, 1), ek = k * k * (3 - 2 * k), sl = lh * 0.22;
+        if (v >= this.dShown + 1.12 || v < this.dShown - 0.12) { this.dGap = nowT - (this.dT || 0); this.dPrev = this.dShown; this.dShown = Math.floor(v); this.dT = nowT; this.dDir = this.dShown > this.dPrev ? 1 : -1; }
+        // (7.34.1, owner) the roll never outlasts the time between changes: a quarter second at most, 70 % of the gap since the
+        // last change, and none at all when the figure changes faster than every 0.15 s (a sinking sub: it just counts)
+        const rollMs = Math.min(260, 0.7 * (this.dGap || 1e9)), k = this.dPrev == null || rollMs < 105 ? 1 : clamp((nowT - (this.dT || 0)) / rollMs, 0, 1), ek = k * k * (3 - 2 * k);
         const nd = Math.max(4, String(this.dShown).length, this.dPrev == null ? 0 : String(this.dPrev).length); /* (7.8.0) five figures in the second sea */ ctx.save(); ctx.beginPath(); ctx.rect(xr - nd * dwOf(ctx) - 8 * s, base - lh - 4 * s, nd * dwOf(ctx) + 12 * s, lh + 6 * s); ctx.clip(); ctx.translate(xr, 0); ctx.scale(0.94, 1); ctx.translate(-xr, 0); /* (7.10.0) narrowed toward its right edge */
         // (6.5.1) an odometer: each digit in its own fixed-width place from the right, and only a digit that changed rolls
         // (down as he goes deeper, up as he rises) while the rest stand still; a new leading digit fades in at the left
         { const now = String(this.dShown), was = this.dPrev == null ? now : String(this.dPrev), cw = dwOf(ctx), n2 = Math.max(now.length, was.length); ctx.fillStyle = ink(1); ctx.textAlign = 'center';
           for (let i = 0; i < n2; i++) { const a = now[now.length - 1 - i] || '', b = was[was.length - 1 - i] || '', cx2 = xr - cw * (i + 0.5);
             if (a === b || k >= 1) { if (a) { ctx.globalAlpha = 1; ctx.fillText(a, cx2, base); } continue; }
-            if (b) { ctx.globalAlpha = 1 - ek; ctx.fillText(b, cx2, base - this.dDir * sl * ek); }
-            if (a) { ctx.globalAlpha = ek; ctx.fillText(a, cx2, base + this.dDir * sl * (1 - ek)); } }
+            // (7.34.1, owner) a real counter: the changing digit rolls a whole figure inside its own window at full strength,
+            // the old one out as the new one comes in (the half-faded pair drawn over each other read as a glitch)
+            const asc = this.dAsc || (this.dAsc = ctx.measureText('8').actualBoundingBoxAscent || lh * 0.82), trav = asc + 6 * s; /* the window exactly a figure tall */
+            ctx.save(); ctx.beginPath(); ctx.rect(cx2 - cw * 0.6, base - asc - 1 * s, cw * 1.2, asc + 2 * s); ctx.clip(); ctx.globalAlpha = 1;
+            if (b) ctx.fillText(b, cx2, base - this.dDir * trav * ek);
+            if (a) ctx.fillText(a, cx2, base + this.dDir * trav * (1 - ek));
+            ctx.restore(); }
           ctx.globalAlpha = 1; ctx.textAlign = 'right'; }
         if (k >= 1) this.dPrev = null;
         ctx.restore();
@@ -1029,7 +1040,7 @@ e.inSub ? [
       this.airTipK = 0;
       if (this.airTipT > 0 && PA && !PA.tutAirSeen && AB && this.plate && !g.paused && !this.panel && !e.inSub && !aboard) { /* his own air only, not the sub's */
         const k = Math.min(1, this.airTipT / 0.4, (9 - this.airTipT) / 0.6), Pl = this.plate; this.airTipK = k;
-        ctx.save(); ctx.globalAlpha = k; const wx = Pl.x0 + 280 * Pl.K, wy = Pl.bottom + 14 * UU;
+        ctx.save(); ctx.globalAlpha = k; const wx = Math.max(Pl.x0 + 280 * Pl.K, (this.menuRightX || 0) + 10 * UU), wy = Pl.bottom + 14 * UU;
         ctx.font = `700 ${24 * s}px ${HUDF}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 6 * s; ctx.fillStyle = '#efe8d2';
         ctx.fillText('Your air', wx, wy); ctx.font = `500 ${18 * s}px ${HUDF}`; ctx.fillStyle = 'rgba(239,232,210,0.85)'; ctx.fillText('come up before it runs out', wx, wy + 28 * s);
         ctx.restore(); }

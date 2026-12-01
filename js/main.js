@@ -3316,8 +3316,14 @@ function update(dt) {
     if (g.sub.imploded && !e.inSub && !g.kill && !g.imploded && (g.implodeT || 0) > 6 && (e.y < 1 || g.aboard || g.ashore)) { const sb = g.sub; sb.imploded = false; sb.failing = null; sb.hull = 1; sb.docked = true; sb.o2 = sb.o2Max; sb.crushR = null; profile.subLost = false; profile.hull = 1; saveProfile(profile); say('The sub is back in its cradle', 'sub'); }
     zoneHazards(dt);
     g.aim = null;
-    /* (7.4.26, owner) the right hand on the screen turns his lamp: toward the finger from where he is, mirrored to his front when the finger is behind him; let go and it eases back */
-    { const LA = touch && touch.lampAt, es = g.earlScr; if (LA && es && !e.inSub && !g.aboard) { const dx = LA.x - es[0] * innerWidth, dy = LA.y - es[1] * innerHeight; g.lampA = Math.atan2(dy, Math.abs(dx) * (e.facing < 0 ? -1 : 1)); g.lampK = Math.min(1, (g.lampK || 0) + dt * 6); } else g.lampK = Math.max(0, (g.lampK || 0) - dt * 2.5); }
+    /* (7.4.26, owner) the right hand on the screen turns his lamp; let go and it eases back. (7.34.1, owner) turned, not
+       pointed: a touch no longer snaps the lamp to the finger. It keeps where it is, and the finger's drag up or down turns
+       it from there (about a radian for every 110 points), measured from his body (render.js lampAngle): from above his
+       head to below his chest, never behind him, however he lies in the water */
+    { const L = touch && touch.lamp; if (L && !e.inSub && !g.aboard) { const k = (window.__fingerK || 1) * 110;
+        if (g.lampT0 !== L.t0) { g.lampT0 = L.t0; g.lampOff0 = (g.lampOff || 0) * (g.lampK || 0); }
+        g.lampOff = clamp(g.lampOff0 + (L.y - L.y0) / k, -1.45, 1.1); g.lampK = Math.min(1, (g.lampK || 0) + dt * 8); }
+      else g.lampK = Math.max(0, (g.lampK || 0) - dt * 2.5); }
     if (!g.sub.imploded && !g.sub.docked && g.mode === 'play' && !g.frozen) crushDepth(dt); // (7.4.22, owner) her hull is at risk whether he is in her or not
     if (res === 'implode' || g.implodeNow) {
       g.implodeNow = false;

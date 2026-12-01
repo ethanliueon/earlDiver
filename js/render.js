@@ -809,7 +809,7 @@ export class Renderer {
     const night = g.day && g.day.light < 0.3;
     // (7.6.23, owner) the shipyard barge off the Margaret's bow, a picture painted once (barge_draw.js), riding the swell
     { const bx = yardX(); if (bx > x0 - 12 && bx < x1 + 12) { const B = BARGE, pic = bargePicture(!!night, this.steadyPpm(ppm)), sc = ppm / Math.max(12, Math.round(this.steadyPpm(ppm) * 4) / 4), bob = Math.sin(t * 0.9) * 0.05, roll = Math.sin(t * 0.7 + 1) * 0.008;
-        { const mv = this.ppMoving(), rp = (v) => (mv ? v : Math.round(v)); ctx.save(); ctx.translate(rp(S(bx)), rp(Sy(bob))); ctx.rotate(roll); ctx.drawImage(pic, rp(-7 * ppm), rp(-B.WL * ppm), pic.width * sc, pic.height * sc); /* (7.6.64) scaled from the held picture while the camera zooms */ ctx.restore(); } } }
+        { /* (7.34.1, owner) always at its exact place: snapped to whole pixels whenever the camera stood still, it jumped half a pixel as the camera started and stopped, and its slow bob moved in one-pixel steps */ ctx.save(); ctx.translate(S(bx), Sy(bob)); ctx.rotate(roll); ctx.drawImage(pic, -7 * ppm, -B.WL * ppm, pic.width * sc, pic.height * sc); /* (7.6.64) scaled from the held picture while the camera zooms */ ctx.restore(); } } }
     for (const pt of SAIL) if ((pt.id === 'home' || pt.id === 'dave' || pt.id === 'station' || pt.id === 'cave') /* (7.4.27, owner) buoys only at the shops: the others' chains read as a black line down the screen */ && pt.x > x0 - 6 && pt.x < x1 + 6 && y0 < 4 + 400) drawSailBuoy(ctx, S, Sy, ppm, t, pt, surfY, g.world.floorAt(pt.x), y1, night); // (6.8.1) the sail points' buoys
     for (const tr of g.traps || []) {
       if (tr.x < x0 - 10 || tr.x > x1 + 10) continue;
@@ -1091,7 +1091,7 @@ export class Renderer {
         this.boatK = { flip: bsx < 0, door, dim: dimB, docked: g.sub.docked, wear: this.wearReady(), t };
       }
       const kB = ppm / REF; crane = this.boatCrane ? { craneTip: [this.boatCrane.craneTip[0] * kB, this.boatCrane.craneTip[1] * kB] } : null;
-      ctx.save(); ctx.scale(bsx, 1); ctx.rotate(boatRock(t)); { const mv = this.ppMoving(), rp = (v) => (mv ? v : Math.round(v)); ctx.drawImage(bc, rp(-Rw * 0.45 * kB), rp(-Rh * 0.82 * kB), Rw * kB, Rh * kB); } // (7.6.65) never snapped to whole pixels while the zoom moves (it wobbled a pixel against the sea)
+      ctx.save(); ctx.scale(bsx, 1); ctx.rotate(boatRock(t)); ctx.drawImage(bc, -Rw * 0.45 * kB, -Rh * 0.82 * kB, Rw * kB, Rh * kB); /* (7.34.1, owner) never snapped to whole pixels (it jumped as the camera stopped) */ // (7.6.65) never snapped to whole pixels while the zoom moves (it wobbled a pixel against the sea)
       // (7.6.62, owner) a door the tutorial wants: its own frame glows, a warm lamp light breathing round its edge, drawn in the
       // boat's frame so it stays on the door as she rocks (never a hand following him about)
       const sellD = !!(g.tut && g.tut.sellDoor);
@@ -2486,8 +2486,9 @@ export class Renderer {
 
   lampAngle(g, e, head) {
     const natural = e.facing > 0 ? e.angle + head.beamA : Math.PI - e.angle - head.beamA;
-    // (7.4.26, owner) the lamp turned by the right hand: eased toward where the finger is, never behind him
-    if (g.aim == null && (g.lampK || 0) > 0.001 && g.lampA != null) { const fwd = e.facing > 0 ? 0 : Math.PI; let d = ((g.lampA - fwd + Math.PI * 3) % (Math.PI * 2)) - Math.PI; d = clamp(d, -Math.PI / 2, Math.PI / 2); /* (7.7.2, owner) the whole half in front of him, straight up to straight down: the finger reaches below where the lamp rests when let go */ /* (7.5.0, owner) from straight up to just below the net's angle, never behind him */ const want = fwd + d; let dd = ((want - natural + Math.PI * 3) % (Math.PI * 2)) - Math.PI; return natural + dd * g.lampK; }
+    // (7.4.26, owner) the lamp turned by the right hand; (7.34.1, owner) by an angle measured from his body (main.js lampOff:
+    // + toward his belly side, - over his head), so it means the same whether he swims level or hangs upright
+    if (g.aim == null && (g.lampK || 0) > 0.001 && g.lampOff != null) return natural + g.lampOff * g.lampK * (e.facing > 0 ? 1 : -1);
     if (g.aim == null) return natural;
     let a = g.aim;
     const fwd = e.facing > 0 ? 0 : Math.PI;
@@ -3352,7 +3353,6 @@ export class Renderer {
   // (7.6.64, owner) the scale pictures painted at the screen's own size (the boat, the barge) are made at: while the camera's
   // zoom is moving it holds the last settled value, and catches up 0.35 s after the zoom stops, so they are repainted once
   // when it settles instead of every frame of the zoom (on entering the game the boat jittered as it was)
-  ppMoving() { return this.ppMoved != null && performance.now() / 1000 - this.ppMoved < 0.35; }
   // (7.6.66, owner) the scale to paint the boat and the barge at: while a zoom moves, the scale it is heading for (painted
   // once, scaled smoothly on the way, nothing repainted mid-zoom and no pop when it lands); otherwise the screen's own
   steadyPpm(ppm) { const now = performance.now() / 1000;
