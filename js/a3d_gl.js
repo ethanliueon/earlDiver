@@ -22,10 +22,10 @@ const VS = `
 attribute vec3 aPos; attribute vec3 aNrm; attribute vec2 aUV; attribute vec2 aAux; // aAux: x = place along the body 0 nose .. 1 tail (for the swim wave), y = flutter weight (a fin's free edge)
 uniform mat4 uModel, uVP; uniform vec4 uSwim; // phase, amplitude at the tail, at the head, wave number
 uniform vec4 uMot, uUVr; uniform vec3 uSplit, uCen; /* (7.25.0) uMot: [how this kind moves (0 the fish's wave, 1 a jet, 2 walking legs, 3 creeping, 4 an umbrella), how far, how fast, its own clock]; uSplit: the line beyond which its arms (web, legs) lie [nx, ny, d]; uCen: its body's middle and how far it rocks */
-uniform float uBend, uFlut, uPulse, uLoose, uWing, uVert; /* (7.24.0) uVert: the swimming wave runs up and down (a dolphin, a whale), not side to side */ uniform vec2 uRip, uBell; uniform mediump float uTime;    // a turn's curl; time; fin flutter; a squid mantle's breathing
+uniform float uBend, uFlut, uPulse, uLoose, uWing, uVert, uShell, uFin, uFinT; /* (fish-motion) uShell: a painted body, whose normal's x, y carry the way out from the body across a thin part; uFin: how far a fin's rays lean and ripple from their roots (0: the older ripple); uFinT: the fins' own clock */ /* (7.24.0) uVert: the swimming wave runs up and down (a dolphin, a whale), not side to side */ uniform vec2 uRip, uBell; uniform mediump float uTime;    // a turn's curl; time; fin flutter; a squid mantle's breathing
 varying vec3 vN, vP, vL; varying vec2 vUV; varying float vSide;
 void main() {
-  vec3 p = aPos, n = aNrm; float u = aAux.x;
+  vec3 p = aPos, n = aNrm; float u = aAux.x; vec2 fd = vec2(0.0); if (uShell > 0.5) { fd = aNrm.xy; n = vec3(0.0, 0.0, aNrm.z); } vec3 n0 = n;
   // (7.22.2) a jellyfish's bell: its upper part draws in and opens again (uBell: how far, how fast)
   p.x *= 1.0 - uBell.x * (0.5 + 0.5 * sin(uTime * uBell.y)) * smoothstep(-0.10, 0.20, aPos.y);
   // (7.25.0, owner: "all of them are kind of undulating") an animal that is not a fish does not swim with a fish's wave.
@@ -64,12 +64,20 @@ void main() {
   p.z += dz;
   n = normalize(vec3(n.x - sl * n.z, n.y, n.z + sl * n.x));
   // a fin's free edge ripples
+  // (fish-motion, owner: the big fish's fins did not move as a real fish's do) a fin is rays rooted in the body: each
+  // ray rocks fore and aft about its root (the further out, the further it moves; the root stays where it grows), a
+  // wave of that rocking runs tailward along the fin, the free edge rises and dips as it passes, and the membrane
+  // swings out of the picture and back. The tail's rays (which point along the body) take the sideways ripple only.
+  if (uFin > 0.0) { float a = fw * uFin, fph = uFinT * uRip.x + aPos.x * uRip.y + aPos.y * 2.0, lean = abs(fd.y);
+    p.x += lean * a * sin(fph); p.xy += fd * lean * a * 0.4 * sin(fph + 1.3); p.z += a * 1.5 * cos(fph);
+  } else {
   float fr = min(1.0, aAux.y * 3.0); /* the ripple is full a short way out from the body (a low back fin ripples as much as a long ray) */
   float fl = fr * uFlut * sin(uTime * uRip.x + aPos.x * uRip.y + aPos.y * 5.0); /* (7.19.0) uRip: the ripple's pace and its wave number along the body (a ribbon fish's back fin: slow, many waves) */
-  p += aNrm * fl;
+  p += n0 * fl;
   // (7.19.0) seen from the side a sideways ripple cannot be seen, so a loose part also sways in the picture's own plane:
   // its rays lean fore and aft as the ripple passes, and long parts (a rod, an oar, a crest) bob slowly
   p.y += fr * uFlut * 0.8 * cos(uTime * uRip.x + aPos.x * uRip.y); p.x += fr * uFlut * 0.5 * sin(uTime * uRip.x + aPos.x * uRip.y);
+  }
   p.y += fw * fw * uLoose * 0.022 * sin(uTime * 1.3 + aPos.x * 4.0 + aPos.y * 3.0);
   vec4 w = uModel * vec4(p, 1.0);
   vP = w.xyz; vN = mat3(uModel) * n; vL = aPos; vUV = aUV * uUVr.zw + uUVr.xy; /* (7.26.0) the frame's own cell of a sheet of posed frames */ vSide = aNrm.z;
@@ -251,20 +259,22 @@ export function shell(depthAt, alphaAt, { gw = 44, gh = 34, w = 1, h = 0.75, alo
   const P = [], UV = [], AUX = [], idx = [], NN = [];
   // (7.19.0, owner) how loose each point is: 0 on the solid body, rising with its distance from it over the thin parts
   // (fins, rods, crests, oars, barbels), so those trail and ripple instead of turning as one flat sheet with the body
-  const LW = new Float32Array((gw + 1) * (gh + 1)); { const n = gw + 1, big = 1e6, D = new Float32Array(n * (gh + 1)); let zm = 0;
+  const LW = new Float32Array((gw + 1) * (gh + 1)), GX = new Float32Array(LW.length), GY = new Float32Array(LW.length); { const n = gw + 1, big = 1e6, D = new Float32Array(n * (gh + 1)); let zm = 0;
     for (let j = 0; j <= gh; j++) for (let i = 0; i <= gw; i++) zm = Math.max(zm, Math.abs(depthAt(i / gw, j / gh)));
     for (let j = 0; j <= gh; j++) for (let i = 0; i <= gw; i++) D[j * n + i] = Math.abs(depthAt(i / gw, j / gh)) > Math.max(0.006, zm * 0.3) ? 0 : big;
     const dx = w / gw, dy = h / gh, dd = Math.hypot(dx, dy);
     for (let pass = 0; pass < 2; pass++) { for (let j = 0; j <= gh; j++) for (let i = 0; i <= gw; i++) { const k = j * n + i; let d = D[k]; if (i > 0) d = Math.min(d, D[k - 1] + dx); if (j > 0) d = Math.min(d, D[k - n] + dy); if (i > 0 && j > 0) d = Math.min(d, D[k - n - 1] + dd); if (i < gw && j > 0) d = Math.min(d, D[k - n + 1] + dd); D[k] = d; }
       for (let j = gh; j >= 0; j--) for (let i = gw; i >= 0; i--) { const k = j * n + i; let d = D[k]; if (i < gw) d = Math.min(d, D[k + 1] + dx); if (j < gh) d = Math.min(d, D[k + n] + dy); if (i < gw && j < gh) d = Math.min(d, D[k + n + 1] + dd); if (i > 0 && j < gh) d = Math.min(d, D[k + n - 1] + dd); D[k] = d; } }
-    for (let k = 0; k < D.length; k++) LW[k] = Math.min(1, Math.max(0, D[k] - 0.003) / 0.09); }
+    for (let k = 0; k < D.length; k++) LW[k] = Math.min(1, Math.max(0, D[k] - 0.003) / 0.09);
+    // (fish-motion) which way is out from the body at each point of a thin part (the slope of that distance): a fin's rays run this way
+    for (let j = 0; j <= gh; j++) for (let i = 0; i <= gw; i++) { const k = j * n + i; if (D[k] <= 0) continue; const gx = -(D[j * n + Math.min(gw, i + 1)] - D[j * n + Math.max(0, i - 1)]) / dx, gy = -(D[Math.min(gh, j + 1) * n + i] - D[Math.max(0, j - 1) * n + i]) / dy, l = Math.hypot(gx, gy); if (l > 1e-6) { GX[k] = gx / l; GY[k] = gy / l; } } }
   for (const side of [1, -1]) { const base = P.length / 3;
     for (let j = 0; j <= gh; j++) for (let i = 0; i <= gw; i++) { const ux = i / gw, uy = j / gh, z = depthAt(ux, uy) * side;
-      P.push((0.5 - ux) * w, (0.5 - uy) * h, z); UV.push(ux, uy); AUX.push(alongOf(ux), LW[j * (gw + 1) + i]); NN.push(0, 0, side); }
+      P.push((0.5 - ux) * w, (0.5 - uy) * h, z); UV.push(ux, uy); AUX.push(alongOf(ux), LW[j * (gw + 1) + i]); NN.push(GX[j * (gw + 1) + i], GY[j * (gw + 1) + i], side); }
     for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { { let any = false; for (let q = 0; q < 16 && !any; q++) any = alphaAt((i + (q % 4) / 3) / gw, (j + Math.floor(q / 4) / 3) / gh) > 0.02; if (!any) continue; } /* (7.16.0) sixteen looks a cell: a thin line (a barbel, a fin ray) crossing it is never dropped */
       const a = base + j * (gw + 1) + i, b = a + gw + 1; if (side > 0) idx.push(a, b, a + 1, a + 1, b, b + 1); else idx.push(a, a + 1, b, a + 1, b + 1, b); } }
   const m = finish(P, UV, AUX, idx, false);
   // the shader takes the surface relief from the picture's normal map; here the normal only says which side it is
-  for (let i = 0; i < NN.length / 3; i++) { m.v[i * 10 + 3] = 0; m.v[i * 10 + 4] = 0; m.v[i * 10 + 5] = NN[i * 3 + 2]; }
+  for (let i = 0; i < NN.length / 3; i++) { m.v[i * 10 + 3] = NN[i * 3]; m.v[i * 10 + 4] = NN[i * 3 + 1]; m.v[i * 10 + 5] = NN[i * 3 + 2]; } /* (fish-motion) x, y: the way out from the body (read only with uShell) */
   return m;
 }
