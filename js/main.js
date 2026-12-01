@@ -1937,11 +1937,15 @@ function tapSign(x, y) {
 }
 function tapFish(x, y) {
   if (!g || g.mode !== 'play' || g.aboard || !g.fauna || !renderer.cam || g.kill) return false;
-  const e = g.earl, cm = renderer.cam, kk = innerWidth / renderer.c.width, M = e.inSub ? g.sub : e, reach = e.inSub ? 14 : 9; /* (7.7.2, owner) any fish he can see near him, not only one at arm's length (was 3.5 m) */
+  const e = g.earl, cm = renderer.cam, kk = innerWidth / renderer.c.width, M = e.inSub ? g.sub : e, reach = e.inSub ? 34 : 24; /* (7.7.2, owner) any fish he can see near him, not only one at arm's length (was 3.5 m); (8.0.0, owner: "tapping fish does nothing") any fish on the screen that can be seen: the lamp shows them to 21 m and the reach was 9 */
   const sx = (wx) => ((wx - cm.x) * cm.ppm + renderer.c.width / 2) * kk, sy = (wy) => ((wy - cm.y) * cm.ppm + renderer.c.height / 2) * kk, fing = 34 * (window.__fingerK || 1);
-  const lit = (wx, wy) => Math.max(1 - wy / 300, renderer.litAt ? renderer.litAt(wx, wy) : 1) > 0.3;
+  // (8.0.0) the cause of "tapping fish does nothing": the lamps' light is asked for at a place on the picture (render.js
+  // litAt), and this asked with the animal's place in the sea, so below about 210 m, where daylight no longer counts, no
+  // animal was ever found lit and no tap ever reached one. Asked at its place on the picture now. An animal with its own
+  // light can be tapped in the dark when it is near (it is seen by that light).
+  const lit = (wx, wy, sp) => Math.max(1 - wy / 300, renderer.litAt ? renderer.litAt((wx - cm.x) * cm.ppm + renderer.c.width / 2, (wy - cm.y) * cm.ppm + renderer.c.height / 2) : 1) > 0.3 || !!(sp && sp.v && sp.v.glow && Math.hypot(wx - M.x, wy - M.y) < 9);
   let best = null, bd = Infinity;
-  const tryOne = (sp, wx, wy, c) => { if (!sp || Math.hypot(wx - M.x, wy - M.y) > reach + (sp.len || 0) * 0.5 || !lit(wx, wy)) return;
+  const tryOne = (sp, wx, wy, c) => { if (!sp || Math.hypot(wx - M.x, wy - M.y) > reach + (sp.len || 0) * 0.5 || !lit(wx, wy, sp)) return;
     const d = Math.hypot(x - sx(wx), y - sy(wy)), lim = Math.max(fing, (sp.len || 0.3) * cm.ppm * kk * 0.6); if (d < lim && d < bd) { bd = d; best = { kind: 'creature', sp, c, x: wx, y: wy }; } };
   for (const c of g.fauna.list) if (!c.dead && !c.pet && !c.companion && c.sp) tryOne(c.sp, c.x, c.y, c);
   for (const st of g.world.statics || []) if (st.sp) tryOne(st.sp, st.x, st.y - Math.min(1, st.sp.len * 0.4), null);
