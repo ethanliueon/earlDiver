@@ -1342,6 +1342,17 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   the kind of suit the place in it (skin least, then wet, rebreather, dry, chain mail, hardsuit most), a bite adds, better
   air gives less health; no two alike; Skin of the Old One 1,030, Hagfish Mantle 985, Abyssal Hide 950. Damage figures
   were not re-tuned to the larger health: a mid-game diver is two to three times as hard to kill as before.
+- (7.36.0, owner: "keep the bones, the size and everything; improve the detail on it and around it, and draw it correctly")
+  **The whale fall** is the same skeleton, painted at 64 px a metre and baked into assets/whalefall.webp
+  (tools/bake_whalefall.cjs, render.js paintWhaleFall; rebake after any change). On the bones: weathered grey-olive, fine
+  mottling and rust streaks, the sulfide's black climbing from the ooze, pitting, cracks, red carpets of bone-eating worms,
+  white and dull-sulphur mats with hanging threads, limpets, a few small anemones and sponges, brittle stars, squat lobsters
+  and snails for scale. Round it: dark enriched ooze, mats on it, half-buried clams and mussels, scattered bone chips and
+  snapped ribs, pebbles and nodules, silt heaped against every foot, burrows, worm tubes, shade inside the rib cage. It lies
+  on the plain (the shelf of rock is gone; its bed only gently uneven). **Owner's corrections, now its shape:** the spine
+  slopes down from the shoulders, the spines shorten and lean back toward the tail, each rib a little smaller and leaning
+  further back (they read as parallel), and past the ribs the spine comes down so the tail's vertebrae lie on the ooze
+  (they hung over nothing). No glow and no haze (the added copy drew over the sub); bones are pale, never lit by themselves.
 - **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
 - (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
   tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit

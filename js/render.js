@@ -34,7 +34,7 @@ import { LEGENDARY } from './specimens.js';
 import { glint, ember, ACCENT } from './scrolls.js'; // (7.4.3) the legendary sparkle, for a legendary pet
 import { Slush } from './slush.js';
 import { IceField } from './icefloes.js';
-import { BOAT, WORLD_W, EAST, CAVE, ANGLER, CANYON, SAIL, WHALE_FALL, ISLE, yardX, SIGN, SIGN2, WRECK2, KEEPER, AREA2, AREA2_OPEN, RADIO_X } from './world.js';
+import { BOAT, WORLD_W, EAST, CAVE, ANGLER, CANYON, SAIL, ISLE, yardX, SIGN, SIGN2, WRECK2, KEEPER, AREA2, AREA2_OPEN, RADIO_X } from './world.js';
 import { radioPicture } from './radio_art.js';
 import { bargePicture, BARGE } from './barge_draw.js';
 import { LANTERN_RADIUS } from './entity.js';
@@ -157,34 +157,58 @@ function emitOrgans(out, c, x, y, Ld, tilt, t, every = 1) {
 // rock, near ones bright, far ones in shadow, a few snapped; a flipper's bones fanned on the rock. Every bone is
 // shaded as round: a dark edge, the bone, a lit top. Stained, pitted, a white mat of bacteria at its foot, rags of
 // flesh still in the ribs. glow: the same picture again, faint and added on after the light, so it is seen from afar.
-let WHALE_PIC = null;
+// (7.36.0, owner: "the bones are fine, keep them that way, the size and everything; improve the detail on it and the stuff
+// around it, and make sure it's drawn correctly") The same skeleton, every bone where it was (the geometry below is the
+// old one, its random draws spent in the same order), painted at 64 px a metre and baked once into assets/whalefall.webp
+// (tools/bake_whalefall.cjs; painted here only if the file is missing). Over the bones, as a fall some years old looks
+// (MBARI's and NOAA's whale-fall footage; Osedax photographs, Rouse et al.): porous pitting, rust and olive stains, the
+// black of sulfide climbing from the ooze, cracks in the skull and jaws, carpets of bone-eating worms' red plumes on their
+// tops, white and sulphur-yellow bacterial mats over them and hanging in threads, limpets. Round them, on the plain itself
+// (no shelf of rock): the dark, enriched ooze, mats on it, beds of half-buried white clams and dark mussels, the tail's
+// last vertebrae and snapped ribs scattered off the line, silt heaped against every foot, burrows and worm tubes. No glow:
+// it is seen only by a light, as everything at 3,300 m (the faint added copy was drawn over the sub)
+const WK = 64, WML = 7, WMR = 8, WTOP = 7.4, WBOT = 1.3, WLEN = 34;
+let WHALE_PIC = null, WHALE_IMG = null;
 function whalePicture() {
   if (WHALE_PIC) return WHALE_PIC;
-  const K = 40, Lm = 34, Hm = 8, c = document.createElement('canvas'); c.width = Lm * K; c.height = Hm * K;
-  const x = c.getContext('2d'), X = (m) => (m + 1) * K, Y = (m) => (Hm - 0.6 + m) * K; // m: metres from the skull's tip; y up is negative
+  if (!WHALE_IMG) { WHALE_IMG = new Image(); WHALE_IMG.onload = () => { WHALE_PIC = WHALE_IMG; }; WHALE_IMG.onerror = () => { WHALE_PIC = paintWhaleFall(); }; WHALE_IMG.src = 'assets/whalefall.webp'; } // loaded the first time it is near
+  return null;
+}
+export function paintWhaleFall() {
+  const K = WK, Wd = Math.round((WLEN + WML + WMR) * K), Hd = Math.round((WTOP + WBOT) * K);
+  const mk = () => { const cv = document.createElement('canvas'); cv.width = Wd; cv.height = Hd; return cv; };
+  const cA = mk(), cB = mk(), cC = mk(), a = cA.getContext('2d'), x = cB.getContext('2d'), f = cC.getContext('2d'); // the ground behind, the bones, what lies in front
+  const X = (m) => (m + 1 + WML) * K, Y = (m) => (WTOP + m) * K, FL = Y(0); // m: metres from the skull's tip; y up is negative
   let sd = 77; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  let s2 = 4111; const q = () => ((s2 = (s2 * 16807) % 2147483647) / 2147483647); // the new detail's own draws
+  const rgba = (c, al) => `rgba(${c[0]},${c[1]},${c[2]},${al.toFixed(3)})`;
   x.lineCap = 'round'; x.lineJoin = 'round';
   const bone = (path, w, far = false) => { // a round bone: dark edge, body, lit top
     x.strokeStyle = far ? '#1c1810' : '#2e271a'; x.lineWidth = w * K * 1.35; x.stroke(path);
     x.strokeStyle = far ? '#6c6450' : '#b4a882'; x.lineWidth = w * K; x.stroke(path);
     x.save(); x.translate(0, -w * K * 0.22); x.strokeStyle = far ? 'rgba(150,142,118,0.5)' : 'rgba(232,224,196,0.85)'; x.lineWidth = w * K * 0.32; x.stroke(path); x.restore();
   };
-  // the mat and the stain on the rock under it
-  for (let i = 0; i < 70; i++) { x.fillStyle = r() < 0.6 ? `rgba(226,224,206,${0.18 + r() * 0.2})` : `rgba(30,22,14,${0.25 + r() * 0.2})`; x.beginPath(); x.ellipse(X(1 + r() * 31), Y(-0.05 - r() * 0.15), K * (0.4 + r() * 1.2), K * (0.06 + r() * 0.08), 0, 0, Math.PI * 2); x.fill(); }
-  const spY = (m) => -3.0 + 0.35 * Math.sin((m - 9) * 0.16) + Math.max(0, m - 24) * 0.24; // the spine, sagging, falling toward the tail
+  for (let i = 0; i < 420; i++) r(); // (7.36.0) the old mat's draws, spent so every bone below falls as before
+  // the spine, sagging along the cage; (7.36.0, owner) past the ribs nothing holds it up, so it comes down to the ooze within
+  // 4 m and the tail's vertebrae lie on the ground, a little out of line, their spines fallen over (they hung in the water)
+  const spY0 = (m) => -3.3 + (m - 9) * 0.07 + 0.12 * Math.sin((m - 9) * 0.35) /* (7.36.0, owner) sloping down from the shoulders toward the tail, not a level run */, tailSz = (m) => Math.max(0.09, 0.42 - (m - 24) * 0.035), onG = (m) => -tailSz(m) * 0.88;
+  const spY = (m) => { if (m <= 24) return spY0(m); if (m >= 28) return onG(m) + Math.sin(m * 37.3) * 0.03; const t = (m - 24) / 4, k = t * t * (3 - 2 * t); return spY0(24) + (onG(m) - spY0(24)) * k; };
+  const tRot = (m) => (m >= 27 ? Math.sin(m * 91.7) * 0.45 : 0); // a lying vertebra turned a little its own way // the spine, sagging, falling toward the tail
   // far ribs (the far side of the cage, in shadow)
   const ribs = []; for (let k = 0; k < 15; k++) ribs.push(10.2 + k * 0.95);
-  for (const m of ribs) { const top = spY(m), p = new Path2D(); p.moveTo(X(m), Y(top)); p.bezierCurveTo(X(m + 1.6), Y(top - 0.9), X(m + 2.4), Y(-1.4), X(m + 1.5), Y(-0.15)); bone(p, 0.2, true); }
+    // (7.36.0, owner: "the rib cage looks a bit too parallel") each rib a little smaller toward the back and leaning further back
+  const rs = (k) => 1 - k * 0.034, rl = (k) => k * 0.17;
+  ribs.forEach((m, k) => { const top = spY(m), s = rs(k), l = rl(k), p = new Path2D(); p.moveTo(X(m), Y(top)); p.bezierCurveTo(X(m + 1.6 * s + l * 0.5), Y(top - 0.9 * s), X(m + 2.4 * s + l), Y(-1.4 * s), X(m + 1.5 * s + l), Y(-0.15)); bone(p, 0.2 * (0.8 + 0.2 * s), true); });
   // the spine: centra shrinking to the tail, each with its spine
   for (let m = 8.4; m <= 33; m += 0.62) { const sz = m < 24 ? 0.42 : 0.42 - (m - 24) * 0.035, y = spY(m);
-    x.fillStyle = '#2e271a'; x.beginPath(); x.ellipse(X(m), Y(y), sz * K * 0.62, sz * K, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#2e271a'; x.beginPath(); x.ellipse(X(m), Y(y), sz * K * 0.62, sz * K, tRot(m), 0, Math.PI * 2); x.fill();
     const g = x.createLinearGradient(0, Y(y - sz), 0, Y(y + sz)); g.addColorStop(0, '#e2d8b8'); g.addColorStop(0.5, '#b0a47e'); g.addColorStop(1, '#5e5440');
-    x.fillStyle = g; x.beginPath(); x.ellipse(X(m), Y(y), sz * K * 0.5, sz * K * 0.86, 0, 0, Math.PI * 2); x.fill();
-    if (m < 30) { const p = new Path2D(); p.moveTo(X(m), Y(y - sz * 0.8)); p.lineTo(X(m - 0.25), Y(y - sz * (2 + (m < 20 ? 1.2 : 0.4)))); bone(p, Math.max(0.08, sz * 0.32)); } }
+    x.fillStyle = g; x.beginPath(); x.ellipse(X(m), Y(y), sz * K * 0.5, sz * K * 0.86, tRot(m), 0, Math.PI * 2); x.fill();
+    if (m < 30) { const p = new Path2D(), down = m >= 27; p.moveTo(X(m), Y(y - sz * 0.8)); if (down) p.lineTo(X(m - sz * 2.3), Y(y - sz * 0.35)); /* fallen over on the ooze */ else p.lineTo(X(m - 0.25 + (m - 8.4) * 0.045), Y(y - sz * Math.max(1.5, 3.3 - (m - 8.4) * 0.1))); /* (7.36.0, owner) tallest at the shoulders, each a little shorter and leaning further back */ bone(p, Math.max(0.08, sz * 0.32)); } }
   // near ribs: the cage in front, arching down to the rock; a few snapped short
-  ribs.forEach((m, k) => { const top = spY(m), snap = r() < 0.2, p = new Path2D(); p.moveTo(X(m), Y(top));
-    if (snap) p.quadraticCurveTo(X(m - 1.6), Y(top + 0.6), X(m - 1.9), Y(top + 1.6)); else p.bezierCurveTo(X(m - 1.4), Y(top - 0.7), X(m - 2.6), Y(-1.6), X(m - 1.9), Y(-0.12));
-    bone(p, 0.26);
+  ribs.forEach((m, k) => { const top = spY(m), snap = r() < 0.2, s = rs(k), l = rl(k), p = new Path2D(); p.moveTo(X(m), Y(top));
+    if (snap) p.quadraticCurveTo(X(m - 1.6 * s + l * 0.6), Y(top + 0.6), X(m - 1.9 * s + l * 0.7), Y(top + 1.6)); else p.bezierCurveTo(X(m - 1.4 * s + l * 0.4), Y(top - 0.7 * s), X(m - 2.6 * s + l), Y(-1.6 * s), X(m - 1.9 * s + l), Y(-0.12));
+    bone(p, 0.26 * (0.8 + 0.2 * s));
     if (!snap && r() < 0.3) { x.strokeStyle = 'rgba(78,56,44,0.6)'; x.lineWidth = K * 0.07; x.beginPath(); x.moveTo(X(m - 1.6), Y(top + 1.2)); x.quadraticCurveTo(X(m - 1.2), Y(top + 2.2), X(m - 1.5), Y(top + 2.9)); x.stroke(); } });
   // the flipper: a shoulder blade, the arm, and the finger bones fanned on the rock
   { const sc = new Path2D(); sc.moveTo(X(9.8), Y(-2.6)); sc.lineTo(X(10.6), Y(-1.2)); bone(sc, 0.55); const arm = new Path2D(); arm.moveTo(X(10.6), Y(-1.2)); arm.lineTo(X(9.2), Y(-0.35)); bone(arm, 0.3);
@@ -200,12 +224,88 @@ function whalePicture() {
   // the two jawbones: great bows, one lying on the rock, the far one splayed behind
   { const j1 = new Path2D(); j1.moveTo(X(9), Y(-1.0)); j1.quadraticCurveTo(X(4.5), Y(0.15), X(-0.6), Y(-0.9)); bone(j1, 0.36, true);
     const j2 = new Path2D(); j2.moveTo(X(9.3), Y(-0.8)); j2.quadraticCurveTo(X(5), Y(0.05), X(0.4), Y(-0.15)); bone(j2, 0.42); }
-  WHALE_PIC = c; return c;
+  // ---- (7.36.0) the small bones off the line: the tail's last vertebrae dragged away, snapped ribs lying on the near
+  // side, finger bones; drawn as bones so the detail below takes them too
+  for (let i = 0; i < 7; i++) { const m = 33.6 + i * 0.75 + q() * 0.3, sz = Math.max(0.07, 0.15 - i * 0.012), y = -sz * 0.7 + q() * 0.04, rot = q() - 0.5;
+    x.fillStyle = '#2e271a'; x.beginPath(); x.ellipse(X(m), Y(y), sz * K * 0.75, sz * K * 0.95, rot, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#a89c78'; x.beginPath(); x.ellipse(X(m), Y(y), sz * K * 0.6, sz * K * 0.8, rot, 0, Math.PI * 2); x.fill(); }
+  for (const [m0, len, w, b] of [[14.5, 2.6, 0.2, 0.06], [21, 2.1, 0.18, -0.05], [27.5, 1.4, 0.16, 0.1], [-3.2, 1.1, 0.14, 0.12], [36.5, 1.3, 0.12, -0.08]]) {
+    const p = new Path2D(); p.moveTo(X(m0), Y(-w * 0.5)); p.quadraticCurveTo(X(m0 + len * 0.5), Y(-w * 0.5 - 0.22 + b), X(m0 + len), Y(-w * 0.45)); bone(p, w); }
+  for (let i = 0; i < 5; i++) { const p = new Path2D(), m = 5.5 + i * 0.5 + q() * 0.3; p.moveTo(X(m), Y(-0.06)); p.lineTo(X(m + 0.3 + q() * 0.2), Y(-0.08 - q() * 0.05)); bone(p, 0.08); }
+
+  // ---- (7.36.0) detail on the bones only ('source-atop': nothing spills off a bone)
+  const A0 = x.getImageData(0, 0, Wd, Hd).data, al = (px, py) => (px < 0 || py < 0 || px >= Wd || py >= Hd ? 0 : A0[(py * Wd + px) * 4 + 3]);
+  const tops = []; for (let px = 0; px < Wd; px += 2) for (let py = 3; py < Hd; py++) if (al(px, py) > 200 && al(px, py - 3) < 30) tops.push([px, py]); // the bones' upper edges
+  const unders = []; for (let px = 0; px < Wd; px += 3) for (let py = 0; py < Hd - 3; py++) if (al(px, py) > 200 && al(px, py + 3) < 30 && py < FL - K * 0.25) unders.push([px, py]); // and their lower ones, clear of the ground
+  x.save(); x.globalCompositeOperation = 'source-atop';
+  const blot = (cx, cy, R, c, a0) => { for (let i = 0; i < 7; i++) { x.fillStyle = rgba(c, a0 * (0.5 + q() * 0.5)); x.beginPath(); x.ellipse(cx + (q() - 0.5) * R * 1.4, cy + (q() - 0.5) * R * 0.9, R * (0.25 + q() * 0.5), R * (0.15 + q() * 0.35), q() * 3, 0, Math.PI * 2); x.fill(); } };
+  x.fillStyle = 'rgba(78,84,70,0.3)'; x.fillRect(0, 0, Wd, Hd); // years in the water: the cream gone to a weathered grey-olive
+  for (let i = 0; i < 3200; i++) { x.fillStyle = rgba([[96, 70, 46], [60, 64, 48], [40, 36, 30], [170, 164, 140]][Math.floor(q() * 4)], 0.035 + q() * 0.05); x.beginPath(); x.ellipse(q() * Wd, Y(-q() * 4.3), K * (0.05 + q() * 0.25), K * (0.04 + q() * 0.16), q() * 3, 0, Math.PI * 2); x.fill(); } // mottling, soft and fine
+  for (let i = 0; i < 340; i++) { const cx = q() * Wd, cy = Y(-q() * 4.2); x.fillStyle = rgba(q() < 0.6 ? [104, 70, 42] : [34, 30, 26], 0.06 + q() * 0.1); x.beginPath(); x.ellipse(cx, cy, K * (0.25 + q() * 1.0), K * (0.015 + q() * 0.045), (q() - 0.5) * 0.5, 0, Math.PI * 2); x.fill(); } // streaks of rust and grime along the bones
+  void blot;
+  for (let pass = 0; pass < 7; pass++) for (let px = 0; px < Wd; px += 3) { const h = K * (0.18 + 0.5 * Math.abs(Math.sin(px * 0.0041 + pass) * Math.sin(px * 0.017))) * (pass + 1) / 7; x.fillStyle = 'rgba(14,12,10,0.11)'; x.fillRect(px, FL - h + (q() - 0.5) * 4, 3, h + K); } // the sulfide's black, climbing from the ooze in ragged steps
+  for (let i = 0; i < 9000; i++) { const px = q() * Wd, py = Y(-q() * 4.3), dk = q() < 0.78; x.fillStyle = dk ? `rgba(34,26,18,${(0.18 + q() * 0.3).toFixed(2)})` : `rgba(236,228,204,${(0.12 + q() * 0.2).toFixed(2)})`; x.fillRect(px, py, q() < 0.3 ? 2 : 1, q() < 0.3 ? 2 : 1); } // pitting: the bone gone porous
+  x.strokeStyle = 'rgba(40,30,20,0.5)'; x.lineWidth = 1; for (let i = 0; i < 26; i++) { let px = X(q() * 9.5), py = Y(-0.4 - q() * 3), dir = q() * 6; x.beginPath(); x.moveTo(px, py); for (let s = 0; s < 14; s++) { dir += (q() - 0.5) * 0.9; px += Math.cos(dir) * 3; py += Math.sin(dir) * 2; x.lineTo(px, py); } x.stroke(); } // cracks in the skull and jaws
+  for (let m = 8.4; m <= 33; m += 0.62) { const sz = m < 24 ? 0.42 : 0.42 - (m - 24) * 0.035, y = spY(m); x.strokeStyle = 'rgba(46,36,24,0.45)'; x.lineWidth = Math.max(1, K * 0.025); x.beginPath(); x.ellipse(X(m), Y(y), sz * K * 0.34, sz * K * 0.62, tRot(m), 0, Math.PI * 2); x.stroke(); } // each centrum's growth plate
+  // bone-eating worms: a red carpet in patches along the tops, a few longer plumes standing out
+  const patches = []; for (let i = 0; i < 34; i++) patches.push([X(-0.5 + q() * 34), K * (0.4 + q() * 1.4)]);
+  for (const [px, py] of tops) { let w = 0; for (const [cx, R] of patches) { const d = Math.abs(px - cx); if (d < R) w = Math.max(w, 1 - d / R); } if (w <= 0 || q() > w * 1.3) continue;
+    for (let k = 0; k < 3; k++) { const hx = px + (q() - 0.5) * 3, h = 2 + q() * (q() < 0.08 ? 9 : 4); x.strokeStyle = `rgba(222,206,190,${(0.5 + q() * 0.3).toFixed(2)})`; x.lineWidth = 1; x.beginPath(); x.moveTo(hx, py + 2); x.lineTo(hx + (q() - 0.5) * 2, py - h * 0.45); x.stroke();
+      x.strokeStyle = q() < 0.7 ? `rgba(176,58,62,${(0.55 + q() * 0.35).toFixed(2)})` : `rgba(214,120,118,${(0.5 + q() * 0.3).toFixed(2)})`; x.beginPath(); x.moveTo(hx + (q() - 0.5), py - h * 0.4); x.lineTo(hx + (q() - 0.5) * 3, py - h); x.stroke(); } }
+  // bacterial mats: white and sulphur-yellow films over the tops
+  const mats = []; for (let i = 0; i < 26; i++) mats.push([X(-0.5 + q() * 34), K * (0.3 + q() * 1.1), q() < 0.7 ? [226, 224, 208] : [190, 182, 150]]); // white, and a dull sulphur (never a yellow that reads as gold)
+  for (const [px, py] of tops) for (const [cx, R, c] of mats) { const d = Math.abs(px - cx); if (d > R || q() > 0.55 * (1 - d / R)) continue; x.fillStyle = rgba(c, 0.1 + q() * 0.2); x.beginPath(); x.ellipse(px, py + 2 + q() * 4, 2 + q() * 5, 1.5 + q() * 3.5, 0, 0, Math.PI * 2); x.fill(); }
+  // limpets on the bones' tops
+  for (let i = 0; i < 70; i++) { const [px, py] = tops[Math.floor(q() * tops.length)]; x.fillStyle = 'rgba(40,34,28,0.8)'; x.beginPath(); x.moveTo(px - 3, py + 1); x.lineTo(px, py - 3); x.lineTo(px + 3, py + 1); x.closePath(); x.fill(); x.fillStyle = 'rgba(196,186,160,0.85)'; x.beginPath(); x.moveTo(px - 2, py + 0.5); x.lineTo(px, py - 2.2); x.lineTo(px + 1.4, py + 0.5); x.closePath(); x.fill(); }
+  x.restore();
+  // the mats' threads hanging from the bones' undersides (off the bone, so drawn the normal way)
+  for (const [px, py] of unders) { if (q() > 0.035) continue; const n = 1 + Math.floor(q() * 3); for (let k = 0; k < n; k++) { const hx = px + (q() - 0.5) * 4, h = 3 + q() * 12; x.strokeStyle = `rgba(226,222,204,${(0.18 + q() * 0.25).toFixed(2)})`; x.lineWidth = 1; x.beginPath(); x.moveTo(hx, py - 1); x.quadraticCurveTo(hx + (q() - 0.5) * 3, py + h * 0.6, hx + (q() - 0.5) * 4, py + h); x.stroke(); } }
+
+  // ---- (7.36.0) the ground behind and under it: the enriched ooze, dark and stained, mats on it, burrows
+  const near = (m) => (m >= -1 && m <= 34 ? 1 : Math.max(0, 1 - (m < -1 ? -1 - m : m - 34) / 6.5)); // how much of the fall's richness reaches here
+  for (let i = 0; i < 520; i++) { const m = -WML - 1 + q() * (WLEN + WML + WMR), k = near(m); if (q() > k) continue; const cy = FL + K * (0.05 + q() * 1.0), w = K * (0.3 + q() * 2.2);
+    a.fillStyle = rgba([16, 14, 12], (0.1 + q() * 0.16) * (1 - (cy - FL) / (K * 1.3))); a.beginPath(); a.ellipse(X(m), cy, w, K * (0.06 + q() * 0.18), 0, 0, Math.PI * 2); a.fill(); }
+  for (let i = 0; i < 46; i++) { const m0 = -WML - 1 + q() * (WLEN + WML + WMR); if (q() > near(m0)) continue; const len = 0.4 + q() * 2.6, col = q() < 0.72 ? [228, 226, 210] : q() < 0.6 ? [190, 182, 150] : [150, 104, 70];
+    for (let m = m0; m < m0 + len; m += 0.05) { a.fillStyle = rgba(col, 0.22 + q() * 0.3); a.beginPath(); a.ellipse(X(m), FL + K * q() * 0.07, K * (0.04 + q() * 0.09), K * (0.02 + q() * 0.035), 0, 0, Math.PI * 2); a.fill(); } } // mats lying on the ooze: white, sulphur, a few orange
+  for (let i = 0; i < 160; i++) { const m = -WML + q() * (WLEN + WML + WMR); if (q() > near(m) * 0.8) continue; a.fillStyle = 'rgba(8,6,6,0.6)'; a.beginPath(); a.ellipse(X(m), FL + K * (0.08 + q() * 0.9), 1 + q() * 2.2, 0.8 + q() * 1.2, 0, 0, Math.PI * 2); a.fill(); } // burrows in the face of the ooze
+
+  // ---- (7.36.0) in front: silt heaped against every foot, the clam and mussel beds, worm tubes
+  const SILT = [92, 88, 78];
+  { const hAt = new Float32Array(Wd); for (let px = 0; px < Wd; px++) { let h = 0; for (let py = Math.round(FL - K * 0.6); py < FL + 2; py++) if (al(px, py) > 120) { h = FL - py; break; } hAt[px] = h; }
+    const sm = new Float32Array(Wd); for (let px = 0; px < Wd; px++) { let s = 0, n = 0; for (let d = -20; d <= 20; d += 2) { s += hAt[Math.min(Wd - 1, Math.max(0, px + d))]; n++; } sm[px] = s / n; }
+    const ph = [q() * 6, q() * 6, q() * 6], hh = (px) => { const m = px / K - 1 - WML, lump = K * near(m) * (0.035 * Math.sin(m * 1.7 + ph[0]) + 0.03 * Math.sin(m * 4.3 + ph[1]) + 0.02 * Math.sin(m * 9.1 + ph[2])); return Math.min(K * 0.38, sm[px] * 0.7) * (0.75 + 0.25 * Math.sin(m * 2.3 + ph[1])) + lump; };
+    f.beginPath(); f.moveTo(0, FL + K * 0.4); for (let px = 0; px < Wd; px += 2) f.lineTo(px, FL - Math.max(0, hh(px) + (q() - 0.5) * 1.4)); f.lineTo(Wd, FL + K * 0.4); f.closePath();
+    f.save(); f.clip(); for (let s = 0; s < 6; s++) { f.fillStyle = rgba(SILT.map((v) => v - s * 6), 0.95 - s * 0.16); f.fillRect(0, FL - K * 0.32 + s * K * 0.12, Wd, K * 0.13); } // the heap, sinking into the ooze in steps (no gradient)
+    for (let i = 0; i < 4000; i++) { f.fillStyle = q() < 0.5 ? 'rgba(40,36,30,0.35)' : 'rgba(150,144,128,0.3)'; f.fillRect(q() * Wd, FL - K * 0.3 + q() * K * 0.5, 1, 1); } f.restore();
+    f.strokeStyle = 'rgba(150,144,126,0.4)'; f.lineWidth = 1; f.beginPath(); for (let px = 0; px < Wd; px += 2) { const h = hh(px); if (h > K * 0.06) { f.moveTo(px, FL - h); f.lineTo(px + 2, FL - h); } } f.stroke(); } // a pale lip where the heap catches light
+  for (const [bm, bw] of [[2.5, 3], [11, 4], [19.5, 3.5], [29, 3], [-4.5, 2], [38, 2]]) for (let i = 0; i < Math.round(bw * 9); i++) { const cx = X(bm + (q() - 0.5) * bw), cy = FL + K * (q() * 0.05 - 0.015), w = K * (0.05 + q() * q() * 0.1), h = K * (0.03 + q() * 0.015), tilt = (q() - 0.5) * 0.6;
+    if (q() < 0.6) { f.save(); f.beginPath(); f.rect(cx - w * 2, cy - h * 3, w * 4, h * 3 + K * 0.005); f.clip(); f.fillStyle = 'rgba(40,34,28,0.9)'; f.beginPath(); f.ellipse(cx, cy, w * 1.08, h * 1.25, tilt, 0, Math.PI * 2); f.fill(); f.fillStyle = 'rgba(206,200,182,0.95)'; f.beginPath(); f.ellipse(cx, cy, w, h, tilt, 0, Math.PI * 2); f.fill(); f.strokeStyle = 'rgba(120,112,94,0.6)'; f.lineWidth = 1; f.beginPath(); f.ellipse(cx, cy, w * 0.6, h * 0.55, tilt, Math.PI, Math.PI * 2); f.stroke(); f.restore(); } // a white clam, half buried
+    else { f.fillStyle = 'rgba(24,22,28,0.95)'; f.beginPath(); f.ellipse(cx, cy - h * 0.5, w * 0.55, h * 1.3, tilt * 2 - 0.4, 0, Math.PI * 2); f.fill(); f.fillStyle = 'rgba(140,146,168,0.4)'; f.fillRect(cx - 1, cy - h * 1.2, 2, 1); } } // a mussel standing in the silt
+  for (let i = 0; i < 60; i++) { const m = -2 + q() * 38; if (q() > near(m)) continue; const cx = X(m), h = K * (0.05 + q() * 0.1); f.strokeStyle = 'rgba(176,164,140,0.75)'; f.lineWidth = 1.2; f.beginPath(); f.moveTo(cx, FL); f.lineTo(cx + (q() - 0.5) * 3, FL - h); f.stroke(); f.fillStyle = 'rgba(190,80,76,0.7)'; f.fillRect(cx - 1, FL - h - 2, 2, 2); } // worm tubes with a red tip
+
+  // ---- (7.36.0, owner's notes on a review) shade inside the rib cage, on the ground behind it (ragged steps, no gradient)
+  for (let pass = 0; pass < 6; pass++) for (let px = X(8.6); px < X(24.6); px += 3) { const m = px / K - 1 - WML, top = Y(spY(m) + 0.4 + pass * 0.45 + (q() - 0.5) * 0.15), edge = Math.min(1, (m - 8.6) / 1.5, (24.6 - m) / 2.5); if (top >= FL || q() > edge) continue; a.fillStyle = 'rgba(4,6,8,0.12)'; a.fillRect(px, top, 3, FL - top + K * 0.15); }
+  // chips and splinters of bone strewn round it, thinning away from it; pebbles, nodules and the plain's debris
+  for (let i = 0; i < 90; i++) { const m = -WML + q() * (WLEN + WML + WMR); if (q() > near(m) * 0.9 + 0.08) continue; const cx = X(m), w = K * (0.015 + q() * q() * 0.14), h = w * (0.25 + q() * 0.3), rot = (q() - 0.5) * 0.5;
+    f.fillStyle = 'rgba(46,38,28,0.9)'; f.beginPath(); f.ellipse(cx, FL - h * 0.3, w * 1.1, h * 1.2, rot, 0, Math.PI * 2); f.fill(); f.fillStyle = rgba([140, 136, 112].map((v) => Math.round(v * (0.75 + q() * 0.25))), 0.9) /* one brightness for all three (never a random hue per chip) */; f.beginPath(); f.ellipse(cx, FL - h * 0.4, w, h, rot, 0, Math.PI * 2); f.fill(); }
+  for (let i = 0; i < 70; i++) { const m = -WML + q() * (WLEN + WML + WMR), cx = X(m), w = K * (0.025 + q() * 0.09), h = w * (0.55 + q() * 0.35), nod = q() < 0.5, sink = (q() * 0.9 - 0.2) * h;
+    f.fillStyle = nod ? 'rgba(22,20,18,0.95)' : 'rgba(58,56,52,0.95)'; f.beginPath(); f.ellipse(cx, FL - h * 0.35 + sink, w, h, (q() - 0.5) * 0.4, 0, Math.PI * 2); f.fill(); f.fillStyle = nod ? 'rgba(90,86,80,0.35)' : 'rgba(120,116,106,0.45)'; f.beginPath(); f.ellipse(cx - w * 0.2, FL - h * 0.8 + sink, w * 0.5, h * 0.25, 0, 0, Math.PI * 2); f.fill(); } // matte, darker than the silt, a dull lit top
+  // small life that lives on a fall, small beside the bones so the whale reads as huge: brittle stars, squat lobsters,
+  // snails, a few pale anemones and stalked sponges on the bones
+  const onTop = () => tops[Math.floor(q() * tops.length)];
+  for (let i = 0; i < 22; i++) { const g0 = q() < 0.5 ? onTop() : [X(-3 + q() * 40), FL - 1], cx = g0[0], cy = g0[1] - 1, R = K * (0.05 + q() * 0.05); f.strokeStyle = 'rgba(176,150,130,0.85)'; f.lineWidth = 1;
+    for (let k = 0; k < 5; k++) { const an = Math.PI + (k / 4) * Math.PI * 0.95 - 0.05 + (q() - 0.5) * 0.3, cu = (q() - 0.5) * 1.4; f.beginPath(); f.moveTo(cx, cy); f.quadraticCurveTo(cx + Math.cos(an) * R * 0.6, cy + Math.sin(an) * R * 0.35, cx + Math.cos(an + cu) * R, cy + Math.min(1, Math.sin(an + cu) * R * 0.5)); f.stroke(); }
+    f.fillStyle = 'rgba(150,120,104,0.95)'; f.beginPath(); f.ellipse(cx, cy, 2, 1.4, 0, 0, Math.PI * 2); f.fill(); } // brittle stars
+  for (let i = 0; i < 14; i++) { const [cx, cy] = onTop(), s3 = q() < 0.5 ? 1 : -1; f.fillStyle = 'rgba(178,96,70,0.95)'; f.beginPath(); f.ellipse(cx, cy - 2, 3, 1.8, 0, 0, Math.PI * 2); f.fill(); f.strokeStyle = 'rgba(178,96,70,0.9)'; f.lineWidth = 1; f.beginPath(); f.moveTo(cx + s3 * 2, cy - 2); f.lineTo(cx + s3 * 7, cy - 4); f.moveTo(cx + s3 * 2, cy - 2); f.lineTo(cx + s3 * 7, cy - 1); for (let k = -1; k <= 1; k++) { f.moveTo(cx + k * 1.5, cy - 1); f.lineTo(cx + k * 2.5 - s3, cy + 1); } f.stroke(); } // squat lobsters, long claws forward
+  for (let i = 0; i < 30; i++) { const [cx, cy] = q() < 0.6 ? onTop() : [X(-2 + q() * 38), FL]; f.fillStyle = 'rgba(64,56,48,0.95)'; f.beginPath(); f.ellipse(cx, cy - 2, 2.4, 2, 0, 0, Math.PI * 2); f.fill(); f.strokeStyle = 'rgba(150,138,116,0.7)'; f.lineWidth = 0.8; f.beginPath(); f.arc(cx - 0.3, cy - 2, 1.2, 0, Math.PI * 1.5); f.stroke(); } // snails
+  for (let i = 0; i < 9; i++) { const [cx, cy] = onTop(), h = K * (0.025 + q() * 0.03); f.fillStyle = 'rgba(206,190,176,0.9)'; f.fillRect(cx - 1, cy - h, 2, h); f.strokeStyle = 'rgba(220,200,190,0.8)'; f.lineWidth = 0.8; f.beginPath(); for (let k = 0; k < 7; k++) { const an = -Math.PI / 2 + (k - 3) * 0.32; f.moveTo(cx, cy - h); f.lineTo(cx + Math.cos(an) * 3, cy - h + Math.sin(an) * 3); } f.stroke(); } // pale anemones on stalks
+  const skullTops = tops.filter(([px]) => px < X(9.6)); for (let i = 0; i < 4; i++) { const [cx, cy] = skullTops[Math.floor(q() * skullTops.length)], h = K * (0.08 + q() * 0.06); f.strokeStyle = 'rgba(184,176,150,0.85)'; f.lineWidth = 1.2; const ex = cx + (q() - 0.5) * 6; f.beginPath(); f.moveTo(cx, cy); f.quadraticCurveTo(cx + (q() - 0.5) * 4, cy - h * 0.6, ex, cy - h); f.stroke(); f.fillStyle = 'rgba(196,188,160,0.9)'; f.beginPath(); f.ellipse(ex, cy - h, 2.6, 3.4, 0, 0, Math.PI * 2); f.fill(); } // stalked sponges
+
+  const c = mk(), o = c.getContext('2d'); o.drawImage(cA, 0, 0); o.drawImage(cB, 0, 0); o.drawImage(cC, 0, 0); return c;
 }
-function drawWhaleFall(ctx, S, Sy, ppm, F, t, glow) {
-  const c = whalePicture(), k = ppm / 40, x0 = S(F.x - 16) - 40 * k, y0 = Sy(F.y) - (8 - 0.6) * 40 * k;
-  if (!glow) { const st = ctx.createRadialGradient(S(F.x), Sy(F.y), ppm, S(F.x), Sy(F.y), ppm * 20); st.addColorStop(0, 'rgba(18,14,10,0.5)'); st.addColorStop(1, 'rgba(18,14,10,0)'); ctx.fillStyle = st; ctx.beginPath(); ctx.ellipse(S(F.x), Sy(F.y), ppm * 20, ppm * 1.4, 0, 0, TAU); ctx.fill(); }
-  ctx.drawImage(c, x0, y0, c.width * k, c.height * k);
+function drawWhaleFall(ctx, S, Sy, ppm, F) {
+  const c = whalePicture(); if (!c) return; const k = ppm / WK; // m = -1 - WML, the picture's left edge, is F.x - 17 - WML
+  ctx.drawImage(c, S(F.x - 17 - WML), Sy(F.y) - WTOP * ppm, c.width * k, c.height * k);
 }
 
 // (7.6.8, owner) Siphon's change: how much of him, and how much of the squid, is drawn now
@@ -3616,7 +3716,7 @@ export class Renderer {
       ctx.restore();
     }
     const F = W.whaleFall;
-    if (F && inView(F.x, F.y, 50)) drawWhaleFall(ctx, S, Sy, ppm, F, t, false); // (7.0.6)
+    if (F && inView(F.x, F.y, 50)) drawWhaleFall(ctx, S, Sy, ppm, F); // (7.0.6; 7.36.0 the picture, in the world pass, before the sub)
     const P = W.seep;
     if (P && inView(P.x, P.y, 30)) {
       // a cold seep: white bacterial mats, a black bed of mussels, methane bubbling out of the mud
@@ -4593,9 +4693,8 @@ export class Renderer {
       for (let i = 0; i < P0.length; i++) { const A = P0[i], B = P0[(i + 1) % P0.length], mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, lit = this.litAt(mx, my), up = A.x !== B.x ? clamp(1 - Math.abs((B.y - A.y) / (B.x - A.x)) * 0.5, 0.3, 1) : 0.3, a = d * up * (0.035 + 0.5 * lit);
         if (a > 0.008) { seg(S(A.x), Sy(A.y), S(B.x), Sy(B.y), a * 0.2, Math.max(3, ppm * 0.25)); seg(S(A.x), Sy(A.y), S(B.x), Sy(B.y), a, Math.max(1, ppm * 0.045)); } } }
     const inV = (x, y, r) => x > x0 - r && x < x1 + r && y > y0 - r && y < y1 + r;
-    // the whale fall: its bones give back a pale glow (the same drawing, faint and added on)
-    const F = Wd.whaleFall;
-    if (F && inV(F.x, F.y, 50)) { ctx.globalAlpha = 0.16 + 0.05 * Math.sin(t * 0.4); drawWhaleFall(ctx, S, Sy, ppm, F, t, true); ctx.globalAlpha = 1; }
+    // (7.36.0, owner) the whale fall gives off no glow here any more: the added copy drew over the sub, and at 3,300 m
+    // bones are seen only by a light
     // the brine pool: its still mirror catches what little light there is
     const B = Wd.brine;
     if (B && inV((B.x0 + B.x1) / 2, B.y, 40)) { ctx.strokeStyle = 'rgba(176,196,206,0.22)'; ctx.lineWidth = Math.max(1, ppm * 0.07); ctx.beginPath();
@@ -4650,7 +4749,7 @@ export class Renderer {
       // brine pool a cool sheen on its surface, the whale fall the pale glow of the mats on its bones
       for (const v of g.world.vents) haze(v.x, v.y - v.h * 0.8, 10 + v.h, [120, 70, 40], 0.22);
       { const B = g.world.brine; if (B) haze((B.x0 + B.x1) / 2, B.y, (B.x1 - B.x0) * 0.7 + 10, [60, 96, 104], 0.28); }
-      haze(WHALE_FALL.x, g.world.floorAt(WHALE_FALL.x) - 2, 24, [120, 124, 104], 0.24);
+      // (7.36.0, owner) no haze at the whale fall: pale weathered bone, seen only where a light falls on it
       if (g.abilLight > 0 && ((g.lightFade ?? 1) * (g.abilOutK ?? 1)) > 0.01) { const e0 = g.earl, L = g.abilLight; haze(e0.inSub ? g.sub.x : e0.x, e0.inSub ? g.sub.y : e0.y, L >= 2 ? 80 : L >= 1.5 ? 45 : 28, L >= 2 ? [120, 100, 70] : [70, 60, 50], (L >= 2 ? 0.16 : L >= 1.5 ? 0.52 : 0.42) * ((g.lightFade ?? 1) * (g.abilOutK ?? 1))); /* (6.0.12) the Lighthouse: only a faint warm haze, so its light falls on the scene instead of greying it */ /* (6.0.2) its reach by tier */ } } // (5.16.0) the Flare's light in the water itself
     // god rays near the surface
     const rayStrength = (this.phone ? 0.7 : 1) * dayEff * clamp(1 - cam.y / 110, 0, 1) * (1 - fx.darken * 0.7); // (7.0.0) on a phone too, a little fainter: drawn at a quarter size every other frame, they cost little

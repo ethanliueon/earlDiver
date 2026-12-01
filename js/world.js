@@ -247,7 +247,7 @@ export function generateWorld(seed) {
     for (let i = ic - h - edge; i <= ic + h + edge; i++) {
       const out = Math.max(0, Math.abs(i - ic) - h) / edge;          // 0 on the bed, 1 at the end of the blend
       const k = out >= 1 ? 0 : 1 - out * out * (3 - 2 * out);
-      floor[i] = lerp(floor[i], level + fbm1(i * FLOOR_RES / 4, 2, seed + 13) * 0.25, k);
+      floor[i] = lerp(floor[i], level + fbm1(i * FLOOR_RES / 4, 2, seed + 13) * (cx === WHALE_FALL.x ? 0.1 : 0.25), k); // (7.36.0) the whale's bed only gently uneven: its silt heaps take the rest
     }
   }
   W.floor = floor;
@@ -316,10 +316,7 @@ export function generateWorld(seed) {
   { const sy = W.floorAt(STATION.x); W.rocks = W.rocks.filter((rk) => !(rk.x1 > STATION.x - STATION.half - 4 && rk.x0 < STATION.x + STATION.half + 4 && rk.y1 > sy - 40)); } // (3.0.0) the summit kept clear for the station
   { const dy = W.floorAt(DAVE.x); W.rocks = W.rocks.filter((rk) => !(rk.x1 > DAVE.x - DAVE.half - 4 && rk.x0 < DAVE.x + DAVE.half + 4 && rk.y1 > dy - 14)); } // (2.7.0) Dave's terrace kept clear of rock
   { const wy = W.floorAt(WHALE_FALL.x); W.rocks = W.rocks.filter((rk) => !(rk.x1 > WHALE_FALL.x - 40 && rk.x0 < WHALE_FALL.x + 40 && rk.y1 > wy - 16)); }
-  // (7.0.6) the whale lies on a low shelf of rock raised out of the ooze, its top 2.5 m above the plain
-  { const wx = WHALE_FALL.x, wy = W.floorAt(wx), P0 = [{ x: wx - 34, y: wy + 1.5 }, { x: wx - 30, y: wy - 1.6 }, { x: wx - 24, y: wy - 2.5 }];
-    for (let x = wx - 20; x <= wx + 20; x += 4) P0.push({ x, y: wy - 2.5 + Math.sin(x * 0.7) * 0.12 });
-    P0.push({ x: wx + 25, y: wy - 2.4 }, { x: wx + 31, y: wy - 1.3 }, { x: wx + 35, y: wy + 1.5 }); addRock(P0, 'shelf'); } // (7.0.4) the whale fall lies on open ooze, never under a slab of rock
+  // (7.36.0, owner) no shelf of rock under the whale fall any more: it lies on the plain's own ooze, settled into it
   // the anglerfish's cave mouth: an upper and a lower lip of rock jutting from the west wall
   {
     const cx = CAVE.x, cy = CAVE.y;
@@ -387,11 +384,11 @@ export function generateWorld(seed) {
   }
   // the anglerfish's cave: two great lips of rock jutting from the wall make a hollow between them
   W.cave = { x: CAVE.x, y: CAVE.y };
-  W.whaleFall = { x: WHALE_FALL.x, y: W.floorAt(WHALE_FALL.x) - 2.5 }; // (7.0.6) its top: the shelf it lies on
+  W.whaleFall = { x: WHALE_FALL.x, y: W.floorAt(WHALE_FALL.x) + 0.12 }; // (7.36.0) the ground it lies on, its foot a little sunk into the ooze (7.0.6: a shelf 2.5 m up)
   // (7.0.6) the skeleton is solid: a wall over the skull and one over the rib cage, never drawn (the picture is)
   { const F = W.whaleFall, P = (m, y) => ({ x: F.x - 16 + m, y: F.y + y });
     addRock([P(0, -0.1), P(0.4, -0.6), P(5.2, -2.3), P(8.4, -3.9), P(9.8, -3.2), P(9.6, 0), P(0, 0)], 'bones');
-    const cage = [P(9.4, 0), P(9.4, -3.6)]; for (let m = 11; m <= 33; m += 2) cage.push(P(m, -3.6 + 0.35 * Math.sin((m - 9) * 0.16) + Math.max(0, m - 24) * 0.24 - 0.6)); cage.push(P(33.4, 0));
+    const cage = [P(9.4, 0), P(9.4, -3.6)]; for (let m = 11; m <= 23; m += 2) cage.push(P(m, -3.3 + (m - 9) * 0.07 + 0.12 * Math.sin((m - 9) * 0.35) - 1.1)); cage.push(P(25, -2.9), P(27, -1.4), P(28.5, -0.7), P(33.4, -0.4)); cage.push(P(33.6, 0)); /* (7.36.0) past the ribs the spine comes down to the ooze, as drawn */
     addRock(cage, 'bones'); W.rocks.filter((rk) => rk.kind === 'bones').forEach((rk) => { rk.hidden = true; }); }
   W.seep = { x: SEEP.x, y: W.floorAt(SEEP.x), phase: rng() * 6 };
   W.dave = { x: DAVE.x, y: W.floorAt(DAVE.x) }; // Dave's hut stands on its terrace; its airlock faces east, toward the boat
