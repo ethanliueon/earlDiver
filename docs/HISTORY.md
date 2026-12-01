@@ -1,0 +1,1471 @@
+# The decision log (to 7.36.0)
+
+Every rule and decision, in the order it was made, as CLAUDE.md held them until 7.36.0. CLAUDE.md now gathers what is in
+force by topic; this file keeps the reasons and the history. Where the two disagree, CLAUDE.md wins, and inside this file
+a later entry replaces an earlier one.
+
+# Hatchetfish — Deep Sea Survival (formerly Earl the Diver): how to work on this game
+
+The game is called **Hatchetfish — Deep Sea Survival** (6.8.2). Earl stays the default diver's name; the repository
+and its links keep their old name.
+
+Read this before any change. New to the game? Start with `docs/ONBOARDING.pdf` (a picture guide: what the game is, what was accepted and rejected, how the code works, testing traps), then `docs/PLAN_7.3.md` and `docs/PLAN_7.4.md` (the economy remaster). It is the owner's design philosophy and working rules, agreed in conversation; apply it
+to every request, including the small ones.
+
+## What the game is
+
+Being small and alone in water bigger than you, and slowly getting brave enough to go deeper. A calm loop (dive, find
+animals, catch or photograph them, fill the journal, sell, buy better gear, go deeper) with the horror *under* it:
+the thing in the deep is a presence that marks you, stalks, and turns the water red. Fear comes from the dark, the
+depth, the air running low, and knowing something has noticed you. A collecting game in a place that does not want
+you there. It is strictly a mobile game, played on phones held sideways; there is no computer version to keep working (the
+last desktop build is kept on the branch `desktop-4.25.5`).
+
+## The philosophy
+
+1. **Made by hand, never generated.** Nothing may look AI-made, coded, app-like or clip-art. Rejected before: CSS
+   gradients and plain rectangles standing in for objects, handwriting fonts, generic symbols on things (a Wi-Fi
+   sign on a scroll), lines where bubbles belong, shiny "treasure" looks. Things look painted, worn, used: old matte
+   paper, cloth-bound board, weathered steel, brass. If it looks like a default, it is wrong. Use the game's own
+   font (Barlow Semi Condensed) only.
+2. **One mood, one palette.** Olive, bronze, bone, deep water, rust. No cyan, no bright gold, nothing cheerful. Colour
+   means something: rarity colour only where rarity matters (the ability button, items), every plain button one worn
+   grey-brown (the sub's controls a little olive, the glow stick a faint glow). Bright things are rare and earned.
+   (7.6.71, owner) Rarity colour goes on the thing itself (a coin's face, its sparks), never on a state or a label: a
+   skill's running ring is the same bone for every rarity, a scene's name is plain. Ask whether the colour says anything
+   the thing does not already say; if not, leave it out. Yellow and gold read the same on a phone: avoid both unless
+   truly earned.
+   Panels, cards and menus are olive steel (the bag's and the pause's plate), never old paper; the journal is the one
+   book. Every close cross sits in a panel's top right corner.
+3. **Detail is a reward.** Higher rarity = more intricate, then glow and particles at the top (legendaries give off
+   sparks wherever they are shown). Detail carries information, it is never decoration for its own sake.
+   Never enlarge something so it can be read more easily: small details are meant to be found by whoever looks closely,
+   and a player who doesn't look need not notice them.
+4. **A real game, not a web page.** Reference real mobile games: red "!" badges, joystick bottom left, an arc of
+   action buttons bottom right, settings top right, tutorial spotlights that dim the rest.
+   (7.6.71, owner) A symbol must mean what it says. A padlock means locked behind something (a level, a step); never put
+   one on what is only empty or not bought yet (the camera's slot, an empty skill slot, the trawl chip): those show
+   greyed or as a bare socket. Names too: a slot that may hold any skill is "Ability 1", not "Mythic".
+   Ask "what would a real game do here?"
+5. **Nothing left to guessing.** New players on a phone must always know what to do next, guided gently and in the
+   world (chevrons on the water, a glint on a ladder, a callout on a bar), not by walls of text.
+6. **Nothing is boxed (7.3.1, owner).** A chosen, focused or current thing shows it by itself: its own plate lit a
+   little brighter, a light rising inside it, a glow in its lettering. Never a ring, outline, focus rectangle or extra
+   box drawn round or over it. Make every design look intentional and artistic.
+7. **Calm feedback.** Readable at a glance but quiet: nothing blinding, flickering or shouting. Presses and catches
+   feel good (ripples, flicks, a net cinching). Never add breathing or any noise from Earl. Earl never speaks, with one
+   exception: when Rebirth gives him back after the thing ate him, he thinks one line ("What happened? I'm still here."),
+   written into the scene beside him. Add no other lines from him.
+8. **Order on screen.** Things line up on one axis, spacing is even, nothing overlaps or covers anything else, no
+   lopsided panels or dead space. Check at 844 x 390 and at the smallest phone, 667 x 375.
+   Keep the HUD and icons as constant as makes sense: a dialogue or card fits round the HUD (money, menu column,
+   depth, radar, stick and buttons stay), it never makes them vanish. Test every screen in its real place in the game
+   (Dave at his door in a dive, not over the title).
+   (7.6.71, owner) Line things up with the screen's edges and with their neighbours: the gaps from an arc's ends to the
+   edges match, a small button is aligned to the one under it, not centred over a gap. Check the pixels before sending.
+9. **The game shows; it does not talk.** Labels, cards and tables are terse names and figures, never sentences
+   written as if someone were speaking ("Gold coin" beside a coin picture, not "A gold coin as well"; "Rare 9 %", not
+   "What it will be:"). A picture carries what it can, a word carries the rest; no chat-like phrasing, no explaining
+   the obvious. Only the world's own voices (Dave, the shop's copy, quest notes) speak in sentences.
+   Nothing in the game is "she" or "her" (not the Old One, not the sub, not the boat): name the thing ("the Old One's
+   shop", "the sub's cradle").
+10. **Everything in 3D, the same way.** Every item (suits, nets, cameras, tanks, bags, fins) is drawn as a turned,
+   lit, solid object like the suits and nets: round things seen from the side are ovals, faces are shaded, edges
+   catch light. A redrawn item changes everywhere it appears (shop, locker, cards, HUD coins, the Old One's table).
+11. **Simple systems, one job each.** Prefer moving something to stacking options on it (the swap is net and camera;
+   traps and glow sticks are used from the bag; each skill slot its own button, its own cooldown).
+12. **Fewer buttons; the world is the interface (7.6.71, owner).** Before adding a button, a chip or a badge, ask
+   whether the job can live somewhere more natural. A fish is observed by tapping the fish, not an eye button; one
+   action button changes with where he is (the hand in the water, Leave in the sub); a tutorial lights the thing itself
+   (the door's outline, the glove on the fish), not a button for it.
+13. **Inside, not outside (7.6.71, owner).** When a mark is added to an element (a running ring, a timer, a highlight),
+   put it in space the element already owns (inside a button's rim), never pushing out round it: outside marks make
+   it look bigger than its neighbours and collide with them. If something is cut off or overlaps, fix it by using the
+   space it already has, not by moving everything else.
+14. **Controls stay quiet (7.6.71, owner).** Painting is for things in the world. A control (the joystick, a cooldown,
+   a ring) is plain, see-through and out of the way; a decorated control (a gold dial) breaks the mood more than a plain
+   one does.
+15. **Earned power is fine (7.6.71, owner).** Do not hold back strength a player has worked for (three skills at once,
+   a mythic and two legendaries). The grind already gates it. Worry about clarity, not about the player being strong.
+
+## The game's direction (after 7.9.8, owner): what the game is becoming
+- **A survival collector where the sea fights back.** The calm loop (dive, catch, photograph, sell, upgrade) stays the
+  heart, but the sea has teeth: health, bleeding, poison, being dragged down, territorial and light-drawn hunters,
+  stingers unseen in the dark. The thing stays apart: the one horror that cannot be fought or out-tanked.
+- **A real mobile RPG spine:** levels 1-50 with a rank every ten (Apprentice, Adept, Master, Legendary, Abyssal Diver),
+  a visible health bar with its number, tappable status icons, a profile block with a portrait. "A real game" now
+  covers systems as well as buttons. Reference: Vampire's Fall: Origins (the quest pulls you where the world will not yet
+  let you go, and you choose to grind).
+- **The lamp is the centre:** light shows stingers and fish but draws squid and the thing; dark hides you but you swim
+  blind into tentacles. One choice ties fear, catching and survival together.
+
+## Design philosophy (after 7.9.8, owner): how to decide
+1. **Made in advance, every time (the most important rule).** If something can be baked into a PNG or a prepared
+   animation, bake it: animation sheets per species (swim, turn, attack, eat, flee), scripted moments instead of live
+   physics, hand-made routes in sections instead of improvised AI. It lowers lag, removes edge cases, adds detail and is
+   easier to change later. Efficiency of rendering everything live is not the goal; many assets are fine, loading them
+   all at once is not (load by depth or region, drop what is far behind). Code stays readable for the next Claude.
+2. **Look before you draw.** Before drawing or judging any animal, object or effect, find real visual references
+   (web search, downloaded photos into the scratchpad, training knowledge) and compare. If none can be found, say so
+   and ask the owner for pictures. Never guess a shape from memory alone. References stay out of the game.
+3. **Progress through skill and gear, never stockpiling.** No system may be beaten mainly by carrying more (air, heals).
+   Stealth, reading a hunter's tell, timing skills and better gear are the way through; an under-levelled player who
+   plays well can get through a zone. Healing items have cooldowns and carry limits.
+4. **Real behaviour is the source of ideas.** Real animal behaviour, real physics and biology first (Humboldt squid
+   dragging prey down, sperm whale clicks, the busy twilight zone, light organs in dots, red light dying first in
+   water, gravity and pressure); fantasy stands on top of it.
+5. **It must read on a phone.** Subtle detail is a reward, but the main thing on screen must be obvious (the
+   "nearly clear" ice of 7.9.7 was realistic and invisible: wrong).
+6. **The numbers must work, edge cases included.** Check that content can be reached (the second sea was not), cap
+   every repeated effect (damage per attacker per second), think through what happens if a player does the odd thing
+   (follows an animal forever, stays in a zone).
+7. **Story in the background, gritty, not wholesome:** a villain, people who use you, short lines in characters' voices,
+   paced by the grind, about 10 hours, cheap to build. Nothing paid for (the revive) carries lore.
+8. **Scope discipline.** Plan big, build in steps; big ideas wait on their own branch for their own update; end things
+   cleanly (a sign, a radio) rather than half-built.
+9. **How the owner works:** he plans everything in advance, thinks out loud and refines. Answer first, before doing
+   anything; turn ideas into concrete numbers and options, catch what breaks, push back with reasons. Plans are written
+   before building.
+
+## The game's direction (7.6, owner)
+
+- The philosophy above is the quality bar (painted, intentional, never generated) and a description of the game as it
+  is, not a limit on what it may become. Fantasy, magic, made-up animals and a 30,000 m trench are welcome.
+- Pay to win is fine and wanted. Pearls are a fuel spent every day (charges, skips, the scroll shelf, coins), not a
+  rare premium. Never argue against a design for being pay to win.
+- Skills are the heart of the game: many families, two slots, visible effects that make progress feel earned. The plan
+  is docs/PLAN_SKILLS.md.
+
+## How to work
+
+- **Ask before building a design change; just do clear fixes (7.6.71, owner).** "Thoughts?" or "what do you think?"
+  asks for an opinion, not a go-ahead: answer with a recommendation and the trade-offs, then build once the owner agrees.
+  A design built unasked (the painted joystick) tends to be thrown away. Send screenshots before pushing a visual change.
+- **When the owner says something looks off, find the exact cause (7.6.71).** "The lines get cut off", "a gap above the
+  fourth button": name what is wrong in a sentence, then offer the small precise fix, not a bigger redesign.
+- **The 3-skill model (7.6.71).** Bag slot n is kit key `ability` / `ability2` / `ability3` for good (items.js
+  `SLOT_KEYS`); slot 1 alone takes a Heart. Each slot keeps its own timers (`P.abilReadyAt`, `…2`, `…3`) and running
+  state (`g.abil`, `g.abil2`, `g.abil3`); a button's action runs through abilities.js `withSlot(g, P, K, n, fn)`, which
+  swaps that slot's state onto slot 1's places, so every rule written for one skill holds for all three. Effects of one
+  kind take the strongest running (main.js `ACT`, `best`, `firstW`).
+- **Bake static art into fixed PNGs (7.6.62, owner).** Anything that does not move is painted once into a PNG in assets/
+  (tools/bake_pngs.cjs, tools/slot_wells.py, tools/seabed_*.py) and only scaled in play; never regenerate a texture per
+  zoom or size (the boat's rust reshuffled while the camera settled). Random numbers only in things that really move.
+- **Every part sits on something (7.6.62, owner).** On the boat and anywhere else: legs on foot brackets, rams on clevises,
+  cables over sheaves; no round caps floating above a deck, no plain rectangles or rounded boxes standing in for objects.
+- **The first fish's two moments (7.6.82, owner):** the one exception to "no frozen lessons". In reach of the tutorial's fish, time stops and the dark closes round the fish (`g.tutFocus`, render.js vignette at the fish). To observe: soft pulses of light from the fish, the glove only after 3 s, only the tap on the fish works; tapped, its name shows and the focus lifts. To catch: the focus again with the net button lit; the swing runs in moving time.
+- **Tutorial highlights glow on the thing itself (7.6.62, owner):** a door's frame glows; never a hand that follows the player.
+- **Never say "Earl" to the player (7.6.49, owner).** Text the player reads uses the diver's own name (the profile's name) or no name at all; "Earl" stays only in code and comments.
+
+- **The game as it is (6.2) is the standard.** What is in the game now is the owner's taste made real: the suits'
+  orientation and 3D, the shop's layout, the close buttons (easy to find beats quiet), the HUD. Build on it; change it
+  only where asked or where it clearly fails the philosophy, and say why.
+- **Think holistically, have opinions.** Do not read the philosophy word by word or play the owner's words back. Ask
+  what the change does to the whole game (the economy, the gear ladder, the fear, what a player feels), push back with
+  reasons, and offer your own ideas. The owner talks by voice and sometimes contradicts himself; the last thing said,
+  or the clarified thing, is the intention, and a "what do you think?" invites a real answer.
+- **Sizes**: legendaries are oversized trophies under the 4 m catch limit (long ones near it, round ones smaller,
+  6.2.0); an animal whose species is under 4 m never spawns over it; size varies about 15 % and price about 10 %
+  round the species' base; weight follows length and shape and is only a figure to read. Hand nets, the claw (2 m)
+  and the trawls (2 m, 4 m) decide what can be caught purely by length. The giant jellies stay photo-only.
+
+- **Prices and animals (7.3.0, owner; supersedes 6.4.1 and the first remaster; details and the full table in
+  `docs/PLAN_7.4.md`)**: an animal pays three times as much for every 1,000 m of the middle of its usual depths below
+  450 m; a legend $3.35-5 million by depth, never under five times the dearest exotic. Rarity belongs to the species.
+  Of everything met anywhere: exotics (undocumented with them) 3 %, legendaries 0.05 %; below 2,000 m the deep's own
+  rare animals fill the water (prawns most). A kind is met most in its band, falls away fast above it and fades gently
+  below it to its deepest record. Everything else is priced as hours of income at the depth where it is wanted (income
+  measured per sub): subs 1-5 hours of the one before; gear common 10 min of the first sub ... legendary 3-5 h of the
+  deepest; chests with their contents; quests a quarter to a full hour; hospital at most half an hour; a photo no depth
+  curve and at most $50,000; the aquarium at most $1,500 a gallery day. Re-measure and re-price if the curve changes.
+- **Jackpots and the sea (7.3.6-7.3.8, owner; supersedes the legend figures above; table in `docs/PLAN_7.4.md`)**: an
+  exotic (and an undocumented animal) pays about one hour, a legend about fifteen hours, of the ordinary income where it
+  lives (`specimens.js ORD_INCOME`, measured, below 255 m the first sub's), so jackpots grow as steeply as the danger.
+  Usual depths are fitted into this sea (nothing priced below the 5,100 m floor). The sea is never one fish deep: the
+  bristlemouths thin below 1,000 m, the mid-water's rare hunters fill 1,100-2,900 m, the deep's animals fade in from
+  1,400 m, and the trench's own animals make the pit the richest water. The abyssal sleeper shark (camera only) is 0.5 %
+  of what is met below 3,000 m. Income is measured with `tools/econ/measure.cjs` (only what can go in the tank, legends
+  out); subs keep their depths and cost 1-5 hours of the one before's income; common and uncommon gear are hand-set.
+- **Traps (7.3.0, owner)**: the wire pot (5 min, 5 animals), the fish trap (30 min, 15) and the deep trap (Dave's;
+  4 h, 20); up to three of each owned and three set at a time; real time, the game open or closed; a set trap belongs
+  to the save (a death does not take it) and its catch waits in it; at the buoy a full trap is cashed out (sold there)
+  or put in the bag; deep animals suffer the climb and the dead sell for half; emptied at depth into the sub's chamber
+  they live. Priced in order of depth at half a typical haul.
+
+- **Decided in 6.5**: the big button is only ever the net or the camera (greyed aboard); the interact button (brass
+  porthole ring, a warm rim when something is in reach) does everything else: ladder, hatch, door, eye, winch. One
+  gain effect everywhere, as a find comes out of a chest (cash only inside a gift; otherwise it counts up by the
+  money). Item names always in their rarity's colour (7.3.0: a common one in black on the catalog's pale pages, where its grey was faint). Every item has a written card line and description (js/item_words.js), never figures in place of words: the figures (Speed 1.18, sprint 1.5, as calculated before) stay on the item's page and in the inventory. Descriptions are plain and factual, like a catalogue or a museum label: no character voices (owner, 7.3.0). Exotics and Legendaries get a longer one. No rare forms (albino, golden, giant...). Things to use are
+  outlined, never bracketed. Panels appear only when drawn; nothing behind a panel is drawn at a lower rate. The game's
+  sound is "ambient" on iOS (follows the silent switch, never "now playing"). Marine snow only below 120 m, eased in to full at 260 m, in small uneven specks (7.6.0).
+
+- **Decided in 6.5.1**: the daily gift's first week is a new player's own, once (pine crate, $250, 3 advanced
+  glow sticks, fish trap, station case, $1,000 (7.3.9), Siren's casket); from week 2 it repeats scaled by the hidden level
+  (store.js). Siren's casket 15/80/5 (rare/exotic/legendary). No frozen lessons: the Log's steps teach in the running
+  world with a quiet ring. Things to use breathe in their own shape (the sub's exact silhouette), nothing drawn round
+  them. Skill names coloured by level (I uncommon .. IV legendary; flat skills exotic; powers legendary); item cards
+  centre only the picture, name and rarity. Layers that scroll with the camera move by its motion, never by its
+  place times the zoom. Only the catch that tipped the bag over is marked.
+
+- **Decided in 6.5.6**: nothing important sits in a screen's very corner (the phone's rounded corners cut it off): a
+  full-screen room's close cross is about 40 pt in and 14 pt down. Tutorial arrows and chevrons start at Earl (or, in a
+  panel, come in from the panel's middle) and point along the line to the thing. Nothing is drawn at a lower rate behind
+  any panel; paused, the still world is drawn once and held.
+
+- **Decided in 6.5.7-6.5.9**: a missed fish flees about 5 m at 1.5x its pace, then swims on. Nothing glows in the top
+  100 m but a deep animal come up. Guardian jellyfish (the sea lanterns) only in open water below 200 m, and rare; the
+  hand on one writes "Guardian jellyfish / Its light keeps the deep away" beside it. The starter wetsuit is the one suit
+  worse than any bought (15 m, air x1.05); fins show their real figures (1 to about 3). Rarity always names the kind of
+  thing ("Rare suit", "Exotic item"); glow sticks rare, advanced exotic; traps and trawls have rarities. The revive
+  offer (js/purchases.js; a stand-in store until the app's is connected): only when the haul is worth more than 15 % of cash (at least $200,
+  never more than $100,000 asked), one revive a dive (the first ever an ad, every later one $0.99), never in the tutorial; back where he was with
+  the haul and 30 % air, the thing draws off but the mark stays. One close cross on screen at a time.
+
+- **Decided in 6.6**: the tutorial never draws a line, box or ring round what it shows: the thing itself glows and
+  breathes in its own shape (its own outline, never a white circle or rectangle). Don't teach what any phone player
+  knows (the stick). The tutorial ends with the first sub trip (one Log step in parts). The revive card is large: the
+  death and its depth, a broken heart under REVIVE, every kind carried with its picture and worth, the haul's total,
+  one way back (one revive a dive; the first a diver ever takes is an ad, every later one $0.99) and Give up ("The haul is lost").
+
+- **Decided in 6.7**: a new diver is made in the creator (a name up to 12 letters, Earl if empty; man or woman, four
+  face shapes, three eye depths, seven hairstyles, six skins; Skip keeps Earl). The head is a real profile (forehead,
+  brow, nose, lips, chin, a jaw that turns under the ear), and the hair sits on top with volume above the skull, from
+  the hairline to behind the ear (face_draw.js). Earl himself is younger: dark swept hair, a shadow of stubble.
+  The first trawl, the first chamber and the first backup air tank are taught once each, on the tutorial's spotlight;
+  backup air tanks are used from the bag.
+
+- **Decided in 6.8**: the top quest slot is the tutorial, later the main quest line (Margaret's Lost Friend, planned, not
+  built: Margaret is the scientist the boat is named for; the friend became the Old One, last and furthest west). The
+  basics left the Log: a new diver's first board is "Take the sub below 200 m", "Bring up a live animal from below 100 m",
+  "Set a trap and empty it". Rare omens from a diver's third dive: the radar ghost and a far-off low call. Sail points:
+  numbered buoys (B-01 ...) above places, found by passing over them, sailed to from the chart (aboard, sub docked) with a
+  short loading screen. The game is **Hatchetfish — Deep Sea Survival**. A western limit (buoy line, "Too far. Turn back.")
+  waits for the main quest.
+
+- **Decided in 6.9**: every item says Unequip; a net unequipped leaves the hands empty and greys the big button (no hand
+  net put back). The journal is sorted by depth; a newly met animal carries a New tag until opened or an hour passes; its
+  tank is sized to the animal (small: close beside big growth; large: a wide floor of small growth), only bare seabed
+  behind a coral, fan, sponge or anemone, and the deep has its own life. The loading screen holds 3 s from when its art
+  is seen; its bar is centred with a hatchetfish at the fill's front. Log rewards show the item (picture, name in its
+  rarity's ink) or the money. No handwriting font anywhere. Swimmers keep 3 m from the seabed and walls. The name is a
+  worn steel plate; save slots are steel locker doors. Dave's name is painted plain (never in a box).
+
+- **Decided in 7.2.7-7.2.8**: the app icon is the game's own legendary anglerfish close up, lit only by its lure, Earl
+  upright in its light (assets/app, 1024 master). The tutorial points with Earl's own glove (tut-point.png, no outline),
+  its fingertip just short of the thing, from Earl's side or a panel's middle, turned to the side where it covers no other
+  button or word; the chevrons on the water still mean "go there". A step about anything in the left menu opens it. An
+  observed animal shows its name alone, in its rarity's colour. The creator's name is typed on the game's own keyboard.
+  Effects that speed up never multiply the clock by a changing speed (it made them jump): they move by their speed each frame.
+
+- **Decided in 7.3.9**: subs have no sinking speed of their own (they sink at their speed); speeds 1 to 2.5, the best
+  2.5x the first. An exotic pays 1 hour of ordinary income at 1,000 m and above, rising to 2 hours at 4,800 m; a legend is
+  always 15x an exotic at its depth. The abyssal sleeper shark is an ordinary hunter (0.5 % of what is met below 3,000 m,
+  no ambush timer): a far call and a radar ghost warn before it strikes; its bite is 4 injury points, or 80 % of the hull
+  in the sub. **Pearls** are the premium currency: a new diver starts with 20, shown on their own small steel plate
+  under the money; a revive costs pearls (no ad, no $0.99; 7.6: 100-500 by the haul). (7.6.2) Pearls come from
+  the daily gift (10 a day, 100 more at the week's end), legendary catches (100), Log quests (5-15), first-time depths
+  (100 m 5 ... 5,000 m 500) and packs ($0.99 1,000, $2.99 5,000); spent in the shop's Scrolls, Coins and Pets tabs. Close to his pet, the interact button becomes the pet (Stay / Follow); the word
+  is written above the pet, with no line. The action arc keeps its places. (7.4.12) An ability's cooldown can be skipped
+  with pearls from its button: a flat 1 pearl for every 5 minutes left. The Lighthouse burns 90 s (7.6.0), pulses to half again
+  as bright and sweeps two soft beams round him.
+- **Pets (7.4.14, owner):** only from pearls (js/petshop.js), never from the catch; never items (not in the bag, the
+  locker or the aquarium) and never sold. Tiers (7.6.2): exotic 400 pearls (plain), legendary 1,000 (a soft glow and motes),
+  mythical 2,500, the giants (an ember glow, more particles). Two kinds in the shop (7.4.16): Pets, each shown once its species
+  is caught (until then a dark outline, "Catch one to unlock"), and Exclusive, the animals no net can take (the
+  photo-only legends, anything over 4 m), each unlocked by photographing one. Every pet starts at its real size. The pet slot shows a red "!" while he
+  owns pets and none is out; tapped, it lists his pets. Feeding (js/petfeed.js): at the surface, once a day, one live
+  animal brought up, dragged into the pet's aquarium (it eats, loops, gives off pink hearts for about 5 s); points by
+  rarity (common 5, uncommon 10, rare 20, exotic 40, legendary 100); levels at 10, 50, 100, 500 points, each +20 % size,
+  with the screen darkening as it grows; a star a level on its card; the size can be set back without losing the level;
+  pearls top up points, 1 for 10.
+- **The coconut island (7.4.17, owner):** the sea ends on the east at a sand island (world.js ISLE, isleDepth): 1.5 m
+  above the water at its top, about 18 m long, one coconut palm near its far end, a 20 m pool beyond it (no fish: a
+  second ocean, later). Swimming into its shallows he wades out and walks it (g.ashore), helmet and tank off as on deck;
+  past the palm: "Area available in a future update". It is a wall for the sub and the boat; pets wait in the sea.
+  Nothing of the sea is placed past SEA_END. The seabed is painted with assets/textures/seabed.png (tools/seabed_tex.py),
+  multiplied over its colour when the floor is baked, so phones show it too.
+- **No round dots for sparks (7.4.24, owner):** an ember is a thin tapered sliver of ash rising (scrolls.js ember), a
+  speck of bioluminescence a tiny sharp streak; never a plain circle or soft blob. Hadal Heart gives off no embers.
+- **A sub left deep (7.4.22, owner):** her crush risk runs whether he is in her or not. Empty, she can implode: he lives,
+  she is lost (heard as a boom), she cannot be called, and once he is back at the surface she is in the Margaret's
+  cradle again.
+- **Giant and colossal squid (7.4.17, owner):** drawn from life (creatures_draw.js drawGiantSquid): deep red, mantle
+  first, eight sucker-lined arms and two long club-tipped tentacles; they never hang on end or turn over.
+- **Skill durations (7.6.0, owner; table in docs/PLAN_SKILLS.md):** Sprint 20 s, Sprint+ 25 s, Riptide 40 s, Maelstrom Heart 60 s; Apex 60 s, Leviathan Heart 90 s; Lighthouse 90 s, Pharos Heart 120 s; Bathysphere 60 s, Hadal Heart 90 s; Dauntless also gives air back (2/3/5/10 % a second for its first 10/15/20/30 s).
+- **Mythicals are Hearts (7.4.19, owner):** Maelstrom Heart, Pharos Heart, Whalesong Heart, Leviathan Heart, Riven Heart,
+  Warden Heart, Hadal Heart. Each has its own picture (scroll and coin, scrolls.js emblemTier's mythical branch), with
+  a small heart at the foot of its medallion; the scroll has an ember-gilt border, carved caps and a heart-stamped seal.
+- **Dauntless (7.4.19, owner):** a pressure skill, an inverted triangle that grows heavier by tier; (7.4.22) the
+  diver's alone, never in the sub. While it runs the
+  suit is rated deeper by its multiple and pressure's extra air cost is that many times less: Dauntless
+  20 s, 30 min, x1.5; Dauntless+ 20 s, 1 h, x2, Flare+ light; Bathysphere 30 s, 1 h, x2.5, light, and past its limit air
+  goes 5 times slower; Hadal Heart 45 s, 1 h, x3, past its limit 10 times slower. A force field of pressed water round
+  him (render.js, g.pressFx): one twilight blue at every tier (7.4.23: never white; motes held in it, swirling), bigger and stronger by tier and by how much
+  of the extra depth is used (7.4.25: its edge always slowly shifting; warping, cracking, shaking and the faster, wilder
+  pressure only past 80 % of the limit, full at 100 %; 7.4.22: radius 2.2, 3.0, 3.8 and 4.6 m, closing in as the limit nears, shaking, its rim
+  warping and cracking, the pressure faster and the dark outside closing in; 7.4.21: radius about 2.2 m, 3.1 m, 4.6 m, and Hadal Heart nearly the whole screen; the water
+  outside darkened and squeezed, harder the more of the limit is used; the bending only in a band inside the rim, so he
+  stays sharp); it bursts out and is crushed back in; Bathysphere and Hadal Heart press on the screen.
+- **Mythical scrolls (7.4.15, owner):** a rarity above legendary, oxblood red with an ember glow (never the bright warning
+  red). Only from three legendaries of the same scroll combined: never in chests, the Old One's table or a shop. Worth
+  three legendaries. Maelstrom (Riptide), Pharos (Lighthouse), Whalesong (Fathom), Leviathan's Maw (Apex), Rift
+  (Undertow), The Last Tide (Tidewarden). Every one, for the 10 s after it fires: at least Flare+ light, at least
+  Sprint+ speed (the sub too), and air back (+5 % a second, up to +50 %, none lost). Usable any time; cooldowns at least
+  20 minutes.
+- **Decided in 7.4.0**: a net catches only what its hoop passes over in the swing (tools_draw.js netGeom); reach is a
+  multiple of the hand net's (1x the hoop, 2x twice its radius), and the hand net takes 0.7 s to land. Ambush I-IV: 25 %
+  a level that a fish holds still instead of darting or bolting, "Ambushed" written beside one caught that way. Observing
+  (and the eye) only what is in front of Earl or the sub's nose. Orcas ram the sub (20 % of the hull) and billfish charge
+  more in open water. The left menu starts folded and folds after 10 s. New tags are olive green everywhere (red is for
+  warnings). The tutorial's highlight is the thing glowing in its own outline, the dark's edge feathered (no lit box);
+  the sub trip keeps the interact button to the step and fences the water. The price board shows each animal's picture;
+  after a sale the panel shows what was sold, stamped Sold. A fish in the bag can always be let go from its card.
+  Overencumbered: a red "speed −50 %" warning, no tremor. The autopilot's arrival: the sub's rim flares, the view leans
+  in and out, "Home" beside it. At the cabin door the big button and walking on into the door also take him out.
+- **Big changes: plan first.** Give a plan with thoughts, questions and concerns, and wait. When asked "thoughts?",
+  give a real opinion and push back where warranted; do not just agree.
+- **"What are your thoughts?" at the end of a message (7.5.0, owner) means thoughts on every single point in it**, one by
+  one, and a plan: build nothing until a clear go.
+- **When the owner raises a problem, asks a question or says "thoughts?", reply with a proposal and wait.** Build
+  only on a clear go ahead ("go ahead", "do it", "yes"). Being told to work autonomously covers the agreed plan, not
+  new ideas raised later.
+- **Push back** when a request, or my reading of it, does not fit the philosophy or the game; say so before building,
+  and check an ambiguous request instead of guessing (e.g. "catch coral" did not mean the net should take coral).
+- **Do exactly what was asked**; anything said "do not do" stays out.
+- **Finish everything agreed in the same run** (6.8.4): every item discussed and not ruled out is built, tested and
+  screenshot in that run. Never end with "next I will..." or leave a part for the owner to check later.
+- **Art must meet the bar on the first try**: aim for old, intentional, designed. Look at it in a screenshot before
+  showing it.
+- **Show, don't claim.** Send screenshots along the way (phone viewport, touch).
+- **Every change:** bump `js/version.js` (last number for small changes) and README line 3, run
+  `python3 tools/stamp.py`, test, commit, push to `claude/fish-mobile`. Merge into `main` (a fast-forward) only when
+  the owner says a version is good.
+- **Every version, give both links:** the home-screen link
+  https://raw.githack.com/ethanliueon/earlDiver/claude/fish-mobile/index.html and the pinned
+  `https://rawcdn.githack.com/ethanliueon/earlDiver/<commit>/index.html`.
+- **Tutorial checklist (phone), for any change near the tutorial or the HUD:** the spotlight's dark covers the whole
+  screen, edge to edge (safe areas too), and eases in softly round the button; no bright gold anywhere (arrows, rings,
+  glows are bone and quiet); the highlighted button stays readable (glow behind it, never over it); the action arc
+  always has its four places (greyed, never removed); every page screen (the shop's site, the bag, the yard) answers
+  real taps on a phone, inside the turned frame; messages about a thing or Earl are written beside it in the scene,
+  the banner keeps quests, warnings and the tutorial's line.
+- **Full screenshot pass** (when asked for one): play through the whole game by screenshots instead of by pressing
+  through it. Put Earl (or the sub) at the right places with the right gear, items and money through `window.__earl`
+  (as if he had played there normally), and screenshot every screen, panel, HUD state and edge case on the way: title
+  and saves, deck, cabin, the shop's site, the bag, every depth band, the sub and its tank room, the station, Dave,
+  the Old One, journal, quests, chart, settings, pause, the thing (marked, close, red water, jaws, death, Rebirth), low
+  air, over-depth, full bag and locker, at 844 x 390 and 667 x 375. Then judge every shot against the philosophy above
+  and report what can be improved, ranked, with the shots. It is a look at stills, not at animation; fix nothing
+  without a go.
+- **Don't break anything:** after a change, the full touch tutorial (deck to shop), new game, and title screen at both
+  phone sizes must still pass. Phones load the game in a turned frame (index.html's shell); tests use `?noshell`.
+- (7.6.29, owner) Nothing abrupt: every skill effect fades out (the skills' light holds its strength and fades over 1.5 s,
+  g.abilOutK; Plunge's anchor over 0.8 s, g.sinkK). Dauntless's strain eases in smoothly from half its limit to the full
+  limit (no 80 % switch), smoothed over time, its shakes slow (never a flicker), its pulse on an accumulated beat. The
+  opening burst bends the water as a ripple of many thin rings pushed outward along a smooth wave (never a magnified pane),
+  drawn over the scene so nothing behind the canvas shows. Plunge's anchor is drawn in the world pass, lit by the water.
+  Coming back (Rebirth, revive) clears blood, ink and skill leftovers; the legendary wake restarts at his side after a jump.
+- (7.6.30, owner) Charges grow by themselves on every scroll he owns, in real time, open or closed (abilities.js
+  `growCharges`): the next one takes the cooldown times one more than it holds (1x ... 5x at most); the card says when.
+  The radar is 200 m and draws out to 1,000 m (eased) while an Echo skill runs; the Echo family searches its share of it
+  (Echo 40 %, Echo+ 60 %, Fathom 80 %, Whalesong 100 %): the animals about and far contacts made by the sea's own rules
+  (fauna.js `echoContacts`), which become the real animal when he comes near. Plain dots: bone for Echo and Echo+, exotic
+  purple and legendary amber from Fathom up. The thing's red dot is always shown. Gust 15 / 20 / 30 s. Net reach: Vigor
+  2x, Vigor+ 3x, Apex 5x, Leviathan Heart 8x.
+- (7.6.31, owner) The Lighthouse keeps its old beams (owner: "a light, not a beam of light"; god-ray beams were tried and
+  rejected). Pharos Heart's beams and pulse run only for its first 10 s, then ease away over 1.5 s (g.beamK, g.pulseK)
+  and its steady light stays to the end.
+- (7.6.32, owner) Shoal's school is drawn with the world (lit by the water and his lamp); Silverstorm is six oversized
+  whipnose anglers whose lures light the water; at the end every school turns away and swims off, fading (3.5 s).
+  Ironskin blocks every injury, heat too (never the thing's jaws, air or pressure), and three small steel shields circle
+  him on a tilted orbit, each turning on its own upright, dimmer behind him, a glint now and then. Dauntless's motes drift
+  and slowly sink (never streaming sideways).
+- (7.6.33, owner) The legendary wake is 26-40 marks, never a plain circle: streaks (motes), tiny fish (Magnetic), bells
+  with threads (Kinship), blinking almonds (Eye of the Sea), wobbling bubble clusters (Second Wind), ember slivers and ash
+  flakes (Faithless), stretched smoky flecks (Phantom). Dauntless's rings fewer and lighter (heat).
+- (7.6.35, owner) The name (title_art.js, baked into assets/loading/title.png by calling `paintTitle` at 1640 x 440, t 2,
+  dpr 2): pairs kerned by eye (KERN), painted bone with fine grain, small chips worn from the edges, a lit top lip and a
+  darker foot; the deep getting in from the C on (its own layer, breathing slowly on the title): olive to drowned green to
+  near-black teal by the S H, silt rising from the feet, rust crust and barnacles at the corners, dark threads creeping in
+  from the fish's side, a few cold pricks of light; light through the surface a broken net of wavering lines (never
+  rings); a tight contact shadow. The hatchetfish's light organs pale bone, its fins and teeth silver (no cyan). On the
+  loading screen the subtitle sits lower, centred under the word.
+- (7.6.36, owner) The name is one brightness across the word: the deep shows in hue (a 'color' blend that keeps each
+  letter's light: olive to greyed drowned green, never cyan), mottling, gouged scars, mid-tone silt stains, rust,
+  barnacles and threads, never by darkening. A worn scroll's card (a Heart's too) moves it to the other slot (Second slot
+  / Put it on; main.js `moveslot:`), the two swapping with their own cooldowns.
+- (7.6.37, owner) The painted heads' ChatGPT job is handed over: docs/HEADS_HANDOFF.pdf and tools/heads/ (templates made
+  from face_draw.js's own bald head, hair 'none', on key green with corner crosses; pieces.json, 28 pieces with exact
+  prompts and fix lines; check_piece.py). Helmet on in the sea; women their own four faces; no extras in batch one.
+- (7.6.39, owner) The painted heads' look is the owner's ChatGPT reference (tools/heads/ref/style_reference.png): a hand-painted
+  animated film still, soft shading in clean planes, a natural calm face; it sets the face's shape and the painting. Every
+  prompt sends the template, then the reference; the first passed head becomes the reference after. Its suit (dark, close,
+  high collar, harness) is the look for a later suit/helmet redraw.
+- **(after 7.29.2, owner) Ignore saves completely.** "Saves carrying over is not really a thing ... every time I open a new
+  version I'm starting fresh anyway." Write no migration, no clean-up of old save fields, no compatibility handling, and do
+  not mention saves in plans; a change that breaks an old save is fine. This replaces the rule below.
+- **(superseded) (7.6.28, 7.6.33, owner) Saves carry over**: a change must not wipe or break the owner's saves (economy.js `migrate` fills
+  anything new from a fresh profile), and the game quietly keeps the last version's save beside each slot
+  (`earl.save.slotN.prev`; economy.js `restorePrevSave`). No backup or restore buttons (7.6.34, owner: unnecessary). Superseded:
+  **Never care about saves unless the owner asks (7.4.12, owner).** This is not a packaged game: the owner is the only
+  player, and test saves may be wiped or changed at any time. Write no migration code, no "keep what they already
+  have" handling, no compatibility for old save fields, and don't spend time on it or mention it in plans. A change
+  that breaks an old save is fine; a new game is the answer.
+- **Never commit keys** (the Freesound key is an environment secret). There is no developer cheat in the shipped game (the X key was removed in 5.10.10); since 6.9.0 the shop has a **Test** tab (cash, pearls, chests, abilities, any item, resets); since 7.4.26 it shows for everyone again while the game is in testing (owner): purchases.js `TEST_STORE = true`; **set it to false for the App Store build** (then only `?dev` shows it). There is no web build: the game is phone-only. Tests set money and gear through `window.__earl`.
+- In code comments, say what a thing does and why, tagged with the version: `// (5.9.7) ...`. Inline comments in
+  the middle of a line use `/* */`, never `//`.
+
+### 7.4.26 notes (owner's playtest)
+- Every tappable thing on screen has the same press: it sinks and brightens, a soft ring spreads from the fingertip, a short vibration (main.js `PRESSABLE`); the screens with no sound of their own (new diver, its keyboard, slots, title) also click.
+- Two hands: the left half of the screen grows the stick; a finger on the right half turns the diver's lamp toward it, always in front of him (touch.js `lamp`, main.js `g.lampA/lampK`, render.js `lampAngle`). A quick tap there is still a tap on the world.
+- Sales happen at the **Sell door** on the Margaret's hull by the stern (earl_draw.js), not the winch. No rubber stamps (SOLD/PAID) anywhere: a receipt ends as a till's does.
+- The daily gift comes 24 h after the last claim, timed by the server's clock (store.js `serverNow`, the Date header of the game's own host) and counts down in h/min/s.
+- The shop is one size on every tab; pets are one list (no Exclusive tab).
+- A step that must be done before anything else (getting into the sub, the trawl lesson) darkens the screen's edges (`g.tutVig`). The trawl lesson's net stays open until its jellyfish is in.
+- `tools/tests/phone.cjs` walks to the cabin door and presses the button like a player; it passes when it reaches "Get in the sub" (`reached the sub trip`) with only the three cloud 404s.
+- Mid-line comments are `/* */` only: a `//` mid-line hid the line that tells the game the sub trip had started (so the sub could not be tapped).
+- (7.4.27, owner) Nothing marks the chart by itself except the shops (home, Dave's, Station 7, the Old One's cave); other places are the player's to mark. Marker buoys stand only at the shops. No price board on the sell page.
+
+### 7.5.0 notes (owner's playtest)
+- The tutorial: "Your air" sits left of the O2 mark; a swing that misses for reach says only "Get closer"; sales only at
+  the Sell door (chevrons lead there), then the ladder; on deck the glove points at the cabin door; the catch step points
+  at the card's close cross 2 s after the card opens, then the bag's; the sub trip teaches the sprint once.
+- Words in the scene ("Home", "Get closer") are text alone, no line to their owner.
+- One red "!" everywhere (coins.js `drawBang`): its diameter half the tile's width, at the tile's top right; the journal's
+  HTML one is sized to match. The journal tile is as bright as the others.
+- A tile that cannot be used now carries a small padlock; tapped, it says why ("The sub is at the boat", "Not yet").
+- Marker buoys hang on a laid mooring rope (buoy_draw.js), never a dashed line.
+- The lamp (right hand) turns from straight up to just below the net's angle, never behind him.
+- Phones always run lite mode (no rim light on animals, no film grain, no far kelp, a lower-resolution light map). The
+  Battery saver setting adds a 30 fps cap. Image caches are all bounded; `rockAt` is binned by x.
+- The painted creator heads are planned in docs/PLAN_CREATOR.md (ChatGPT edits on one template; not built).
+- (7.5.2, owner; 7.6.84: 100) The locker holds 100; its grid scrolls inside the frame (heading fixed, lower edge fading while more lies
+  below). A chest opened from the bag returns to the bag when its reveal closes.
+- (7.5.3, owner) Sparks on legendary and mythical pictures are drawn on a small canvas inside each picture's own frame
+  (legendfx.js), so they scroll with it and never trail; never one canvas over the page chasing positions.
+- (7.5.4, owner) An observed animal's name fades out once the animal is off the screen (never held at the edge).
+- (7.5.5, owner) Gear and chests sell from the bag anywhere in play. Rare and up, every scroll and every chest ask first
+  ("Sell Gulper's Throat?" / "Legendary net", Keep / Sell, $...); a common or uncommon sells on a tap.
+- (7.5.6, owner) A scroll's card always shows Combine 3 (greyed with "(1/3)" until three are owned; the worn one counts and
+  the new scroll goes on in its place). Every orca ram damages the hull (no rest for the pod). At a hole in the sub's hull
+  the interact button is a painted spanner (hold it to mend). Dash charges: rare 2, exotic 2, legendary 3, mythical 5,
+  each used within 20 s of the last; a segment each round the skill button shows how many are left.
+- (7.5.7, owner) A Blessed animal (caught under Apex) shows Blessed as its status, in legendary gold with Apex's emblem.
+
+### 7.6.0 notes (owner)
+- Skipping the tutorial marks every taught-once lesson done; the trawl lesson's jellyfish hangs again 12 m in front of the
+  sub if it is left more than 20 m behind.
+- iOS makes no click from a tap while another finger is down: main.js presses a button by hand on such a touchend (the
+  cooldown skip and every panel work with a thumb on the stick).
+- The marked eye sits beside the pearls' plate; on the radar the thing is a plain red dot (no bracket).
+- Red water is the pre-4.0 blood-red glow again, over a red multiply that pulls every skill effect toward red.
+- The Barreleye Lens's glass grows out of a bone neck on the housing (no face-on oval).
+- "A better sub is for sale" (once ever, the first time cash covers the next sub): deck, cabin, the computer's new
+  Submersibles link, All submersibles, that sub's price tag.
+- Reach skills: a light in the hoop by tier and a wake of churned water along each swing (no dashed arc).
+- The diver's lure is gone from the code (the Old One's lure, the deep trap's light and Lanternmesh stay).
+
+- (7.6.1) Speed: the diver's own (fins, suit, bag) times the strongest boost running (a skill, the sprint button, the
+  low-air push), never the boosts multiplied; the sub the same. Light already took the strongest.
+- (7.6.2, owner) The shop's tabs: Chests, Scrolls (three scrolls, each on a 12-hour clock, rare 80 / exotic 15 /
+  legendary 5 %, 250 / 750 / 2,000 pearls, pure 1.6 times; a fourth card restocks all three for 50), Pets, Coins (50 / 100
+  / 300 pearls for $5,000 / $15,000 / $65,000 and a daily deal, 150 for $30,000), Pearls (packs). Scrolls sell only for
+  pearls, a quarter of their shelf price. A revive costs 100-500 pearls by the haul's share of cash (shelf.js, main.js).
+
+- (7.6.3, owner) Charges: loaded onto a scroll at the surface (aboard, the cabin, or 0 m) from its card, 1 pearl per 5 min of
+  its cooldown each, up to 5 (rare, exotic) or 10 (legendary, mythical), Tidewarden and Warden Heart 1. A charge fires the
+  skill at once (running, it starts over); with none, the cooldown runs free or is skipped at 3 pearls per 5 min left. The
+  count shows at the skill button's foot (×8).
+- (7.6.4, owner) Two scroll slots: Ability and Ability 2 in the bag (a scroll's card: Put it on / Second slot); never two of
+  one family, one Heart (mythical skill) at a time. A swap chip at the skill button's upper left brings the second onto the
+  button with its own cooldown; the other keeps running, and each kind of effect takes the stronger of the two.
+- (7.6.5, owner) The first new families (docs/PLAN_SKILLS.md), painted in the same stencil style by tier: pure Breath /
+  Breath+ / Bellows (air back at once, then a steady refill; the air bar and his outline lit blue), Gust / Gust+ /
+  Splintering Gale (speed, x4.2 at legendary), Temper / Temper+ / Adamant (depth rating, x3.5), Plunge / Plunge+ /
+  Drowned Anchor (an iron anchor drags him or the sub down; stick up holds against it, the chain taut, bubbles driven
+  up); hybrid Lookout / Lookout+ / Eagle Eye (the view drawn out, light; Eagle Eye darkens the edges into a lid's almond).
+  Pure scrolls carry "Pure" on their card and are a third as likely in chests and on the shelf.
+- (7.6.6, owner) The second batch: Cast / Cast+ / Dragnet (pressed, it waits 4 s for a tap; every fish it can take within its
+  throw is lit from behind along its own body; a meshed net with a lead-weighted rim flies there and takes what its mouth
+  holds, up to 2 m, one by one until the bag tips over); Snatch / Snatch+ / Talon (tap 3/5/8 fish, each caught by the net's
+  chance plus its bonus); Ironskin (injuries healed, 30 s no animal hurts him, never the thing's jaws; a steel sheen and
+  glints on him, no ring); Calm (refused while it hunts; the mark wiped, 30 s unnoticed); Tidecall (schools of the kinds
+  near gather round him, and the thing's attention rises); Nacre (60 s, a pearl a catch at 25 %); Bloodmoon (Test tab
+  only: 60 s red water, the thing placed just past the radar, marking and hunting; catches Cursed, ×5, never stressed,
+  Bloodmoon's emblem in oxblood on the card); Shoal, Revel (coloured shafts of light from above in time, never round
+  glows), Ink (the water round him tinted, Inkstorm's trail) for the eye alone. The same line said again restarts the
+  one shown, never stacks.
+- (7.6.7, owner) Every skill opens with a burst (main.js `fireBurst`, render.js): never a drawn circle but a lens rolling out
+  from him, the water magnified in a soft band round its front (a soft-masked blend, no edges) and the front lit unevenly
+  round its way. Rare about 4 m; exotic 10 m with a second wave; legendary across the screen; a Heart first pulls the water
+  in and darkens it, then bursts with the brightest light in the game and ripples across the radar. Every Heart (never
+  Bloodmoon) throws the thing 200 m further off when it is on the radar and at least 100 m away, red water or not; the mark
+  stays. Calm's and Tidewarden's drawn rings are gone; Echo stays as it is.
+- (7.6.7, owner) Lure / Lure+ / Tidecall: 15 / 25 / 40 fish of the kinds that live at his depth (2 m or less, no hunters, no
+  reef residents) come in from just past the screen's edges on every side and mill round him; exotics 5 / 7 / 10 %.
+  Bloodmoon calls 40 the same way (exotics 15 %, legendaries 2 %), still summons the thing to just outside the radar, never
+  pushes it, and draws no sweep (radar marks only). Revel / Revel+ / Carnival: light as a Flare+ (Carnival more), vivid
+  lantern colours (the water's colour swinging in time, soft-edged coloured shafts, lantern jellies that light the water
+  round them); hunters that bite keep 15 / 25 / 40 m off (never the thing). Temper: no field; heat colours on his own
+  figure (copper with a straw-purple-blue band sweeping head to foot, his shading kept), laid over after the deep's dark.
+- (7.6.7, owner) A scroll's card: charges inside the card under its description (Charges n / max, notches, Load and Load
+  full; away from the surface the same buttons greyed under a padlock, "At the surface"); one centred action bar; a worn
+  scroll's card and frame fit what they hold. The swap chip sits on the skill button's upper right rim (as the camera chip
+  on the net's), sized to clear the hand button.
+- (7.6.8, owner) Siphon / Siphon+ / Kraken (pure; the old Ink family is gone): pressed, it waits for a tap (the world
+  slowed, the view drawn out); he (or the sub) greys and fades, the game's own Humboldt / giant / colossal squid fades in
+  (1.5 times larger for the sub), jets mantle first 20 / 30 / 45 m along the tapped way (stopped short of rock), ink
+  puffing behind (small smoky lobes, stretched along the jet, thinning; no outline) and a soft-sided beam lighting the water
+  ahead; Kraken's eyes burn amber, with sharp living specks along its arms; then it fades back into him. Nothing bites him
+  meanwhile; a hunter on his trail breaks off. Dash's trail is torn water: tapered foam slivers, small tapering curls off
+  its sides (Dash+), sharp specks swirling (Undertow), a cavitation trail of bubbles; no tube, rings or round glows.
+- (7.6.9, owner) The rest of the cheap effects redone: the reach skills light the hoop's own rim (slivers chasing round it),
+  Apex and Leviathan Heart ring it with hooked teeth of light, the swing leaves a torn streak (no round glows); Ironskin
+  turns his own figure to gunmetal with a cold sheen sweeping down (Temper's pipeline); Snatch throws a sagging weighted
+  line with a lead sinker and a barbed hook that glints, the bite a puff of bubbles, Talon three hooked claws of amber
+  light; Shoal is real sardines (the game's own drawing) in one ragged school wheeling round him, flashing as they turn;
+  Breath draws pale slivers of water streaming in to his tank; Nacre's shimmer chases round the net's rim and a lucky
+  catch lets a real pearl rise (no "+1 pearl"); Eagle Eye closes real lids (feathered dark curves with lash shadows) round
+  an almond of sight. Gust keeps Sprint's water streaks while he moves.
+- (7.6.10, owner) The loading screen's depth gauge is set in the game's olive steel (bezel, knurling, lip, screws and needle cap), no brass.
+- (7.6.11, owner) Siphon: no beam ahead and no Lighthouse beams; the water round him is lit as by a Flare (Kraken a Flare+'s light; Carnival too: light 2 and over draws the Lighthouse's sweeping beams, so only that family reaches it). Its ink is let out by distance along the whole jet, lighter and see-through, spreading wider.
+- (7.6.12, owner, from a photograph) Siphon's ink is threads and veils, never clouds: from a faint knot, four long filaments wind out (dark and thick at the root, hair-fine at the tip), curling slowly as they spread and sink, torn translucent veils between them; sepia-black at low strength, let out every 1.3 m.
+- (7.6.13, owner) Siphon jets 30 / 45 / 100 m at 80 m/s (a brief kick, steady speed, a brief stop; ink capped at about 40
+  puffs a jet). Never a line in a skill: Snatch is a point of light darting to the fish, small ripples blooming where it
+  passed and a ripple bursting round the fish (Talon larger, amber); Cast's throw line is gone. Called fish (Lure,
+  Tidecall, Bloodmoon) come as small schools of one kind, each at its own place a few metres round him (exotics and
+  legendaries alone), never one ball. Shoal is one school with its own momentum that trails, overtakes and sweeps round
+  him, fish facing the way it swims and flashing together as it turns. Item cards carry no outline in their rarity's
+  colour and the pop-up's frame is plain olive steel (nothing is boxed); a card's plate is lit faintly from within instead.
+- (7.6.14, owner rated 2/10) Shoal is a small flock: each sardine its own place and speed, keeping to the school (its own loose spot, from a bell curve, never a pattern or rows), matching its heading, keeping a body's length from its neighbours, a little restless; the school follows a point drifting round him within a few metres.
+- (7.6.15, owner) Shoal protects: sardines (1 strike), mackerel (2), whipnose anglers with their lit lures (4, and their bite
+  drives the hunter off for 90 s instead of 40); a hunter coming in to strike him or the sub (never the thing) takes a
+  mouthful of the school instead and breaks off, the school bursting open and thinning. The school has twice the room
+  round each fish. Charges loaded on a scroll show as lit bone beads along the skill button's left rim (no "×N"). The swap
+  chip is the camera chip's size and the skill's ring is cut away behind it. The bursts are wide, soft and long (rare 1 s
+  to mythical 2.6 s), bending the water most just past the front and on beyond it, as if the water stretched.
+- (7.6.23, owner) Everything for the sub is bought at the **shipyard barge** moored off the Margaret's bow (world.js `yardX`, drawn once into a picture in barge_draw.js; F/tap there, or P beside it, opens the yard page). The cabin computer no longer sells subs. The home buoy stays.
+- (7.6.23) The tank room has unseen part outlines (`.tr-zone[data-z=tank|chambers|pile|bag]`) so lessons can point at its parts. A one-time tour of the tank room runs in the first trawl lesson or the first time he comes into the sub with live animals in his bag (then: drag them into the tank).
+
+- (7.6.26, owner) Ability and Ability 2 sit on one row at the foot of the bag's two gear columns (the pet slot moved up).
+  Charges load at the surface in the sub too; Load and Fill are one width; loading keeps the card open, the new notch fills
+  in with a flare, and the notches glow more the fuller the scroll (full ones shine, each at its own pace); one charge spans
+  the whole bar; two compared scrolls both show their charges. With a charge loaded a use spends it and no cooldown starts
+  (main.js `coolAfter`); the cooldown runs only with none left. A scroll's emblem (and a Heart's seal) is saturated by its
+  charges, half at none to twice at full (scrolls.js `satPixels`). Money and pearls share one plate. "A better sub is for
+  sale" shows about 10 s, once. The shipyard page scrolls only up and down. Eagle Eye draws no lids; Lookout 1.6, Lookout+
+  2.1, Eagle Eye 3 times the view. The camera's look-ahead eases off toward a fifth of the view and never leaves him more
+  than a quarter of it away.
+  Heat (7.6.26): the opening burst's lens is worked at half resolution (a quarter of the pixels).
+- (7.6.27, owner) The money and pearls plate is one L-shaped piece: the money's row full width, the pearls' row only as
+  wide as its own plate was, one dark well following it. A Heart's radar ripple is bright enough to see: the scope's glass
+  flashes, then three bands run out to the rim over 2.4 s.
+- (7.6.28, owner) Revel's and Carnival's shafts are god rays (render.js `godRay`): each one many faint wedges fanned from a
+  narrow top, thin single rays inside a broad faint body, soft sides, fading in at the top and out below, broken along
+  their length by slowly drifting bands, tinted toward the water's blue; two (Revel+) or three (Carnival), wide, swaying.
+
+- (7.9.6-7.9.7, owner) A skill coin fits only its picture (coins.js fittedAbility, scrolls.js `bare` masks); the rarity's rim
+  is drawn after at the coin's size, so exotic, legendary and mythical symbols fill the coin. Breathing (heard and the
+  helmet's bubbles) is capped at 1.8x its resting pace; the mush adds only a little (the ice's resistance, never speed).
+  The ice of the second sea's floor is nearly clear (dark glass, a veil of mush, little scatter of the lamp), not white.
+  In the mush he is held, not slowed (player.js e.ice): his push builds strain and he lurches when the ice gives, the same
+  speed on average, always escapable; each limb is caught and snaps free on its own (e.limbs, earl_draw.js gear.ice);
+  round him up to 34 slabs of clear ice are real bodies that jam, grind, crack and chip (icefloes.js); cracks, grinding
+  and the settling pack are heard (audio.js iceCrack, iceGrind) and the air leaves his helmet in uneven bursts.
+  The view's double image past a suit's limit is copied at a third of the size every other frame (render.js).
+- (7.9.8, owner) The second sea's ice is seen: the floor has a glassy top edge that catches the lamp and, through it, the
+  clear ice with fractures, trapped bubbles and grit (assets/textures/ice_floor.png, tools/bake_ice_floor.py); round him
+  the ice floor and the slabs' edges catch a little of the lamp's spill beyond the beam (icefloes.js drawIceLit,
+  drawSheen) and the floor glints where the beam falls (drawFloorGlints); the slabs drift in from 300 m above the floor,
+  larger and denser toward it; near the ice floor the view sinks so the floor sits a fifth up from the screen's foot.
+- (after 7.9.8, owner) The second sea becomes an alien world reached by travel: see docs/PLAN_ALIEN.md (not built).
+- (after 7.9.8, owner) Plans agreed and written: docs/PLAN_HEALTH.md (health, statuses, damage, temperaments, the
+  Humboldt squid, levels, healing, helmets later), docs/PLAN_BEHAVIOUR.md (fleeing, glow, density, regions, routes,
+  predator and prey, animation sheets), docs/PLAN_STORY.md (Margaret's Lost Friend with Kade). Today's HUD stays; health
+  shows for now as a plain bar in the middle of the screen.
+- (7.9.16-7.9.18, owner) The old desktop home screen is gone. The helmet lamp is a small point at the lens with a soft spill where the beam begins (no ball of light round his head). Living light (js/biolight.js): every light a pinprick at a real organ's place, never a line, blob or circle; each kind its own prepared rhythm (lanternfish rows that flash or run nose to tail, hatchetfish faint belly points, firefly squid arm tips 1-2-3, medusae a light running round the rim when startled, seen side-on, the pyrosome's light wave, krill dark until startled); on a small fish only the organs that keep a clear gap show; startles ripple to neighbours by distance; light divides their brightness (the light on each point and the eye's adaptation, ~2.5 s both ways), skills and the sub's lights included.
+- (7.9.20-7.9.23, owner) The west headland is a rock cliff (world.js cliffDepth; tools/cliff_tex.py; render.js paintCliff): 12 m above the water, the shore's zones by height; rocks at its foot are its own stone (secondary on primary). A steep face stops the diver. Flights are never a set amount (1.3-2x pace, 3-20 m); a miss alarms a whole school, never one fish out of it. Echo's far contacts appear anywhere in range, swim, and refresh with the sweep, smaller than the thing's mark. The water by depth as real seawater: green gone by about 100 m, deep blue at 100 m, nearly dark by 200 m (ambient light falls with exp(-depth/70)); the thing's darkness eases in over 60-260 m.
+- (7.9.24, owner) The seabed's material changes with steepness in graded steps (tools/seabed_grades.py: sand with pebbles, sand and gravel, gravel and cobbles, packed cobbles, rock with sand in its hollows, bare rock), laid in solid world-fixed patches 2.5-9.5 m wide with ragged, leaning edges (render.js floor bake); stones are volume-shaded, matte, darker than the sand, never shiny ovals.
+- (7.13.4, owner) The anglerfish plate is cut from the owner's ChatGPT painting (tools/hud_ref, tools/bake_angler_plate2.py): its
+  belly runs on into the tail; its rope bars, + studs, notes and pearl are the painting's own; marked, the whole fish takes the
+  red (lure, rims, eye) and the eye's pupil turns toward the thing (unmarked it wanders and glances). The glass is translucent in
+  layers (flaps, tail and jaw edges thin, the middle half, a smoke behind the bars and the money row so figures read over
+  bright water, rims solid), with no tint and no outline; over black it is exactly the painting. Squid packs: about one
+  every 5-10 minutes in their water.
+- (7.14.0, owner) **The eye adjusts to the brightest thing in view** (render.js buildLightmap: eyeDark, lampGain). In daylight
+  or with a lamp lit it is set for that light; with nothing bright in view it opens over about four seconds: the faint light
+  from above shows again (never more than half daylight) and living lights come up as clear bright points (still points,
+  never blobs). A lamp switched on closes it in a fifth of a second with a moment's glare. In dark water a lamp and its
+  scattered beam are seen at the adapted eye's strength (up to 1.8 times), and an animal in a lamp's light shows its own
+  colours (no water veil: a deep red animal is red only there). Observing an animal, the view eases in on it (a fifth
+  closer, most of the way to it), holds while its name shows and eases back, over 2.5 s (g.obsFx). The animals' new
+  renderer is planned in docs/PLAN_FISH.md and tested on the branch claude/fish-lab (lab/index.html); not in the game yet.
+- (7.15.0, owner) **The animals' new renderer, first in the tank room** (docs/PLAN_FISH.md): js/a3d_gl.js (WebGL 1: bodies as
+  meshes that bend along their length in the shader, lit per pixel), js/a3d_paint.js (the painter's kit and the painted
+  species: PAINTED, colour only, no outline or painted shading, a relief from the silhouette; SWIM: each kind's way of
+  swimming), js/a3d.js (draws an animal into one hidden canvas, which the room's 2D picture takes; a species without a
+  painter is made from its old drawing; if WebGL fails the old drawing is used). TankRoom.drawFish calls it for every
+  swimming animal: it turns through the view, bends into the turn, rows or wags as its kind does. Painted so far: ocellaris
+  clownfish, blue tang, yellow tang, emperor angelfish. Fine relief and glints fade as an animal gets small (they flicker
+  otherwise). tools/a3d_test.html is its bench (each species at seven places in its turn beside the old drawing). To check
+  anything that moves, capture a sequence of frames and look at them (owner): never report motion as unchecked.
+  (7.14.1) Observing closes in more on a small animal (up to 2.2 times). A cliff's face is rock, lit as the floor is; a thin
+  line seen there in a test was the face's edge with the diver put inside the rock.
+- (7.16.0, owner) The new renderer also draws the aquarium's animals (gallery.js) and, for a repainted species, every still
+  picture of it (creatures_draw.js fittedIcon through a3d.js's hook: journal, cards, tables). Painted now: clownfish, blue
+  tang, yellow tang, emperor angelfish, Sloane's viperfish, and the legends the Viperfish and the Dragonfish (light organs
+  give their own light: painted at full gloss in the relief's fourth channel). References are looked up on the web first
+  (Australian Museum, WHOI, Fishes of Australia) and named in the painter's comment. Still to paint: every other animal
+  (they are made from their old drawings meanwhile), the legends that are not fish-shaped (dumbo, vampire squid, isopod,
+  tripod) which need bodies of their own, and the sea itself, which still draws the old way.
+- (7.16.1, owner) **A legend gets more than the common animal**: noticeably stranger and more intricate, at least one feature no
+  other animal has (the Viperfish: a tall sail of long uneven spines down its back and a violet cast; the Dragonfish: a
+  heavy head and jaw so each fang is seen). Light organs are never a ruled row of equal dots: they follow the body's curve,
+  stand in small groups with gaps, differ in size, waver off the line, shrink toward both ends and are painted only on the
+  body, never out in the water (a3d_paint.js lights). Teeth are few, separate and slender, the mouth's dark between them
+  (wide ones run together into a zigzag). The dragonfish's red light is behind its jaws. Also painted: bluestreak cleaner
+  wrasse, copperband butterflyfish.
+- (7.16.2, owner) **The full repaint, by family** (owner: every animal, batch after batch, no stopping to ask): a family's
+  body and fins are drawn once from the real family's proportions and each species brings its own colours, bands, patches
+  and fin edges (a3d_paint.js paintClown, paintSurgeon); a batch is checked as a sheet of its still pictures
+  (tools/a3d_test.html and fittedIcon) before it goes in; a legend or an odd animal still gets its own painter. Never
+  generate a species' look from its old data in bulk (that was 7.13.2, rejected). Painted: 21 of 517 (7.16.2: tomato,
+  maroon and pink skunk clownfish; powder blue, Achilles and convict surgeonfish; 7.16.3, paintButterfly: threadfin,
+  raccoon, longnose, banded and foureye butterflyfish, pennant coralfish). Bottom animals (crabs, octopus, sea
+  cucumbers, stars...) need their own bodies and their own real behaviour (a crab walks sideways, an octopus jets off
+  mantle first and inks when a swing misses): planned as their own batches after the fish.
+- (7.16.4, owner) A painted animal's outline passes through its listed points (a3d_paint.js smooth): fins are listed overlapping
+  the body and must be seen joined to it on the sheet; a fin standing apart from its body is a bug.
+- (7.17.0, owner) **The new renderer draws the sea's animals** (render.js, the prepass before the fauna loop; a3d.js frameBegin /
+  frameAdd / frameBlit): every swimming animal of 16 px or more (a repainted kind from 8 px) is drawn by WebGL into its own
+  cell of one hidden canvas, all of them first, and the loop lays each cell in at its place, so the scene's order and light
+  (light map, lamp, eye, veil) stay the scene's. It turns through the view (0.3-0.8 s by size), bends into the turn, swims as
+  its kind does. Squid, an open jaw, variants and anything smaller keep the old drawing; `?noa3d` draws the old way to
+  compare. A kind is built once when first met (one a frame, kinds not yet in view built ahead). The old 2.5D sheets
+  (bodies.js, body_sprites.js, assets/bodies) are no longer reached for these animals and are to be removed.
+  **Agreed next (owner):** deep-first repaint; about 120 new deep species by habitat; an ordinary version of every legend
+  (no new legends; today's legends go far into fantasy and stay oversized); corals, clams, sponges and tube worms become
+  uncatchable scenery baked into the seabed; the diver and the sub may move to WebGL where it makes sense.
+- (7.17.1, owner) **In the water, not on it** (the new renderer looked drawn over the water): each animal takes the water's
+  colour at its turning edges (uRim) and by the water lying over it (uHaze: in a tank each keeps its own distance behind the
+  glass, a.dz; in the sea the depth's veil); the surface's net of light plays on backs in the top 45 m by day; a tank's
+  shafts are slanted, widening wedges with thin rays inside (tankWater) and fall across the animals too (tankRays, drawn
+  after them). **A repainted animal's lights are its painting's organs** (relief's glow list -> biolight.js setPainted): the
+  sea's points sit where the picture has them; a point may carry its own colour. **A legend's organs burn**: never under
+  half strength, closer together, and they hold against the eye's setting and a lamp.
+- (7.17.2, owner: design much, render little) **Three ways to draw an animal** (a3d.js render, o.lod or by its size on
+  screen): near (journal pictures, big animals: fine relief, sheen, the surface's net of light, breathing organs), middle
+  (no net of light), far (under 70 px: the picture on a body of a sixth of the triangles, plain light). **Tests stage the
+  diver with `window.__earl.stage(depth, { lamp })`** (main.js stageAt: deepest suit, largest tank, lessons done, open water
+  found): never screenshot an under-geared diver (the game blurs, warns and kills). **62 deep species added** (ids 510-571,
+  data/species_more.js: an ordinary kind for each legend that had none but the oarfish, owlfish and deep-sea smelts,
+  whalefish, dreamers, lanternsharks, cusk-eels, vent and slope crabs, deep jellies and stars); they use existing bodies
+  until painted. New species are made with a script from a template species' look plus overrides, never by hand-copying.
+- (7.17.3, owner: deep first) Painted: the barreleyes (paintBarreleye: Pacific barreleye 511, glasshead 534, mirrorbelly 535,
+  and the legend 104: a taller dome with light adrift in it, burning lenses, a lit sole, pelvic fins run out into threads)
+  and the fangtooths (paintFangtooth: common 510, and the legend 101: its front lower fangs grown up through its skull and
+  out of its crown as tusks, spines on its head ridges, scars, an ember-lit lateral groove). A clear part (the dome) is
+  painted as glass: what is inside, a pale film, the light on its curve. Painted: 27 of 579.
+- (7.17.4, owner) **A legend and its ordinary kind are different animals to look at, both ways**: a legend is never the
+  ordinary one enlarged, recoloured or given one extra detail (it has its own outline), and an ordinary one is never the
+  legend sized down. Nothing a legend carries may cover its own eye or look implausible (tusks through the skull: rejected).
+  The Fangtooth: a hunched armoured back under a ragged sail of spines, two short horns, an undershot jaw with fangs
+  splayed in front of the face, keeled plates with thorns, a torn tail, an ember-lit groove. The humpback anglerfish (513) has
+  its own painting (a black globe, a steep huge mouth of needle teeth, one small bulb), so the Anglerfish stays unlike it.
+  Look at a reference for every animal before painting it, and name it in the painter's comment.
+- (7.17.5, owner: "use reference images"; more care; more variety of shape) **A painter starts from a downloaded photograph,
+  looked at, never from memory**: the scratchpad's refs/ folder (Wikimedia Commons is allowed in this environment:
+  `https://commons.wikimedia.org/wiki/Special:FilePath/<File name>` without a width; its search API rate-limits, so fetch
+  slowly), or the owner's own picture. The fangtooth and the humpback anglerfish were redone that way: the fangtooth is a
+  tall box of a head on an evenly tapering body (never an egg), pale strap jaw bones round a steep mouth, struts fanning
+  over the gill cover, thin needle teeth, a low dorsal with free ray tips; the humpback is mostly head, its lower jaw a
+  scoop thrust forward and up, glassy black lumpy skin with pore lines and throat pleats, curved amber-tipped teeth, a stiff
+  rod, thin smoky fins with clear rays (relief's `gloss` sets how wet a skin shines). The Fangtooth (legend): no horns or
+  tusks; its plates lie along the lateral line's own slope, the line a seam between two rows, in the hide's own browns.
+  Details on one animal must agree with each other (rows, lines and fins share one slope; added parts take their colour
+  from the animal). **Twelve deep body shapes are to be drawn, each from a reference** (globe with a scoop jaw; box head on
+  a taper; barrel with a dome; needle with a huge head; whip with a sack mouth; hatchet blade; slim big-eyed torpedo;
+  tadpole; ribbon eel; soft flabby wedge; lobed heavy body; pike with a sail), legends and oddities custom on top. Still
+  breaking the legend rule: the Barreleye (104) is the ordinary one with extras.
+- (7.17.6, owner) **Teeth fit the jaw**: every tooth is rooted at a place along its jaw bone or lip (a point on that curve),
+  and the bone or lip is painted over the roots; a tooth afloat in the mouth's dark is a bug. **The Anglerfish (legend, 100)
+  has its own painting** (paintAnglerLegend): a wedge, not the humpback's globe: plated angular brow, a hump under thick
+  back-swept spines, a long undershot jaw with a cage of needle fangs outside the mouth, a long arched rod to a mid-sized
+  bulb trailing three lit threads, a forked lit barbel under the chin, lines of light pores, a torn fan tail. Its light is
+  pale bone green, never electric blue. A lure is a real light: it is in the painting's glow list, so it shines by itself in
+  the rooms and is the animal's point of light in the sea; the humpback's bulb is larger than before, the legend's smaller
+  than the old pearl.
+- (7.17.7, owner) **The Anglerfish (legend, 100) is its old drawing again**: its shape and teeth exactly as they were (the app's
+  icon is that animal); the repaint was turned down (paintAnglerLegend is kept unused). Only its hide is worked over
+  (a3d_paint.js SKINS[100], laid by a3d.js only on the drawing's own solid dark pixels: swellings, warts, short folds, pore
+  lines, fine scratches). SKINS is the way to add detail to any old drawing the owner wants kept. **Fins join the body**:
+  every fin's root points lie well inside the body's outline (not on it), checked on the sheet; this fault has come back
+  several times. Owner on the deep fish so far: too alike in shape; wanted: more exaggerated, more defined, more realistic
+  features, each from its reference. docs: the reference list of 257 deep animals was sent as a PDF (names only).
+- (after 7.17.7, owner) **Reference photos come from iNaturalist** (allowed in this environment: api.inaturalist.org and its two
+  photo hosts): `GET https://api.inaturalist.org/v1/taxa?q=<scientific name>` then `/v1/taxa/<id>` and its `taxon_photos`
+  (large_url); it worked first time where Wikimedia throttled. A screenshot of a web page does not get round the network's
+  allowlist (the browser uses the same gate). Keep each photo's licence and author with it; references never go in the
+  game. First lesson from it: the barreleye is a short, deep, dark fish whose clear dome is the whole front of its head
+  (not a cap on top), with huge paddle fins: paintBarreleye is wrong and is to be redone from the photo. Clips of play are
+  recorded by holding the stick's vector (`__earl.touch.vec`) and saving frames; on foot below about 200 m the test diver's
+  air must be held full (a real player is in the sub there; `stage` does not yet put him in one).
+- (7.17.8, owner) **The diver's lamp**: the beam leaves a wider lens (the cone's apex 1.5 m behind it), reaches 21 m and holds
+  its strength over the middle of its length (cone's `hold`); the light thrown back on the diver lies along his own body as
+  a soft ellipse that dies away on a long curve (a round patch showed as "a faint perfect circle": a linear radial fill has
+  an edge). **Marine snow**: each flake now moves its own way (own sinking pace, some hanging, a few rising, its own lean,
+  two slow meanders, one in sixteen darts and eases back, a slow set of the whole water that swings round); size 0.44 for
+  now. The owner wants it redesigned (tiny, denser, smarter layers, different by depth, never all falling together):
+  **being planned with him, build nothing more on the snow without a go.** **Clips for the owner**: never dither a GIF
+  (dithering drew a grid of dots in the dark that he took for the game's snow); this machine draws about 10 frames a second,
+  so a clip here is choppier than the game; stills are enough unless he asks. `stage` now applies the suit and air to the
+  diver in the water (before, a suit put on after the dive began did nothing and he was shown crushed) and looks for open
+  water 30 m to either side.
+- (7.17.9, owner: planned with him, then a go) **Marine snow, redone** (render.js drawSnow): dust (a prepared 256 px tile of
+  sub-pixel points laid in two far layers: density for four fills a frame), flakes (1-2 px at most, the largest about a
+  small flake of the old build; most hang or sink very slowly, a few faster, a few rise; each leans its own way; whole
+  patches drift together on a slow field) and drifters (rare living specks that dart and ease back, some a short turning
+  thread). No near layer of large soft flakes (dropped). The diver or the sub parts the flakes near him and drags them a
+  little along (stateless: they return); near the floor a moving diver stirs more. By depth: none above 120 m; 120-300 m
+  sparse, mostly living; 300-1,000 m densest; 1,000-3,000 m thinner, finer, slower; below 3,000 m sparse dust and a pale
+  silt just above the floor; over the vents it rises. **The diver in the dark**: with the lamp off a fifth of the light
+  along his body stays (his outline can just be made out) and a marker lamp on his helmet shows as one very faint dull-red
+  point below 60 m. Both are kept very faint on purpose, so living light and the light skills are never made pointless:
+  do not brighten them. Not looked at: the snow below 1,300 m (the deepest suit's limit; `stage` cannot yet use the sub).
+- (7.18.0-7.18.1, owner: every fish through the new renderer, each from a reference photograph; then his feedback on the first
+  batch) **paintShape** (a3d_paint.js) is one painter for a body shape (fins, body, marks, lights, teeth, eye, always in that
+  order); families built on it: paintTorpedo (lanternfish, bristlemouths, deep-sea smelts and owlfish, argentine,
+  slickheads), paintHatchet, paintGrenadier (and the legend Grenadier), paintEel (cutthroat, snipe and sawtooth eels,
+  halosaur, spiny eel, the cusk-eels, vent fish, jellynose), paintGulper (pelican eel, whiptail gulper, the legend Gulper
+  Eel). Reference sheets: scratchpad refs/sheet.py (iNaturalist, twelve photographs to a sheet, looked at before painting).
+  **What he rejected in the first batch, now rules:** no cartoon eye (a black disc with a white dot): `fishEye` paints a
+  socket, a streaked metal iris, a large deep pupil with the lens dim inside it, a brow shadow, no white dot. No smile and no
+  mouth that is a line or a cut-out: `jaws` paints two jaws a little open with the bone along each, the corner never curling
+  up. Not rounded: a point marked sharp ([u, v, 1]) is a corner in an outline (smooth). No two species the same fish
+  recoloured: each hatchetfish has its own outline (HATCH), a stepped, angular keel. Light organs must not read as teeth
+  or as a grin: on the hatchetfish each is its own dark upright flask with a dull violet lens, never a band. Bodies are
+  never one flat pale colour: uneven tarnish and mottling. Sub: the second lamp (under the bow) has its own beam in the
+  water and the two beams run into one another (a soft flood between them). Painted: 67 of 579.
+- (7.18.2, owner: slow down; one fish at a time, with real effort; the rushed first batch looked cartoonish and mechanical)
+  **The standard for a painted fish is paintHatchetLovely** (a3d_paint.js; its photograph is in the scratchpad's refs/): its
+  own outline from its own photograph with corners where the animal has them; a mouth built of its parts (both jaw bones,
+  a lip, the teeth that species has, rooted on the bone); the open gap between the jaws CUT OUT of the picture
+  ('destination-out': the water shows through it in the game; `jaws` does this) and never a black patch; light organs as
+  they are on the animal (the hatchetfish's: tall uneven windows of grey-violet glass standing in the keel's black, a small
+  point of light low in each: never sockets, bulbs, a band, or anything that reads as teeth or a grin); head bones, cheek
+  plates, gill cover; a body never one flat colour. **Fins are spindly** (`rayFin`): separate fine rays, uneven and free at
+  the tips, a faint clear web only: never a smooth thick filled shape; deep-sea fish look irregular and jagged. The
+  renderer now keeps a part-clear picture part clear (a3d_gl.js: the picture is taken premultiplied, its alpha is the
+  pixel's coverage; no cut at a half). The silver and giant hatchetfish went back to their old drawings until each is
+  painted from its own photograph. Everything else from the rushed batch (paintTorpedo, paintGrenadier, paintEel,
+  paintGulper families) is to be redone one fish at a time to this standard. **Sub lights (owner, twice):** a fan of light
+  from the nose lamp itself joins the forward beam and the lower one (light map and haze), so no dark wedge stands between
+  them at the bow; checked on the first sub. `stage(depth, { sub: true, hull: n })` picks the sub.
+- (7.18.3, owner: one fish at a time until the credits run out) Painted alone, each from its own photograph, to the Lovely
+  Hatchetfish's standard: the Giant Hatchetfish (449: a long blue-steel blade, square pink-violet windows, two long lower
+  teeth), the Silver Hatchetfish (99: the deepest, black-barred, spoon-shaped pewter organs, a crest of free spines), the
+  Pacific Barreleye (511, redone: stout and dark in large scales; the dome is the whole top and front of the head and is
+  truly part-clear in the picture; green barrel eyes inside; no teeth to see, as on the animal), the Spotted Lanternfish
+  (98) and the Glacier Lanternfish (450: smoke grey, mouth hanging open, broken-mirror cheek, three pale bars on the
+  stalk). The glasshead (534) and the mirrorbelly (535) went back to their old drawings until painted; the legend
+  Barreleye (104) still uses the wrong first painter and is to get its own shape. A long fish is painted on a 1024 x 512
+  canvas (canvasKit's W, H). Several fish are painted before one version is tested and pushed.
+- (7.18.4) Eleven more, each alone from its photograph (iNaturalist; contact sheets in the scratchpad's refs/): Bristlemouth
+  (327), Veiled Anglemouth (525), California Headlightfish (532), Northern Smoothtongue (517), Stout Blacksmelt (516, as
+  they come up: skinned, a few black scale pockets left), Goiter Blacksmelt (518), Baird's Slickhead (520), Stoplight
+  Loosejaw (320: the lower jaw a bare frame painted outside the body, the water showing through it), Boa Dragonfish (528),
+  Highfin Dragonfish (487), Black Swallower (106: the stomach sack is part-clear with the meal inside). A part that must
+  be seen through (a dome, a sack, a jaw frame) is thinned with 'destination-out' at partial strength, then its contents
+  are painted solid. Never give a scale or a speck its own random red, green and blue (it made rainbow scales): one
+  random brightness for all three. The legend Swallower (2106) is still its crude old drawing: it needs its own painting.
+- (7.18.5) Seventeen more, one at a time from photographs: the deep eels (Cutthroat 460, Snipe 329 with its open curved
+  beak, Sawtooth 523, Bobtail Snipe 461 with arrow-feather fins, Basketwork 542, Halosaur 459, Deep-sea Spiny Eel 330),
+  the cusk-eels (Rattail Cusk 489, Bony-eared Assfish 539, Faceless Cusk 540, Giant 541, Abyssal 332) and the Pink Vent
+  Fish 547, and the grenadiers (Roundnose 333, Pacific 334, Giant 109, Abyssal 490). **New painters go at the END of
+  a3d_paint.js**: a later PAINTED[id] replaces an earlier one, and the rushed families (paintGrenadier, paintEel,
+  paintGulper) sit low in the file, so a painter written above them was silently overridden. Helpers: `fringe` (an eel's
+  long fin: fine leaning rays along an edge), `ratScales` (scale rows converging on a tail's point).
+- (7.18.6) Nineteen more, one at a time: Mirrorbelly 535 and Glasshead Barreleye 534 (each its own animal now), Velvet
+  Whalefish 531, Red Flabby Whalefish 530 (no photograph could be fetched: from descriptions), Javelin Spookfish 533,
+  Jellynose 544, Deep-sea Lizardfish 331, Highfin Lizardfish 492, Telescopefish 336, Sabertooth Fish 457, Crested
+  Bigscale 485, Greater Argentine 519, Longnose Lancetfish 271, Daggertooth 456, Hammerjaw 522, Orange Roughy 74,
+  Splendid Alfonsino 545, Black Scabbardfish 335, Shining Tubeshoulder 486. Contact sheets of twelve photographs:
+  `python3 refs/sheet.py out.png "Genus species" ...`; `refs/mont.py` lays cached ones side by side.
+- (7.18.7) Eleven anglerfish and dragonfish, one at a time from photographs: Triplewart Seadevil 323, Atlantic
+  Footballfish 324 (worn bone plates with a thorn each, never shiny studs), Hairy Angler 325 (long free rays), Whipnose
+  Angler 326, Bulbous Dreamer 536, Kroyer's Deep-sea Angler 538, Illuminated Netdevil 537 (its lit tree of a barbel),
+  Wolftrap Angler 452, Ghostly Seadevil 453 (glass: half the picture given back to the water), Threadfin Dragonfish
+  447, Snaggletooth 488. Helpers: `esca` (an angler's bulb: it goes in the glow list, so it shines in the rooms and is
+  the animal's light in the sea), `fingerTail` (a deep angler's thick separate tail rays). Wet-skin highlights are
+  thin and faint; thick bright strokes read as worms.
+- (7.18.8) Thirteen more, one at a time: the ordinary kinds beside the legends (West Indian Ocean Coelacanth 515 with
+  lobed fins on fleshy stalks, Smooth-head Blobfish 514 as it is in the water, Blob Sculpin 451, Tripod Fish 110 on its
+  three stilts, Pelican Eel 512, Whiptail Gulper 524, Black Dragonfish 103), Ribbon Sawtail Fish 529, Shortnose
+  Lancetfish 521, Tube-eye 328, Abyssal Snailfish 491, Dealfish 481, Smooth Oreo 337. Still on old drawings and each
+  needing its own fantastical painting: the legends the Swallower 2106, the Tripod 2110, the Coelacanth 108, the
+  Blobfish 107, the Oarfish 54, the Gulper Eel 105 and the Grenadier 2109 (the last two still on the rushed painters),
+  and the Barreleye 104 (on the wrong first painter).
+- (7.18.9) The deep sharks and chimaeras, one at a time from photographs (their old drawings were crude: flat shapes,
+  cartoon eyes on the chimaeras): Velvet Belly 340, Great 550 and Blackbelly 549 Lanternsharks (each kind's own black
+  flank marks; the belly's light a dust of fine points), Viper Dogfish 465, Frilled Shark 87, Goblin Shark 86 (jaws
+  thrust out), Pointy-nosed Blue Chimaera 543 (sense canals as stitched seams), Knifenose Chimaera 462, Cookiecutter 90,
+  False Catshark 466, Bramble Shark 468, Bluntnose Sixgill 89, Greenland Shark 85. Helpers: `sharkFin` (a shark's fin is
+  solid flesh, never rays), `gillSlits`, `sharkSkin`. Still to do among the deep sharks: Pocket 463, Ninja 464, Dwarf
+  548, Kitefin 341, Portuguese Dogfish 342, Prickly 343, Gulper Shark 467, Birdbeak 551, Pygmy 552, Pacific Sleeper 315.
+- (7.18.10) The game's own undocumented deep fish, each built from the real animals nearest to it and from its journal
+  line (named in each painter's note): Silvered Mirrorfish 498 (large quiet silver facets with hairline joints; high-
+  contrast panes read as stained glass), Banded Glow Eel 499 (each band a collar of small organs), Canyon Ember-lure
+  Angler 500, Glassbone Hatchetfish 501 (its keel organs dark slits of glass: pale ones read as teeth), Crowned Hagfish
+  504, Brine-shore Cusk-eel 505 (salt crystals on its underside), Silt-walking Tripodfish 507, Steadylight Dragonfish
+  508, Great Pale Snailfish 509. A pale fish with high gloss shows upright bands of glare: keep its gloss near 0.55-0.7
+  and its relief's scale strength low. The Vent Skate 503 and the rays wait for a flat body of their own.
+- (7.18.11) Three legends that were still rushed or wrong painters now have shapes of their own: the Barreleye 104 (a
+  high glass bell above the back with motes of light adrift in it, burning lenses ringed with lights, pelvic ribbons),
+  the Gulper Eel 105 (the pouch held open on lit ribs: a cage of light; three whips with rose lamps), the Grenadier
+  2109 (a thorned bony ram, plated skull, a shining eye, a lateen sail, lamps hanging under the belly). The owner's own
+  legend drawings (the Swallower 2106, the Tripod 2110, the Coelacanth 108, the Blobfish 107, the Oarfish 54, the
+  Anglerfish 100) were NOT touched: he turned down a repaint of the Anglerfish before, so each waits for his word
+  (a repaint, or only skin detail through SKINS).
+- (7.18.12) The rest of the deep sharks, one at a time: Portuguese Dogfish 342 (an eye that shines back), Gulper Shark
+  467, Birdbeak Dogfish 551, Pacific Sleeper 315, Pocket Shark 463, Ninja Lanternshark 464, Dwarf Lanternshark 548,
+  Kitefin 341, Prickly Shark 343, Pygmy Shark 552 (the last five from published descriptions: no photograph could be
+  fetched). The older painted fish (Common Fangtooth 510 and the Fangtooth 101, Humpback Anglerfish 513, the
+  viperfish 102/2102, the Dragonfish 2103) now have their open mouths cut out to the water too (owner's rule), with a
+  thin dark veil left for depth; their fins are still the older filled kind.
+- (7.18.13) Smallscale Slickhead 338, Shiny Loosejaw 526 and Escolar 272 painted alone. **Every deep-sea fish and shark
+  in the game now has its own painter** (about 150 since 7.18.3); nothing is left on the rushed family painters
+  (paintTorpedo, paintGrenadier, paintEel, paintGulper: dead code now, to be removed). What is NOT repainted: the
+  owner's own legend drawings (see 7.18.11); the rays and skates, the squids, octopuses, jellies, crabs, shrimps, worms
+  and other animals that are not fish-shaped (the renderer bends a picture along a fish's body: they need bodies of
+  their own, and their own behaviour); and the fish of the sunlit and twilight water above about 200 m (reef, open
+  ocean, cold water: several hundred), which still draw from their old pictures through the new renderer.
+- (7.18.14, owner: "some of my legendaries fall short ... don't completely redesign them, try to improve them") **A legend
+  of the owner's is improved by keeping what his drawing has and painting it to the new standard** (each painter's note
+  lists KEPT and IMPROVED): the Swallower 2106 (kept: the rod with its ember, the crest of spines, the round sack with
+  its meal coiled in rings, the tail's threads; new: a real head and teeth, a part-clear veined sack, the meal an eel in
+  a spiral whose lights still burn) and the Tripod 2110 (kept: the stilts, the two feelers, the aerials, the points of
+  light; new: the body from the museum drawing, tapered jointed rays, a lamp at every tip and foot). Still his old
+  drawings: the Coelacanth 108, the Blobfish 107, the Oarfish 54 (and the Anglerfish 100, which stays). The owner's
+  reference PDF (240 species, 2-3 photographs each, legends on pp. 2-9) is read with `pdftoppm -f N -l N -r 70 -png`.
+  **The test's way down**: the shop's Test tab has "Deep test" (300 / 700 / 1,500 / 3,000 / 4,400 m): the tutorial is
+  finished, the best sub is given, he is aboard at that depth with the lamps on; `window.__earl.stage(depth, { sub })`
+  does the same and now also finishes the tutorial and closes its welcome card (before, test shots were dimmed by a
+  tutorial step). Shots of the water at eight depths: the scratchpad's lab/shots.cjs.
+- (7.18.15, owner: "the swallower legend looks amazing"; do the other three the same way) The Coelacanth 108 (kept: deep
+  blue, white marks, gold eye, lobed fins, three-part tail; new: armoured nape, a crest of spread spines, beaded plates,
+  the marks pale light like stars), the Blobfish 107 (kept: the drooping nose, the down-turned mouth, the close dark
+  eyes, the pink bulk, specks and soft spikes; new: jelly with a clear rim, sagging folds, vessels, lidded wet eyes,
+  motes of light in the flesh; `relief`'s new `scaleK: 0` gives a skin with no scale dimples) and the Oarfish 54 (kept:
+  silver ribbon, red crest, red fin, oars with paddles, dark dashes; new: a real head, wavy bars and blue spots, tufted
+  crest rays with flags, an ember light in flags and paddles). Painted: 138 of 579. **Owner: when an animal is on the
+  new renderer its swimming and behaviour must look right for its kind.** Known wrong today (the renderer gives every
+  fish one of three motions: row, tail, eel): the oarfish swims level like an eel (it should hang head up and ripple
+  its back fin), the tripod fish swims with its stilts trailing (it should stand on the floor facing the current),
+  long rods, crests and oars are flat sheets that turn with the body, the flatfish are still old drawings swimming
+  upright. Each needs its own motion; none is built.
+- (7.18.15, a correction) The 7.18.13 claim that every deep-sea fish had a painter was wrong: eleven had been missed
+  and are painted now from the owner's PDF (Black Cardinalfish 546, Brownsnout Spookfish 448, Crestfish 482, Sea Toad
+  454, Pacific Hagfish 111, Pacific Viperfish 319, Scaly Dragonfish 321, Pacific Blackdragon 322, Longfin Dragonfish
+  527, Pearleye 458, Pancake Batfish 455). Count what is painted with a script over the species list against PAINTED
+  (the scratchpad's sp/todo.mjs), never from memory. Painted: 149 of 579; of the deep fish only the Anglerfish 100
+  keeps its old drawing, on purpose. The flatfish (63-66, 306-309), the batfish and the sea toad need a body that lies
+  on the floor; the batfish is painted side-on meanwhile.
+- (7.19.0, owner: "build motions, then the rest of the designs") **Each kind moves as it does** (a3d_gl.js, a3d.js,
+  fauna.js). Loose parts trail and ripple: the shell gives every point a looseness (0 on the solid body, rising with
+  its distance from it over fins, rods, crests, oars, barbels), so they lag the body's wave, bob slowly and ripple at
+  their edges instead of turning as one flat sheet (a painter may set `flut`, `rip`, `loose`). The ribbon fish (the
+  Oarfish 54, dealfish 481, crestfish 482) hang head up (fauna.js UPRIGHT) and swim with the back fin (SWIM.ribbon).
+  **fauna.js STAND**: animals that rest on the floor and do not cruise (tripod fish on their stilts, facing one way;
+  sea toad and batfish on their fins; blobfish and flatfish lying): met already resting, their wave all but stopped
+  (`still`), going only when he is nearly on them, settling again where they stop; the tank room holds them the same
+  way. **A flatfish is painted from above, its eyed side, and laid down by the renderer** (`lie` in its PAINTED entry;
+  SWIM.flat: the wave runs through the flat of its body); its still picture shows it nearly from above. The batfish
+  is painted that way too. `wing` (a ray's wingbeat) is in the shader for the rays, not yet used. Test benches in the
+  scratchpad's lab/: strip.cjs (sixteen frames of stroke and turn), diff.cjs (two moments laid over each other in red
+  and cyan: what moved), floor.cjs (named animals put by the diver on the floor or in mid water).
+- (7.19.1) The flatfish, each from above from its photograph: Atlantic Halibut 63 and Pacific Halibut 64 (long
+  diamonds, crescent tails), Turbot 66 (round, speckled, bony knobs), Winter Flounder 306, Summer Flounder 307 (ringed
+  eye-spots), Common Sole 308 (from descriptions: the lookup returned another animal), Starry Flounder 309 (fins barred
+  like piano keys). `flatSkin`, `flatEyes` are their shared helpers. Painted: 157 of 579.
+- (7.19.2) The cods, each its own outline and marks from its photograph: Atlantic Cod 60, Haddock 61 (the thumbprint, a
+  sail of a first fin), Alaska Pollock 62, Pacific Cod 285, Saithe 286, European Hake 288 (two back fins), Ling 287 (from
+  descriptions), Sablefish 73. A shallow-water fish's fins are fleshy webs on their rays (`softFin`, `codFins`), not the
+  deep sea's bare spines; `codSkin`, `codHead` are the family's shared parts. What is left to paint is listed by
+  `node sp/left.mjs "<category>"` in the scratchpad. Painted: 165 of 579.
+- (7.19.3) The cold-water rock dwellers: Yelloweye 69, China 300, Vermilion 301 and Blue 302 Rockfish, Lingcod 68,
+  Cabezon 298, Kelp Greenling 299, Atlantic Wolffish 70, Lumpsucker 289. `spinyFin` (separate spines, the web notched
+  between them), `rockFins`, `rockPec` (the big fan pectoral laid over the flank), `rockHead`. Painted: 174 of 579.
+- (7.19.4) The salmon and kin: Atlantic 55 (x-shaped spots), Chinook 56 (spots on both tail lobes, black gums), Sockeye
+  57 (red, green head), Pink 291 (the hump, large oval blotches), Coho 292 (from descriptions), Steelhead 293, Arctic
+  Char 290 (pale spots on dark, white-edged orange fins), Capelin 294. `salmonFins`, `salmonHead`, `salmonSkin`,
+  `spots`. Painted: 182 of 579.
+- (7.19.5) The rest of the cold water: European Seabass 296, Striped Bass 58, Black Sea Bass 297, Horse Mackerel 295
+  (its line of shields), Patagonian Toothfish 75, California Sheephead 71, Garibaldi 72, Opaleye 304, Kelp Bass 303,
+  Monkfish 67 (painted from above and laid down, in STAND), Plainfin Midshipman 305 (its rows of light buttons glow),
+  John Dory 59, Opah 53. `bassSkin`. Marks must not be geometric: a blotch is several soft uneven patches, never a
+  polygon or a checker. Every Cold Water fish is painted. Painted: 195 of 579.
+- (7.19.6, owner: "the tuna needs a more accurate fin colour and shape", with NOAA's yellowfin drawing) The tunas and
+  mackerels: Bluefin 39, Yellowfin 40, Skipjack 41, Albacore 261, Bigeye 262, Atlantic Mackerel 51, Wahoo 52
+  (`tunaFins`, `tunaPec`, `tunaSkin`). A tuna's sickle fins are slim blades that rise, bend and sweep back to a fine
+  point (never fat hooks); finlets are small sharp dark-edged triangles (never blobs); the tail a tall slender
+  crescent; the yellowfin's first back fin, pectoral, pelvic and tail carry its yellow too. Check a fin's colour and
+  outline against the reference, part by part, before showing it. Painted: 202 of 579.
+- (7.19.7, owner on the yellowfin again: "the fins need more transparency and less neon yellow and more organic
+  shape", the fins' roots circled) **A fin grows out of the body**: its root is broad and flares smoothly into the
+  body's line, never a stub set on it; a fin is part-clear, dusky at the root and warmer toward the tip, its rays just
+  showing; its colour is muted (olive-yellow, not neon). `tunaFins`' sickles are built that way. Also painted:
+  Swordfish 42, Indo-Pacific Sailfish 43, Atlantic Blue Marlin 44, Striped Marlin 269, Black Marlin 270 (from
+  descriptions), Mahi-mahi 45 (`billTail`, `crescent`, `billSkin`, `MARLIN`, `marlinParts`, `marlinFin`,
+  `marlinHead`). Painted: 208 of 579. Left: 18 Open Ocean (herring, sardine, anchovy, flyingfish, sunfish, jacks,
+  remora, saury, houndfish...), the Reef Fish (83), Sharks & Rays (49), Seahorses (12), and everything not fish-shaped.
+- (7.20.0, owner: "can you do everything else?") **`fishPlan` / `plan(id, swim, {...})`** (a3d_paint.js): a fin-fish laid
+  out from its own numbers (outline, flank colours, each fin's place and size, skin, marks, eye, jaw), so a species is
+  a dozen lines read from its photograph instead of forty copied ones. Use it for ordinary fin-fish; odd animals and
+  legends still get a painter of their own. Check proportions on the sheet: body depth over length must match the
+  animal (the first herring and sardine came out half as deep as they are). The rest of the open ocean: Herring 48,
+  Sardine 49, Anchovy 50, Flyingfish 47, Rainbow Runner 263, Amberjack 264, Pilot Fish 265, Remora 266 and Ocean
+  Sunfish 46 (both from descriptions), Saury 267, Houndfish 268, and the Tarpon 38. Painted: 220 of 579.
+- (7.20.1-7.20.3) Reef fish through `plan`, three sheets of twelve, each from its photograph (sheets reef1-reef3 in the
+  scratchpad's refs/): damselfish (27, 28, 204, 205, 206), Royal Gramma 17, Lyretail Anthias 233, French Grunt 29,
+  snappers (30, 224, 225, 226); groupers (31, 32, 33, 34, 227, 228; `grouper`), parrotfish (13, 14, 215, 216;
+  `parrot`), Humphead Wrasse 15, Hogfish 214; wrasses (210-213; `wrasse`), triggerfish (20, 21, 22, 217, 218;
+  `trig`), Harlequin Sweetlips 223, Squirrelfish 229, Bigeye 231. Helpers: `OVAL`, `GROUPER`, `WRASSE`, `TRIG`
+  outlines; `bars`, `wash`, `blotch`, `spots`. Painted: 256 of 579. Reef fish still on old drawings: the angelfish
+  and Moorish idol (4, 5, 189-193), unicornfish and sailfin tang (201, 203), boxfish, cowfish and puffers (18, 19,
+  219-222), morays and eels (23-26, 240-242), barracuda and trevallies (35-37), lionfish, stonefish, scorpionfish and
+  frogfish (10, 11, 12, 245-247), small gobies and blennies (9, 234-238), sweeper 230, drum 232, batfish 239,
+  trumpetfish and cornetfish (243, 244). Then Sharks & Rays (49), Seahorses (12), and everything not fish-shaped.
+- (7.20.4-7.20.6, owner: "these fish look good, continue") The rest of the reef through `plan` (sheets reef4-reef6 in
+  the scratchpad's refs/): angelfish (5, 189-193; `angel`, `DISC`), Moorish Idol 4, Orangespine Unicornfish 201,
+  Sailfin Tang 203, Orbicular Batfish 239, Great Barracuda 35, Giant and Bluefin Trevally 36, 37 (`JACK`,
+  `jackScutes`); boxfish, cowfish, puffers, porcupinefish (18, 219, 220, 221, 222, 19; `puff`, `ringSpots`), morays
+  and the ribbon eel (23, 24, 25, 240, 241, 242; `moray`); Red Lionfish 10, Reef Stonefish 11, Spotted and Leaf
+  Scorpionfish 245, 246, Giant and Warty Frogfish 12, 247 (`frog`; all five rest on the floor: fauna.js STAND),
+  Mandarinfish 9, gobies, jawfish and blennies (234-238; `small`), and from descriptions Glassy Sweeper 230, Spotted
+  Drum 232, Spotted Garden Eel 26, Trumpetfish 243, Cornetfish 244. A fin's drawn-out tip is a filled tapering blade
+  joined to the fin, never a loose stroked wire. **Every Reef Fish is painted** (303 of 579). Weakest, to be redone
+  alone: the two frogfish (they read as plain yellow fish: no upturned mouth, no arms to see), the stonefish (a blur
+  of warts), the lionfish (bars too even, the feather pectoral too small). The scratchpad's sp/todo.mjs and left.mjs
+  count only `PAINTED[id] =` lines: they miss everything registered through `plan(...)`; count those too.
+  Left: Sharks & Rays (49), Seahorses (12), and everything not fish-shaped (about 210).
+- (7.21.0-7.21.1, owner: "keep doing everything else, don't stop every batch") **Sharks and rays, all painted.**
+  `shark(id, {...})` (a3d_paint.js): a shark from its own numbers (depth, snout, each fin's place and size, tail
+  lobes, hide colours and where back meets belly, gill slits, eye, mouth, marks; `whip` for a thresher's or zebra
+  shark's long tail; the post hook is handed each fin tip's place for tip marks, drawn 'source-atop' so they stay on
+  the fin). 35 sharks: the mackerel sharks, requiem sharks (`REQ`), threshers, whale, hammerhead, nurse, basking,
+  megamouth, zebra, epaulette, dogfish, sevengill, leopard, the Abyssal Sleeper 188, the ratfish 97; from above and
+  laid down: Tasselled Wobbegong 252, Smalltooth Sawfish 96, Bowmouth Guitarfish 258. `ray(id, {...})`: a ray painted
+  from above (half its outline, mirrored), laid down, its wings beating (`wing`): mantas and devil ray (91, 257, 278),
+  eagle and bat rays (92, 318), stingrays (93, 94, 260, 279), electric rays (95, 259; `torpedo`), skates (310, 311,
+  553, 503; `skate`). Count what is left with the scratchpad's sp/left2.mjs (it also counts the helper calls).
+  Not looked at in the sea: the rays' wingbeat and how the laid-down sharks sit on the floor.
+- (7.22.0-7.22.2) **Animals that are not fish-shaped get bodies of their own** (a3d_paint.js): each is painted as itself
+  and moves nearly rigid ('box') with its own extra motion. `tubePoly` (a body along a centre line), `seahorse` (upright;
+  112-114, 441-443), `seadragon` (115, 116), `pipefish` (117, 446), Razorfish 445, Ornate Ghost Pipefish 444; `cet`
+  (dolphins 185, 186, 280, 281, Orca 187, Sperm Whale 184: flukes edge-on, blowhole, no gills), `turtle` (183,
+  282-284); `jelly` (the bell part-clear and pulsing: PAINTED's `bell: [how far, how fast]` -> shader uBell; arms and
+  tentacles are loose parts), `comb` (comb rows in running colour: the one place colour runs, faint), `chain`
+  (siphonophores, pyrosome), Man o' War 174, By-the-wind Sailor 413, Blue Button 414, Giant Salp 411, Venus' Girdle
+  410, Giant Phantom Jelly 476, Upside-down Jellyfish 398. **A bug fixed (7.22.2):** a3d_gl.js R.set dropped two-number
+  settings, so the fins' ripple (uRip, 7.19.0) never ran over time; it does now (checked with diff.cjs on a
+  lanternfish: fin tips move a little, the body as before). The owner once preferred his own sperm whale drawing over a
+  generated 2.5D body (7.13.3): the Sperm Whale's new painting is to be shown to him against the old one.
+- (7.22.4, owner, with a photograph: "it actually looks like this") The Giant Phantom Jelly 476: a hat: a rounded crown of
+  milky half-clear pink with a red glow inside, a wide thick brim that flares and rolls under (cream-pink edge, deep
+  red finely frilled underside), four broad heavy wine-red arms like wet curtains with paler rolled edges that taper to
+  points, one long thin pale ribbon. A jelly painted from a generic dome was wrong: a deep-sea jelly with a known
+  look is painted from its photograph like any fish. The other generic `jelly(...)` ones are to be checked the same way.
+- (7.23.0, owner: "the other jellies are fine, continue") The crabs, lobsters and shrimps (a3d_paint.js; reference sheet cr1):
+  `leg` (a jointed tapered limb), `claw`; `crab(id, {...})` (seen from the front: shell, stalked eyes, four legs a side,
+  claws; `spiny`), 154-158, 163, 361-364, 554-556, the game's own Nodule-armoured Crab 502, Halloween Hermit Crab 365
+  (in its shell), Giant Sea Spider 440; `lobster(id, {...})` (from the side: head shield, feelers, ringed tail, tail fan,
+  swimmerets, legs, claws), 152, 153, 359, 360, 557, 558; `shrimp` (160, 367-370, 477, 479, 496, 497, 559, the amphipod
+  493), `krill` (161, 371), `mantis` (159, 366), `isopod` (162 and the legend 2162: keeled, studded, scarred). A part
+  drawn near the picture's edge is checked for being cut off (the lobsters' claws were).
+- (7.23.1, owner: "the lobsters look a bit too flat"; the hermit crab "better off facing the viewer") A lobster or shrimp is
+  never a plain sausage: the head shield is deeper than the tail and steps down to it, each tail ring's side plate hangs to
+  a point, and both claws reach out in front of the head as solid parts (`relief`'s `also`: extra polygons domed like the
+  body; anything outside the body is otherwise a thin sheet). The Halloween Hermit Crab 365 faces the viewer: the shell
+  behind, its dark mouth toward us, eyes on stalks, both claws in front, banded legs spread to each side. Octopuses
+  (`octo`, `arm`, `curl`, `cephEye`: 142-145, 344-348, 473, 561), the finned octopuses (`dumbo`: 146, 349, 474, 562, the
+  Dumbo 2146) and the vampire squids (150, the legend 2150). Cuttlefish and the small squids are next.
+- (7.23.2) Painted: the small squids and cuttlefish (`squidlet`, `cuttle`: 151, 351-358, 469-472, 560, 506, 147), sea stars
+  (`star`, `onArms`, `knob`: 164-166, 372-376, 568, 569), Basket Star 168, Feather Star 377, Sea Lily 483 (`twig`, `plume`),
+  urchins (`urchin`: 167, 378-381, 570), sea cucumbers (`cuke`: 169, 170, 382-384, 571; plain, their feet and warts still
+  to be seen to). An octopus is painted arms-left and mirrored, so it jets mantle first. Left: shells and snails, worms.
+- (7.24.0, owner's playtest clips; planned with him, then a go) **The lamp.** No light is drawn round the diver (the ellipse
+  of 7.17.8 lit the water and read as a halo): his own figure is drawn once more on a small canvas and laid over the scene
+  after the dark (render.js selfDraw: 0.6 with the lamp on, 0.12 off, strongest at his head, only in dark water). **A lamp's
+  beam is seen by how dark the water is** (render.js beamDay): in daylight (and the game's bright moonlight) it adds almost
+  nothing, in the dark it is at full strength and its haze a third stronger; before, it was the other way round.
+  **Every swimmer is held on a slant** (a3d.js M.slant [yaw, roll]: head a little toward us, back tipped our way; most for
+  a long body, little for a deep disc, none for what is painted facing us or from above; PAINTED's `slant` overrides).
+  **Dolphins and whales** (`cet`): the tail beats up and down (PAINTED `vert` -> shader uVert) and the flukes and flippers
+  are real level sheets (PAINTED `planes`), seen because the animal is tipped; never painted edge on.
+  **Living light is dark most of the time** (biolight.js kind 'organic' for every painted animal; shader uGlow): a third of
+  the organs a bare ember, and now and then a flash that dies slowly, a run nose to tail, a few seconds of single organs
+  winking, or one stretch glowing softly; a lure pulses unevenly and goes dark under a lamp. A legend does these more often,
+  two at once: it is never simply brighter (the half-strength floor of 7.17.1 is gone: it read as LEDs). **All living light
+  is blue pinpricks** (owner): small points with gaps, never a bar, a blob or a trail; only a large truly red organ (the
+  dragonfish's cheek lamp) keeps its colour. `?fps` also shows where a frame's time goes (logic, drawing, the WebGL animals,
+  their copies into the picture); the renderer rebuilds itself after iOS takes the GPU away (webglcontextrestored).
+  The Bigfin Squid 351 hangs upright just over the floor (fauna.js), its arms out to their elbows and straight down.
+  Test benches: the scratchpad's lab/bio.cjs (named animals held by the diver at a depth, eight frames over time),
+  lampshots.cjs. **Not done yet:** measuring on the phone (the owner reads the `?fps` line at a reef and at 800 m), then the
+  biggest lag item; baking every painting to files; flashes drawing hunters; shells, snails and worms.
+- (7.24.1, owner: "continue with the asset designs") Shells, snails and sea slugs (reference sheet shell1; `pic`, `grain`, `ell`,
+  `wedge`, `oyster`, `scallop`, `coil`, `slug`, `gills`: 134-141, 385-397, 478, 480) and worms, sea squirts and the odd ones
+  (`featherFan`, `wormTube`, `twig`: 179-182, 433-439, 495). **Check a new helper's name against the file first** (`grep -c
+  "const name\b"`): a name declared twice stops the whole painter file from loading, and every sheet then hangs.
+  **A skin's gloss is capped at 0.86** (relief): 0.9 and over is the mark of a light organ, so a glassy animal lit up in
+  blue blocks. Painted: 536 of 579 by the scratchpad's sp/left2.mjs. What is left is on purpose: corals, anemones, sponges,
+  kelp and plants (to become baked scenery), the three hunting squids (live-drawn for their arms), the Anglerfish 100.
+  Weak ones to redo alone: Queen Conch and Triton's Trumpet (the mouth is a plain oval, no flared lip), Giant Larvacean
+  (its house hardly shows), Lettuce Sea Slug, the sea cucumbers' feet and warts.
+- (7.24.2, owner on the shells and worms: "things like the nautilus are not connected to their shells, parts are floating ...
+  you've gone down in your level of attention and detail") **Every part is rooted in the part it grows from**: its root points
+  lie well inside that part's outline (arms inside the head, the head deep inside the shell's outline, a lip inside the last
+  whorl, bristles just inside the body's edge at that place along it, a crown on a stalk that comes out of its tube), and
+  this is looked for on the sheet, part by part, before anything is shown. The cause was painting a whole group from a few
+  shared templates and glancing at the sheet. **For animals that are not plain fish, paint one at a time from its photograph
+  again** (as 7.18.2), templates only for what a family truly shares. Redone: the Chambered Nautilus 141 (hood, eye and arms
+  in the shell's mouth), Queen Conch and Triton's Trumpet (a flared lip joined to the whorl), Christmas Tree Worm (stalks),
+  Bearded Fireworm, Bobbit Worm's jaws, the Giant Larvacean's house.
+- (7.25.0, owner: "all of them are kind of undulating"; planned with him, then a go) **An animal that is not a fish does not
+  swim with a fish's wave** (a3d_gl.js uMot, uSplit, uCen; PAINTED's `mot: [kind, how far, how fast]`, `split` (the line
+  beyond which its arms, web or legs lie), `cen` (its body's middle, and how far it rocks)). With `mot` the fish wave is off
+  entirely and the animal never turns through the view like a card: changing its way it mirrors, with a short squeeze.
+  1 a jet (`octo`, `squidlet`, `cuttle`, the nautilus): the mantle squeezes fast and fills slowly; on the squeeze the arms
+  are drawn together behind it and it surges, on the glide they spread and sway; a nautilus rocks with each pulse (it jets
+  from its funnel: its arms only trail). 2 walking (`crab`, `lobster`, `shrimp`, `isopod`, hermit crab): rigid, each leg
+  lifts and reaches in its turn. 3 creeping (`star`, `urchin`, `cuke`, `pic`, jellies' bodies, bigfin squid): only soft
+  loose parts sway. 4 an umbrella (`dumbo`, vampire squid): the web opens and closes in slow strokes, the ear fins beat.
+  The Bearded Fireworm keeps a crawling wave (`mot: null`). Benches in the scratchpad's lab/: zoom.cjs (up to four animals,
+  eight moments each, large), anim.cjs (sixteen animals, 5 s of frames; ffmpeg makes the mp4: never a GIF).
+  **Not built yet:** the surge is only drawn (the game still moves the animal at a steady pace); an octopus crawling on the
+  floor on its arms; a lobster's tail flip when it flees; a tube worm's plume snapping in when he is close; legs are
+  moved by where they are along the body, not as real jointed limbs.
+- (7.25.1, owner: "literally make an animation sequence for almost every animal, especially squids and octopuses ... an
+  image will never work"; then his own idea: each baked frame its own animal, the game alternating between them) **Agreed
+  direction: posed frame sequences.** An animal with arms or legs is painted in real poses (the painter takes a pose), the
+  frames shown one after another; a frame may go through the renderer like any animal (so it keeps the lamp's live light)
+  or be shown plain. Fish, sharks, rays and dolphins stay on the shader (a fish is a body with a wave through it). In the
+  game the frames of one animal are to share one sheet (so it counts as one animal in memory), baked to files and loaded by
+  depth; sequences: swim 12-14, rest 6-8, startle 6-7, a crawl for floor walkers. **The pilot is the Common Octopus**
+  (`octo`'s paint(pose): g arms spread .. streamed together, sq the mantle's squeeze, flare, t): bench lab/pilot.cjs shows
+  today's bent picture, the posed frames plain, and the posed frames lit by the renderer. Nothing of this is in the game
+  yet: it waits for the owner's word on the pilot (and plain or lit), then squids, then the rest one animal at a time.
+- (7.26.0, owner on the pilot: "yes it's good ... lit for big animals, plain for smaller ones") **Posed sequences are in the
+  game for the octopuses** (`octo`: 142-145, 344-348, 473, 561; PAINTED's `seq: { name: { fps, poses, once } }`, here
+  OCTO_SEQ: swim 10, rest 5, startle 6 played once). a3d.js: `seqPoses`, `seqPut`, `seqStep`, `seqFrame`: every pose is
+  painted into its own cell of ONE shared sheet (2048 wide, sides powers of two: WebGL 1 draws any other size black once it
+  is scaled down) with a body of its own, so in memory it is one animal; a frame goes through the renderer like any
+  animal (the lamp's live light). The vertex shader's uUVr picks the cell. render.js chooses the sequence (fleeing:
+  startle, then swim; moving: swim; else rest). An arm is never in step with its neighbours (each a little before or
+  after, its tip later still). Benches in the scratchpad's lab/: seqz.cjs (one animal's sequences, ten moments each),
+  seqclip.cjs (the clip), pilot.cjs. **Not done:** the poses are painted in the browser when the animal is first met
+  (one every sixth frame: about 0.3 s each on this machine, so a new octopus kind stutters for a few seconds): they
+  must be baked to files and loaded by depth; the swim loop runs on the clock, not on the animal's real pace; no floor
+  crawl; plain (unlit) frames for small animals are not built; squids, cuttlefish, nautilus, dumbos, crabs and the rest
+  still move by the shader of 7.25.0.
+- (7.26.1, owner: "ok sure continue") **Posed sequences are baked to files** (tools/bake_seq.cjs, the game served on
+  localhost:8765; run it after any change to a posed painter, and commit assets/seq): `<id>_a.webp` the poses' pictures on
+  one sheet, `<id>_n.webp` their relief, `<id>_z.png` their heights and coverage at a quarter size, `index.json`. a3d.js
+  (`baked`, `bakedArt`) loads an animal's three files the first time it is met; until they come it is drawn from its
+  still picture; then it is built from the sheet, with nothing painted in the browser (`?nobake` paints in the browser
+  as before, for testing a painter). A frame's cell is 384 px wide for an animal of half a metre or more, 256 below
+  (`seqCell`). 26 animals, 7 MB. **Squids and cuttlefish have sequences** (`squidlet`'s paint(pose): g, sq, flare, fin,
+  t; SQUID_SEQ swim 8, hover 6, startle 5; CUTTLE_SEQ: the skirt's wave does the swimming); the Bigfin Squid keeps its own
+  painter. **The swim keeps time with the animal's real pace** (render.js seqT = c.phase * 0.75) and a jetter really goes
+  in surges (fauna.js JETTERS, jetMul: fast on the squeeze, slow on the glide, the same on average). Still to do the same
+  way, one at a time: nautilus, dumbos and vampire squids (and their stray light), crabs, lobsters and shrimps (plain
+  frames for the small ones: not built), jellies, stars, slugs, worms, seahorses, turtles; an octopus's floor crawl.
+- (7.26.2, owner: "ok continue") Posed and baked: **the Chambered Nautilus 141** (NAUT_SEQ: it rocks with each jet, the
+  arms drawn in a little and trailing; hover; a startle that pulls the arms into the shell; the whole picture is turned
+  about its middle, so the relief's outlines are turned with it: `rot`), **the finned octopuses and vampire squids**
+  (`dumbo`'s paint(pose): st the web open .. shut, ef the ear fins' beat; DUMBO_SEQ swim 8, hover 6, startle 5: 146, 349,
+  474, 562, the Dumbo 2146, 150, the Vampire Squid 2150). **Their stray light is gone** (owner: "this random light
+  across them"): the web and the ears were thin sheets outside the body, so they took a fin's ridges and a second light;
+  they are now part of the one soft body (`relief`'s `also`), and their gloss is no higher than 0.6. `pic(...)`'s painter
+  is handed the pose as its third argument. 34 animals baked, 11 MB. Next, one at a time: crabs, lobsters and shrimps
+  (plain frames for the small ones: not built), jellies, stars, slugs, worms, seahorses, turtles; an octopus's crawl.
+- (7.26.3, owner: "don't ask for my feedback, you have full control ... keep going with your plan, don't stop, keep making and
+  doing the next step every time"; everything can be reverted) **Standing order: carry the agreed plan on, step after step,
+  without stopping to ask**; show the result of each step and go to the next. **The walkers are posed and baked** (`crab`'s
+  paint(pose): w the walk, cl the claws raised; `lobster`'s (shrimps, krill, mantis shrimps too): w, curl the tail snapped
+  under, cl; WALK_SEQ, CRAB_SEQ, LOB_SEQ: a walk of eight, a rest of four, a startle played once): legs step in turn,
+  neighbours half a step apart, swimmerets beat in a wave down the tail. **No plain (unlit) frames**: a small animal's
+  frames are simply small (seqCell: 192 px under 15 cm) and lit like the rest; a second way of drawing was not worth it.
+  70 animals baked, 16 MB. The hermit crab, isopods and sea spider still walk by the shader of 7.25.0.
+- (7.26.4) Posed and baked: **sea turtles** (`turtle`'s paint(pose): fa the front flipper's sweep about its shoulder, ha
+  the hind one's; TURTLE_SEQ; `turnPts` turns a part about its root) and **jellyfish** (`jelly`'s paint(pose): p the bell
+  drawn in, t the loop; JELLY_SEQ: the bell narrows fast and opens slowly, a wave runs down each thread a moment later;
+  the shader's bell pulse is off for a posed jelly). An animal with no startle of its own simply swims off. **An upright
+  picture's frame is narrower** (seqCell(sp, aspect)), so its longer side keeps the same size. `sstep` is declared at
+  the top of a3d_paint.js: a helper used by a painter above its own declaration stops the whole file loading.
+  92 animals baked, 23 MB. Left on the shader of 7.25.0 by choice: stars, urchins, cucumbers, shells, slugs and tube
+  worms (they only creep; their soft parts sway), seahorses (the back fin's flutter), the hermit crab, isopods, sea spider.
+- (7.26.5) **An octopus on the floor walks on its arms** (OCTO_SEQ crawl 8 and sit 4; `octo`'s pose `crawl`: the arms fan
+  out under the body and reach, plant and pull in turn, each on its own beat; sitting they only stir). render.js picks
+  crawl or sit for an octopus within 1.8 m of the floor (startled it flares and jets off as before); on the floor it does
+  not surge (fauna.js). Bench: lab/seqz2.cjs (crawl, sit, swim rows). 92 animals baked, 24 MB.
+- (7.26.6) Posed and baked: **the Halloween Hermit Crab 365** (its banded legs step; startled it draws legs and claws back
+  into the shell: pose `pull`, `tuck`) and **the isopods** (162 and the legend 2162: seven pairs of legs stepping in a wave
+  from front to back). 95 animals on posed sequences. **The posed-sequence plan is done** for everything with arms, legs,
+  flippers or a bell. Still open, in this order: the sea spider's walk; a tube worm's plume snapping in when he is close;
+  flashes of living light drawing hunters; the weak paintings named in 7.24.1; a look at each posed animal in the sea
+  itself (so far judged on the bench and in a few sea shots); the owner's `?fps` figures from the phone, then the lag work.
+- (7.27.0-7.27.1, owner: "the reef fish are fine ... the biggest concern right now is making things WebGL 3D ... slanting them
+  slightly, making their fin waving patterns and bioluminescence markers look realistic ... some of my earlier flat designs
+  look great: make those 3D or 2.5D, don't reinvent the wheel"; lag is no longer a concern; game logic can wait) **Priority:
+  every animal through the WebGL renderer, on its slant, fins rippling, living light right. For the game's own
+  UNDOCUMENTED species (nothing real to look up) the owner's own drawing is made solid (a3d.js artFromDrawing) where it is
+  the stronger animal**: 498, 500, 501, 504, 505, 509 use his drawings; 499, 502, 503, 506, 507, 508 keep the new painting
+  (reasons in a3d_paint.js's last note). **A mistake to learn from (7.27.0):** his words were taken to mean the real animals
+  painted from descriptions, and all seventeen were reverted in one block without a look; he liked the Ocean Sunfish as it
+  was. They are restored. **Owner: "If it feels like a step back, tell me. Don't just blindly follow me."** Before undoing or
+  replacing anything on his word, lay the two side by side (lab/cmp.cjs), judge each animal by itself, and say so if the
+  change would be worse. **A repainted hunter stays its solid self while it bites** (render.js); its jaws do not open yet.
+  Not through WebGL still: corals, anemones, sponges and kelp, the three hunting squids, animals under about 8 px.
+  The owner on scenery: lacklustre, the seabed flat, textures to improve, perhaps parallax (thoughts given, nothing built).
+- (7.27.2, owner, after seeing the twelve undocumented species side by side: "No, I like all your designs. Don't revert any
+  of them. They're fine.") **No painted animal goes back to an old drawing**: the six switched in 7.27.1 (498, 500, 501,
+  504, 505, 509) have their paintings again. This replaces the 7.27.1 list above. His drawings are made solid only for
+  animals that have no painting at all.
+- (7.28.0, owner: "start with that [the bite]. And don't stop. After every batch, just keep going. Review your work, think
+  about it in my perspective, just keep going.") **The sharks that attack open their jaws** (`shark`'s paint(pose): j the
+  jaw from just parted to wide open; BITERS: 76, 78, 80, 82, 83, 256, 274, 188; BITE_SEQ: five pictures; `seqSwim: true`:
+  the frames only change the picture, the body goes on swimming by the shader). render.js picks the picture by c.jaw, so
+  the mouth opens and shuts with the attack itself. The snout lifts, the lower jaw is a slim wedge dropped below the
+  head's line (its hinge inside the head; a rounded one read as a puppet's jaw), gums and both rows of teeth rooted on
+  them, the gape cut out to the water. Bench: lab/bite.cjs; in the sea: lab/biojaw.cjs (jaws forced open and shut).
+  Not built: jaws for the morays, the sperm whale, the orca, the deep hunters and the billfish (they do not bite by jaw
+  in play, or only lunge).
+- (7.28.1) **A gap found and closed: life fixed to the floor was still its old drawing in the sea.** Every species whose
+  habitat is 'floor' or 'plant' (crabs, lobsters, shrimps, octopuses, seahorses, flatfish, stars, urchins, shells, worms,
+  frogfish, stonefish, tripod fish, isopods, and all the scenery) is placed by world.js as `W.statics` and drawn by render.js
+  drawStatic / drawStaticChunks, which never went through the new renderer; earlier sea tests had put these animals into
+  the swimmers' list by hand, so the claim that they showed in the sea was wrong. Now a painted kind is drawn once by the
+  new renderer in its resting pose, stood with its foot on the floor, veiled by depth and kept (one made a frame; the old
+  drawing stands in until then); stars are laid down (LAID); basket stars, feather stars and garden eels keep their old
+  floor drawings (FLOOR_OLD: their paintings are views from above or swimming). They do not move yet on the floor (they
+  did not before either). Bench: the scratchpad's lab/statb.cjs (painting above, old drawing below, on a floor line);
+  **test the sea without adding animals by hand** (lab/statshot.cjs). Seen weak on the floor, to redo alone: the Giant
+  Tube Worm (no red plumes), the frogfish, the monkfish (a dark sliver from above), the octopus sitting (small).
+- (7.29.0, owner: scenery "lackluster") **The reef's scenery is being painted** (a3d_paint.js `scen`, `lumps`, `formLight`,
+  `antler`; reference sheet scen1 in the scratchpad's refs/), each from its photograph, standing on its own foot: Grooved
+  Brain Coral 127 (its maze is the contour lines of a smooth field), Giant Barrel Sponge 133, Yellow Tube Sponge 428,
+  Magnificent Sea Anemone 128, Staghorn 126, Table Coral 416, Elkhorn 415 (the weakest: its blades still read a little
+  as hands), Fire Coral 419, Mushroom Coral 417, Bubble Coral 418, Common Sea Fan 420 (a stiff part-clear net: as a
+  loose sheet it folded like cloth), Plumose Anemone 129. Scenery is rigid; only soft parts painted outside the solid body
+  sway. A floor picture takes little of the water's colour at its edges (rim 0.12: thin tentacles went blue).
+  Still old drawings: 130-132, 421-427, 429, 494 (deep corals, sponges, anemones), the kelps, grasses and algae (118-125,
+  430-432).
+- (7.29.1) The deep's scenery painted (sheet scen2): Lophelia 130 (cups with polyps at every tip: `antler`'s onTip),
+  Bubblegum Coral 131, Venus' Flower Basket 132, Black Coral 421, Bamboo Coral 422 (`antler`'s node: dark joints),
+  Phosphorescent Sea Pen 423, Bubble-tip 424, Giant Green 425 and Tube-dwelling 426 Anemones, Azure Vase Sponge 427, and
+  from descriptions (the lookup gave other things) Harp Sponge 429 and Abyssal Sea Pen 494. **PAINTED's `spanK`** sizes
+  a painting that is wider or narrower than the old drawing's box (a clump of tubes where one tube stood; a3d.js): check
+  every new floor painting's size against the old drawing on lab/statb.cjs. Still old drawings: kelps, grasses, algae.
+- (7.29.2) The sea's plants painted (sheet scen3; `frond`, `bendLine`, `tuft`): Sugar Kelp 120, Oarweed 121, Eelgrass 123,
+  Turtle Grass 124, Sea Lettuce 125, Neptune Grass 430, Feather Boa Kelp 431, Cactus Alga 432; the Giant Tube Worm 180
+  redone (a stand of white tubes, each with its red plume). **A blade or leaf goes in the relief's `also`**: as a loose
+  sheet outside the body it took a fin's ridges and a pale striped shine. `bendLine`'s length is in picture widths.
+  Every static species is painted now except the giant and bull kelp (118, 119: drawn by their own code, world.js
+  W.kelp), sargassum (122, at the surface), basket and feather stars and garden eels on the floor (FLOOR_OLD).
+  **Not built, waiting for the owner's word (a design change):** depth layers behind the reef, a lamp-lit seabed texture.
+- (7.30.0, owner; on the branch `claude/reef-pilot` until he has seen it) **If it moves it can be caught; if it does not,
+  it is the sea floor.** Everything rooted is decoration only (species.js isDecor, `sp.decor`): never caught, photographed,
+  observed, in the journal, a quest or a table. That is every plant, coral, sponge, sea fan, sea pen, anemone, tube worm
+  and sea squirt, the clams, oysters and mussels, the bobbit worm, the sea lily and the xenophyophore: 52 species; 527 are
+  left to collect. Scallops, stars, urchins, cucumbers, snails, slugs, the fireworm and the sea mouse stay (they are to be
+  given their creep and reactions; **floor animals do not move yet: agreed as 7.30.1**). `SPECIES` holds only what can be
+  collected; `ALL_SPECIES` and `SPECIES_BY_ID` hold everything; the world stands decoration in `W.decor`, which only the
+  picture reads. **The reef (floor 1.5-40 m, world.js REEF_D) is a pilot of baked scenery** (owner: no more things
+  sprinkled along the seabed's edge; far, middle and near layers): tools/bake_reef.cjs composes the game's own paintings
+  into assets/reef (r0-r11: a mound of reef rock with life on it and rubble, its lower edge fading into the sand; n0-n4:
+  tall dark soft shapes; f0-f2: far ridges); js/reef.js lays the pieces at the world's fixed places (`W.reef`), a far
+  ridge behind the play (0.55 of the camera's pace, only over gentle ground, by day) and near shapes (1.45 of its pace,
+  their feet 2.7 m under the floor's line so only their tops stand in front of the sand; `g.reefNear = false` turns them
+  off). Canvas notes: 'destination-in' wipes the whole canvas outside what is drawn; canvas blur does not exist on iOS,
+  so soft pictures are blurred in the bake. Not done: the middle layer; the zones below 40 m (their decoration still
+  stands one by one); kelp (118, 119) is still cut for the +1 Kelp resource.
+- (7.30.1, owner, with lines drawn on a screenshot; branch `claude/reef-pilot`) **Layers are ground, not objects.** A far
+  strip of silhouettes left a gap of open water under it, and lone near shapes read as shadows. Now three grounds
+  (js/reef.js `ground`): a far seabed, solid, following the play floor's own line 0.45-1.75 m above it (so no water shows
+  between), drawn whole on its own canvas and laid in at 0.4 so land and reef are one faint tone (opaque it went cyan);
+  the play floor; and a near bank 0.8-1.7 m BELOW the play floor's line (it may only ever cover bare sand, never an
+  animal standing on the floor), dark sand in shade with dark soft reef along its crest. Each has a slow swell of its
+  own that slides at its layer's pace (0.55 and 1.45). Reef only (inReef); the 7.30.1 once promised for moving floor
+  animals is now the next version after this.
+- (7.30.2, owner, on a marked screenshot: "the light part is a bit too tall ... the bottom layer doesn't exist yet and looks
+  like a void ... red are layers of coral") The far ground is a low rise just behind the floor's crest (0.12-0.7 m). The
+  dark near bank is gone (a plain dark ground read as a void): **the near layer is a row of real reef on the sand in
+  front of the crest**: the baked pieces, in shade, their feet 0.7-1.2 m below the floor's line and scaled never taller
+  than that drop, passing at 1.25 of the camera's pace. Layers are rows of coral with their feet on lines close to the
+  floor's own line, not invented masses of land.
+- (7.30.3, owner, on a marked screenshot: "more front layering ... the ground is a bit too low now ... I don't like the
+  hanging ridges in the distance ... a more defined ground line closer to the camera ... this near layer can cover a bit
+  of the mid layer, and can have parallax ... the far layer less parallax") js/reef.js: the far ground is 0.3-1.25 m
+  above the floor's line and passes at 0.4 of the camera's pace; its reef pictures have no hill of their own and are
+  drawn in upright strips, each with its foot on the far ground under it (a wide picture over sloping ground hung as a
+  slab). **The near layer is real ground**: sand like the floor's, a little in shade, a speckle of its own that slides
+  with it, a pale lip along its top and its shadow on the floor behind; 0.45-1.25 m below the floor's line, its reef
+  allowed up to half a metre over that line; 1.4 of the camera's pace. What failed before, so not again: a flat dark
+  bank (a void), lone dark shapes (shadows), a far strip of silhouettes with water under it (a gap).
+- (7.30.4, owner, on a marked screenshot: "the closer area [reads] as a different section, the sea floor looks awkward ...
+  it appears empty, we need a layer there", his line drawn along the screen's foot) The near ground of 7.30.3 lay only
+  0.5-1.2 m under the floor's line, so it cut the sand in two like a step (a second floor). **The near layer is a
+  foreground at the screen's foot** (js/reef.js drawNear, `nearD`): its line about an eighth of the screen up from the
+  bottom, following the floor's slope, never nearer than 1.3 m under the floor's line and never higher than a fifth of
+  the screen; the floor's own sand a little in shade with a speckle that slides with it, and two rows of the baked reef
+  on it, larger (up to 1.45) and in shade; 1.5 of the camera's pace. From the floor's line down to it the sand is one
+  floor, the play's own. A bare dark stretch of that ground reads as a void: keep it sand-coloured and under reef.
+- (7.30.5, owner: "the far texture is now unnecessary because we've added so much good detail") **The far layer is gone**
+  (its ground, its ridge pictures, their bake): flat one-tone cut-outs behind a reef that now has a foreground only
+  added clutter where fish are looked for, and cost a full-screen canvas a frame. Two layers remain: the play floor with
+  its baked pieces, and the foreground at the screen's foot. The pilot (7.30.0-7.30.5) is merged into
+  `claude/fish-mobile`; the branch `claude/reef-pilot` is finished with.
+- (7.31.0, owner: go) **The floor's animals move** (js/floorlife.js updateFloorLife, called after the fauna's update; they
+  are still world.js's W.statics, so catching, the hand and the survey read them as before). Within about 34 m of him:
+  crabs, lobsters, shrimps and isopods walk (0.11-0.26 m/s) and rest in turns, within 3.5 m of where the world put them;
+  an octopus crawls on its arms and sits; stars, urchins, cucumbers, snails, the fireworm and the sea mouse creep
+  (about a centimetre a second); none crosses rock, a steep face or its kind's depths. Closer than 1.9 m a walker goes
+  off (a crab scuttles sideways keeping its face, a lobster shoots back tail first at five times its pace, startle
+  pictures first); a scallop claps itself away in three hops; a snail or abalone draws into its shell (`s.tuck`) and
+  stays put. `s.seq` / `s.seqT` name the posed frame; render.js drawStatic keeps one picture per frame (a3d.js `seqOf`),
+  all of a kind's frames on one foot line (measured on each, the animal bobbed). Checked by positions over time and on
+  a bench of frames (lab/statw.cjs, floortest.cjs), not yet watched in motion on a phone. Seahorses, flatfish,
+  stonefish and frogfish stay still (they do, in life).
+- (7.32.0, owner: go) **Every water has its baked scenery, and the foreground its own pieces.** tools/bake_reef.cjs
+  `ZONES`: reef (warm, to 40 m), cold (cold shallows: oarweed, sugar and feather boa kelp, eelgrass, plumose and green
+  anemones, mussels), slope (40-260 m: sponges, sea fans, black coral, sea pens), deep (below 260 m: Lophelia,
+  bubblegum and bamboo coral, Venus' flower basket, harp sponge, sea pens, sea lilies), vent (tube worms, Pompeii
+  worms, deep mussels on black rock); each zone its ground's tones (`g`, `rb`), its floor pieces (`r`) and the
+  foreground's own (`n`, never shared with the floor). assets/reef/<zone>_r<k>.webp, <zone>_n<k>.webp, index.json's
+  `z`; 47 pictures, 2 MB, each loaded when first in view. world.js `W.zoneAt(x, depth)` names the water; pieces stand
+  every 5-11 m (reef) to 16-40 m (deep), on faces too (they lean with the ground), and four at every vent and the seep,
+  set by hand. No fixed life stands singly any more, but the clownfish's host anemones. Seen in shots: reef, cold,
+  slope; **the deep and the vents are placed but were dark in their shots (the lamp pointed away): not judged lit.**
+  Most of the deep floor is steep rock, so its pieces are few.
+- (7.32.1) The weak paintings named before, redone: **the frogfish** (12, 247; a3d_paint.js `frogfish`, from the photograph
+  on sheet weak1): a lump with a mouth turned straight up, a rod and bait, a horn and a floppy sail on the back, an arm
+  with a hand set on the ground and a foot under the throat, spongy pored skin; the warty one cream with rust scab
+  patches under warts. **Elkhorn Coral 415**: broad plates, nearly level, at different heights up a taller trunk (five
+  slim blades from one point read as a hand); still the least sure of the reef's corals. **A flatfish or the monkfish
+  on the floor is seen from higher up** (render.js drawStatic passes `lie: 0.5`): laid quite flat it was a dark sliver.
+  Not redone: the stonefish, the lionfish, the sea cucumbers' feet, the lettuce sea slug.
+- (7.32.2, owner on the monkfish stood on its edge: "no fish swims perfectly vertically"; "I prefer branchier coral than
+  gradient blobs") **The Monkfish 67 is painted from the side, resting** (the old drawing's pose: the flat head, the
+  thrust lower jaw, needle teeth rooted on both jaws, the gape cut out, the jaw's fringe of tassels, the rod and bait);
+  a view from above tilted toward the viewer reads as a fish on its side: **never tilt a from-above painting up to show
+  it.** Flatfish on the floor lie at `lie: 0.78` (a little of the back shows). **Elkhorn Coral 415 is branches again**
+  (`antler`, heavier and wider-forked than the staghorn): broad plates ran together into a blob. He prefers branching
+  coral to rounded masses where the animal allows it.
+- (7.33.0, owner, with a photograph of a nodule field: "polymetallic nodules ... as the basis where it would otherwise be
+  bare"; decoration only) **The abyssal plain's ground** (tools/seabed_nodules.py -> assets/textures/seabed_nod.png: pale
+  silt strewn with dark nodules in drifts with bare lanes, drawn larger than life): render.js's graded floor lays it below
+  about 2,700 m on ground under about 42 degrees, in fields about 30 m long, the silt paler than the rock round it. **The
+  abyss is nearly all slope**: below 2,700 m only about 150 m of floor is under 32 degrees and about 270 m under 42 (of
+  1,470 m), so the fields are short; long stretches would need the abyss's floor reshaped (world.js), not built.
+  `W.zoneAt` has a fifth water, `abyss` (below 2,900 m): sea lilies, sea pens, glass sponges, xenophyophores standing on
+  nodule rubble (bake_reef.cjs ZONES.abyss, `rbK`/`rbR`: more and rounder dark rubble). Deep pieces stand on faces up to
+  about 75 degrees (none stood between 1,000 and 2,600 m). **The foreground never hides him** (js/reef.js drawNear): where it
+  passes in front of the diver or the sub, it is drawn on its own canvas and a soft oval round him is mostly taken out.
+  Test bench for lit deep shots: the scratchpad's lab/fixlit.cjs (`depth range`, optional x) and flatlit.cjs (the
+  flattest ground in a range; the brine pool counts as flat: skip it). Seen: the whale skeleton is drawn over the sub
+  (it was before this version too).
+- (7.33.1) The rest of the weak list, each from its photograph (sheet weak2): **Red Lionfish 10** (maroon bars of uneven
+  width with thin pale lines, a crest of separate banded spines webbed only at the root, the pectorals a fan of separate
+  banded feathers spread back and down, clear soft fins with rows of spots, a red bar through the eye and a flag above
+  it), **Reef Stonefish 11** (a knobbed warty lump crusted rose, rust and ochre, an upturned mouth, eyes on knobs, a
+  broad low fleshy pectoral), **Sea Apple 382** (upright egg, five rows of yellow feet, a crown of branched red
+  tentacles; `spanK` 0.42), **Lettuce Sea Slug 394** (broad ruffled folds edged cream over a foot, two rolled horns).
+  **A bug found in `cuke`**: its `G.top`/`G.bot` left out the canvas's shape (tubePoly stretches widths by it), so every
+  sea cucumber's feet and papillae were placed inside its body and painted over; fixed, so the leopard and California
+  cucumbers stand on feet, the sea pig shows its legs. `needle` registers what it draws as a solid part when the painter
+  keeps `K.also`. Floor animals were watched moving at last (scratchpad lab/floorclip.cjs, an mp4): a crab walks, rests
+  and scuttles off when he comes close.
+- (7.33.2, owner: "do the code cleanup ... catch all breaks") **Dead code removed, nothing the player sees changed** (about 1,200
+  lines). Gone: the old 2.5D body system (js/bodies.js, body3d.js, body_proj.js, body_sprites.js, tools/bake_bodies.cjs,
+  tools/webgl_test.html, assets/bodies, 11 MB; the only animal still reaching it, an idle Humboldt squid, now shows the
+  owner's own squid drawing, as it already did while hunting); js/aquarium_draw.js and js/tokens.js (never loaded); the
+  rushed painter families (paintShape, paintTorpedo, paintGrenadier, paintEel, paintGulper: every id they painted is
+  painted later in the file); the old per-animal glow in render.js (replaced by biolight.js in 7.9.18); Eagle Eye's
+  switched-off lids; about 60 exports nothing called (old gear tables, the save copy-out and restore, the contracts' filler,
+  tag guns, chalk and plates, the second scroll look) and their helpers; unused locals. Kept on purpose: paintAnglerLegend
+  (the owner's turned-down repaint), the variant plumbing (canBeRare/rollVariant answer false/null; ~50 call sites to
+  unpick separately), the radio tab's contract code. world.js keeps the tube worms' old random draws so the world is
+  laid out exactly as before. **How it was checked** (scratchpad lab/): ESLint no-undef and unused (scratchpad lint/run.sh),
+  every import resolved against its module's exports (impcheck.cjs), a hash of all 572 paintings before and after
+  (fingerprint.cjs: identical), the old build served beside the new (port 8766) and compared (oldnew.cjs: the world from
+  one seed, every price and rarity, every scroll, coin and species icon identical), every panel opened on both
+  (tour.cjs), sea shots at eight depths, and tools/tests/phone.cjs at 844 x 390 and 667 x 375. **A test fix**: phone.cjs
+  waited a fixed 3.5 s after the creator's Skip; on a slow machine the loading screen outlasts it and the tutorial never
+  began (it had been failing before this version): it now waits for the welcome card. ESLint finds a3d_paint.js's
+  unused destructured helpers (path, rad, W, H...) noise only; they were left.
+- (after 7.33.2, owner) **Who is met where, and what it pays: planned in docs/PLAN_SPAWN.md** (the journal's depth range is the
+  rule; schooling animals never exotic; the deep's crowd many solitary kinds; each depth its natives; x3 per 1,000 m kept and
+  made steady). Not built: wait for the owner's go.
+- (7.33.3, owner) The sky's clouds are baked once into assets/sky/clouds_{high,mid,low}.png (tools/bake_clouds.cjs) and loaded,
+  no longer generated at every start (the missing drop-in files were the three 404s every test reported). A painted picture of
+  the same name replaces a layer.
+- (7.34.0, owner; docs/PLAN_SPAWN.md) **Who is met where, and what it pays.** One range per animal (fauna.js usualDepth: RANGE
+  for the animals moved, else the old journal range; squeezed to the 5,100 m floor): the journal's range is where it is met
+  (busiest a little over halfway down) and what sets its price; above it a rare stray, below it never. The loose crowd
+  (CROWD_FILL, spawnGlimmer: most of what is met below 220 m) turns over with depth: the twilight's lanternfish,
+  hatchetfish and bristlemouths; from 1,000 m the Veiled Anglemouth and Crested Bigscale with the common hunters (Pacific
+  Viperfish, Triplewart Seadevil, ~7-9 %); from 2,000 m the blacksmelts and the Glowing Sucker Octopus; near 3,000 m the
+  Abyssal Red Prawn and the Common Fangtooth; from about 3,600 m the Abyssal Cusk-eel; over the plain the snailfish and
+  amphipods. Near-floor swimmers (NEAR_FLOOR) are met up to 500 m off the floor, full in the lowest 250 m. Schooling
+  animals and the deep's real commons are rare, never exotic (specimens.js RARE_NOW); an exotic, legend or undocumented
+  animal always comes alone; below 1,000 m nothing schools (groups of three at most). The deep exotics have their real
+  deeper ranges and the undocumented live in the abyss (3,000-5,100 m), each in its place: they are the deep's jackpots.
+  MID_HUNTERS, the Bristlemouth's cut below 1,000 m and the old DEEP_FILL/FILLER are gone. Checked by running the fauna's
+  own update at eleven depths and counting what is in view (scratchpad lab/census.cjs). **Money**: each animal still pays
+  x3 per 1,000 m of its range's middle (no correction table: forcing a perfectly steady income bent single animals' prices
+  out of order, so it was dropped). The income rose (the deep's commons now count as everyday catches), so, as the rule says,
+  everything priced in hours was re-priced to keep its hours: ORD_INCOME (exotics and legends) and INCOME_PER_HOUR
+  re-measured; the subs keep the hours each cost (1.0-4.0 of the one before's: refit $550 ... full-ocean $1.6M); rare,
+  exotic and legendary gear moved with the subs' income (items.js REMAP); quest pay moved; each chest moved with the
+  average worth of what is in it. tools/econ/measure.cjs samples places over today's map (its fixed places were off it).
+  Traps' prices (half a typical haul) were not re-measured.
+- (7.34.1, owner's playtest) **The stick grows where the left thumb lands** (touch.js: anywhere on the left half but the menu
+  column and the plate, `overLeftUi`); at rest it waits under the portrait, a little larger (radius 60 x 0.97 units). The left
+  column sits inside the Dynamic Island's margin (hud.js `safeRestL`), only just clear of it. The air and health ropes show
+  their spent length dark along the whole groove (no thin black edge as they drain). The barge and the boat are drawn at
+  exact places (no pixel rounding: they snapped). The glow switch is half again as large, its gaps matched to the lamp's.
+  **The lamp's angle is measured from his body** and the right finger turns it by how far it moves (relative, no snap to
+  the finger: main.js `g.lampOff`). The depth figure rolls each digit in its own clipped window, never over its neighbours.
+- (7.35.0, owner) **Charges**: a loaded charge starts no cooldown, on every slot: the button shows only the 15 s wait (main.js
+  coolAfter; before, a charge spent with no cooldown running started the full one). Charges come back only out of the dive
+  (at the surface, aboard, or with the game closed: growCharges is handed no worn scrolls in the water, so their clocks
+  hold); with none left in a dive the cooldown runs and gives one use back. **The radar is 500 m** (Echo's reach halved: 100 /
+  250 / 375 / 500 m); a Heart still throws the thing 200 m when it is on the radar; Bloodmoon puts it 750 m off; a revive
+  still 1,000 m; its own pace is unchanged. **The Warden Heart** works anywhere: every use washes the mark off and sends the
+  thing 1,500 m away (in red water after the blue wave holds it; main.js wardAway). **Every suit its own health** (items.js
+  suitHealthAll): rarity sets the band (common 20-100, uncommon 80-250, rare 200-500, exotic 400-800, legendary 950-1,030),
+  the kind of suit the place in it (skin least, then wet, rebreather, dry, chain mail, hardsuit most), a bite adds, better
+  air gives less health; no two alike; Skin of the Old One 1,030, Hagfish Mantle 985, Abyssal Hide 950. Damage figures
+  were not re-tuned to the larger health: a mid-game diver is two to three times as hard to kill as before.
+- (7.36.0, owner: "keep the bones, the size and everything; improve the detail on it and around it, and draw it correctly")
+  **The whale fall** is the same skeleton, painted at 64 px a metre and baked into assets/whalefall.webp
+  (tools/bake_whalefall.cjs, render.js paintWhaleFall; rebake after any change). On the bones: weathered grey-olive, fine
+  mottling and rust streaks, the sulfide's black climbing from the ooze, pitting, cracks, red carpets of bone-eating worms,
+  white and dull-sulphur mats with hanging threads, limpets, a few small anemones and sponges, brittle stars, squat lobsters
+  and snails for scale. Round it: dark enriched ooze, mats on it, half-buried clams and mussels, scattered bone chips and
+  snapped ribs, pebbles and nodules, silt heaped against every foot, burrows, worm tubes, shade inside the rib cage. It lies
+  on the plain (the shelf of rock is gone; its bed only gently uneven). **Owner's corrections, now its shape:** the spine
+  slopes down from the shoulders, the spines shorten and lean back toward the tail, each rib a little smaller and leaning
+  further back (they read as parallel), and past the ribs the spine comes down so the tail's vertebrae lie on the ooze
+  (they hung over nothing). No glow and no haze (the added copy drew over the sub); bones are pale, never lit by themselves.
+- **Before release**: see `docs/RELEASE.md` (remove the test shop, connect real purchases, new redeem codes).
+- (7.10.0, owner) The HUD's top left is the **anglerfish plate** (js/hud_plate.js; the owner's painting cut once by
+  tools/bake_angler_plate.py into assets/hud/angler_plate.png and angler_marked.png; 7.10.4: its skin at 60 % opacity): the portrait in the open jaws, lit
+  only by the lure; air above health inside the body with their figures ("1m 52s"); the level in the tail with a very
+  small experience bar under it (no ring round the portrait); the name along the lower jaw; money and pearls on the belly
+  plate, each with its +. Money on the HUD is never wider than $999,999: from a million always two decimals ($1.07M,
+  $123.27M), rounded down (economy.js moneyShort); everywhere else the exact sum. Marked: the eye turns red and lights the
+  head, the body is never tinted; the live marked eye sits at half size under the radar. The settings coin is gone: the
+  portrait opens the profile page (the pause: the diver, rank, level and experience, Customise, settings); Customise is the
+  creator on this diver, the look free, the name free once, then 20, 50, 100 pearls, then 100 each. The depth sits in the
+  top right corner, weight 500, drawn 82 % wide; the radar under it nearer the edge. Every control is 12 % smaller (the
+  plate keeps its size; 7.10.8: the plate 15 % smaller than the mock-up, the radar 20 % smaller, the depth 56 units tall drawn 94 % wide) and nearer the edges. Worn gear's glow has its own small switch beside the lamp (P.bioOff).
+- (7.10.1-7.10.4, owner) The banner and the tutorial's line stay centred in the gap itself between the plate and the depth (7.10.4: not on the screen, so nearly twice as wide) and
+  wrap to a second line rather than run under either (hud.js bannerGap -> CSS --ban-side). Lines about him or the thing in
+  front of him are written beside it in the scene (main.js say): a pearl, a resource, the belt, a trap set, the pet, the
+  sub's hull. The first dive's air tip: the plate's air bar breathes its own light and the words sit under the plate (never
+  in the banner's gap, never in the sub); a quest's paid sum floats under the money row.
+- (7.10.5, owner) Marked: the plate's red at full strength with a slow heartbeat over it, the fish's eye larger and
+  brighter; the live watching eye sits on the plate under the tail, past the money and pearls (no longer under the radar).
+  The banner keeps room for a five-figure depth always, so it never shifts as a digit is added. Texts pass: lines the
+  player reads are terse ("Something noticed you", "It lost you", "Use it in the water", "Orca ram: hull 72 %"), never
+  chatty, never "her" for the sub or the boat; test text in screenshots is the game's own, never invented.
+- (7.10.7, owner) The water a lamp lights stops darkening at 1,000 m (render.js WATER_ALBEDO ends there): below where
+  daylight ends, a lamp looks the same at every depth. 300 m stays a little brighter from its leftover daylight (real).
+  Sprinting costs no air on a phone and the stick does not sprint (speed is the Sprint skill's); no tip says otherwise.
+- (7.10.10, owner) The radar never moves: its top is always the big button's gap to the small ones round it (9 of the
+  controls' units) under the depth; the pressure line joins the notes beside the radar and the sonar sits there too. In the
+  sub there is no hull bar under the depth: the plate's health bar is the hull's (a small sub for the heart, olive green,
+  rust when badly holed, its figure in per cent).
+- (7.10.11, owner) "Hull leaking" is not a note by the radar: the plate's hull bar breathes slowly toward rust while the
+  sub leaks, the words are said once beside the sub, and a failing hull is a warning in the banner. Every rock is the
+  ground's own stone: the floor's colour (FLOOR_COL, no grey mix) with the bare-rock grade texture multiplied as strongly as
+  on the floor, only a little lighter on top.
+- (7.10.12) The creator's keyboard stops Delete's repeat on any release anywhere (each key redraws the keyboard, so the held
+  key is replaced); renaming with an empty name keeps the old one and costs nothing. Rebirth's one line sits just above
+  him, centred on him, as every word in the scene. Tested on the new HUD: death, the revive card, Rebirth, a rename through
+  the pearl prompt (20 pearls, the plate and the profile show the new name), the glow switch.
+- (7.11.0, owner) The squids hunt (js/squids.js, from real squid; PLAN_HEALTH.md). Humboldt packs of 4-8 at 200-700 m
+  (from 40 m at night), drawn by the lamp: they circle flashing red and white, one strikes at a time (darts close, its two
+  short tentacles shoot out, then the eight arms close), drags him down; its suckers cut, the pack bites now and then (one
+  darter at a time, a bite every 3-5 s). The first 15 m cannot be fought; then swimming up harder than it pulls tears him
+  free. Giant (700-1,000 m) and colossal (1,000-2,200 m) squid come only in the dark, slowly, and take him from far off with
+  their two long tentacles; the lamp on drives them off. A Humboldt's tentacles are only a little longer than its arms
+  (owner: never the giant's long whips). Every arm and tentacle is a tapered filled limb (creatures_draw.js squidLimb) with
+  suckers on its inner edge and curling tips, never a stroked line; the mantle ends in a rounded collar. Held, the view
+  leans in (render.js grabK) so the fight reads on a phone. Squids spawn only in open water (never in a wall).
+- (7.11.1, owner) The Humboldt pack warns first: it circles him, flashing, 8-12 s before the first strike. A hit is a dark
+  blood pulse in from the screen's edges (never a bright red sheet); blood is dark and thin, spreading as it drifts.
+- (7.11.2, owner) Sizes: the diver is drawn as a 1.6-1.7 m diver (util.js EARL_SIZE 1.4; was 1.0), what he holds keeps
+  its size in metres (gear.toolK; capture.js handPos scales with him), so the net catches what it shows. Animals are drawn a
+  little larger than life, the big ones most (render.js fishDrawLen: x1.1 to x1.2; small ones at least 0.14 m + 0.7 x, a
+  hatchetfish 18 cm): a Humboldt (220 cm listed, about 1.6 m) about his length, a great white about three times it. The view
+  is 19-22 m across in the water, 32 m in the sub. Pressure is a line centred under the radar (depth, radar, pressure in one
+  column). Squids swim as squids: mantle first, tilted along their way (render.js sqPose), arms first only to stalk, strike,
+  dart or hold; holding him a squid hangs under him mantle down (a giant leaning, never on end), its arms wrapped round his
+  body (creatures_draw.js wrapPts: up to the near edge, across him, curled behind), drawn in two passes (far arms and body
+  before him, near arms and tentacles after: render.js heldDraw). Startled squid ink (Siphon's threads, squids.js inkBurst):
+  a giant always as it lets go or is lit, a Humboldt seldom (20 % on release, 15 % on a miss).
+- (7.11.3, owner, from deep-dive footage) His beam is straighter: it leaves the lens already the lens's width (its cone's
+  apex 0.9 m behind the lens, nothing lit behind it), half-angle 0.22, a hot core in its first 5 m, soft-edged. Marine snow
+  is tiny specks (0.36 of the old size), shown by the light; the beam's own specks show on phones too (half as many), tiny,
+  brightest by the lens. Overall brightness unchanged (owner: not darker).
+- (7.12.0, owner; P9 of PLAN_HEALTH.md) Field medicine, used from the bag (a tile each kind, its card with Use, in the water
+  only), each its own cooldown, sold in the shop's supplies: Bandage (uncommon, $70, carry 5, +40 health, stops bleeding,
+  15 s), Field kit (rare, $750, carry 3, a third of health, stops bleeding, 45 s), Surgeon's case (exotic, $4,800, carry 1,
+  full health, cures poison, no bleeding for a minute, 3 min); drawn as worn objects in kit_art.js drawMed3 (linen roll,
+  canvas pouch, steel case; no crosses). The health family (abilities.js mend): Mend (2 %/s for 30 s), Mend+ (x1.5 health),
+  Lifeline (x2, no bleeding), Lifeblood Heart (x2, all back, no bleeding or poison); emblem a curved surgeon's needle and its
+  seam. Breath gives 10/15/25 % health back; every Heart 5 %/s for its first 10 s. While one heals, the plate's health bar
+  warms and breathes and fine warm slivers rise off him (no glow round him). A suit's health is on its card and Health is
+  in the bag's figures (Pressure resistance left them: six to a panel).
+- (7.13.0, owner) **2.5D animals**: the world plays in 2D but an animal is a solid body. js/body3d.js lofts a body (sections
+  along its length from its side outline, a width, fins as curved sheets fixed to it) and paints it pixel by pixel (soft
+  light from above, light thrown up so a pale belly reads pale, countershading, markings and grain in surface coordinates,
+  z-buffered, drawn at 2x). js/bodies.js holds the types (the regular sharks by family, the Humboldt squid); a species gives
+  colours, depth and markings (species.js v). tools/bake_bodies.cjs bakes each into assets/bodies/<id>.webp (row 0 the swim
+  stroke, 6 frames; row 1 the turn, yaw 15-165 in 15s, the body curved into a C) and index.json; js/body_sprites.js loads a
+  sheet the first time its species is met (made in advance, loaded as needed). render.js plays them: side on the stroke; a
+  change of direction is a turn through the head-on view over 0.3-0.8 s by size (squids: their pose flipping sides; a
+  hunting squid stays live-drawn for its arms). Until a sheet loads the flat drawing stands in. Re-bake after changing
+  bodies.js. Hammerheads, carpet and filter sharks, the whale shark, goblin and sawfish keep their flat drawings for now.
+  tools/webgl_test.html shows the same shark as a real WebGL model beside the baked frames (a comparison, not shipped).
+  Far animals for depth (render.js drawBgAnimals): a few of the kinds about him, half a metre and up, swim across a far
+  plane at 45-67 % of the camera's motion, faint in the water's colour, never caught; only where there is light.
+- (7.13.1, P10 of PLAN_BEHAVIOUR.md) Routes (js/routes.js): the signature animals follow hand-made chains of sections
+  (patrol along the slope or in a depth band, dive or climb head first, rest), chosen when they appear by where they are:
+  sperm whales near home run the slope and go down, never up; further out deeper and longer, surfacing only far out to rest
+  upright, head up (render.js c.upright); orcas loop the shelf (patrol, hunt down over the wrecks, rest). An attack
+  (hunters.js) takes over and gives the route back. While he bleeds, sharks within 80 m come in toward him. The small deep
+  hunters (anglerfish, viperfish, fangtooth, dragonfish, swallower, gulper) take smaller fish near them, as the fish
+  hunters do. Animation sheets: the baked 2.5D bodies (7.13.0) are the swim and turn sheets; attack and eat rows next.
+- (7.13.2, owner) The bony fish have 2.5D bodies too (192 species baked, 8.7 MB, loaded per species): bodies.js fishModel lofts
+  each family's own side outline (creatures_draw.js FAM, exported with FINS) with a width by family (a disc fish thin as a
+  plate, a tuna nearly round), membrane fins with fine rays, see-through toward their edges (body3d.js finAlpha: the body
+  first, then the fins blended over it), the tail by its type (fork, lunate, lyre, round, truncate), the eye and the mouth's
+  line, and the species' marks (species.js v.marks: bands, dots, lines, spots, lower/upper halves, eye bands, diagonals,
+  mazes, saddles...) painted in body coordinates. A sheet is used only when the animal is 24 px or more on screen (smaller
+  ones keep their cheap flat sprites); at most 16 sheets are kept, the least lately used let go (body_sprites.js).
+- (7.13.3, owner) The sub's lamps follow the diver's beam: straight from the lens (apex behind it, nothing lit behind), hot
+  cores near the glass, soft edges, a low flood. A medicine's card shows Heals and Cooldown only. The health family
+  (replaces 7.12.0's figures): Mend 50 % at once + 2 %/s for 30 s; Mend+ 100 % + 2 %/s 30 s, a little speed and light;
+  Lifeline health bar x1.5, 100 % + 3 %/s 30 s, speed and light; Lifeblood Heart x2, 100 % + 3 %/s 45 s, and Shoal's
+  protecting school.
+- (7.13.3, owner) **The owner's drawings stay; they turn.** Repainted 2.5D bodies looked worse than the flat drawings for most
+  animals (the anglerfish, the sperm whale, wobbly marks), so painted bodies are kept only where they beat the drawing: the
+  regular sharks, the Humboldt squid, the Atlantic mackerel (bodies.js hasBody). Every other swimming animal is its own
+  drawing made solid (js/body_proj.js): the outline inflated into a body (thin fins, tails and lures stay sheets, soft glows
+  flat), flattened by the family's width, the drawing laid on from the side; one baked row of turn frames
+  (tools/bake_bodies.cjs), shown only while it turns; side on the game draws the flat drawing itself. Before any visual
+  change: the old and the new side by side at game size, and say how the new is better; if it is not, it does not go in.
