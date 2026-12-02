@@ -228,6 +228,12 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   (species.js isDecor), never caught or in the journal. Each water has baked scenery pieces and a foreground at the
   screen's foot (tools/bake_reef.cjs ZONES, js/reef.js; reef, cold, slope, deep, vent, abyss), never hiding him. The
   seabed's material changes with steepness; the abyssal plain is strewn with nodules (7.9.24, 7.33.0).
+- **The ground is a body** (8.7.1, owner: "avoid the floating sea floors... gradient dissolving into the water";
+  render.js drawFloor): its fill stays rock below (it went on to three quarters black, the water's own darkness, so only
+  the lit top strip of a ledge showed); its light lies in a skin that follows every surface, a cliff's face as much as
+  a ledge's top, gone by 14 m in; its inside is bedded (beds a metre or two thick, dipping a little, broken, short
+  joints between them), pinned to the world and baked with the floor. Still to come: the cliffs' faces as painted
+  pieces (a cliff is one height per metre, so its face is a ruled line until then) and every ledge a wedge out of the wall.
 - **The whale fall** (7.36.0): the owner's skeleton kept, painted in detail and baked (assets/whalefall.webp,
   tools/bake_whalefall.cjs): weathered bone, worms, mats, small life for scale, enriched ooze round it; lying on the plain;
   spine sloping from the shoulders, ribs and spines tapering and leaning back, the tail on the ooze; no glow.

@@ -1701,3 +1701,9 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - assets/ui/icons/quest.png (a clipboard) removed: owner, "it should not be in the game because it's AI generated". It
   was only the Quests button's placeholder picture, replaced by the game's own tile as soon as it starts.
 - Dave: no sale back to him ("it's an item you can sell back to the store, like any store"); a gift, said at his door.
+
+## 8.7.1: the ground as a body
+- Owner, with a fight's screenshot: "how can we improve the look and realism of the cliffs... avoid the floating sea
+  floors... maybe make it come out from the cliff and have a part back in instead of just floating there and gradient
+  dissolving into the water". Two causes named: one height per metre (a ruled face, no overhang) and a fill that faded
+  to the water's darkness 30 m down. This is the second; the first waits on the painted pieces he agreed to.

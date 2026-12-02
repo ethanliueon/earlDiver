@@ -3042,10 +3042,24 @@ export class Renderer {
     const midD = V ? V.midD : g.world.floorAt(this.cam.x);
     const fg = ctx.createLinearGradient(0, Sy(midD - 6), 0, Sy(midD + 30));
     const c = midD > AREA2.ice - 1500 ? [78, 102, 112] : sampleTable(FLOOR_COL, midD); /* (7.9.7, owner) nearly clear: dark glass, not white */ /* (7.8.0, owner) the second sea's floor is ice VI: pale, glassy */
-    fg.addColorStop(0, rgbStr(c)); fg.addColorStop(0.15, rgbStr(mixRgb(c, [40, 36, 30], 0.35))); fg.addColorStop(1, rgbStr(mixRgb(c, [10, 10, 10], 0.75)));
+    fg.addColorStop(0, rgbStr(c)); fg.addColorStop(0.15, rgbStr(mixRgb(c, [40, 36, 30], 0.35))); fg.addColorStop(1, rgbStr(mixRgb(c, [14, 15, 15], 0.6))); /* (8.8.0) it stays rock below: it went on to three quarters black, the water's own darkness */
     ctx.fillStyle = fg; ctx.fill();
     // grain texture
     ctx.save(); ctx.clip();
+    // (8.8.0, owner: "avoid the floating sea floors... just floating there and gradient dissolving into the water") the ground is
+    // a body, not a lit strip over a fade. Its light lies in a skin that follows every surface it has, a cliff's face as
+    // much as a ledge's top, falling away inward over some metres; and its inside is bedded: long beds a metre or two
+    // thick, dipping a little, broken, with short joints between them. Pinned to the world, baked with the floor.
+    { const pts = []; for (let x = x0; x <= x1 + step; x += step) pts.push([S(x), Sy(g.world.floorAt(x))]);
+      const skin = (wM, col, al) => { ctx.strokeStyle = rgbStr(col, al); ctx.lineWidth = wM * ppm * 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath(); pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.stroke(); };
+      const deepK = smoothstep(40, 500, midD), lit = mixRgb(c, [176, 176, 160], 0.3);
+      for (const [wM, al] of [[14, 0.07], [8, 0.08], [4, 0.08], [1.8, 0.06]]) skin(wM, lit, al * (0.55 + 0.45 * deepK)); /* four widths laid over one another: brightest at the surface, gone by 13 m in */
+      const yT = (V ? V.y0 : camY - H / ppm / 2) - 2, yB = (V ? V.y1 : camY + H / ppm / 2) + 2, hsh = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+      const bedA = 0.1 + 0.1 * deepK; ctx.lineCap = 'round';
+      for (let bi = Math.floor(yT / 1.5); bi * 1.5 < yB; bi++) { const wy = bi * 1.5 + (hsh(bi) - 0.5) * 0.9, dip = (hsh(bi + 0.5) - 0.5) * 0.02; if (wy < 0.5) continue;
+        let pen = false; ctx.beginPath(); for (let wx = Math.floor(x0 / 1.5) * 1.5; wx <= x1 + 1.5; wx += 1.5) { const on = hsh(bi * 7.3 + Math.floor(wx / 6) * 3.1) > 0.3, yy = wy + (wx - x0) * dip + Math.sin(wx * 0.07 + bi * 1.9) * 0.25 + Math.sin(wx * 0.017 + bi) * 0.7; if (on) { if (pen) ctx.lineTo(S(wx), Sy(yy)); else { ctx.moveTo(S(wx), Sy(yy)); pen = true; } } else pen = false; }
+        ctx.strokeStyle = `rgba(6,7,7,${bedA.toFixed(3)})`; ctx.lineWidth = Math.max(1, ppm * (0.035 + 0.05 * hsh(bi + 9))); ctx.stroke(); ctx.save(); ctx.translate(0, Math.max(1, ppm * 0.05)); ctx.strokeStyle = `rgba(214,212,196,${(bedA * 0.3).toFixed(3)})`; ctx.lineWidth = Math.max(0.8, ppm * 0.02); ctx.stroke(); ctx.restore(); /* each bed's parting: a dark line, and the lit edge of the bed under it */
+        for (let wx = Math.floor(x0 / 3) * 3; wx <= x1; wx += 3) { const h1 = hsh(bi * 3.7 + wx * 0.61); if (h1 > 0.42) continue; const jx = wx + h1 * 5, jy = wy + (jx - x0) * dip + Math.sin(jx * 0.07 + bi * 1.9) * 0.25 + Math.sin(jx * 0.017 + bi) * 0.7, len = 0.5 + hsh(bi + wx) * 1.1; ctx.strokeStyle = `rgba(6,7,7,${(bedA * 0.8).toFixed(3)})`; ctx.lineWidth = Math.max(0.8, ppm * 0.025); ctx.beginPath(); ctx.moveTo(S(jx), Sy(jy)); ctx.lineTo(S(jx + (h1 - 0.2) * 0.5), Sy(jy + len)); ctx.stroke(); } } /* joints: short cracks down from a parting, never through two beds */ }
     // (7.4.17, owner) the island above the water: dry pale sand, a darker wet band just above the waterline
     if (x1 > ISLE.x0 - 4 && x0 < WORLD_W + 80) {
       const top = Sy(-1.7), wl = Sy(0);
