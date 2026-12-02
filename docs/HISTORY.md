@@ -1617,3 +1617,9 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - A plate by the same speaker as the one before measured its bust while hidden and wrote over it: measured again once
   shown.
 
+
+## 8.3.4-8.3.5: the cage at 666 m; lines that are spoken
+- 8.3.4: the cage hangs at 666 m (owner). Ellis's offer became two plates.
+- 8.3.5, owner: "I feel like you struggle a lot with speaking... has the pauses... or maybe have some dialogues turn to
+  2 boxes". 68 lines that were three or four clipped sentences were rewritten one at a time: joined with commas, a
+  "..." where somebody stops to think, and 30 of them split in two plates where the line turns ("And Ossie's got it.").

@@ -358,6 +358,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   talks their own way and changes over the story (Kade warm and loud until he is not, Finn eager then frightened,
   Margaret short and dry, Pryce flustered, Dave loud, Ossie cheerful). Exclamation marks are allowed where that person
   would shout. A line is judged one at a time, read aloud; never rewritten by a script or a rule applied to all.
+  **A line is spoken, not listed** (8.3.5, owner): three or four clipped full-stop sentences in a row do not sound like
+  anyone; a pause is a comma, a dash or "...", and a line with a turn in it is two plates (two beats by one speaker).
+  Margaret's short ones and Dave's shouts stay short.
 - **People who wait have something to do** (8.3.2, owner; origins.js ROUND, roundStep): Finn works round the bell
   (always outside its frame), Margaret at her pots and slate, Pryce along the deck's glass; a few metres at most, hands
   busy at the working spots (earl_draw.js takes `gear.armPose`). When he comes within 6.5 m they come back to their
