@@ -314,8 +314,20 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   until its set piece is over (`g.storyScene`, `g.fight`, `g.fading`).
 - **Check modules with the scratchpad's lab/chk.sh**, never `node --check file.js`: on a .js file it passes module
   syntax errors silently here (a leftover line stopped the game loading and four checks had said nothing).
-- **Not built yet** (docs/BACKLOG.md): the hearstone as a bag item, the crab's helmet, chart marks from people, the map
-  opening with the story, rooms inside the Station and the Academy, the Station crew's banded helmets, walking for the people on deck and sand.
+- **The hearstone is a fish's ear stone, grown huge** (8.6.1, the owner's photograph of two otoliths on a palm;
+  origins_art.js stoneArt): porcelain white, a long leaf with knobs and a notch at its upper end, lobes down one side,
+  growth rings and one long groove, hung by a turn of tarred cord. It is held up as itself when he takes it (ui.js found
+  `paint: 'stone'`). It is never his to keep: Kade has it within the minute. (Two tries before the photograph, a net
+  bag round a pebble, read as a paper lantern.)
+- **The Old One's cave has its hoard** (8.6.1; origins_art.js hoardArt): a hanging mass of basalt columns with broken
+  ends, and the things off the dead strung from it on cords (helmets, boots, a lamp, a float, a logbook), each turning a
+  little; deep behind, the one pinprick of its lure. The Old One itself is not drawn there.
+- **The crab's house** (8.6.1; helmets.js `h_crab`, exotic, 150 health, never sold): when the story is over the crab on
+  its ledge has a red "!" and gives him its helmet ("Take the house. I'll ride."); worn, its eyes come up behind the bonnet.
+- **Not built yet** (docs/BACKLOG.md): chart marks from people, the map opening with the story, rooms inside the Station
+  and the Academy, the Station crew's banded helmets, Kade's fleet as boats of different makes (they are six of the
+  Station's No. 7 now), second faces for Ellis, June and Pryce (the owner's sheet is in hand; held until the portraits'
+  style is settled).
 - A level-up never shows over a talk or a card. A speaker with no painting gets the empty plate, never the last face.
 - **The story's places are painted pictures** (8.2.1; js/origins_art.js, each painted once and kept): Margaret's hut is a
   spherical pod in a cradle on skids (the owner's photograph: belt band, round door with a lever, bolted porthole, lamps

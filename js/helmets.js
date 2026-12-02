@@ -19,6 +19,8 @@ export const HELMETS = [
     line: 'Pale wings, and a ring of light above.', desc: 'Bone-white enamel over steel, swept wings at the temples, and above it a worn brass ring set with small lights that never go out.' },
   { id: 'h_abyss', name: 'Abyssal skull', rarity: 'legendary', health: 260, pearls: 2400,
     line: 'An anglerfish\'s skull, and its lure.', desc: 'Black plates grown like a fish\'s skull, a jaw of ridged teeth across the chin, and a lure on a stalk that holds a pale light ahead of the face.' },
+  { id: 'h_crab', name: "The crab's house", rarity: 'exotic', health: 150, story: true,
+    line: 'A copper helmet with somebody living in it.', desc: 'A copper dress helmet from a ledge at 900 m, gone green. A crab lives in it and has agreed to share. Its eyes come up behind the bonnet now and then.' }, /* (8.6.1, owner) the crab's gift when the story is over: "Take the house. I'll ride." */
   { id: 'h_june', name: "June's lamp", rarity: 'legendary', health: 200, story: true,
     line: 'An old brass helmet, and her lamp.', desc: "June Harrow's own helmet, dented, with her brass lamp bolted to its crown. The lens is cracked. The thing in the deep will not come into its light." },
 ];
@@ -51,8 +53,9 @@ export function drawHelmet(c, id, hx, hy, u, o = {}) {
     c.fillStyle = 'rgba(250,252,246,0.75)'; ell(c, hx + 6.0 * u, hy + 3.6 * u, 0.9 * u, 0.45 * u, 0.6); c.fill(); // a hard glint
     lampBox(c, hx + 7.6 * u, hy + 2.2 * u, u, o.lampCol);
     return { lx: hx + 7.6 * u, ly: hy + 2.2 * u }; }
-  if (id === 'h_copper' || id === 'h_june') {
-    const june = id === 'h_june', cols = june ? [[0, '#e0c080'], [0.4, '#a07a3c'], [1, '#3a2812']] : [[0, '#e8a070'], [0.45, '#a8582e'], [1, '#3e1c0e']];
+  if (id === 'h_copper' || id === 'h_june' || id === 'h_crab') {
+    const june = id === 'h_june', crab = id === 'h_crab', cols = june ? [[0, '#e0c080'], [0.4, '#a07a3c'], [1, '#3a2812']] : crab ? [[0, '#b9a274'], [0.45, '#6f6a46'], [1, '#23261a']] /* copper gone green-brown under 900 m of water */ : [[0, '#e8a070'], [0.45, '#a8582e'], [1, '#3e1c0e']];
+    if (crab) { const t = o.t || 0, up = 0.5 + 0.5 * Math.sin(t * 0.8); c.lineCap = 'round'; for (const sd of [-1, 1]) { const bx = hx - 5.2 * u + sd * 1.1 * u, by = hy - 5.6 * u; c.strokeStyle = '#7a3420'; c.lineWidth = 0.55 * u; c.beginPath(); c.moveTo(bx, by + 1.6 * u); c.lineTo(bx + sd * 0.4 * u, by - (0.6 + 1.5 * up) * u); c.stroke(); c.fillStyle = '#0a0a08'; ell(c, bx + sd * 0.45 * u, by - (1.0 + 1.5 * up) * u, 0.55 * u, 0.7 * u, sd * 0.3); c.fill(); c.fillStyle = 'rgba(236,230,210,0.7)'; c.fillRect(bx + sd * 0.45 * u - 0.12 * u, by - (1.25 + 1.5 * up) * u, 0.24 * u, 0.24 * u); } } /* the crab, riding behind the bonnet: two eyes on stalks that rise and sink (drawn first, so the copper is in front of them) */
     collar(c, hx, hy, u);
     c.fillStyle = shade(c, hx, hy, u, 9.6 * u, cols); ell(c, hx + 0.4 * u, hy, 8.4 * u, 8.0 * u); c.fill(); // the spun bonnet
     c.strokeStyle = 'rgba(30,14,6,0.6)'; c.lineWidth = 0.4 * u; c.stroke();
@@ -68,6 +71,7 @@ export function drawHelmet(c, id, hx, hy, u, o = {}) {
       const lx = hx + 8.8 * u, ly = hy + 0.6 * u; c.fillStyle = rg(c, lx + 0.4 * u, ly - 0.6 * u, 0.2, lx, ly, 2.4 * u, [[0, '#e8c888'], [1, '#5a3e18']]); c.beginPath(); c.roundRect(lx - 1.6 * u, ly - 2.2 * u, 3.2 * u, 4.4 * u, 0.8 * u); c.fill();
       c.fillStyle = 'rgba(255,226,170,0.85)'; ell(c, lx + 0.2 * u, ly + 1.9 * u, 1.3 * u, 0.6 * u); c.fill(); c.strokeStyle = 'rgba(40,24,8,0.8)'; c.lineWidth = 0.2 * u; c.beginPath(); c.moveTo(lx - 0.6 * u, ly + 1.6 * u); c.lineTo(lx + 0.5 * u, ly + 2.3 * u); c.lineTo(lx + 0.9 * u, ly + 1.7 * u); c.stroke(); // the crack
       return { lx, ly: ly + 2 * u }; }
+    if (crab) { for (let i = 0; i < 11; i++) { const a2 = -2.6 + i * 0.5, px = hx + 0.4 * u + Math.cos(a2) * (3 + (i * 37 % 40) / 10) * u, py = hy + Math.sin(a2) * (3 + (i * 53 % 38) / 10) * u; c.fillStyle = `rgba(${92 + (i % 3) * 14},${132 + (i % 4) * 8},${104},0.32)`; ell(c, px, py, (0.8 + (i % 3) * 0.5) * u, (0.5 + (i % 2) * 0.3) * u, a2); c.fill(); } c.fillStyle = '#8a3c24'; c.beginPath(); c.moveTo(hx - 6.6 * u, hy + 5.2 * u); c.quadraticCurveTo(hx - 8.4 * u, hy + 4.2 * u, hx - 8.0 * u, hy + 6.2 * u); c.quadraticCurveTo(hx - 7.4 * u, hy + 5.6 * u, hx - 6.6 * u, hy + 5.2 * u); c.fill(); } /* more verdigris, in patches; a claw's tip on the collar behind */
     lampBox(c, hx + 7.8 * u, hy + 1.8 * u, u, o.lampCol);
     return { lx: hx + 7.8 * u, ly: hy + 1.8 * u }; }
   if (id === 'h_knight') {

@@ -2590,6 +2590,7 @@ function converse(beats, done) {
 }
 function storyTake(m) { const N = storyNow(); if (!N) return; N.story.taken[m.id] = true; N.story.stepDeaths = 0; if (m.mark) (N.story.marks || (N.story.marks = {}))[m.mark] = 1; saveProfile(N.P); }
 function storyAt(who) {
+  { const st0 = profile && storyOf(profile); if (who === 'crab' && st0 && st0.end != null && !st0.crabGave) { converse(SCENES_T.crabEnd, () => { st0.crabGave = true; const K = kitOf(profile), q = mkItem('h_crab'); q.isNew = true; K.items.push(q); hud.toast("The crab's house", 'big'); saveProfile(profile); }); return true; } } /* (8.6.1, owner) when the story is over the crab gives him its helmet and rides along: "Take the house. I'll ride." (asked before the step, as there is none left) */
   const N = storyNow(); if (!N) return false; const { S, m, story } = N;
   const ready = story.taken[m.id] && S.mainProg >= m.need, back = val(m.back, story);
   if (ready && back === who) { const go = () => storyHandIn(m), lines = val(m.outro, story); if (lines && lines.length) converse(lines, go); else go(); return true; } // a job handed back
@@ -2599,7 +2600,7 @@ function storyAt(who) {
 }
 const ORIG = { talk: (b, done) => converse(b, done), say: (t, at) => say(withName(t), at), die: (c) => die(c, 'story', true), save: () => saveProfile(profile), confirm: (a, b, c) => ui.confirm(a, b, c, null, () => {}), found: (o) => ui.found(o),
   cash: (n) => { const P = profile; P.cash = Math.round(((P.cash || 0) + n) * 100) / 100; P.lifetime = Math.round(((P.lifetime || 0) + n) * 100) / 100; hud.toast(`+${money(n)}`, 'big'); },
-  gain: (what) => { if (what === 'stone') hud.toast('???', 'big'); },
+  gain: (what, done) => { if (what === 'stone') ui.found({ paint: 'stone', cap: 'The hearstone', done }); else done && done(); }, /* (8.6.1) the stone is held up as itself, as the note was; '???' was a toast */
   // (8.6.0) the dark between the surface and the cage: the screen goes to black over a second, what happens happens in the dark, and it comes back slowly
   fade: (cb) => { let el = document.getElementById('storyfade'); if (!el) { el = document.createElement('div'); el.id = 'storyfade'; el.style.cssText = 'position:fixed;inset:0;background:#020405;opacity:0;pointer-events:none;z-index:60;transition:opacity 1.1s ease'; document.body.appendChild(el); }
     g.fading = true; el.style.transition = 'opacity 1.1s ease'; el.style.opacity = '1'; setTimeout(() => { try { cb && cb(); } finally { setTimeout(() => { el.style.transition = 'opacity 2.2s ease'; el.style.opacity = '0'; if (g) g.fading = false; }, 1400); } }, 1250); },
@@ -2623,7 +2624,9 @@ function storyFollow(prev) {
 function juneLamp() { return false; }
 // each frame: the Log's words, a branch not his, steps nobody gives, the marks over people, who is near, the step's event
 function storyTick() {
-  const N = storyNow(); if (!N) { g.storyMarks = null; g.storyNear = null; return; } const { P, S, m, story } = N, W = g.world;
+  const N = storyNow(); if (!N) { g.storyMarks = null; g.storyNear = null;
+    { const s0 = profile && profile.story; if (s0 && s0.end != null && !s0.crabGave && g.mode === 'play' && g.world) { const np = ui.storyTalkOpen() ? null : nearPerson(g, s0), q = placer(g.world, '@crab'); g.storyNear = np && np.who === 'crab' ? np : null; g.storyMarks = q ? [{ x: q.x, y: q.y - 1.6, k: '!' }] : null; } } /* (8.6.1) the story over, one thing is left: the crab has something for him */
+    return; } const { P, S, m, story } = N, W = g.world;
   if (m.cond && !m.cond(story)) { S.main++; S.mainProg = 0; saveProfile(P); return; } // the other ending's step
   if (m.textFn) m.text = m.textFn(story); if (m.helpFn) m.help = m.helpFn(story);
   if (!m.giver && !story.taken[m.id]) storyTake(m);

@@ -1678,3 +1678,8 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   cage with Margaret and then a betrayal at the cave.
 - The fleet's first staging had the boats below and off the screen and Kade unseen: his boat is on the surface 9.5 m
   from the buoy now, the diver is drawn up under its bow, and the view sits between them.
+
+## 8.6.1: the hearstone, the crab's house, the Old One's hoard
+- The stone was a toast reading "???". Owner, with a photograph of two fish ear stones: "here's a reference image for
+  the hearstone". It is one of those now.
+- The cave was black water with an empty talk plate: the weakest moment left in the ending.

@@ -562,14 +562,56 @@ export function oldBuoyArt() {
   });
 }
 export function stoneArt() {
+  // (8.6.1, owner's photograph: two fish ear stones on a palm) the hearstone is an ear stone, grown huge: porcelain white,
+  // a long leaf tapering to a blunt point below, its upper end broken into knobs with a notch between them, small lobes
+  // down one side, the other edge smooth; growth ridges fanning from its middle and one long groove down it. It hangs
+  // by a turn of tarred cord round its neck, under the knobs. Painted 0.36 m by 0.46 m at 300 px a metre.
   const P = 300;
-  return once('hearstone', 0.36 * P, 0.46 * P, (x) => { const r = rng(909), cx = 0.18 * P, cy = 0.27 * P, a = 0.115 * P, b = 0.14 * P;
-    x.strokeStyle = '#1c1812'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx, 0); x.lineTo(cx, cy - b); x.stroke();
-    x.beginPath(); x.moveTo(cx - a * 0.2, cy - b); x.bezierCurveTo(cx + a * 0.9, cy - b * 1.02, cx + a * 1.12, cy - b * 0.1, cx + a * 0.84, cy + b * 0.6); x.bezierCurveTo(cx + a * 0.5, cy + b * 1.08, cx - a * 0.6, cy + b * 1.05, cx - a * 0.92, cy + b * 0.5); x.bezierCurveTo(cx - a * 1.14, cy - b * 0.2, cx - a * 0.9, cy - b * 0.9, cx - a * 0.2, cy - b); x.closePath();
-    const g = x.createRadialGradient(cx - a * 0.3, cy - b * 0.4, 2, cx, cy, b * 1.3); g.addColorStop(0, '#f1ede0'); g.addColorStop(0.55, '#cfc9b6'); g.addColorStop(1, '#7d7868'); x.fillStyle = g; x.fill(); x.save(); x.clip();
-    for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(${r() < 0.5 ? '90,86,72' : '250,248,238'},${0.08 + r() * 0.14})`; blot(x, r, cx + (r() - 0.5) * a * 2, cy + (r() - 0.5) * b * 2, 1.5 + r() * 5, 5); }
-    x.strokeStyle = 'rgba(70,66,54,0.5)'; x.lineWidth = 1; for (let i = 0; i < 3; i++) { x.beginPath(); const sx0 = cx + (r() - 0.5) * a, sy0 = cy - b * 0.6 + r() * b * 0.6; x.moveTo(sx0, sy0); x.quadraticCurveTo(sx0 + (r() - 0.5) * 14, sy0 + 10, sx0 + (r() - 0.5) * 22, sy0 + 18 + r() * 12); x.stroke(); } /* old hairline cracks */
-    x.fillStyle = 'rgba(20,24,20,0.5)'; x.beginPath(); x.ellipse(cx + a * 0.14, cy + b * 0.12, a * 0.2, b * 0.13, 0.3, 0, TAU); x.fill(); x.restore(); /* the hollow it is listened at */
-    x.strokeStyle = '#211c14'; x.lineWidth = 1.7; for (const k of [-0.62, 0, 0.62]) { x.beginPath(); x.moveTo(cx, cy - b); x.bezierCurveTo(cx + a * k * 1.7, cy - b * 0.4, cx + a * k * 1.7, cy + b * 0.5, cx, cy + b * 1.03); x.stroke(); } for (const k of [-0.42, 0.3]) { x.beginPath(); x.ellipse(cx, cy + b * k, a * (k < 0 ? 0.86 : 0.93), b * 0.08, 0, 0, Math.PI); x.stroke(); } /* the net of tarred cord it hangs in */
+  return once('hearstone4', 0.36 * P, 0.46 * P, (x) => { const r = rng(4141), cx = 0.18 * P, top = 0.085 * P, bot = 0.445 * P, L = bot - top, w = 0.098 * P;
+    const X0 = (k) => cx + w * k, Y0 = (k) => top + L * k;
+    const body = () => { x.beginPath(); x.moveTo(X0(-0.2), Y0(0.02)); x.bezierCurveTo(X0(-0.08), Y0(-0.04), X0(0.06), Y0(-0.03), X0(0.1), Y0(0.05)); /* the first knob */
+      x.bezierCurveTo(X0(0.14), Y0(0.1), X0(0.2), Y0(0.09), X0(0.24), Y0(0.02)); x.bezierCurveTo(X0(0.36), Y0(-0.05), X0(0.56), Y0(-0.01), X0(0.56), Y0(0.07)); /* the notch, the second knob */
+      x.bezierCurveTo(X0(0.56), Y0(0.11), X0(0.66), Y0(0.1), X0(0.78), Y0(0.12)); x.bezierCurveTo(X0(0.94), Y0(0.15), X0(0.9), Y0(0.22), X0(0.8), Y0(0.23)); /* a third, lower, out to the side */
+      x.bezierCurveTo(X0(0.96), Y0(0.25), X0(1.04), Y0(0.31), X0(0.92), Y0(0.35)); x.bezierCurveTo(X0(1.06), Y0(0.4), X0(1.0), Y0(0.48), X0(0.9), Y0(0.5)); /* two lobes down the lobed side */
+      x.bezierCurveTo(X0(0.94), Y0(0.62), X0(0.66), Y0(0.82), X0(0.28), Y0(0.96)); x.bezierCurveTo(X0(0.14), Y0(1.02), X0(0.0), Y0(1.0), X0(-0.1), Y0(0.93)); /* tapering to the blunt point */
+      x.bezierCurveTo(X0(-0.56), Y0(0.78), X0(-0.94), Y0(0.6), X0(-1.0), Y0(0.4)); x.bezierCurveTo(X0(-1.04), Y0(0.24), X0(-0.84), Y0(0.1), X0(-0.56), Y0(0.07)); x.bezierCurveTo(X0(-0.4), Y0(0.06), X0(-0.3), Y0(0.06), X0(-0.2), Y0(0.02)); x.closePath(); }; /* the smooth edge, up and round */
+    body(); const g = x.createLinearGradient(X0(-1), Y0(0), X0(1), Y0(0.9)); g.addColorStop(0, '#fbf8ee'); g.addColorStop(0.45, '#ebe6d6'); g.addColorStop(0.8, '#c4bda8'); g.addColorStop(1, '#8e8873'); x.fillStyle = g; x.fill(); x.save(); x.clip();
+    // growth ridges: fine curved lines fanning out from a point a third of the way down, as the rings of a shell do
+    const kx = X0(-0.05), ky = Y0(0.36); for (let i = 0; i < 15; i++) { const a = -Math.PI + (i / 14) * Math.PI * 2 + (r() - 0.5) * 0.5, len = w * (0.35 + r() * 0.7), bend = (r() - 0.5) * 0.9; x.strokeStyle = i % 2 ? 'rgba(150,142,120,0.16)' : 'rgba(255,255,250,0.22)'; x.lineWidth = 0.6 + r() * 0.4; /* faint and uneven: ruled, they made a leaf of it */ x.beginPath(); x.moveTo(kx + Math.cos(a) * w * 0.16, ky + Math.sin(a) * w * 0.2); x.quadraticCurveTo(kx + Math.cos(a + bend) * len * 0.6, ky + Math.sin(a + bend) * len * 0.9, kx + Math.cos(a) * len, ky + Math.sin(a) * len * 1.7); x.stroke(); }
+    for (let i = 1; i < 7; i++) { x.strokeStyle = `rgba(132,124,102,${0.16 + i * 0.025})`; x.lineWidth = 0.9; x.beginPath(); x.ellipse(kx, ky + L * 0.04 * i, w * 0.15 * i, L * 0.08 * i, 0.12, 0.3 + i * 0.1, Math.PI * (1.1 + (i % 2) * 0.3)); x.stroke(); } /* the growth rings, as a shell's */
+    { const sg = x.createLinearGradient(X0(-0.3), 0, X0(0.25), 0); sg.addColorStop(0, 'rgba(120,112,92,0)'); sg.addColorStop(0.45, 'rgba(120,112,92,0.42)'); sg.addColorStop(0.6, 'rgba(255,255,250,0.5)'); sg.addColorStop(1, 'rgba(255,255,250,0)'); x.fillStyle = sg; x.beginPath(); x.moveTo(X0(0.1), Y0(0.14)); x.bezierCurveTo(X0(-0.24), Y0(0.3), X0(-0.2), Y0(0.6), X0(0.06), Y0(0.9)); x.lineTo(X0(0.2), Y0(0.88)); x.bezierCurveTo(X0(0.0), Y0(0.6), X0(-0.02), Y0(0.3), X0(0.26), Y0(0.14)); x.closePath(); x.fill(); } /* the long groove: shaded on its near wall, lit on its far one */
+    for (let i = 0; i < 22; i++) { x.fillStyle = `rgba(${r() < 0.5 ? '120,112,92' : '255,255,252'},${0.06 + r() * 0.1})`; blot(x, r, X0((r() - 0.5) * 2), Y0(r()), 2 + r() * 6, 5); }
+    { const eg = x.createRadialGradient(cx, Y0(0.45), w * 0.6, cx, Y0(0.45), w * 1.5); eg.addColorStop(0, 'rgba(70,66,52,0)'); eg.addColorStop(1, 'rgba(70,66,52,0.38)'); x.fillStyle = eg; x.fillRect(0, 0, 0.36 * P, 0.46 * P); } /* it rounds away at its edges */
+    x.restore(); x.strokeStyle = 'rgba(60,56,44,0.6)'; x.lineWidth = 1; body(); x.stroke(); x.strokeStyle = 'rgba(255,255,250,0.7)'; x.lineWidth = 1; x.beginPath(); x.moveTo(X0(-0.56), Y0(0.08)); x.bezierCurveTo(X0(-0.98), Y0(0.14), X0(-1.0), Y0(0.34), X0(-0.96), Y0(0.44)); x.stroke(); /* the lit edge */
+    // the cord: twice round its neck under the knobs, a knot, and up to the line
+    const cord = (path, wd = 1.6) => { x.lineCap = 'round'; x.strokeStyle = '#231a10'; x.lineWidth = wd + 1; path(); x.stroke(); x.strokeStyle = '#5e4a30'; x.lineWidth = wd; path(); x.stroke(); x.setLineDash([1.6, 2.2]); x.strokeStyle = 'rgba(150,124,84,0.6)'; x.lineWidth = wd * 0.45; path(); x.stroke(); x.setLineDash([]); };
+    for (const dy of [0, 0.022]) cord(() => { x.beginPath(); x.moveTo(X0(-0.9), Y0(0.155 + dy)); x.quadraticCurveTo(X0(0), Y0(0.2 + dy), X0(0.86), Y0(0.17 + dy)); });
+    x.fillStyle = '#2a1f13'; ell(x, X0(0.02), Y0(0.19), 3.2, 2.8); x.fill(); x.fillStyle = 'rgba(160,132,90,0.6)'; ell(x, X0(0.0), Y0(0.185), 1.1, 0.9); x.fill();
+    cord(() => { x.beginPath(); x.moveTo(X0(0.02), Y0(0.18)); x.quadraticCurveTo(X0(0.16), Y0(0.04), X0(0.17), Y0(-0.02)); x.lineTo(X0(0.17), 0); }, 1.8);
+  });
+}
+
+// ---- (8.6.1) what the Old One keeps: a hanging mass of basalt in its cave, columns of different lengths with broken
+// ends, iron rings let into their tips. The things off the dead are hung from it (origins.js draws them, each on its own
+// cord, so they turn a little). 10 m by 7 m at 110 px a metre; its top is the picture's top; `tips` are where cords tie on.
+export const HOARD = { w: 10, h: 7, cx: 5, tips: [[1.0, 3.9], [2.1, 5.2], [3.2, 4.4], [4.3, 6.1], [5.3, 5.0], [6.4, 6.5], [7.4, 4.7], [8.4, 5.6], [9.2, 3.6]] };
+export function hoardArt() {
+  const H = HOARD, P = ART_PPM;
+  return once('hoard', H.w * P, H.h * P, (x) => { const r = rng(1800);
+    // behind: a curtain of shorter, darker columns, so the mass has depth
+    for (let i = 0; i < 16; i++) { const cx = (0.3 + i * 0.62 + (r() - 0.5) * 0.3) * P, w = P * (0.34 + r() * 0.3), L = P * (2.2 + r() * 2.4); x.fillStyle = `rgb(${10 + r() * 6 | 0},${13 + r() * 6 | 0},${15 + r() * 6 | 0})`; x.beginPath(); x.moveTo(cx - w, 0); x.lineTo(cx + w, 0); x.lineTo(cx + w * 0.8, L * 0.8); x.lineTo(cx + w * 0.2, L); x.lineTo(cx - w * 0.6, L * 0.9); x.closePath(); x.fill(); }
+    // the columns in front, one to a tip: six-sided basalt seen from the side as two or three faces, each its own tone
+    H.tips.forEach(([tx, ty], i) => { const cx = tx * P, L = ty * P, w = P * (0.36 + r() * 0.2), f1 = w * (0.3 + r() * 0.3);
+      // each face breaks off at its own height, on its own slant, with a chip or two out of the edge: never a ruled end
+      const face = (x0, x1, top, c) => { const sl = (r() - 0.5) * P * 0.3, yb0 = L - top - sl, yb1 = L - top + sl, g = x.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, `rgb(${c[0] + 8},${c[1] + 9},${c[2] + 9})`); g.addColorStop(1, `rgb(${c[0] - 6},${c[1] - 6},${c[2] - 6})`); x.fillStyle = g; x.beginPath(); x.moveTo(x0, 0); x.lineTo(x1, 0); x.lineTo(x1, yb1);
+        const n = 3 + (r() * 3 | 0); for (let q = n - 1; q >= 1; q--) { const kx = x0 + (x1 - x0) * (q / n) + (r() - 0.5) * 6; x.lineTo(kx, yb0 + (yb1 - yb0) * (q / n) + (r() - 0.3) * P * 0.12); } x.lineTo(x0, yb0); x.closePath(); x.fill();
+        x.save(); x.clip(); for (let q = 0; q < 14; q++) { x.fillStyle = `rgba(${r() < 0.5 ? '2,3,4' : '120,140,144'},${0.05 + r() * 0.09})`; blot(x, r, x0 + r() * (x1 - x0), r() * L, 4 + r() * 16, 6); } const sh = x.createLinearGradient(0, L - P * 1.2, 0, L); sh.addColorStop(0, 'rgba(150,176,180,0)'); sh.addColorStop(1, 'rgba(150,176,180,0.2)'); x.fillStyle = sh; x.fillRect(x0, L - P * 1.2, x1 - x0, P * 1.2 + 20); x.restore(); };
+      face(cx - w, cx - f1, P * (0.12 + r() * 0.5), [20, 26, 28]); face(cx - f1, cx + f1 * 0.7, P * 0.02, [36, 45, 47]); face(cx + f1 * 0.7, cx + w, P * (0.15 + r() * 0.6), [12, 16, 18]);
+      x.strokeStyle = 'rgba(4,6,7,0.8)'; x.lineWidth = 1.6; for (const ex of [cx - f1, cx + f1 * 0.7]) { x.beginPath(); x.moveTo(ex, 0); x.lineTo(ex, L - P * 0.1); x.stroke(); }
+      x.strokeStyle = 'rgba(170,192,194,0.3)'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(cx - f1 + 2, P * 0.6); x.lineTo(cx - f1 + 2, L - P * 0.35); x.stroke(); /* the lit arris */
+      for (let q = 0; q < 5; q++) { const jy = L * (0.15 + r() * 0.75); x.strokeStyle = 'rgba(2,3,4,0.8)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(cx - w, jy); x.lineTo(cx - f1, jy + (r() - 0.5) * 8); x.lineTo(cx + f1 * 0.7, jy + (r() - 0.5) * 10); x.lineTo(cx + w, jy + (r() - 0.5) * 8); x.stroke(); } /* the joints columns break at */
+      x.save(); x.beginPath(); x.rect(cx - w, 0, w * 2, L); x.clip(); growth(x, r, [cx - w, L * 0.3, w * 2, L * 0.7], () => 0.8, 3); x.restore();
+      x.strokeStyle = '#3a3e3a'; x.lineWidth = 3; x.beginPath(); x.arc(cx - f1 * 0.2, L - P * 0.04, 6, 0, TAU); x.stroke(); x.strokeStyle = 'rgba(160,96,50,0.5)'; x.lineWidth = 1.2; x.stroke(); /* its iron ring, rusted */ });
+    { const g = x.createLinearGradient(0, 0, 0, P * 2.2); g.addColorStop(0, 'rgba(2,3,4,1)'); g.addColorStop(1, 'rgba(2,3,4,0)'); x.fillStyle = g; x.fillRect(0, 0, H.w * P, P * 2.2); } /* it goes up into the dark */
   });
 }

@@ -1,6 +1,7 @@
 // (7.36.1) The game's panels as page overlays over the canvas: the journal, the bag and the locker, the workshop and
 // sell screen at the boat, the tank room's cards, the shops' pages, the pause and profile, settings and the creator's
 // name plate. main.js builds it and hands it hooks (onBuy, onSell...); it reads the game and the profile through them.
+import { stoneArt } from './origins_art.js';
 import './item_data.js'; // (6.5.1)
 import { drawHourglass, blessedURL } from './coin_art.js';
 import { drawTierEmblemMask } from './scrolls.js'; // (7.5.7) Apex's emblem on a Blessed animal's status
@@ -2081,7 +2082,7 @@ export class UI {
     // still through it. A tap anywhere puts it down. Never the menu's confirm panel.
     let el = document.getElementById('found'); if (!el) { el = document.createElement('section'); el.id = 'found'; el.hidden = true; el.innerHTML = '<div class="fd-in"><canvas></canvas><b class="fd-cap"></b><i class="tk-more"></i></div>'; document.body.appendChild(el); }
     const cv = el.querySelector('canvas'), W = 360, H = 400, z = 1.52, d = z * Math.min(2, window.devicePixelRatio || 1); /* the screen is laid out 700 high on every phone (index.html), so the sheet is shown 1.8 times its painted size */ cv.width = W * d; cv.height = H * d; cv.style.width = W * z + 'px'; cv.style.height = H * z + 'px';
-    const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); const paint = () => paintNote(x, W, H, o.text); paint(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
+    const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); const paint = () => (o.paint === 'stone' ? paintStone(x, W, H) : paintNote(x, W, H, o.text)); paint(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
     el.querySelector('.fd-cap').textContent = o.cap || ''; el.hidden = false; document.body.classList.add('talking'); const t0 = performance.now();
     el.onclick = () => { if (performance.now() - t0 < 500) return; el.classList.add('out'); setTimeout(() => { el.hidden = true; el.classList.remove('out'); document.body.classList.remove('talking'); o.done && o.done(); }, 260); };
   }
@@ -2943,4 +2944,12 @@ export class UI {
       if (!aboard) this.toggleGallery(false); else this.gallery.update(dt);
     }
   }
+}
+
+// (8.6.1) the hearstone held up: the painted stone in its net of cord (origins_art.js stoneArt), large, on nothing; a few
+// faint rings going out from it, drawn by hand-width strokes that thin and break, for the hum he feels in it
+function paintStone(x, W, H) {
+  x.clearRect(0, 0, W, H); const im = stoneArt(), k = 1.9, w = im.width * k, h = im.height * k, cx = W / 2, cy = H * 0.5;
+  for (let i = 0; i < 4; i++) { const r = 96 + i * 26; x.strokeStyle = `rgba(226,220,198,${0.16 - i * 0.034})`; x.lineWidth = 1.4 - i * 0.2; for (let q = 0; q < 5; q++) { const a0 = q * 1.257 + i * 0.5, len = 0.5 + ((q * 7 + i * 3) % 5) * 0.12; x.beginPath(); x.ellipse(cx, cy + 14, r, r * 0.86, 0, a0, a0 + len); x.stroke(); } }
+  x.drawImage(im, cx - w / 2, cy - h * 0.62, w, h);
 }
