@@ -20,13 +20,13 @@ const findX = (W, d, x0, x1) => { let bx = x0, be = 1e9; for (let x = x0; x <= x
 export function placesOf(W) {
   if (W._orig) return W._orig; const st = W.station || { x: 3533, y: 315 }, dv = W.dave || { x: 3612, y: 1209 }, cv = W.cave || { x: 2267, y: 1800 }, F = (x) => W.floorAt(x);
   const hutX = 4856, kelpX = findX(W, 42, 4790, 4830), buoyX = findX(W, 57, 4760, 4795), bargeX = 4700, acX = findX(W, 170, 4640, 4690), feedX = findX(W, 600, 4540, 4588), ridgeX = findX(W, 900, 4490, 4540);
-  const slopeX = findX(W, 400, st.x - 40, st.x - 4), ledgeX = findX(W, 700, st.x - 62, st.x - 40), crabX = findX(W, 900, st.x - 84, st.x - 52), lipX = findX(W, 1000, st.x - 90, st.x - 44), mouthX = findX(W, 1500, st.x - 112, st.x - 88), cageX = 4100; /* (8.3.3, owner: "completely in the open water") between the canyon's buoy and the cold seep's: at 500 m there is no rock for 450 m either way and the floor is 1,900 m under it. It hung beside the Station's cliff before */
+  const slopeX = findX(W, 400, st.x - 40, st.x - 4), ledgeX = findX(W, 700, st.x - 62, st.x - 40), crabX = findX(W, 900, st.x - 84, st.x - 52), lipX = findX(W, 1000, st.x - 90, st.x - 44), mouthX = findX(W, 1500, st.x - 112, st.x - 88), cageX = 4100; /* (8.3.3, owner: "completely in the open water") between the canyon's buoy and the cold seep's: at 666 m (owner) there is no rock for 400 m either way and the floor is 1,700 m under it. It hung beside the Station's cliff before */
   const P = {
     hut: { x: hutX, y: F(hutX) - 2.4, r: 9 }, kelp: { x: kelpX, y: F(kelpX) - 0.6, r: 5 }, buoy: { x: buoyX, y: F(buoyX) - 0.6, r: 6 },
     barge: { x: bargeX, y: 0.6, r: 16, deep: -5 }, spanner: { x: bargeX - 7, y: 40, r: 5 },
     landing: { x: st.x + 15, y: st.y - 33, r: 13, deep: 150 }, station: { x: st.x, y: st.y - 30, r: 40, deep: 150 },
     slope300: { x: slopeX, y: F(slopeX) - 0.8, r: 7 }, ledge700: { x: ledgeX, y: F(ledgeX) - 0.8, r: 7 }, crabledge: { x: crabX, y: F(crabX) - 0.5, r: 6 }, lip1000: { x: lipX, y: F(lipX) - 1.2, r: 10 }, mouth: { x: mouthX, y: F(mouthX) - 6, r: 26 },
-    cage: { x: cageX, y: 500, r: 22 }, academy: { x: acX, y: F(acX) - 4.5, r: 18 }, feeding: { x: feedX, y: F(feedX) - 1, r: 11 }, ridge: { x: ridgeX, y: F(ridgeX) - 5, r: 22 },
+    cage: { x: cageX, y: 666 /* (8.3.4, owner) */, r: 22 }, academy: { x: acX, y: F(acX) - 4.5, r: 18 }, feeding: { x: feedX, y: F(feedX) - 1, r: 11 }, ridge: { x: ridgeX, y: F(ridgeX) - 5, r: 22 },
     dave: { x: dv.x, y: dv.y - 4, r: 35, deep: 800 }, cave: { x: cv.x + 14, y: cv.y, r: 45, deep: 1200 }, village: { x: JUNE_X, y: -2, r: 30, deep: -9 },
   };
   // where each person is met

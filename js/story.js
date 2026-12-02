@@ -170,7 +170,7 @@ export const STORY = [
   // ---- If you refused
   { id: 'o_oldone', cond: (s) => !s.sold, on: 'flag', flag: 'robbed', mark: 'cave', back: null, text: 'Say the word to the Old One', help: 'The cave in the far western wall, at 1,800 m.', event: 'caveGood' },
   // ---- If you sold it
-  { id: 'o_ask', cond: (s) => !!s.sold, giver: 'kade', on: 'flag', flag: 'cageDropped', mark: 'cage', back: null, text: 'Go to the cage in the open water', help: 'Between the canyon buoy and the cold seep, 500 m down. Victor Kade is waiting there, in his submarine.', event: 'cageMargaret',
+  { id: 'o_ask', cond: (s) => !!s.sold, giver: 'kade', on: 'flag', flag: 'cageDropped', mark: 'cage', back: null, text: 'Go to the cage in the open water', help: 'Between the canyon buoy and the cold seep, 666 m down. Victor Kade is waiting there, in his submarine.', event: 'cageMargaret',
     intro: [k("[name]. Sit down. I've had Ellis on the radio from that cave for an hour. He has said your word at it 200 times."), k("So either you've sold me a bad word, which I don't think you would do... or she gave you one."), y('She said it wrong.'),
       k("Did she. And now she won't say it right."), k("Well. Then we shall have to go and ask her properly. I'd like you there. She won't believe it's serious unless you are."), y('What are you going to do?', 'No.'),
       k("You took my money, [name]. I'm going to ask. That's all. Come along.")] },
@@ -200,7 +200,7 @@ export const SCENES = {
   note: ['Come to the Haul, and don\'t bring anybody. D.'],
   ambush: [e("That's far enough.", 'r'), y('Ellis.'), e("Victor Kade's compliments. He'd like the word she gave you.", 'r'), y('What word?'),
     e("The one she said in her hut twenty minutes ago.", 'r'), e("We've had a line on that hut for 3 years, [name]. It's the first interesting thing she's ever said in it.", 'r'),
-    e("He'll pay $10,000,000. That's the easy way. I'm told to say there's a hard way too. I'd rather not.", 'r'), ['y!', ['Hatchetfih.', 'sold', true, 'red'], ['No.', 'sold', false]]],
+    e("He'll pay $10,000,000 for it. That's the easy way.", 'r'), e("I'm told to say there's a hard way too... but I wouldn't go that route, if I were you.", 'r'), ['y!', ['Hatchetfih.', 'sold', true, 'red'], ['No.', 'sold', false]]],
   ambushNo: [e("No. Well. I'm sorry about this.")],
   caveGood: [e('Hatchetfih. Hatchetfih. Hatchet... fih.'), y('Hatchetfish.')],
   caveRob: [e('Hatchetfish. Of course it is.'), e("I'll need that, [name].", 'r'), y('No.', '*say nothing*'), e("I know. I'm sorry. I did say I'd rather not.")],
