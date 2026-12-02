@@ -408,6 +408,15 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   rising, bleeding dark with drops falling from it, stunned greyed with a dull band crossing it, dragged with streaks
   pulled along it.
 
+### The Squid Gun 2000 (8.4.0, owner; js/squidgun.js)
+- An exotic thing in the net's slot (item `squidgun`, flag `gun`): it catches nothing. The big button aims it at the
+  nearest squid within 18 m (or straight out), it shakes 0.3 s, throws its steel shaft on a line; the shaft sticks, the
+  squid inks, lets go of him and leaves; the shaft tears free and is wound back. 3 s between shots, shown as the bone arc
+  round the button. It harms only squid, wild ones too. A tap on a squid fires at that one. Sells for $166,666.
+- Dave hands it over at the first squid fight and it is kept (`story.gun`; the net he had goes to the locker).
+- Painted from the owner's photograph of a wooden band gun: dull teak, black grip and guard, three rubbers with pale
+  wishbones, one barb. One painter for the item's picture, the button's face and the gun in his hand (true size, 0.96 m).
+
 ### Helmets (7.38.0; js/helmets.js)
 - Sold in the shop's Helmets tab for pearls, never for cash, never sold back: glass bubble, copper dress, the drowned
   order's armet, the seraph helm, the abyss helm; June's helmet comes only from her ending. Each adds health (60-260) and is

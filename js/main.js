@@ -37,7 +37,7 @@ import { DAVE_FINDS, DAVE_RATE } from './dave.js';
 import { STATION_COLLAR } from './station_draw.js';
 import { oldStock, overTable, leftOf, nearLure } from './oldone.js';
 import { STORY_IDS, storyOf, storyPlace, giverPlace, PEOPLE, WHO, IDLE, val, setPlacer, SCENES as SCENES_T } from './story.js'; // (8.2.0) Origins
-import { placer, placesOf, originsTick, originsAfter, nearPerson, gunTap, JUNE_X } from './origins.js'; setPlacer(placer);
+import { placer, placesOf, originsTick, originsAfter, nearPerson, gunTap, JUNE_X, wave as originsWave } from './origins.js'; setPlacer(placer);
 import { CHESTS } from './chests.js';
 import { giveRolled, wornInst, putOn2, equipScroll, slotKey, bagSlotOf, fixMythSlot, SLOT_HOOK, SLOT_KEYS } from './items.js';
 // (7.6.71) when two skill slots trade scrolls, their running states trade too
@@ -48,6 +48,7 @@ import { SKILLS, RARITY, skillCol } from './item_data.js';
 import { pictureOf, hourglassURL } from './catalog.js';
 import { kitOf, mk as mkItem } from './items.js';
 import { ITEMS, ownsItem, giveItem, putOn, takeOff, instOf, isOn, removeItem, sellValue, lockerFree, skillLv, setOn, totals } from './items.js';
+import { gunFire, gunStep } from './squidgun.js'; // (8.4.0)
 import { LEGENDARY } from './specimens.js';
 import { readSlot, setSlot, getSlot, lastSlot, flushSave, SLOTS, SUB_AIR } from './economy.js';
 import { rollChestAll } from './chests.js';
@@ -2606,7 +2607,7 @@ function storyHandIn(m) {
   ui.h.onQuestClaim('story');
   if (m.owed != null) story.owed = m.owed;
   if (m.after) originsAfter(g, story, m.after, ORIG);
-  if (m.event === 'ridgeFight' || m.event === 'haulFight' || m.event === 'mouthFight') story.gun = false; // Dave wants it back
+  /* (8.4.0, owner) the gun is his to keep: it was taken back after each fight */
   saveProfile(P); storyFollow(m);
 }
 function storyFollow(prev) {
@@ -2624,6 +2625,7 @@ function storyTick() {
   g.storyMarks = at ? [{ x: at.x, y: at.y - 1.6, k: ready ? '?' : '!' }] : null;
   if (ready && !back && !g.handingIn && !ui.storyTalkOpen()) { g.handingIn = true; setTimeout(() => { g.handingIn = false; const N2 = storyNow(); if (N2 && N2.m.id === m.id) storyHandIn(m); }, 400); }
   originsTick(g, P, m, story, g.realDt || 1 / 60, ORIG);
+  if (story.gun && !story.gunGot) { story.gunGot = true; const K = kitOf(P); let q = K.items.find((x) => x.id === 'squidgun'); if (!q) { q = mkItem('squidgun'); q.isNew = true; K.items.push(q); } K.on.net = q.u; g.toolSel = 'net'; hud.toast('Squid Gun 2000', 'big'); saveProfile(P); } /* (8.4.0, owner) lent for the first fight and never asked back: it goes into his hand in the net's place (the net he had is in the locker) */
   g.storyNear = ui.storyTalkOpen() ? null : nearPerson(g, story);
   // the island's two are met by walking up to them
   if (g.ashore && !ui.storyTalkOpen() && !(g.ashore.metT > g.time)) { const e = g.earl; if (Math.abs(e.x - JUNE_X) < 0.7 && (who === 'june')) { g.ashore.metT = g.time + 6; storyAt('june'); } }
@@ -3110,6 +3112,8 @@ function update(dt) {
     if (pressed.has(' ') && !e.inSub && g.toolSel === 'trap') {
       // at the surface: open the depth meter (setting happens there; the Space that set it is ignored)
       if (!ui.trapSetOpen() && performance.now() - (ui.tsClosedAt || 0) > 400) { const msg = canSetHere(g); if (msg) hud.toast(msg, 'warn'); else ui.openTrapSet(); }
+    } else if (pressed.has(' ') && !e.inSub && tool.kind === 'net' && tool.def && tool.def.gun) { // (8.4.0) the big button fires the Squid Gun: at the nearest squid, or straight out
+      if (g.aboard || g.ashore) audio.ready && audio.uiSoft && audio.uiSoft(); else if (gunFire(g, null)) audio.ready && audio.uiSoft && audio.uiSoft(); else audio.ready && audio.click && audio.click();
     } else if (pressed.has(' ') && !e.inSub) {
       if (tool.kind === 'cam') { if (!g.photo) { const why = startPhoto(g); if (why) hud.toast(why, 'warn'); else audio.ready && audio.click(); } } else if (tool.kind === 'none') { if (tool.noNet) { hud.toast('No net: put one on in the bag', 'warn'); audio.ready && audio.uiSoft && audio.uiSoft(); } /* hands free: nothing to use */ } else { const msg = useTool(g); if (!msg && profile && !profile.tutNetUsed && tool.kind === 'net') { profile.tutNetUsed = true; saveProfile(profile); } /* (7.7.0, owner) he knows the net now */ if (msg) hud.toast(msg, 'warn'); else if (g.capture && g.capture.t === 0) audio.ready && audio.whoosh && audio.whoosh(0.25); }
     } else if (pressed.has(' ') && e.inSub && !g.armGame && !g.homeRun) {
@@ -3126,6 +3130,7 @@ function update(dt) {
       profile.journal = [...g.journal.entries()]; saveProfile(profile);
     } else if (armEv && armEv.type === 'armMiss') hud.toast(`The ${armEv.name.toLowerCase()} slips out of the claw`);
     if (!e.inSub && g.armGame) g.armGame = null;
+    { const gev = gunStep(g, dt); if (gev === 'launch') { audio.ready && audio.thud && audio.thud(0.5); navigator.vibrate && navigator.vibrate(18); } else if (gev === 'hit') { audio.ready && audio.thud && audio.thud(0.8); navigator.vibrate && navigator.vibrate([10, 30, 24]); } } /* (8.4.0) */
     omens(dt); // (6.8.0)
     sailFind(); // (6.8.1)
     for (const ev of updateTraps(g, dt, renderer.cam)) {
@@ -4023,7 +4028,7 @@ function stageAt(depth, o = {}) {
     tlv(P, 'tHull'); P.tlv.tHull = o.hull ?? 99; /* o.hull: which sub (0 the first .. the deepest by default) */ const sub = g.sub; applySub(sub, P); sub.x = e.x; sub.y = depth; sub.vx = sub.vy = 0; sub.docked = false; sub.imploded = false; sub.o2 = sub.o2V; if (sub.hull !== undefined) sub.hull = 1; sub.lightsOn = o.lamp !== false; e.inSub = true; e.x = sub.x; e.y = sub.y; }
   return { x: e.x, y: e.y, suit: wornInst(P, 'suit') && wornInst(P, 'suit').id, sub: o.sub ? g.sub.ratedV : 0 };
 }
-window.__earl = { main: () => (profile ? QUEST_MAIN[questsOf(profile).main] || null : null), claim: () => ui.h.onQuestClaim('main'), place: (id) => placer(g.world, id), quest: (t, d) => { const c = questEvent(profile, t, d); saveProfile(profile); return c; }, gun: (c) => gunTap(g, c), /* (8.2.0) tests play Origins */ xp: (n) => giveXp(n), /* (8.1.0) tests give experience */ stage: (d, o) => stageAt(d, o), storyAt: (w) => storyAt(w), /* (7.37.0) tests play the story */ scene: (n) => converse(SCENES_T[n]), /* (8.3.3) tests open any set-piece talk */ applyKit: () => g && applyKit(g.earl, profile), /* (7.38.0) tests put gear on */ die: (c, k) => die(c, k), get g() { return g; }, get touch() { return touch; }, get profile() { return profile; }, set profile(p) { profile = p; }, newProfile, startRun, renderer, SPECIES_BY_ID, ui, step: (dt) => update(dt), keys, pressed, hud, leaveSub: () => leaveSub(), boardDeck: () => boardDeck(), tapFish: (x, y) => tapFish(x, y), say: (t, at) => say(t, at) };
+window.__earl = { main: () => (profile ? QUEST_MAIN[questsOf(profile).main] || null : null), claim: () => ui.h.onQuestClaim('main'), place: (id) => placer(g.world, id), quest: (t, d) => { const c = questEvent(profile, t, d); saveProfile(profile); return c; }, gun: (c) => gunTap(g, c), bag: () => ui.toggleInventory(), fire: (c) => gunFire(g, c || null), wave: (n, big) => originsWave(g, { x: g.earl.x, y: g.earl.y }, n, big), /* (8.4.0) tests fire the Squid Gun and call squid */ /* (8.2.0) tests play Origins */ xp: (n) => giveXp(n), /* (8.1.0) tests give experience */ stage: (d, o) => stageAt(d, o), storyAt: (w) => storyAt(w), /* (7.37.0) tests play the story */ scene: (n) => converse(SCENES_T[n]), /* (8.3.3) tests open any set-piece talk */ applyKit: () => g && applyKit(g.earl, profile), /* (7.38.0) tests put gear on */ die: (c, k) => die(c, k), get g() { return g; }, get touch() { return touch; }, get profile() { return profile; }, set profile(p) { profile = p; }, newProfile, startRun, renderer, SPECIES_BY_ID, ui, step: (dt) => update(dt), keys, pressed, hud, leaveSub: () => leaveSub(), boardDeck: () => boardDeck(), tapFish: (x, y) => tapFish(x, y), say: (t, at) => say(t, at) };
 
 // leaving the page: whatever has changed is written to the slot at once
 function saveNow() { if (!profile) return; if (g.mode === 'play') syncProfile(); saveProfile(profile); flushSave(); }

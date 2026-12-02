@@ -1,5 +1,6 @@
 // Earl, the submersible and the boat. All drawn in local pixel space.
 import { drawHelmet } from './helmets.js'; // (7.38.0)
+import { paintSquidGun } from './squidgun.js'; // (8.4.0)
 import { TAU, clamp, lerp, shade } from './util.js';
 import { drawNet, drawSlurp, drawBeltBag, drawTagger, drawCamera } from './tools_draw.js';
 import { drawSpecies } from './creatures_draw.js';
@@ -363,6 +364,12 @@ export function drawEarl(ctx, L, kick, moving, lampCol, rim, gear) {
       else a = lerp(1.6, carryUp, ease((sw - 0.6) / 0.4));
       pose = { upA: a, foreA: a - 0.18 };
       toolA = a - 0.22;
+    } else if (gear.kind === 'gun') {
+      // (8.4.0) the Squid Gun 2000: carried low across his front, swung up along the aim when it is about to fire (its
+      // short shake as the rubbers load is in gear.shake), the arm kicked back a little as it lets go
+      const a = (gear.aimLocal !== null && gear.aimLocal !== undefined ? gear.aimLocal : 0.5) + (gear.shake || 0);
+      pose = { upA: a + 0.24 + (gear.kick || 0) * 0.3, foreA: a + 0.02 };
+      toolA = a;
     } else if ((gear.kind === 'tag' || gear.kind === 'cam') && (gear.aimLocal !== null || (sw !== null && sw !== undefined))) {
       // tag gun and camera: the arm points where he aims
       const a = gear.aimLocal !== null ? gear.aimLocal : 0.1;
@@ -383,6 +390,7 @@ export function drawEarl(ctx, L, kick, moving, lampCol, rim, gear) {
     ctx.save(); ctx.translate(hand.hx, hand.hy); ctx.rotate(toolA);
     const r = gear.kind === 'net'
       ? drawNet(ctx, u * (gear.toolK || 1), gear.tier, gear.t, gear.sweep !== null && gear.sweep !== undefined ? Math.sin(gear.sweep * Math.PI) : 0, gear.catchSp)
+      : gear.kind === 'gun' ? (ctx.translate(-(gear.kick || 0) * 6 * u, 0), paintSquidGun(ctx, 96 * u * (gear.toolK || 1), { shaft: gear.shaft ?? 1, pull: 1 }), { tipX: 63 * u * (gear.toolK || 1) }) /* 96 units of the true-size scale: a gun 0.96 m long */
       : gear.kind === 'tag' ? drawTagger(ctx, u, gear.tier, gear.t, pull, gear.loaded)
       : gear.kind === 'cam' ? drawCamera(ctx, u * (gear.toolK || 1), gear.tier, gear.t, gear.flash || 0)
       : drawSlurp(ctx, u, gear.tier, gear.t, pull, gear.held);

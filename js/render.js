@@ -1436,9 +1436,13 @@ export class Renderer {
           aimLocal = Math.atan2(Math.sin(wa), Math.cos(wa) * e.facing) - e.angle;
           aimLocal = Math.atan2(Math.sin(aimLocal), Math.cos(aimLocal));
         }
+        // (8.4.0) the Squid Gun 2000 in the net's place: along its aim while a shot is on, its shaft gone once it has flown
+        const gunOn = tool.kind === 'net' && tool.def && tool.def.gun, gs = gunOn && g.gun ? g.gun.shot : null;
+        if (gunOn && gs) { const wa = gs.ph === 'aim' || gs.ph === 'fly' ? gs.ang : Math.atan2(gs.y - e.y, gs.x - e.x); aimLocal = Math.atan2(Math.sin(wa), Math.cos(wa) * e.facing) - e.angle; aimLocal = Math.atan2(Math.sin(aimLocal), Math.cos(aimLocal)); }
         gear = { kind: tool.kind === 'trap' ? 'none' : tool.kind, tier: tool.tier, t, sweep: g.capture && g.capture.kind === tool.kind ? clamp(g.capture.t / g.capture.dur, 0, 1) : null,
           catchSp: g.netCatch, held: g.slurpHeld, bag: g.bag.map((sp) => ({ col: SPECIES_BY_ID[sp.id].v.c[0] })),
           aimLocal, loaded: !(g.capture && g.capture.kind === 'tag'), flash: g.camFlash || 0, toolK: 1 / EARL_SIZE, /* (7.11.2) the net and camera keep their size in metres */ suit: e.suit, finLook: e.finLook, tankLook: e.tankLook, suitGlow: e.suitGlow };
+        if (gunOn) { gear.kind = 'gun'; gear.sweep = null; gear.shaft = gs && gs.ph !== 'aim' ? 0 : 1; gear.shake = gs && gs.ph === 'aim' ? Math.sin(t * 74) * 0.045 * Math.min(1, gs.t / 0.3) : 0; gear.kick = gs && gs.ph === 'fly' ? Math.max(0, 1 - gs.t * 5) : 0; }
       }
       if (g.ashore) gear = { kind: 'none', tier: 0, t, suit: e.suit, bag: [], land: true, noTank: true, noMask: true, tankLook: e.tankLook, suitGlow: e.suitGlow, walk: g.ashore.walk || 0 }; // (7.4.17) on the island: as on deck
       if (g.aboard) { // on deck: tools stowed, boots on, no tank or mask; on the ladder: tank and mask still on, hands on the rungs

@@ -168,6 +168,8 @@ for (const kind of KINDS) {
 }
 // chest Exotics: lost expedition gear
 for (const [kind, rows] of Object.entries(EXOTICS)) rows.forEach(([name, arch, line], i) => add({ id: `x_${kind}_${i}`, kind, arch, rarity: 'exotic', chest: true, name, line, bad: '' }));
+// (8.4.0, owner) the Squid Gun 2000: an exotic thing that takes the net's place (js/squidgun.js). Dave's, then his. Never in a chest or a shop.
+add({ id: 'squidgun', kind: 'net', arch: 'reach', rarity: 'exotic', name: 'Squid Gun 2000', line: '', bad: 'Catches nothing', gun: true });
 // chest Legendaries: eerie things from the deep
 for (const L of LEGENDARIES) add({ ...L, rarity: 'legendary', chest: true, bad: '' });
 // set pieces
@@ -552,7 +554,7 @@ for (const it of Object.values(ITEMS)) if (it.kind === 'ability' && it.rarity ==
 // it, by its price (the dearer, the surer): common 40-55 %, uncommon 55-70 %, rare 70-87 %, exotic 87-95 %, legendary
 // 97-99 %; the hand net he starts with 40 %
 { const BAND = { common: [0.40, 0.55], uncommon: [0.55, 0.70], rare: [0.70, 0.87], exotic: [0.87, 0.95], legendary: [0.97, 0.99], mythical: [0.99, 0.99] };
-  const by = {}; for (const it of Object.values(ITEMS)) if (it.kind === 'net') (by[it.rarity] || (by[it.rarity] = [])).push(it);
+  const by = {}; for (const it of Object.values(ITEMS)) if (it.kind === 'net' && !it.gun) (by[it.rarity] || (by[it.rarity] = [])).push(it);
   for (const [rar, L] of Object.entries(by)) { const B = BAND[rar] || BAND.common; L.sort((a, b) => (a.price || 0) - (b.price || 0));
     L.forEach((it, i) => { it.success = +(B[0] + (B[1] - B[0]) * (L.length > 1 ? i / (L.length - 1) : 0.5)).toFixed(3); }); }
   if (ITEMS.hand) ITEMS.hand.success = 0.40; }
@@ -560,3 +562,6 @@ for (const it of Object.values(ITEMS)) if (it.kind === 'ability' && it.rarity ==
 // their own health added to his; never sold (as pets are not); June's lamp only from the story's end
 for (const h of HELMETS) { WORDS[h.id] = [h.line, h.desc]; } // their card line and description
 for (const h of HELMETS) ITEMS[h.id] = { id: h.id, kind: 'helmet', arch: 'helmet', rarity: h.rarity, name: h.name, line: h.line, desc: h.desc, good: `${h.health} health`, bad: '', price: 0, health: h.health, pearls: h.pearls || 0, story: !!h.story, noSell: true, sk: null };
+// (8.4.0, owner) the gun's own figures, set last: it nets nothing, reaches 18 m, waits 3 s between shots, and sells for
+// $166,666 (a sale pays three tenths of a thing's price)
+Object.assign(ITEMS.squidgun, { range: 18, time: 3, maxLen: 0, minLen: 0, success: 0, multi: 0, harm: 0, price: 555553, chest: false, sk: null, look: 0 });

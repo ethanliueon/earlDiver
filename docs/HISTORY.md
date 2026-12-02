@@ -1640,3 +1640,9 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - The refuse-ending replay stopped at the radio with June's plate showing the Listener's last line and no replies: the
   old plate's 260 ms page turn fired after the next plate had opened. The turn is now the plate's own timer and taps are
   ignored while a page is turning.
+
+## 8.4.0: the Squid Gun 2000 as a real item
+- Owner: an "exotic speargun... shake, launch, 3 s cooldown", "kept, only damages squid for now, and replaces their net
+  slot, sold for $166,666", and it should work on wild squid. Before, the story lent an invisible gun: a tap on a squid
+  drew a line and the squid vanished. Squid now flee with the shaft in them instead of disappearing.
+- Its first size in the hand was a quarter of true (the body's units are 100 to 1.4 m, tools use a true-size scale).

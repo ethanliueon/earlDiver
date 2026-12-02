@@ -53,6 +53,7 @@ export const ARCH_WORDS = {
 };
 
 export const WORDS = {
+  squidgun: ['Drives off squid', 'A band-powered speargun with a teak barrel, three rubbers and a steel shaft on 18 m of line. A squid it hits lets go and leaves. It takes about 3 s to wind in and load again, and it catches nothing.'],
   // ---- the first kit ----
   hand: ['Small fish only', null],
   al80: ['Enough for a short dive', null],

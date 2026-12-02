@@ -7,6 +7,7 @@
 // accelerate toward where they are going, overshoot a little, and make room when he comes close.
 import { BOAT, ISLE, RADIO_X } from './world.js';
 import { drawEarl, DIVER_LOOK, setDiverLook } from './earl_draw.js';
+import { gunFire, drawGunShot } from './squidgun.js';
 import { hutArt, HUT, ART_PPM, potArt, POT, ossieBargeArt, academyArt, ACAD, cageArt, CAGE, sub7Art, SUB7, propArt, PROP, shelfArt, SHELF, villageArt, VILLAGE, tentArt, TENT, OBARGE, bellArt, BELL } from './origins_art.js';
 import { drawBang } from './coins.js';
 import { EARL_SIZE, clamp, TAU } from './util.js';
@@ -110,26 +111,20 @@ function npcStep(g, dt) {
 }
 
 // ---- squid for the fights (the game's own Humboldt squid, come to a marked ground)
-function wave(g, at, n, big) {
+export function wave(g, at, n, big) {
   const sp = SPECIES_BY_ID[HUMBOLDT], rng = g.rng, gid = g.fauna.groupId++; if (!sp) return;
   for (let i = 0; i < n; i++) { const a = (i / n) * TAU + rng() * 0.6, r = 16 + rng() * 9, x = at.x + Math.cos(a) * r, y = clamp(at.y + Math.sin(a) * r * 0.5, 4, g.world.floorAt(x) - 3);
     const c = g.fauna.makeFish(sp, x, y, x < at.x ? 1 : -1, gid, i === 0); c.squid = { s: 'approach', t: 0, ang: a, r: 8 + rng() * 5, dir: rng() < 0.5 ? 1 : -1, wait: 5 + rng() * 6 + i * 0.8, dart: 2 + rng() * 3 }; c.sqFx = { reach: 0, grab: 0, flash: 0 }; c.hunting = true; c.story = true; g.fauna.list.push(c); }
   if (big) { const bs = SPECIES_BY_ID[GIANT]; if (bs) { const c = g.fauna.makeFish(bs, at.x + 20, at.y - 2, -1, g.fauna.groupId++, true); c.squid = { s: 'approach', t: 0, ang: 0, r: 14, dir: 1, wait: 30, dart: 6 }; c.sqFx = { reach: 0, grab: 0, flash: 0 }; c.hunting = true; c.story = true; c.big = 3; g.fauna.list.push(c); } }
 }
 const squidLeft = (g) => g.fauna.list.filter((c) => c.story && !c.dead).length;
-// the Squid Gun 2000: a tapped squid is speared, bleeds, and is gone. Says whether the tap was spent on one
-export function gunTap(g, c) {
-  const st = g.profile && g.profile.story; if (!st || !st.gun || !c || !c.squid || c.dead) return false; const e = g.earl;
-  (g.spears || (g.spears = [])).push({ x0: e.x, y0: e.y, x1: c.x, y1: c.y, t: 0 });
-  if (c.big && --c.big > 0) { inkBurst(g, c.x, c.y, c.len || 2, 0); return true; }
-  inkBurst(g, c.x, c.y, c.len || 1, Math.atan2(c.y - e.y, c.x - e.x)); (g.bloods || (g.bloods = [])).push({ x: c.x, y: c.y, t: 0 });
-  if (c.big != null) { for (const q of g.fauna.list) if (q.story) q.dead = true; g.fauna.list = g.fauna.list.filter((q) => !q.story); st.bigHit = true; return true; }
-  c.dead = true; const i = g.fauna.list.indexOf(c); if (i >= 0) g.fauna.list.splice(i, 1); return true;
-}
+// (8.4.0) the Squid Gun 2000 is a thing he holds now (js/squidgun.js): a tap on a squid fires it there. Says whether the tap was spent
+export function gunTap(g, c) { const K = g.profile && g.profile.kit, on = K && K.on && K.items && K.items.find((q) => q.u === K.on.net); if (!on || on.id !== 'squidgun' || !c || !(c.squid || /squid/i.test((c.sp && c.sp.name) || ''))) return false; gunFire(g, c); return true; }
 function fight(g, st, key, at, waves, per, big) {
   const e = g.earl, F = st.fight && st.fight.key === key ? st.fight : null;
   if (!F) { if (Math.hypot(e.x - at.x, e.y - at.y) < at.r + 14) { st.fight = { key, n: 0, t: 0 }; st.gun = true; } return false; }
   F.t += g.realDt || 1 / 60;
+  if (g.gunBigDown) { g.gunBigDown = false; st.bigHit = true; for (const q of g.fauna.list) if (q.story && q.squid) { q.squid.s = 'leave'; q.squid.t = 0; q.story = false; } } /* (8.4.0) the great one gone, the pack goes with it */
   if (squidLeft(g) === 0 && F.t > 1.5) { if (st.bigHit || F.n >= waves) { st.fight = null; st.bigHit = false; return true; } F.n++; F.t = 0; wave(g, at, per, big && F.n === waves); }
   return false;
 }
@@ -382,6 +377,7 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
   for (const mk0 of g.talkWho ? [] : g.storyMarks || []) { let mk = mk0; if (g.npcs) for (const n of g.npcs.values()) if (ROUND[n.kind] && n.id === n.kind && n.hold && Math.hypot(n.x - mk0.x, n.y - 1.6 - mk0.y) < 5) mk = { x: n.x, y: n.y - 1.6, k: mk0.k }; /* (8.3.2) the mark goes about with whoever it is over */ if (!inView(mk.x, mk.y, 10)) continue; const bx = X(mk.x), by = Y(mk.y + 0.3) + Math.sin(t * 1.6) * m * 0.06, br = Math.max(7, m * 0.24);
     if (mk.k === '!') drawBang(ctx, bx, by, br); else { ctx.save(); ctx.fillStyle = '#8c8c84'; ctx.strokeStyle = '#181a14'; ctx.lineWidth = br * 0.2; ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#16181a'; ctx.font = `700 ${(br * 1.5).toFixed(0)}px "Barlow Semi Condensed", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', bx, by + br * 0.08); ctx.restore(); } }
   // the Squid Gun's spear, and blood
+  drawGunShot(g, ctx, X, Y, m, t); // (8.4.0) the Squid Gun's shaft and line
   for (const q of g.spears || []) { const k = q.t / 0.35; ctx.strokeStyle = `rgba(214,210,196,${(1 - k).toFixed(2)})`; ctx.lineWidth = Math.max(1, m * 0.05); ctx.beginPath(); ctx.moveTo(X(q.x0), Y(q.y0)); ctx.lineTo(X(q.x0 + (q.x1 - q.x0) * Math.min(1, k * 3)), Y(q.y0 + (q.y1 - q.y0) * Math.min(1, k * 3))); ctx.stroke(); }
   for (const q of g.bloods || []) { const k = q.t / 5, r = m * (0.5 + k * 2.4); const bg = ctx.createRadialGradient(X(q.x), Y(q.y - k), 1, X(q.x), Y(q.y - k), r); bg.addColorStop(0, `rgba(110,14,10,${(0.5 * (1 - k)).toFixed(2)})`); bg.addColorStop(1, 'rgba(110,14,10,0)'); ctx.fillStyle = bg; ctx.fillRect(X(q.x) - r, Y(q.y - k) - r, r * 2, r * 2); }
 }

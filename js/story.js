@@ -146,7 +146,7 @@ export const STORY = [
       p("Because they'd had enough of us, I suppose. We knew about him and we did nothing. They're not stupid."), d("So we've had a talk, me and the Professor, and we've come to an understanding."),
       p("We're Hunters now."), d("They're Hunters now! Look at that. Somebody show him which end of the hook!")] },
   { id: 'o_defend', giver: 'dave', on: 'flag', flag: 'haulHeld', back: 'dave', pay: 4000, event: 'haulFight', text: 'Hold the Haul', help: 'They come in three waves. Tap a squid to fire.',
-    intro: [d("They'll come here next. They're not daft, they know where I live."), d('Here. And I want it back.')],
+    intro: [d("They'll come here next. They're not daft, they know where I live."), d("You've still got my gun, I see. Good! Hang on to it.")],
     outro: [d("That's the lot. That's the lot! Is anybody dead? Pryce, are you dead?"), p("I don't believe so."), d('Then that went well.')] },
   { id: 'o_bigone', giver: 'dave', on: 'flag', flag: 'mouthClear', mark: 'mouth', back: 'dave', pay: 6000, event: 'mouthFight', text: 'Break the pack at the mouth of the trench', help: 'About 1,500 m. The big one is with them.',
     intro: [d("They're holding the mouth of the trench now. They've never done that."), d("And the big one's with them."), p("She's the one who decided. If she goes, the rest will scatter... I'm almost certain."), d("He's almost certain. That'll do me! Take the gun.")],

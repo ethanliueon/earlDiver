@@ -83,11 +83,11 @@ export function toolPic(kind, def) {
   // a net: framed on its hoop and bag only (the columns where the drawing is tall; the thin pole is left out), so every
   // net sits at the same size on its coin whatever its pole or bag, and the pole runs off the edge; a camera: the whole of it
   let pic;
-  if (kind === 'net') { let hx0 = x1, hx1 = x0, hy0 = y1, hy1 = y0;
+  if (kind === 'net' && !def.gun) { let hx0 = x1, hx1 = x0, hy0 = y1, hy1 = y0; /* (8.4.0) the Squid Gun is framed whole, as a camera is */
     for (let xx = x0; xx <= x1; xx += 2) { let t = H0, b = -1; for (let yy = y0; yy <= y1; yy += 2) if (d[(yy * W0 + xx) * 4 + 3] > 40) { if (yy < t) t = yy; b = yy; } if (b - t > bh * 0.45) { if (xx < hx0) hx0 = xx; hx1 = xx; if (t < hy0) hy0 = t; if (b > hy1) hy1 = b; } }
     if (hx1 <= hx0) { hx0 = x0; hx1 = x1; hy0 = y0; hy1 = y1; }
     pic = { c, fx: (hx0 + hx1) / 2, fy: (hy0 + hy1) / 2, span: Math.max(hx1 - hx0, hy1 - hy0, bh * 0.9) * 1.15, rot: -0.62 }; }
-  else pic = { c, fx: x0 + bw / 2, fy: y0 + bh / 2, span: Math.max(Math.max(bw, bh) * 1.1, Math.sqrt(bw * bh) * 1.6), rot: 0 }; // a camera by its bulk, so a long one is not shrunk to a sliver (its strobe arms may run to the rim)
+  else pic = { c, fx: x0 + bw / 2, fy: y0 + bh / 2, span: def.gun ? Math.max(bw, bh) * 0.98 : Math.max(Math.max(bw, bh) * 1.1, Math.sqrt(bw * bh) * 1.6), rot: 0 }; // a camera by its bulk, so a long one is not shrunk to a sliver (its strobe arms may run to the rim)
   const out = { id: def.id, pic }; TOOL_PIC.set(key, out); return out;
 }
 
@@ -710,6 +710,10 @@ e.inSub ? [
     // (6.5.7) the swing's time on its button: a hair-thin bone arc runs round the rim while the net is in motion, so a slow
     // net is seen to take its second
     if (g.capture && g.capture.kind === 'net' && !aboard) { const k = clamp(g.capture.t / g.capture.dur, 0, 1); ctx.save(); ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(12,12,8,0.6)'; ctx.lineWidth = 4.2 * u; ctx.beginPath(); ctx.arc(cx, cy, R * 1.06, -Math.PI / 2, -Math.PI / 2 + k * TAU); ctx.stroke();
+      ctx.strokeStyle = 'rgba(226,216,190,0.85)'; ctx.lineWidth = 2.2 * u; ctx.stroke(); ctx.restore(); }
+    // (8.4.0) the Squid Gun winding in and loading: the same hair-thin bone arc round the rim, for its three seconds
+    if (g.gun && g.gun.cool > 0 && !aboard && !e.inSub && gear(P, 'net').gun) { const k = clamp(1 - g.gun.cool / 3.3, 0, 1); ctx.save(); ctx.lineCap = 'round';
       ctx.strokeStyle = 'rgba(12,12,8,0.6)'; ctx.lineWidth = 4.2 * u; ctx.beginPath(); ctx.arc(cx, cy, R * 1.06, -Math.PI / 2, -Math.PI / 2 + k * TAU); ctx.stroke();
       ctx.strokeStyle = 'rgba(226,216,190,0.85)'; ctx.lineWidth = 2.2 * u; ctx.stroke(); ctx.restore(); }
     // (5.17.0) the legendary net's power, as a badge on the main button's lower left, whatever is in hand (the net is

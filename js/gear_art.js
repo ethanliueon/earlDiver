@@ -4,6 +4,7 @@
 // Fins: a pair, one lying across the other. Each kind its own blade: rubber (classic, flared), split (cut down the
 // middle), long (a long, narrow blade), free (very long freediving carbon) and jet (short, stiff and square, vented).
 import { glint } from './scrolls.js';
+import { drawSquidGun3 } from './squidgun.js';
 const TAU = Math.PI * 2;
 const RK = { common: 0, uncommon: 1, rare: 2, exotic: 3, legendary: 4 };
 const hex = (c) => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (m) { const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; } const r = /rgba?\(([^)]+)\)/.exec(c || ''); if (r) return r[1].split(',').slice(0, 3).map((v) => +v); return [40, 42, 44]; };
@@ -400,6 +401,7 @@ const LEG_NET = {
   oldnet: { hoop: '#7a5a2e', handle: ['#7a5232', '#4e3420', '#22160c'], mesh: '#4a3a24', step: 12, poleR: 23, hoopW: 14, glow: '#d8a868', carved: true },
 };
 export function drawNet3(ctx, w, h, def) {
+  if (def && def.gun) return drawSquidGun3(ctx, w, h, def); // (8.4.0) the Squid Gun 2000 has its own painting (js/squidgun.js)
   const LS = def.rarity === 'legendary' ? LEG_NET[def.id] : null;
   if (!LS && drawLegend(ctx, w, h, def)) return true;
   const S0 = NET_SHAPE[def.arch] || NET_SHAPE.everyday, k = RK[def.rarity] || 0, L = typeof def.look === 'object' && def.look ? def.look : {};
