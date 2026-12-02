@@ -1721,3 +1721,10 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   not be a void". That dark was groundDark (7.9.1-7.9.3, "the ground is not seen into... fully dark"): now 42 % shade.
 - The pieces are webp like the reef's (PNG would be about 5 MB for 21 pictures; these are 0.3 MB).
 - Three passes on the painting before any went in the game (thorns, bubbles, ruled blocks: see the rules above).
+
+## 8.8.1: green glow sticks; the rock's inside cleaned up
+- Owner, of a fight lit amber: "make sure all lights used are not warm", then "a simpler way is to change the lighting
+  of those glow sticks. Normal glow sticks become... either neon green or blue" (a photograph of party glow sticks);
+  "advanced stay bone white". Green was taken. The story's warm lamps (hut windows, divers' small lamps) were left.
+- With the inside no longer black the seabed textures' tile showed as a grid of dark blots; and the first bedding
+  lines, ruled with upright joints, read as brickwork.

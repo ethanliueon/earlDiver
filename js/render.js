@@ -3051,16 +3051,17 @@ export class Renderer {
     // a body, not a lit strip over a fade. Its light lies in a skin that follows every surface it has, a cliff's face as
     // much as a ledge's top, falling away inward over some metres; and its inside is bedded: long beds a metre or two
     // thick, dipping a little, broken, with short joints between them. Pinned to the world, baked with the floor.
+    let beds = null;
     { const pts = []; for (let x = x0; x <= x1 + step; x += step) pts.push([S(x), Sy(g.world.floorAt(x))]);
       const skin = (wM, col, al) => { ctx.strokeStyle = rgbStr(col, al); ctx.lineWidth = wM * ppm * 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath(); pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.stroke(); };
       const deepK = smoothstep(40, 500, midD), lit = mixRgb(c, [176, 176, 160], 0.3);
       for (const [wM, al] of [[14, 0.07], [8, 0.08], [4, 0.08], [1.8, 0.06]]) skin(wM, lit, al * (0.55 + 0.45 * deepK)); /* four widths laid over one another: brightest at the surface, gone by 13 m in */
       const yT = (V ? V.y0 : camY - H / ppm / 2) - 2, yB = (V ? V.y1 : camY + H / ppm / 2) + 2, hsh = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
-      const bedA = 0.16 + 0.1 * deepK; ctx.lineCap = 'round';
+      beds = () => { const bedA = 0.2 + 0.1 * deepK; ctx.lineCap = 'round'; /* (8.8.1) drawn after the inside's wash, so nothing of the sand's tiles lies between the beds */
       for (let bi = Math.floor(yT / 1.5); bi * 1.5 < yB; bi++) { const wy = bi * 1.5 + (hsh(bi) - 0.5) * 0.9, dip = (hsh(bi + 0.5) - 0.5) * 0.02; if (wy < 0.5) continue;
-        let pen = false; ctx.beginPath(); for (let wx = Math.floor(x0 / 1.5) * 1.5; wx <= x1 + 1.5; wx += 1.5) { const on = hsh(bi * 7.3 + Math.floor(wx / 6) * 3.1) > 0.3, yy = wy + (wx - x0) * dip + Math.sin(wx * 0.07 + bi * 1.9) * 0.25 + Math.sin(wx * 0.017 + bi) * 0.7; if (on) { if (pen) ctx.lineTo(S(wx), Sy(yy)); else { ctx.moveTo(S(wx), Sy(yy)); pen = true; } } else pen = false; }
+        let pen = false; ctx.beginPath(); for (let wx = Math.floor(x0 / 1.5) * 1.5; wx <= x1 + 1.5; wx += 1.5) { const on = hsh(bi * 7.3 + Math.floor(wx / 4.5) * 3.1) > 0.42, yy = wy + (wx - x0) * dip + Math.sin(wx * 0.07 + bi * 1.9) * 0.3 + Math.sin(wx * 0.017 + bi) * 0.8 + Math.sin(wx * 0.33 + bi * 2.7) * 0.11 + (hsh(bi * 1.7 + wx * 0.9) - 0.5) * 0.12; /* never ruled: a slow roll, a short one, and a tremor (ruled, with its joints, it was brickwork) */ if (on) { if (pen) ctx.lineTo(S(wx), Sy(yy)); else { ctx.moveTo(S(wx), Sy(yy)); pen = true; } } else pen = false; }
         ctx.strokeStyle = `rgba(6,7,7,${bedA.toFixed(3)})`; ctx.lineWidth = Math.max(1, ppm * (0.035 + 0.05 * hsh(bi + 9))); ctx.stroke(); ctx.save(); ctx.translate(0, Math.max(1, ppm * 0.05)); ctx.strokeStyle = `rgba(214,212,196,${(bedA * 0.3).toFixed(3)})`; ctx.lineWidth = Math.max(0.8, ppm * 0.02); ctx.stroke(); ctx.restore(); /* each bed's parting: a dark line, and the lit edge of the bed under it */
-        for (let wx = Math.floor(x0 / 3) * 3; wx <= x1; wx += 3) { const h1 = hsh(bi * 3.7 + wx * 0.61); if (h1 > 0.42) continue; const jx = wx + h1 * 5, jy = wy + (jx - x0) * dip + Math.sin(jx * 0.07 + bi * 1.9) * 0.25 + Math.sin(jx * 0.017 + bi) * 0.7, len = 0.5 + hsh(bi + wx) * 1.1; ctx.strokeStyle = `rgba(6,7,7,${(bedA * 0.8).toFixed(3)})`; ctx.lineWidth = Math.max(0.8, ppm * 0.025); ctx.beginPath(); ctx.moveTo(S(jx), Sy(jy)); ctx.lineTo(S(jx + (h1 - 0.2) * 0.5), Sy(jy + len)); ctx.stroke(); } } /* joints: short cracks down from a parting, never through two beds */ }
+        for (let wx = Math.floor(x0 / 3) * 3; wx <= x1; wx += 3) { const h1 = hsh(bi * 3.7 + wx * 0.61); if (h1 > 0.26) continue; const jx = wx + h1 * 8, jy = wy + (jx - x0) * dip + Math.sin(jx * 0.07 + bi * 1.9) * 0.3 + Math.sin(jx * 0.017 + bi) * 0.8, len = 0.3 + hsh(bi + wx) * 0.9; ctx.strokeStyle = `rgba(6,7,7,${(bedA * 0.8).toFixed(3)})`; ctx.lineWidth = Math.max(0.8, ppm * 0.025); ctx.beginPath(); ctx.moveTo(S(jx), Sy(jy)); ctx.quadraticCurveTo(S(jx + (h1 - 0.2) * 1.1), Sy(jy + len * 0.5), S(jx + (h1 - 0.25) * 1.6), Sy(jy + len)); ctx.stroke(); } } /* joints: short cracks down from a parting, never through two beds */ }; }
     // (7.4.17, owner) the island above the water: dry pale sand, a darker wet band just above the waterline
     if (x1 > ISLE.x0 - 4 && x0 < WORLD_W + 80) {
       const top = Sy(-1.7), wl = Sy(0);
@@ -3164,7 +3165,7 @@ export class Renderer {
     // (7.8.0, owner) the second sea's rock: the cliff, the plain's bed and the far wall painted as stone, the floor of the
     // abyss as ice, instead of the sand and silt of the first sea
     if (x0 < SEA_X0 + 12) this.paintCliff(g, ctx, S, Sy, ppm, x0, x1, W, H); // (7.9.20, owner) the west headland, painted last so the seabed's shading never dims the sunlit stone
-    if (V) this.groundDark(g, ctx, S, Sy, ppm, x0, x1, step, W, H);
+    if (V) this.groundDark(g, ctx, S, Sy, ppm, x0, x1, step, W, H, mixRgb(c, [34, 34, 32], 0.5)); if (beds) beds();
     ctx.restore();
     // (8.8.0, owner) the cliffs' painted faces and the ledges' noses, over the ground and out past its ruled edge (baked with it)
     if (!drawCliffs(ctx, g.world, S, Sy, ppm, x0, x1, c, () => { if (this.floorCache) this.floorCache.ppm = 0; }) && this.floorCache) this.cliffWait = true;
@@ -3195,11 +3196,11 @@ export class Renderer {
   // its skin as the floor does: a dark sheet with the surface line rubbed out of it by soft strokes of shrinking width.
   // Baked with the floor (only when the floor's picture is made), so it costs nothing per frame. Not at the ice, which
   // is lost in the mush instead
-  groundDark(g, ctx, S, Sy, ppm, x0, x1, step, W, H) {
+  groundDark(g, ctx, S, Sy, ppm, x0, x1, step, W, H, rock) {
     // at a quarter of the pixels (it is a soft gradient: scaled back up it looks the same, and costs a quarter)
     const D = this.gdC || (this.gdC = document.createElement('canvas')), dw = Math.ceil(W / 2), dh = Math.ceil(H / 2); if (D.width !== dw || D.height !== dh) { D.width = dw; D.height = dh; }
     const d = D.getContext('2d'); d.setTransform(1, 0, 0, 1, 0, 0); d.globalCompositeOperation = 'source-over'; d.globalAlpha = 1; d.clearRect(0, 0, dw, dh);
-    d.fillStyle = 'rgb(2,2,3)'; d.fillRect(0, 0, dw, dh); d.setTransform(0.5, 0, 0, 0.5, 0, 0);
+    d.fillStyle = rock ? rgbStr(rock) : 'rgb(2,2,3)'; d.fillRect(0, 0, dw, dh); d.setTransform(0.5, 0, 0, 0.5, 0, 0); /* (8.8.1) the inside's own rock colour, not black: laid nearly solid, it covers the sand's textures there (their 3 m tile showed as a grid of blots once the inside was no longer dark) */
     const P = []; for (let x = x0 - step; x <= x1 + step * 3; x += step * 2) P.push([x, S(x), Sy(g.world.floorAt(x))]);
     d.globalCompositeOperation = 'destination-out'; d.lineJoin = 'round'; d.lineCap = 'round';
     // (7.9.1, owner) the skin, never an even band (an even band read as the ground's edge curving away like a 3D
@@ -3214,7 +3215,7 @@ export class Renderer {
     // the ice of the second sea's floor (and its last walls) is the mush's: no dark there
     const A = AREA2; if (x1 > A.drop2 && x0 < A.cliff - 470) { d.globalCompositeOperation = 'destination-out'; const ya = Sy(A.ice - 30); if (ya < H) { const gr = d.createLinearGradient(0, ya, 0, Sy(A.ice - 10)); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); d.fillStyle = gr; d.fillRect(S(A.drop2 + 4), ya, S(A.cliff - 470) - S(A.drop2 + 4), H - ya); } d.globalCompositeOperation = 'source-over'; }
     if (x0 < SEA_X0 + 14) { d.globalCompositeOperation = 'destination-out'; d.globalAlpha = 1; d.beginPath(); d.moveTo(S(SEA_X0 - 90), Sy(-20)); for (let y = -20; y <= 40; y += 0.5) d.lineTo(S(cliffEdgeX(y) - 1.2), Sy(y)); d.lineTo(S(SEA_X0 - 90), Sy(40)); d.closePath(); d.fill(); d.globalCompositeOperation = 'source-over'; } // (7.9.20) the headland is seen face-on, not cut through: no dark inside it
-    ctx.save(); ctx.globalAlpha = 0.42; ctx.imageSmoothingQuality = 'low'; ctx.drawImage(D, 0, 0, dw * 2, dh * 2); ctx.restore(); // (8.8.0, owner: "the rock should not be a void") the inside is in shade, never black: its beds and joints still show. (It was fully dark from 7.9.1-7.9.3, his own call then: "the ground is not seen into")
+    ctx.save(); ctx.globalAlpha = rock ? 0.94 : 1; ctx.imageSmoothingQuality = 'low'; ctx.drawImage(D, 0, 0, dw * 2, dh * 2); ctx.restore(); // (8.8.0, owner: "the rock should not be a void") the inside is in shade, never black: its beds and joints still show. (It was fully dark from 7.9.1-7.9.3, his own call then: "the ground is not seen into")
   }
   // (7.8.1, owner) the seabed on the second sea's wall, by the depth of each band of it: its colour from the same table
   // as the first sea's floor, then the painted textures (assets/textures/seabed*.png) multiplied over it in thin bands,
@@ -4493,9 +4494,9 @@ export class Renderer {
     for (const L of g.glows || []) { const gx = S(L.x), gy = Sy(L.y), gm = (L.adv ? 33 : 17) * ppm; if (gx < -gm || gx > this.W + gm || gy < -gm || gy > this.H + gm) continue;
       const fade = Math.min(1, L.t / 8) * (g.lightFade ?? 1), fl = 0.94 + 0.06 * Math.sin(g.time * 7.3 + L.ph) * Math.sin(g.time * 2.1), gr = (L.adv ? 32 : 16) * ppm, a = (L.adv ? 0.62 : 0.5) * fade * fl; // (6.0.1) the advanced stick twice the reach
       // (5.17.1) an even pool 16 m round: nearly flat out to half way, then falling away, with only a small bright core
-      if (a > 0.02) { visR.push(gx, gy, gr); const gg = l.createRadialGradient(gx * k, gy * k, 0, gx * k, gy * k, gr * k); const c = L.adv ? [236, 228, 208] : [255, 182, 100];
+      if (a > 0.02) { visR.push(gx, gy, gr); const gg = l.createRadialGradient(gx * k, gy * k, 0, gx * k, gy * k, gr * k); const c = L.adv ? [236, 228, 208] : [132, 232, 146]; /* (8.8.1, owner: amber was "too cozy") an ordinary stick is a glow stick's own green; the advanced one stays bone white */
         gg.addColorStop(0, rgbStr(c, a)); gg.addColorStop(0.5, rgbStr(c, a * 0.8)); gg.addColorStop(0.8, rgbStr(c, a * 0.3)); gg.addColorStop(1, rgbStr(c, 0)); l.fillStyle = gg; l.beginPath(); l.arc(gx * k, gy * k, gr * k, 0, TAU); l.fill(); }
-      radial(gx, gy, 1.6 * ppm, L.adv ? [248, 244, 232] : [255, 205, 140], 0.35 * fade * fl); lamps.push({ x: gx, y: gy, r: gr, a: 0.5 * fade }); }
+      radial(gx, gy, 1.6 * ppm, L.adv ? [248, 244, 232] : [196, 250, 202], 0.35 * fade * fl); lamps.push({ x: gx, y: gy, r: gr, a: 0.5 * fade }); }
     // (5.16.0) a Flare: 30 m round him (or the sub), as bright near him as 100 m deep, still at the 200 m level 20 m out, gone by
     // 30 m; Flare+ brighter (as 70 m); Lighthouse as if he were at 20 m. It fades with the thing's dark (g.lightFade)
     if (g.abilLight > 0 && ((g.lightFade ?? 1) * (g.abilOutK ?? 1)) > 0.01) {
@@ -4995,15 +4996,15 @@ export class Renderer {
     }
     { const e0 = g.earl; if (e0.biolum && !e0.inSub && g.mode === 'play') { const f0 = g.lightFade ?? 1, bx = S(e0.x), by = Sy(e0.y), c0 = [130, 158, 206]; // (6.0.9) Bioluminescence's glow in the water, as a glow stick's
       halo(bx, by, ppm * 16, c0, 0.08 * f0); halo(bx, by, ppm * 9, c0, 0.09 * f0); halo(bx, by, ppm * 2.5, [170, 196, 230], 0.12 * f0); } }
-    for (const L of g.glows || []) { // (5.17.1) the stick itself: a short amber tube, tilted, swaying as it sinks, in its own soft glow
+    for (const L of g.glows || []) { // (5.17.1) the stick itself: a short green tube (amber until 8.8.1), tilted, swaying as it sinks, in its own soft glow
       const x = S(L.x), y = Sy(L.y), mg = ppm * 16 * (L.adv ? 2 : 1) + 4; if (x < -mg || x > this.W + mg || y < -mg || y > this.H + mg) continue; const fade = Math.min(1, L.t / 8) * (g.lightFade ?? 1); // (6.5.1) its light is drawn until the whole pool is off screen (it snapped away when the stick itself left)
       /* (6.0.5) no name beside a dropped glow stick: the light says it */
-      const R0 = L.adv ? 2 : 1, hc = L.adv ? [232, 226, 210] : [255, 178, 94], hk = L.adv ? 1.25 : 1; halo(x, y, ppm * 16 * R0, hc, 0.07 * hk * fade); halo(x, y, ppm * 9 * R0, hc, 0.08 * hk * fade); halo(x, y, ppm * 3 * R0, hc, 0.14 * fade); // (5.17.1) the water lit evenly 16 m round, not a bright knot
+      const R0 = L.adv ? 2 : 1, hc = L.adv ? [232, 226, 210] : [126, 226, 140], hk = L.adv ? 1.25 : 1; halo(x, y, ppm * 16 * R0, hc, 0.07 * hk * fade); halo(x, y, ppm * 9 * R0, hc, 0.08 * hk * fade); halo(x, y, ppm * 3 * R0, hc, 0.14 * fade); // (5.17.1) the water lit evenly 16 m round, not a bright knot
       const ln = Math.max(4, ppm * 0.22), rw = Math.max(1.4, ppm * 0.035), ang = L.rot + (L.rest ? 1.45 : Math.sin(g.time * 0.9 + L.ph) * 0.35);
       ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalAlpha = 0.35 + 0.65 * fade; ctx.lineCap = 'round';
-      ctx.strokeStyle = L.adv ? '#e8e2d0' : '#ffc070'; ctx.lineWidth = rw * 2; ctx.beginPath(); ctx.moveTo(-ln / 2, 0); ctx.lineTo(ln / 2, 0); ctx.stroke();
-      ctx.strokeStyle = '#fff2d8'; ctx.lineWidth = rw * 0.8; ctx.beginPath(); ctx.moveTo(-ln / 2 + rw, 0); ctx.lineTo(ln / 2 - rw * 2, 0); ctx.stroke();
-      ctx.strokeStyle = L.adv ? '#8a8c88' : '#3a3026'; ctx.lineWidth = rw * 2.2; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(ln / 2 - rw * 1.2, 0); ctx.lineTo(ln / 2 + rw * 0.6, 0); ctx.stroke(); ctx.restore(); }
+      ctx.strokeStyle = L.adv ? '#e8e2d0' : '#86ea96'; ctx.lineWidth = rw * 2; ctx.beginPath(); ctx.moveTo(-ln / 2, 0); ctx.lineTo(ln / 2, 0); ctx.stroke();
+      ctx.strokeStyle = L.adv ? '#fff2d8' : '#e6ffe8'; ctx.lineWidth = rw * 0.8; ctx.beginPath(); ctx.moveTo(-ln / 2 + rw, 0); ctx.lineTo(ln / 2 - rw * 2, 0); ctx.stroke();
+      ctx.strokeStyle = L.adv ? '#8a8c88' : '#243026'; ctx.lineWidth = rw * 2.2; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(ln / 2 - rw * 1.2, 0); ctx.lineTo(ln / 2 + rw * 0.6, 0); ctx.stroke(); ctx.restore(); }
     if (this.boatLight) halo(this.boatLight.x, this.boatLight.y, ppm * 4, [255, 190, 110], 0.25 * this.boatLight.a);
   }
 }

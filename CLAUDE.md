@@ -232,6 +232,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   drawFloor, groundDark): the ground's inside is in shade but stays rock, its beds and joints showing (from 7.9.1 it
   fell to near-black a few metres in, "the ground is not seen into", his call then; and its fill faded to the water's
   own darkness, so a ledge read as a slab on nothing). Its light lies in a skin along every surface.
+  The inside is washed in its own rock colour (groundDark `rock`), which covers the sand's textures there (their 3 m
+  tile showed as a grid of blots), and bedded over that: beds that roll and tremble and break, never ruled (8.8.1).
 - **The cliffs' faces are painted pieces** (8.8.0, owner; tools/bake_cliff.cjs, assets/cliff, js/cliff.js). The ground
   is one height per metre, so a cliff's own edge is a ruled line: 12 m lengths of face are laid along every steep run
   (more than 2.5 m down a metre, 5 m or more), turned to its lean, and a **lip** (the nose of a ledge: thick at the wall,
@@ -491,6 +493,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - The diver wears the fins he has on: every fin's colours and blade length come from its item picture (gear_art.js
   finColours, main.js wornFinLook). On the bag's stand he stands at ease, legs a little apart (owner: only a little).
   The bag's figures are centred in their columns.
+
+### Glow sticks (8.8.1, owner)
+- **An ordinary glow stick is green** (light, stick and item picture; it burned amber from 4.0.0, "too cozy"); **the
+  advanced one stays bone white**, and the story's hand lantern is that same white.
 
 ### Sound
 - Ambient on iOS (follows the silent switch, never "now playing"). No breathing or noise from Earl.
