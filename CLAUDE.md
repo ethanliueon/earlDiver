@@ -381,12 +381,18 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   argument `'b'`, main.js converse). A change of face starts a new plate.
 - **Death words** (8.3.3, owner): "Drowned at 4 m." whatever the pressure; the thing's kill is not named at all, only
   what was lost. Rebirth never fires on a story death or inside a set piece (`g.storyScene`).
+- **Everything placed has the world drawn in front of its foot** (8.3.7, owner: the huts "protruding from the beach"):
+  the island's huts stand on stilts that run below their ground line and the picture is cut off at the real sand, with
+  each hut's shade and drifted sand against its feet (origins.js). The same for anything new: bedded, never set on top.
+- **A person in the water looks like their portrait** (8.3.7, owner): hair colour is taken from the painting (LOOKS
+  `hairCol`), never the nearest name in the hair list (Finn was blonde).
+- **Finn's hose is a chain** (8.3.7, owner: "wiggly... attached to him"): twenty lengths pinned to the bell and to a
+  fitting on his cylinder, stiff against kinking, moved by the swell and by him. His sparks are longer and fall a metre.
 - **Finn is on an umbilical from the bell and welds** at his working spots (8.3.3, owner's three photographs; origins.js
   drawOrigins): one hard white point with a short star that changes eighteen times a second, sparks as slivers that fall
   and go out, gas straight up, the hose behind him. It burns in bursts with pauses, and stops when he turns to the diver.
-- **June has a body** on the island by her door, and Ossie stands on his deck (dry people are drawn upright with
-  `gear.walk`; they lay flat before, which is why Ossie was hidden). Both keep their spot, turn and wave; their walking
-  is not built yet. The three repainted people's bodies match their faces (grey bun, sandy curls, short grey crop).
+- **June has a body** on the island and Ossie on his deck, and both walk between their spots as the diver does on deck
+  (8.3.7; origins.js npcStep `n.dry`: a steady pace, `n.step` the stride's phase, `n.walkK` its strength). The three repainted people's bodies match their faces (grey bun, sandy curls, short grey crop).
 - **The cage hangs in open water** (8.3.3, owner): x 4100, 666 m, between the canyon's buoy and the cold seep's, no rock
   within 400 m and 1,700 m of water under it.
 - Tests: the scratchpad's lab/story.cjs plays the whole quest by `window.__earl` (main, claim, place, quest, gun,

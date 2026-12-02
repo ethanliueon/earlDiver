@@ -47,7 +47,7 @@ const STEEL_T = (n, body, band) => ({ fx: 'paint', n, body, band, rivets: false 
 const LOOKS = {
   margaret: { h: 0.96, w: 0.92, suit: ['#2a3862', '#50629a', '#36477a', '#b4b09e', '#141a2a'], look: { sex: 'f', skin: 1, hair: 'bun', hc: 5, eyes: 0 }, helmet: 'h_bubble', tank: STEEL_T(1, ['#cfc8b2', '#a09a86', '#5c584c'], '#3a2c20'), fin: FIN('#161c2c', '#27324e', 'rgba(70,86,128,0.55)', 1.15) },
   ossie: { h: 0.92, w: 1.2, suit: ['#3a3226', '#6a5c44', '#4c4232', '#8a6a3a', '#1a1612'], look: { sex: 'm', skin: 2, hair: 'crop', hc: 5, beard: 3 }, helmet: null, tank: STEEL_T(1, ['#8a5a34', '#6a4226', '#3a2416'], '#2a2a26'), fin: FIN('#2a241c', '#4a3e2c', 'rgba(110,92,60,0.5)', 0.8) },
-  finn: { h: 0.99, w: 0.9, suit: ['#4a5a34', '#78894e', '#5c6e40', '#23261c', '#14170f'], look: { sex: 'm', skin: 1, hair: 'curly', hc: 4, beard: 0 }, helmet: 'h_bubble', tank: STEEL_T(1, ['#7c8684', '#565e5c', '#2c3232'], '#b8501e'), fin: FIN('#14160f', '#2a3020', 'rgba(74,86,56,0.55)', 0.85) },
+  finn: { h: 0.99, w: 0.9, suit: ['#4a5a34', '#78894e', '#5c6e40', '#23261c', '#14170f'], look: { sex: 'm', skin: 1, hair: 'curly', hc: 2, hairCol: ['#6e6048', '#4c4232', '#2a241a'] /* (8.3.7, owner: "his hair isn't yellow") the dull ash-brown of his portrait, not the list's blonde */, beard: 0 }, helmet: 'h_bubble', tank: STEEL_T(1, ['#7c8684', '#565e5c', '#2c3232'], '#b8501e'), fin: FIN('#14160f', '#2a3020', 'rgba(74,86,56,0.55)', 0.85) },
   kade: { h: 1.06, w: 1.06, suit: ['#131417', '#2e3036', '#1d1f23', '#8e9088', '#09090b'], look: { sex: 'm', skin: 1, hair: 'crop', hc: 5, beard: 0 }, helmet: 'h_bubble', tank: STEEL_T(2, ['#3a3c40', '#232528', '#101113'], '#8e9088'), fin: FIN('#0c0c0e', '#1c1d20', 'rgba(60,62,68,0.6)', 1) },
   ellis: { h: 1.08, w: 1.12, suit: ['#716c66', '#a6a098', '#88827c', '#2a2c36', '#151518'], look: { sex: 'm', skin: 4, hair: 'buzz', hc: 0, beard: 0 }, helmet: 'h_bubble', tank: STEEL_T(2, ['#9a9690', '#6e6a64', '#3a3834'], '#2a2c36'), fin: FIN('#22221f', '#4a4844', 'rgba(130,126,118,0.5)', 1.1) },
   crew: { h: 0.97, w: 1.16, suit: ['#4e4a46', '#7a756e', '#5e5a55', '#2a2c36', '#121214'], look: { sex: 'm', skin: 2, hair: 'buzz', hc: 2, beard: 2 }, helmet: null, tank: STEEL_T(2, ['#8a8680', '#625e58', '#34322e'], '#2a2c36'), fin: FIN('#1c1c1a', '#3c3a36', 'rgba(110,106,98,0.5)', 0.8) },
@@ -70,11 +70,11 @@ export const npcGone = (g, id) => g.npcs && g.npcs.delete(id);
 const ROUND = {
   finn: [[0, 0, 5], [1.2, -2.4, 8, 1, -1], [1.25, -0.9, 6, 1, -1], [-1.6, 0.02, 5, 0, 1], [1.25, -3.5, 7, 1, -1]],      /* the stage; the cylinders on the frame's near side; its lower rail; the stage's far end; the shackle at the top. Always outside the frame, never through the bell */
   margaret: [[0, 0, 6], [-1.6, 0.1, 9, 1, -1], [0.9, -0.5, 7, 1, 1], [-0.7, 0, 5]],                                  /* before her door; the pots down the sand; the slate on the lamp arm */
-  ossie: [[0, 0, 6]], june: [[0, 0, 7]],   /* (8.3.3) on deck and on the sand they keep their spot for now, turn to him and lift a hand: their walking has not been looked at frame by frame yet */
+  ossie: [[0, 0, 6], [-1.7, 0, 8, 1, -1], [1.3, 0, 6, 1, 1], [-0.6, 0, 4]], june: [[0, 0, 7], [1.15, 0, 8, 1, 1], [-1.1, 0, 6, 0, -1], [0.35, 0, 5, 1, -1]],   /* (8.3.7) they walk now: Ossie along his deck between the winch and the crates; June from her window to the drying line, to her door, to the bucket */
   pryce: [[0, 0, 7], [2.6, 0, 8, 1, 1], [-2.2, 0, 8, 1, -1], [1, 0, 4]],                                               /* along the deck, at the glass */
 };
 function roundStep(g, n, dt, PL) {
-  const R = ROUND[n.kind], home = PL['@' + n.kind], e = g.earl; if (!R || !home || n.id !== n.kind || !n.hold || n.follow) { n.go = false; n.work = 0; return; }
+  const R = ROUND[n.kind], home = PL['@' + n.kind], e = g.earl; if (!R || !home || n.id !== n.kind || !n.hold || n.follow || n.noRound) { n.go = false; n.work = 0; return; }
   const dE = Math.hypot(e.x - home.x, e.y - home.y), talking = g.talkWho && (g.talkWho.id === n.id || g.talkWho.id === n.kind), near = talking || (dE < 6.5 && !e.inSub);
   const rt = n.rt || (n.rt = { i: 0, wait: 2 + Math.random() * 3, met: false });
   if (near) { if (!rt.met) { rt.met = true; n.waveT = 1.7; } rt.i = 0; rt.wait = 3; n.work = 0; n.tx = home.x; n.ty = n.dry ? n.y : home.y; n.go = Math.hypot(n.x - n.tx, n.y - n.ty) > 0.3; if (!n.go) n.face = e.x >= n.x ? 1 : -1; if (talking && !rt.said) { rt.said = true; n.waveT = Math.max(n.waveT || 0, 1.1); } if (!talking) rt.said = false; }
@@ -85,6 +85,11 @@ function roundStep(g, n, dt, PL) {
 function npcStep(g, dt) {
   if (!g.npcs) return; const e = g.earl, PLr = placesOf(g.world);
   for (const n of g.npcs.values()) { roundStep(g, n, dt, PLr);
+    if (n.dry) { // (8.3.7, owner: "look at how we're making the player walk") people on a deck or the sand walk as he does there: a steady pace, the step's phase by the ground covered, its strength eased in and out
+      const dxw = (n.tx ?? n.x) - n.x, mv = n.go && Math.abs(dxw) > 0.06 ? Math.sign(dxw) : 0, pace = 0.75; n.x += mv * Math.min(pace * dt, Math.abs(dxw)); if (mv) n.face = mv;
+      n.walkK = (n.walkK || 0) + ((mv ? 1 : 0) - (n.walkK || 0)) * (1 - Math.exp(-dt * (mv ? 8 : 6))); if (mv || n.walkK > 0.05) n.step = (n.step || 0) + dt * pace * 3.4;
+      if (n.kind === 'june') n.y = g.world.floorAt(n.x) - 0.86 - Math.abs(Math.sin(n.step || 0)) * 0.03 * n.walkK; /* on the sand, which slopes; Ossie's deck is level */
+      n.vx = n.vy = 0; n.v = 0; continue; }
     if (n.follow) { const k = n.follow, side = k.side || 1; n.tx = e.x - (e.facing || 1) * (k.back ?? 2.4) + (k.dx || 0); n.ty = e.y + side * (k.dy ?? 1.3); }
     let dx = n.tx - n.x, dy = n.ty - n.y; const d = Math.hypot(dx, dy) || 1;
     // making room: he comes close, they drift aside a little and carry on
@@ -129,7 +134,7 @@ export function originsTick(g, P, m, st, dt, A) {
   // the thing is not in the world until Ossie goes in
   if (!st.thingOn && ent) { ent.marked = false; ent.attn = 0; if (Math.hypot(ent.x - me.x, ent.y - me.y) < 900) ent.placeFar(me, 2600); }
   // who stands where
-  if (!st.ossieGone) npc(g, 'ossie', { kind: 'ossie', x: PL['@ossie'].x, y: PL['@ossie'].y + 0.28 /* his boots on the deck */, set: { hold: !st.ossieDive, dry: !st.ossieDive } }); else npcGone(g, 'ossie');
+  if (!st.ossieGone) npc(g, 'ossie', { kind: 'ossie', x: PL['@ossie'].x, y: PL['@ossie'].y + 0.16 /* his boots on the deck, behind the bulwark's rail (8.3.7: they hung over the hull's side) */, set: { hold: !st.ossieDive, dry: !st.ossieDive } }); else npcGone(g, 'ossie');
   if (!st.finnGone && !st.finnWith) npc(g, 'finn', { kind: 'finn', x: PL['@finn'].x, y: PL['@finn'].y, set: { hold: true, tx: PL['@finn'].x, ty: PL['@finn'].y } }); else if (st.finnGone) npcGone(g, 'finn');
   if (!st.margaretGone && !st.cageT) npc(g, 'margaret', { kind: 'margaret', x: PL['@margaret'].x, y: PL['@margaret'].y, face: -1, set: { hold: true } });
   npc(g, 'june', { kind: 'june', x: PL['@june'].x, y: g.world.floorAt(PL['@june'].x) - 0.86, face: -1, set: { hold: true, dry: true } }); /* (8.3.3) she has a body now, standing by her door */
@@ -177,7 +182,7 @@ export function originsTick(g, P, m, st, dt, A) {
   if (ev === 'caveGood' && !st.robbed && near('cave') && !st.caveT) { st.caveT = 1; npc(g, 'ellis', { kind: 'ellis', x: PL.cave.x - 4, y: PL.cave.y + 1, lamp: true, set: { hold: true } });
     A.talk(SCENES.caveGood, () => { st.stone = true; A.gain('stone'); setTimeout(() => A.talk(SCENES.caveRob, () => { st.stone = false; st.robbed = true; npcGone(g, 'ellis'); A.die('Robbed'); A.save(); }), 2600); }); }
   // the cage, if he sold it
-  if (ev === 'cageMargaret' && !st.cageDropped) { st.cageT = st.cageT || 0.01; const n = npc(g, 'margaret', { kind: 'margaret', x: PL.cage.x, y: PL.cage.y, set: { hold: true, x: PL.cage.x, y: PL.cage.y + (st.cageFall || 0) } });
+  if (ev === 'cageMargaret' && !st.cageDropped) { st.cageT = st.cageT || 0.01; const n = npc(g, 'margaret', { kind: 'margaret', x: PL.cage.x, y: PL.cage.y, set: { hold: true, noRound: true /* (8.3.7) she was swimming for her hut's pots inside the cage, which laid her flat: here she stands */, go: false, work: 0, x: PL.cage.x, y: PL.cage.y + (st.cageFall || 0) } });
     if (near('cage') && !st.cageTalk) { st.cageTalk = true; A.talk(SCENES.cage, () => { st.cageGo = true; }); }
     if (st.cageGo) { st.cageFall = (st.cageFall || 0) + dt * (4 + (st.cageFall || 0) * 1.4); if (st.cageFall > 160) { st.cageDropped = true; st.margaretGone = true; st.cageFall = 0; st.cageGo = false; npcGone(g, 'margaret'); A.save(); } } }
   if (ev === 'caveDark' && !st.caged) {
@@ -214,13 +219,13 @@ const steel = (ctx, x, y, w, h, a = '#3a4444', b = '#1c2424') => { const gr = ct
 function person(R, g, ctx, S, Sy, ppm, t, n, amb) {
   const L = lookFor(n), was = DIVER_LOOK, still = n.hold && !n.go && !n.dry; ctx.save(); ctx.translate(S(n.x), Sy(n.y)); ctx.scale(n.face || 1, 1);
   ctx.rotate(n.dry ? -Math.PI / 2 /* (8.3.3) stood up, as the diver is on deck */ : still ? -1.32 + Math.sin(t * 0.7 + n.x) * 0.04 /* waiting: upright in the water, swaying a little */ : n.ang || 0); ctx.scale(1, L.w || 1); /* build: across the body */
-  const gear = { kind: 'none', tier: 0, t, suit: L.suit || 'wet', bag: [], noTank: !!n.dry, noMask: !!n.dry, land: !!n.dry, helmet: n.dry ? null : L.helmet || null, tankLook: L.tank || null, finLook: L.fin || null }; if (n.dry) gear.walk = n.go ? n.kick || 0 : 0;
+  const gear = { kind: 'none', tier: 0, t, suit: L.suit || 'wet', bag: [], noTank: !!n.dry, noMask: !!n.dry, land: !!n.dry, helmet: n.dry ? null : L.helmet || null, tankLook: L.tank || null, finLook: L.fin || null }; if (n.dry) gear.walk = n.walkK || 0; /* (8.3.7) the walk's strength; its phase is n.step */
   // (8.3.2) a hand lifted to him when he comes up (the arm up past the head, the forearm going to and fro), or both busy at something in front of them
-  const stood = still || (n.dry && !n.go);
+  const stood = still || (n.dry && !(n.walkK > 0.12));
   if (stood && n.waveT > 0) { const k = Math.min(1, n.waveT / 0.3, (1.7 - Math.min(1.7, n.waveT)) / 0.3 + 0.2); gear.armPose = { upA: Math.PI - 0.5 + (0.75 - (Math.PI - 0.5)) * k, foreA: Math.PI - 0.22 + (0.35 + Math.sin(t * 7) * 0.42 - (Math.PI - 0.22)) * k }; }
   else if (stood && n.work) gear.armPose = { upA: 1.45 + Math.sin(t * 1.3 + n.x) * 0.1, foreA: 0.75 + Math.sin(t * 3.1 + n.x) * 0.3 };
   setDiverLook(L.look || null);
-  try { drawEarl(ctx, (n.dry ? 1.7 : EARL_SIZE) * (L.h || 1) * ppm, n.kick || 0, n.hold && !n.go ? 0 : clamp((n.v || 0) / 3, 0, 1), n.lamp ? 'rgba(232,226,200,0.9)' : null, amb, gear); } catch (err) { /* a look the body cannot wear: skipped */ }
+  try { drawEarl(ctx, (n.dry ? 1.7 : EARL_SIZE) * (L.h || 1) * ppm, n.dry ? n.step || 0 : n.kick || 0, n.hold && !n.go ? 0 : clamp((n.v || 0) / 3, 0, 1), n.lamp ? 'rgba(232,226,200,0.9)' : null, amb, gear); } catch (err) { /* a look the body cannot wear: skipped */ }
   setDiverLook(was); ctx.restore();
 }
 export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
@@ -295,14 +300,34 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
   // the village and the Listeners' tents, on the island
   // (8.2.2) the village and the Listener's tent on the island, painted (origins_art.js villageArt, tentArt); the aerial is a wire from the tent's pole to the low hut's roof
   if (inView(ISLE.top0 + 3, -3, 40)) { const k = m / ART_PPM, gy = Y(W.floorAt(JUNE_X)), im = villageArt(), vx = X(JUNE_X - VILLAGE.cx - 0.25), vy = gy - VILLAGE.ground * m + m * 0.05, tn = tentArt(), ty = Y(W.floorAt(TENT_X)) + m * 0.04, tx = X(TENT_X - TENT.cx);
+    // (8.3.7, owner: "one of them looks like it's protruding from the beach") the pictures are cut off at the real sand, so
+    // posts and steps go into it wherever the dune slopes; then drift lies against their feet and their shade on the sand
+    const x0w = JUNE_X - VILLAGE.cx - 0.6, x1w = TENT_X - TENT.cx + TENT.w + 0.4;
+    ctx.save(); ctx.beginPath(); ctx.moveTo(X(x0w), -10); for (let wx = x0w; wx <= x1w + 0.01; wx += 0.1) ctx.lineTo(X(wx), Y(W.floorAt(wx) - 0.012)); ctx.lineTo(X(x1w), -10); ctx.closePath(); ctx.clip();
     ctx.drawImage(im, vx, vy, im.width * k, im.height * k);
     ctx.strokeStyle = 'rgba(26,24,20,0.85)'; ctx.lineWidth = Math.max(1, m * 0.012); ctx.beginPath(); ctx.moveTo(tx + TENT.peak[0] * m, ty - (TENT.h - TENT.peak[1] + 0.2) * m); ctx.quadraticCurveTo((tx + TENT.peak[0] * m + vx + VILLAGE.ridge3[0] * m) / 2, ty - (TENT.h - 0.6) * m, vx + VILLAGE.ridge3[0] * m, vy + VILLAGE.ridge3[1] * m); ctx.stroke();
-    ctx.drawImage(tn, tx, ty - TENT.h * m, tn.width * k, tn.height * k); }
+    ctx.drawImage(tn, tx, ty - TENT.h * m, tn.width * k, tn.height * k); ctx.restore();
+    { const sand = ctx.createLinearGradient(0, Y(-1.7), 0, Y(0) + m * 0.3); sand.addColorStop(0, '#d6c49a'); sand.addColorStop(0.7, '#c8b286'); sand.addColorStop(0.88, '#a8916a'); sand.addColorStop(1, '#8a7656'); /* the dry sand's own colours (render.js) */
+      for (const [a, b, al] of [[0.42, 2.67, 0.2], [3.42, 5.92, 0.22], [6.3, 8.4, 0.18]]) { const xa = JUNE_X - VILLAGE.cx - 0.25 + a, xb = JUNE_X - VILLAGE.cx - 0.25 + b; ctx.fillStyle = `rgba(30,24,14,${al})`; ctx.beginPath(); ctx.moveTo(X(xa - 0.1), Y(W.floorAt(xa - 0.1))); for (let wx = xa; wx <= xb + 0.2; wx += 0.2) ctx.lineTo(X(wx), Y(W.floorAt(wx) - 0.01)); for (let wx = xb + 0.2; wx >= xa - 0.1; wx -= 0.2) ctx.lineTo(X(wx), Y(W.floorAt(wx) + 0.05 + 0.09 * Math.sin((wx - xa + 0.1) / (xb - xa + 0.3) * Math.PI))); ctx.closePath(); ctx.fill(); } /* each hut's shade lying on the sand under it */
+      let sd = 77; const rr = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+      for (let i = 0; i < 26; i++) { const wx = x0w + 0.8 + rr() * (x1w - x0w - 1.2), wd = 0.16 + rr() * 0.34, hh = 0.025 + rr() * 0.05, fy = W.floorAt(wx), sl = (W.floorAt(wx + 0.2) - W.floorAt(wx - 0.2)) / 0.4; ctx.save(); ctx.translate(X(wx), Y(fy + 0.012)); ctx.rotate(Math.atan(sl)); ctx.fillStyle = sand; ctx.beginPath(); ctx.moveTo(-wd * m, 0); ctx.bezierCurveTo(-wd * 0.5 * m, -hh * 0.4 * m, -wd * 0.2 * m, -hh * m, wd * 0.1 * m, -hh * m); ctx.bezierCurveTo(wd * 0.5 * m, -hh * m, wd * 0.7 * m, -hh * 0.3 * m, wd * m, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(96,78,48,0.16)'; ctx.fill(); ctx.strokeStyle = 'rgba(244,234,204,0.22)'; ctx.lineWidth = Math.max(0.6, m * 0.008); ctx.beginPath(); ctx.moveTo(-wd * 0.6 * m, -hh * 0.5 * m); ctx.quadraticCurveTo(-wd * 0.1 * m, -hh * 1.04 * m, wd * 0.4 * m, -hh * 0.86 * m); ctx.stroke(); ctx.restore(); } } /* sand drifted up against posts, steps and cloth: low, lopsided, a lit edge on top */
+    }
   // (8.3.3) Finn's umbilical, behind him: from the bell's side to his back, sagging
-  { const n = g.npcs && g.npcs.get('finn'), home = PL['@finn']; if (n && home && n.hold && !n.dry && inView(n.x, n.y, 14)) { const f = n.face || 1, bx = home.x - 0.55, by = home.y - 2.3, hx = n.x - f * 0.22, hy = n.y - 0.55; ctx.save(); ctx.lineCap = 'round'; const sag = 0.5 + Math.hypot(bx - hx, by - hy) * 0.22, cx = (bx + hx) / 2, cy = Math.max(by, hy) + sag + Math.sin(t * 0.6) * 0.06;
-      for (const [wd, col] of [[0.05, 'rgba(14,16,15,0.9)'], [0.018, 'rgba(120,96,62,0.5)']]) { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, wd * m); ctx.beginPath(); ctx.moveTo(X(bx), Y(by)); ctx.quadraticCurveTo(X(cx), Y(cy), X(hx), Y(hy)); ctx.stroke(); } ctx.restore(); } }
+  // (8.3.7, owner: "not attached to him... doesn't move like a real rope. It should be wiggly") the hose is a chain of twenty
+  // short lengths pinned to the bell and to the fitting on his cylinder's top: it hangs with slack, the swell works along
+  // it, it trails and whips a little after him when he moves, and settles. Drawn behind him; its fitting over him.
+  { const n = g.npcs && g.npcs.get('finn'), home = PL['@finn']; if (n && home && n.hold && !n.dry && inView(n.x, n.y, 16)) { const f = n.face || 1, bx = home.x - 0.55, by = home.y - 2.3, up = n.go ? 0 : 1, hx = n.x - f * (up ? 0.3 : 0.12), hy = n.y - (up ? 0.42 : 0.3) /* the cylinder's top: behind him when he stands in the water, over his back when he swims */, N = 20, seg = 3.6 / N;
+      let H = n.hose; if (!H || H.length !== N + 1 || Math.hypot(H[N].x - hx, H[N].y - hy) > 3) { H = n.hose = []; for (let i = 0; i <= N; i++) { const k = i / N; H.push({ x: bx + (hx - bx) * k, y: by + (hy - by) * k + Math.sin(k * Math.PI) * 1.1, px: 0, py: 0 }); H[i].px = H[i].x; H[i].py = H[i].y; } n.hoseT = t; }
+      const dt = Math.min(0.034, Math.max(0, t - (n.hoseT || t))); n.hoseT = t;
+      if (dt > 0) { for (let i = 1; i < N; i++) { const q = H[i], vx = (q.x - q.px) * 0.94, vy = (q.y - q.py) * 0.94; q.px = q.x; q.py = q.y; q.x += vx + (0.22 * Math.sin(t * 0.8 + i * 0.55) + 0.1 * Math.sin(t * 2.1 - i * 0.9)) * dt * dt; q.y += vy + (0.3 + 0.16 * Math.sin(t * 1.1 + i * 0.7)) * dt * dt; } /* a little heavier than the water, the swell along it */
+        for (let it = 0; it < 8; it++) { H[0].x = bx; H[0].y = by; H[N].x = hx; H[N].y = hy; for (let i = 0; i < N; i++) { const a = H[i], b = H[i + 1], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6, df = (d - seg) / d * 0.5, wa = i === 0 ? 0 : 1, wb = i === N - 1 ? 0 : 1, ws = wa + wb || 1; a.x += dx * df * 2 * wa / ws; a.y += dy * df * 2 * wa / ws; b.x -= dx * df * 2 * wb / ws; b.y -= dy * df * 2 * wb / ws; }
+          for (let i = 0; i < N - 1; i++) { const a = H[i], b = H[i + 2], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6, lo = seg * 1.82; if (d < lo) { const df = (d - lo) / d * 0.5, wa = i === 0 ? 0 : 1, wb = i === N - 2 ? 0 : 1; a.x += dx * df * wa; a.y += dy * df * wa; b.x -= dx * df * wb; b.y -= dy * df * wb; } } /* a hose is stiff: it will not fold sharper than a hand's width, so it lies in loops, never kinks */ } }
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (const [wd, col, off] of [[0.055, 'rgba(12,14,13,0.92)', 0], [0.016, 'rgba(126,102,66,0.5)', -0.012]]) { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, wd * m); ctx.beginPath(); ctx.moveTo(X(H[0].x), Y(H[0].y + off)); for (let i = 1; i < N; i++) ctx.quadraticCurveTo(X(H[i].x), Y(H[i].y + off), X((H[i].x + H[i + 1].x) / 2), Y((H[i].y + H[i + 1].y) / 2 + off)); ctx.lineTo(X(H[N].x), Y(H[N].y + off)); ctx.stroke(); }
+      ctx.restore(); } }
   // the divers
   if (g.npcs) for (const n of g.npcs.values()) if (inView(n.x, n.y, 12)) person(R, g, ctx, S, Sy, ppm, t, n, amb);
+  { const n = g.npcs && g.npcs.get('finn'); if (n && n.hose && n.hold && !n.dry && inView(n.x, n.y, 12)) { const q = n.hose[n.hose.length - 1], q2 = n.hose[n.hose.length - 2], a = Math.atan2(Y(q2.y) - Y(q.y), X(q2.x) - X(q.x)); ctx.save(); ctx.translate(X(q.x), Y(q.y)); ctx.rotate(a); ctx.fillStyle = '#0e100f'; ctx.fillRect(-0.03 * m, -0.04 * m, 0.13 * m, 0.08 * m); ctx.fillStyle = '#5c6660'; ctx.fillRect(-0.045 * m, -0.05 * m, 0.045 * m, 0.1 * m); ctx.fillStyle = 'rgba(214,222,210,0.4)'; ctx.fillRect(-0.045 * m, -0.05 * m, 0.045 * m, 0.02 * m); ctx.restore(); } } /* (8.3.7) the hose's fitting on his cylinder, over him: a steel nut and the hose's cuff, so it is seen to be joined to him */
   cageAt(true);
   // (8.3.3, owner: "a cool tool attached to him... sparks, just when you're welding") Finn's work on the bell's frame: he is on
   // an umbilical from the bell, and at his working spots he burns a rod against the steel. After the owner's three photographs
@@ -315,7 +340,9 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
         if (on) { light(wx, wy, 3.2, [214, 228, 255], 0.5 * fl);
           ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(px, py, 0, px, py, 0.22 * m); gl.addColorStop(0, `rgba(235,242,255,${(0.9 * fl).toFixed(2)})`); gl.addColorStop(0.25, `rgba(190,210,255,${(0.35 * fl).toFixed(2)})`); gl.addColorStop(1, 'rgba(190,210,255,0)'); ctx.fillStyle = gl; ctx.fillRect(px - 0.22 * m, py - 0.22 * m, 0.44 * m, 0.44 * m);
           ctx.strokeStyle = `rgba(245,248,255,${(0.85 * fl).toFixed(2)})`; for (let i = 0; i < 6; i++) { const a = i * 1.047 + Math.floor(t * 18) * 0.7, r1 = (0.05 + 0.09 * ((Math.sin(i * 12.9 + Math.floor(t * 18)) + 1) / 2)) * m; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(a) * r1, py + Math.sin(a) * r1); ctx.stroke(); } /* the short star, changing eighteen times a second */
-          for (let i = 0; i < 9; i++) { const ph = (t * 1.7 + i * 0.137) % 1, sd = Math.sin(i * 78.2 + Math.floor(t * 1.7 + i * 0.137) * 9.1), vx = (sd * 0.5 - f * 0.25) * 0.5, sx = wx + vx * ph, sy = wy + 0.1 * ph + 0.55 * ph * ph, a2 = (1 - ph) * (1 - ph) * 0.9, ln = 0.05 * (1 - ph * 0.6); ctx.strokeStyle = `rgba(${255},${Math.round(190 - 90 * ph)},${Math.round(120 - 90 * ph)},${a2.toFixed(2)})`; ctx.lineWidth = Math.max(0.6, 0.012 * m * (1 - ph)); ctx.beginPath(); ctx.moveTo(X(sx), Y(sy)); ctx.lineTo(X(sx - vx * ln), Y(sy - (0.1 + 1.1 * ph) * ln)); ctx.stroke(); } /* sparks: slivers falling and going out */
+          for (let i = 0; i < 15; i++) { const hot = i % 5 === 0, sp = hot ? 1.25 : 1.7, ph = (t * sp + i * 0.137) % 1, sd = Math.sin(i * 78.2 + Math.floor(t * sp + i * 0.137) * 9.1), vx = (sd * 0.5 - f * 0.25) * (hot ? 0.9 : 0.6), sx = wx + vx * ph, sy = wy + 0.14 * ph + (hot ? 1.0 : 0.7) * ph * ph, a2 = (1 - ph) * (1 - ph * 0.6) * (hot ? 1 : 0.85), ln = (hot ? 0.24 : 0.14) * (1 - ph * 0.5), dy = 0.14 + (hot ? 2.0 : 1.4) * ph; ctx.lineCap = 'round';
+            ctx.strokeStyle = `rgba(255,${Math.round(196 - 96 * ph)},${Math.round(124 - 94 * ph)},${a2.toFixed(2)})`; ctx.lineWidth = Math.max(0.9, (hot ? 0.04 : 0.026) * m * (1 - ph * 0.7)); ctx.beginPath(); ctx.moveTo(X(sx), Y(sy)); ctx.lineTo(X(sx - vx * ln), Y(sy - dy * ln)); ctx.stroke();
+            if (hot && ph < 0.6) { ctx.strokeStyle = `rgba(255,250,236,${(a2 * 0.9).toFixed(2)})`; ctx.lineWidth = Math.max(0.6, 0.014 * m); ctx.beginPath(); ctx.moveTo(X(sx), Y(sy)); ctx.lineTo(X(sx - vx * ln * 0.5), Y(sy - dy * ln * 0.5)); ctx.stroke(); } } /* (8.3.7, owner: "a bit bigger") sparks: more of them, longer, falling about a metre; every fifth is a hot one, thrown wider, with a white core while it is young. Still slivers */
           ctx.globalCompositeOperation = 'source-over'; }
         for (let i = 0; i < 7; i++) { const ph = (t * 0.55 + i / 7) % 1, bxx = wx + Math.sin(ph * 9 + i * 2.1) * 0.06 * (0.4 + ph), byy = wy - 0.1 - ph * 1.9, rr = (0.012 + 0.02 * ((i * 37) % 5) / 5) * (0.6 + ph) * m, a2 = Math.min(1, ph * 5) * (1 - ph) * 0.5; ctx.strokeStyle = `rgba(200,214,216,${a2.toFixed(2)})`; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(X(bxx), Y(byy), Math.max(0.8, rr), 0, TAU); ctx.stroke(); } /* the gas going straight up */ }
       ctx.restore(); } }

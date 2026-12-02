@@ -1625,3 +1625,11 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - 8.3.6, owner: "you use a lot of commas... don't overuse these things... think about how often a player would come
   across these". Done again from the 8.3.4 text: 49 lines changed, 28 of them split in two plates, one new "...";
   the rest left as they were. The old rule "commas before full stops" is gone.
+
+## 8.3.7: huts bedded in the sand, Ossie and June walk, Finn's hose
+- Owner: the huts "look like they're just protruding outward from the beach. Maybe have stilts... or draw some of them
+  behind the sand"; "walking shouldn't be that hard... look at how we're making the player walk"; sparks "a bit
+  bigger"; and of Finn at the bell: "his hair isn't yellow... the rope... not attached to him... should be wiggly".
+- The dry walk had `gear.walk` fed the stride's phase where it wants the stride's strength, which is why it never
+  looked right. Margaret lay flat in the cage because her round kept sending her to her pots at the hut (`noRound`).
+- The hose was one fixed curve ending beside his waist.

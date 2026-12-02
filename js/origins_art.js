@@ -451,7 +451,7 @@ export function shelfArt(kind) {
 // rust running down the troughs; doors of three planks on a Z brace. Left: a net shed (a net and floats hung on its
 // wall). Middle: June's (a stovepipe, a lit window, a slate door, an oar). Right: a low hut patched with tin, its roof
 // held down with stones. 9.4 m by 4.6 m at 110 px a metre; the sand is VILLAGE.ground down, the middle house at cx.
-export const VILLAGE = { w: 9.4, h: 4.6, cx: 4.7, ground: 4.3, ridge3: [7.3, 1.98] };
+export const VILLAGE = { w: 9.4, h: 5.0, cx: 4.7, ground: 4.3, ridge3: [7.3, 1.98] }; /* (8.3.7) 0.7 m of post below the ground line: the huts stand on stilts driven into the sand, and the game cuts the picture off at the real sand (origins.js) */
 export function villageArt() {
   const V = VILLAGE, P = ART_PPM;
   return once('village', V.w * P, V.h * P, (x) => { const r = rng(1213), gy = V.ground * P, T = tubeOf(x);
@@ -471,8 +471,8 @@ export function villageArt() {
       x.save(); x.beginPath(); x.rect(dx, dy, w2, dh); x.clip(); for (let i = 0; i < 30; i++) { x.fillStyle = `rgba(${r() < 0.6 ? '150,140,118' : '20,16,12'},${0.14 + r() * 0.2})`; blot(x, r, dx + r() * w2, dy + r() * dh, 1.5 + r() * 5, 4); } x.restore(); /* its paint flaked to the wood */
       x.fillStyle = 'rgba(14,12,10,0.5)'; x.fillRect(dx, dy + dh * 0.16, w2, 5); x.fillRect(dx, dy + dh * 0.78, w2, 5); x.save(); x.translate(dx, dy + dh * 0.78); x.rotate(-Math.atan2(dh * 0.62, w2)); x.fillRect(0, 0, Math.hypot(dh * 0.62, w2), 5); x.restore();
       x.strokeStyle = '#b0a888'; x.lineWidth = 1.6; x.beginPath(); x.arc(dx + w2 - 7, dy + dh * 0.5, 4, 0, Math.PI); x.stroke(); };
-    const posts = (bx, bw, top, n) => { x.fillStyle = 'rgba(8,8,6,0.72)'; x.fillRect(bx + 4, top, bw - 8, gy - top); for (let i = 0; i < n; i++) { const px = bx + 6 + i * (bw - 22) / (n - 1), g = x.createLinearGradient(px, 0, px + 12, 0); g.addColorStop(0, '#6e6450'); g.addColorStop(1, '#2a241a'); x.fillStyle = g; x.fillRect(px, top - 2, 11, gy - top + 5); x.fillStyle = 'rgba(40,50,30,0.5)'; x.fillRect(px, gy - 8, 11, 10); } x.fillStyle = '#3c3428'; x.fillRect(bx - 4, top - 6, bw + 8, 8); x.fillStyle = 'rgba(232,224,200,0.2)'; x.fillRect(bx - 4, top - 6, bw + 8, 1.5); };
-    const steps = (sx, top, n) => { for (let i = 0; i < n; i++) { const yy = top + (gy - top) * (i + 0.6) / n; x.fillStyle = '#74684e'; x.fillRect(sx - 4 - i * 5, yy, P * 0.5 + i * 10, 5); x.fillStyle = 'rgba(10,8,6,0.5)'; x.fillRect(sx - 4 - i * 5, yy + 5, P * 0.5 + i * 10, 3); } };
+    const posts = (bx, bw, top, n) => { const deep = gy + P * 0.66; x.fillStyle = 'rgba(8,8,6,0.72)'; x.fillRect(bx + 4, top, bw - 8, deep - top); for (let i = 0; i < n; i++) { const px = bx + 6 + i * (bw - 22) / (n - 1), g = x.createLinearGradient(px, 0, px + 12, 0); g.addColorStop(0, '#6e6450'); g.addColorStop(1, '#2a241a'); x.fillStyle = g; x.fillRect(px, top - 2, 11, deep - top + 2); x.fillStyle = 'rgba(40,50,30,0.5)'; x.fillRect(px, gy - 8, 11, deep - gy + 8); } /* (8.3.7) the posts go on down past the ground line, damp and green where the sand will be */ x.fillStyle = '#3c3428'; x.fillRect(bx - 4, top - 6, bw + 8, 8); x.fillStyle = 'rgba(232,224,200,0.2)'; x.fillRect(bx - 4, top - 6, bw + 8, 1.5); };
+    const steps = (sx, top, n0) => { const n = n0 + 2; for (let i = 0; i < n; i++) { const yy = top + (gy - top) * (i + 0.6) / n0; x.fillStyle = '#74684e'; x.fillRect(sx - 4 - i * 5, yy, P * 0.5 + i * 10, 5); x.fillStyle = 'rgba(10,8,6,0.5)'; x.fillRect(sx - 4 - i * 5, yy + 5, P * 0.5 + i * 10, 3); } };
     // --- left: the net shed
     { const bx = P * 0.42, bw = P * 2.25, top = gy - P * 0.34, by = top - P * 1.85; posts(bx, bw, top, 3); wall(bx, by, bw, P * 1.85, [122, 112, 92]); door(bx + P * 1.36, top - P * 1.5, P * 0.62, P * 1.5, [104, 96, 78], 0.3); steps(bx + P * 1.42, top, 2);
       // the net hung on the wall from two pegs, sagging, its floats along the head rope
