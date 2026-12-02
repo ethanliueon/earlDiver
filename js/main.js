@@ -2580,7 +2580,7 @@ function converse(beats, done) {
     else if (i >= B.length) acts = [['Go on', next]];
     const id = WHO[who] || who, W = PEOPLE[id] || { name: '' };
     { const at = id !== 'y' && g.world ? giverPlace(g.world, id) : null; g.talkWho = { id, name: W.name, at: at ? { x: at.x, y: at.y - 1.6 } : null }; } /* (8.3.0) their name is written over them in the water while they talk */
-    ui.storyTalk({ who: W.name, dave: id === 'dave', portrait: PORTRAIT[id] ? `assets/people/${PORTRAIT[id]}.png` : null, lines, end: acts.length === 1 ? acts[0] : null, choice: acts.length > 1 ? acts : null });
+    ui.storyTalk({ who: W.name, dave: id === 'dave', portrait: PORTRAIT[id] ? `assets/people/talk/${PORTRAIT[id]}.png` : null /* (8.3.1) the cast as seen down there (tools/grade_people.py) */, lines, end: acts.length === 1 ? acts[0] : null, choice: acts.length > 1 ? acts : null });
   };
   next();
 }
