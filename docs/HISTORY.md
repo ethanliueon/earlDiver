@@ -1586,3 +1586,16 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   through only in long stretches.
 - The note: tide marks dropped in 8.3.0; now painted from his photograph, handwriting drawn stroke by stroke.
 
+## 8.3.2: every line read one by one; people at work; a talk holds the sea
+- Owner: "think about every single dialogue... if it's what a real person would say. Too many commas... Have them have
+  their personalities... Some people might change throughout the story." 120 of the 335 spoken lines rewritten by hand,
+  each person given their own way of talking and an arc (docs/ORIGINS_VOICE.md, "Who talks how"). The old rule "commas
+  before full stops, for everyone" is gone: it made everybody one dry voice. docs/ORIGINS_SCRIPT.md is behind the game's
+  lines (js/story.js is the truth).
+- Owner: "they shouldn't be in one area... turning towards the player... waving... the camera could zoom into them...
+  the world can pause behind them... Finn could be working on his diving bell." Built as rounds of a few spots about
+  each waiting person's place, a greeting when he comes near, the view leaning in on a talk and the sea held behind it.
+  Finn's first round crossed the bell (he swam through the picture) and the mark stayed behind at his empty spot: his
+  spots moved outside the frame and the mark follows whoever it is over. Margaret's ground slopes, so her spots keep a
+  height over the sand.
+

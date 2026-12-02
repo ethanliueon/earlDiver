@@ -468,7 +468,10 @@ export class Renderer {
     // while its name shows, and eases back out, over two and a half seconds; never a snap
     let ob = 0; { const O = g.obsFx; if (O) { O.t += dt; if (O.t > 2.5 || (O.c && O.c.dead)) g.obsFx = null; else ob = smoothstep(0, 0.6, O.t) * (1 - smoothstep(1.7, 2.5, O.t)); } } this.obsK = ob;
     const obZ = g.obsFx && g.obsFx.c ? clamp(0.9 / Math.max(0.05, g.obsFx.c.len || 1), 1.2, 2.2) : 1.2; // (7.14.1) closer for a small animal (up to 2.2 times), so it is seen, a fifth closer for a large one
-    const wantV = targetView * (1 - 0.1 * lk) * (1 - 0.3 * this.grabK) * (1 - (1 - 1 / obZ) * ob); this.viewW = lerp(this.viewW, wantV, 1 - Math.exp(-dt * 1.2)); this.zoomTarget = this.W / wantV;
+    // (8.3.2, owner: "the camera could zoom into them talking") a talk draws the view in by an eighth and leans it toward whoever
+    // speaks, with the pair lifted clear of the talk plate at the screen's foot; eased both ways like every other move here
+    const tw = g.talkWho, tkAt = tw ? ((g.npcs && [...g.npcs.values()].find((q) => (q.id === tw.id || q.kind === tw.id) && !q.dry)) || tw.at) : null; this.talkK = lerp(this.talkK || 0, tkAt && g.mode === 'play' ? 1 : 0, 1 - Math.exp(-dt * 1.6)); if (tkAt) this.talkAt = { x: tkAt.x, y: tkAt.y };
+    const wantV = targetView * (1 - 0.1 * lk) * (1 - 0.3 * this.grabK) * (1 - (1 - 1 / obZ) * ob) * (1 - 0.125 * this.talkK); this.viewW = lerp(this.viewW, wantV, 1 - Math.exp(-dt * 1.2)); this.zoomTarget = this.W / wantV;
     if (Math.abs(this.viewW - wantV) < 0.01) this.viewW = wantV;
     // (7.4.0, owner) home on the autopilot: the view eases in and back out once, over a second and a half
     const hf = g.homeFx, hk = hf && hf.t < 1.5 ? Math.sin(Math.PI * hf.t / 1.5) : 0;
@@ -492,6 +495,7 @@ export class Renderer {
     if (g.mode === 'menu') { const T = g.time - (g.menuT0 ?? g.time), k = smoothstep(6, 62, T); tx = BOAT.x - 7 + Math.sin(g.time * 0.05) * 3 + k * 10; ty = lerp(5.5, 78, k); }
     if (g.helm) { tx = BOAT.x + 3 * Math.cos(BOAT.yaw || 0) + clamp(g.boatV || 0, -5, 5) * 1.6; ty = -2.5; } // at the wheel: the whole Margaret and the sub in her cradle, looking a little ahead the way she goes
     if (lk > 0 && g.legend && g.legend.c) { const q = 0.35 * lk; tx = lerp(tx, g.legend.c.x, q); ty = lerp(ty, g.legend.c.y, q); this.legendAt = g.legend.c; }
+    if (this.talkK > 0.002 && this.talkAt && Math.hypot(this.talkAt.x - e.x, this.talkAt.y - e.y) < 14) { const q = 0.5 * this.talkK; tx = lerp(tx, this.talkAt.x, q); ty = lerp(ty, this.talkAt.y, q) + cam.h * 0.13 * this.talkK; }
     if (ob > 0 && g.obsFx) { const O = g.obsFx, ox = O.c ? O.c.x : O.x, oy = O.c ? O.c.y : O.y, q = 0.55 * ob; tx = lerp(tx, ox, q); ty = lerp(ty, oy, q); }
     // (7.9.1, owner) the view leans toward the water: by the floor or a wall the ground never fills more than about a fifth
     // of the screen (it showed half of it, a big cut through the seabed). Up: the view is kept high enough that the floor

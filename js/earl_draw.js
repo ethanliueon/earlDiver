@@ -375,7 +375,7 @@ export function drawEarl(ctx, L, kick, moving, lampCol, rim, gear) {
       pull = sw < 0.12 ? sw / 0.12 : 1 - (sw - 0.12) / 0.88;
     }
   }
-  if (gear && gear.kind === 'none') { pose = null; }
+  if (gear && gear.kind === 'none') { pose = gear.armPose || null; } /* (8.3.2) a story diver's own gesture (a wave, hands at work): origins.js person */
   const hand = arm(0, true, pose);
   let tip = null;
   if (gear && gear.kind !== 'none') {

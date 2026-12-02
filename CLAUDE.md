@@ -353,6 +353,17 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   veil (render.js veilFor), a little thicker, kept per depth band; their lamps are at 85 %. Nothing in the story is drawn
   at full contrast at depth.
   own drawing.
+- **Every line is somebody's own** (8.3.2, owner; docs/ORIGINS_VOICE.md "Who talks how"): each person punctuates and
+  talks their own way and changes over the story (Kade warm and loud until he is not, Finn eager then frightened,
+  Margaret short and dry, Pryce flustered, Dave loud, Ossie cheerful). Exclamation marks are allowed where that person
+  would shout. A line is judged one at a time, read aloud; never rewritten by a script or a rule applied to all.
+- **People who wait have something to do** (8.3.2, owner; origins.js ROUND, roundStep): Finn works round the bell
+  (always outside its frame), Margaret at her pots and slate, Pryce along the deck's glass; a few metres at most, hands
+  busy at the working spots (earl_draw.js takes `gear.armPose`). When he comes within 6.5 m they come back to their
+  spot, turn to him and lift a hand. The mark goes about with them.
+- **A talk holds the sea** (8.3.2): animals, dangers and his air stand still (`g.frozen`, lessonHold) while people, water
+  and snow go on; the view comes in an eighth and leans halfway to the speaker, the pair lifted clear of the plate
+  (render.js talkK).
 - Tests: the scratchpad's lab/story.cjs plays the whole quest by `window.__earl` (main, claim, place, quest, gun,
   storyAt); arguments: root, shot prefix, good|dark.
 - **Status effects are on the health bar only** (hud_plate.js statusFx; no words or symbols): poison green with bubbles

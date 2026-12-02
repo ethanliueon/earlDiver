@@ -1283,7 +1283,7 @@ function lessonHold(on) { // the dive held: air, the animals aboard, the sea's c
   else { g.lessonHold = null; }
 }
 function lessons() {
-  const P = profile, e = g.earl, sub = g.sub; g.frozen = !!g.tutFocus; if (g.tutFocus) { lessonHold(true); g.lessonHold.tut = 1; } else if (g.lessonHold && g.lessonHold.tut) g.lessonHold = null; /* (7.6.82) the first fish's moments hold the sea and his air */ g.lesson = null; g.questHint = null; g.airCallout = false; g.trawlOnly = null; if (P && P.tut !== 'on') g.tutVig = 0;
+  const P = profile, e = g.earl, sub = g.sub; const talkHold = ui.storyTalkOpen(); /* (8.3.2, owner: "the world can pause behind them") while somebody talks the sea's animals, its dangers and his air are held; the people, the water and the snow go on */ g.frozen = !!g.tutFocus || talkHold; if (g.tutFocus) { lessonHold(true); g.lessonHold.tut = 1; } else if (talkHold) { lessonHold(true); g.lessonHold.talk = 1; } else if (g.lessonHold && (g.lessonHold.tut || g.lessonHold.talk)) g.lessonHold = null; /* (7.6.82) the first fish's moments hold the sea and his air */ g.lesson = null; g.questHint = null; g.airCallout = false; g.trawlOnly = null; if (P && P.tut !== 'on') g.tutVig = 0;
   // (7.6.70, owner) the trawl lesson, once begun, owns the net and the screen's edges until it is done, whatever else this
   // frame's lessons do (a notice that returned early used to drop it: the net took anything and closed after 8 s)
   if (P && P.lessonTrawl && P.lessonTrawl !== 'done' && e.inSub && !sub.imploded) { g.tutVig = 1; const J0 = g.lessonJelly; if (J0 && (P.lessonTrawl === 'drop' || P.lessonTrawl === 'tow') && !J0.netted) g.trawlOnly = J0; }
