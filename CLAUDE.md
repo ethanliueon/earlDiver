@@ -284,7 +284,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 ### The story: Origins (8.2.0; docs/ORIGINS_SCRIPT.md, docs/ORIGINS_VOICE.md)
 - **"Origins"** replaces "Margaret's Lost Friend" after the tutorial: 37 steps, one at a time, two endings, about
   17-20 hours with the grind between. The words are js/story.js (STORY, SCENES, PEOPLE), written to the voice rules in
-  docs/ORIGINS_VOICE.md (dry, run-on, commas before full stops, figures for money and depths, no jargon, a
+  docs/ORIGINS_VOICE.md (dry, plain sentences, figures for money and depths, no jargon, a
   ten-year-old can follow it; "he died", never "taken"). The world's own names: the Hunters, the Academy, the
   Listeners, the Station crew, wakelings, the hearstone.
 - **The diver answers** in the story, shortly: one or two replies on the talk plate's own buttons ("...", "*say
@@ -358,9 +358,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   talks their own way and changes over the story (Kade warm and loud until he is not, Finn eager then frightened,
   Margaret short and dry, Pryce flustered, Dave loud, Ossie cheerful). Exclamation marks are allowed where that person
   would shout. A line is judged one at a time, read aloud; never rewritten by a script or a rule applied to all.
-  **A line is spoken, not listed** (8.3.5, owner): three or four clipped full-stop sentences in a row do not sound like
-  anyone; a pause is a comma, a dash or "...", and a line with a turn in it is two plates (two beats by one speaker).
-  Margaret's short ones and Dave's shouts stay short.
+  **A line is spoken, not listed** (8.3.6, owner): most lines are plain sentences of mixed length, each person with
+  their own habit (Margaret full stops, Pryce a fussy semicolon, Dave shouts, Ossie trails off). A line with a turn in
+  it is two plates (two beats by one speaker): the plate is the pause. "..." is kept for a dozen moments in the whole
+  story; commas are not a cure for short sentences. Think how often a player meets a mark before using it again.
 - **People who wait have something to do** (8.3.2, owner; origins.js ROUND, roundStep): Finn works round the bell
   (always outside its frame), Margaret at her pots and slate, Pryce along the deck's glass; a few metres at most, hands
   busy at the working spots (earl_draw.js takes `gear.armPose`). When he comes within 6.5 m they come back to their

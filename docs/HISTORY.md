@@ -1621,5 +1621,7 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 ## 8.3.4-8.3.5: the cage at 666 m; lines that are spoken
 - 8.3.4: the cage hangs at 666 m (owner). Ellis's offer became two plates.
 - 8.3.5, owner: "I feel like you struggle a lot with speaking... has the pauses... or maybe have some dialogues turn to
-  2 boxes". 68 lines that were three or four clipped sentences were rewritten one at a time: joined with commas, a
-  "..." where somebody stops to think, and 30 of them split in two plates where the line turns ("And Ossie's got it.").
+  2 boxes". 68 clipped lines were joined with commas and "...": over-corrected (the "..." became a tic).
+- 8.3.6, owner: "you use a lot of commas... don't overuse these things... think about how often a player would come
+  across these". Done again from the 8.3.4 text: 49 lines changed, 28 of them split in two plates, one new "...";
+  the rest left as they were. The old rule "commas before full stops" is gone.
