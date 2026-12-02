@@ -302,7 +302,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   island's radio and the card for part 2, "The Hunt for Kade" (the second world, a future update).
 - **Not built yet** (docs/BACKLOG.md): the hearstone as a bag item, the crab's helmet, chart marks from people, the map
   opening with the story, rooms inside the Station and the Academy, paintings for Ossie and the crab (they talk on an
-  empty plate), and the hut, barge and domes painted to the cabin's standard (they are plain shapes now).
+  empty plate), a body for June on the island, the Station crew's banded helmets.
 - A level-up never shows over a talk or a card. A speaker with no painting gets the empty plate, never the last face.
 - **The story's places are painted pictures** (8.2.1; js/origins_art.js, each painted once and kept): Margaret's hut is a
   spherical pod in a cradle on skids (the owner's photograph: belt band, round door with a lever, bolted porthole, lamps
@@ -311,6 +311,20 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   diving bell in its tube frame with the stage hung under it, a teal lamp. Rules learnt: growth sits in colonies clipped
   to the thing it grows on, never sprinkled; rust in a few big flaked areas and many specks, never even dots; a frame is
   open members, never a filled silhouette; a thing on a slope is bedded in, never left hanging.
+- **Everything else in the story is painted too** (8.2.2; origins_art.js): the Academy (four glass domes on a trussed
+  deck, a different room in each seen through the panes: specimens, library, dive room, bunks; an entry trunk with its
+  hatch; the ruin is the same frame snapped and bent, the rooms thrown over, Dave's note on the hatch); the cage (welded
+  tube, floats, a chain bridle; its near bars are drawn after the divers so whoever is in it is behind them); the
+  Station's sub No. 7; the island's three shacks and the Listener's tent; and the small things (lantern, recorder,
+  marker, the crab's copper helmet, timber, logbook, boots, spanner, pot and float). No plain boxes are left.
+- **Round the Station the ground is a cliff** (10-30 m down for a metre sideways): a thing left there stands on a shelf
+  off the wall (a steel bracket for what divers put there, a ledge of rock for the crab and the marker), and the place
+  itself moves out onto the shelf (origins.js placesOf `shelf`), so thing, mark and visitor are at one spot. Never place
+  by `floorAt(x)` twice on a wall: half a metre sideways is nine metres of depth. Anything parked beside a wall goes on
+  the open-water side (the sub by the cage was inside the rock).
+- A story step that pays nothing shows no sum. What the story does to him (the robbery, the cage) is not billed
+  (`die(c, 'story')`). Somebody's next line beside them replaces their last. The talk plate's line is fitted again when a
+  first-seen face arrives.
 - **Every story diver is their own person** (origins.js LOOKS): height, build, suit colours from the cast sheet, face in
   a glass helmet, own cylinders and fins; several of a kind differ; one who waits stands upright. Only Kade wears black.
 - The marks over people are the game's red "!" (a job) and a grey "?" (waiting), drawn by drawOrigins.

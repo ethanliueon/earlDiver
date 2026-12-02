@@ -388,7 +388,7 @@ const ui = new UI({
     saveProfile(P); audio.ready && audio.sale(); audio.cue && audio.cue('sale');
     const cards = (r.gift && gift ? [{ kind: 'item', id: r.gift }] : []).concat((r.kit || []).map(([kind, id]) => ({ kind, id }))).map((c) => ({ ...c, how: 'For the quest' }));
     if (cards.length) ui.showGains(cards); // (4.6.0)
-    { if (r.pay < 0) hud.toast(`Paid Margaret ${money(-r.pay)}`, 'note'); else if (!(ui.questTag(`+${money(r.pay)}`))) hud.toast(`Quest done: +${money(r.pay)}`, 'big'); if (r.pearls) hud.pearlsWon(r.pearls); }
+    { if (r.pay < 0) hud.toast(`Paid Margaret ${money(-r.pay)}`, 'note'); else if (r.pay > 0 /* (8.2.2) a step that pays nothing shows no sum: it read "Quest done +$0.00" */ && !(ui.questTag(`+${money(r.pay)}`))) hud.toast(`Quest done: +${money(r.pay)}`, 'big'); if (r.pearls) hud.pearlsWon(r.pearls); }
     /* (7.6.22, owner) the pearls on their own, flying to their counter */ // (5.7.0) on a phone always the stamped tag, panel open or not // (5.5.6) on a phone, a tag from the clipboard
     return true;
   },
@@ -1793,7 +1793,7 @@ export function useStation(id) {
 // banner; 'earl' follows him. The banner keeps what belongs to the game: quests, warnings, the tutorial's line
 // (7.10.1, owner) more of what happens to him or the thing in front of him is written here, beside it, rather than in the
 // banner (a pearl, a resource, the belt, a trap set, the pet, the sub's hull); the banner keeps quests, warnings and the tutorial
-function say(text, at) { if (!g) return; const same = (g.says || []).find((q) => q.text === text && !at); if (same) { same.t = 0; return; } /* (7.6.6) the same line again starts the shown one over, never stacks */ (g.says = g.says || []).push({ text, at, t: 0 }); if (g.says.length > 3) g.says.shift(); }
+function say(text, at) { if (!g) return; const same = (g.says || []).find((q) => q.text === text && !at); if (same) { same.t = 0; return; } /* (7.6.6) the same line again starts the shown one over, never stacks */ if (at && typeof at === 'object' && g.says) g.says = g.says.filter((q) => !(q.at && typeof q.at === 'object' && Math.hypot(q.at.x - at.x, q.at.y - at.y) < 8)); /* (8.2.2) somebody's next line takes the place of their last: lines said one after another at one spot were written over each other */ (g.says = g.says || []).push({ text, at, t: 0 }); if (g.says.length > 3) g.says.shift(); }
 const GLOW_SECONDS = 120; // (5.17.1) a dropped glow stick burns 2 min
 // (5.17.1) a glow stick is snapped and let go: it hangs where he was (below the sub, from the sub), lights a pool of water
 // round itself, and sinks slowly with a little sway until it rests on the bottom. Several can burn at once; each is its own
@@ -2433,7 +2433,7 @@ function die(cause, kind = 'normal', declined = false) {
   g.bag = []; g.subTank = [];
   const taken = cause.startsWith('Taken');
   if (taken) { const n = g.items.necklace; if (n) lost.push(`${n} glow stick${n > 1 ? 's' : ''}`); g.items.necklace = 0; }
-  const bill = kind === 'quit' ? 0 : Math.min(hospitalCap(profile), Math.round(profile.cash * HOSPITAL_SHARE * 100) / 100); // capped: late in the game 10 % would be ruinous
+  const bill = kind === 'quit' || kind === 'story' /* (8.2.2) what the story does to him is not billed */ ? 0 : Math.min(hospitalCap(profile), Math.round(profile.cash * HOSPITAL_SHARE * 100) / 100); // capped: late in the game 10 % would be ruinous
   g.inv = {};
   syncProfile();
   profile.subLost = false; profile.hull = 1; // (6.0.0) the sub is back in her cradle, hull mended
@@ -2592,7 +2592,7 @@ function storyAt(who) {
   const idle = IDLE[who]; if (!idle) return false; // nothing for him: one line, the next each time
   story.idleN = (story.idleN || 0) + 1; say(withName(idle[story.idleN % idle.length]), placer(g.world, '@' + who) || 'earl'); return who !== 'kade' && who !== 'dave';
 }
-const ORIG = { talk: (b, done) => converse(b, done), say: (t, at) => say(withName(t), at), die: (c) => die(c, 'normal', true), save: () => saveProfile(profile), confirm: (a, b, c) => ui.confirm(a, b, c, null, () => {}),
+const ORIG = { talk: (b, done) => converse(b, done), say: (t, at) => say(withName(t), at), die: (c) => die(c, 'story', true), save: () => saveProfile(profile), confirm: (a, b, c) => ui.confirm(a, b, c, null, () => {}),
   cash: (n) => { const P = profile; P.cash = Math.round(((P.cash || 0) + n) * 100) / 100; P.lifetime = Math.round(((P.lifetime || 0) + n) * 100) / 100; hud.toast(`+${money(n)}`, 'big'); },
   gain: (what) => { if (what === 'stone') hud.toast('???', 'big'); },
   part2: () => setTimeout(() => ui.confirm('Origins', 'Part 1 ends here. The Hunt for Kade arrives in a future update.', 'Go on', null, () => {}), 1200) };

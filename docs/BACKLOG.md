@@ -10,8 +10,9 @@ Things the owner has decided in conversation and asked to be kept for later. Not
   moment. Still automatic: a legendary catch's 100 pearls, shown beside the catch (an earlier decision of the owner's).
 
 ## Origins (the main quest): built in 8.2.0, these parts still to do
-- Paint the story's places to the cabin's standard: Margaret's hut, Ossie's barge, the Academy's domes and ruins, the
-  Station's landing, the cage, the village and tent. They are plain shapes now.
+- A body for June on the island (she is a "?" over her house); Ossie on his barge is only his boots.
+- The Station crew's banded helmets and umbilicals (the owner's photograph of a commercial diver).
+- The fights at Dave's Haul happen in front of the building's own drawing; move them out over the plain.
 - Paintings for Ossie and the crab (they talk on an empty plate); divers beside him with their own faces in clear helmets.
 - Rooms inside the Station and the Academy.
 - The crab's helmet as a legendary reward; chart marks given by people; the map opening with the story (the western

@@ -1540,3 +1540,24 @@ last desktop build is kept on the branch `desktop-4.25.5`).
   re-baked (assets/seq for every octopus kind). Owner: a white light shading through animals: the surface dapple in the
   shader was a hard band nearly doubling the light; now soft, faint, gone by 18 m.
 - Still to paint: the Academy, the cage, the village and tent; the Station crew's banded helmets.
+
+## 8.2.2 — the rest of Origins painted; things on the wall stand on shelves; faults found by playing every step
+
+Owner: the quest "looks unpolished, doesn't match the level of detail in the other parts", "a couple of screenshots for
+each quest", "critique and analyze your own image, fix it and reiterate".
+- **Painted** (js/origins_art.js): the Academy lit and in ruins (first try rejected: growth floating in open water, the
+  same room stamped four times, "sucker scars" that read as chains of circles, a frame of clean vector lines); the cage
+  in two layers; the Station's sub No. 7 (first try rejected: polka-dot rust, the fault already named in 8.2.1, so
+  `rustOn` now paints a few flaked washes with a pit and many specks); lantern, recorder, marker, the crab's copper
+  helmet; timber, logbook, boots, spanner, float; the island's three shacks (rejected: a door too blue, a stovepipe cowl
+  that read as an "up" arrow, an empty washing line) and the tent. No photograph could be fetched for the shacks (only
+  iNaturalist answers from here); they follow how such huts are built.
+- **The wall**: measured, the ground round the Station drops 10-30 m per metre with no level spot within 45 m of 400,
+  700, 900 or 1,000 m. The lantern and marker were half buried in rock, and the crab's helmet was drawn 9 m below its own
+  "!" (two pieces of code 0.5 m apart). Now each stands on a painted shelf and the place moves onto it. The Station's sub
+  in the cage scene was parked inside the cliff; it is on the open side now, bow to the cage.
+- **Found by playing all 37 steps, both endings, by screenshot**: "Quest done +$0.00" on unpaid steps; a hospital bill
+  after the story's own robbery; Finn's lines on the way down written over each other; the talk plate wrapping a word
+  per line at every first meeting (the portrait arrived after the line was fitted).
+- Still open: June has no body ashore; Ossie is only his boots; the Station crew's helmets; the fights at Dave's Haul
+  overlap the building.
