@@ -308,8 +308,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   the cage with both of them, her word, her cage let go, and he is put in another. Both end on the island's radio and
   the card for part 2, "The Hunt for Kade". Nothing important happens in the cave.
 - **Important scenes bring their own light** (8.6.0, owner): the flood over the cage (origins_art.js floodArt: four
-  lamp heads on a tube frame on the cage's chain; a hard core and a wide soft fall-off, each beam five nested fans so
-  its edge is soft); the fights' hand floods (8.5.0). At the surface by day nothing is lit.
+  lamp heads on a tube frame on the cage's chain) and the fights' hand floods. **A story beam is his lamp's beam**
+  (8.7.0, owner: "clearly different wedges of light... I like the light a lot better from the flashlight or the sub"):
+  it goes through the light map and the water's haze by the same routines (origins.js `beam`, render.js cone and
+  coneHaze), with four to six times the layers, because a wide long beam shows the ten fan edges a narrow lamp hides.
+  Never draw a beam as shapes on the picture. At the surface by day nothing is lit.
 - The story may turn the view (`g.camPan`, eased), put the screen to black and back (`A.fade`), and hold a level-up
   until its set piece is over (`g.storyScene`, `g.fight`, `g.fading`).
 - **Check modules with the scratchpad's lab/chk.sh**, never `node --check file.js`: on a .js file it passes module
@@ -354,9 +357,15 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   first-seen face arrives.
 - **Every story diver is their own person** (origins.js LOOKS): height, build, suit colours from the cast sheet, face in
   a glass helmet, own cylinders and fins; several of a kind differ; one who waits stands upright. Only Kade wears black.
-- **The marks over people are the sign itself, as a thing** (8.6.2, owner: "don't make it a circle... part of the world...
-  closer... a bit bigger"): a red "!" (a job) or a grey "?" (waiting) cut out and painted, 0.62 m tall, its foot a hand
-  above the head, turning a little; no disc and no light of its own (drawOrigins). The HUD's red "!" badge is unchanged.
+- **No sign hangs over anybody** (8.7.0, owner; the "!" and "?" of 8.6.2 are gone: "the more unique we can get this game,
+  the less AI generated it's going to feel"). The main story hands him its next step by itself, so nobody is "giving a
+  quest". Who he is wanted by is shown from far to near: **the chart** marks the place with the story's compass (a ring,
+  four long points, four short, a boss; the owner's picture) and **the radar** shows a bone lozenge inside 500 m
+  (`g.storyGoal`); **every story diver breathes**, a burst of bubbles from the head every few seconds, and **wears a small
+  lamp, always on**; and **whoever he is wanted by has a lit hurricane lantern** (`g.lanterns`): half a glow stick's light
+  for a job, a quarter's for somebody only waiting, lifted and swung slowly when he is within 30 m; stood by the crab's
+  helmet; hung at the Station's collar for Kade. Kept modest on purpose. Side jobs, when there are any, are to use
+  something of the world too (a diver's slate was the owner's lean), never a sign or a float.
 - **The story has its own panels, never the menu's olive plate** (8.3.0-8.3.1, owner; reference Vampire's Fall): a talk
   is a dark see-through plate across the foot of the screen, painted to its size (ui.js talkFrame: dry-brushed board, one
   bone line laid by hand whose weight swells and thins and is worn through in a few long stretches, corners cut by eye
@@ -455,7 +464,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   nearest squid within 18 m (or straight out), it shakes 0.3 s, throws its steel shaft on a line; the shaft sticks, the
   squid inks, lets go of him and leaves; the shaft tears free and is wound back. 3 s between shots, shown as the bone arc
   round the button. It harms only squid, wild ones too. A tap on a squid fires at that one. Sells for $166,666.
-- Dave hands it over at the first squid fight and it is kept (`story.gun`; the net he had goes to the locker).
+- Dave lends it at the first squid fight ("I want it back!") and gives it when he reports back after the third: "Call it a
+  token. It's yours." (8.7.0, owner; `story.gun`; the net he had goes to the locker). It is not sold to Dave: any shop takes it.
 - Painted from the owner's photograph of a wooden band gun: dull teak, black grip and guard, three rubbers with pale
   wishbones, one barb. One painter for the item's picture, the button's face and the gun in his hand (true size, 0.96 m).
 

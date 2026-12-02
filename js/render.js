@@ -4425,7 +4425,7 @@ export class Renderer {
     // A lamp in seawater: three nested cones give a soft edge instead of a hard wedge, and the
     // light falls off fast and turns blue-green with distance as the water absorbs the red.
     const lamps = this.lamps = []; // every lamp this frame, so living lights can tell how lit they are
-    const cone = (x, y, ang, range, spread, col, a, st = 0, hold = 0) => { // (7.11.3) st: the fraction behind the lens, left dark; (7.17.8) hold: the beam keeps its strength further out (0 as before .. 1)
+    const cone = (x, y, ang, range, spread, col, a, st = 0, hold = 0, fine = 0) => { // (7.11.3) st: the fraction behind the lens, left dark; (7.17.8) hold: the beam keeps its strength further out (0 as before .. 1)
       a = Math.min(1, a * lampGain) * (1 - 0.8 * beamDay); // (7.14.0) in dark water a lamp is as bright as the eye sees it; (7.24.0) in bright water it adds little
       lamps.push({ x, y, ang, range, spread, a });
       const far = mixRgb(col, WATER_LIT, 0.65);
@@ -4438,9 +4438,10 @@ export class Renderer {
       gg.addColorStop(0.4 + st * 0.3 + 0.12 * hold, rgbStr(far, a * (0.4 + 0.22 * hold))); gg.addColorStop(0.75 + 0.1 * hold, rgbStr(WATER_LIT, a * (0.1 + 0.14 * hold)));
       gg.addColorStop(1, rgbStr(WATER_LIT, 0));
       l.fillStyle = gg;
-      for (let i = 0; i < FEATHER; i++) {
-        const sm = 0.3 + 1.7 * (i / (FEATHER - 1));
-        l.globalAlpha = 1 / FEATHER;
+      const NF = fine || FEATHER;
+      for (let i = 0; i < NF; i++) {
+        const sm = 0.3 + 1.7 * (i / (NF - 1));
+        l.globalAlpha = 1 / NF;
         l.beginPath(); l.moveTo(x * k, y * k);
         l.arc(x * k, y * k, range * k, ang - spread * sm, ang + spread * sm); l.closePath(); l.fill();
       }
@@ -4618,7 +4619,8 @@ export class Renderer {
       if (x < -500 || x > this.W + 500 || y < -500 || y > this.H + 500) continue;
       radial(x, y, 9 * ppm, [255, 120, 60], 0.22 + 0.06 * Math.sin(g.time * 3 + v.phase));
     }
-    for (const L of this.extraLights || []) radial(L.x, L.y, L.r, L.col, L.a); this.extraLights = [];
+    this.storyBeams = (this.extraLights || []).filter((L) => L.ang != null);
+    for (const L of this.extraLights || []) { if (L.ang != null) cone(L.x, L.y, L.ang, L.r, L.spread || 0.3, L.col, L.a, 0, L.hold || 0, 40); /* (8.7.0, owner: "clearly different wedges of light... I like the light a lot better from the flashlight or the sub") a story beam is the same beam as his lamp's: one gradient fanned in many thin layers, in the light map */ else radial(L.x, L.y, L.r, L.col, L.a); } this.extraLights = [];
     if (this.slushHalo && head && (e.lampOn || g.abilLight > 0)) { // (7.9.1, owner) the ice in the water scatters his light: one soft glow, long along the beam and fading smoothly into it (no ring, no edge between them)
       const v = this.slushHalo.v, lamp = e.lampOn, ang = lamp ? this.lampAngle(g, e, head) : 0, R = (3 + 9 * v) * ppm, off = lamp ? R * 0.5 : 0, a = 0.02 + 0.07 * v * v; /* (7.9.7, owner) the ice is nearly clear: it lets the light through, scattering only a little back */
       l.save(); l.translate((head.x + Math.cos(ang) * off) * k, (head.y + Math.sin(ang) * off) * k); l.rotate(ang); l.scale(lamp ? 1.7 : 1, 1);
@@ -4666,8 +4668,8 @@ export class Renderer {
     return c;
   }
   // a beam's haze, pointing along +x from the middle of a 512 px square (range 256 px)
-  coneSprite(col, spread, st = 0) { // (7.11.3) st: the fraction of its length behind the lens, left dark (a straighter beam)
-    const q = (v) => Math.round(v / 12) * 12, key = `${spread}:${st.toFixed(2)}:${q(col[0])},${q(col[1])},${q(col[2])}`;
+  coneSprite(col, spread, st = 0, fine = 0) { // (7.11.3) st: the fraction of its length behind the lens, left dark (a straighter beam); (8.7.0, owner: "the light rays individually are still quite visible") fine: many more layers, for a wide long beam whose ten fan edges could be counted
+    const q = (v) => Math.round(v / 12) * 12, key = `${spread}:${st.toFixed(2)}:${q(col[0])},${q(col[1])},${q(col[2])}:${fine}`;
     const m = this.coneSprites || (this.coneSprites = new Map());
     let c = m.get(key);
     if (!c) {
@@ -4678,7 +4680,7 @@ export class Renderer {
       else { gg.addColorStop(0, rgbStr(cc, 1)); gg.addColorStop(0.3, rgbStr(far, 0.45)); }
       gg.addColorStop(1, rgbStr(WATER_LIT, 0));
       x.fillStyle = gg;
-      const n = FEATHER;
+      const n = fine || FEATHER;
       for (let i = 0; i < n; i++) {
         const sm = 0.3 + 1.6 * (i / (n - 1));
         x.globalAlpha = 1 / n;
@@ -4827,10 +4829,10 @@ export class Renderer {
     // faint scattered light inside the beam (soft-edged), plus the particles it catches
     // the scattered light in a beam: a feathered cone made once per beam shape and colour, then
     // turned, scaled and faded per frame (one image instead of a dozen gradient fills)
-    const coneHaze = (x, y, ang, range, spread, col, a, st = 0) => {
+    const coneHaze = (x, y, ang, range, spread, col, a, st = 0, fine = 0) => {
       a *= (1 + 1.5 * ((this.lampGain || 1) - 1)) * (1.35 - 1.2 * (this.beamDay || 0)); // (7.14.0) in dark water the beam's own scattered light is seen at the adapted eye's strength; (7.24.0) a third stronger in the dark, nearly gone in bright water
       if (a <= 0.002) return;
-      const c = this.coneSprite(col, spread, st);
+      const c = this.coneSprite(col, spread, st, fine);
       ctx.save(); ctx.translate(x, y); ctx.rotate(ang); const k = range / 256; ctx.scale(k, k);
       ctx.globalAlpha = Math.min(1, a); ctx.drawImage(c, -256, -256); ctx.restore();
     };
@@ -4891,6 +4893,8 @@ export class Renderer {
         else { const a = (L.kind === 'pulse' ? env * (0.6 + 0.4 * Math.sin((t - L.t0) * 7)) : env * env) * 0.7 * deep; halo(x, y, ppm * 1.6 * L.r, L.col, a * 0.6); glare(x, y, L.col, a); }
       }
     }
+    // (8.7.0, owner) the story's beams seen in the water as his own lamp's is: the same feathered haze and the specks it catches
+    if (haze > 0) for (const L of this.storyBeams || []) { coneHaze(L.x, L.y, L.ang, L.r, L.spread || 0.3, L.col, 0.16 * L.a * haze, 0, 64); coneHaze(L.x, L.y, L.ang, L.r * 0.4, (L.spread || 0.3) * 0.5, mixRgb(L.col, [240, 242, 240], 0.4), 0.16 * L.a * haze, 0, 64); if (!this.lite || L.motes) motes(L.x, L.y, L.ang, L.r * 0.8, (L.spread || 0.3) * 1.1, L.col, 0.7 * L.a * haze); }
     if (head && e.lampOn && haze > 0) {
       const ang = this.lampAngle(g, e, head);
       { const bk = 1.5 * ppm, bx = head.x - Math.cos(ang) * bk, by = head.y - Math.sin(ang) * bk; // (7.11.3) the same straighter beam, and its hot core; (7.17.9) as wide at the lens as the beam now is

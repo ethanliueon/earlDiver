@@ -1688,3 +1688,16 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - Owner, with the crab's "!" circled: "don't make it a circle. Make it part of the world... a thing hanging above their
   head... it's a bit too far from their head... a bit bigger". They were the HUD's red disc with "!" and a grey disc with
   "?", 0.24 m across, 0.8 m over the head.
+
+## 8.7.0: lanterns in place of signs, the chart's compass, soft story light
+- Owner on the painted signs: "the question mark looks a bit better than the exclamation mark, but overall, I feel like
+  there should be another way to show quests"; Vampire's Fall's red ring and white outline were weighed (no ground
+  under most people here, and an outline breaks "nothing is boxed"); a float over the head was "a bit of a weird idea".
+  Agreed: "lit lanterns work very well... make it conservative"; bubbles ("bubbles that they're making"); the chart
+  "will show the main quest logo which is a compass thingy" (his picture); a radar tick.
+- Owner on my lights: "a lot of lights in this game that you added looked very choppy. Like there's clearly different
+  wedges of light." The flood's beams were fans painted on the picture; put through the light map they still showed
+  their ten layers when wide ("the light rays individually are still quite visible"): 40 and 64 layers now.
+- assets/ui/icons/quest.png (a clipboard) removed: owner, "it should not be in the game because it's AI generated". It
+  was only the Quests button's placeholder picture, replaced by the game's own tile as soon as it starts.
+- Dave: no sale back to him ("it's an item you can sell back to the store, like any store"); a gift, said at his door.

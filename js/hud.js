@@ -1167,6 +1167,8 @@ e.inSub ? [
         ctx.fillStyle = this.blip.blue ? `rgba(90,150,226,${Math.min(1, this.blip.life * 1.3).toFixed(3)})` : `rgba(214,56,40,${Math.min(1, this.blip.life * 1.3).toFixed(3)})`; ctx.beginPath(); ctx.arc(bxp, byp, 2.4 * s, 0, TAU); ctx.fill(); // (7.6.0, owner) the thing is a red dot, nothing drawn round it (the bracket is gone)
       }
     }
+    // (8.7.0, owner) the main story's person or place, when it is within the radar's reach: a small bone lozenge, steady, dark-edged
+    { const q = g.storyGoal, M0 = g.earl.inSub ? g.sub : g.earl; if (q && !g.fight) { const dx = q.x - M0.x, dy = q.y - M0.y, d = Math.hypot(dx, dy); if (d < RR && d > 4) { const r = (d / RR) * rr, a = Math.atan2(dy, dx), px = rcx + Math.cos(a) * r, py = rcy + Math.sin(a) * r, z = 3.1 * s; ctx.save(); ctx.translate(px, py); ctx.beginPath(); ctx.moveTo(0, -z); ctx.lineTo(z * 0.72, 0); ctx.lineTo(0, z); ctx.lineTo(-z * 0.72, 0); ctx.closePath(); ctx.fillStyle = '#e6dcc0'; ctx.fill(); ctx.strokeStyle = 'rgba(10,14,10,0.9)'; ctx.lineWidth = 0.9 * s; ctx.stroke(); ctx.restore(); } } }
     // (6.8.0) the radar ghost: when the sweep passes its bearing, a large contact at the very edge, there for half a
     // second, then gone; a duller red than the thing's own blip and twice its size, with no sound but the sweep's own
     if (g.radarGhost && !dying) { const a = g.radarGhost.a, da = ((this.sweep - a) % TAU + TAU) % TAU; if (da < dt * 1.7 + 0.001) { this.ghostBlip = { a, life: 1 }; g.radarGhost = null; } }

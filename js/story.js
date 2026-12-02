@@ -150,8 +150,8 @@ export const STORY = [
     intro: [d("They'll come here next. They're not daft, they know where I live."), d("You've still got my gun, I see. Good! Hang on to it.")],
     outro: [d("That's the lot. That's the lot! Is anybody dead? Pryce, are you dead?"), p("I don't believe so."), d('Then that went well.')] },
   { id: 'o_bigone', giver: 'dave', on: 'flag', flag: 'mouthClear', mark: 'mouth', back: 'dave', pay: 6000, event: 'mouthFight', text: 'Break the pack at the mouth of the trench', help: 'About 1,500 m. The big one is with them.',
-    intro: [d("They're holding the mouth of the trench now. They've never done that."), d("And the big one's with them."), p("She's the one who decided. If she goes, the rest will scatter... I'm almost certain."), d("He's almost certain. That'll do me! Take the gun.")],
-    outro: [d("Well. That's opened that up.")] },
+    intro: [d("They're holding the mouth of the trench now. They've never done that."), d("And the big one's with them."), p("She's the one who decided. If she goes, the rest will scatter... I'm almost certain."), d("He's almost certain. That'll do me! Bring the gun.")],
+    outro: (s) => [...(s.fightLost === 'mouth' ? [d('Thank you for your sacrifice. Again!')] : []), d("Well. That's opened that up."), d("You've been a great help to us. Glad to have you aboard!"), d('That gun.'), y('You want it back.'), d("No. Call it a token. It's yours.")] }, /* (8.7.0, owner) the gun was lent at the first fight; here it is given */
   { id: 'o_howdeep', on: 'none', back: 'margaret', text: 'Go back to Margaret', help: 'She is at her hut.',
     outro: [m("I hear there's no Academy."), y('The squid broke it.'), m("Of course they did. 40 years of somebody telling you what time dinner is."), m('And the boy.'), y('Kade sent him down alone.'),
       m('I know what Victor Kade did.'), m('How deep does that trench go? Do you know?'), y('No.'), m("3,000 m, give or take. Go to the bottom of it, then come and see me."), y('Why?'), m("Because I've asked.")] },

@@ -165,6 +165,14 @@ export class Chart {
         x.fillStyle = '#d6cba8'; x.fillRect(bx - 0.6, by - 10, 1.2, 4);
         x.fillStyle = 'rgba(236,228,200,0.75)'; if (s.id === 'home') { x.textAlign = 'right'; x.fillText(s.no, bx - 6, by + 14); x.textAlign = 'center'; } else x.fillText(s.no, bx, by - 13); } /* home: below, to the left, clear of the boat's name and 'you' */
       x.restore(); }
+    // (8.7.0, owner's picture: a ring, four long points through it, four short between, a boss at the centre) where the main
+    // story wants him next: the story's compass, inked in the chart's own bone with its north point rust, each point half in shade
+    { const G0 = this.h.getGame && this.h.getGame(), q = G0 && G0.storyGoal; if (q) { const cx = X(q.x), cy = Math.max(18, Y(Math.max(0, q.y))), R = 13, ink = 'rgba(30,24,16,0.9)'; x.save(); x.translate(cx, cy);
+        x.strokeStyle = ink; x.lineWidth = 4.6; x.beginPath(); x.arc(0, 0, R * 0.74, 0, Math.PI * 2); x.stroke(); x.strokeStyle = '#e6dcc0'; x.lineWidth = 2.6; x.stroke(); /* the ring */
+        const point = (a, L, w, col) => { x.save(); x.rotate(a); x.beginPath(); x.moveTo(0, -L); x.lineTo(w, 0); x.lineTo(-w, 0); x.closePath(); x.fillStyle = col; x.fill(); x.strokeStyle = ink; x.lineWidth = 0.9; x.stroke(); x.beginPath(); x.moveTo(0, -L); x.lineTo(0, 0); x.lineTo(-w, 0); x.closePath(); x.fillStyle = 'rgba(30,24,16,0.3)'; x.fill(); x.restore(); };
+        for (let i = 0; i < 4; i++) point(Math.PI / 4 + i * Math.PI / 2, R * 0.6, R * 0.17, '#b9ad8c'); /* the four short ones, inside the ring */
+        for (let i = 0; i < 4; i++) point(i * Math.PI / 2, R * 1.36, R * 0.24, i === 0 ? '#b0432c' : '#e6dcc0'); /* the four long ones, through it */
+        x.fillStyle = ink; x.beginPath(); x.arc(0, 0, R * 0.3, 0, Math.PI * 2); x.fill(); x.fillStyle = '#e6dcc0'; x.beginPath(); x.arc(0, 0, R * 0.2, 0, Math.PI * 2); x.fill(); x.fillStyle = ink; x.beginPath(); x.arc(0, 0, R * 0.08, 0, Math.PI * 2); x.fill(); x.restore(); } }
     if (P.stationFound) site(STATION.x, 'the station');
     if (P.daveVisits) site(DAVE.x, "Dave's");
     // the sub, when he is out of it; and him
