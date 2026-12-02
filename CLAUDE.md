@@ -301,8 +301,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   Margaret's word (her cage drops, Kade cages him, the thing eats him, the radio is what is left). Both end on the
   island's radio and the card for part 2, "The Hunt for Kade" (the second world, a future update).
 - **Not built yet** (docs/BACKLOG.md): the hearstone as a bag item, the crab's helmet, chart marks from people, the map
-  opening with the story, rooms inside the Station and the Academy, paintings for Ossie and the crab (they talk with
-  the box alone), a body for June on the island, the Station crew's banded helmets.
+  opening with the story, rooms inside the Station and the Academy, the Station crew's banded helmets, walking for the people on deck and sand.
 - A level-up never shows over a talk or a card. A speaker with no painting gets the empty plate, never the last face.
 - **The story's places are painted pictures** (8.2.1; js/origins_art.js, each painted once and kept): Margaret's hut is a
   spherical pod in a cradle on skids (the owner's photograph: belt band, round door with a lever, bolted porthole, lamps
@@ -378,6 +377,12 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   argument `'b'`, main.js converse). A change of face starts a new plate.
 - **Death words** (8.3.3, owner): "Drowned at 4 m." whatever the pressure; the thing's kill is not named at all, only
   what was lost. Rebirth never fires on a story death or inside a set piece (`g.storyScene`).
+- **Finn is on an umbilical from the bell and welds** at his working spots (8.3.3, owner's three photographs; origins.js
+  drawOrigins): one hard white point with a short star that changes eighteen times a second, sparks as slivers that fall
+  and go out, gas straight up, the hose behind him. It burns in bursts with pauses, and stops when he turns to the diver.
+- **June has a body** on the island by her door, and Ossie stands on his deck (dry people are drawn upright with
+  `gear.walk`; they lay flat before, which is why Ossie was hidden). Both keep their spot, turn and wave; their walking
+  is not built yet. The three repainted people's bodies match their faces (grey bun, sandy curls, short grey crop).
 - **The cage hangs in open water** (8.3.3, owner): x 4100, 500 m, between the canyon's buoy and the cold seep's, no rock
   within 450 m and 1,900 m of water under it.
 - Tests: the scratchpad's lab/story.cjs plays the whole quest by `window.__earl` (main, claim, place, quest, gun,
