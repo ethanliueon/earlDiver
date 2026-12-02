@@ -7,20 +7,32 @@ from collections import deque
 SRC = 'tools/people_src/cast_sheet.webp'
 CUTS = {  # name: crop box (the right-facing view of each)
     'keeper': (150, 36, 492, 426), 'kade': (560, 36, 897, 426), 'margaret': (988, 56, 1300, 426),
-    'ellis': (298, 492, 508, 882), 'june': (503, 492, 782, 882), 'tomas': (1028, 492, 1222, 882), 'pryce': (1210, 492, 1450, 882),
+    'ellis': (10, 492, 350, 882), 'june': (503, 492, 782, 882), 'tomas': (778, 492, 1092, 882), 'pryce': (1210, 492, 1450, 882),
 }
 BG = (80, 80, 96)
-FADE = {'ellis': (0.28, 0.62, 0.42), 'tomas': (0.2, 0.6, 0.45)}
-TOL = {'margaret': 13}  # a navy jacket close to the slate: a tighter match  # (from, to, below) as shares of width and height
+FADE = {}
+# (8.2.1) Ellis and Finn are cut from their fuller view, which stands in front on the sheet with both shoulders; the
+# second view behind it is cut away along the shoulder (sheet coordinates)
+ERASE = {'ellis': [(299, 660), (299, 741), (320, 766), (334, 800), (342, 840), (344, 882), (360, 882), (360, 660)],
+         'tomas': [(1018, 670), (1018, 704), (1030, 726), (1034, 760), (1035, 882), (1100, 882), (1100, 670)]}
+TOL = {'margaret': 13, 'ellis': 15, 'tomas': 15}  # a navy jacket close to the slate: a tighter match  # (from, to, below) as shares of width and height
 im = Image.open(SRC).convert('RGB')
 for name, box in CUTS.items():
-    c = im.crop(box); W, H = c.size; px = c.load()
+    c = im.crop(box); W, H = c.size
+    if name in ERASE:
+        from PIL import ImageDraw
+        ImageDraw.Draw(c).polygon([(x - box[0], y - box[1]) for x, y in ERASE[name]], fill=BG)
+    px = c.load()
     near = lambda p: sum((p[i] - BG[i]) ** 2 for i in range(3)) ** 0.5 < TOL.get(name, 24)
     bg = [[False] * W for _ in range(H)]; q = deque()
-    for x in range(W):
-        for y in (0, H - 1): q.append((x, y))
-    for y in range(H):
-        for x in (0, W - 1): q.append((x, y))
+    if name in ERASE:  # these two touch the crop's foot and side: the background is found from the top and from the cut-away part only
+        for x in range(W): q.append((x, 0))
+        ex, ey = ERASE[name][-1]; q.append((min(W - 1, ex - box[0] - 3), ey - box[1] + 30))
+    else:
+        for x in range(W):
+            for y in (0, H - 1): q.append((x, y))
+        for y in range(H):
+            for x in (0, W - 1): q.append((x, y))
     while q:
         x, y = q.popleft()
         if x < 0 or y < 0 or x >= W or y >= H or bg[y][x] or not near(px[x, y]): continue

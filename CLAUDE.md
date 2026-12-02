@@ -218,7 +218,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   (siphonophores, Venus' girdle, pyrosomes). A side-on bell or a salp's barrel pumps (`pump`); comb jellies do not pulse,
   colour runs down their rows (`comb`). The new painting is shown wherever an animal is drawn (a3d.js drawAs), dead ones
   and piles included. Far off in the dark, points of living light answer now and then (render.js farLights). Animals with arms, legs, flippers or a bell play posed frame sequences baked
-  into assets/seq (tools/bake_seq.cjs; swim, rest, startle, crawl). Sharks that attack open their jaws. The floor's
+  into assets/seq (tools/bake_seq.cjs; swim, rest, startle, crawl). Sharks that attack open their jaws. **An octopus on the floor is down on it** (8.2.1): mantle slumped on the sand, arms lying fore and aft along it with the tips lifting, never stood up on its arms. **The surface's dapple on animals** is soft and faint and gone by 18 m (it was a hard white band). The floor's
   animals walk, crawl, creep and flee (floorlife.js, 7.31.0).
 - **The giant and Humboldt squid hunt** (squids.js, 7.11): Humboldt packs circle flashing, then strike and drag him down;
   giant and colossal squid take him from the dark; the lamp drives the big ones off.
@@ -304,6 +304,18 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   opening with the story, rooms inside the Station and the Academy, paintings for Ossie and the crab (they talk on an
   empty plate), and the hut, barge and domes painted to the cabin's standard (they are plain shapes now).
 - A level-up never shows over a talk or a card. A speaker with no painting gets the empty plate, never the last face.
+- **The story's places are painted pictures** (8.2.1; js/origins_art.js, each painted once and kept): Margaret's hut is a
+  spherical pod in a cradle on skids (the owner's photograph: belt band, round door with a lever, bolted porthole, lamps
+  on stalks), down on its bad leg until the timber is under it, her slate hung from the lamp arm; Ossie's barge (rust
+  plating dented between frames, tyre fenders, weed line, tin shed), its chain real links; the Station's landing is a
+  diving bell in its tube frame with the stage hung under it, a teal lamp. Rules learnt: growth sits in colonies clipped
+  to the thing it grows on, never sprinkled; rust in a few big flaked areas and many specks, never even dots; a frame is
+  open members, never a filled silhouette; a thing on a slope is bedded in, never left hanging.
+- **Every story diver is their own person** (origins.js LOOKS): height, build, suit colours from the cast sheet, face in
+  a glass helmet, own cylinders and fins; several of a kind differ; one who waits stands upright. Only Kade wears black.
+- The marks over people are the game's red "!" (a job) and a grey "?" (waiting), drawn by drawOrigins.
+- The talk plate: Finn and Ellis are cut from their fuller view on the sheet (tools/cut_people.py ERASE); a line stops
+  short of the reply buttons; long replies wrap.
 - The people are the owner's painted cast (assets/people; Finn uses tomas.png, the Listener keeper.png); Dave keeps his
   own drawing.
 - Tests: the scratchpad's lab/story.cjs plays the whole quest by `window.__earl` (main, claim, place, quest, gun,

@@ -2546,3 +2546,6 @@ html body #store .st-tabs button[data-tab="test"]:not(#_a):not(#_b):not(#_c) { p
 html body #inventory .inv-stats .st-grid .st-cell { text-align: center; align-items: center; }
 html body #inventory .inv-stats .st-grid .st-cell b { align-self: center; transform-origin: 50% 60%; }
 html body #inventory .inv-stats h5 { text-align: center; }
+
+/* (8.2.1) a long reply wraps inside its button instead of pushing across the speaker's line */
+html body #storytalk .dt-box.painted .dt-acts button:not(#_a):not(#_b):not(#_c) { max-width: 168px; white-space: normal; line-height: 1.15; text-align: center; }

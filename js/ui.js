@@ -1928,7 +1928,7 @@ export class UI {
     const acts = o.choice || (o.end ? [o.end] : [['Leave', () => {}]]);
     A.textContent = acts[0][0]; A.onclick = () => { close(); acts[0][1](); };
     B.hidden = true; if (acts[1]) { B.textContent = acts[1][0]; B.onclick = () => { close(); acts[1][1](); }; }
-    const buttons = () => { const last = k >= lines.length - 1; cont.hidden = last; A.hidden = !last; B.hidden = !last || !acts[1]; };
+    const buttons = () => { const last = k >= lines.length - 1; cont.hidden = last; A.hidden = !last; B.hidden = !last || !acts[1]; const ac = el.querySelector('.dt-acts'); p.style.setProperty('right', Math.round(ac.offsetWidth + bx.clientWidth * 0.04 + 12) + 'px', 'important'); /* (8.2.1) the line stops short of the replies, however wide they are */ };
     const lay = () => { p.innerHTML = line.split('').map((c) => `<span class="ch">${c === ' ' ? ' ' : c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(''); return p.querySelectorAll('.ch'); };
     const type = () => { clearInterval(this.stT); i = 0; p.style.opacity = 1; buttons(); const L = lay(); this.stT = setInterval(() => { for (let n = 0; n < 2 && i < L.length; n++) L[i++].classList.add('on'); if (i >= L.length) clearInterval(this.stT); }, 22); };
     const next = () => { if (k >= lines.length - 1) return; k++; line = lines[k]; p.style.transition = 'opacity 0.25s'; p.style.opacity = 0; setTimeout(type, 260); };

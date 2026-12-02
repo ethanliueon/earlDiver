@@ -170,7 +170,7 @@ void main() {
   vec3 H = normalize(Ld + V); float sp = pow(max(dot(N, H), 0.0), wet) * spec;
   // light through the surface: a slow net of brighter lines on what faces up
   float c1 = vnoise(vP.xz * 6.3 + vec2(uTime * 0.35, uTime * 0.21)), c2 = vnoise(vP.xz * 8.9 - vec2(uTime * 0.27, uTime * 0.33) + 4.0);
-  float caus = uCaus * max(N.y, 0.0) * smoothstep(0.80, 1.0, 1.0 - abs(c1 - c2) * 2.2) * 0.55;
+  float caus = uCaus * max(N.y, 0.0) * smoothstep(0.45, 1.0, 1.0 - abs(c1 - c2) * 2.2) * 0.16; /* (8.2.1, owner: "very obvious and inorganic ... shades whitely") it was a hard-edged band that nearly doubled the light and burnt the animal out to white as it slid over: now a soft, faint dapple */
   float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
   if (uLod > 1.5) { caus = 0.0; sp = 0.0; }
   vec3 col = alb * (hemi * (1.0 + caus * 1.6) + uLampCol * dif * att) + uLampCol * sp * att + uAmbTop * rim * 0.35 * max(N.y * 0.5 + 0.5, 0.0);

@@ -7,6 +7,8 @@
 // accelerate toward where they are going, overshoot a little, and make room when he comes close.
 import { BOAT, ISLE, RADIO_X } from './world.js';
 import { drawEarl, DIVER_LOOK, setDiverLook } from './earl_draw.js';
+import { hutArt, HUT, ART_PPM, potArt, POT, ossieBargeArt, OBARGE, bellArt, BELL } from './origins_art.js';
+import { drawBang } from './coins.js';
 import { EARL_SIZE, clamp, TAU } from './util.js';
 import { SPECIES_BY_ID } from './species.js';
 import { SCENES, val } from './story.js';
@@ -28,14 +30,34 @@ export function placesOf(W) {
     dave: { x: dv.x, y: dv.y - 4, r: 35, deep: 800 }, cave: { x: cv.x + 14, y: cv.y, r: 45, deep: 1200 }, village: { x: JUNE_X, y: -2, r: 30, deep: -9 },
   };
   // where each person is met
-  P['@margaret'] = { x: hutX - 3.4, y: F(hutX - 3.4) - 1.05 }; P['@ossie'] = { x: bargeX + 2.5, y: -1.9 }; P['@finn'] = { x: st.x + 15, y: st.y - 34.2 }; P['@kade'] = { x: st.x, y: st.y - 40 };
+  P['@margaret'] = { x: hutX - 2.9, y: F(hutX - 2.9) - 1.3 }; P['@ossie'] = { x: bargeX + 2.5, y: -1.9 }; P['@finn'] = { x: st.x + 15.7, y: st.y - 33 + 1.1 - 1.02 }; /* on the stage's deck */ P['@kade'] = { x: st.x, y: st.y - 40 };
   P['@pryce'] = { x: acX - 5, y: F(acX) - 4.5 }; /* on the Academy's deck */ P['@dave'] = { x: dv.x + 6.5, y: dv.y - 9 }; P['@crab'] = { x: crabX, y: F(crabX) - 0.4 }; P['@june'] = { x: JUNE_X, y: -3.2 }; P['@listener'] = { x: TENT_X, y: -3.2 };
   W._orig = P; return P;
 }
 export function placer(W, id) { const P = placesOf(W), q = P[id]; return q ? { r: 8, deep: 0, ...q } : null; }
 
 // ---- the other divers
-const LOOKS = { ossie: { suit: 'wet', hue: 0 }, finn: { suit: 'wet' }, dave: { suit: 'dry' }, hunter: { suit: 'dry' }, ellis: { suit: 'wet' }, crew: { suit: 'wet' }, margaret: { suit: 'wet' }, pryce: { suit: 'wet' } };
+// (8.2.1, owner: "other divers of different shape, body size, height, suits and equipment") every diver in the story is
+// their own person: h height and w build against the player's diver, the suit in the colours of the owner's painted cast
+// (tools/people_src: Margaret's navy coat, Kade's black, Ellis's pale grey, Finn's olive, Pryce's stone coat), their own
+// face in a glass helmet or behind a mask, their own cylinders and fins. suit: [cloth, light, panel, seam, glove].
+const STEEL_T = (n, body, band) => ({ fx: 'paint', n, body, band, rivets: false }), FIN = (a, b, c, len = 1) => ({ c: [a, b, c], len });
+const LOOKS = {
+  margaret: { h: 0.96, w: 0.92, suit: ['#2a3862', '#50629a', '#36477a', '#b4b09e', '#141a2a'], look: { sex: 'f', skin: 1, hair: 'bun', hc: 1, eyes: 0 }, helmet: 'h_bubble', tank: STEEL_T(1, ['#cfc8b2', '#a09a86', '#5c584c'], '#3a2c20'), fin: FIN('#161c2c', '#27324e', 'rgba(70,86,128,0.55)', 1.15) },
+  ossie: { h: 0.92, w: 1.2, suit: ['#3a3226', '#6a5c44', '#4c4232', '#8a6a3a', '#1a1612'], look: { sex: 'm', skin: 2, hair: 'crop', hc: 5, beard: 3 }, helmet: null, tank: STEEL_T(1, ['#8a5a34', '#6a4226', '#3a2416'], '#2a2a26'), fin: FIN('#2a241c', '#4a3e2c', 'rgba(110,92,60,0.5)', 0.8) },
+  finn: { h: 0.99, w: 0.9, suit: ['#4a5a34', '#78894e', '#5c6e40', '#23261c', '#14170f'], look: { sex: 'm', skin: 1, hair: 'crop', hc: 0, beard: 0 }, helmet: 'h_bubble', tank: STEEL_T(1, ['#7c8684', '#565e5c', '#2c3232'], '#b8501e'), fin: FIN('#14160f', '#2a3020', 'rgba(74,86,56,0.55)', 0.85) },
+  kade: { h: 1.06, w: 1.06, suit: ['#131417', '#2e3036', '#1d1f23', '#8e9088', '#09090b'], look: { sex: 'm', skin: 1, hair: 'swept', hc: 1, beard: 1 }, helmet: 'h_bubble', tank: STEEL_T(2, ['#3a3c40', '#232528', '#101113'], '#8e9088'), fin: FIN('#0c0c0e', '#1c1d20', 'rgba(60,62,68,0.6)', 1) },
+  ellis: { h: 1.08, w: 1.12, suit: ['#716c66', '#a6a098', '#88827c', '#2a2c36', '#151518'], look: { sex: 'm', skin: 4, hair: 'buzz', hc: 0, beard: 0 }, helmet: 'h_bubble', tank: STEEL_T(2, ['#9a9690', '#6e6a64', '#3a3834'], '#2a2c36'), fin: FIN('#22221f', '#4a4844', 'rgba(130,126,118,0.5)', 1.1) },
+  crew: { h: 0.97, w: 1.16, suit: ['#4e4a46', '#7a756e', '#5e5a55', '#2a2c36', '#121214'], look: { sex: 'm', skin: 2, hair: 'buzz', hc: 2, beard: 2 }, helmet: null, tank: STEEL_T(2, ['#8a8680', '#625e58', '#34322e'], '#2a2c36'), fin: FIN('#1c1c1a', '#3c3a36', 'rgba(110,106,98,0.5)', 0.8) },
+  crew2: { h: 1.11, w: 0.9, suit: ['#5a5650', '#8a857c', '#6c6862', '#2a2c36', '#121214'], look: { sex: 'f', skin: 3, hair: 'ponytail', hc: 0 }, helmet: 'h_bubble', tank: STEEL_T(1, ['#9a9690', '#6e6a64', '#3a3834'], '#2a2c36'), fin: FIN('#1c1c1a', '#3c3a36', 'rgba(110,106,98,0.5)', 1.2) },
+  pryce: { h: 0.95, w: 1, suit: ['#857f73', '#b2ab9c', '#999285', '#3a3c44', '#28282a'], look: { sex: 'm', skin: 0, hair: 'buzz', hc: 5, beard: 0 }, helmet: 'h_bubble', tank: STEEL_T(1, ['#c4c0b4', '#98948a', '#56544e'], '#3a3c44'), fin: FIN('#3a3832', '#6a665c', 'rgba(150,144,130,0.5)', 0.75) },
+  dave: { h: 1.02, w: 1.22, suit: ['#7a3a16', '#b8602a', '#8e4a1e', '#2a2018', '#1a1410'], look: { sex: 'm', skin: 1, hair: 'buzz', hc: 2, beard: 3 }, helmet: 'h_copper', tank: STEEL_T(2, ['#8a5a34', '#6a4226', '#3a2416'], '#2a2018'), fin: FIN('#1c1612', '#3a2a1e', 'rgba(120,80,44,0.5)', 0.9) },
+  hunter: { h: 0.94, w: 1.2, suit: ['#1a1b1d', '#34363a', '#8a3e1a', '#b8602a', '#121314'], look: { sex: 'm', skin: 3, hair: 'buzz', hc: 0, beard: 2 }, helmet: 'h_copper', tank: STEEL_T(2, ['#5a4a3a', '#3e3228', '#1e1814'], '#8a3e1a'), fin: FIN('#141210', '#2c2620', 'rgba(90,70,50,0.5)', 0.8) },
+  hunter2: { h: 1.1, w: 0.98, suit: ['#4a3a28', '#7a6244', '#5c4a34', '#a8602a', '#16120e'], look: { sex: 'f', skin: 2, hair: 'bob', hc: 3 }, helmet: null, tank: STEEL_T(1, ['#6a5a44', '#4a3e30', '#241e18'], '#7a4a22'), fin: FIN('#141210', '#2c2620', 'rgba(90,70,50,0.5)', 1.2) },
+  hunter3: { h: 1.01, w: 1.1, suit: ['#16191a', '#2c3236', '#2e3a2a', '#42503a', '#0e1011'], look: { sex: 'm', skin: 5, hair: 'curly', hc: 0, beard: 1 }, helmet: 'h_bubble', tank: STEEL_T(2, ['#4a5448', '#343c32', '#1a1e18'], '#8a3e1a'), fin: FIN('#101210', '#242a22', 'rgba(70,84,64,0.5)', 1) },
+};
+// several of a kind are not copies of one another: the Hunters and the Station crew take their look by who they are
+const lookFor = (n) => { if (n.kind === 'hunter') { const k = (String(n.id).charCodeAt(String(n.id).length - 1) || 0) % 3; return LOOKS[['hunter', 'hunter2', 'hunter3'][k]]; } if (n.kind === 'crew') return LOOKS[String(n.id).endsWith('2') ? 'crew2' : 'crew']; return LOOKS[n.kind] || {}; };
 export function npc(g, id, o) { const N = g.npcs || (g.npcs = new Map()); let n = N.get(id); if (!n && o) { n = { id, kind: o.kind || id, x: o.x, y: o.y, vx: 0, vy: 0, tx: o.x, ty: o.y, face: o.face || 1, kick: 0, ang: 0, sp: o.sp || 2.2, lamp: !!o.lamp, hold: !!o.hold }; N.set(id, n); } if (n && o) Object.assign(n, o.set || {}); return n; }
 export const npcGone = (g, id) => g.npcs && g.npcs.delete(id);
 function npcStep(g, dt) {
@@ -158,9 +180,11 @@ export function nearPerson(g, st) {
 // ---- drawing
 const steel = (ctx, x, y, w, h, a = '#3a4444', b = '#1c2424') => { const gr = ctx.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, a); gr.addColorStop(1, b); ctx.fillStyle = gr; ctx.fillRect(x, y, w, h); };
 function person(R, g, ctx, S, Sy, ppm, t, n, amb) {
-  const L = LOOKS[n.kind] || {}, was = DIVER_LOOK; ctx.save(); ctx.translate(S(n.x), Sy(n.y)); ctx.scale(n.face || 1, 1); ctx.rotate(n.hold ? 0 : n.ang || 0);
-  const gear = { kind: 'none', tier: 0, t, suit: L.suit || 'wet', bag: [], noTank: !!n.dry, noMask: !!n.dry, land: !!n.dry };
-  try { drawEarl(ctx, (n.dry ? 1.7 : EARL_SIZE) * ppm, n.kick || 0, n.hold ? 0 : clamp((n.v || 0) / 3, 0, 1), n.lamp ? 'rgba(232,226,200,0.9)' : null, amb, gear); } catch (err) { /* a look the body cannot wear: skipped */ }
+  const L = lookFor(n), was = DIVER_LOOK, still = n.hold && !n.dry; ctx.save(); ctx.translate(S(n.x), Sy(n.y)); ctx.scale(n.face || 1, 1);
+  ctx.rotate(n.dry ? 0 : still ? -1.32 + Math.sin(t * 0.7 + n.x) * 0.04 /* waiting: upright in the water, swaying a little */ : n.ang || 0); ctx.scale(1, L.w || 1); /* build: across the body */
+  const gear = { kind: 'none', tier: 0, t, suit: L.suit || 'wet', bag: [], noTank: !!n.dry, noMask: !!n.dry, land: !!n.dry, helmet: n.dry ? null : L.helmet || null, tankLook: L.tank || null, finLook: L.fin || null };
+  setDiverLook(L.look || null);
+  try { drawEarl(ctx, (n.dry ? 1.7 : EARL_SIZE) * (L.h || 1) * ppm, n.kick || 0, n.hold ? 0 : clamp((n.v || 0) / 3, 0, 1), n.lamp ? 'rgba(232,226,200,0.9)' : null, amb, gear); } catch (err) { /* a look the body cannot wear: skipped */ }
   setDiverLook(was); ctx.restore();
 }
 export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
@@ -168,37 +192,42 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
   const X = (x) => S(x), Y = (y) => Sy(y), box = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(X(x), Y(y), w * m, h * m); };
   // the lamps these places and people carry: they light the dark water round them (render.js lays them into its light)
   const LL = R.origLights = [], light = (x, y, r, col, al) => { if (inView(x, y, r + 10)) LL.push({ x: X(x), y: Y(y), r: r * m, col, a: al }); }, WARM = [255, 214, 150], COOL = [200, 226, 220];
-  light(PL.hut.x + 0.9, PL.hut.y - 0.3, 7, WARM, 0.5); light(PL.landing.x + 2.1, PL.landing.y - 0.9, 9, WARM, 0.5); if (!st.ruins) for (const dx of [-9, -2, 6, 12]) light(PL.academy.x + dx, PL.academy.y - 1, 11, COOL, 0.42);
+  { const hf = W.floorAt(PL.hut.x) - (HUT.foot - HUT.cy); light(PL.hut.x + HUT.win[0], hf + HUT.win[1], 5.5, WARM, 0.5); light(PL.hut.x + HUT.port[0], hf + HUT.port[1], 4, WARM, 0.36); light(PL.hut.x + HUT.lampL[0] - 1.6, hf + HUT.lampL[1] + 0.9, 5, [226, 232, 214], 0.34); light(PL.hut.x + HUT.lampR[0] + 1.6, hf + HUT.lampR[1] + 0.9, 5, [226, 232, 214], 0.34); } light(PL.landing.x - BELL.cx + BELL.lamp[0], PL.landing.y + 1.1 - BELL.stage + BELL.lamp[1], 13, [150, 232, 204], 0.55); /* the bell's lamp: a teal glow seen from far off in the dark (the owner's photograph) */ if (!st.ruins) for (const dx of [-9, -2, 6, 12]) light(PL.academy.x + dx, PL.academy.y - 1, 11, COOL, 0.42);
   if (st.sold || st.cageT) light(PL.cage.x, PL.cage.y - 2 + (st.cageFall || 0), 8, WARM, 0.55); if (!(st.taken && st.taken.o_favour !== undefined)) light(PL.slope300.x, PL.slope300.y, 5, WARM, 0.5);
   for (const s2 of [g.subAmb, st.cageT && !st.cageDropped ? { x: PL.cage.x - 9, y: PL.cage.y + 1 } : null]) if (s2) light(s2.x + 2.6, s2.y, 9, WARM, 0.55);
   if (g.npcs) for (const n of g.npcs.values()) if (n.lamp || n.kind === 'margaret' || n.kind === 'pryce' || n.kind === 'finn') light(n.x, n.y, 4.6, WARM, n.lamp ? 0.5 : 0.34);
   // Margaret's hut: a steel box on four legs, one lit window, pots stacked against it, her slate on the near leg
-  { const h = PL.hut, f = W.floorAt(h.x); if (inView(h.x, h.y, 30)) {
-    for (const lx of [-2.6, 2.4]) box(h.x + lx, h.y + 1.0, 0.22, f - h.y - 1.0, '#222a2a');
-    box(h.x - 2.9, f - 0.5, 0.9, 0.5, '#5a4630'); // the timber under the near leg, once he has brought it
-    steel(ctx, X(h.x - 3.1), Y(h.y - 1.5), 6.2 * m, 2.5 * m); ctx.strokeStyle = 'rgba(10,14,14,0.7)'; ctx.lineWidth = Math.max(1, m * 0.05); for (let i = 1; i < 6; i++) { ctx.beginPath(); ctx.moveTo(X(h.x - 3.1 + i * 1.03), Y(h.y - 1.5)); ctx.lineTo(X(h.x - 3.1 + i * 1.03), Y(h.y + 1.0)); ctx.stroke(); }
-    ctx.fillStyle = 'rgba(120,60,30,0.35)'; for (let i = 0; i < 7; i++) ctx.fillRect(X(h.x - 2.8 + i * 0.85), Y(h.y - 1.5), m * 0.07, m * (0.5 + (i * 37 % 10) * 0.12)); // rust weeping from the roof
-    const wg = ctx.createRadialGradient(X(h.x + 0.9), Y(h.y - 0.3), 1, X(h.x + 0.9), Y(h.y - 0.3), m * 1.4); wg.addColorStop(0, 'rgba(236,206,140,0.95)'); wg.addColorStop(1, 'rgba(236,206,140,0)'); ctx.fillStyle = wg; ctx.fillRect(X(h.x - 0.6), Y(h.y - 1.8), m * 3, m * 3);
-    ctx.fillStyle = '#e8cc8c'; ctx.beginPath(); ctx.arc(X(h.x + 0.9), Y(h.y - 0.3), m * 0.42, 0, TAU); ctx.fill(); ctx.strokeStyle = '#121818'; ctx.lineWidth = Math.max(1.5, m * 0.09); ctx.stroke();
-    for (let i = 0; i < 3; i++) { ctx.strokeStyle = 'rgba(150,140,110,0.8)'; ctx.lineWidth = Math.max(1, m * 0.04); ctx.strokeRect(X(h.x + 3.4), Y(f - 0.6 - i * 0.55), m * 0.9, m * 0.5); ctx.beginPath(); ctx.moveTo(X(h.x + 3.4), Y(f - 0.6 - i * 0.55)); ctx.lineTo(X(h.x + 4.3), Y(f - 0.1 - i * 0.55)); ctx.stroke(); }
-    box(h.x - 3.0, h.y + 1.2, 0.95, 0.7, '#161a1a'); ctx.fillStyle = 'rgba(226,220,198,0.9)'; ctx.font = `600 ${Math.max(6, m * 0.17)}px "Barlow Semi Condensed",sans-serif`; ctx.textAlign = 'center';
-    ctx.fillText('OWED', X(h.x - 2.52), Y(h.y + 1.45)); ctx.fillText(st.owed != null ? '$' + (st.owed >= 1e6 ? Math.round(st.owed / 1e6) + 'M' : st.owed) : '$1,000', X(h.x - 2.52), Y(h.y + 1.75));
-    if (st.deepest > 200) { ctx.fillStyle = 'rgba(226,220,198,0.6)'; ctx.fillText(Math.round(st.deepest) + ' m', X(h.x + 2.5), Y(h.y + 1.6)); } ctx.textAlign = 'left'; } }
+  { const h = PL.hut, f = ((a, b) => Math.min(a, b) + Math.abs(a - b) * 0.7)(W.floorAt(h.x - 1.8), W.floorAt(h.x + 1.8)) /* on a slope: stood on the lower sand, the upper skid bedded in, never hanging in the water */; if (inView(h.x, h.y, 30)) { // (8.2.1) Margaret's hut: the painted pod (origins_art.js hutArt), down on its bad leg until the timber is under it
+    const im = hutArt(), k = m / ART_PPM, fixed = st.owed != null && st.owed !== 1000 && st.owed !== 750, tilt = fixed ? -0.008 : -0.062;
+    ctx.save(); ctx.translate(X(h.x + HUT.R * 1.05), Y(f)); ctx.rotate(tilt); ctx.translate(-(HUT.cx + HUT.R * 1.05) * m, -HUT.foot * m);
+    if (fixed) { ctx.fillStyle = '#4e3c28'; ctx.fillRect((HUT.cx - HUT.R * 1.02) * m, (HUT.foot - 0.02) * m, 1.1 * m, 0.2 * m); ctx.fillStyle = 'rgba(214,190,150,0.25)'; ctx.fillRect((HUT.cx - HUT.R * 1.02) * m, (HUT.foot - 0.02) * m, 1.1 * m, 0.03 * m); for (let i = 1; i < 5; i++) { ctx.fillStyle = 'rgba(20,14,8,0.4)'; ctx.fillRect((HUT.cx - HUT.R * 1.02 + i * 0.21) * m, (HUT.foot + 0.03) * m, 0.012 * m, 0.14 * m); } }
+    ctx.drawImage(im, 0, 0, im.width * k, im.height * k);
+    // her slate, hung from the grab bar on two cords: what is owed, in chalk
+    { const sx = (HUT.cx + HUT.lampL[0] - 0.5) * m, sy = (HUT.cy + HUT.lampL[1] + 0.62) * m, sw = 0.68 * m, sh = 0.46 * m; /* hung from the left lamp's arm */ ctx.strokeStyle = 'rgba(190,180,150,0.7)'; ctx.lineWidth = Math.max(1, m * 0.012); for (const q of [0.12, 0.88]) { ctx.beginPath(); ctx.moveTo(sx + sw * q, sy); ctx.lineTo(sx + sw * 0.62, sy - 0.5 * m); ctx.stroke(); }
+      ctx.fillStyle = '#4a3a26'; ctx.fillRect(sx - 0.03 * m, sy - 0.03 * m, sw + 0.06 * m, sh + 0.06 * m); ctx.fillStyle = '#161a1a'; ctx.fillRect(sx, sy, sw, sh); ctx.fillStyle = 'rgba(200,196,180,0.1)'; ctx.fillRect(sx + sw * 0.1, sy + sh * 0.2, sw * 0.6, sh * 0.5);
+      ctx.fillStyle = 'rgba(226,220,198,0.88)'; ctx.textAlign = 'center'; ctx.font = `600 ${Math.max(5, m * 0.13)}px "Barlow Semi Condensed",sans-serif`; ctx.fillText('OWED', sx + sw / 2, sy + sh * 0.4); ctx.font = `700 ${Math.max(6, m * 0.17)}px "Barlow Semi Condensed",sans-serif`;
+      ctx.fillText(st.owed != null ? '$' + (st.owed >= 1e6 ? Math.round(st.owed / 1e6) + 'M' : st.owed.toLocaleString('en-US')) : '$1,000', sx + sw / 2, sy + sh * 0.86); ctx.textAlign = 'left'; }
+    ctx.restore();
+    // her air hose and cable, rising from the top out of sight
+    ctx.strokeStyle = 'rgba(20,26,26,0.85)'; ctx.lineWidth = Math.max(1.5, m * 0.045); ctx.beginPath(); ctx.moveTo(X(h.x + 0.1), Y(f - 3.85)); ctx.bezierCurveTo(X(h.x + 0.5), Y(f - 7), X(h.x - 1.2 + Math.sin(t * 0.5) * 0.3), Y(f - 12), X(h.x + 0.6), Y(f - 22)); ctx.stroke();
+    // three pots stacked by it
+    { const pim = potArt(), pk = m / ART_PPM; for (let i = 0; i < 3; i++) { const bx = h.x + 3.3 + (i === 2 ? 0.3 : i * 0.62), by = W.floorAt(h.x + 3.7) - POT.h * (i === 2 ? 1.86 : 1) + 0.06; ctx.drawImage(pim, X(bx), Y(by), pim.width * pk, pim.height * pk); } }
+    if (st.deepest > 200) { ctx.fillStyle = 'rgba(226,220,198,0.6)'; ctx.font = `600 ${Math.max(6, m * 0.17)}px "Barlow Semi Condensed",sans-serif`; ctx.fillText(Math.round(st.deepest) + ' m', X(h.x + 2.6), Y(f - 0.2)); } } }
   // the outer buoy's pot, and the timber and a shell in the kelp
   { const b = PL.buoy; if (inView(b.x, b.y, 20) && (st.taken || {}).o_500 !== undefined) { ctx.strokeStyle = 'rgba(160,150,120,0.85)'; ctx.lineWidth = Math.max(1, m * 0.05); ctx.strokeRect(X(b.x - 0.5), Y(b.y - 0.1), m, m * 0.6); ctx.beginPath(); ctx.moveTo(X(b.x), Y(b.y - 0.1)); ctx.lineTo(X(b.x), Y(b.y - 3)); ctx.stroke(); ctx.fillStyle = '#8a3a24'; ctx.beginPath(); ctx.arc(X(b.x), Y(b.y - 3.2), m * 0.22, 0, TAU); ctx.fill(); } }
   { const k = PL.kelp; if (inView(k.x, k.y, 20)) { ctx.save(); ctx.translate(X(k.x), Y(k.y)); ctx.rotate(-0.25); ctx.fillStyle = '#5c4832'; ctx.fillRect(-m * 1.1, -m * 0.13, m * 2.2, m * 0.26); ctx.fillStyle = 'rgba(30,22,14,0.5)'; for (let i = 0; i < 5; i++) ctx.fillRect(-m + i * m * 0.45, -m * 0.13, m * 0.03, m * 0.26); ctx.restore(); } }
   // Ossie's barge on the Shoals: a rust-red hull, an awning, a crate, his spanner's nail, the chain down
-  { const b = PL.barge; if (inView(b.x, 0, 60)) { const gr = ctx.createLinearGradient(0, Y(-0.9), 0, Y(1.3)); gr.addColorStop(0, '#7a3626'); gr.addColorStop(1, '#3c1a14'); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(X(b.x - 9), Y(-0.9)); ctx.lineTo(X(b.x + 9), Y(-0.9)); ctx.lineTo(X(b.x + 8), Y(1.3)); ctx.lineTo(X(b.x - 8), Y(1.3)); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = 'rgba(20,10,8,0.45)'; for (let i = 0; i < 9; i++) ctx.fillRect(X(b.x - 8 + i * 2), Y(-0.9), m * 0.06, m * 2.2);
-    box(b.x + 0.5, -3.6, 0.12, 2.7, '#2a2420'); box(b.x + 5.4, -3.6, 0.12, 2.7, '#2a2420'); ctx.fillStyle = '#8a8266'; ctx.beginPath(); ctx.moveTo(X(b.x), Y(-3.7)); ctx.lineTo(X(b.x + 6), Y(-3.5)); ctx.lineTo(X(b.x + 6.1), Y(-3.2)); ctx.lineTo(X(b.x - 0.1), Y(-3.4)); ctx.closePath(); ctx.fill();
-    box(b.x + 3.4, -1.6, 0.9, 0.7, '#5a4630'); if (!st.ossieGone && !st.ossieDive) { box(b.x + 3.5, -1.95, 0.32, 0.36, '#16120e'); box(b.x + 3.95, -1.95, 0.32, 0.36, '#16120e'); } // his boots, up on the crate
+  { const b = PL.barge; if (inView(b.x, 0, 60)) { const im = ossieBargeArt(), k = m / OBARGE.PPM; ctx.drawImage(im, X(b.x - OBARGE.cx), Y(-OBARGE.wl + Math.sin(t * 0.8) * 0.04), im.width * k, im.height * k); // (8.2.1) Ossie's barge, painted (origins_art.js)
+    if (!st.ossieGone && !st.ossieDive) { box(b.x + 3.5, -1.95, 0.32, 0.36, '#16120e'); box(b.x + 3.95, -1.95, 0.32, 0.36, '#16120e'); } // his boots, up on the crate
     if (st.taken && st.taken.o_thursday !== undefined) { ctx.strokeStyle = '#b8b8b0'; ctx.lineWidth = Math.max(1, m * 0.06); ctx.beginPath(); ctx.moveTo(X(b.x + 0.62), Y(-2.9)); ctx.lineTo(X(b.x + 0.62), Y(-2.3)); ctx.stroke(); }
     if (st.taken && st.taken.o_thu2 && !st.ossSaid) box(b.x - 3.6, -1.2, 0.5, 0.3, '#141010'); // her log on the deck
-    ctx.strokeStyle = 'rgba(60,58,52,0.9)'; ctx.lineWidth = Math.max(1, m * 0.09); ctx.setLineDash([m * 0.3, m * 0.16]); ctx.beginPath(); ctx.moveTo(X(b.x - 7), Y(1.2)); ctx.lineTo(X(b.x - 7), Y(Math.min(W.floorAt(b.x - 7), 140))); ctx.stroke(); ctx.setLineDash([]);
+    { const cx0 = X(b.x - 7), yb = Math.min(W.floorAt(b.x - 7), 140), y0 = Math.max(1.25, (-Sy(0)) / m - 1), y1 = Math.min(yb, y0 + 40); // (8.2.1) the anchor chain: links, face-on and edge-on by turns, rusted
+      for (let i = Math.floor(y0 / 0.2); i * 0.2 < y1; i++) { const cy = Y(i * 0.2 + 0.1); if (i % 2) { ctx.strokeStyle = '#2c2420'; ctx.lineWidth = Math.max(1, m * 0.045); ctx.beginPath(); ctx.ellipse(cx0, cy, m * 0.06, m * 0.13, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = 'rgba(150,92,56,0.55)'; ctx.lineWidth = Math.max(0.6, m * 0.015); ctx.beginPath(); ctx.ellipse(cx0 - m * 0.01, cy, m * 0.06, m * 0.13, 0, 2.2, 4.2); ctx.stroke(); } else { ctx.fillStyle = '#231c18'; ctx.fillRect(cx0 - m * 0.024, cy - m * 0.13, m * 0.048, m * 0.26); ctx.fillStyle = 'rgba(150,92,56,0.45)'; ctx.fillRect(cx0 - m * 0.024, cy - m * 0.13, m * 0.014, m * 0.26); } } }
     if (!(st.taken && st.taken.o_thursday !== undefined)) { const k = 0.5 + 0.5 * Math.sin(t * 1.4); ctx.fillStyle = `rgba(220,220,210,${(0.4 + 0.5 * k).toFixed(2)})`; ctx.fillRect(X(PL.spanner.x) - m * 0.2, Y(PL.spanner.y), m * 0.4, m * 0.07); } }
     if (g.logFall) { ctx.save(); ctx.translate(X(g.logFall.x), Y(g.logFall.y)); ctx.rotate(g.logFall.t * 2.2); ctx.fillStyle = '#141010'; ctx.fillRect(-m * 0.25, -m * 0.16, m * 0.5, m * 0.32); ctx.restore(); } }
   // the Station's landing, the marker on the lip, the lamp on the slope, the recorder's ledge, the crab's helmet
-  { const l = PL.landing; if (inView(l.x, l.y, 30)) { steel(ctx, X(l.x - 2.4), Y(l.y + 1.1), 4.8 * m, 0.28 * m); box(l.x - 2.4, l.y + 1.1, 0.14, 3, '#1a2020'); const on = 0.75 + 0.25 * Math.sin(t * 9) * (st.finnGone ? 1 : 0.2); ctx.fillStyle = `rgba(232,220,170,${(0.85 * on).toFixed(2)})`; ctx.beginPath(); ctx.arc(X(l.x + 2.1), Y(l.y - 0.9), m * 0.16, 0, TAU); ctx.fill(); box(l.x + 2.05, l.y - 0.8, 0.1, 1.9, '#1a2020');
+  { const l = PL.landing; if (inView(l.x, l.y, 30)) { const im = bellArt(), k = m / ART_PPM, sway = Math.sin(t * 0.45) * 0.05; ctx.drawImage(im, X(l.x - BELL.cx + sway), Y(l.y + 1.1 - BELL.stage), im.width * k, im.height * k); // (8.2.1) the landing: the bell in its frame, the stage under it (origins_art.js bellArt)
+    ctx.strokeStyle = '#1c2020'; ctx.lineWidth = Math.max(1, m * 0.04); ctx.beginPath(); ctx.moveTo(X(l.x + sway), Y(l.y + 1.1 - BELL.stage)); ctx.lineTo(X(l.x), Y(l.y - 40)); ctx.stroke();
     if (st.finnGone) { ctx.fillStyle = '#b8b29a'; ctx.fillRect(X(l.x - 0.4), Y(l.y + 0.95), m * 0.4, m * 0.16); } } }
   for (const [id, lit] of [['slope300', !(st.taken && st.taken.o_favour !== undefined)], ['ledge700', !(st.taken && st.taken.o_feed !== undefined)]]) { const q = PL[id]; if (lit && inView(q.x, q.y, 20)) { const gl = ctx.createRadialGradient(X(q.x), Y(q.y), 1, X(q.x), Y(q.y), m * 1.6); gl.addColorStop(0, id === 'slope300' ? 'rgba(236,224,180,0.9)' : 'rgba(200,60,40,0.6)'); gl.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gl; ctx.fillRect(X(q.x) - m * 2, Y(q.y) - m * 2, m * 4, m * 4); box(q.x - 0.2, q.y - 0.1, 0.4, 0.2, '#2a2a26'); } }
   { const q = PL.lip1000; if (inView(q.x, q.y, 20)) { box(q.x - 0.1, q.y - 1.4, 0.2, 2.6, '#2a2c2c'); if (st.markerOn && !st.finnGone) { const k = 0.6 + 0.4 * Math.sin(t * 3); ctx.fillStyle = `rgba(210,50,36,${k.toFixed(2)})`; ctx.beginPath(); ctx.arc(X(q.x), Y(q.y - 1.5), m * 0.2, 0, TAU); ctx.fill(); } } }
@@ -221,6 +250,9 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
     const tx = X(TENT_X), ty = Y(W.floorAt(TENT_X)); ctx.fillStyle = '#7c765e'; ctx.beginPath(); ctx.moveTo(tx - m * 1.4, ty); ctx.lineTo(tx - m * 0.1, ty - m * 2.1); ctx.lineTo(tx + m * 1.2, ty); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#2a2620'; ctx.beginPath(); ctx.moveTo(tx - m * 0.4, ty); ctx.lineTo(tx - m * 0.1, ty - m * 1.3); ctx.lineTo(tx + m * 0.3, ty); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(30,28,24,0.9)'; ctx.beginPath(); ctx.moveTo(tx - m * 0.1, ty - m * 2.1); ctx.lineTo(tx - m * 0.1, ty - m * 3.4); ctx.lineTo(tx - m * 3.4, ty - m * 2.4); ctx.stroke(); }
   // the divers
   if (g.npcs) for (const n of g.npcs.values()) if (inView(n.x, n.y, 12) && !(n.kind === 'ossie' && n.dry)) person(R, g, ctx, S, Sy, ppm, t, n, amb);
+  // (8.2.1) the marks over people: the game's one red "!" over whoever has a job, a grey "?" over whoever waits for him (main.js storyTick)
+  for (const mk of g.storyMarks || []) { if (!inView(mk.x, mk.y, 10)) continue; const bx = X(mk.x), by = Y(mk.y + 0.3) + Math.sin(t * 1.6) * m * 0.06, br = Math.max(7, m * 0.24);
+    if (mk.k === '!') drawBang(ctx, bx, by, br); else { ctx.save(); ctx.fillStyle = '#8c8c84'; ctx.strokeStyle = '#181a14'; ctx.lineWidth = br * 0.2; ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#16181a'; ctx.font = `700 ${(br * 1.5).toFixed(0)}px "Barlow Semi Condensed", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', bx, by + br * 0.08); ctx.restore(); } }
   // the Squid Gun's spear, and blood
   for (const q of g.spears || []) { const k = q.t / 0.35; ctx.strokeStyle = `rgba(214,210,196,${(1 - k).toFixed(2)})`; ctx.lineWidth = Math.max(1, m * 0.05); ctx.beginPath(); ctx.moveTo(X(q.x0), Y(q.y0)); ctx.lineTo(X(q.x0 + (q.x1 - q.x0) * Math.min(1, k * 3)), Y(q.y0 + (q.y1 - q.y0) * Math.min(1, k * 3))); ctx.stroke(); }
   for (const q of g.bloods || []) { const k = q.t / 5, r = m * (0.5 + k * 2.4); const bg = ctx.createRadialGradient(X(q.x), Y(q.y - k), 1, X(q.x), Y(q.y - k), r); bg.addColorStop(0, `rgba(110,14,10,${(0.5 * (1 - k)).toFixed(2)})`); bg.addColorStop(1, 'rgba(110,14,10,0)'); ctx.fillStyle = bg; ctx.fillRect(X(q.x) - r, Y(q.y - k) - r, r * 2, r * 2); }

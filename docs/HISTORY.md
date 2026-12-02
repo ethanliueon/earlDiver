@@ -1523,3 +1523,20 @@ last desktop build is kept on the branch `desktop-4.25.5`).
 - Fixed with it: a level-up could show over a story card; a speaker with no painting kept the last speaker's face.
 - Simplified against the script, and said so to the owner: no rooms inside the Station or Academy, the hearstone is not
   a bag item, the crab gives no helmet, the chart and map do not open with the story, scenery is plain shapes.
+
+## 8.2.1 — Origins looks made: painted places, people of their own, the octopus down on the sand
+
+- The owner on 8.2.0: "you made a structure ... unpolished, doesn't match the level of detail and effort in the other
+  parts"; Finn's portrait had no back; the other divers were the player's diver recoloured.
+- Portraits: Finn and Ellis were cut from the side view, whose back is hidden behind the other view on the sheet. Now
+  cut from the fuller view in front; the background is removed from the top only (from every edge it ate into cloth).
+- Divers: each has height, build, suit, face, helmet, cylinders, fins (origins.js LOOKS). First colours were all
+  near-black at phone size: lifted, leaving black to Kade.
+- Places painted from the owner's photographs (the pod on a sled, the bell in its frame with its stage) and iNaturalist
+  96570579 for fouled steel: hut, pots, barge, chain, landing. Each was painted, judged and repainted (growth as
+  confetti, a cradle as a black silhouette, even rust dots, cartoon lamps: all redone).
+- Fixed: the "!" and "?" over people were never drawn (their code sat after a return in render.js).
+- Owner: "octopuses stand on their legs awkwardly": the floor poses held the mantle up on a bundle of arms. Reposed and
+  re-baked (assets/seq for every octopus kind). Owner: a white light shading through animals: the surface dapple in the
+  shader was a hard band nearly doubling the light; now soft, faint, gone by 18 m.
+- Still to paint: the Academy, the cage, the village and tent; the Station crew's banded helmets.
