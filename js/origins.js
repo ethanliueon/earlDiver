@@ -60,6 +60,7 @@ const LOOKS = {
   hunter2: { h: 1.1, w: 0.98, suit: ['#4a3a28', '#7a6244', '#5c4a34', '#a8602a', '#16120e'], look: { sex: 'f', skin: 2, hair: 'bob', hc: 3 }, helmet: null, tank: STEEL_T(1, ['#6a5a44', '#4a3e30', '#241e18'], '#7a4a22'), fin: FIN('#141210', '#2c2620', 'rgba(90,70,50,0.5)', 1.2) },
   hunter3: { h: 1.01, w: 1.1, suit: ['#16191a', '#2c3236', '#2e3a2a', '#42503a', '#0e1011'], look: { sex: 'm', skin: 5, hair: 'curly', hc: 0, beard: 1 }, helmet: 'h_bubble', tank: STEEL_T(2, ['#4a5448', '#343c32', '#1a1e18'], '#8a3e1a'), fin: FIN('#101210', '#242a22', 'rgba(70,84,64,0.5)', 1) },
 };
+const ACDIVER = (h, w, hair, hc, sex, skin) => ({ h, w, suit: ['#857f73', '#b2ab9c', '#6c675d', '#3a3d3a', '#1a1b1a'], look: { sex, skin, hair, hc }, helmet: 'h_bubble', tank: STEEL_T(1, ['#a8a498', '#7a766a', '#3e3c34'], '#6c675d'), fin: FIN('#2a2c28', '#4a4e46', 'rgba(150,146,132,0.5)', 1) }); /* (8.5.0) the Academy's own in the water at the trench's mouth: bone-grey, glass helmets */
 const STUDENTS = [ // (8.3.8) the Academy's students, in its bone-grey: seen small through glass, so told apart by height, build and hair
   { h: 0.94, w: 0.9, suit: ['#857f73', '#b2ab9c', '#6c675d', '#3a3d3a', '#1a1b1a'], look: { sex: 'f', skin: 2, hair: 'bob', hc: 1 } },
   { h: 1.04, w: 0.98, suit: ['#7a766c', '#a8a294', '#646056', '#34383a', '#161718'], look: { sex: 'm', skin: 4, hair: 'buzz', hc: 0 } },
@@ -67,7 +68,7 @@ const STUDENTS = [ // (8.3.8) the Academy's students, in its bone-grey: seen sma
   { h: 0.9, w: 0.94, suit: ['#80796c', '#aca594', '#686256', '#363a38', '#181918'], look: { sex: 'f', skin: 5, hair: 'ponytail', hc: 0 } },
   { h: 1.0, w: 0.92, suit: ['#868072', '#b0a998', '#6e685c', '#383a36', '#191a18'], look: { sex: 'f', skin: 3, hair: 'ponytail', hc: 2 } }];
 // several of a kind are not copies of one another: the Hunters and the Station crew take their look by who they are
-const lookFor = (n) => { if (n.kind === 'student') { const t = String(n.id); return STUDENTS[((+t[3] || 0) + (t.endsWith('b') ? 4 : 0)) % STUDENTS.length]; } if (n.kind === 'hunter') { const k = (String(n.id).charCodeAt(String(n.id).length - 1) || 0) % 3; return LOOKS[['hunter', 'hunter2', 'hunter3'][k]]; } if (n.kind === 'crew') return LOOKS[String(n.id).endsWith('2') ? 'crew2' : 'crew']; return LOOKS[n.kind] || {}; };
+const lookFor = (n) => { if (n.kind === 'acdiver') { const k = (String(n.id).charCodeAt(String(n.id).length - 1) || 0) % 3; return [ACDIVER(0.95, 0.92, 'bob', 1, 'f', 2), ACDIVER(1.03, 0.96, 'curly', 2, 'm', 1), ACDIVER(0.99, 1.06, 'buzz', 0, 'm', 4)][k]; } if (n.kind === 'student') { const t = String(n.id); return STUDENTS[((+t[3] || 0) + (t.endsWith('b') ? 4 : 0)) % STUDENTS.length]; } if (n.kind === 'hunter') { const k = (String(n.id).charCodeAt(String(n.id).length - 1) || 0) % 3; return LOOKS[['hunter', 'hunter2', 'hunter3'][k]]; } if (n.kind === 'crew') return LOOKS[String(n.id).endsWith('2') ? 'crew2' : 'crew']; return LOOKS[n.kind] || {}; };
 export function npc(g, id, o) { const N = g.npcs || (g.npcs = new Map()); let n = N.get(id); if (!n && o) { n = { id, kind: o.kind || id, x: o.x, y: o.y, vx: 0, vy: 0, tx: o.x, ty: o.y, face: o.face || 1, kick: 0, ang: 0, sp: o.sp || 2.2, lamp: !!o.lamp, hold: !!o.hold }; N.set(id, n); } if (n && o) Object.assign(n, o.set || {}); return n; }
 export const npcGone = (g, id) => g.npcs && g.npcs.delete(id);
 // (8.3.2, owner: "they shouldn't be in one area... Finn could be working on his diving bell") what somebody who waits does
@@ -120,12 +121,57 @@ export function wave(g, at, n, big) {
 const squidLeft = (g) => g.fauna.list.filter((c) => c.story && !c.dead).length;
 // (8.4.0) the Squid Gun 2000 is a thing he holds now (js/squidgun.js): a tap on a squid fires it there. Says whether the tap was spent
 export function gunTap(g, c) { const K = g.profile && g.profile.kit, on = K && K.on && K.items && K.items.find((q) => q.u === K.on.net); if (!on || on.id !== 'squidgun' || !c || !(c.squid || /squid/i.test((c.sp && c.sp.name) || ''))) return false; gunFire(g, c); return true; }
-function fight(g, st, key, at, waves, per, big) {
-  const e = g.earl, F = st.fight && st.fight.key === key ? st.fight : null;
-  if (!F) { if (Math.hypot(e.x - at.x, e.y - at.y) < at.r + 14) { st.fight = { key, n: 0, t: 0 }; st.gun = true; } return false; }
-  F.t += g.realDt || 1 / 60;
-  if (g.gunBigDown) { g.gunBigDown = false; st.bigHit = true; for (const q of g.fauna.list) if (q.story && q.squid) { q.squid.s = 'leave'; q.squid.t = 0; q.story = false; } } /* (8.4.0) the great one gone, the pack goes with it */
-  if (squidLeft(g) === 0 && F.t > 1.5) { if (st.bigHit || F.n >= waves) { st.fight = null; st.bigHit = false; return true; } F.n++; F.t = 0; wave(g, at, per, big && F.n === waves); }
+// ---- (8.5.0, owner) the three squid fights. Never lost: a set piece he plays in, on a hidden clock.
+//  1. Thirty seconds he cannot die in: eight or nine divers round him with hand lamps, the game's own glow sticks
+//     dropped about the ground, the pack coming out of the dark and thinning as the clock runs (every squid he hits
+//     leaves for good; the others' shots only turn them). Near a fifth of his air a named diver swims over, the sea
+//     holds, "Here.", and his air is full; hurt badly, somebody bandages him, once.
+//  2. The pack breaks; somebody shouts, the sticks go on ahead, and everybody pushes 55 m to new ground.
+//  3. A free-for-all (15 / 25 / 30 s): more squid, three striking at once, nobody coming to help. If he goes down the
+//     others fight on a few seconds, speak over him, and he wakes where a death puts him, unbilled; if he lasts, the
+//     squid scatter and he is in the talk. Either way the step is done.
+// Out to 40 m from the ground it is lit; out to 120 m he may go, with three squid striking at once; no further.
+const FIGHTS = { ridge: { n: 8, p2: 15, lost: 'Dragged off', flag: 'ridgeClear' }, haul: { n: 9, p2: 25, lost: 'Dragged off', flag: 'haulHeld' }, mouth: { n: 9, p2: 30, big: true, acad: 3, lost: 'Dragged off', flag: 'mouthClear' } };
+function spawnSquid(g, at, big) {
+  const sp = SPECIES_BY_ID[big ? GIANT : HUMBOLDT], rng = g.rng, e = g.earl; if (!sp) return null; const a = rng() * TAU, r = 26 + rng() * 8, x = at.x + Math.cos(a) * r, y = clamp(at.y + Math.sin(a) * r * 0.55, 4, g.world.floorAt(x) - 3);
+  const c = g.fauna.makeFish(sp, x, y, x < e.x ? 1 : -1, g.fauna.groupId++, true); c.squid = { s: 'approach', t: 0, ang: a, r: big ? 14 : 6.5 + rng() * 5, dir: rng() < 0.5 ? 1 : -1, wait: big ? 30 : 1.5 + rng() * 4, dart: 2 + rng() * 3 }; c.sqFx = { reach: 0, grab: 0, flash: 0 }; c.hunting = true; c.story = true; if (big) c.big = 3; g.fauna.list.push(c); return c;
+}
+const fightEnd = (g) => { const F = g.fight; g.fight = null; g.fightGuard = null; g.storyScene = false; g.squidFrenzy = 0; g.squidDragMax = 0; for (const q of g.fauna.list) if (q.story && q.squid) { q.squid.s = 'leave'; q.squid.t = 0; q.story = false; }
+  if (F) for (const id of F.ids) { const n = npc(g, id); if (n) { n.fightIn = false; n.follow = null; n.tx = n.x + (n.x < g.earl.x ? -60 : 60); n.ty = n.y - 12; n.goneT = 7; } } };
+function fight(g, st, key, at0, A, dt) {
+  if (g.fightDone === key) { g.fightDone = null; return true; }
+  const e = g.earl, C = FIGHTS[key], W = g.world; let F = g.fight && g.fight.key === key ? g.fight : null;
+  if (!F) { if (e.inSub || Math.hypot(e.x - at0.x, e.y - at0.y) > at0.r + 14) return false;
+    F = g.fight = { key, ph: 'p1', t: 0, at: { x: at0.x, y: at0.y }, ids: [], spawnT: 0, shotT: 1, dragT: 6, stickT: 0, sticks: 0, air: false, band: false, down: 0 }; st.gun = true; g.storyScene = true; g.squidDragMax = 3;
+    for (let i = 0; i < C.n; i++) { const acad = C.acad && i >= C.n - C.acad, id = (acad ? 'fa' : 'f') + i, a = (i / C.n) * TAU + 0.4, r = 4.5 + (i % 3) * 3.2; /* close about the ground: most of them are on the screen with him */ F.ids.push(id);
+      npc(g, id, { kind: acad ? 'acdiver' : 'hunter', x: F.at.x + Math.cos(a) * (r + 14), y: F.at.y + Math.sin(a) * (r + 14) * 0.5 - 3, lamp: true, sp: 2.4, set: { fightIn: true, slot: a, ring: r, hold: false, follow: null, goneT: 0 } }); }
+    // what kills him is caught here (main.js die): in the first part it cannot; in the second it puts him down and the scene takes over
+    g.fightGuard = (cause) => { const H = g.health; if (F.ph === 'p2' && !F.down) { F.down = 0.01; F.cause = cause; if (H) { H.hp = Math.max(1, H.hp); H.bleedT = 0; H.stunT = 9; } e.o2 = Math.max(e.o2, e.o2Max * 0.1); return; } if (H) H.hp = Math.max(H.hp, H.max * 0.12); e.o2 = Math.max(e.o2, e.o2Max * 0.12); };
+  }
+  F.t += dt; const H = g.health, alive = g.fauna.list.filter((c) => c.story && !c.dead && c.squid && c.squid.s !== 'leave'), dC = Math.hypot(e.x - F.at.x, e.y - F.at.y);
+  g.squidFrenzy = F.ph === 'p2' || dC > 40 ? 3 : 1;
+  if (dC > 120) { const k = (dC - 120) * 0.6; e.vx -= (e.x - F.at.x) / dC * k * dt * 6; e.vy -= (e.y - F.at.y) / dC * k * dt * 6; if (!F.farSaid) { F.farSaid = true; A.say('Too far from the others', e); } } else if (dC < 100) F.farSaid = false;
+  // the divers: each keeps a place on a slow ring round the ground, turns to the nearest squid and shoots at it now and then
+  for (const id of F.ids) { const n = npc(g, id); if (!n || n.rescue) continue; n.slot += dt * 0.07 * (n.ring > 9 ? 1 : -1); const dr = n.dragT > 0 ? 3 : 0; if (n.dragT > 0) n.dragT -= dt; n.tx = F.at.x + Math.cos(n.slot) * n.ring * 1.05; n.ty = clamp(F.at.y + Math.sin(n.slot) * n.ring * 0.5 + dr, 3, W.floorAt(n.tx) - 1.6); }
+  F.shotT -= dt; if (F.shotT <= 0 && alive.length) { F.shotT = 0.35 + g.rng() * 0.6; const n = npc(g, F.ids[(g.rng() * F.ids.length) | 0]); let best = null, bd = 16; if (n) for (const c of alive) { const d = Math.hypot(c.x - n.x, c.y - n.y); if (d < bd) { bd = d; best = c; } }
+    if (best) { (g.spears || (g.spears = [])).push({ x0: n.x, y0: n.y, x1: best.x, y1: best.y, t: 0 }); n.face = best.x > n.x ? 1 : -1; inkBurst(g, best.x, best.y, 0.6, Math.atan2(best.y - n.y, best.x - n.x)); if (!best.big && best.squid.s !== 'grab' && g.rng() < 0.4) { best.squid.s = 'approach'; best.squid.t = 0; best.squid.ang += Math.PI * (0.6 + g.rng() * 0.8); best.squid.r = 12 + g.rng() * 5; } } } /* a hit from them turns a squid away; it comes round again */
+  F.dragT -= dt; if (F.dragT <= 0 && alive.length > 1) { F.dragT = 5 + g.rng() * 5; const n = npc(g, F.ids[1 + ((g.rng() * (F.ids.length - 1)) | 0)]); if (n && !n.rescue) { n.dragT = 1.5; n.vy += 3.5; inkBurst(g, n.x, n.y + 1, 0.8, Math.PI / 2); } } /* one of them is taken hold of, pulled down three metres, and gets free */
+  // glow sticks: the game's ordinary ones, let go by the divers where they are, a few at the start and again on new ground
+  F.stickT -= dt; if (F.sticks < 7 && F.stickT <= 0) { F.stickT = 0.5; const n = npc(g, F.ids[F.sticks % F.ids.length]); if (n && Math.hypot(n.x - F.at.x, n.y - F.at.y) < 26) { F.sticks++; (g.glows = g.glows || []).push({ x: n.x, y: n.y + 0.3, t: 150, adv: false, ph: g.rng() * TAU, rot: (g.rng() - 0.5) * 1.2, rest: false }); } }
+  const pack = (want, every, big) => { F.spawnT -= dt; if (alive.length < want && F.spawnT <= 0) { F.spawnT = every; spawnSquid(g, dC < 60 ? { x: (F.at.x + e.x) / 2, y: (F.at.y + e.y) / 2 } : e, false); } if (big && !F.bigOut) { F.bigOut = true; spawnSquid(g, F.at, true); } };
+  if (F.ph === 'p1') { pack(Math.round(6 - 4 * Math.min(1, F.t / 30)), 1.3);
+    // help comes to him: air first, then a bandage, each once
+    const who = npc(g, F.ids[0]), lowAir = e.o2 / e.o2Max < 0.22, lowHp = H && H.hp / H.max < 0.32, want = !F.res && who ? (lowAir && !F.air ? 'air' : lowHp && !F.band ? 'band' : null) : null;
+    if (want) { F.res = want; who.rescue = true; who.sp = 5.5; who.follow = { side: 1, back: -1.3, dy: 0.2 }; }
+    if (F.res && who && Math.hypot(who.x - e.x, who.y - e.y) < 2.4 && !F.resTalk) { F.resTalk = true; const k = F.res; A.talk(SCENES[k === 'air' ? 'fightAir' : 'fightBand'], () => { if (k === 'air') { e.o2 = e.o2Max; F.air = true; } else { if (H) { H.hp = Math.max(H.hp, H.max * 0.8); H.bleedT = 0; } F.band = true; } who.rescue = false; who.follow = null; who.sp = 2.4; F.res = null; F.resTalk = false; }); }
+    if (F.t >= 30 && !F.res) { for (const c of alive) { c.squid.s = 'leave'; c.squid.t = 0; c.story = false; } const dir = W.floorAt(F.at.x - 55) > W.floorAt(F.at.x + 55) ? -1 : 1, nx = F.at.x + dir * 55; F.at = { x: nx, y: Math.min(F.at.y + 10, W.floorAt(nx) - 6) }; F.ph = 'adv'; F.t = 0; F.sticks = 0; const n = npc(g, F.ids[0]); A.say(SCENES.fightPush[0][1], n || e); } }
+  else if (F.ph === 'adv') { let there = 0; for (const id of F.ids) { const n = npc(g, id); if (n) { n.sp = 5.2; if (Math.hypot(n.x - F.at.x, n.y - F.at.y) < 18) there++; } } /* they go ahead of him, quickly, and light the new ground before the squid come back */
+    if (F.t > 18 || (there >= 5 && dC < 26 && F.t > 3)) { F.ph = 'p2'; F.t = 0; F.spawnT = 0; for (const id of F.ids) { const n = npc(g, id); if (n) n.sp = 2.6; } } }
+  else if (F.ph === 'p2') { if (!F.down) { pack(8, 0.55, C.big && F.t > 4); if (F.t >= C.p2 || g.gunBigDown) { g.gunBigDown = false; F.ph = 'won'; F.t = 0; for (const c of g.fauna.list) if (c.story && c.squid) { c.squid.s = 'leave'; c.squid.t = 0; c.story = false; } } }
+    else { F.down += dt; e.vx *= 0.9; e.vy = Math.min(1.1, (e.vy || 0) + dt * 0.8); /* he sinks, out of it; they fight on over him */ if (g.squidGrab) g.squidGrab = null; if (F.down > 1.2) for (const c of alive) { c.squid.s = 'leave'; c.squid.t = 0; c.story = false; }
+      if (F.down > 4 && !F.lostTalk) { F.lostTalk = true; A.talk(SCENES[key + 'Lost'], () => { const cause = C.lost; fightEnd(g); st.fightLost = key; st[C.flag] = true; /* the step is done whichever way it went (set here: the death makes a new dive, and anything kept on the game is gone with the old one) */ A.save(); A.die(cause); }); } } }
+  else if (F.ph === 'won') { if (F.t > 1.6 && !F.wonTalk) { F.wonTalk = true; A.talk(SCENES[key + 'Won'], () => { fightEnd(g); g.fightDone = key; }); } }
+  if (g.fightDone === key) { g.fightDone = null; return true; }
   return false;
 }
 
@@ -133,6 +179,7 @@ function fight(g, st, key, at, waves, per, big) {
 export function originsTick(g, P, m, st, dt, A) {
   const W = g.world, PL = placesOf(W), e = g.earl, me = e.inSub ? g.sub : e, ent = g.entity, near = (id, pad = 0) => { const q = PL[id]; return q && Math.hypot(me.x - q.x, me.y - q.y) < (q.r || 8) + pad; };
   npcStep(g, dt);
+  if (g.npcs) for (const n of [...g.npcs.values()]) if (n.goneT > 0) { n.goneT -= dt; if (n.goneT <= 0) g.npcs.delete(n.id); } /* (8.5.0) the fight's divers swim off into the dark and are gone */
   for (const k of ['spears', 'bloods']) if (g[k]) { for (const q of g[k]) q.t += dt; g[k] = g[k].filter((q) => q.t < (k === 'spears' ? 0.35 : 5)); }
   st.deepest = Math.max(st.deepest || 0, me.y);
   // the thing is not in the world until Ossie goes in
@@ -183,10 +230,10 @@ export function originsTick(g, P, m, st, dt, A) {
     if (st.feedTo === 'dave' ? near('dave') : (st.feedTo || !st.icept || st.icept === 2) && near('feeding')) st.feedDone = true;
   }
   // the fights: the gun in hand, Hunters beside him
-  const hunters = (n) => { for (let i = 0; i < n; i++) npc(g, 'f' + i, { kind: 'hunter', x: me.x - 6 - i * 2, y: me.y + 3, lamp: true, sp: 2.4, set: { follow: { side: i % 2 ? 1 : -1, back: 3 + i * 1.3, dy: 1.6 + i * 0.5 } } }); }, noHunters = () => { for (let i = 0; i < 6; i++) npcGone(g, 'f' + i); };
-  if (ev === 'ridgeFight' && !st.ridgeClear) { if (near('ridge', 60)) hunters(2); if (fight(g, st, 'ridge', PL.ridge, 3, 8)) { st.ridgeClear = true; noHunters(); A.save(); } }
-  if (ev === 'haulFight' && !st.haulHeld) { if (near('dave', 30)) hunters(4); if (fight(g, st, 'haul', { ...PL.dave, r: 30 }, 3, 10)) { st.haulHeld = true; noHunters(); A.save(); } }
-  if (ev === 'mouthFight' && !st.mouthClear) { if (near('mouth', 60)) hunters(3); if (fight(g, st, 'mouth', PL.mouth, 2, 9, true)) { st.mouthClear = true; noHunters(); A.save(); } }
+  if (ev === 'ridgeFight' && !st.ridgeClear) { if (fight(g, st, 'ridge', PL.ridge, A, dt)) { st.ridgeClear = true; A.save(); } }
+  if (ev === 'haulFight' && !st.haulHeld) { if (fight(g, st, 'haul', { x: PL.dave.x + 22, y: PL.dave.y - 6, r: 30 }, A, dt)) { st.haulHeld = true; A.save(); } }
+  if (ev === 'mouthFight' && !st.mouthClear) { if (fight(g, st, 'mouth', PL.mouth, A, dt)) { st.mouthClear = true; A.save(); } }
+  if (g.fight && ev !== 'ridgeFight' && ev !== 'haulFight' && ev !== 'mouthFight') fightEnd(g);
   // counting in the dark
   if (ev === 'countDark' && !st.counted) { if (near('feeding', 6) && !e.lampOn && !e.inSub) { st.countT = (st.countT || 0) + dt; if (!st.countW && st.countT > 3) { st.countW = true; wave(g, PL.feeding, 9); for (const c of g.fauna.list) if (c.story) { c.hunting = false; c.squid.wait = 999; } } if (st.countT > 20) { st.counted = true; for (const c of g.fauna.list) if (c.story) c.dead = true; g.fauna.list = g.fauna.list.filter((c) => !c.story); A.save(); } } else if (e.lampOn) st.countT = 0; }
   // down to the marker with Finn
@@ -258,6 +305,12 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
   if (st.sold || st.cageT) light(PL.cage.x, PL.cage.y - 2 + (st.cageFall || 0), 8, WARM, 0.55); if (!(st.taken && st.taken.o_favour !== undefined)) light(PL.slope300.x, PL.slope300.y, 5, WARM, 0.5);
   for (const s2 of [g.subAmb, st.cageT && !st.cageDropped ? { x: PL.cage.x + 9.5, y: PL.cage.y + 1, flip: true } /* east of the cage, in open water (the wall is to the west), its bow to the cage */ : null]) if (s2) light(s2.x + (s2.flip ? -3.4 : 3.4), s2.y - 0.1, 9, WARM, 0.55);
   if (g.npcs) for (const n of g.npcs.values()) if (n.lamp || n.kind === 'margaret' || n.kind === 'pryce' || n.kind === 'finn') light(n.x, n.y, 4.6, WARM, n.lamp ? 0.5 : 0.34);
+  // (8.5.0, owner: "they should be bringing their own light... powerful areas and powerful diffusion") a fight is lit by the
+  // people in it: each diver's hand lamp reaches further here, two of them carry the Hunters' big hand floods (a hard
+  // core and a wide soft fall-off), and out in the dark the rest of the line shows as far lamps and the flash of a shot
+  if (g.fight) { const F = g.fight; for (const id of F.ids) { const n = g.npcs && g.npcs.get(id); if (n) light(n.x, n.y, 7.5, WARM, 0.5); }
+    for (const k of [2, 5]) { const n = g.npcs && g.npcs.get(F.ids[k]); if (n) { light(n.x + (n.face || 1) * 0.6, n.y, 22, [236, 232, 214], 0.62); light(n.x + (n.face || 1) * 0.6, n.y, 6, [255, 250, 236], 0.9); } }
+    for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.3, r = 46 + (i * 37 % 30), fx = F.at.x + Math.cos(a) * r, fy = F.at.y + Math.sin(a) * r * 0.45 - 4, fl = 0.55 + 0.45 * Math.sin(t * (0.6 + i * 0.13) + i * 2.1), shot = (t * 0.31 + i * 0.37) % 1 < 0.03 ? 1 : 0; light(fx + Math.sin(t * 0.3 + i) * 2, fy + Math.cos(t * 0.24 + i * 1.7) * 1.5, 4.5 + shot * 5, shot ? [240, 240, 255] : WARM, 0.5 * fl + shot * 0.4); } }
   // Margaret's hut: a steel box on four legs, one lit window, pots stacked against it, her slate on the near leg
   { const h = PL.hut, f = ((a, b) => Math.min(a, b) + Math.abs(a - b) * 0.7)(W.floorAt(h.x - 1.8), W.floorAt(h.x + 1.8)) /* on a slope: stood on the lower sand, the upper skid bedded in, never hanging in the water */; if (inView(h.x, h.y, 30)) { // (8.2.1) Margaret's hut: the painted pod (origins_art.js hutArt), down on its bad leg until the timber is under it
     const im = sea(R, hutArt(), 30), k = m / ART_PPM, fixed = st.owed != null && st.owed !== 1000 && st.owed !== 750, tilt = fixed ? -0.008 : -0.062;

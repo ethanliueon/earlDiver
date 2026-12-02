@@ -408,6 +408,18 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   rising, bleeding dark with drops falling from it, stunned greyed with a dull band crossing it, dragged with streaks
   pulled along it.
 
+### The squid fights (8.5.0, owner; origins.js fight, FIGHTS)
+- Never lost: a set piece on a hidden clock. **Thirty seconds he cannot die in** (the pack thins as the clock runs; near a
+  fifth of his air Sid swims over, the sea holds, "Here.", and his air is full; hurt badly he is bandaged, once each),
+  **the push** (the pack breaks, a shout, everybody goes 55 m on to new ground), then **a free-for-all** of 15 s on the
+  ridge, 25 s at the Haul, 30 s at the trench's mouth with the great one: more squid, three striking at once, no help.
+- If he goes down there the others fight on over him, speak (`ridgeLost`...), it dims, and he wakes where a death puts him:
+  no bill, no Rebirth, the step done (`g.fightGuard` in main.js die). If he lasts he is in the talk (`ridgeWon`...).
+- Eight or nine divers beside him (Hunters; three of the Academy's at the mouth), who shoot, are pulled down three
+  metres and get free, and never die. They let go the game's ordinary glow sticks. **A fight brings its own light**:
+  every diver's lamp, two big hand floods, far lamps and shot-flashes out in the dark. The lit ground is 40 m; he may go
+  120 m (three squid at once past 40); the sub cannot be boarded until it is over; a squid drags him 3 m, not 20.
+
 ### The Squid Gun 2000 (8.4.0, owner; js/squidgun.js)
 - An exotic thing in the net's slot (item `squidgun`, flag `gun`): it catches nothing. The big button aims it at the
   nearest squid within 18 m (or straight out), it shakes 0.3 s, throws its steel shaft on a line; the shaft sticks, the

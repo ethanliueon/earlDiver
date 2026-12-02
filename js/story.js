@@ -16,6 +16,7 @@ export const PEOPLE = {
   margaret: { name: 'Margaret', k: 'm' }, ossie: { name: 'Ossie', k: 'o' }, kade: { name: 'Victor Kade', k: 'k' }, ellis: { name: 'Ellis', k: 'e' },
   finn: { name: 'Finn', k: 'f' }, june: { name: 'June', k: 'j' }, pryce: { name: 'Pryce', k: 'p' }, dave: { name: 'Dave', k: 'd' },
   crab: { name: 'The crab', k: 'c' }, listener: { name: 'The old Listener', k: 'l' }, oldone: { name: 'The Old One', k: 'x' }, you: { name: '', k: 'y' },
+  sid: { name: 'Sid', k: 'h' }, ansel: { name: 'Ansel', k: 't' }, /* (8.5.0) a Hunter and one of the Academy's, in the squid fights */
 };
 export const WHO = Object.fromEntries(Object.entries(PEOPLE).map(([id, p]) => [p.k, id]));
 export const CHAPTERS = {}; // the player sees no parts
@@ -115,7 +116,7 @@ export const STORY = [
     outro: (s) => [m(s.feedTo === 'dave' ? "I hear you've been carrying Pryce's crate to Dave." : "I hear you've been running errands for Pryce."), y('How do you know that?'), m("It's a small sea."),
       m("Squid don't want looking after and they don't want hunting. They want leaving alone."), m("There's two whole camps down there who can't get that into their heads."), y('Which side are you on?'),
       m("I'm on the side of my pots."), m('How deep have you been?'), y(`${Math.round(s.deepest || 0).toLocaleString('en-US')} m.`)] },
-  { id: 'o_gun', giver: 'dave', on: 'flag', flag: 'ridgeClear', mark: 'ridge', back: 'dave', pay: 2600, event: 'ridgeFight', text: 'Clear the squid from the ridge with the Squid Gun 2000', help: 'About 900 m. Aim at a squid and tap it. They come to a light.',
+  { id: 'o_gun', giver: 'dave', on: 'flag', flag: 'ridgeClear', mark: 'ridge', back: 'dave', pay: 2600, event: 'ridgeFight', text: 'Clear the squid from the ridge with the Squid Gun 2000', help: 'About 900 m, with the Hunters. The big button fires at the nearest squid.',
     intro: [d("Now! I'm going to show you something, and I want you to act impressed."), d("The Squid Gun 2000! Built it myself. Built the first 1,999 as well, but they didn't work."),
       d("Point it at a squid, pull that, and it does the rest."), d("There's a pack working the ridge, and I've two lads who'll go with you."), d("Take it. I want it back!")],
     outro: [d('And? Go on. Say it.'), y('It works.', '...'), d('It works! It works. Give it here.')] },
@@ -145,7 +146,7 @@ export const STORY = [
       p('They came through the glass. All of them, at once. 40 years...'), p("I'd fed the big one by hand. By hand!"), y('Why?'),
       p("Because they'd had enough of us, I suppose. We knew about him and we did nothing. They're not stupid."), d("So we've had a talk, me and the Professor, and we've come to an understanding."),
       p("We're Hunters now."), d("They're Hunters now! Look at that. Somebody show him which end of the hook!")] },
-  { id: 'o_defend', giver: 'dave', on: 'flag', flag: 'haulHeld', back: 'dave', pay: 4000, event: 'haulFight', text: 'Hold the Haul', help: 'They come in three waves. Tap a squid to fire.',
+  { id: 'o_defend', giver: 'dave', on: 'flag', flag: 'haulHeld', back: 'dave', pay: 4000, event: 'haulFight', text: 'Hold the Haul', help: 'Stay with the others. The big button fires at the nearest squid.',
     intro: [d("They'll come here next. They're not daft, they know where I live."), d("You've still got my gun, I see. Good! Hang on to it.")],
     outro: [d("That's the lot. That's the lot! Is anybody dead? Pryce, are you dead?"), p("I don't believe so."), d('Then that went well.')] },
   { id: 'o_bigone', giver: 'dave', on: 'flag', flag: 'mouthClear', mark: 'mouth', back: 'dave', pay: 6000, event: 'mouthFight', text: 'Break the pack at the mouth of the trench', help: 'About 1,500 m. The big one is with them.',
@@ -189,6 +190,14 @@ export const STORY = [
 ];
 // what is said between the steps, by events (js/origins.js plays them)
 export const SCENES = {
+  // (8.5.0, owner) the squid fights: help in the first half, a shout at the push, and a few words after, whichever way it went
+  fightAir: [['h', 'Here.']], fightBand: [['h', 'Hold still.']], fightPush: [['h', "They're breaking! Push on!"]],
+  ridgeWon: [['h', "That's the ridge."], ['h', "You can shoot. I'll say that for you."], y('...', 'Is it always like this?'), ['h', "No. It's getting worse."]],
+  ridgeLost: [['h', "He's down."], ['h', "Leave him, they've gone. Dave'll want to know."]],
+  haulWon: [d('Ha! Did you see them go?'), ['h', 'I saw.'], d("They'll be back, mind. They always come back.")],
+  haulLost: [d("Where is he? Where's the new one?"), ['h', 'Under. They had him.'], d("He'll turn up. That sort does.")],
+  mouthWon: [['h', "She's gone. The big one's gone!"], ['t', 'They are all going. Look... every one of them.'], d("Well, don't just float there. Somebody count us!")],
+  mouthLost: [['t', 'He went down with her. Should we...?'], ['h', 'No. Count your own.'], d("He'll be at my door by morning. You watch.")],
   ossieDrop: [o('Oh no.')],
   ossieDive: [o("What's that?")],
   intercept: [d('Hold up, hold up! Is that Pryce\'s crate?'), y("It's the feed."), d("It's the feed, he says! Listen, I'm Dave, these are mine, and we're the Hunters!"), d("You'll have heard of us, and it'll all have been bad."),

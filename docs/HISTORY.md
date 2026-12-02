@@ -1646,3 +1646,13 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   slot, sold for $166,666", and it should work on wild squid. Before, the story lent an invisible gun: a tap on a squid
   drew a line and the squid vanished. Squid now flee with the shaft in them instead of disappearing.
 - Its first size in the hand was a quarter of true (the body's units are 100 to 1.4 m, tools use a true-size scale).
+
+## 8.5.0: the three squid fights rebuilt
+- Owner: companions drop glow sticks, the sub is unavailable, air handed over with the world held, 6-20 other divers,
+  squid drag 3 m, flash and attack everyone, fights of 30 s to a minute; "it's just a quest thing... your teammates will
+  support you... 30 seconds minimum... then it gets intense, a free for all... we don't want them to survive longer
+  than a minute"; dying completes the step; the others finish and speak. Before: three waves he had to tap away, two
+  to four followers, a death that billed him.
+- The first try had the divers too spread to be on the screen, and the second ground dark and empty (they swam there
+  slower than he does): they go ahead quickly now and it starts once five of them are there.
+- A loss must set the step's flag before the death: the death starts a new dive and anything kept on the old one is gone.

@@ -81,7 +81,7 @@ export function updateSquids(g, dt) {
     if (Q.s !== 'grab' && Q.s !== 'strike') { fx.reach = Math.max(0, fx.reach - dt * 2.5); fx.grab = Math.max(0, fx.grab - dt * 3); }
     if (Q.s !== 'leave' && (protectedNow || e.inSub || g.aboard || g.concealed)) { Q.s = 'leave'; Q.t = 0; if (G && G.c === c) G = g.squidGrab = null; continue; }
     // the giants keep out of bright light: lit in his beam (or a flare), they back off
-    if (!hum && Q.s !== 'leave' && Q.s !== 'grab' && e.lampOn && d < 22) { Q.s = 'leave'; Q.t = 0; inkFlee(g, c, e); continue; } // (7.11.2) startled by the light, it inks as it goes
+    if (!hum && !c.big /* (8.5.0) the story's great one does not mind his lamp */ && Q.s !== 'leave' && Q.s !== 'grab' && e.lampOn && d < 22) { Q.s = 'leave'; Q.t = 0; inkFlee(g, c, e); continue; } // (7.11.2) startled by the light, it inks as it goes
     switch (Q.s) {
       case 'approach': {
         const R = hum ? Q.r : reachOf(c) * 1.1; /* (7.11.1) a giant comes to just past its tentacles' reach, inside where it starts to stalk */ const tx = e.x + Math.cos(Q.ang) * R, ty = e.y + Math.sin(Q.ang) * R * 0.6;
@@ -94,7 +94,7 @@ export function updateSquids(g, dt) {
         Q.ang += Q.dir * dt * (3.2 / Q.r); Q.r = Math.max(5.5, Q.r - dt * 0.25);
         c.ctrl = { x: e.x + Math.cos(Q.ang) * Q.r, y: Math.max(2, e.y + Math.sin(Q.ang) * Q.r * 0.6), speed: 4.6 };
         g.threat = g.threat || c;
-        if (!G && Q.t > Q.wait && rng() < dt * 0.7 && !g.fauna.list.some((o) => o !== c && o.squid && o.squid.s === 'strike')) { /* (7.11.1) one strikes at a time */ Q.s = 'strike'; Q.t = 0; fx.reach = 0; }
+        if (!G && Q.t > Q.wait && rng() < dt * 0.7 && g.fauna.list.filter((o) => o !== c && o.squid && o.squid.s === 'strike').length < (g.squidFrenzy || 1)) { /* (7.11.1) one strikes at a time; (8.5.0) three in the story's free-for-all (g.squidFrenzy) */ Q.s = 'strike'; Q.t = 0; fx.reach = 0; }
         else if (G && G.c !== c && Q.t > Q.dart && g.time > (G.nextDart || 0) && !g.fauna.list.some((o) => o.squid && o.squid.s === 'dart')) { Q.s = 'dart'; Q.t = 0; G.nextDart = g.time + 3 + rng() * 2; } // (7.11.1) a bite now and then (PLAN_HEALTH): one pack-mate at a time, one every 3-5 s
         break;
       }
@@ -144,8 +144,8 @@ export function updateSquids(g, dt) {
   const grip = canFight ? clamp(1 - (dragged - K.free) / (c.sp.id === COLOSSAL ? 90 : 45), 0.25, 1) : 1;
   const up = Math.max(0, -(mv.y || 0)) * Math.max(1, e.boostNow || 1);
   G.strain = Math.max(0, G.strain + dt * (up - 0.35 + (c.sp.id !== HUMBOLDT && e.lampOn ? 0.6 : 0)));
-  const free = flash || (canFight && (G.strain > 1.8 * grip || rng() < dt * 0.06 * (1 - grip))) || dragged > 130 || e.y > floor - 2 || G.t > 40;
-  if (free) { if (!hum0 || rng() < 0.2) inkFlee(g, c, e); /* (7.11.2) a giant always inks as it lets go; a Humboldt rarely */ g.squidGrab = null; g.dragged = false; (g.says = g.says || []).push({ text: 'Torn free', t: 0 }); leaveAll(c.gid, 60); return; }
+  const free = flash || (canFight && (G.strain > 1.8 * grip || rng() < dt * 0.06 * (1 - grip))) || dragged > 130 || (g.squidDragMax > 0 && dragged > g.squidDragMax) /* (8.5.0, owner) in the story's fights a squid pulls him three metres, not twenty */ || e.y > floor - 2 || G.t > 40;
+  if (free) { if (!hum0 || rng() < 0.2) inkFlee(g, c, e); /* (7.11.2) a giant always inks as it lets go; a Humboldt rarely */ g.squidGrab = null; g.dragged = false; if (!g.squidDragMax) (g.says = g.says || []).push({ text: 'Torn free', t: 0 }); if (g.squidDragMax) { c.squid.s = 'circle'; c.squid.t = 0; c.held = false; } else leaveAll(c.gid, 60); return; }
   e.y = Math.min(floor - 1.5, e.y + K.pull * grip * dt); e.vy = Math.max(e.vy || 0, 0); e.vx *= 0.9;
   // (7.11.2, owner) the squid under him, mantle down and arms up round his body, jetting down as it drags him: a Humboldt
   // nearly upright, a giant leaning (render.js points its arms at him); its head end a little into his body, so the arms wrap

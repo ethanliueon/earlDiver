@@ -2031,6 +2031,7 @@ function promptFor(t) {
       if (t.p.type === 'net') p = g.pry && g.pry.p === t.p ? (g.promptBar = g.pry.t / HOLD_TIME.net, 'Cutting the net free') : `Hold F  Cut the ${t.p.animal} free`;
       else p = PRY.has(t.p.type) ? (g.pry && g.pry.p === t.p ? (g.promptBar = g.pry.t / PRY_TIME, 'Prying loose') : `Hold F  Pry loose the ${name}`) : `F  Collect ${name}`;
     } else if (t.kind === 'board') {
+    if (g.fight) { say('Not while they are fighting'); audio.ready && audio.uiSoft && audio.uiSoft(); return; } /* (8.5.0, owner) the sub cannot be boarded until the fight is done */
       p = 'F  Board the submersible';
     } else if (t.kind === 'yard') { p = 'F  The shipyard'; }
     else if (t.kind === 'trap') { const S0 = trapSetOf(profile, t.t.id), lf = S0 ? trapLeft(S0) : 0, when = lf > 0 ? `, ${timeLeftText(lf)} to go` : ', done'; // (7.3.0) its time, in real time
@@ -2405,6 +2406,7 @@ function revive(kind) {
 }
 function die(cause, kind = 'normal', declined = false) {
   if (g.mode !== 'play' || g.noDeath) return;
+  if (g.fightGuard && kind !== 'story' && kind !== 'quit') { g.fightGuard(cause); return; } /* (8.5.0, owner) inside one of the story's squid fights a death is the scene's to deal with (origins.js fight): never billed, never a card of its own */
   if (kind !== 'story' && kind !== 'quit' && profile && profile.story && profile.story.inCage > 0) { profile.story.inCage = 0; profile.story.caged = true; cause = 'Eaten'; kind = 'story'; declined = true; } /* (8.3.2) in Kade's cage the thing taking him IS the story's end: it was billed as an ordinary death (hospital, lost things, a revive offer) when it came before the script's nine seconds */
   g.storyDied = true; if (profile && profile.story) profile.story.stepDeaths = (profile.story.stepDeaths || 0) + 1; // (8.2.0) Victor Kade asks how many times
   if ((g.rebirthT || 0) > 0 && kind !== 'quit') return; // (5.16.0) the grace after a Rebirth
@@ -2565,7 +2567,7 @@ function useAbility() {
 // (8.2.0, owner) Origins: the main quest's people and moments (js/story.js the steps and lines, js/origins.js the places,
 // the other divers and each step's event; docs/ORIGINS_SCRIPT.md). storyAt(who) is called when the diver comes to a
 // person: it plays what they have for him (a job to take, or a job to hand back) and says whether it played anything.
-const PORTRAIT = { margaret: 'margaret', kade: 'kade', ellis: 'ellis', june: 'june', finn: 'tomas', pryce: 'pryce', listener: 'keeper', ossie: 'ossie', crab: 'crab' }; /* (8.3.1) the rougher cast (tools/finish_people.py); Ossie and the crab have theirs now */
+const PORTRAIT = { sid: 'hunter', ansel: 'student', margaret: 'margaret', kade: 'kade', ellis: 'ellis', june: 'june', finn: 'tomas', pryce: 'pryce', listener: 'keeper', ossie: 'ossie', crab: 'crab' }; /* (8.3.1) the rougher cast (tools/finish_people.py); Ossie and the crab have theirs now */
 function storyNow() { const P = profile; if (!P || g.mode !== 'play') return null; const S = questsOf(P), m = QUEST_MAIN[S.main]; return m && STORY_IDS.has(m.id) ? { P, S, m, story: storyOf(P) } : null; }
 const withName = (t) => { const n = (profile && profile.name) || ''; return n ? t.replace(/\[name\]/g, n) : t.replace(/\[name\]\. /g, '').replace(/, \[name\]([,.?])/g, '$1').replace(/\[name\]\? /g, '').replace(/\[name\], /g, '').replace(/\[name\]/g, 'diver'); };
 // a talk: its beats played on the plate. Lines by one person are boxes turned with Continue; the diver's replies are the
