@@ -1707,3 +1707,8 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   floors... maybe make it come out from the cliff and have a part back in instead of just floating there and gradient
   dissolving into the water". Two causes named: one height per metre (a ruled face, no overhang) and a fill that faded
   to the water's darkness 30 m down. This is the second; the first waits on the painted pieces he agreed to.
+
+## 8.7.2: the lantern is a guarded light stick
+- Owner: "we should use advanced glow sticks for this because they glow blue instead of this amber color, which looks a
+  bit too cozy... a pseudo advanced glow stick, except maybe like 1/10 that's powerful". It was an oil hurricane lantern
+  with a warm flame, lighting 8 m. (The advanced stick's light in the game is a cold bone white, not blue.)

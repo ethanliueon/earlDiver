@@ -368,8 +368,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   quest". Who he is wanted by is shown from far to near: **the chart** marks the place with the story's compass (a ring,
   four long points, four short, a boss; the owner's picture) and **the radar** shows a bone lozenge inside 500 m
   (`g.storyGoal`); **every story diver breathes**, a burst of bubbles from the head every few seconds, and **wears a small
-  lamp, always on**; and **whoever he is wanted by has a lit hurricane lantern** (`g.lanterns`): half a glow stick's light
-  for a job, a quarter's for somebody only waiting, lifted and swung slowly when he is within 30 m; stood by the crab's
+  lamp, always on**; and **whoever he is wanted by has a lit hand lantern** (`g.lanterns`; 8.7.2, owner: amber "looks a
+  bit too cozy"): an advanced light stick in a wire guard with a bail (origins_art.js propArt 'stick'), in the advanced
+  glow stick's cold white at about a tenth of its power: 10 m of light for a job, 5.5 m for somebody only waiting, lifted and swung slowly when he is within 30 m; stood by the crab's
   helmet; hung at the Station's collar for Kade. Kept modest on purpose. Side jobs, when there are any, are to use
   something of the world too (a diver's slate was the owner's lean), never a sign or a float.
 - **The story has its own panels, never the menu's olive plate** (8.3.0-8.3.1, owner; reference Vampire's Fall): a talk
