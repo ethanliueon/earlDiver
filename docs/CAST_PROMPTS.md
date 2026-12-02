@@ -73,3 +73,13 @@ In the same matte hand-painted style, side-on and facing right:
 ## What comes back into the game
 Each bust is cut from the sheet (tools/cut_people.py) into assets/people. Kade stays smooth on purpose. Dave keeps his
 own drawing unless the owner prefers the new one.
+
+
+## One more pass: Margaret, Finn, Kade (8.3.2; docs/cast-pass2.png)
+
+Repaint only these three busts from the attached sheet: Margaret, Finn and Victor Kade. Keep the same painted style, the same flat mid-grey background (exactly as it is, no gradient, no vignette, no text or labels), the same side view facing right, the same crop (head, shoulders, chest), the same clothes and colours, one bust each with clear grey space between them.
+They must be three clearly different people: different skull shape, nose, jaw and age. No two may share a face.
+MARGARET: a woman of 55 to 60 who has dived cold water all her life. Square heavy face, broad nose, deep lines round eyes and mouth, loose skin at jaw and neck, thinning hair tied back and gone grey at the temples, navy hooded top under a worn harness. Tired, level, unsmiling.
+FINN: a boy of 19 to 21. Round face, soft jaw, ears a little out, patchy stubble at most, sunburnt peeling nose, messy dark hair, olive hooded top. Eyes wide and eager, mouth a little open.
+VICTOR KADE: about 50, the only well-kept person in this world. Narrow face, thin mouth, clean shaven, short hair cut and combed back, grey at the sides, no ponytail. Black diving suit with a faint 7 on the chest. A pleasant half smile that does not reach the eyes.
+For all three: not photogenic, not a model. Uneven skin with pores, salt, small scars and broken veins; asymmetric features; flat overcast light from the front, no rim light, no glow, no glossy highlights, muted colour.
