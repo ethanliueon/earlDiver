@@ -521,3 +521,55 @@ export function tentArt() {
     x.fillStyle = '#3a3226'; x.fillRect(px - 3, py - P * 0.2, 6, P * 0.3); x.fillStyle = 'rgba(226,218,190,0.25)'; x.fillRect(px - 3, py - P * 0.2, 1.6, P * 0.3);
   });
 }
+
+// ---- (8.6.0, owner: "a rope cage, except the cage is a massive floodlight") the flood Kade's people hang over the cage: a
+// square of welded tube on the cage's own chain, four lamp heads on yokes turned down and inward, their cable looped up
+// the chain. 3.6 m by 1.9 m at 110 px a metre; the chain passes through its middle (cx), its lamps' glass at `lamps`.
+export const FLOOD = { w: 3.6, h: 1.9, cx: 1.8, cy: 0.5, lamps: [[0.42, 1.3], [1.32, 1.42], [2.28, 1.42], [3.18, 1.3]] };
+export function floodArt() {
+  const F = FLOOD, P = ART_PPM;
+  return once('flood', F.w * P, F.h * P, (x) => { const r = rng(6661), T = tubeOf(x), y0 = F.cy * P;
+    T(P * 0.2, y0, P * 3.4, y0, P * 0.085); T(P * 0.2, y0 + P * 0.34, P * 3.4, y0 + P * 0.34, P * 0.07); for (const px of [0.2, 1.0, 1.8, 2.6, 3.4]) T(P * px, y0 - P * 0.04, P * px, y0 + P * 0.38, P * 0.06); /* the frame: two rails and their posts */
+    T(P * 0.2, y0, P * 1.8, P * 0.06, P * 0.05); T(P * 3.4, y0, P * 1.8, P * 0.06, P * 0.05); /* the bridle to the chain */
+    rustOn(x, r, P * 0.2, y0 - P * 0.06, P * 3.2, P * 0.46, 60);
+    x.strokeStyle = '#0c0d0d'; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); x.moveTo(P * 1.8, P * 0.04); x.bezierCurveTo(P * 2.3, P * 0.5, P * 1.2, P * 0.7, P * 0.9, y0 + P * 0.36); x.stroke(); x.beginPath(); x.moveTo(P * 0.9, y0 + P * 0.36); x.quadraticCurveTo(P * 1.9, y0 + P * 0.62, P * 2.9, y0 + P * 0.36); x.stroke(); /* the cable: down the chain, slung along under the rail */
+    F.lamps.forEach(([lx, ly], i) => { const cx = lx * P, cy = ly * P, tilt = (i - 1.5) * -0.16, R = P * 0.27; x.save(); x.translate(cx, cy); x.rotate(tilt);
+      x.strokeStyle = '#2a3030'; x.lineWidth = P * 0.045; x.beginPath(); x.moveTo(-R * 0.95, -R * 0.2); x.lineTo(-R * 0.95, -R * 1.5); x.lineTo(R * 0.95, -R * 1.5); x.lineTo(R * 0.95, -R * 0.2); x.stroke(); x.fillStyle = '#1a1e1e'; x.fillRect(-R * 0.2, -R * 2.1, R * 0.4, R * 0.7); /* the yoke and its stem */
+      const g = x.createLinearGradient(-R, 0, R, 0); g.addColorStop(0, '#59625e'); g.addColorStop(0.4, '#2e3634'); g.addColorStop(1, '#0e1212'); x.fillStyle = g; x.beginPath(); x.moveTo(-R * 0.62, -R * 1.25); x.lineTo(R * 0.62, -R * 1.25); x.lineTo(R, R * 0.1); x.lineTo(-R, R * 0.1); x.closePath(); x.fill(); /* the housing, wider at the glass */
+      for (let q = 0; q < 5; q++) { x.fillStyle = 'rgba(8,10,10,0.6)'; x.fillRect(-R * (0.66 + q * 0.07), -R * (1.1 - q * 0.22), R * (1.32 + q * 0.14), R * 0.05); } /* cooling fins */
+      x.fillStyle = '#7b8480'; x.fillRect(-R * 1.05, R * 0.06, R * 2.1, R * 0.16); x.fillStyle = 'rgba(232,238,230,0.35)'; x.fillRect(-R * 1.05, R * 0.06, R * 2.1, R * 0.04); /* the bezel */
+      const gl = x.createLinearGradient(0, R * 0.2, 0, R * 0.42); gl.addColorStop(0, '#fbfdf6'); gl.addColorStop(1, '#c9d8d4'); x.fillStyle = gl; x.beginPath(); x.ellipse(0, R * 0.26, R * 0.9, R * 0.16, 0, 0, TAU); x.fill(); /* the glass, seen from a little under */
+      for (const bx of [-0.8, 0.8]) bolt(x, r, R * bx, -R * 0.2, 2.2, 0.2); x.restore(); });
+  });
+}
+// ---- the old buoy (8.6.0): a steel can gone to rust and weed, no number left on it, lying over a little on a slack chain.
+// 1.5 m by 2.6 m; the waterline at `wl` from its top, its middle at cx. And the stone: pale, in a net of tarred cord.
+export const OLDBUOY = { w: 1.5, h: 2.6, cx: 0.75, wl: 1.25 };
+export function oldBuoyArt() {
+  const B = OLDBUOY, P = ART_PPM;
+  return once('oldbuoy', B.w * P, B.h * P, (x) => { const r = rng(4100), cx = B.cx * P, wl = B.wl * P;
+    x.strokeStyle = '#3a3e3a'; x.lineWidth = 5; x.beginPath(); x.moveTo(cx, P * 0.5); x.lineTo(cx + 3, P * 0.1); x.stroke(); x.strokeStyle = '#5a5e56'; x.lineWidth = 2; x.beginPath(); x.arc(cx + 3, P * 0.1, 6, 0, TAU); x.stroke(); /* the stump of its topmark and the lifting eye */
+    const can = () => { x.beginPath(); x.moveTo(cx - P * 0.34, P * 0.52); x.quadraticCurveTo(cx, P * 0.4, cx + P * 0.34, P * 0.52); x.lineTo(cx + P * 0.5, wl + P * 0.7); x.quadraticCurveTo(cx, wl + P * 1.02, cx - P * 0.5, wl + P * 0.7); x.closePath(); };
+    can(); const g = x.createLinearGradient(cx - P * 0.5, 0, cx + P * 0.5, 0); g.addColorStop(0, '#6e5a44'); g.addColorStop(0.3, '#8a6e50'); g.addColorStop(0.75, '#4e3c2c'); g.addColorStop(1, '#2a2018'); x.fillStyle = g; x.fill(); x.save(); x.clip();
+    for (let i = 0; i < 9; i++) { x.fillStyle = `rgba(${r() < 0.5 ? '104,52,26' : '60,34,20'},${0.25 + r() * 0.3})`; blot(x, r, cx + (r() - 0.5) * P * 0.9, P * (0.5 + r() * 1.4), 10 + r() * 26, 8); } /* rust in big flaked areas */
+    for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(${r() < 0.6 ? '40,22,12' : '168,120,80'},${0.2 + r() * 0.4})`; x.fillRect(cx + (r() - 0.5) * P, P * (0.45 + r() * 1.6), 1 + r() * 2, 1 + r() * 2); }
+    for (let i = 0; i < 5; i++) { x.fillStyle = `rgba(188,180,150,${0.12 + r() * 0.12})`; blot(x, r, cx + (r() - 0.5) * P * 0.7, P * (0.6 + r() * 0.5), 5 + r() * 10, 5); } /* what is left of its paint, above the water */
+    { const gw = x.createLinearGradient(0, wl - P * 0.1, 0, wl + P * 0.9); gw.addColorStop(0, 'rgba(34,48,26,0)'); gw.addColorStop(0.2, 'rgba(34,48,26,0.75)'); gw.addColorStop(1, 'rgba(20,32,20,0.9)'); x.fillStyle = gw; x.fillRect(0, wl - P * 0.1, B.w * P, P * 1.1); } /* the weed line and all below it */
+    growth(x, r, [cx - P * 0.5, wl, P, P * 0.8], () => 1, 7);
+    x.fillStyle = 'rgba(240,232,208,0.16)'; x.fillRect(cx - P * 0.3, P * 0.5, P * 0.07, wl - P * 0.5); x.restore();
+    for (const by of [0.86, 1.6]) { x.strokeStyle = 'rgba(20,14,10,0.6)'; x.lineWidth = 3; x.beginPath(); x.moveTo(cx - P * (0.4 + (by - 0.5) * 0.09), P * by); x.quadraticCurveTo(cx, P * (by + 0.07), cx + P * (0.4 + (by - 0.5) * 0.09), P * by); x.stroke(); } /* its two bands */
+    for (let i = 0; i < 7; i++) { const wx = cx - P * 0.42 + r() * P * 0.84, L = P * (0.2 + r() * 0.45); x.strokeStyle = `rgba(${40 + r() * 30 | 0},${62 + r() * 30 | 0},${34},0.8)`; x.lineWidth = 1.6 + r() * 2; x.beginPath(); x.moveTo(wx, wl + P * 0.86); x.quadraticCurveTo(wx + (r() - 0.5) * 16, wl + P * 0.86 + L * 0.6, wx + (r() - 0.5) * 22, wl + P * 0.86 + L); x.stroke(); } /* weed hanging off its foot */
+  });
+}
+export function stoneArt() {
+  const P = 300;
+  return once('hearstone', 0.36 * P, 0.46 * P, (x) => { const r = rng(909), cx = 0.18 * P, cy = 0.27 * P, a = 0.115 * P, b = 0.14 * P;
+    x.strokeStyle = '#1c1812'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx, 0); x.lineTo(cx, cy - b); x.stroke();
+    x.beginPath(); x.moveTo(cx - a * 0.2, cy - b); x.bezierCurveTo(cx + a * 0.9, cy - b * 1.02, cx + a * 1.12, cy - b * 0.1, cx + a * 0.84, cy + b * 0.6); x.bezierCurveTo(cx + a * 0.5, cy + b * 1.08, cx - a * 0.6, cy + b * 1.05, cx - a * 0.92, cy + b * 0.5); x.bezierCurveTo(cx - a * 1.14, cy - b * 0.2, cx - a * 0.9, cy - b * 0.9, cx - a * 0.2, cy - b); x.closePath();
+    const g = x.createRadialGradient(cx - a * 0.3, cy - b * 0.4, 2, cx, cy, b * 1.3); g.addColorStop(0, '#f1ede0'); g.addColorStop(0.55, '#cfc9b6'); g.addColorStop(1, '#7d7868'); x.fillStyle = g; x.fill(); x.save(); x.clip();
+    for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(${r() < 0.5 ? '90,86,72' : '250,248,238'},${0.08 + r() * 0.14})`; blot(x, r, cx + (r() - 0.5) * a * 2, cy + (r() - 0.5) * b * 2, 1.5 + r() * 5, 5); }
+    x.strokeStyle = 'rgba(70,66,54,0.5)'; x.lineWidth = 1; for (let i = 0; i < 3; i++) { x.beginPath(); const sx0 = cx + (r() - 0.5) * a, sy0 = cy - b * 0.6 + r() * b * 0.6; x.moveTo(sx0, sy0); x.quadraticCurveTo(sx0 + (r() - 0.5) * 14, sy0 + 10, sx0 + (r() - 0.5) * 22, sy0 + 18 + r() * 12); x.stroke(); } /* old hairline cracks */
+    x.fillStyle = 'rgba(20,24,20,0.5)'; x.beginPath(); x.ellipse(cx + a * 0.14, cy + b * 0.12, a * 0.2, b * 0.13, 0.3, 0, TAU); x.fill(); x.restore(); /* the hollow it is listened at */
+    x.strokeStyle = '#211c14'; x.lineWidth = 1.7; for (const k of [-0.62, 0, 0.62]) { x.beginPath(); x.moveTo(cx, cy - b); x.bezierCurveTo(cx + a * k * 1.7, cy - b * 0.4, cx + a * k * 1.7, cy + b * 0.5, cx, cy + b * 1.03); x.stroke(); } for (const k of [-0.42, 0.3]) { x.beginPath(); x.ellipse(cx, cy + b * k, a * (k < 0 ? 0.86 : 0.93), b * 0.08, 0, 0, Math.PI); x.stroke(); } /* the net of tarred cord it hangs in */
+  });
+}

@@ -680,7 +680,7 @@ function giveXp(n) {
 // moment (in play, nothing open, not the tutorial, not being killed), so it never lands on top of something else.
 let lvlShowing = false;
 function levelMoment() {
-  const P = profile, W = P && P.lvlWait; if (!W || lvlShowing || !g || g.mode !== 'play' || g.paused || g.kill || g.frozen || g.lesson || g.legend || P.tut === 'on' || hud.panel || ui.anyOpen() || ui.storyTalkOpen() || !document.getElementById('confirm').hidden /* (8.2.0) never over a talk or a card */) return;
+  const P = profile, W = P && P.lvlWait; if (!W || lvlShowing || !g || g.mode !== 'play' || g.paused || g.kill || g.frozen || g.lesson || g.legend || P.tut === 'on' || hud.panel || ui.anyOpen() || ui.storyTalkOpen() || g.storyScene || g.fight || g.fading /* (8.6.0) nor inside one of the story's set pieces: it opened over the fleet at the buoy */ || !document.getElementById('confirm').hidden /* (8.2.0) never over a talk or a card */) return;
   lvlShowing = true; g.paused = true; g.lvlHold = true; audio.ready && audio.sale && audio.sale();
   ui.levelUp(W, () => { const n = W.pearls || 0; P.pearls = (P.pearls || 0) + n; delete P.lvlWait; saveProfile(P); lvlShowing = false; g.paused = false; g.lvlHold = false; g.lvlUpAt = g.time; hud.pearlsWon(n); });
 }
@@ -2600,6 +2600,10 @@ function storyAt(who) {
 const ORIG = { talk: (b, done) => converse(b, done), say: (t, at) => say(withName(t), at), die: (c) => die(c, 'story', true), save: () => saveProfile(profile), confirm: (a, b, c) => ui.confirm(a, b, c, null, () => {}), found: (o) => ui.found(o),
   cash: (n) => { const P = profile; P.cash = Math.round(((P.cash || 0) + n) * 100) / 100; P.lifetime = Math.round(((P.lifetime || 0) + n) * 100) / 100; hud.toast(`+${money(n)}`, 'big'); },
   gain: (what) => { if (what === 'stone') hud.toast('???', 'big'); },
+  // (8.6.0) the dark between the surface and the cage: the screen goes to black over a second, what happens happens in the dark, and it comes back slowly
+  fade: (cb) => { let el = document.getElementById('storyfade'); if (!el) { el = document.createElement('div'); el.id = 'storyfade'; el.style.cssText = 'position:fixed;inset:0;background:#020405;opacity:0;pointer-events:none;z-index:60;transition:opacity 1.1s ease'; document.body.appendChild(el); }
+    g.fading = true; el.style.transition = 'opacity 1.1s ease'; el.style.opacity = '1'; setTimeout(() => { try { cb && cb(); } finally { setTimeout(() => { el.style.transition = 'opacity 2.2s ease'; el.style.opacity = '0'; if (g) g.fading = false; }, 1400); } }, 1250); },
+  noise: () => { if (audio.ready) { audio.thud && audio.thud(0.9); setTimeout(() => audio.ready && audio.thud && audio.thud(0.5), 520); } },
   part2: () => setTimeout(() => ui.confirm('Origins', 'Part 1 ends here. The Hunt for Kade arrives in a future update.', 'Go on', null, () => {}), 1200) };
 // a job handed in: its pay (through the quest claim, so money and experience go as every quest's do), what it leaves
 // behind, and what follows straight on (the same person's next job)

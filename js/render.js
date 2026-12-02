@@ -496,6 +496,7 @@ export class Renderer {
     if (g.helm) { tx = BOAT.x + 3 * Math.cos(BOAT.yaw || 0) + clamp(g.boatV || 0, -5, 5) * 1.6; ty = -2.5; } // at the wheel: the whole Margaret and the sub in her cradle, looking a little ahead the way she goes
     if (lk > 0 && g.legend && g.legend.c) { const q = 0.35 * lk; tx = lerp(tx, g.legend.c.x, q); ty = lerp(ty, g.legend.c.y, q); this.legendAt = g.legend.c; }
     if (this.talkK > 0.002 && this.talkAt && Math.hypot(this.talkAt.x - e.x, this.talkAt.y - e.y) < 14) { const q = 0.5 * this.talkK; tx = lerp(tx, this.talkAt.x, q); ty = lerp(ty, this.talkAt.y, q) + cam.h * 0.13 * this.talkK; }
+    { const Pn = g.camPan; this.panK = lerp(this.panK || 0, Pn && g.mode === 'play' ? 1 : 0, 1 - Math.exp(-dt * 1.3)); if (Pn) this.panAt = { x: Pn.x, y: Pn.y }; if (this.panK > 0.002 && this.panAt) { tx = lerp(tx, this.panAt.x, this.panK); ty = lerp(ty, this.panAt.y, this.panK); } } /* (8.6.0) the story may turn the view to something (Kade's fleet at the buoy), eased there and back */
     if (ob > 0 && g.obsFx) { const O = g.obsFx, ox = O.c ? O.c.x : O.x, oy = O.c ? O.c.y : O.y, q = 0.55 * ob; tx = lerp(tx, ox, q); ty = lerp(ty, oy, q); }
     // (7.9.1, owner) the view leans toward the water: by the floor or a wall the ground never fills more than about a fifth
     // of the screen (it showed half of it, a big cut through the seabed). Up: the view is kept high enough that the floor

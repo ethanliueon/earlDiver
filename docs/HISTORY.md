@@ -1665,3 +1665,16 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 ## 8.5.2: everything of his leaves the screen in a fight's first half
 - Owner: "not just that, I mean literally the dropdown menu, the marked eye (the thing can't attack), hunters in the
   normal world can't come, and the profile, everything goes". 8.5.1 had only put the two bars away.
+
+## 8.6.0: the endings moved out of the cave
+- Owner: "it definitely shouldn't be in the cave... the important ones should be happening in open water, surrounded by
+  Kade's guards"; refusing, "Kade's like, okay, fine... he goes down to get it himself... thinks he's safe... hears a
+  noise, and the camera pans over, and Kade is right there waiting for him with his submarine fleet"; "it's
+  underneath the buoy that no one's thought to check"; selling, "Kade finds him again and says it was the wrong word,
+  you need to go ask her again", with replies that lead to her giving it or to "Kade's following you", when she
+  refuses and is taken; then "the screen goes dim, and the next thing you know... you're inside the trap at 666
+  meters". He chose the thing eating him there over being left alive.
+- Before: refusing got him left for dead at the ambush and robbed by Ellis in the cave ("Robbed"); selling led to the
+  cage with Margaret and then a betrayal at the cave.
+- The fleet's first staging had the boats below and off the screen and Kade unseen: his boat is on the surface 9.5 m
+  from the buoy now, the diver is drawn up under its bow, and the view sits between them.

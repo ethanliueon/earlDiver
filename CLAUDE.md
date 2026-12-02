@@ -297,9 +297,23 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **Divers beside him** (origins.js npc, npcStep): his own body in real items, following a little late, making room.
   Set pieces run from a step's `event` in originsTick (Ossie's dive, the squid fights with the borrowed gun, counting in
   the dark, Finn at the lip, the ambush, the cave, the cage). Steps never wait on luck.
-- **The endings**: refuse Kade (the Old One's cave, Kade robs him of the hearstone and crosses second after Finn) or sell
-  Margaret's word (her cage drops, Kade cages him, the thing eats him, the radio is what is left). Both end on the
-  island's radio and the card for part 2, "The Hunt for Kade" (the second world, a future update).
+- **The endings** (8.6.0, owner): every path ends in the cage at 666 m, under the flood Kade's people hang over it.
+  *Refuse* at the ambush and Ellis lets him go ("He said to let you go"); Margaret gives the real word; the Old One, in
+  its cave, alone and quiet, says the stone is not kept there: it hangs under the old buoy nobody ties to, at the
+  surface over the cage's water. He takes it, a few seconds of nothing, "It hums.", a noise, the view turns to Kade's
+  six boats and twelve divers closing from both sides; Kade climbs out onto his boat and speaks; the ring closes; dark;
+  he wakes in the cage, Kade speaks through the bars and leaves, and the flood's light brings the thing. *Sell* and the
+  word does nothing: Kade sends him back to Margaret, where a lie or a plain question gets the real word (then the same
+  cave, buoy and fleet, with Kade collecting what he paid for), and "Kade sent me." (the red reply) gets her taken:
+  the cage with both of them, her word, her cage let go, and he is put in another. Both end on the island's radio and
+  the card for part 2, "The Hunt for Kade". Nothing important happens in the cave.
+- **Important scenes bring their own light** (8.6.0, owner): the flood over the cage (origins_art.js floodArt: four
+  lamp heads on a tube frame on the cage's chain; a hard core and a wide soft fall-off, each beam five nested fans so
+  its edge is soft); the fights' hand floods (8.5.0). At the surface by day nothing is lit.
+- The story may turn the view (`g.camPan`, eased), put the screen to black and back (`A.fade`), and hold a level-up
+  until its set piece is over (`g.storyScene`, `g.fight`, `g.fading`).
+- **Check modules with the scratchpad's lab/chk.sh**, never `node --check file.js`: on a .js file it passes module
+  syntax errors silently here (a leftover line stopped the game loading and four checks had said nothing).
 - **Not built yet** (docs/BACKLOG.md): the hearstone as a bag item, the crab's helmet, chart marks from people, the map
   opening with the story, rooms inside the Station and the Academy, the Station crew's banded helmets, walking for the people on deck and sand.
 - A level-up never shows over a talk or a card. A speaker with no painting gets the empty plate, never the last face.
