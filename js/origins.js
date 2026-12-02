@@ -147,6 +147,7 @@ function fight(g, st, key, at0, A, dt) {
     // what kills him is caught here (main.js die): in the first part it cannot; in the second it puts him down and the scene takes over
     g.fightGuard = (cause) => { const H = g.health; if (F.ph === 'p2' && !F.down) { F.down = 0.01; F.cause = cause; if (H) { H.hp = Math.max(1, H.hp); H.bleedT = 0; H.stunT = 9; } e.o2 = Math.max(e.o2, e.o2Max * 0.1); return; } if (H) H.hp = Math.max(H.hp, H.max * 0.12); e.o2 = Math.max(e.o2, e.o2Max * 0.12); };
   }
+  { const ent = g.entity; if (ent) { ent.marked = false; ent.attn = 0; if (Math.hypot(ent.x - e.x, ent.y - e.y) < 900) ent.placeFar(e, 2600); } } /* (8.5.2, owner) the thing has no part in a squid fight: unmarked and far off until it is over */
   // (8.5.1, owner) until the free-for-all he has no air or health to mind: both are held where they stood when it began, and the HUD puts the bars away
   { const H0 = g.health, calm = F.ph === 'p1' || F.ph === 'adv'; g.fightCalm = calm; if (calm) { if (F.o2k == null) { F.o2k = e.o2; F.hpk = H0 ? H0.hp : 0; } e.o2 = F.o2k; if (H0) { H0.hp = F.hpk; H0.bleedT = 0; H0.poisonT = 0; } } }
   F.t += dt; const H = g.health, alive = g.fauna.list.filter((c) => c.story && !c.dead && c.squid && c.squid.s !== 'leave'), dC = Math.hypot(e.x - F.at.x, e.y - F.at.y);

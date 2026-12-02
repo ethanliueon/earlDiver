@@ -1661,3 +1661,7 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - Owner: "how about... you don't have oxygen or health stats... I really meant the squid part"; of the two readings
   he chose the protected first half only. The air handover ("Here.") and the bandage went with it: nothing can run
   low before the free-for-all, where the bars come back and he can go down.
+
+## 8.5.2: everything of his leaves the screen in a fight's first half
+- Owner: "not just that, I mean literally the dropdown menu, the marked eye (the thing can't attack), hunters in the
+  normal world can't come, and the profile, everything goes". 8.5.1 had only put the two bars away.

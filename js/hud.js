@@ -626,6 +626,10 @@ e.inSub ? [
         const k = qr * 0.5; ctx.lineCap = 'round'; ctx.lineWidth = 3.2 * u; ctx.strokeStyle = 'rgba(10,10,6,0.55)'; ctx.beginPath(); ctx.moveTo(qx - k, qy + oy + 0.8 * u); ctx.lineTo(qx + k, qy + oy + 0.8 * u); ctx.moveTo(qx, qy - k + oy + 0.8 * u); ctx.lineTo(qx, qy + k + oy + 0.8 * u); ctx.stroke(); // the cross's shadow
         ctx.lineWidth = 2.6 * u; ctx.strokeStyle = '#ece4cc'; ctx.beginPath(); ctx.moveTo(qx - k, qy + oy); ctx.lineTo(qx + k, qy + oy); ctx.moveTo(qx, qy - k + oy); ctx.lineTo(qx, qy + k + oy); ctx.stroke(); ctx.restore();
         hot(qx - qr - 6 * u, qy - qr - 6 * u, qr * 2 + 12 * u, qr * 2 + 12 * u, key); };
+      // (8.5.2, owner: "literally the dropdown menu, the marked eye... and the profile, everything goes") in the first half of a squid
+      // fight the whole of what is his leaves the screen (the plate with its portrait, bars and money, and the menu's column
+      // under it), eased out and back; nothing there answers a tap while it is away
+      const calmK = this.calmK = clamp((this.calmK || 0) + (g.fightCalm ? 1 : -1) * (dt || 0.016) / 0.6, 0, 1), hotsBefore = this.hots.length; ctx.save(); ctx.globalAlpha *= 1 - calmK;
       const PL = drawPlate(this, ctx, g, u0 * 0.85, dt, { plus: plusStud }); // (7.10.8, owner) the plate 15 % smaller than the mock-up
       hot(PL.cx - PL.R, PL.cy - PL.R, PL.R * 2, PL.R * 2, 'profile'); // (7.10.0, owner) the portrait opens the profile page (the pause, settings, the look, the name)
       window.__hudPortraitX = (PL.cx + this.safeL) * kx; window.__hudPlateRect = [(PL.x0 + this.safeL) * kx, (PL.y0 + this.safeT) * kx, (PL.right - PL.x0) * kx, (PL.bottom - PL.y0) * kx]; // (7.34.1) the joystick never grows on the plate
@@ -683,6 +687,7 @@ e.inSub ? [
       if (open) ROW.forEach((a, i) => btn({ ...a, tile: true }, colX + (i < rowsN ? 0 : colGap), y0 + (i % rowsN) * step, rb));
       this.underRadarH = 0;
       this.topLeftBottom = (PL.bottom + 4 * u + this.safeT) * kx; this.topLeftX = (12 * u + rb * 2 + 14 * u + (cols - 1) * colGap + this.safeL + (this.safeRestL || 0)) * kx; /* (7.1.3) the words clear of both columns */
+      ctx.restore(); if (calmK > 0.5) this.hots.length = hotsBefore;
       this.gearSpace = 0; }
     // (5.6.8) what F does here is done by tapping the thing itself (render.js brackets it, main.js takes the tap): no tag
     // laid over the scene, and no picture that could say the wrong thing
