@@ -346,8 +346,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   font stays out.
 - **The cast was repainted rougher** (8.3.1, owner: the first were "too photogenic"; docs/CAST_PROMPTS.md): the sheets
   are in tools/people_src, cut by tools/cut_people2.py (assets/people/raw2) and finished by tools/finish_people.py
-  (the portrait sheen pressed down, rosy skin made sallow, the sea in the shadows, Margaret's hood navy and Finn's olive
-  so three people do not wear one vest, Ossie's oilskin ochre, hair cleaned of the sheet's grey). Never just darken a
+  (the portrait sheen pressed down, rosy skin made sallow, the sea in the shadows, Ossie's oilskin ochre, hair cleaned
+  of the sheet's grey). Never just darken a
   portrait: a strong grade read as static and killed the faces. Ossie and the crab have portraits; June's mother, a
   Station diver, a Hunter, a student and a second Dave are cut and waiting (dave2.png is not used: Dave keeps his own
   drawing until the owner says).
@@ -366,6 +366,20 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **A talk holds the sea** (8.3.2): animals, dangers and his air stand still (`g.frozen`, lessonHold) while people, water
   and snow go on; the view comes in an eighth and leans halfway to the speaker, the pair lifted clear of the plate
   (render.js talkK).
+- **The talk plate's parts keep their places** (8.3.3, owner; reference Vampire's Fall): replies are tabs hung on the
+  plate's foot in three fixed slots filled from the right (one, two or three, each the same size, long ones in smaller
+  type); the name is on its own tab standing on the top edge beside the bust; the plate is one height for every line.
+  **Red means danger and nothing else**: a reply that cannot be taken back is a blood-red tab (story.js `'red'`), and
+  when somebody threatens him the plate's line turns rust-red and its board a shade of blood (a beat's `'r'`, or
+  Kade's second face). The words stay bone and the busts are never tinted.
+- **People change** (8.3.3, owner): Margaret, Finn and Kade were repainted a third time (tools/people_src/cast3_*.webp,
+  tools/cut_people3.py) as three clearly different people, each with a second face (`_b`): Finn grins until the lip at
+  1,000 m and is frightened after; Kade's smile goes on his marked lines; Margaret's eyes drop on hers (a beat's second
+  argument `'b'`, main.js converse). A change of face starts a new plate.
+- **Death words** (8.3.3, owner): "Drowned at 4 m." whatever the pressure; the thing's kill is not named at all, only
+  what was lost. Rebirth never fires on a story death or inside a set piece (`g.storyScene`).
+- **The cage hangs in open water** (8.3.3, owner): x 4100, 500 m, between the canyon's buoy and the cold seep's, no rock
+  within 450 m and 1,900 m of water under it.
 - Tests: the scratchpad's lab/story.cjs plays the whole quest by `window.__earl` (main, claim, place, quest, gun,
   storyAt); arguments: root, shot prefix, good|dark.
 - **Status effects are on the health bar only** (hud_plate.js statusFx; no words or symbols): poison green with bubbles

@@ -20,7 +20,7 @@ const findX = (W, d, x0, x1) => { let bx = x0, be = 1e9; for (let x = x0; x <= x
 export function placesOf(W) {
   if (W._orig) return W._orig; const st = W.station || { x: 3533, y: 315 }, dv = W.dave || { x: 3612, y: 1209 }, cv = W.cave || { x: 2267, y: 1800 }, F = (x) => W.floorAt(x);
   const hutX = 4856, kelpX = findX(W, 42, 4790, 4830), buoyX = findX(W, 57, 4760, 4795), bargeX = 4700, acX = findX(W, 170, 4640, 4690), feedX = findX(W, 600, 4540, 4588), ridgeX = findX(W, 900, 4490, 4540);
-  const slopeX = findX(W, 400, st.x - 40, st.x - 4), ledgeX = findX(W, 700, st.x - 62, st.x - 40), crabX = findX(W, 900, st.x - 84, st.x - 52), lipX = findX(W, 1000, st.x - 90, st.x - 44), mouthX = findX(W, 1500, st.x - 112, st.x - 88), cageX = findX(W, 520, st.x + 6, st.x + 56);
+  const slopeX = findX(W, 400, st.x - 40, st.x - 4), ledgeX = findX(W, 700, st.x - 62, st.x - 40), crabX = findX(W, 900, st.x - 84, st.x - 52), lipX = findX(W, 1000, st.x - 90, st.x - 44), mouthX = findX(W, 1500, st.x - 112, st.x - 88), cageX = 4100; /* (8.3.3, owner: "completely in the open water") between the canyon's buoy and the cold seep's: at 500 m there is no rock for 450 m either way and the floor is 1,900 m under it. It hung beside the Station's cliff before */
   const P = {
     hut: { x: hutX, y: F(hutX) - 2.4, r: 9 }, kelp: { x: kelpX, y: F(kelpX) - 0.6, r: 5 }, buoy: { x: buoyX, y: F(buoyX) - 0.6, r: 6 },
     barge: { x: bargeX, y: 0.6, r: 16, deep: -5 }, spanner: { x: bargeX - 7, y: 40, r: 5 },

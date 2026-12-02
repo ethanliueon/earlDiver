@@ -36,7 +36,7 @@ import { suitOf, kit, worn } from './economy.js';
 import { DAVE_FINDS, DAVE_RATE } from './dave.js';
 import { STATION_COLLAR } from './station_draw.js';
 import { oldStock, overTable, leftOf, nearLure } from './oldone.js';
-import { STORY_IDS, storyOf, storyPlace, giverPlace, PEOPLE, WHO, IDLE, val, setPlacer } from './story.js'; // (8.2.0) Origins
+import { STORY_IDS, storyOf, storyPlace, giverPlace, PEOPLE, WHO, IDLE, val, setPlacer, SCENES as SCENES_T } from './story.js'; // (8.2.0) Origins
 import { placer, placesOf, originsTick, originsAfter, nearPerson, gunTap, JUNE_X } from './origins.js'; setPlacer(placer);
 import { CHESTS } from './chests.js';
 import { giveRolled, wornInst, putOn2, equipScroll, slotKey, bagSlotOf, fixMythSlot, SLOT_HOOK, SLOT_KEYS } from './items.js';
@@ -2407,7 +2407,7 @@ function die(cause, kind = 'normal', declined = false) {
   if (kind !== 'story' && kind !== 'quit' && profile && profile.story && profile.story.inCage > 0) { profile.story.inCage = 0; profile.story.caged = true; cause = 'Eaten'; kind = 'story'; declined = true; } /* (8.3.2) in Kade's cage the thing taking him IS the story's end: it was billed as an ordinary death (hospital, lost things, a revive offer) when it came before the script's nine seconds */
   g.storyDied = true; if (profile && profile.story) profile.story.stepDeaths = (profile.story.stepDeaths || 0) + 1; // (8.2.0) Victor Kade asks how many times
   if ((g.rebirthT || 0) > 0 && kind !== 'quit') return; // (5.16.0) the grace after a Rebirth
-  if (kind !== 'quit' && g.earl.legends && g.earl.legends.has('rebirth') && powerReady('rebirth') && Math.random() < 0.5) { rebirth(kind); return; }
+  if (kind !== 'quit' && kind !== 'story' && !g.storyScene /* (8.3.3, owner) Rebirth never undoes what the story does to him, nor fires inside one of its set pieces (origins.js sets g.storyScene) */ && g.earl.legends && g.earl.legends.has('rebirth') && powerReady('rebirth') && Math.random() < 0.5) { rebirth(kind); return; }
   if (!declined) { const o = reviveOfferFor(kind, cause);
     if (o) { g.reviveAsked = true; g.paused = true;
       ui.reviveOffer(o, async (how) => {
@@ -2432,7 +2432,7 @@ function die(cause, kind = 'normal', declined = false) {
   const inTraps = lostTraps(g);
   if (inTraps) lost.push(`${inTraps} animal${inTraps > 1 ? 's' : ''} in the traps`);
   g.bag = []; g.subTank = [];
-  const taken = cause.startsWith('Taken');
+  const taken = kind === 'devoured';
   if (taken) { const n = g.items.necklace; if (n) lost.push(`${n} glow stick${n > 1 ? 's' : ''}`); g.items.necklace = 0; }
   const bill = kind === 'quit' || kind === 'story' /* (8.2.2) what the story does to him is not billed */ ? 0 : Math.min(hospitalCap(profile), Math.round(profile.cash * HOSPITAL_SHARE * 100) / 100); // capped: late in the game 10 % would be ruinous
   g.inv = {};
@@ -2479,9 +2479,9 @@ function zoneHazards(dt) {
 function causeText(kind) {
   const d = Math.round(g.earl.y);
   switch (kind) {
-    case 'entity': return `Taken by something in the deep, ${d} m`; // (7.0.0) said what took him, not just "taken"
-    case 'o2': return g.imploded ? `The submersible imploded at ${Math.round(g.implodeDepth)} m` : d > (g.earl.pressStart || 300) ? `Ran out of air under pressure at ${d} m` : `Ran out of air at ${d} m`;
-    case 'sub-o2': return `Ran out of air in the submersible at ${d} m`;
+    case 'entity': return ''; // (8.3.3, owner) the thing's kill is not named at all: only what was lost is said
+    case 'o2': return g.imploded ? `The submersible imploded at ${Math.round(g.implodeDepth)} m` : `Drowned at ${d} m`; /* (8.3.3, owner) short, and pressure or not makes no difference to the words */
+    case 'sub-o2': return `Drowned in the submersible at ${d} m`;
     default: return kind;
   }
 }
@@ -2574,14 +2574,14 @@ function converse(beats, done) {
   const next = () => {
     if (i >= B.length) { done && done(); return; }
     let who = null, lines = [];
-    while (i < B.length && B[i][0] !== 'y' && B[i][0] !== 'y!' && (who === null || B[i][0] === who)) { who = B[i][0]; lines.push(withName(B[i][1])); i++; }
+    let face = ''; while (i < B.length && B[i][0] !== 'y' && B[i][0] !== 'y!' && (who === null || (B[i][0] === who && (B[i][2] || '') === face))) { who = B[i][0]; face = B[i][2] || ''; lines.push(withName(B[i][1])); i++; } /* (8.3.3) a change of face starts a new plate */
     if (who === null) { who = (B.slice(i + 1).find((b) => b[0] !== 'y' && b[0] !== 'y!') || [])[0] || 'y'; lines = ['...']; }
     let acts = [['Go on', next]];
-    if (i < B.length && (B[i][0] === 'y' || B[i][0] === 'y!')) { const r = B[i]; i++; acts = r[0] === 'y' ? r.slice(1, 3).map((t) => [withName(t), next]) : r.slice(1, 3).map(([t, flag, v]) => [withName(t), () => { story[flag] = v; next(); }]); }
+    if (i < B.length && (B[i][0] === 'y' || B[i][0] === 'y!')) { const r = B[i]; i++; acts = r[0] === 'y' ? r.slice(1, 4).map((t) => [withName(t), next]) : r.slice(1, 4).map(([t, flag, v, red]) => [withName(t), () => { story[flag] = v; next(); }, red === 'red']); } /* (8.3.3) up to three replies; one that cannot be taken back is marked red */
     else if (i >= B.length) acts = [['Go on', next]];
     const id = WHO[who] || who, W = PEOPLE[id] || { name: '' };
     { const at = id !== 'y' && g.world ? giverPlace(g.world, id) : null; g.talkWho = { id, name: W.name, at: at ? { x: at.x, y: at.y - 1.6 } : null }; } /* (8.3.0) their name is written over them in the water while they talk */
-    ui.storyTalk({ who: W.name, dave: id === 'dave', portrait: PORTRAIT[id] ? `assets/people/${PORTRAIT[id]}.png` : null, lines, end: acts.length === 1 ? acts[0] : null, choice: acts.length > 1 ? acts : null });
+    ui.storyTalk({ who: W.name, dave: id === 'dave', portrait: PORTRAIT[id] ? `assets/people/${PORTRAIT[id]}${face === 'b' || (id === 'finn' && !story.lipTalk) ? '_b' : ''}.png` /* (8.3.3, owner: people change) Finn grins until the lip at 1,000 m and is frightened after; Kade and Margaret change on their marked lines */ : null, lines, danger: face === 'r' || (face === 'b' && id === 'kade'), end: acts.length === 1 ? acts[0] : null, choice: acts.length > 1 ? acts : null });
   };
   next();
 }
@@ -3558,12 +3558,12 @@ function update(dt) {
       withLoading(() => {
         startRun();
         const lostTxt = lost && lost.length ? ` Lost: ${lost.join(', ')}.` : '';
-        hud.toast(`${cause}.${bill > 0 ? ` Hospital bill ${money(bill)}.` : ''}${lostTxt}`, 'critical'); // (4.5.0) never cut off
+        { const msg = `${cause ? cause + '.' : ''}${bill > 0 ? ` Hospital bill ${money(bill)}.` : ''}${lostTxt}`.trim(); if (msg) hud.toast(msg, 'critical'); } // (4.5.0) never cut off
       });
       return;
     }
     // the entity keeps closing in during the fade
-    if (g.deathCause && g.deathCause.startsWith('Taken')) { ent.x = lerp(ent.x, e.x, dt); ent.y = lerp(ent.y, e.y, dt); }
+    if (g.deathKind === 'devoured') { ent.x = lerp(ent.x, e.x, dt); ent.y = lerp(ent.y, e.y, dt); }
   }
 
   // ----- dread & atmosphere -----
@@ -4023,7 +4023,7 @@ function stageAt(depth, o = {}) {
     tlv(P, 'tHull'); P.tlv.tHull = o.hull ?? 99; /* o.hull: which sub (0 the first .. the deepest by default) */ const sub = g.sub; applySub(sub, P); sub.x = e.x; sub.y = depth; sub.vx = sub.vy = 0; sub.docked = false; sub.imploded = false; sub.o2 = sub.o2V; if (sub.hull !== undefined) sub.hull = 1; sub.lightsOn = o.lamp !== false; e.inSub = true; e.x = sub.x; e.y = sub.y; }
   return { x: e.x, y: e.y, suit: wornInst(P, 'suit') && wornInst(P, 'suit').id, sub: o.sub ? g.sub.ratedV : 0 };
 }
-window.__earl = { main: () => (profile ? QUEST_MAIN[questsOf(profile).main] || null : null), claim: () => ui.h.onQuestClaim('main'), place: (id) => placer(g.world, id), quest: (t, d) => { const c = questEvent(profile, t, d); saveProfile(profile); return c; }, gun: (c) => gunTap(g, c), /* (8.2.0) tests play Origins */ xp: (n) => giveXp(n), /* (8.1.0) tests give experience */ stage: (d, o) => stageAt(d, o), storyAt: (w) => storyAt(w), /* (7.37.0) tests play the story */ applyKit: () => g && applyKit(g.earl, profile), /* (7.38.0) tests put gear on */ die: (c, k) => die(c, k), get g() { return g; }, get touch() { return touch; }, get profile() { return profile; }, set profile(p) { profile = p; }, newProfile, startRun, renderer, SPECIES_BY_ID, ui, step: (dt) => update(dt), keys, pressed, hud, leaveSub: () => leaveSub(), boardDeck: () => boardDeck(), tapFish: (x, y) => tapFish(x, y), say: (t, at) => say(t, at) };
+window.__earl = { main: () => (profile ? QUEST_MAIN[questsOf(profile).main] || null : null), claim: () => ui.h.onQuestClaim('main'), place: (id) => placer(g.world, id), quest: (t, d) => { const c = questEvent(profile, t, d); saveProfile(profile); return c; }, gun: (c) => gunTap(g, c), /* (8.2.0) tests play Origins */ xp: (n) => giveXp(n), /* (8.1.0) tests give experience */ stage: (d, o) => stageAt(d, o), storyAt: (w) => storyAt(w), /* (7.37.0) tests play the story */ scene: (n) => converse(SCENES_T[n]), /* (8.3.3) tests open any set-piece talk */ applyKit: () => g && applyKit(g.earl, profile), /* (7.38.0) tests put gear on */ die: (c, k) => die(c, k), get g() { return g; }, get touch() { return touch; }, get profile() { return profile; }, set profile(p) { profile = p; }, newProfile, startRun, renderer, SPECIES_BY_ID, ui, step: (dt) => update(dt), keys, pressed, hud, leaveSub: () => leaveSub(), boardDeck: () => boardDeck(), tapFish: (x, y) => tapFish(x, y), say: (t, at) => say(t, at) };
 
 // leaving the page: whatever has changed is written to the slot at once
 function saveNow() { if (!profile) return; if (g.mode === 'play') syncProfile(); saveProfile(profile); flushSave(); }

@@ -254,13 +254,14 @@ function paintNote(x, W, H, text) {
 // to its size: dark water-stained board you can see the sea through, dragged with a dry brush, and one bone line round it
 // laid by hand: its weight swells and thins, it breaks where the paint has worn, the corners are cut by eye (no two the
 // same) and chipped. An inner hairline survives only in stretches.
-function talkFrame(cv, w, h) {
+function talkFrame(cv, w, h, danger) { /* (8.3.3, owner) danger: somebody threatening him; the bone line turns rust-red and the board a shade of blood, the words stay bone */
+  const LN = danger ? '172,58,44' : '196,188,160';
   const d = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(h * d); const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
   let sd = 4177; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, nz = (t, f, p) => Math.sin(t * f + p) * 0.6 + Math.sin(t * f * 2.7 + p * 1.7) * 0.4;
   const c = [13 + r() * 6, 11 + r() * 7, 12 + r() * 8, 14 + r() * 5], m = 5; /* the four cut corners */
   const P = [[m + c[0], m], [w - m - c[1], m], [w - m, m + c[1] * 0.9], [w - m, h - m - c[2]], [w - m - c[2] * 1.1, h - m], [m + c[3], h - m], [m, h - m - c[3] * 0.85], [m, m + c[0] * 1.1]];
   const body = (g) => { x.beginPath(); P.forEach(([a, b], i) => { const cx = w / 2, cy = h / 2, aa = a + Math.sign(cx - a) * -g, bb = b + Math.sign(cy - b) * -g; i ? x.lineTo(aa, bb) : x.moveTo(aa, bb); }); x.closePath(); };
-  body(3); x.fillStyle = 'rgba(7,10,10,0.84)'; x.fill();
+  body(3); x.fillStyle = danger ? 'rgba(20,7,7,0.86)' : 'rgba(7,10,10,0.84)'; x.fill();
   x.save(); body(3); x.clip();
   let g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(60,70,62,0.1)'); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.3)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
   for (let i = 0; i < 70; i++) { const yy = r() * h, x0 = r() * w, len = 60 + r() * 380; x.strokeStyle = r() < 0.55 ? `rgba(150,150,128,${(0.012 + r() * 0.022).toFixed(3)})` : `rgba(0,0,0,${(0.05 + r() * 0.08).toFixed(3)})`; x.lineWidth = 1 + r() * 5; x.beginPath(); x.moveTo(x0, yy); x.quadraticCurveTo(x0 + len / 2, yy + (r() - 0.5) * 5, x0 + len, yy + (r() - 0.5) * 3); x.stroke(); } /* the dry brush */
@@ -269,22 +270,22 @@ function talkFrame(cv, w, h) {
   // the line, laid in short touches along the outline
   const line = (inset, base, swing, al, gapAt) => { let tt = 0; x.lineCap = 'butt'; for (let i = 0; i < P.length; i++) { const A = P[i], B = P[(i + 1) % P.length], cx = w / 2, cy = h / 2, ax = A[0] + Math.sign(cx - A[0]) * inset, ay = A[1] + Math.sign(cy - A[1]) * inset, bx = B[0] + Math.sign(cx - B[0]) * inset, by = B[1] + Math.sign(cy - B[1]) * inset, len = Math.hypot(bx - ax, by - ay), n = Math.max(2, Math.round(len / 7)), nx = -(by - ay) / len, ny = (bx - ax) / len;
       for (let q = 0; q < n; q++) { tt += 7; const k0 = q / n, k1 = (q + 1.9) / n, wob = nz(tt, 0.013, 1.3) * 0.7, wear = nz(tt, gapAt, 4.1); if (wear > 0.9) continue; /* worn through, in a few long stretches: short gaps read as stitching */
-        x.strokeStyle = `rgba(196,188,160,${(al * 0.6 * (0.8 + 0.2 * nz(tt, 0.012, 2.2)) * (1 - 0.6 * Math.max(0, (wear - 0.55) / 0.35))).toFixed(3)})`; x.lineWidth = Math.max(0.5, base + swing * nz(tt, 0.009, 0.4)); /* touches overlap, so the alpha is per touch; the weight swells and thins slowly */
+        x.strokeStyle = `rgba(${LN},${(al * 0.6 * (0.8 + 0.2 * nz(tt, 0.012, 2.2)) * (1 - 0.6 * Math.max(0, (wear - 0.55) / 0.35))).toFixed(3)})`; x.lineWidth = Math.max(0.5, base + swing * nz(tt, 0.009, 0.4)); /* touches overlap, so the alpha is per touch; the weight swells and thins slowly */
         x.beginPath(); x.moveTo(ax + (bx - ax) * k0 + nx * wob, ay + (by - ay) * k0 + ny * wob); x.lineTo(ax + (bx - ax) * Math.min(1, k1) + nx * wob, ay + (by - ay) * Math.min(1, k1) + ny * wob); x.stroke(); } } };
   line(0, 2.2, 1.3, 0.5, 0.0041); line(7, 0.9, 0.3, 0.16, 0.0023);
   // the corners: a heavier dab where the brush turned, and a chip or two knocked out of the paint
-  x.globalCompositeOperation = 'source-over'; for (const [a, b] of P) if (r() < 0.75) { x.fillStyle = `rgba(196,188,160,${(0.18 + r() * 0.2).toFixed(2)})`; x.beginPath(); x.ellipse(a, b, 1.6 + r() * 1.6, 1 + r(), r() * 3, 0, 7); x.fill(); }
+  x.globalCompositeOperation = 'source-over'; for (const [a, b] of P) if (r() < 0.75) { x.fillStyle = `rgba(${LN},${(0.18 + r() * 0.2).toFixed(2)})`; x.beginPath(); x.ellipse(a, b, 1.6 + r() * 1.6, 1 + r(), r() * 3, 0, 7); x.fill(); }
   x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 14; i++) { const [a, b] = P[(r() * P.length) | 0], cx = a + (r() - 0.5) * 30, cy = b + (r() - 0.5) * 22; x.fillStyle = `rgba(0,0,0,${(0.5 + r() * 0.5).toFixed(2)})`; x.beginPath(); x.moveTo(cx, cy); for (let q = 0; q < 5; q++) x.lineTo(cx + (r() - 0.5) * 7, cy + (r() - 0.5) * 5); x.closePath(); x.fill(); }
   x.globalCompositeOperation = 'source-over';
 }
 // (8.3.1) a reply is a worn tab, not a rectangle: a strip of the buttons' grey-brown with its two ends cut to a blunt point
 // by hand, brushed along its length, its top edge catching a little light, its paint thin at the ends
 const TABS = new Map();
-function talkTab(w, h) { const key = w + 'x' + h; if (TABS.has(key)) return TABS.get(key); const d = 2, cv = document.createElement('canvas'); cv.width = w * d; cv.height = h * d; const x = cv.getContext('2d'); x.scale(d, d);
+function talkTab(w, h, kind) { /* kind: '' a reply, 'red' a reply that cannot be taken back, 'name' the speaker's name tab standing on the plate's top edge */ const key = w + 'x' + h + (kind || ''), C3 = kind === 'red' ? ['#6a2a25', '#521f1c', '#371413'] : kind === 'name' ? ['#23272a', '#191c1d', '#101213'] : kind === 'namered' ? ['#341414', '#260e0e', '#170808'] : ['#635c4f', '#4f493f', '#3a362f']; if (TABS.has(key)) return TABS.get(key); const d = 2, cv = document.createElement('canvas'); cv.width = w * d; cv.height = h * d; const x = cv.getContext('2d'); x.scale(d, d);
   let sd = 911 + w; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, e = h * 0.36, P = [[e + r() * 3, 2], [w - e - r() * 3, 2 + r()], [w - 2, h / 2 + (r() - 0.5) * 3], [w - e - r() * 3, h - 3], [e + r() * 3, h - 3 + r()], [2, h / 2 + (r() - 0.5) * 3]];
   const path = () => { x.beginPath(); P.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); };
-  x.save(); x.shadowColor = 'rgba(0,0,0,0.6)'; x.shadowBlur = 6; x.shadowOffsetY = 3; path(); x.fillStyle = '#4b463d'; x.fill(); x.restore();
-  x.save(); path(); x.clip(); let g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#635c4f'); g.addColorStop(0.5, '#4f493f'); g.addColorStop(1, '#3a362f'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.save(); x.shadowColor = 'rgba(0,0,0,0.6)'; x.shadowBlur = 6; x.shadowOffsetY = 3; path(); x.fillStyle = C3[1]; x.fill(); x.restore();
+  x.save(); path(); x.clip(); let g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, C3[0]); g.addColorStop(0.5, C3[1]); g.addColorStop(1, C3[2]); x.fillStyle = g; x.fillRect(0, 0, w, h);
   for (let i = 0; i < 60; i++) { const yy = r() * h, x0 = r() * w - 30, len = 30 + r() * 160; x.strokeStyle = r() < 0.5 ? `rgba(226,214,186,${(0.02 + r() * 0.05).toFixed(3)})` : `rgba(14,12,8,${(0.05 + r() * 0.1).toFixed(3)})`; x.lineWidth = 0.6 + r() * 2.4; x.beginPath(); x.moveTo(x0, yy); x.lineTo(x0 + len, yy + (r() - 0.5) * 2); x.stroke(); }
   for (const sx of [0, w]) { g = x.createRadialGradient(sx, h / 2, 0, sx, h / 2, e * 2.2); g.addColorStop(0, 'rgba(20,17,12,0.5)'); g.addColorStop(1, 'rgba(20,17,12,0)'); x.fillStyle = g; x.fillRect(sx - e * 2.2, 0, e * 4.4, h); } /* thin and dark at the cut ends */
   x.restore();
@@ -531,7 +532,7 @@ export class UI {
     const pc = o.pearls || 100;
     // (7.7.2, owner) never greyed: with too few pearls a press says so, and offers the pearl shop
     const way = `<button class="rv-go" data-rv="pearls">Revive <span class="rv-price"><img class="rv-pearl" src="assets/ui/icons/pearl.png" alt="">${pc}</span></button>`;
-    el.innerHTML = `<div class="rv-box"><p class="rv-cause">${o.cause}</p>${heart}<h4>Revive</h4>
+    el.innerHTML = `<div class="rv-box">${o.cause ? `<p class="rv-cause">${o.cause}</p>` : ''}${heart}<h4>Revive</h4>
       <div class="rv-list">${rows}</div>
       <p class="rv-haul"><span>Haul</span><b>${money(o.value)}</b></p>
       <div class="rv-acts">${way}<button class="rv-no" data-rv="no">Give up<small>The haul is lost</small></button></div></div>`;
@@ -2051,19 +2052,21 @@ export class UI {
     // A line that is not the last goes on with a tap anywhere (a small chevron breathes at the box's corner); buttons are
     // shown only when there is something of his to say or choose (a bare "Go on" is the same tap).
     let el = document.getElementById('storytalk');
-    if (!el || !el.querySelector('.tk-bg')) { if (el) el.remove(); el = document.createElement('section'); el.id = 'storytalk'; el.hidden = true; el.innerHTML = '<div class="tk-wrap"><img class="tk-face" alt="" hidden><div class="tk-box"><canvas class="tk-bg"></canvas><b class="tk-name"></b><p class="tk-line"></p><div class="tk-acts"><button class="dt-cont" hidden></button><button class="dt-a"></button><button class="dt-b"></button></div><i class="tk-more"></i></div></div>'; document.body.appendChild(el); }
-    const bx = el.querySelector('.tk-box'), face = el.querySelector('.tk-face'), p = el.querySelector('.tk-line'), cont = el.querySelector('.dt-cont'), A = el.querySelector('.dt-a'), B = el.querySelector('.dt-b'), more = el.querySelector('.tk-more'), row = el.querySelector('.tk-acts');
+    if (!el || !el.querySelector('.tk-bg')) { if (el) el.remove(); el = document.createElement('section'); el.id = 'storytalk'; el.hidden = true; el.innerHTML = '<div class="tk-wrap"><img class="tk-face" alt="" hidden><div class="tk-box"><canvas class="tk-bg"></canvas><b class="tk-name"></b><p class="tk-line"></p><div class="tk-acts"><button class="dt-cont" hidden></button><button class="dt-a"></button><button class="dt-b"></button><button class="dt-c"></button></div><i class="tk-more"></i></div></div>'; document.body.appendChild(el); }
+    const bx = el.querySelector('.tk-box'), face = el.querySelector('.tk-face'), p = el.querySelector('.tk-line'), cont = el.querySelector('.dt-cont'), A = el.querySelector('.dt-a'), B = el.querySelector('.dt-b'), C = el.querySelector('.dt-c'), nameEl = el.querySelector('.tk-name'), more = el.querySelector('.tk-more'), row = el.querySelector('.tk-acts');
     if (o.dave && !o.portrait) o.portrait = davePortrait(); /* (8.2.0) Dave keeps his own drawing in the story too */
     const seat = () => { bx.style.setProperty('--tk-face', face.hidden ? '0px' : Math.round(face.offsetWidth - 6) + 'px'); }; // the line starts at the bust's own edge, whoever it is
     if (o.portrait) { if (face.getAttribute('src') !== o.portrait) { face.hidden = true; seat(); face.onload = () => { face.hidden = false; seat(); requestAnimationFrame(dress); }; face.setAttribute('src', o.portrait); } else { face.hidden = false; seat(); } } else { face.hidden = true; face.removeAttribute('src'); seat(); } /* a speaker with no painting (the crab, Ossie) has the box alone, never the last speaker's face */
     el.querySelector('.tk-name').textContent = o.who || '';
-    const lines = o.lines.slice(); let k = 0, i = 0, line = lines[0]; clearInterval(this.stT); clearTimeout(this.stN); el.hidden = false; document.body.classList.add('talking');
+    const lines = o.lines.slice(); let k = 0, i = 0, line = lines[0]; clearInterval(this.stT); clearTimeout(this.stN); el.hidden = false; seat(); /* (8.3.3) measured again now it is shown: the same speaker's next plate measured a hidden bust as nothing wide and wrote over it */ document.body.classList.add('talking');
     const close = () => { el.hidden = true; document.body.classList.remove('talking'); clearInterval(this.stT); clearTimeout(this.stN); };
     const acts = o.choice || (o.end ? [o.end] : [['Leave', () => {}]]), plain = acts.length === 1 && /^(Go on|Leave|Continue)\b/.test(acts[0][0]); // nothing of his to say: the tap is enough
     A.textContent = acts[0][0]; A.onclick = () => { close(); acts[0][1](); };
     B.hidden = true; if (acts[1]) { B.textContent = acts[1][0]; B.onclick = () => { close(); acts[1][1](); }; }
-    const buttons = () => { const last = k >= lines.length - 1, show = last && !plain; row.classList.toggle('on', show); A.hidden = !show; B.hidden = !show || !acts[1]; more.hidden = show; requestAnimationFrame(dress); };
-    const dress = () => { const w = bx.offsetWidth, h = bx.offsetHeight; if (!w) return; if (this.tkWH !== w + 'x' + h) { this.tkWH = w + 'x' + h; talkFrame(el.querySelector('.tk-bg'), w, h); } for (const b of [A, B]) if (!b.hidden && b.offsetWidth) b.style.backgroundImage = `url(${talkTab(b.offsetWidth, b.offsetHeight)})`; }; /* (8.3.1) the plate and the tabs are painted to their size */
+    C.hidden = true; if (acts[2]) { C.textContent = acts[2][0]; C.onclick = () => { close(); acts[2][1](); }; }
+    [A, B, C].forEach((b, n) => { b.dataset.red = acts[n] && acts[n][2] ? '1' : ''; const t = (acts[n] || [''])[0]; b.style.fontSize = t.length > 30 ? '20px' : t.length > 22 ? '23px' : ''; }); /* (8.3.3, owner) the replies keep their places: three slots on the plate's foot, filled from the right, each the same size whatever it says */
+    const buttons = () => { const last = k >= lines.length - 1, show = last && !plain; row.classList.toggle('on', show); A.hidden = !show; B.hidden = !show || !acts[1]; C.hidden = !show || !acts[2]; more.hidden = show; requestAnimationFrame(dress); };
+    const dress = () => { const w = bx.offsetWidth, h = bx.offsetHeight; if (!w) return; const key = w + 'x' + h + (o.danger ? 'r' : ''); if (this.tkWH !== key) { this.tkWH = key; talkFrame(el.querySelector('.tk-bg'), w, h, !!o.danger); } for (const b of [A, B, C]) if (!b.hidden && b.offsetWidth) b.style.backgroundImage = `url(${talkTab(b.offsetWidth, b.offsetHeight, b.dataset.red ? 'red' : '')})`; if (nameEl.offsetWidth) nameEl.style.backgroundImage = `url(${talkTab(nameEl.offsetWidth, nameEl.offsetHeight, o.danger ? 'namered' : 'name')})`; }; /* (8.3.1) the plate and the tabs are painted to their size */
     const lay = () => { p.innerHTML = line.split('').map((c) => `<span class="ch">${c === ' ' ? ' ' : c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(''); return p.querySelectorAll('.ch'); };
     const type = () => { clearInterval(this.stT); i = 0; p.style.opacity = 1; buttons(); const L = lay(); this.stT = setInterval(() => { for (let n = 0; n < 2 && i < L.length; n++) L[i++].classList.add('on'); if (i >= L.length) clearInterval(this.stT); }, 22); };
     const next = () => { if (k >= lines.length - 1) { if (plain) A.onclick(); return; } k++; line = lines[k]; p.style.transition = 'opacity 0.25s'; p.style.opacity = 0; setTimeout(type, 260); };

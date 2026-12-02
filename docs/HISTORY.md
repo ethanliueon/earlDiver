@@ -1603,3 +1603,17 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   them); the dark ending's cave opened a plate with nobody on it and one tab (he now says the word beside himself, the
   thing kept off meanwhile); in Kade's cage the thing could take him before the script did, billed as an ordinary death
   with a hospital bill (main.js die: in the cage any death is the story's).
+
+## 8.3.3: the talk plate's fixed parts, red for danger, three faces repainted with second expressions
+- Owner: "the text options should mainly be standardized in location... their text box protrudes from the base... I kind
+  of like this blood red... for dangerous text... for dangerous selections". The replies were a centred row inside the
+  plate, so one reply sat somewhere else than two. Now three fixed slots on the plate's foot. Red was kept for danger
+  only (a red plate for everybody would say nothing, and red is already the thing's colour).
+- Margaret read 40, Finn and Kade shared her face, Kade had come back weathered with a ponytail. Two tries that
+  repainted the whole instruction sheet came back photographic; the third, from the clean sheet with Kade's hair put
+  first in the prompt, is in the game. The colour tints that told three vests apart (8.3.1) are gone: not needed now.
+- "Taken by something in the deep" and "Ran out of air under pressure" are gone (owner: keep it short, never "taken").
+- The cage moved from beside the Station's cliff to open water (owner).
+- A plate by the same speaker as the one before measured its bust while hidden and wrote over it: measured again once
+  shown.
+

@@ -83,3 +83,12 @@ MARGARET: a woman of 55 to 60 who has dived cold water all her life. Square heav
 FINN: a boy of 19 to 21. Round face, soft jaw, ears a little out, patchy stubble at most, sunburnt peeling nose, messy dark hair, olive hooded top. Eyes wide and eager, mouth a little open.
 VICTOR KADE: about 50, the only well-kept person in this world. Narrow face, thin mouth, clean shaven, short hair cut and combed back, grey at the sides, no ponytail. Black diving suit with a faint 7 on the chest. A pleasant half smile that does not reach the eyes.
 For all three: not photogenic, not a model. Uneven skin with pores, salt, small scars and broken veins; asymmetric features; flat overcast light from the front, no rim light, no glow, no glossy highlights, muted colour.
+
+
+## Second faces: Ellis, June, Pryce (8.3.3; attach docs/cast-second-faces.png)
+
+Attached are three painted busts. Paint one new bust of each, the same person in every detail (same face, hair, clothes, same hand-painted style with visible brushwork, not a photograph, same side view facing right, same crop), on a flat plain mid-grey background with no texture and no text, clear space between the three. Only the expression changes, plus the one detail named.
+1. The man in the tan jacket (left): ashamed. Eyes lowered and turned a little away, brow drawn, mouth pressed shut. A man doing something he does not want to do.
+2. The woman with the ponytail and red vest (middle): she has just been told her brother is dead and will not cry in front of you. Jaw set hard, eyes wet and fixed straight ahead, nostrils flared, lips tight.
+3. The balding man with glasses (right): shattered. Hair wet and flattened, one lens of the glasses cracked, a cut on the forehead, eyes wide and unfocused, mouth slightly open.
+Not models: uneven skin, flat overcast light, no gloss, muted colour.
