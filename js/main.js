@@ -2563,7 +2563,7 @@ function useAbility() {
 // (8.2.0, owner) Origins: the main quest's people and moments (js/story.js the steps and lines, js/origins.js the places,
 // the other divers and each step's event; docs/ORIGINS_SCRIPT.md). storyAt(who) is called when the diver comes to a
 // person: it plays what they have for him (a job to take, or a job to hand back) and says whether it played anything.
-const PORTRAIT = { margaret: 'margaret', kade: 'kade', ellis: 'ellis', june: 'june', finn: 'tomas', pryce: 'pryce', listener: 'keeper' };
+const PORTRAIT = { margaret: 'margaret', kade: 'kade', ellis: 'ellis', june: 'june', finn: 'tomas', pryce: 'pryce', listener: 'keeper', ossie: 'ossie', crab: 'crab' }; /* (8.3.1) the rougher cast (tools/finish_people.py); Ossie and the crab have theirs now */
 function storyNow() { const P = profile; if (!P || g.mode !== 'play') return null; const S = questsOf(P), m = QUEST_MAIN[S.main]; return m && STORY_IDS.has(m.id) ? { P, S, m, story: storyOf(P) } : null; }
 const withName = (t) => { const n = (profile && profile.name) || ''; return n ? t.replace(/\[name\]/g, n) : t.replace(/\[name\]\. /g, '').replace(/, \[name\]([,.?])/g, '$1').replace(/\[name\]\? /g, '').replace(/\[name\], /g, '').replace(/\[name\]/g, 'diver'); };
 // a talk: its beats played on the plate. Lines by one person are boxes turned with Continue; the diver's replies are the
@@ -2580,7 +2580,7 @@ function converse(beats, done) {
     else if (i >= B.length) acts = [['Go on', next]];
     const id = WHO[who] || who, W = PEOPLE[id] || { name: '' };
     { const at = id !== 'y' && g.world ? giverPlace(g.world, id) : null; g.talkWho = { id, name: W.name, at: at ? { x: at.x, y: at.y - 1.6 } : null }; } /* (8.3.0) their name is written over them in the water while they talk */
-    ui.storyTalk({ who: W.name, dave: id === 'dave', portrait: PORTRAIT[id] ? `assets/people/talk/${PORTRAIT[id]}.png` : null /* (8.3.1) the cast as seen down there (tools/grade_people.py) */, lines, end: acts.length === 1 ? acts[0] : null, choice: acts.length > 1 ? acts : null });
+    ui.storyTalk({ who: W.name, dave: id === 'dave', portrait: PORTRAIT[id] ? `assets/people/${PORTRAIT[id]}.png` : null, lines, end: acts.length === 1 ? acts[0] : null, choice: acts.length > 1 ? acts : null });
   };
   next();
 }

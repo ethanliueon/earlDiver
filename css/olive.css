@@ -2512,9 +2512,10 @@ html body #inventory .inv-stats h5 { text-align: center; }
 #storytalk[hidden] { display: none; }
 #storytalk .tk-box { position: relative; box-sizing: border-box; width: 100%; min-height: 150px; padding: 20px 50px 22px calc(var(--tk-face, 0px) + 42px); animation: tk-in 0.3s ease-out; }
 html body #storytalk canvas.tk-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
-#storytalk .tk-box > :not(canvas) { position: relative; z-index: 1; }
+#storytalk .tk-box > :not(canvas):not(.tk-more) { position: relative; z-index: 1; }
+#storytalk .tk-box > .tk-more { z-index: 1; }
 #storytalk .tk-wrap { position: relative; flex: none; width: min(1280px, 90vw); max-width: none; }
-#storytalk .tk-face { position: absolute; left: 7px; bottom: 0; height: 294px; max-width: 332px; object-fit: contain; object-position: left bottom; pointer-events: none; filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.6)); animation: tk-in 0.3s ease-out; z-index: 1; }
+#storytalk .tk-face { position: absolute; left: 10px; bottom: 6px; height: 300px; max-width: 360px; -webkit-mask-image: linear-gradient(#000 84%, transparent 99%); mask-image: linear-gradient(#000 84%, transparent 99%); /* (8.3.1) the foot of the bust falls away into the plate */ object-fit: contain; object-position: left bottom; pointer-events: none; filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.6)); animation: tk-in 0.3s ease-out; z-index: 1; }
 #storytalk .tk-face[hidden] { display: none; }
 #storytalk .tk-name { display: block; margin: 0 0 5px; font-weight: 700; font-size: 23px; letter-spacing: 0.16em; text-transform: uppercase; color: #cfc8b0; opacity: 0.78; }
 #storytalk .tk-name:empty { display: none; }

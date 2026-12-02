@@ -328,16 +328,30 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **Every story diver is their own person** (origins.js LOOKS): height, build, suit colours from the cast sheet, face in
   a glass helmet, own cylinders and fins; several of a kind differ; one who waits stands upright. Only Kade wears black.
 - The marks over people are the game's red "!" (a job) and a grey "?" (waiting), drawn by drawOrigins.
-- **The story has its own panels, never the menu's olive plate** (8.3.0, owner; reference Vampire's Fall): a talk is a
-  dark see-through box across the foot of the screen (thin worn frame, cut corners), the name in its top-left corner, the
-  line across its width, replies as buttons under the line, the speaker's bust standing at its left end with the text
-  starting at the bust's own edge. A tap anywhere goes on; buttons show only when he has something to say or choose.
-  The speaker's name is over them in the water (only if they have a body there) in place of the mark; the stick, the
-  action buttons and the bag's count fade away while it is open (`body.talking`). A found thing is shown as itself over
-  the water (ui.js found: Dave's note is a wet sheet with the knife through it). The screen is laid out 700 px high on
-  every phone (index.html), so sizes are chosen for that. Finn and Ellis are cut from their fuller view on the sheet
-  (tools/cut_people.py ERASE).
-- The people are the owner's painted cast (assets/people; Finn uses tomas.png, the Listener keeper.png); Dave keeps his
+- **The story has its own panels, never the menu's olive plate** (8.3.0-8.3.1, owner; reference Vampire's Fall): a talk
+  is a dark see-through plate across the foot of the screen, painted to its size (ui.js talkFrame: dry-brushed board, one
+  bone line laid by hand whose weight swells and thins and is worn through in a few long stretches, corners cut by eye
+  and chipped; no ornament). The name in its top-left corner in bone (never gold), the line across its width, replies as
+  worn tabs with cut ends (talkTab; never a rectangle), the speaker's bust at its left end with the text starting at the
+  bust's own edge and its foot falling away into the plate. A tap anywhere goes on; tabs show only when he has something
+  to say or choose. The speaker's name is over them in the water (only if they have a body there) in place of the mark;
+  the stick, the action buttons and the bag's count fade away while it is open (`body.talking`). The screen is laid out
+  700 px high on every phone (index.html), so sizes are chosen for that.
+- **A found thing is shown as itself** over the water (ui.js found). Dave's note is painted from the owner's photograph
+  (paintNote): an upright foxed sheet, dirty and nibbled at the edges, the knife driven in steeply so you look down its
+  wooden handle, rust run down from the slit. **What a character wrote is written**, in pencil strokes from a small
+  alphabet (ui.js HAND, handWrite), every letter a little different: the one exception to the one font. A handwriting
+  font stays out.
+- **The cast was repainted rougher** (8.3.1, owner: the first were "too photogenic"; docs/CAST_PROMPTS.md): the sheets
+  are in tools/people_src, cut by tools/cut_people2.py (assets/people/raw2) and finished by tools/finish_people.py
+  (the portrait sheen pressed down, rosy skin made sallow, the sea in the shadows, Margaret's hood navy and Finn's olive
+  so three people do not wear one vest, Ossie's oilskin ochre, hair cleaned of the sheet's grey). Never just darken a
+  portrait: a strong grade read as static and killed the faces. Ossie and the crab have portraits; June's mother, a
+  Station diver, a Hunter, a student and a second Dave are cut and waiting (dave2.png is not used: Dave keeps his own
+  drawing until the owner says).
+- **Story pictures are seen through the water** (8.3.1; origins.js sea): each underwater picture gets the reef's depth
+  veil (render.js veilFor), a little thicker, kept per depth band; their lamps are at 85 %. Nothing in the story is drawn
+  at full contrast at depth.
   own drawing.
 - Tests: the scratchpad's lab/story.cjs plays the whole quest by `window.__earl` (main, claim, place, quest, gun,
   storyAt); arguments: root, shot prefix, good|dark.

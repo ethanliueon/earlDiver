@@ -162,60 +162,92 @@ let davePic = null;
 // hand over the box's rim, fingers hooked over the edge (a separate picture laid over the box's top edge)
 
 
-// (8.3.0) Dave's note as it hangs on the Academy's hatch: a sheet torn from a pad, soaked and gone grey-buff, creased in
-// four from his pocket, the ink run a little, and a diver's knife driven through its head. Painted from what a wet
-// notebook page and a rubber-handled dive knife look like (no photograph could be fetched for either: iNaturalist has
-// none, so this one is from knowledge and should be checked by the owner).
+// (8.3.1, owner's photograph: a sheet pinned to boards by a knife) Dave's note as it hangs on the Academy's hatch. From the
+// photograph: an upright sheet of plain paper gone off-white and foxed, darker and dirtier toward its edges, the edges
+// nibbled, chipped and lifting (a light lip, a shadow under it); the knife driven in steeply near the head of the sheet
+// so that you look down its handle: a round dark wooden grip with a screwed butt cap, a brass guard, a short length of
+// plain steel going into the paper, its shadow thrown down and to the right. The words are written, not set: pencil
+// strokes from a small alphabet of his hand (HAND), each letter a little different every time (the one exception to the
+// one font, for things a character wrote; a handwriting FONT stays out).
+const HAND = { // strokes in units of the small letters' height: [x, y] up from the line; the last number is the letter's width
+  o: [[[0.5, 1], [0.15, 0.8], [0.05, 0.45], [0.2, 0.08], [0.5, 0], [0.8, 0.2], [0.88, 0.55], [0.7, 0.92], [0.42, 1.02]], 0.95],
+  a: [[[0.8, 0.85], [0.5, 1], [0.15, 0.8], [0.05, 0.4], [0.25, 0.03], [0.55, 0.1], [0.8, 0.5], [0.82, 0.98], [0.82, 0.3], [0.9, 0.05], [1.05, 0.02]], 1.05],
+  e: [[[0.1, 0.5], [0.5, 0.55], [0.8, 0.72], [0.7, 0.95], [0.4, 1], [0.12, 0.75], [0.08, 0.35], [0.3, 0.03], [0.6, 0], [0.85, 0.2]], 0.9],
+  m: [[[0.05, 1], [0.07, 0], [0.08, 0.7], [0.3, 1], [0.5, 0.8], [0.52, 0], [0.53, 0.7], [0.76, 1], [0.95, 0.8], [0.98, 0]], 1.15],
+  n: [[[0.05, 1], [0.07, 0], [0.08, 0.7], [0.35, 1], [0.6, 0.8], [0.63, 0]], 0.8],
+  h: [[[0.05, 1.75], [0.08, 0], [0.09, 0.65], [0.35, 1], [0.6, 0.8], [0.63, 0]], 0.8],
+  t: [[[0.3, 1.5], [0.3, 0.2], [0.45, 0], [0.65, 0.08]], [[0.02, 1], [0.62, 1.04]], 0.72],
+  u: [[[0.05, 1], [0.07, 0.3], [0.25, 0.02], [0.5, 0.15], [0.63, 0.6], [0.64, 1], [0.65, 0.2], [0.76, 0]], 0.88],
+  l: [[[0.1, 1.75], [0.1, 0.25], [0.2, 0.02], [0.36, 0.06]], 0.46],
+  i: [[[0.1, 1], [0.1, 0.2], [0.2, 0], [0.33, 0.06]], [[0.1, 1.36], [0.14, 1.4]], 0.44],
+  d: [[[0.75, 0.85], [0.45, 1], [0.12, 0.8], [0.05, 0.4], [0.25, 0.03], [0.55, 0.12], [0.78, 0.55], [0.8, 1.75], [0.8, 0.25], [0.9, 0.02], [1.02, 0.06]], 1.02],
+  b: [[[0.08, 1.75], [0.08, 0.02], [0.1, 0.6], [0.35, 1], [0.65, 0.9], [0.8, 0.5], [0.6, 0.08], [0.3, 0], [0.1, 0.2]], 0.92],
+  r: [[[0.05, 1], [0.07, 0], [0.08, 0.65], [0.3, 0.97], [0.56, 0.94]], 0.62],
+  g: [[[0.75, 0.85], [0.45, 1], [0.12, 0.8], [0.05, 0.4], [0.25, 0.05], [0.55, 0.12], [0.78, 0.6], [0.8, 1], [0.8, -0.35], [0.6, -0.7], [0.3, -0.72], [0.1, -0.5]], 0.96],
+  y: [[[0.05, 1], [0.1, 0.35], [0.3, 0.05], [0.55, 0.2], [0.68, 1], [0.66, -0.3], [0.5, -0.7], [0.2, -0.7], [0.05, -0.5]], 0.86],
+  C: [[[0.95, 1.4], [0.7, 1.7], [0.35, 1.65], [0.1, 1.2], [0.05, 0.6], [0.25, 0.1], [0.6, 0], [0.95, 0.25]], 1.1],
+  H: [[[0.08, 1.72], [0.1, 0]], [[0.85, 1.72], [0.87, 0]], [[0.1, 0.9], [0.87, 0.96]], 1.08],
+  D: [[[0.1, 1.72], [0.12, 0]], [[0.0, 1.68], [0.5, 1.7], [0.9, 1.3], [0.95, 0.7], [0.7, 0.15], [0.3, 0], [0.03, 0.03]], 1.12],
+  ',': [[[0.12, 0.08], [0.14, -0.1], [0.02, -0.32]], 0.36], "'": [[[0.12, 1.7], [0.08, 1.35]], 0.3], '.': [[[0.1, 0.02], [0.14, 0.06]], 0.36], ' ': [0.56],
+};
+function handWrite(x, r, text, x0, y0, u, ink) { // writes one line; returns its width
+  let cx = x0; const drift = (r() - 0.5) * 0.012; x.lineCap = 'round'; x.lineJoin = 'round';
+  for (const ch of text) { const G = HAND[ch] || HAND[ch.toLowerCase()] || HAND[' '], w = G[G.length - 1], sc = u * (0.94 + r() * 0.12), lean = 0.2 + (r() - 0.5) * 0.08, by = y0 + (cx - x0) * drift + (r() - 0.5) * u * 0.1;
+    for (const st of G.slice(0, -1)) { const pts = st.map(([a, b]) => [cx + (a + b * lean) * sc + (r() - 0.5) * u * 0.06, by - b * sc + (r() - 0.5) * u * 0.06]);
+      for (let pass = 0; pass < 3; pass++) { const ox = (r() - 0.5) * 0.7, oy = (r() - 0.5) * 0.7; x.strokeStyle = `rgba(${ink},${(0.26 + r() * 0.2).toFixed(2)})`; x.lineWidth = u * (0.085 + r() * 0.05); x.beginPath(); x.moveTo(pts[0][0] + ox, pts[0][1] + oy);
+        for (let k = 1; k < pts.length - 1; k++) { const mx = (pts[k][0] + pts[k + 1][0]) / 2, my = (pts[k][1] + pts[k + 1][1]) / 2; x.quadraticCurveTo(pts[k][0] + ox, pts[k][1] + oy, mx + ox, my + oy); } x.lineTo(pts[pts.length - 1][0] + ox, pts[pts.length - 1][1] + oy); x.stroke(); } }
+    cx += w * sc * 1.04; }
+  return cx - x0; }
+const handWidth = (text, u) => [...text].reduce((a, ch) => { const G = HAND[ch] || HAND[ch.toLowerCase()] || HAND[' ']; return a + G[G.length - 1] * u * 1.04; }, 0);
 function paintNote(x, W, H, text) {
   let sd = 77; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647; x.clearRect(0, 0, W, H);
-  const px = 46, py = 62, pw = W - 92, ph = H - 84, rot = -0.022;
+  const px = 34, py = 84, pw = W - 74, ph = H - 100, rot = 0.028;
   x.save(); x.translate(W / 2, H / 2); x.rotate(rot); x.translate(-W / 2, -H / 2);
-  // the sheet's outline: soft wavering edges, the top torn off a pad (ragged), one corner gone
-  const edge = []; const run = (x0, y0, x1, y1, n, amp) => { for (let i = 0; i < n; i++) { const k = i / n; edge.push([x0 + (x1 - x0) * k + (r() - 0.5) * amp * (y0 === y1 ? 0.6 : 1), y0 + (y1 - y0) * k + (r() - 0.5) * amp * (y0 === y1 ? 1 : 0.6)]); } };
-  run(px, py, px + pw, py, 46, 5.5); run(px + pw, py, px + pw, py + ph - 26, 14, 1.6); edge.push([px + pw - 7, py + ph - 20], [px + pw - 19, py + ph - 9], [px + pw - 30, py + ph - 1]); run(px + pw - 30, py + ph, px, py + ph, 22, 1.8); run(px, py + ph, px, py, 14, 1.6);
+  // the sheet's outline: every edge nibbled, a few real bites, one corner torn away, another dog-eared
+  const edge = []; const run = (x0, y0, x1, y1, n, amp) => { let bite = 0; for (let i = 0; i < n; i++) { const k = i / n; if (r() < 0.07) bite = 2 + r() * 5; bite *= 0.55; const nx = (y1 - y0) ? (x0 < W / 2 ? 1 : -1) : 0, ny = (x1 - x0) ? (y0 < H / 2 ? 1 : -1) : 0, a = (r() - 0.35) * amp + bite; edge.push([x0 + (x1 - x0) * k + nx * a, y0 + (y1 - y0) * k + ny * a]); } };
+  edge.push([px + 9, py + 2]); run(px + 12, py, px + pw - 4, py, 31, 2.6); run(px + pw, py + 4, px + pw, py + ph - 22, 37, 2.8); edge.push([px + pw - 6, py + ph - 15], [px + pw - 15, py + ph - 9], [px + pw - 19, py + ph - 1]); run(px + pw - 22, py + ph, px + 5, py + ph, 29, 3); run(px, py + ph - 4, px, py + 12, 41, 2.8);
   const path = () => { x.beginPath(); edge.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); };
-  x.save(); x.shadowColor = 'rgba(0,0,0,0.55)'; x.shadowBlur = 16; x.shadowOffsetY = 6; path(); x.fillStyle = '#a9a288'; x.fill(); x.restore();
+  x.save(); x.shadowColor = 'rgba(0,0,0,0.6)'; x.shadowBlur = 10; x.shadowOffsetX = 5; x.shadowOffsetY = 7; path(); x.fillStyle = '#8f8b7c'; x.fill(); x.restore(); /* it stands off the door a little */
   x.save(); path(); x.clip();
-  let g = x.createLinearGradient(px, py, px + pw, py + ph); g.addColorStop(0, '#aaa48c'); g.addColorStop(0.55, '#9c967e'); g.addColorStop(1, '#827c66'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  g = x.createRadialGradient(W * 0.46, H * 0.5, 40, W * 0.5, H * 0.5, 250); g.addColorStop(0, 'rgba(226,220,196,0.16)'); g.addColorStop(0.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(18,20,18,0.34)'); x.fillStyle = g; x.fillRect(0, 0, W, H); /* his lamp on it */
-  // water: big soft tide marks with a darker rim, and the grain of pulp
-  // soaked through: broad darker damp towards one side and the bottom (drawn tide marks read as pasted blobs, twice: left out)
-  g = x.createLinearGradient(px, py, px + pw * 0.9, py + ph); g.addColorStop(0, 'rgba(60,58,42,0)'); g.addColorStop(0.6, 'rgba(60,58,42,0.05)'); g.addColorStop(1, 'rgba(52,50,36,0.3)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  for (let i = 0; i < 900; i++) { x.fillStyle = r() < 0.5 ? 'rgba(40,38,28,0.05)' : 'rgba(230,224,200,0.05)'; x.fillRect(px + r() * pw, py + r() * ph, 1 + r() * 2.4, 0.6); }
-  // the pad's faint rules, washed nearly out
-  x.strokeStyle = 'rgba(60,72,70,0.13)'; x.lineWidth = 0.7; for (let yy = py + 34; yy < py + ph - 6; yy += 21) { x.beginPath(); x.moveTo(px + 4, yy + (r() - 0.5)); x.lineTo(px + pw - 4, yy + (r() - 0.5)); x.stroke(); }
-  // folded in four: a light ridge beside a dark valley
-  const crease = (x0, y0, x1, y1) => { x.strokeStyle = 'rgba(38,36,26,0.26)'; x.lineWidth = 1; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); x.strokeStyle = 'rgba(232,226,204,0.2)'; x.beginPath(); x.moveTo(x0 + 1.2, y0 + 1.2); x.lineTo(x1 + 1.2, y1 + 1.2); x.stroke(); };
-  crease(px + pw * 0.5, py, px + pw * 0.5 + 2, py + ph); crease(px, py + ph * 0.54, px + pw, py + ph * 0.54 - 2);
-  // the words, in a pencil gone soft in the wet: laid twice, a hair apart
-  const fs = 25; x.font = `600 ${fs}px "Barlow Semi Condensed", sans-serif`; x.textBaseline = 'alphabetic'; const words = text.split(' '), rows = []; let row = '';
-  for (const w of words) { const t = row ? row + ' ' + w : w; if (x.measureText(t).width > pw - 70 && row) { rows.push(row); row = w; } else row = t; } rows.push(row);
-  const sign = /\b[A-Z]\.$/.test(rows[rows.length - 1]) ? rows[rows.length - 1].match(/\b[A-Z]\.$/)[0] : null; if (sign) { rows[rows.length - 1] = rows[rows.length - 1].slice(0, -sign.length).trim(); if (!rows[rows.length - 1]) rows.pop(); }
-  let ty = py + ph * 0.5 - (rows.length - 1) * 15 + 8; for (const t of rows) { let tx = px + 35; for (const w of t.split(' ')) { const dy = (r() - 0.5) * 2.2, da = (r() - 0.5) * 0.03; x.save(); x.translate(tx, ty + dy); x.rotate(da); x.fillStyle = 'rgba(30,32,30,0.16)'; x.fillText(w, 0.9, 1); x.fillText(w, -0.6, 0.3); x.fillStyle = `rgba(24,26,26,${(0.66 + r() * 0.16).toFixed(2)})`; x.fillText(w, 0, 0); x.restore(); tx += x.measureText(w + ' ').width; } ty += 31; }
-  if (sign) { x.textAlign = 'right'; x.fillStyle = 'rgba(26,28,28,0.82)'; x.fillText(sign, px + pw - 40, py + ph - 22); x.textAlign = 'left'; }
+  let g = x.createLinearGradient(px, py, px + pw, py + ph); g.addColorStop(0, '#b3afa0'); g.addColorStop(0.5, '#aaa697'); g.addColorStop(1, '#989484'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // dirt and damp come in from the edges, unevenly: many overlapping soft touches along the border, deeper at the corners
+  for (let i = 0; i < 150; i++) { const sidx = (r() * 4) | 0, t = r(), d = r() * r() * 26, cx = sidx === 0 ? px + t * pw : sidx === 1 ? px + pw - d : sidx === 2 ? px + t * pw : px + d, cy = sidx === 0 ? py + d : sidx === 1 ? py + t * ph : sidx === 2 ? py + ph - d : py + t * ph, rr = 8 + r() * 26;
+    g = x.createRadialGradient(cx, cy, 0, cx, cy, rr); const c = r() < 0.6 ? '92,80,58' : '60,62,54'; g.addColorStop(0, `rgba(${c},${(0.05 + r() * 0.09).toFixed(3)})`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
+  // foxing: small tan freckles in loose drifts, and the paper's own mottle
+  for (let i = 0; i < 9; i++) { const cx = px + r() * pw, cy = py + r() * ph; for (let k = 0; k < 26; k++) { const a = r() * 6.28, d = r() * r() * 42, rr = 0.5 + r() * 1.5; x.fillStyle = `rgba(110,86,52,${(0.07 + r() * 0.16).toFixed(2)})`; x.beginPath(); x.ellipse(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.8, rr, rr * (0.6 + r() * 0.5), r() * 3, 0, 7); x.fill(); } }
+  for (let i = 0; i < 40; i++) { const cx = px + r() * pw, cy = py + r() * ph, rr = 14 + r() * 40; g = x.createRadialGradient(cx, cy, 0, cx, cy, rr); const c = r() < 0.5 ? '214,210,196' : '86,82,66'; g.addColorStop(0, `rgba(${c},${(0.03 + r() * 0.05).toFixed(3)})`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
+  for (let i = 0; i < 1400; i++) { x.fillStyle = r() < 0.5 ? 'rgba(40,38,28,0.05)' : 'rgba(236,232,214,0.06)'; x.fillRect(px + r() * pw, py + r() * ph, 0.6 + r() * 2, 0.6); } /* the fibre */
+  // folded once across, long ago
+  { const y1 = py + ph * 0.56; x.strokeStyle = 'rgba(48,44,32,0.2)'; x.lineWidth = 1; x.beginPath(); x.moveTo(px, y1); x.bezierCurveTo(px + pw * 0.3, y1 + 2, px + pw * 0.7, y1 - 2, px + pw, y1 + 1); x.stroke(); x.strokeStyle = 'rgba(236,230,210,0.16)'; x.beginPath(); x.moveTo(px, y1 + 1.4); x.bezierCurveTo(px + pw * 0.3, y1 + 3.4, px + pw * 0.7, y1 - 0.6, px + pw, y1 + 2.4); x.stroke(); }
+  // his lamp on it: a little lighter where it falls, falling off to the corners
+  g = x.createRadialGradient(W * 0.48, H * 0.52, 30, W * 0.5, H * 0.52, 250); g.addColorStop(0, 'rgba(232,228,208,0.13)'); g.addColorStop(0.55, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(14,18,18,0.36)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // the words, in pencil
+  const u = 17.5, maxW = pw - 62, words = text.split(' '); let sign = null; if (/^[A-Z]\.$/.test(words[words.length - 1])) sign = words.pop();
+  const rows = []; let row = ''; for (const w of words) { const t = row ? row + ' ' + w : w; if (handWidth(t, u) > maxW && row) { rows.push(row); row = w; } else row = t; } rows.push(row);
+  let ty = py + ph * 0.5 - (rows.length - 1) * u * 1.25 + u * 1.2; for (const t of rows) { handWrite(x, r, t, px + 30 + r() * 8, ty, u, '34,34,38'); ty += u * 2.5 + (r() - 0.5) * 3; }
+  if (sign) handWrite(x, r, sign, px + pw - 74, ty + u * 0.6, u * 1.25, '34,34,38');
   x.restore();
-  // the sheet's edge catches a little light on top, dark underneath
-  path(); x.strokeStyle = 'rgba(30,28,20,0.45)'; x.lineWidth = 1; x.stroke();
-  // the knife, through the head of the sheet into the door: seen from a little to one side, blade going away into the paper
-  const kx = px + pw * 0.5 + 8, ky = py + 20; x.fillStyle = 'rgba(14,13,10,0.75)'; x.beginPath(); x.ellipse(kx, ky, 9, 2.2, -0.5, 0, 7); x.fill(); /* the slit */
-  x.strokeStyle = 'rgba(36,34,24,0.4)'; x.lineWidth = 0.8; for (const [a, b] of [[-16, -3], [15, 6], [-9, 10]]) { x.beginPath(); x.moveTo(kx, ky); x.lineTo(kx + a, ky + b); x.stroke(); } /* the paper pulled tight round it */
-  x.save(); x.translate(kx, ky); x.rotate(-0.62);
-  { x.save(); x.translate(8, 9); x.rotate(0.5); x.scale(1, 0.16); const sg = x.createRadialGradient(22, 0, 2, 22, 0, 46); sg.addColorStop(0, 'rgba(10,9,6,0.5)'); sg.addColorStop(0.5, 'rgba(10,9,6,0.22)'); sg.addColorStop(1, 'rgba(10,9,6,0)'); x.fillStyle = sg; x.fillRect(-30, -50, 110, 100); x.restore(); } /* its shadow on the sheet: soft, starting at the slit, falling away from his lamp */
-  // blade: a short stub of worn steel between the paper and the guard, one edge ground bright, the spine sawn
-  g = x.createLinearGradient(0, -8, 0, 8); g.addColorStop(0, '#5c5f5a'); g.addColorStop(0.45, '#9a9c92'); g.addColorStop(0.55, '#6c6e68'); g.addColorStop(1, '#3d403c');
-  x.fillStyle = g; x.beginPath(); x.moveTo(-3, -1.5); x.lineTo(22, -7.5); x.lineTo(22, 7.5); x.lineTo(-3, 2); x.closePath(); x.fill();
-  x.strokeStyle = 'rgba(214,212,198,0.55)'; x.lineWidth = 0.8; x.beginPath(); x.moveTo(-2, 1.6); x.lineTo(22, 6.6); x.stroke();
-  x.fillStyle = '#2a2c28'; for (let i = 0; i < 5; i++) { x.beginPath(); x.moveTo(4 + i * 3.6, -2.9 - i * 0.86); x.lineTo(5.8 + i * 3.6, -1.6 - i * 0.86); x.lineTo(7.6 + i * 3.6, -3.76 - i * 0.86); x.closePath(); x.fill(); }
-  for (let i = 0; i < 9; i++) { x.fillStyle = `rgba(104,58,30,${0.25 + r() * 0.3})`; x.fillRect(2 + r() * 18, -5 + r() * 10, 1 + r() * 2, 0.8); } /* rust taking hold */
-  // guard: a steel cross-piece
-  g = x.createLinearGradient(22, 0, 27, 0); g.addColorStop(0, '#3c3e3a'); g.addColorStop(0.5, '#8d8f86'); g.addColorStop(1, '#2e302c'); x.fillStyle = g; x.beginPath(); x.moveTo(22, -12); x.lineTo(26.5, -11.5); x.lineTo(27, 11.5); x.lineTo(22, 12); x.closePath(); x.fill();
-  // handle: black rubber, swelling in the middle, ringed for grip, a steel butt with the lanyard hole
-  g = x.createLinearGradient(0, -9, 0, 9); g.addColorStop(0, '#34362f'); g.addColorStop(0.3, '#1c1e1a'); g.addColorStop(1, '#0a0b09'); x.fillStyle = g;
-  x.beginPath(); x.moveTo(27, -7.5); x.quadraticCurveTo(52, -10.5, 76, -8); x.lineTo(76, 8); x.quadraticCurveTo(52, 10.5, 27, 7.5); x.closePath(); x.fill();
-  x.strokeStyle = 'rgba(0,0,0,0.6)'; x.lineWidth = 1.4; for (let i = 0; i < 9; i++) { const hx = 32 + i * 5; x.beginPath(); x.moveTo(hx, -8.4); x.quadraticCurveTo(hx + 1.5, 0, hx, 8.4); x.stroke(); }
-  x.strokeStyle = 'rgba(150,152,136,0.2)'; x.lineWidth = 1; x.beginPath(); x.moveTo(29, -5.6); x.quadraticCurveTo(52, -8.2, 75, -6); x.stroke();
-  g = x.createLinearGradient(76, 0, 84, 0); g.addColorStop(0, '#4a4c46'); g.addColorStop(0.4, '#9c9e94'); g.addColorStop(1, '#3a3c38'); x.fillStyle = g; x.beginPath(); x.moveTo(76, -8.5); x.lineTo(82, -7); x.quadraticCurveTo(85, 0, 82, 7); x.lineTo(76, 8.5); x.closePath(); x.fill();
-  x.fillStyle = '#12130f'; x.beginPath(); x.ellipse(80, 0, 1.7, 2.6, 0, 0, 7); x.fill();
+  // the lifted edge: a light lip along the top and left, a dark line under the right and bottom
+  x.save(); path(); x.clip(); x.lineWidth = 2.4; x.strokeStyle = 'rgba(232,228,210,0.3)'; x.beginPath(); edge.slice(0, 32).forEach(([a, b], i) => (i ? x.lineTo(a, b + 1) : x.moveTo(a, b + 1))); x.stroke(); x.strokeStyle = 'rgba(30,26,18,0.4)'; x.beginPath(); edge.slice(32, 102).forEach(([a, b], i) => (i ? x.lineTo(a - 0.6, b - 0.6) : x.moveTo(a, b))); x.stroke(); x.restore();
+  // the knife: the entry is near the head of the sheet; you look down the handle, which comes up and to the left
+  const kx = px + pw * 0.44, ky = py + 36, ax = -0.56, ay = -0.83; /* the axis, from the paper out toward the eye */
+  // rust from the blade has run down the wet sheet
+  x.save(); path(); x.clip(); for (let i = 0; i < 5; i++) { const sx = kx - 5 + i * 2.6 + (r() - 0.5) * 2, len = 26 + r() * 70; const rg = x.createLinearGradient(0, ky, 0, ky + len); rg.addColorStop(0, `rgba(104,62,32,${(0.2 + r() * 0.14).toFixed(2)})`); rg.addColorStop(1, 'rgba(104,62,32,0)'); x.strokeStyle = rg; x.lineWidth = 1 + r() * 2.2; x.beginPath(); x.moveTo(sx, ky); x.quadraticCurveTo(sx + (r() - 0.5) * 4, ky + len / 2, sx + (r() - 0.5) * 5, ky + len); x.stroke(); } x.restore();
+  x.save(); x.translate(kx, ky); x.scale(1.32, 1.32); x.translate(-kx, -ky); /* the knife a third larger than first painted: it is the thing you look at */
+  const at = (d, o) => [kx + ax * d - ay * o, ky + ay * d + ax * o]; const poly = (pts) => { x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); };
+  { x.save(); x.translate(kx, ky); x.rotate(0.62); x.scale(1, 0.3); const sg = x.createRadialGradient(34, 0, 2, 34, 0, 60); sg.addColorStop(0, 'rgba(8,7,5,0.55)'); sg.addColorStop(0.55, 'rgba(8,7,5,0.24)'); sg.addColorStop(1, 'rgba(8,7,5,0)'); x.fillStyle = sg; x.fillRect(-30, -70, 130, 140); x.restore(); } /* its shadow, down and to the right as in the photograph */
+  x.strokeStyle = 'rgba(40,36,26,0.42)'; x.lineWidth = 0.8; for (const [a, b] of [[-17, 5], [15, -4], [4, 15], [-8, -11]]) { x.beginPath(); x.moveTo(kx, ky); x.lineTo(kx + a, ky + b); x.stroke(); } /* the paper drawn tight and creased round the blade */
+  x.fillStyle = 'rgba(12,11,8,0.8)'; x.beginPath(); x.ellipse(kx, ky, 8, 1.8, Math.atan2(ax, -ay), 0, 7); x.fill(); /* the slit */
+  // blade: flat steel, seen foreshortened, widening toward the eye; one bevel lit, a few stains
+  poly([at(0, -4.5), at(34, -8), at(34, 8), at(0, 4.5)]); g = x.createLinearGradient(...at(17, -8), ...at(17, 8)); g.addColorStop(0, '#8e9088'); g.addColorStop(0.42, '#b9bab0'); g.addColorStop(0.5, '#6f716b'); g.addColorStop(1, '#4b4d49'); x.fillStyle = g; x.fill();
+  x.save(); poly([at(0, -4.5), at(34, -8), at(34, 8), at(0, 4.5)]); x.clip(); for (let i = 0; i < 16; i++) { const [a, b] = at(3 + r() * 30, (r() - 0.5) * 14); x.fillStyle = `rgba(96,62,34,${(0.12 + r() * 0.22).toFixed(2)})`; x.beginPath(); x.ellipse(a, b, 1 + r() * 2.6, 0.6 + r(), r() * 3, 0, 7); x.fill(); } x.restore();
+  // guard: a brass oval across the axis, dulled
+  { const [gx, gy] = at(36, 0); x.save(); x.translate(gx, gy); x.rotate(Math.atan2(ax, -ay)); g = x.createLinearGradient(-17, 0, 17, 0); g.addColorStop(0, '#5a4a2a'); g.addColorStop(0.35, '#a08a52'); g.addColorStop(0.6, '#7a6638'); g.addColorStop(1, '#3e3220'); x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, 17, 5.2, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(20,16,8,0.6)'; x.lineWidth = 0.8; x.stroke(); x.restore(); }
+  // grip: turned dark wood, a barrel swelling toward the eye, the grain along it; then the butt cap, round, with its screw
+  poly([at(38, -8.5), at(78, -12.5), at(78, 12.5), at(38, 8.5)]); g = x.createLinearGradient(...at(58, -12), ...at(58, 12)); g.addColorStop(0, '#3a3028'); g.addColorStop(0.3, '#5a4a3c'); g.addColorStop(0.55, '#2a221c'); g.addColorStop(1, '#120e0b'); x.fillStyle = g; x.fill();
+  x.save(); poly([at(38, -8.5), at(78, -12.5), at(78, 12.5), at(38, 8.5)]); x.clip(); for (let i = 0; i < 22; i++) { const o = (r() - 0.5) * 22, [a, b] = at(38, o * 0.7), [c, d] = at(78, o); x.strokeStyle = r() < 0.5 ? 'rgba(120,98,74,0.16)' : 'rgba(0,0,0,0.25)'; x.lineWidth = 0.5 + r(); x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); } x.restore();
+  { const [bx, by] = at(79, 0), ang = Math.atan2(ax, -ay); x.save(); x.translate(bx, by); x.rotate(ang); g = x.createRadialGradient(-3, -2, 1, 0, 0, 14); g.addColorStop(0, '#4c4038'); g.addColorStop(0.7, '#221c18'); g.addColorStop(1, '#0c0a08'); x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, 13, 10.5, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(150,130,104,0.3)'; x.lineWidth = 1; x.beginPath(); x.ellipse(0, 0, 12, 9.6, 0, 3.6, 5.6); x.stroke();
+    g = x.createRadialGradient(-1, -1, 0, 0, 0, 4); g.addColorStop(0, '#b4b0a2'); g.addColorStop(1, '#5c5a52'); x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, 3.6, 3, 0, 0, 7); x.fill(); x.strokeStyle = '#26241f'; x.lineWidth = 0.9; x.beginPath(); x.moveTo(-2.4, -1); x.lineTo(2.4, 1); x.stroke(); x.restore(); }
   x.restore(); x.restore();
 }
 // (8.3.1, owner: "painted, big frame, uneven line weight, worn corners"; no ornament) the talk box's own plate, painted
@@ -235,11 +267,11 @@ function talkFrame(cv, w, h) {
   for (let i = 0; i < 9; i++) { const cx = r() * w, cy = r() < 0.5 ? r() * 16 : h - r() * 16, rr = 20 + r() * 60; g = x.createRadialGradient(cx, cy, 0, cx, cy, rr); g.addColorStop(0, 'rgba(96,74,48,0.10)'); g.addColorStop(1, 'rgba(96,74,48,0)'); x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); } /* a little rust come through at the edges */
   x.restore();
   // the line, laid in short touches along the outline
-  const line = (inset, base, swing, al, gapAt) => { let tt = 0; x.lineCap = 'round'; for (let i = 0; i < P.length; i++) { const A = P[i], B = P[(i + 1) % P.length], cx = w / 2, cy = h / 2, ax = A[0] + Math.sign(cx - A[0]) * inset, ay = A[1] + Math.sign(cy - A[1]) * inset, bx = B[0] + Math.sign(cx - B[0]) * inset, by = B[1] + Math.sign(cy - B[1]) * inset, len = Math.hypot(bx - ax, by - ay), n = Math.max(2, Math.round(len / 7)), nx = -(by - ay) / len, ny = (bx - ax) / len;
-      for (let q = 0; q < n; q++) { tt += 7; const k0 = q / n, k1 = (q + 1.15) / n, wob = nz(tt, 0.013, 1.3) * 0.7, wear = nz(tt, gapAt, 4.1) + nz(tt, 0.11, 0.7) * 0.35; if (wear > 0.78) continue; /* worn through */
-        x.strokeStyle = `rgba(196,188,160,${(al * (0.72 + 0.28 * nz(tt, 0.05, 2.2)) * (wear > 0.5 ? 0.45 : 1)).toFixed(3)})`; x.lineWidth = Math.max(0.5, base + swing * nz(tt, 0.021, 0.4) + (r() - 0.5) * 0.3);
+  const line = (inset, base, swing, al, gapAt) => { let tt = 0; x.lineCap = 'butt'; for (let i = 0; i < P.length; i++) { const A = P[i], B = P[(i + 1) % P.length], cx = w / 2, cy = h / 2, ax = A[0] + Math.sign(cx - A[0]) * inset, ay = A[1] + Math.sign(cy - A[1]) * inset, bx = B[0] + Math.sign(cx - B[0]) * inset, by = B[1] + Math.sign(cy - B[1]) * inset, len = Math.hypot(bx - ax, by - ay), n = Math.max(2, Math.round(len / 7)), nx = -(by - ay) / len, ny = (bx - ax) / len;
+      for (let q = 0; q < n; q++) { tt += 7; const k0 = q / n, k1 = (q + 1.9) / n, wob = nz(tt, 0.013, 1.3) * 0.7, wear = nz(tt, gapAt, 4.1); if (wear > 0.9) continue; /* worn through, in a few long stretches: short gaps read as stitching */
+        x.strokeStyle = `rgba(196,188,160,${(al * 0.6 * (0.8 + 0.2 * nz(tt, 0.012, 2.2)) * (1 - 0.6 * Math.max(0, (wear - 0.55) / 0.35))).toFixed(3)})`; x.lineWidth = Math.max(0.5, base + swing * nz(tt, 0.009, 0.4)); /* touches overlap, so the alpha is per touch; the weight swells and thins slowly */
         x.beginPath(); x.moveTo(ax + (bx - ax) * k0 + nx * wob, ay + (by - ay) * k0 + ny * wob); x.lineTo(ax + (bx - ax) * Math.min(1, k1) + nx * wob, ay + (by - ay) * Math.min(1, k1) + ny * wob); x.stroke(); } } };
-  line(0, 2.1, 1.1, 0.5, 0.0041); line(6.5, 0.8, 0.3, 0.2, 0.019);
+  line(0, 2.2, 1.3, 0.5, 0.0041); line(7, 0.9, 0.3, 0.16, 0.0023);
   // the corners: a heavier dab where the brush turned, and a chip or two knocked out of the paint
   x.globalCompositeOperation = 'source-over'; for (const [a, b] of P) if (r() < 0.75) { x.fillStyle = `rgba(196,188,160,${(0.18 + r() * 0.2).toFixed(2)})`; x.beginPath(); x.ellipse(a, b, 1.6 + r() * 1.6, 1 + r(), r() * 3, 0, 7); x.fill(); }
   x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 14; i++) { const [a, b] = P[(r() * P.length) | 0], cx = a + (r() - 0.5) * 30, cy = b + (r() - 0.5) * 22; x.fillStyle = `rgba(0,0,0,${(0.5 + r() * 0.5).toFixed(2)})`; x.beginPath(); x.moveTo(cx, cy); for (let q = 0; q < 5; q++) x.lineTo(cx + (r() - 0.5) * 7, cy + (r() - 0.5) * 5); x.closePath(); x.fill(); }
@@ -2044,7 +2076,7 @@ export class UI {
     // the story is shown as the thing itself, over the water he is in: the note is a wet sheet of paper with the knife
     // still through it. A tap anywhere puts it down. Never the menu's confirm panel.
     let el = document.getElementById('found'); if (!el) { el = document.createElement('section'); el.id = 'found'; el.hidden = true; el.innerHTML = '<div class="fd-in"><canvas></canvas><b class="fd-cap"></b><i class="tk-more"></i></div>'; document.body.appendChild(el); }
-    const cv = el.querySelector('canvas'), W = 460, H = 300, z = 1.8, d = z * Math.min(2, window.devicePixelRatio || 1); /* the screen is laid out 700 high on every phone (index.html), so the sheet is shown 1.8 times its painted size */ cv.width = W * d; cv.height = H * d; cv.style.width = W * z + 'px'; cv.style.height = H * z + 'px';
+    const cv = el.querySelector('canvas'), W = 360, H = 400, z = 1.52, d = z * Math.min(2, window.devicePixelRatio || 1); /* the screen is laid out 700 high on every phone (index.html), so the sheet is shown 1.8 times its painted size */ cv.width = W * d; cv.height = H * d; cv.style.width = W * z + 'px'; cv.style.height = H * z + 'px';
     const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); const paint = () => paintNote(x, W, H, o.text); paint(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
     el.querySelector('.fd-cap').textContent = o.cap || ''; el.hidden = false; document.body.classList.add('talking'); const t0 = performance.now();
     el.onclick = () => { if (performance.now() - t0 < 500) return; el.classList.add('out'); setTimeout(() => { el.hidden = true; el.classList.remove('out'); document.body.classList.remove('talking'); o.done && o.done(); }, 260); };

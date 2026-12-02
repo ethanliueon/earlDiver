@@ -1573,3 +1573,16 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   as pasted blobs: left out. The knife and paper were painted without a photograph (none reachable): to be checked.
 - Learnt: the page is laid out 700 px high on every phone, so a 17 px line is a 9 px line on the glass.
 
+## 8.3.1: rougher, and in the water
+- Owner on 8.3.0: the dialogue is "vastly improved" but the whole "reads as an AI generated game": too clean, too
+  polished, names in gold, places standing out, plain rectangles for buttons. Agreed diagnosis: everything new was
+  vector-clean and at full brightness over a dark grainy world. Ornament was offered by him and turned down by both.
+- First try at the portraits was a darker, desaturated, grainy copy: rejected by the owner ("it's not just grading...
+  their skin is too smooth, they look too photogenic"). He repainted the cast from docs/CAST_PROMPTS.md; they were not
+  put in blindly (his word): cut, then edited (tools/finish_people.py lists what and why).
+- Open, said to the owner: Kade came back weathered with a ponytail (he was meant to be the one smooth face); Margaret,
+  Finn and Kade have much the same face; Margaret reads about 40, not 55.
+- The frame's line was first laid in short round-ended touches: it read as stitching. Now overlapping touches, worn
+  through only in long stretches.
+- The note: tide marks dropped in 8.3.0; now painted from his photograph, handwriting drawn stroke by stroke.
+
