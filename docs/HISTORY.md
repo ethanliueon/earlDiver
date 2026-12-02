@@ -1561,3 +1561,15 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   per line at every first meeting (the portrait arrived after the line was fitted).
 - Still open: June has no body ashore; Ossie is only his boots; the Station crew's helmets; the fights at Dave's Haul
   overlap the building.
+
+## 8.3.0: the story's own panels
+- Owner: the story's pop-ups were the settings panel in olive green; the talk's text did not fit its plate (a gap on the
+  left), and it was crowded. His reference: Vampire's Fall: Origins. The old talk was the menu plate (daveTalkPlate) with
+  45 override rules; it is replaced by a box written from scratch (css/olive.css #storytalk, ui.js storyTalk).
+- The gap's cause: the line's left edge was a fixed share of the plate, not the portrait's own width. Now the bust is
+  measured when it loads and the text starts at its edge.
+- "Go on" is no longer a button: a tap anywhere. The stick, action buttons and bag count fade while a talk is open.
+- Dave's note is the note itself (ui.js found, paintNote), not a confirm panel. Drawn tide marks were tried twice and read
+  as pasted blobs: left out. The knife and paper were painted without a photograph (none reachable): to be checked.
+- Learnt: the page is laid out 700 px high on every phone, so a 17 px line is a 9 px line on the glass.
+

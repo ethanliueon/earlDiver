@@ -162,6 +162,62 @@ let davePic = null;
 // hand over the box's rim, fingers hooked over the edge (a separate picture laid over the box's top edge)
 
 
+// (8.3.0) Dave's note as it hangs on the Academy's hatch: a sheet torn from a pad, soaked and gone grey-buff, creased in
+// four from his pocket, the ink run a little, and a diver's knife driven through its head. Painted from what a wet
+// notebook page and a rubber-handled dive knife look like (no photograph could be fetched for either: iNaturalist has
+// none, so this one is from knowledge and should be checked by the owner).
+function paintNote(x, W, H, text) {
+  let sd = 77; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647; x.clearRect(0, 0, W, H);
+  const px = 46, py = 62, pw = W - 92, ph = H - 84, rot = -0.022;
+  x.save(); x.translate(W / 2, H / 2); x.rotate(rot); x.translate(-W / 2, -H / 2);
+  // the sheet's outline: soft wavering edges, the top torn off a pad (ragged), one corner gone
+  const edge = []; const run = (x0, y0, x1, y1, n, amp) => { for (let i = 0; i < n; i++) { const k = i / n; edge.push([x0 + (x1 - x0) * k + (r() - 0.5) * amp * (y0 === y1 ? 0.6 : 1), y0 + (y1 - y0) * k + (r() - 0.5) * amp * (y0 === y1 ? 1 : 0.6)]); } };
+  run(px, py, px + pw, py, 46, 5.5); run(px + pw, py, px + pw, py + ph - 26, 14, 1.6); edge.push([px + pw - 7, py + ph - 20], [px + pw - 19, py + ph - 9], [px + pw - 30, py + ph - 1]); run(px + pw - 30, py + ph, px, py + ph, 22, 1.8); run(px, py + ph, px, py, 14, 1.6);
+  const path = () => { x.beginPath(); edge.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); };
+  x.save(); x.shadowColor = 'rgba(0,0,0,0.55)'; x.shadowBlur = 16; x.shadowOffsetY = 6; path(); x.fillStyle = '#a9a288'; x.fill(); x.restore();
+  x.save(); path(); x.clip();
+  let g = x.createLinearGradient(px, py, px + pw, py + ph); g.addColorStop(0, '#aaa48c'); g.addColorStop(0.55, '#9c967e'); g.addColorStop(1, '#827c66'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  g = x.createRadialGradient(W * 0.46, H * 0.5, 40, W * 0.5, H * 0.5, 250); g.addColorStop(0, 'rgba(226,220,196,0.16)'); g.addColorStop(0.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(18,20,18,0.34)'); x.fillStyle = g; x.fillRect(0, 0, W, H); /* his lamp on it */
+  // water: big soft tide marks with a darker rim, and the grain of pulp
+  // soaked through: broad darker damp towards one side and the bottom (drawn tide marks read as pasted blobs, twice: left out)
+  g = x.createLinearGradient(px, py, px + pw * 0.9, py + ph); g.addColorStop(0, 'rgba(60,58,42,0)'); g.addColorStop(0.6, 'rgba(60,58,42,0.05)'); g.addColorStop(1, 'rgba(52,50,36,0.3)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 900; i++) { x.fillStyle = r() < 0.5 ? 'rgba(40,38,28,0.05)' : 'rgba(230,224,200,0.05)'; x.fillRect(px + r() * pw, py + r() * ph, 1 + r() * 2.4, 0.6); }
+  // the pad's faint rules, washed nearly out
+  x.strokeStyle = 'rgba(60,72,70,0.13)'; x.lineWidth = 0.7; for (let yy = py + 34; yy < py + ph - 6; yy += 21) { x.beginPath(); x.moveTo(px + 4, yy + (r() - 0.5)); x.lineTo(px + pw - 4, yy + (r() - 0.5)); x.stroke(); }
+  // folded in four: a light ridge beside a dark valley
+  const crease = (x0, y0, x1, y1) => { x.strokeStyle = 'rgba(38,36,26,0.26)'; x.lineWidth = 1; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); x.strokeStyle = 'rgba(232,226,204,0.2)'; x.beginPath(); x.moveTo(x0 + 1.2, y0 + 1.2); x.lineTo(x1 + 1.2, y1 + 1.2); x.stroke(); };
+  crease(px + pw * 0.5, py, px + pw * 0.5 + 2, py + ph); crease(px, py + ph * 0.54, px + pw, py + ph * 0.54 - 2);
+  // the words, in a pencil gone soft in the wet: laid twice, a hair apart
+  const fs = 25; x.font = `600 ${fs}px "Barlow Semi Condensed", sans-serif`; x.textBaseline = 'alphabetic'; const words = text.split(' '), rows = []; let row = '';
+  for (const w of words) { const t = row ? row + ' ' + w : w; if (x.measureText(t).width > pw - 70 && row) { rows.push(row); row = w; } else row = t; } rows.push(row);
+  const sign = /\b[A-Z]\.$/.test(rows[rows.length - 1]) ? rows[rows.length - 1].match(/\b[A-Z]\.$/)[0] : null; if (sign) { rows[rows.length - 1] = rows[rows.length - 1].slice(0, -sign.length).trim(); if (!rows[rows.length - 1]) rows.pop(); }
+  let ty = py + ph * 0.5 - (rows.length - 1) * 15 + 8; for (const t of rows) { let tx = px + 35; for (const w of t.split(' ')) { const dy = (r() - 0.5) * 2.2, da = (r() - 0.5) * 0.03; x.save(); x.translate(tx, ty + dy); x.rotate(da); x.fillStyle = 'rgba(30,32,30,0.16)'; x.fillText(w, 0.9, 1); x.fillText(w, -0.6, 0.3); x.fillStyle = `rgba(24,26,26,${(0.66 + r() * 0.16).toFixed(2)})`; x.fillText(w, 0, 0); x.restore(); tx += x.measureText(w + ' ').width; } ty += 31; }
+  if (sign) { x.textAlign = 'right'; x.fillStyle = 'rgba(26,28,28,0.82)'; x.fillText(sign, px + pw - 40, py + ph - 22); x.textAlign = 'left'; }
+  x.restore();
+  // the sheet's edge catches a little light on top, dark underneath
+  path(); x.strokeStyle = 'rgba(30,28,20,0.45)'; x.lineWidth = 1; x.stroke();
+  // the knife, through the head of the sheet into the door: seen from a little to one side, blade going away into the paper
+  const kx = px + pw * 0.5 + 8, ky = py + 20; x.fillStyle = 'rgba(14,13,10,0.75)'; x.beginPath(); x.ellipse(kx, ky, 9, 2.2, -0.5, 0, 7); x.fill(); /* the slit */
+  x.strokeStyle = 'rgba(36,34,24,0.4)'; x.lineWidth = 0.8; for (const [a, b] of [[-16, -3], [15, 6], [-9, 10]]) { x.beginPath(); x.moveTo(kx, ky); x.lineTo(kx + a, ky + b); x.stroke(); } /* the paper pulled tight round it */
+  x.save(); x.translate(kx, ky); x.rotate(-0.62);
+  { x.save(); x.translate(8, 9); x.rotate(0.5); x.scale(1, 0.16); const sg = x.createRadialGradient(22, 0, 2, 22, 0, 46); sg.addColorStop(0, 'rgba(10,9,6,0.5)'); sg.addColorStop(0.5, 'rgba(10,9,6,0.22)'); sg.addColorStop(1, 'rgba(10,9,6,0)'); x.fillStyle = sg; x.fillRect(-30, -50, 110, 100); x.restore(); } /* its shadow on the sheet: soft, starting at the slit, falling away from his lamp */
+  // blade: a short stub of worn steel between the paper and the guard, one edge ground bright, the spine sawn
+  g = x.createLinearGradient(0, -8, 0, 8); g.addColorStop(0, '#5c5f5a'); g.addColorStop(0.45, '#9a9c92'); g.addColorStop(0.55, '#6c6e68'); g.addColorStop(1, '#3d403c');
+  x.fillStyle = g; x.beginPath(); x.moveTo(-3, -1.5); x.lineTo(22, -7.5); x.lineTo(22, 7.5); x.lineTo(-3, 2); x.closePath(); x.fill();
+  x.strokeStyle = 'rgba(214,212,198,0.55)'; x.lineWidth = 0.8; x.beginPath(); x.moveTo(-2, 1.6); x.lineTo(22, 6.6); x.stroke();
+  x.fillStyle = '#2a2c28'; for (let i = 0; i < 5; i++) { x.beginPath(); x.moveTo(4 + i * 3.6, -2.9 - i * 0.86); x.lineTo(5.8 + i * 3.6, -1.6 - i * 0.86); x.lineTo(7.6 + i * 3.6, -3.76 - i * 0.86); x.closePath(); x.fill(); }
+  for (let i = 0; i < 9; i++) { x.fillStyle = `rgba(104,58,30,${0.25 + r() * 0.3})`; x.fillRect(2 + r() * 18, -5 + r() * 10, 1 + r() * 2, 0.8); } /* rust taking hold */
+  // guard: a steel cross-piece
+  g = x.createLinearGradient(22, 0, 27, 0); g.addColorStop(0, '#3c3e3a'); g.addColorStop(0.5, '#8d8f86'); g.addColorStop(1, '#2e302c'); x.fillStyle = g; x.beginPath(); x.moveTo(22, -12); x.lineTo(26.5, -11.5); x.lineTo(27, 11.5); x.lineTo(22, 12); x.closePath(); x.fill();
+  // handle: black rubber, swelling in the middle, ringed for grip, a steel butt with the lanyard hole
+  g = x.createLinearGradient(0, -9, 0, 9); g.addColorStop(0, '#34362f'); g.addColorStop(0.3, '#1c1e1a'); g.addColorStop(1, '#0a0b09'); x.fillStyle = g;
+  x.beginPath(); x.moveTo(27, -7.5); x.quadraticCurveTo(52, -10.5, 76, -8); x.lineTo(76, 8); x.quadraticCurveTo(52, 10.5, 27, 7.5); x.closePath(); x.fill();
+  x.strokeStyle = 'rgba(0,0,0,0.6)'; x.lineWidth = 1.4; for (let i = 0; i < 9; i++) { const hx = 32 + i * 5; x.beginPath(); x.moveTo(hx, -8.4); x.quadraticCurveTo(hx + 1.5, 0, hx, 8.4); x.stroke(); }
+  x.strokeStyle = 'rgba(150,152,136,0.2)'; x.lineWidth = 1; x.beginPath(); x.moveTo(29, -5.6); x.quadraticCurveTo(52, -8.2, 75, -6); x.stroke();
+  g = x.createLinearGradient(76, 0, 84, 0); g.addColorStop(0, '#4a4c46'); g.addColorStop(0.4, '#9c9e94'); g.addColorStop(1, '#3a3c38'); x.fillStyle = g; x.beginPath(); x.moveTo(76, -8.5); x.lineTo(82, -7); x.quadraticCurveTo(85, 0, 82, 7); x.lineTo(76, 8.5); x.closePath(); x.fill();
+  x.fillStyle = '#12130f'; x.beginPath(); x.ellipse(80, 0, 1.7, 2.6, 0, 0, 7); x.fill();
+  x.restore(); x.restore();
+}
 function davePortrait() {
   if (davePic) return davePic;
   // (7.0.0) redrawn as one figure, after the owner's references: the neck runs down into a thick roll-neck sweater whose
@@ -1917,26 +1973,41 @@ export class UI {
   // once, a choice of two. o: { who, portrait (a data URL), lines: [...], end: [label, fn] | null, choice: [[label, fn],
   // [label, fn]] | null }. The world goes on behind it, as with Dave
   storyTalk(o) {
+    // (8.3.0, owner; his reference Vampire's Fall: Origins) the in-game talk box (css/olive.css #storytalk): never the menu's
+    // olive plate. The bust is the person's own painting, stood at the box's left end; the line starts at its edge.
+    // A line that is not the last goes on with a tap anywhere (a small chevron breathes at the box's corner); buttons are
+    // shown only when there is something of his to say or choose (a bare "Go on" is the same tap).
     let el = document.getElementById('storytalk');
-    if (!el) { el = document.createElement('section'); el.id = 'storytalk'; el.hidden = true; el.innerHTML = '<div class="dt-box"><b class="dt-name"></b><p class="dt-line"></p><div class="dt-acts"><button class="dt-cont">Continue ›</button><button class="dt-a"></button><button class="dt-b"></button></div></div>'; document.body.appendChild(el); this.stPlates = {}; }
-    if (o.dave && !o.portrait) o.portrait = davePortrait(); /* (8.2.0) Dave keeps his own drawing in the story too */ const bx = el.querySelector('.dt-box'), setPlate = (url) => { bx.classList.add('painted'); bx.style.setProperty('--dt-plate', `url(${url.url})`); bx.style.setProperty('--dt-left', (url.textLeft * 100).toFixed(1) + '%'); bx.style.setProperty('--dt-top', (url.top * 100).toFixed(1) + '%'); requestAnimationFrame(() => this.stFit && this.stFit()); /* (8.2.2) a face seen for the first time arrives a moment late and changes the plate's layout: the line is fitted again then (it had wrapped a word at a time) */ };
-    if (this.stPlates[o.who]) setPlate(this.stPlates[o.who]); else if (o.portrait) { bx.classList.remove('painted'); const im = new Image(); im.onload = () => { const P = daveTalkPlate(1640, 700, im); this.stPlates[o.who] = P; if (el.querySelector('.dt-name').textContent === o.who) setPlate(P); }; im.src = o.portrait; } else { const blank = document.createElement('canvas'); blank.width = 2; blank.height = 700; const P = daveTalkPlate(1640, 700, blank); this.stPlates[o.who] = P; setPlate(P); } /* (8.2.0) a speaker with no painting (the crab, Ossie) has the same plate with nobody on it, never the last speaker's face */
-    el.querySelector('.dt-name').textContent = o.who;
-    const p = el.querySelector('.dt-line'), cont = el.querySelector('.dt-cont'), A = el.querySelector('.dt-a'), B = el.querySelector('.dt-b');
-    const lines = o.lines.slice(); let k = 0, i = 0, line = lines[0]; clearInterval(this.stT); clearTimeout(this.stN); el.hidden = false;
-    const close = () => { el.hidden = true; clearInterval(this.stT); clearTimeout(this.stN); };
-    const acts = o.choice || (o.end ? [o.end] : [['Leave', () => {}]]);
+    if (!el || !el.querySelector('.tk-box')) { if (el) el.remove(); el = document.createElement('section'); el.id = 'storytalk'; el.hidden = true; el.innerHTML = '<div class="tk-wrap"><img class="tk-face" alt="" hidden><div class="tk-box"><b class="tk-name"></b><p class="tk-line"></p><div class="tk-acts"><button class="dt-cont" hidden></button><button class="dt-a"></button><button class="dt-b"></button></div><i class="tk-more"></i></div></div>'; document.body.appendChild(el); }
+    const bx = el.querySelector('.tk-box'), face = el.querySelector('.tk-face'), p = el.querySelector('.tk-line'), cont = el.querySelector('.dt-cont'), A = el.querySelector('.dt-a'), B = el.querySelector('.dt-b'), more = el.querySelector('.tk-more'), row = el.querySelector('.tk-acts');
+    if (o.dave && !o.portrait) o.portrait = davePortrait(); /* (8.2.0) Dave keeps his own drawing in the story too */
+    const seat = () => { bx.style.setProperty('--tk-face', face.hidden ? '0px' : Math.round(face.offsetWidth - 6) + 'px'); }; // the line starts at the bust's own edge, whoever it is
+    if (o.portrait) { if (face.getAttribute('src') !== o.portrait) { face.hidden = true; seat(); face.onload = () => { face.hidden = false; seat(); }; face.setAttribute('src', o.portrait); } else { face.hidden = false; seat(); } } else { face.hidden = true; face.removeAttribute('src'); seat(); } /* a speaker with no painting (the crab, Ossie) has the box alone, never the last speaker's face */
+    el.querySelector('.tk-name').textContent = o.who || '';
+    const lines = o.lines.slice(); let k = 0, i = 0, line = lines[0]; clearInterval(this.stT); clearTimeout(this.stN); el.hidden = false; document.body.classList.add('talking');
+    const close = () => { el.hidden = true; document.body.classList.remove('talking'); clearInterval(this.stT); clearTimeout(this.stN); };
+    const acts = o.choice || (o.end ? [o.end] : [['Leave', () => {}]]), plain = acts.length === 1 && /^(Go on|Leave|Continue)\b/.test(acts[0][0]); // nothing of his to say: the tap is enough
     A.textContent = acts[0][0]; A.onclick = () => { close(); acts[0][1](); };
     B.hidden = true; if (acts[1]) { B.textContent = acts[1][0]; B.onclick = () => { close(); acts[1][1](); }; }
-    const buttons = () => { const last = k >= lines.length - 1; cont.hidden = last; A.hidden = !last; B.hidden = !last || !acts[1]; const fit = () => { let w = 0; for (const b of [cont, A, B]) if (!b.hidden) w = Math.max(w, b.offsetWidth); p.style.setProperty('right', Math.round(Math.min(bx.clientWidth * 0.42, w + bx.clientWidth * 0.04 + 14)) + 'px', 'important'); }; this.stFit = fit; fit(); requestAnimationFrame(fit); /* (8.2.1) the line stops short of the replies, however wide they are; (8.2.2) measured from the buttons themselves, again once laid out, and never more than 42 % of the plate */ };
+    const buttons = () => { const last = k >= lines.length - 1, show = last && !plain; row.classList.toggle('on', show); A.hidden = !show; B.hidden = !show || !acts[1]; more.hidden = show; };
     const lay = () => { p.innerHTML = line.split('').map((c) => `<span class="ch">${c === ' ' ? ' ' : c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(''); return p.querySelectorAll('.ch'); };
     const type = () => { clearInterval(this.stT); i = 0; p.style.opacity = 1; buttons(); const L = lay(); this.stT = setInterval(() => { for (let n = 0; n < 2 && i < L.length; n++) L[i++].classList.add('on'); if (i >= L.length) clearInterval(this.stT); }, 22); };
-    const next = () => { if (k >= lines.length - 1) return; k++; line = lines[k]; p.style.transition = 'opacity 0.25s'; p.style.opacity = 0; setTimeout(type, 260); };
+    const next = () => { if (k >= lines.length - 1) { if (plain) A.onclick(); return; } k++; line = lines[k]; p.style.transition = 'opacity 0.25s'; p.style.opacity = 0; setTimeout(type, 260); };
     const tap = () => { if (i < line.length) { clearInterval(this.stT); p.querySelectorAll('.ch').forEach((c) => c.classList.add('on')); i = line.length; } else next(); };
-    cont.onclick = tap; bx.onclick = (ev) => { if (ev.target.closest('button')) return; tap(); };
+    cont.onclick = tap; el.onclick = (ev) => { if (ev.target.closest('button')) return; tap(); }; /* anywhere on the screen, not only on the box */
     type();
   }
-  storyTalkOpen() { const el = document.getElementById('storytalk'); return !!el && !el.hidden; }
+  found(o) {
+    // (8.3.0, owner: "this panel that pops up that's just all open green is the same as the settings panel") a thing found in
+    // the story is shown as the thing itself, over the water he is in: the note is a wet sheet of paper with the knife
+    // still through it. A tap anywhere puts it down. Never the menu's confirm panel.
+    let el = document.getElementById('found'); if (!el) { el = document.createElement('section'); el.id = 'found'; el.hidden = true; el.innerHTML = '<div class="fd-in"><canvas></canvas><b class="fd-cap"></b><i class="tk-more"></i></div>'; document.body.appendChild(el); }
+    const cv = el.querySelector('canvas'), W = 460, H = 300, z = 1.8, d = z * Math.min(2, window.devicePixelRatio || 1); /* the screen is laid out 700 high on every phone (index.html), so the sheet is shown 1.8 times its painted size */ cv.width = W * d; cv.height = H * d; cv.style.width = W * z + 'px'; cv.style.height = H * z + 'px';
+    const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); const paint = () => paintNote(x, W, H, o.text); paint(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
+    el.querySelector('.fd-cap').textContent = o.cap || ''; el.hidden = false; document.body.classList.add('talking'); const t0 = performance.now();
+    el.onclick = () => { if (performance.now() - t0 < 500) return; el.classList.add('out'); setTimeout(() => { el.hidden = true; el.classList.remove('out'); document.body.classList.remove('talking'); o.done && o.done(); }, 260); };
+  }
+  storyTalkOpen() { const el = document.getElementById('storytalk'), f = document.getElementById('found'); return (!!el && !el.hidden) || (!!f && !f.hidden); } /* (8.3.0) a found thing held up counts as a talk: nothing else opens over it */
   // (8.1.0, owner) the level's moment (main.js levelMoment holds the world still while it shows). W: { from, to, frac,
   // pearls, rank }. The scene dims a little; his level and its bar, which fills; the next level slides down from above and
   // settles; then its pearls. Nothing boxed, the game's own letters, bone on the dark; a tap, once the pearls are up, takes them.

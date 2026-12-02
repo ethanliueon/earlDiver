@@ -168,7 +168,7 @@ export function originsTick(g, P, m, st, dt, A) {
 export function originsAfter(g, st, what, A) {
   if (what === 'finnGone') { st.finnGone = true; if (g.entity) { const me = g.earl; g.radarRipple = { t: 0 }; g.entity.placeFar(me, 480); } }
   if (what === 'ruin') st.ruins = true;
-  if (what === 'note') A.confirm('A note, fixed to the door with a knife', SCENES.note[0], 'Go on');
+  if (what === 'note') A.found({ text: SCENES.note[0], cap: 'On the hatch' }); /* (8.3.0) the note itself, not a menu panel */
   if (what === 'part2') { st.end = st.sold ? 'dark' : 'good'; A.part2(); }
 }
 // who is within reach to speak to (a person with a place in the water; the island's two are met by walking to them)
@@ -268,7 +268,10 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
   if (g.npcs) for (const n of g.npcs.values()) if (inView(n.x, n.y, 12) && !(n.kind === 'ossie' && n.dry)) person(R, g, ctx, S, Sy, ppm, t, n, amb);
   cageAt(true);
   // (8.2.1) the marks over people: the game's one red "!" over whoever has a job, a grey "?" over whoever waits for him (main.js storyTick)
-  for (const mk of g.storyMarks || []) { if (!inView(mk.x, mk.y, 10)) continue; const bx = X(mk.x), by = Y(mk.y + 0.3) + Math.sin(t * 1.6) * m * 0.06, br = Math.max(7, m * 0.24);
+  // (8.3.0, owner's reference) whoever is talking has their name over them in the water, in place of the mark
+  if (g.talkWho && g.talkWho.name) { const w = g.talkWho, n = g.npcs && [...g.npcs.values()].find((q) => q.id === w.id || q.kind === w.id), at = n && !n.dry ? { x: n.x, y: n.y - (n.hold ? 1.25 : 0.75) } : null; /* only over somebody who is there in the water: a voice from inside a building has no body to name */
+    if (at && inView(at.x, at.y, 10)) { const k = w.k = Math.min(1, (w.k || 0) + 0.06), fs = Math.max(10, Math.min(13, m * 0.3)); ctx.save(); ctx.globalAlpha = k; ctx.font = `700 ${fs.toFixed(1)}px "Barlow Semi Condensed", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.lineWidth = fs * 0.28; ctx.strokeStyle = 'rgba(8,10,10,0.8)'; ctx.fillStyle = '#b89c66'; const tx = X(at.x), ty = Y(at.y + 0.1); try { ctx.letterSpacing = '0.08em'; } catch (e) { /* older WebKit */ } ctx.strokeText(w.name.toUpperCase(), tx, ty); ctx.fillText(w.name.toUpperCase(), tx, ty); ctx.restore(); } }
+  for (const mk of g.talkWho ? [] : g.storyMarks || []) { if (!inView(mk.x, mk.y, 10)) continue; const bx = X(mk.x), by = Y(mk.y + 0.3) + Math.sin(t * 1.6) * m * 0.06, br = Math.max(7, m * 0.24);
     if (mk.k === '!') drawBang(ctx, bx, by, br); else { ctx.save(); ctx.fillStyle = '#8c8c84'; ctx.strokeStyle = '#181a14'; ctx.lineWidth = br * 0.2; ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#16181a'; ctx.font = `700 ${(br * 1.5).toFixed(0)}px "Barlow Semi Condensed", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', bx, by + br * 0.08); ctx.restore(); } }
   // the Squid Gun's spear, and blood
   for (const q of g.spears || []) { const k = q.t / 0.35; ctx.strokeStyle = `rgba(214,210,196,${(1 - k).toFixed(2)})`; ctx.lineWidth = Math.max(1, m * 0.05); ctx.beginPath(); ctx.moveTo(X(q.x0), Y(q.y0)); ctx.lineTo(X(q.x0 + (q.x1 - q.x0) * Math.min(1, k * 3)), Y(q.y0 + (q.y1 - q.y0) * Math.min(1, k * 3))); ctx.stroke(); }

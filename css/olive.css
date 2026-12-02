@@ -2492,50 +2492,6 @@ html.touch body #msgs .msg .msg-t:not(#_a) { white-space: normal !important; ove
 html.touch body #tut-spot .ts-line:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) { left: calc((var(--ban-l, 4vw) + 100vw - var(--ban-r, 4vw)) / 2) !important; max-width: calc(100vw - var(--ban-l, 4vw) - var(--ban-r, 4vw)) !important; white-space: normal !important; text-wrap: balance; }
 
 /* (7.37.0) the story's talk plate: every person speaks on Dave's plate (the same rules, copied from #davetalk above) */
-#storytalk { position: fixed; inset: 0; z-index: 9300; display: flex; align-items: flex-end; justify-content: center; padding: 0 16px 18px; background: linear-gradient(180deg, rgba(4, 6, 6, 0) 45%, rgba(4, 6, 6, 0.45)); }
-#storytalk[hidden] { display: none; }
-#storytalk .dt-box { position: relative; width: min(620px, 92vw); padding: 16px 18px 12px; border: 22px solid transparent; border-image: url("../assets/ui/olive/panel.png") 60 fill / 22px stretch; color: #e6dec6; font: 500 17px/1.4 'Barlow Semi Condensed', sans-serif; animation: dt-in 0.25s ease-out; }
-#storytalk .dt-name { position: absolute; top: -30px; left: -6px; padding: 3px 12px; border-radius: 3px; background: rgba(20, 22, 16, 0.92); box-shadow: 0 0 0 1px rgba(230, 222, 196, 0.25); font: 700 14px 'Barlow Semi Condensed', sans-serif; letter-spacing: 0.08em; color: #efe8d2; }
-#storytalk .dt-line { margin: 0; min-height: 2.8em; }
-#storytalk .dt-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
-html body #storytalk .dt-acts button { min-width: 92px; padding: 7px 16px; border: 0; border-radius: 4px; cursor: pointer; font: 600 15px 'Barlow Semi Condensed', sans-serif; color: #ece4cc; background: linear-gradient(#5e574a, #46413a); box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.16), 0 0 0 1px rgba(16, 14, 10, 0.8), 0 2px 3px rgba(0, 0, 0, 0.4); }
-html body #storytalk .dt-acts button:active { transform: translateY(1px); }
-html body #storytalk .dt-box { width: min(820px, 94vw) !important; display: grid; grid-template-columns: 1fr auto; column-gap: 18px; align-items: center; padding: 12px 16px 12px 18px !important; }
-html body #storytalk .dt-line { min-height: 0 !important; }
-html body #storytalk .dt-acts { flex-direction: column; margin-top: 0 !important; gap: 8px !important; }
-html body #storytalk .dt-box:not(#_a) { grid-template-columns: 112px 1fr auto !important; }
-html body #storytalk .dt-face { grid-row: 1 / span 2; align-self: end; width: 150px; margin: -96px 0 -14px -30px; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5)); pointer-events: none; }
-html body #storytalk .dt-face:not(#_a) { width: 172px; margin: -118px 0 -14px -36px; }
-html body #storytalk .dt-name:not(#_a) { left: 132px !important; }
-html body #storytalk .dt-box { position: relative; }
-html body #storytalk .dt-arm { position: absolute; left: 70px; top: -38px; width: 180px; height: 60px; pointer-events: none; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.45)); z-index: 2; }
-html body #storytalk .dt-name:not(#_a):not(#_b) { left: 184px !important; top: 14px !important; padding: 0 !important; background: none !important; box-shadow: none !important; border: 0 !important; font: 700 15px "Barlow Semi Condensed", "Arial Narrow", sans-serif !important; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(214, 204, 176, 0.75) !important; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
-html body #storytalk .dt-line:not(#_a) { padding-left: 40px !important; }
-html body #storytalk .dt-face:not(#_a):not(#_b) { position: relative; z-index: 3; }
-html body #storytalk .dt-arm:not(#_a) { left: 96px; top: -30px; width: 170px; height: 57px; z-index: 2; }
-html body #storytalk .dt-face:not(#_a):not(#_b):not(#_c) { margin-bottom: -22px !important; margin-left: -40px !important; width: 186px; }
-html body #storytalk .dt-box.painted:not(#_a):not(#_b) { display: block !important; width: min(820px, 96vw) !important; aspect-ratio: 1640 / 360; padding: 0 !important; border: 0 !important; border-image: none !important; background: var(--dt-plate) center / 100% 100% no-repeat !important; box-shadow: none !important; }
-html body #storytalk .dt-box.painted .dt-face, html body #storytalk .dt-box.painted .dt-arm { display: none !important; }
-html body #storytalk .dt-box.painted .dt-name:not(#_a):not(#_b):not(#_c) { position: absolute !important; left: var(--dt-left) !important; top: 18% !important; font: 700 clamp(18px, 5vh, 24px) "Barlow Semi Condensed", sans-serif !important; letter-spacing: 0.22em !important; color: #e0d6b8 !important; text-transform: uppercase; }
-html body #storytalk .dt-box.painted .dt-line:not(#_a):not(#_b) { position: absolute; left: var(--dt-left); right: 20%; top: 36%; padding: 0 !important; margin: 0; font: 500 clamp(15px, 4.4vh, 19px)/1.35 "Barlow Semi Condensed", sans-serif; color: #ece4cc; }
-html body #storytalk .dt-box.painted .dt-acts:not(#_a) { position: absolute; right: 4%; top: 50%; transform: translateY(-50%); margin: 0 !important; }
-html body #storytalk .dt-box.painted:not(#_a):not(#_b):not(#_c) { aspect-ratio: 1640 / 600; width: min(760px, 94vw) !important; }
-html body #storytalk .dt-box.painted .dt-name:not(#_a):not(#_b):not(#_c):not(#_d) { top: calc(var(--dt-top) + 7%) !important; }
-html body #storytalk .dt-box.painted .dt-line:not(#_a):not(#_b):not(#_c) { top: calc(var(--dt-top) + 18%); }
-html body #storytalk .dt-box.painted .dt-acts:not(#_a):not(#_b) { top: calc(var(--dt-top) + (100% - var(--dt-top)) / 2); }
-html body #storytalk .dt-box.painted .dt-name:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) { top: calc(var(--dt-top) + 4%) !important; }
-html body #storytalk .dt-box.painted .dt-line:not(#_a):not(#_b):not(#_c):not(#_d) { top: calc(var(--dt-top) + 13.5%); font-size: clamp(13px, 3.9vh, 17px); line-height: 1.28; right: 21%; }
-html body #storytalk:not(#_a) { background: none !important; padding-bottom: 8px !important; pointer-events: none; }
-html body #storytalk .dt-box.painted:not(#_a):not(#_b):not(#_c):not(#_d) { pointer-events: auto; aspect-ratio: 1640 / 700; width: min(540px, calc(100vw - 330px)) !important; }
-html body #storytalk .dt-box.painted .dt-name:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) { font-size: clamp(15px, 4.4vh, 19px) !important; top: calc(var(--dt-top) + 3%) !important; }
-html body #storytalk .dt-box.painted .dt-line:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) { top: calc(var(--dt-top) + 12%); font-size: clamp(12px, 3.5vh, 15px); line-height: 1.25; right: 22%; }
-html body #storytalk .dt-box.painted .dt-acts button:not(#_a):not(#_b) { min-width: 0 !important; padding: 5px 12px !important; font-size: 13px !important; }
-html body #storytalk .dt-box.painted .dt-line.long:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) { font-size: clamp(11px, 3vh, 13px) !important; line-height: 1.2 !important; }
-html body #storytalk .dt-box.painted .dt-name:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) { top: calc(var(--dt-top) + (100% - var(--dt-top)) * 0.5 - 2.1em) !important; }
-html body #storytalk .dt-box.painted .dt-line:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) { top: calc(var(--dt-top) + (100% - var(--dt-top)) * 0.5 - 0.95em) !important; right: 21% !important; font-size: clamp(13px, 3.9vh, 16px) !important; line-height: 1.3 !important; }
-html body #storytalk .dt-acts button[hidden] { display: none !important; }
-html body #storytalk .dt-line .ch { opacity: 0; transition: opacity 0.22s ease-out; }
-html body #storytalk .dt-line .ch.on { opacity: 1; }
 /* (7.38.0) seven tabs since Helmets: a little less air in each so the row clears the pearl count on its left and the close cross on its right */
 html body #store .st-tabs:not(#_a):not(#_b):not(#_c) { padding-left: 30px; }
 html body #store .st-tabs button:not(#_a):not(#_b):not(#_c) { padding: 9px 7px 6px 5px; gap: 3px; }
@@ -2547,5 +2503,43 @@ html body #inventory .inv-stats .st-grid .st-cell { text-align: center; align-it
 html body #inventory .inv-stats .st-grid .st-cell b { align-self: center; transform-origin: 50% 60%; }
 html body #inventory .inv-stats h5 { text-align: center; }
 
-/* (8.2.1) a long reply wraps inside its button instead of pushing across the speaker's line */
-html body #storytalk .dt-box.painted .dt-acts button:not(#_a):not(#_b):not(#_c) { max-width: 168px; white-space: normal; line-height: 1.15; text-align: center; }
+/* (8.3.0, owner: "the gameplay should have a different type of panel... more in-game"; his reference, Vampire's Fall) the
+   story's talk is not a menu panel: a dark see-through box across the foot of the screen with a thin worn frame and cut
+   corners, the speaker's name in its top-left corner, the line across its whole width, replies as buttons under the line.
+   The speaker's painted bust stands at its left end, proud of its top; the text starts at the bust's own edge (ui.js sets
+   --tk-face). While it is open the stick and the action buttons fade away (they do nothing then). */
+#storytalk { position: fixed; inset: 0; z-index: 9300; display: flex; align-items: flex-end; justify-content: center; padding: 0 24px 18px; background: linear-gradient(180deg, rgba(4, 6, 6, 0) 52%, rgba(4, 6, 6, 0.5)); font-family: 'Barlow Semi Condensed', sans-serif; -webkit-user-select: none; user-select: none; }
+#storytalk[hidden] { display: none; }
+#storytalk .tk-box { position: relative; box-sizing: border-box; width: 100%; min-height: 150px; padding: 17px 46px 18px calc(var(--tk-face, 0px) + 38px); background: rgba(8, 11, 11, 0.8); clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px); animation: tk-in 0.3s ease-out; }
+#storytalk .tk-box::before { content: ''; position: absolute; inset: 0; pointer-events: none; clip-path: inherit; background: linear-gradient(rgba(198, 186, 150, 0.34), rgba(198, 186, 150, 0.14)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); padding: 1px; }
+#storytalk .tk-box::after { content: ''; position: absolute; inset: 7px; pointer-events: none; border: 1px solid rgba(198, 186, 150, 0.09); }
+#storytalk .tk-wrap { position: relative; flex: none; width: min(1280px, 90vw); max-width: none; }
+#storytalk .tk-face { position: absolute; left: 7px; bottom: 0; height: 294px; max-width: 332px; object-fit: contain; object-position: left bottom; pointer-events: none; filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.6)); animation: tk-in 0.3s ease-out; z-index: 1; }
+#storytalk .tk-face[hidden] { display: none; }
+#storytalk .tk-name { display: block; margin: 0 0 5px; font-weight: 700; font-size: 23px; letter-spacing: 0.16em; text-transform: uppercase; color: #b89c66; }
+#storytalk .tk-name:empty { display: none; }
+#storytalk .tk-line { margin: 0; min-height: 2.5em; font-weight: 500; font-size: 29px; line-height: 1.35; color: #e6dec6; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.7); }
+#storytalk .tk-line .ch { opacity: 0; transition: opacity 0.22s ease-out; }
+#storytalk .tk-line .ch.on { opacity: 1; }
+#storytalk .tk-more { position: absolute; right: 28px; bottom: 19px; width: 14px; height: 14px; border-right: 2px solid #b8ae8e; border-bottom: 2px solid #b8ae8e; transform: rotate(-45deg); opacity: 0; animation: tk-more 1.6s ease-in-out infinite; }
+#storytalk .tk-more[hidden] { display: none; }
+#storytalk .tk-acts { display: flex; justify-content: center; gap: 24px; margin-top: 16px; }
+#storytalk .tk-acts:not(.on) { display: none; }
+html body #storytalk .tk-acts button { min-width: 262px; max-width: 46%; padding: 14px 32px; border: 0; border-radius: 5px; cursor: pointer; white-space: normal; line-height: 1.15; font: 600 26px 'Barlow Semi Condensed', sans-serif; color: #ece4cc; background: linear-gradient(#5e574a, #46413a); box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.16), 0 0 0 1px rgba(16, 14, 10, 0.8), 0 2px 9px rgba(0, 0, 0, 0.5); transition: transform 0.08s, filter 0.12s; }
+html body #storytalk .tk-acts button[hidden] { display: none; }
+html body #storytalk .tk-acts button:active { transform: translateY(1px) scale(0.98); filter: brightness(1.18); }
+@keyframes tk-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes tk-more { 0%, 100% { opacity: 0.25; margin-right: 0; } 50% { opacity: 0.9; margin-right: -7px; } }
+#stick { transition: opacity 0.35s ease; }
+body.talking #stick { opacity: 0; }
+
+/* (8.3.0) a thing found in the story, shown as itself over the water (ui.js found) */
+#found { position: fixed; inset: 0; z-index: 9300; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(4, 6, 6, 0.18), rgba(4, 6, 6, 0.55)); font-family: 'Barlow Semi Condensed', sans-serif; animation: fd-in 0.35s ease-out; transition: opacity 0.25s; }
+#found[hidden] { display: none; }
+#found.out { opacity: 0; }
+#found .fd-in { position: relative; display: flex; flex-direction: column; align-items: center; animation: fd-up 0.4s ease-out; }
+html body #found canvas { position: static; inset: auto; display: block; }
+#found .fd-cap { margin-top: -8px; font-weight: 600; font-size: 22px; letter-spacing: 0.16em; text-transform: uppercase; color: #b8ae8e; text-shadow: 0 1px 4px #000; }
+#found .tk-more { position: static; display: block; margin-top: 14px; width: 13px; height: 13px; border-right: 3px solid #b8ae8e; border-bottom: 3px solid #b8ae8e; transform: rotate(45deg); animation: tk-more 1.6s ease-in-out infinite; }
+@keyframes fd-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fd-up { from { transform: translateY(20px) rotate(1.5deg); } to { transform: none; } }

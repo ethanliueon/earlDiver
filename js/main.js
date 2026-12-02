@@ -2579,6 +2579,7 @@ function converse(beats, done) {
     if (i < B.length && (B[i][0] === 'y' || B[i][0] === 'y!')) { const r = B[i]; i++; acts = r[0] === 'y' ? r.slice(1, 3).map((t) => [withName(t), next]) : r.slice(1, 3).map(([t, flag, v]) => [withName(t), () => { story[flag] = v; next(); }]); }
     else if (i >= B.length) acts = [['Go on', next]];
     const id = WHO[who] || who, W = PEOPLE[id] || { name: '' };
+    { const at = id !== 'y' && g.world ? giverPlace(g.world, id) : null; g.talkWho = { id, name: W.name, at: at ? { x: at.x, y: at.y - 1.6 } : null }; } /* (8.3.0) their name is written over them in the water while they talk */
     ui.storyTalk({ who: W.name, dave: id === 'dave', portrait: PORTRAIT[id] ? `assets/people/${PORTRAIT[id]}.png` : null, lines, end: acts.length === 1 ? acts[0] : null, choice: acts.length > 1 ? acts : null });
   };
   next();
@@ -2592,7 +2593,7 @@ function storyAt(who) {
   const idle = IDLE[who]; if (!idle) return false; // nothing for him: one line, the next each time
   story.idleN = (story.idleN || 0) + 1; say(withName(idle[story.idleN % idle.length]), placer(g.world, '@' + who) || 'earl'); return who !== 'kade' && who !== 'dave';
 }
-const ORIG = { talk: (b, done) => converse(b, done), say: (t, at) => say(withName(t), at), die: (c) => die(c, 'story', true), save: () => saveProfile(profile), confirm: (a, b, c) => ui.confirm(a, b, c, null, () => {}),
+const ORIG = { talk: (b, done) => converse(b, done), say: (t, at) => say(withName(t), at), die: (c) => die(c, 'story', true), save: () => saveProfile(profile), confirm: (a, b, c) => ui.confirm(a, b, c, null, () => {}), found: (o) => ui.found(o),
   cash: (n) => { const P = profile; P.cash = Math.round(((P.cash || 0) + n) * 100) / 100; P.lifetime = Math.round(((P.lifetime || 0) + n) * 100) / 100; hud.toast(`+${money(n)}`, 'big'); },
   gain: (what) => { if (what === 'stone') hud.toast('???', 'big'); },
   part2: () => setTimeout(() => ui.confirm('Origins', 'Part 1 ends here. The Hunt for Kade arrives in a future update.', 'Go on', null, () => {}), 1200) };
@@ -3794,6 +3795,7 @@ function frame(now) {
   // (4.9.0) the legendary moment: time slows to a third for a few seconds, easing in and back out (counted in real
   // time); legendK is how far into it the moment is, for the camera and the greyed edges
   levelMoment(); // (8.1.0) a new level waiting for its moment
+  if (g && g.talkWho && !ui.storyTalkOpen()) g.talkWho = null;
   let ts = 1;
   if (g && g.legend && !g.paused) {
     const L = g.legend; L.rt = (L.rt || 0) + dt;

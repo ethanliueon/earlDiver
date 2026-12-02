@@ -266,9 +266,9 @@ export class Hud {
       const used = bagUsed(g), over = used > slots, wy = H - 52 * s, cx0 = W / 2, sz = 30 * s;
       if ((this.bagN ?? list.length) < list.length) this.bagPop = { sp: list[list.length - 1], t: 0 };
       this.bagN = list.length;
-      ctx.save(); ctx.textBaseline = 'middle'; ctx.font = `700 ${22 * s}px ${HUDF}`;
+      ctx.save(); ctx.globalAlpha *= 1 - (this.talkK || 0); /* (8.3.0) the talk box takes this place while it is open */ ctx.textBaseline = 'middle'; ctx.font = `700 ${22 * s}px ${HUDF}`;
       const txt = `${used} / ${slots}`, tw = ctx.measureText(txt).width, x0 = cx0 - (sz + 8 * s + tw) / 2;
-      ctx.globalAlpha = 1; drawBagIcon(ctx, x0 + sz / 2, wy, sz * 1.25); // (5.15.6) Earl's own mesh catch bag, painted
+      ctx.globalAlpha = 1 - (this.talkK || 0); drawBagIcon(ctx, x0 + sz / 2, wy, sz * 1.25); // (5.15.6) Earl's own mesh catch bag, painted
       ctx.textAlign = 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 5 * s;
       ctx.fillStyle = over ? `rgba(240,84,72,${(0.75 + 0.25 * Math.sin(g.time * 6)).toFixed(3)})` : '#efe8d2'; ctx.fillText(txt, x0 + sz + 8 * s, wy + 1 * s);
       const P2 = this.bagPop; if (P2 && SPECIES_BY_ID[P2.sp.id]) { P2.t += dt; const k = P2.t < 0.25 ? P2.t / 0.25 : P2.t > 1.6 ? Math.max(0, 1 - (P2.t - 1.6) / 0.4) : 1;
@@ -1275,7 +1275,7 @@ e.inSub ? [
     
     // (5.1.1) a touch screen: the actions, bottom right (on deck too: the F action is how he goes in)
     this.inKill = !!(g.kill && !g.kill.inSub && !g.kill.esc); // (5.10.10) the controls stay where they are in its jaws, dimmed
-    if (!this.panel && g.profile && g.mode === 'play' && !dying && (!g.kill || this.inKill) && !((g.paused && !g.lvlHold) /* (8.1.0) the level's moment holds the world but the HUD stays (a card never makes it vanish) */ || (document.getElementById('pause') && !document.getElementById('pause').hidden))) { const dk = aboard ? 0 : clamp(((g.earl.y || 0) - 120) / 700, 0, 1); ctx.save(); ctx.globalAlpha = 1 - 0.28 * dk; const h0 = this.hots.length; this.drawActions(g, W, H, s, dt, aboard); ctx.restore(); if (this.inKill) this.hots.splice(h0, this.hots.length - h0, ...this.hots.slice(h0).filter((h) => h.key === 'ability' && this.killTide)); } // (5.10.8) the controls dim gently in the dark
+    if (!this.panel && g.profile && g.mode === 'play' && !dying && (!g.kill || this.inKill) && !((g.paused && !g.lvlHold) /* (8.1.0) the level's moment holds the world but the HUD stays (a card never makes it vanish) */ || (document.getElementById('pause') && !document.getElementById('pause').hidden))) { const dk = aboard ? 0 : clamp(((g.earl.y || 0) - 120) / 700, 0, 1); const tk = this.talkK = clamp((this.talkK || 0) + (document.body.classList.contains('talking') ? 1 : -1) * dt / 0.35, 0, 1); /* (8.3.0, owner) while somebody is talking the action buttons do nothing: they ease away and come back after */ ctx.save(); ctx.globalAlpha = (1 - 0.28 * dk) * (1 - tk); const h0 = this.hots.length; if (tk < 1) this.drawActions(g, W, H, s, dt, aboard); ctx.restore(); if (tk > 0.5) this.hots.length = h0; if (this.inKill) this.hots.splice(h0, this.hots.length - h0, ...this.hots.slice(h0).filter((h) => h.key === 'ability' && this.killTide)); } // (5.10.8) the controls dim gently in the dark
     // ---------- (3.0.0) the next step of the main quest line, under the Quests button ----------
     
     
