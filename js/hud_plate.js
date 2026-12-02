@@ -121,6 +121,9 @@ export function drawPlate(hud, ctx, g, u, dt, opts) {
   const onTank = e.inSub && g.sub.o2 <= 0, o2 = e.inSub && !onTank ? g.sub.o2 / g.sub.o2Max : e.o2 / e.o2Max;
   const drain = e.inSub && !onTank ? g.subDrain : g.diverDrain, left = (e.inSub && !onTank ? g.sub.o2 : e.o2) / Math.max(1e-6, drain || 0);
   const low = o2 < 0.25 && !g.aboard, bk = Math.min(1, g.breathGlow || 0);
+  // (8.5.1, owner: "you don't have oxygen or health stats") in the first, protected half of a squid fight neither can run down, so
+  // neither is shown: the two bars and their figures ease away, and ease back when it turns serious (g.fightCalm, origins.js)
+  const statK = hud.statK = clamp((hud.statK ?? 1) + (g.fightCalm ? -1 : 1) * (dt || 0.016) / 0.6, 0, 1); ctx.save(); ctx.globalAlpha *= statK; if (statK > 0.01) {
   { const [a0, b0, a1, b1] = PLATE.air, ym = Y((b0 + b1) / 2), pulse = low ? 0.7 + 0.3 * Math.sin(g.time * 8) : 1;
     if (hud.airTipK > 0) { const q = 0.5 + 0.5 * Math.sin(g.time * 3), cx2 = (X(a0) + X(a1)) / 2, cy2 = ym, rx = (X(a1) - X(a0)) * 0.62, ry = 16 * K; // (7.10.1) the first dive: the bar breathes a soft bone light behind it
       ctx.save(); ctx.globalAlpha = hud.airTipK * (0.55 + 0.35 * q); ctx.translate(cx2, cy2); ctx.scale(1, ry / rx); const lg = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); lg.addColorStop(0, 'rgba(236,226,196,0.55)'); lg.addColorStop(0.6, 'rgba(236,226,196,0.22)'); lg.addColorStop(1, 'rgba(236,226,196,0)'); ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU); ctx.fill(); ctx.restore(); }
@@ -144,6 +147,7 @@ export function drawPlate(hud, ctx, g, u, dt, opts) {
     if (mg > 0) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.4 * mg * (0.7 + 0.3 * Math.sin(g.time * 3)); ctx.fillStyle = 'rgb(220,150,120)'; ctx.fillRect(X(a0), Y(b0), (X(a1) - X(a0)) * f, Y(b1) - Y(b0)); ctx.restore(); } // (7.11.4) a health skill running: the rope warms
     if (Hh) statusFx(ctx, g, Hh, X(a0), Y(b0), X(a1), Y(b1), f, u);
     heart(ym); fig(Hh ? Math.ceil(Hh.hp).toLocaleString('en-US') : '', ym); }
+  } ctx.restore();
   // ---- the level in the tail ("Lv" is painted), a very small experience bar under it; a new level glows a moment ----
   { const [lx, ly] = PLATE.lv, up = g.lvlUpAt != null ? clamp(1 - (g.time - g.lvlUpAt) / 3, 0, 1) : 0, n = String(g.lvl || 1);
     ctx.save(); ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = '#ece4cc'; ctx.shadowColor = up > 0 ? `rgba(239,232,210,${0.9 * up})` : 'rgba(0,0,0,0.6)'; ctx.shadowBlur = (up > 0 ? 12 * up : 2) * u;

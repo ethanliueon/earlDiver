@@ -122,12 +122,11 @@ const squidLeft = (g) => g.fauna.list.filter((c) => c.story && !c.dead).length;
 // (8.4.0) the Squid Gun 2000 is a thing he holds now (js/squidgun.js): a tap on a squid fires it there. Says whether the tap was spent
 export function gunTap(g, c) { const K = g.profile && g.profile.kit, on = K && K.on && K.items && K.items.find((q) => q.u === K.on.net); if (!on || on.id !== 'squidgun' || !c || !(c.squid || /squid/i.test((c.sp && c.sp.name) || ''))) return false; gunFire(g, c); return true; }
 // ---- (8.5.0, owner) the three squid fights. Never lost: a set piece he plays in, on a hidden clock.
-//  1. Thirty seconds he cannot die in: eight or nine divers round him with hand lamps, the game's own glow sticks
-//     dropped about the ground, the pack coming out of the dark and thinning as the clock runs (every squid he hits
-//     leaves for good; the others' shots only turn them). Near a fifth of his air a named diver swims over, the sea
-//     holds, "Here.", and his air is full; hurt badly, somebody bandages him, once.
+//  1. Thirty seconds with no air or health to mind (8.5.1, owner: both are held and their bars put away): eight or nine
+//     divers round him with hand lamps, the game's own glow sticks dropped about the ground, the pack coming out of
+//     the dark and thinning as the clock runs (every squid he hits leaves for good; the others' shots only turn them).
 //  2. The pack breaks; somebody shouts, the sticks go on ahead, and everybody pushes 55 m to new ground.
-//  3. A free-for-all (15 / 25 / 30 s): more squid, three striking at once, nobody coming to help. If he goes down the
+//  3. A free-for-all (15 / 25 / 30 s), his air and health back on the plate: more squid, three striking at once, nobody coming to help. If he goes down the
 //     others fight on a few seconds, speak over him, and he wakes where a death puts him, unbilled; if he lasts, the
 //     squid scatter and he is in the talk. Either way the step is done.
 // Out to 40 m from the ground it is lit; out to 120 m he may go, with three squid striking at once; no further.
@@ -136,7 +135,7 @@ function spawnSquid(g, at, big) {
   const sp = SPECIES_BY_ID[big ? GIANT : HUMBOLDT], rng = g.rng, e = g.earl; if (!sp) return null; const a = rng() * TAU, r = 26 + rng() * 8, x = at.x + Math.cos(a) * r, y = clamp(at.y + Math.sin(a) * r * 0.55, 4, g.world.floorAt(x) - 3);
   const c = g.fauna.makeFish(sp, x, y, x < e.x ? 1 : -1, g.fauna.groupId++, true); c.squid = { s: 'approach', t: 0, ang: a, r: big ? 14 : 6.5 + rng() * 5, dir: rng() < 0.5 ? 1 : -1, wait: big ? 30 : 1.5 + rng() * 4, dart: 2 + rng() * 3 }; c.sqFx = { reach: 0, grab: 0, flash: 0 }; c.hunting = true; c.story = true; if (big) c.big = 3; g.fauna.list.push(c); return c;
 }
-const fightEnd = (g) => { const F = g.fight; g.fight = null; g.fightGuard = null; g.storyScene = false; g.squidFrenzy = 0; g.squidDragMax = 0; for (const q of g.fauna.list) if (q.story && q.squid) { q.squid.s = 'leave'; q.squid.t = 0; q.story = false; }
+const fightEnd = (g) => { const F = g.fight; g.fight = null; g.fightGuard = null; g.fightCalm = false; g.storyScene = false; g.squidFrenzy = 0; g.squidDragMax = 0; for (const q of g.fauna.list) if (q.story && q.squid) { q.squid.s = 'leave'; q.squid.t = 0; q.story = false; }
   if (F) for (const id of F.ids) { const n = npc(g, id); if (n) { n.fightIn = false; n.follow = null; n.tx = n.x + (n.x < g.earl.x ? -60 : 60); n.ty = n.y - 12; n.goneT = 7; } } };
 function fight(g, st, key, at0, A, dt) {
   if (g.fightDone === key) { g.fightDone = null; return true; }
@@ -148,6 +147,8 @@ function fight(g, st, key, at0, A, dt) {
     // what kills him is caught here (main.js die): in the first part it cannot; in the second it puts him down and the scene takes over
     g.fightGuard = (cause) => { const H = g.health; if (F.ph === 'p2' && !F.down) { F.down = 0.01; F.cause = cause; if (H) { H.hp = Math.max(1, H.hp); H.bleedT = 0; H.stunT = 9; } e.o2 = Math.max(e.o2, e.o2Max * 0.1); return; } if (H) H.hp = Math.max(H.hp, H.max * 0.12); e.o2 = Math.max(e.o2, e.o2Max * 0.12); };
   }
+  // (8.5.1, owner) until the free-for-all he has no air or health to mind: both are held where they stood when it began, and the HUD puts the bars away
+  { const H0 = g.health, calm = F.ph === 'p1' || F.ph === 'adv'; g.fightCalm = calm; if (calm) { if (F.o2k == null) { F.o2k = e.o2; F.hpk = H0 ? H0.hp : 0; } e.o2 = F.o2k; if (H0) { H0.hp = F.hpk; H0.bleedT = 0; H0.poisonT = 0; } } }
   F.t += dt; const H = g.health, alive = g.fauna.list.filter((c) => c.story && !c.dead && c.squid && c.squid.s !== 'leave'), dC = Math.hypot(e.x - F.at.x, e.y - F.at.y);
   g.squidFrenzy = F.ph === 'p2' || dC > 40 ? 3 : 1;
   if (dC > 120) { const k = (dC - 120) * 0.6; e.vx -= (e.x - F.at.x) / dC * k * dt * 6; e.vy -= (e.y - F.at.y) / dC * k * dt * 6; if (!F.farSaid) { F.farSaid = true; A.say('Too far from the others', e); } } else if (dC < 100) F.farSaid = false;
@@ -160,11 +161,7 @@ function fight(g, st, key, at0, A, dt) {
   F.stickT -= dt; if (F.sticks < 7 && F.stickT <= 0) { F.stickT = 0.5; const n = npc(g, F.ids[F.sticks % F.ids.length]); if (n && Math.hypot(n.x - F.at.x, n.y - F.at.y) < 26) { F.sticks++; (g.glows = g.glows || []).push({ x: n.x, y: n.y + 0.3, t: 150, adv: false, ph: g.rng() * TAU, rot: (g.rng() - 0.5) * 1.2, rest: false }); } }
   const pack = (want, every, big) => { F.spawnT -= dt; if (alive.length < want && F.spawnT <= 0) { F.spawnT = every; spawnSquid(g, dC < 60 ? { x: (F.at.x + e.x) / 2, y: (F.at.y + e.y) / 2 } : e, false); } if (big && !F.bigOut) { F.bigOut = true; spawnSquid(g, F.at, true); } };
   if (F.ph === 'p1') { pack(Math.round(6 - 4 * Math.min(1, F.t / 30)), 1.3);
-    // help comes to him: air first, then a bandage, each once
-    const who = npc(g, F.ids[0]), lowAir = e.o2 / e.o2Max < 0.22, lowHp = H && H.hp / H.max < 0.32, want = !F.res && who ? (lowAir && !F.air ? 'air' : lowHp && !F.band ? 'band' : null) : null;
-    if (want) { F.res = want; who.rescue = true; who.sp = 5.5; who.follow = { side: 1, back: -1.3, dy: 0.2 }; }
-    if (F.res && who && Math.hypot(who.x - e.x, who.y - e.y) < 2.4 && !F.resTalk) { F.resTalk = true; const k = F.res; A.talk(SCENES[k === 'air' ? 'fightAir' : 'fightBand'], () => { if (k === 'air') { e.o2 = e.o2Max; F.air = true; } else { if (H) { H.hp = Math.max(H.hp, H.max * 0.8); H.bleedT = 0; } F.band = true; } who.rescue = false; who.follow = null; who.sp = 2.4; F.res = null; F.resTalk = false; }); }
-    if (F.t >= 30 && !F.res) { for (const c of alive) { c.squid.s = 'leave'; c.squid.t = 0; c.story = false; } const dir = W.floorAt(F.at.x - 55) > W.floorAt(F.at.x + 55) ? -1 : 1, nx = F.at.x + dir * 55; F.at = { x: nx, y: Math.min(F.at.y + 10, W.floorAt(nx) - 6) }; F.ph = 'adv'; F.t = 0; F.sticks = 0; const n = npc(g, F.ids[0]); A.say(SCENES.fightPush[0][1], n || e); } }
+    if (F.t >= 30) { for (const c of alive) { c.squid.s = 'leave'; c.squid.t = 0; c.story = false; } const dir = W.floorAt(F.at.x - 55) > W.floorAt(F.at.x + 55) ? -1 : 1, nx = F.at.x + dir * 55; F.at = { x: nx, y: Math.min(F.at.y + 10, W.floorAt(nx) - 6) }; F.ph = 'adv'; F.t = 0; F.sticks = 0; const n = npc(g, F.ids[0]); A.say(SCENES.fightPush[0][1], n || e); } }
   else if (F.ph === 'adv') { let there = 0; for (const id of F.ids) { const n = npc(g, id); if (n) { n.sp = 5.2; if (Math.hypot(n.x - F.at.x, n.y - F.at.y) < 18) there++; } } /* they go ahead of him, quickly, and light the new ground before the squid come back */
     if (F.t > 18 || (there >= 5 && dC < 26 && F.t > 3)) { F.ph = 'p2'; F.t = 0; F.spawnT = 0; for (const id of F.ids) { const n = npc(g, id); if (n) n.sp = 2.6; } } }
   else if (F.ph === 'p2') { if (!F.down) { pack(8, 0.55, C.big && F.t > 4); if (F.t >= C.p2 || g.gunBigDown) { g.gunBigDown = false; F.ph = 'won'; F.t = 0; for (const c of g.fauna.list) if (c.story && c.squid) { c.squid.s = 'leave'; c.squid.t = 0; c.story = false; } } }

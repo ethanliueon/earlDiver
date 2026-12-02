@@ -190,8 +190,8 @@ export const STORY = [
 ];
 // what is said between the steps, by events (js/origins.js plays them)
 export const SCENES = {
-  // (8.5.0, owner) the squid fights: help in the first half, a shout at the push, and a few words after, whichever way it went
-  fightAir: [['h', 'Here.']], fightBand: [['h', 'Hold still.']], fightPush: [['h', "They're breaking! Push on!"]],
+  // (8.5.0, owner) the squid fights: a shout at the push, and a few words after, whichever way it went
+  fightPush: [['h', "They're breaking! Push on!"]],
   ridgeWon: [['h', "That's the ridge."], ['h', "You can shoot. I'll say that for you."], y('...', 'Is it always like this?'), ['h', "No. It's getting worse."]],
   ridgeLost: [['h', "He's down."], ['h', "Leave him, they've gone. Dave'll want to know."]],
   haulWon: [d('Ha! Did you see them go?'), ['h', 'I saw.'], d("They'll be back, mind. They always come back.")],

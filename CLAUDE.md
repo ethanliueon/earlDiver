@@ -409,8 +409,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   pulled along it.
 
 ### The squid fights (8.5.0, owner; origins.js fight, FIGHTS)
-- Never lost: a set piece on a hidden clock. **Thirty seconds he cannot die in** (the pack thins as the clock runs; near a
-  fifth of his air Sid swims over, the sea holds, "Here.", and his air is full; hurt badly he is bandaged, once each),
+- Never lost: a set piece on a hidden clock. **Thirty seconds with no air or health** (8.5.1, owner: both are held where
+  they stood and their bars leave the plate, `g.fightCalm`; they come back when it turns serious; the pack thins as the
+  clock runs),
   **the push** (the pack breaks, a shout, everybody goes 55 m on to new ground), then **a free-for-all** of 15 s on the
   ridge, 25 s at the Haul, 30 s at the trench's mouth with the great one: more squid, three striking at once, no help.
 - If he goes down there the others fight on over him, speak (`ridgeLost`...), it dims, and he wakes where a death puts him:

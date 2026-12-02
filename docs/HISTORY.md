@@ -1656,3 +1656,8 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - The first try had the divers too spread to be on the screen, and the second ground dark and empty (they swam there
   slower than he does): they go ahead quickly now and it starts once five of them are there.
 - A loss must set the step's flag before the death: the death starts a new dive and anything kept on the old one is gone.
+
+## 8.5.1: no air or health in a fight's first half
+- Owner: "how about... you don't have oxygen or health stats... I really meant the squid part"; of the two readings
+  he chose the protected first half only. The air handover ("Here.") and the bandage went with it: nothing can run
+  low before the free-for-all, where the bars come back and he can go down.
