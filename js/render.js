@@ -4494,9 +4494,9 @@ export class Renderer {
     for (const L of g.glows || []) { const gx = S(L.x), gy = Sy(L.y), gm = (L.adv ? 33 : 17) * ppm; if (gx < -gm || gx > this.W + gm || gy < -gm || gy > this.H + gm) continue;
       const fade = Math.min(1, L.t / 8) * (g.lightFade ?? 1), fl = 0.94 + 0.06 * Math.sin(g.time * 7.3 + L.ph) * Math.sin(g.time * 2.1), gr = (L.adv ? 32 : 16) * ppm, a = (L.adv ? 0.62 : 0.5) * fade * fl; // (6.0.1) the advanced stick twice the reach
       // (5.17.1) an even pool 16 m round: nearly flat out to half way, then falling away, with only a small bright core
-      if (a > 0.02) { visR.push(gx, gy, gr); const gg = l.createRadialGradient(gx * k, gy * k, 0, gx * k, gy * k, gr * k); const c = L.adv ? [236, 228, 208] : [132, 232, 146]; /* (8.8.1, owner: amber was "too cozy") an ordinary stick is a glow stick's own green; the advanced one stays bone white */
+      if (a > 0.02) { visR.push(gx, gy, gr); const gg = l.createRadialGradient(gx * k, gy * k, 0, gx * k, gy * k, gr * k); const c = L.adv ? [224, 232, 244] : [224, 240, 224]; /* (8.8.2, owner: "their light is still mostly white") the light a stick throws is white with a little of its own colour: green for the ordinary one, blue for the advanced */ /* (8.8.1, owner: amber was "too cozy") an ordinary stick is a glow stick's own green; the advanced one stays bone white */
         gg.addColorStop(0, rgbStr(c, a)); gg.addColorStop(0.5, rgbStr(c, a * 0.8)); gg.addColorStop(0.8, rgbStr(c, a * 0.3)); gg.addColorStop(1, rgbStr(c, 0)); l.fillStyle = gg; l.beginPath(); l.arc(gx * k, gy * k, gr * k, 0, TAU); l.fill(); }
-      radial(gx, gy, 1.6 * ppm, L.adv ? [248, 244, 232] : [196, 250, 202], 0.35 * fade * fl); lamps.push({ x: gx, y: gy, r: gr, a: 0.5 * fade }); }
+      radial(gx, gy, 1.6 * ppm, L.adv ? [226, 238, 255] : [226, 252, 228], 0.35 * fade * fl); lamps.push({ x: gx, y: gy, r: gr, a: 0.5 * fade }); }
     // (5.16.0) a Flare: 30 m round him (or the sub), as bright near him as 100 m deep, still at the 200 m level 20 m out, gone by
     // 30 m; Flare+ brighter (as 70 m); Lighthouse as if he were at 20 m. It fades with the thing's dark (g.lightFade)
     if (g.abilLight > 0 && ((g.lightFade ?? 1) * (g.abilOutK ?? 1)) > 0.01) {
@@ -4999,11 +4999,11 @@ export class Renderer {
     for (const L of g.glows || []) { // (5.17.1) the stick itself: a short green tube (amber until 8.8.1), tilted, swaying as it sinks, in its own soft glow
       const x = S(L.x), y = Sy(L.y), mg = ppm * 16 * (L.adv ? 2 : 1) + 4; if (x < -mg || x > this.W + mg || y < -mg || y > this.H + mg) continue; const fade = Math.min(1, L.t / 8) * (g.lightFade ?? 1); // (6.5.1) its light is drawn until the whole pool is off screen (it snapped away when the stick itself left)
       /* (6.0.5) no name beside a dropped glow stick: the light says it */
-      const R0 = L.adv ? 2 : 1, hc = L.adv ? [232, 226, 210] : [126, 226, 140], hk = L.adv ? 1.25 : 1; halo(x, y, ppm * 16 * R0, hc, 0.07 * hk * fade); halo(x, y, ppm * 9 * R0, hc, 0.08 * hk * fade); halo(x, y, ppm * 3 * R0, hc, 0.14 * fade); // (5.17.1) the water lit evenly 16 m round, not a bright knot
+      const R0 = L.adv ? 2 : 1, hc = L.adv ? [214, 226, 244] : [214, 238, 216], hk = L.adv ? 1.25 : 1; halo(x, y, ppm * 16 * R0, hc, 0.07 * hk * fade); halo(x, y, ppm * 9 * R0, hc, 0.08 * hk * fade); halo(x, y, ppm * 3 * R0, hc, 0.14 * fade); // (5.17.1) the water lit evenly 16 m round, not a bright knot
       const ln = Math.max(4, ppm * 0.22), rw = Math.max(1.4, ppm * 0.035), ang = L.rot + (L.rest ? 1.45 : Math.sin(g.time * 0.9 + L.ph) * 0.35);
       ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalAlpha = 0.35 + 0.65 * fade; ctx.lineCap = 'round';
-      ctx.strokeStyle = L.adv ? '#e8e2d0' : '#86ea96'; ctx.lineWidth = rw * 2; ctx.beginPath(); ctx.moveTo(-ln / 2, 0); ctx.lineTo(ln / 2, 0); ctx.stroke();
-      ctx.strokeStyle = L.adv ? '#fff2d8' : '#e6ffe8'; ctx.lineWidth = rw * 0.8; ctx.beginPath(); ctx.moveTo(-ln / 2 + rw, 0); ctx.lineTo(ln / 2 - rw * 2, 0); ctx.stroke();
+      ctx.strokeStyle = L.adv ? '#6aa8f6' : '#86ea96'; ctx.lineWidth = rw * 2; /* the stick itself is its colour: green, or blue */ ctx.beginPath(); ctx.moveTo(-ln / 2, 0); ctx.lineTo(ln / 2, 0); ctx.stroke();
+      ctx.strokeStyle = L.adv ? '#e6f0ff' : '#e6ffe8'; ctx.lineWidth = rw * 0.8; ctx.beginPath(); ctx.moveTo(-ln / 2 + rw, 0); ctx.lineTo(ln / 2 - rw * 2, 0); ctx.stroke();
       ctx.strokeStyle = L.adv ? '#8a8c88' : '#243026'; ctx.lineWidth = rw * 2.2; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(ln / 2 - rw * 1.2, 0); ctx.lineTo(ln / 2 + rw * 0.6, 0); ctx.stroke(); ctx.restore(); }
     if (this.boatLight) halo(this.boatLight.x, this.boatLight.y, ppm * 4, [255, 190, 110], 0.25 * this.boatLight.a);
   }

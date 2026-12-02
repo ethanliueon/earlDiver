@@ -108,7 +108,7 @@ export function replacementPrice(P) {
 export const SUPPLIES = {
   necklace: { name: 'Glow stick', price: 370, max: 5, rarity: 'rare', /* (6.5.8) a step up: rare, the advanced one exotic */ desc: 'A chemical glow stick. Snap it and let it go: it hangs where you leave it, lighting the water 16 m round in warm amber for 2 min, and slowly sinks. The thing in the deep does not mind it. Used up once snapped.' }, // (5.17.1)
   // (6.0.1) the advanced glow stick: a separate stack (rare), whiter and twice the reach; one kind sits on the belt at a time
-  glowAdv: { name: 'Advanced glow stick', price: 1700, max: 3, rarity: 'exotic', desc: 'A heavier stick in a steel-capped tube. Snap it and let it go: it hangs where you leave it, lighting the water 32 m round in a pale, bone-white light for 3 min, and slowly sinks. The thing in the deep does not mind it. Used up once snapped.' },
+  glowAdv: { name: 'Advanced glow stick', price: 1700, max: 3, rarity: 'exotic', desc: 'A heavier stick in a steel-capped tube. Snap it and let it go: it hangs where you leave it, lighting the water 32 m round in a pale, cold light for 3 min, and slowly sinks. The thing in the deep does not mind it. Used up once snapped.' },
   film: { name: 'Film', price: 5, max: 5, needs: 'camera', desc: 'One exposure. The camera holds as many as it takes; spare film, up to 36, waits in the bag and loads at the surface.' }, // (6.5.1) like rounds: the camera's load and a spare stack
   // (7.11.4, PLAN_HEALTH) field medicine, used from the bag; each its own cooldown and carry limit by rarity, priced as minutes
   // of income where it is wanted (a bandage 10 min of the shallows, a field kit 20 min at 450 m, a surgeon's case an hour at 750 m)

@@ -376,7 +376,7 @@ export function sub7Art() {
 export const PROP = { PPM: 220, stick: [0.36, 0.8], lamp: [0.7, 0.9], recorder: [1.0, 1.3], marker: [0.8, 3.0], helm: [1.2, 1.0], timber: [2.4, 0.42], log: [0.6, 0.42], boots: [0.9, 0.56], spanner: [0.56, 0.2], float: [0.6, 0.74] };
 export function propArt(kind) {
   const P = PROP.PPM, [w, h] = PROP[kind];
-  return once('prop' + kind, w * P, h * P, (x) => { const r = rng(kind.length * 97 + kind.charCodeAt(0)), T = tubeOf(x), mx = w * P / 2, fy = h * P - 3;
+  return once('prop2' + kind, w * P, h * P, (x) => { const r = rng(kind.length * 97 + kind.charCodeAt(0)), T = tubeOf(x), mx = w * P / 2, fy = h * P - 3;
     if (kind === 'lamp') { for (const s of [-1, 0.2, 1]) T(mx + s * P * 0.06, fy - P * 0.2, mx + s * P * 0.2, fy, P * 0.03); // legs
       const g = x.createLinearGradient(mx - P * 0.16, 0, mx + P * 0.16, 0); g.addColorStop(0, '#6c6648'); g.addColorStop(0.4, '#4c4832'); g.addColorStop(1, '#1c1c14'); x.fillStyle = g; x.beginPath(); x.roundRect(mx - P * 0.16, fy - P * 0.36, P * 0.32, P * 0.17, 5); x.fill(); x.save(); x.clip(); rustOn(x, r, mx - P * 0.16, fy - P * 0.36, P * 0.32, P * 0.17, 16); x.restore();
       const g2 = x.createRadialGradient(mx, fy - P * 0.5, 1, mx, fy - P * 0.5, P * 0.16); g2.addColorStop(0, '#fffbe6'); g2.addColorStop(0.5, '#ecd9a0'); g2.addColorStop(1, '#a88c50'); x.fillStyle = g2; x.beginPath(); x.roundRect(mx - P * 0.11, fy - P * 0.64, P * 0.22, P * 0.28, 8); x.fill();
@@ -387,7 +387,7 @@ export function propArt(kind) {
       // them the stick: a sealed tube of pale cold light, brightest down its middle, its two ends crimped dark. Carried by the bail, so its top is the hand.
       const top = P * 0.2, bot = h * P - P * 0.05, capH = P * 0.07, R = P * 0.115;
       x.strokeStyle = '#1c1e1c'; x.lineWidth = 4.2; x.lineCap = 'round'; x.beginPath(); x.moveTo(mx - R * 0.9, top + 2); x.bezierCurveTo(mx - R * 1.25, top - P * 0.2, mx + R * 1.25, top - P * 0.2, mx + R * 0.9, top + 2); x.stroke(); x.strokeStyle = '#6c726a'; x.lineWidth = 2; x.stroke(); /* the bail */
-      { const tw = P * 0.055, ty0 = top + capH + P * 0.03, ty1 = bot - capH - P * 0.03, g = x.createLinearGradient(mx - tw, 0, mx + tw, 0); g.addColorStop(0, '#9fb9c0'); g.addColorStop(0.35, '#f4f6ee'); g.addColorStop(0.55, '#fbfbf4'); g.addColorStop(1, '#8aa4ac'); x.fillStyle = g; x.beginPath(); x.roundRect(mx - tw, ty0, tw * 2, ty1 - ty0, tw * 0.9); x.fill();
+      { const tw = P * 0.055, ty0 = top + capH + P * 0.03, ty1 = bot - capH - P * 0.03, g = x.createLinearGradient(mx - tw, 0, mx + tw, 0); g.addColorStop(0, '#3f78c8'); g.addColorStop(0.35, '#a8ccff'); g.addColorStop(0.55, '#d6e8ff'); g.addColorStop(1, '#2f62ae'); /* (8.8.2) the advanced stick's blue */ x.fillStyle = g; x.beginPath(); x.roundRect(mx - tw, ty0, tw * 2, ty1 - ty0, tw * 0.9); x.fill();
         x.fillStyle = 'rgba(255,255,255,0.8)'; x.fillRect(mx - tw * 0.35, ty0 + P * 0.03, tw * 0.3, (ty1 - ty0) - P * 0.06); /* the stick's own bright seam */
         for (const yy of [ty0, ty1 - P * 0.035]) { x.fillStyle = '#23282a'; x.fillRect(mx - tw * 0.8, yy, tw * 1.6, P * 0.035); } /* its crimped ends */
         x.fillStyle = 'rgba(120,150,160,0.35)'; x.beginPath(); x.ellipse(mx, ty0 + (ty1 - ty0) * 0.3, tw * 0.9, 3, 0, 0, TAU); x.fill(); } /* where the liquid stands in it */
