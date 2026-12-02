@@ -2404,6 +2404,7 @@ function revive(kind) {
 }
 function die(cause, kind = 'normal', declined = false) {
   if (g.mode !== 'play' || g.noDeath) return;
+  if (kind !== 'story' && kind !== 'quit' && profile && profile.story && profile.story.inCage > 0) { profile.story.inCage = 0; profile.story.caged = true; cause = 'Eaten'; kind = 'story'; declined = true; } /* (8.3.2) in Kade's cage the thing taking him IS the story's end: it was billed as an ordinary death (hospital, lost things, a revive offer) when it came before the script's nine seconds */
   g.storyDied = true; if (profile && profile.story) profile.story.stepDeaths = (profile.story.stepDeaths || 0) + 1; // (8.2.0) Victor Kade asks how many times
   if ((g.rebirthT || 0) > 0 && kind !== 'quit') return; // (5.16.0) the grace after a Rebirth
   if (kind !== 'quit' && g.earl.legends && g.earl.legends.has('rebirth') && powerReady('rebirth') && Math.random() < 0.5) { rebirth(kind); return; }

@@ -4228,7 +4228,7 @@ export class Renderer {
         ctx.save(); ctx.font = `500 ${fs}px ${HUDF}`; const w = ctx.measureText(m.text).width, left = hx > W * 0.5, d = Math.max(30, ppm * 1.2); let tx = left ? Math.max(150, hx - d - w) : Math.min(W - w - 150, hx + d); let ty = Math.max(fs + 70, hy - Math.max(30, ppm * 1.2));
         // (7.5.0, owner) every word written just above what it is about (him, the sub, the pet), with no line to it
         ctx.globalAlpha = a; { const lift = m.at === 'sub' ? ppm * 2.6 : m.at === 'pet' ? Math.max(18, ppm * ((o.len || 1) * 0.35 + 0.5)) : Math.max(26, ppm * 1.15);
-          tx = Math.min(W - w - 12, Math.max(12, hx - w / 2)); ty = Math.max(fs + 70, Sy(o.y) - lift - (row - 1) * (fs + 6)); }
+          ty = Math.max(fs + 70, Sy(o.y) - lift - (row - 1) * (fs + 6)); tx = Math.min(W - w - (ty < 150 ? 150 : 12) /* (8.3.2) clear of the depth and the radar: a line of Finn's ran under them */, Math.max(12, hx - w / 2)); }
         ctx.fillStyle = '#ece6d2'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(m.text, tx, ty); ctx.restore(); } }
     // (6.0.0) Earl's one line, after the sea gives him back from its jaws: written into the scene beside him like the
     // game's labels (no box, no bubble), a thin line curving up from his head to the words, which run on under them; it

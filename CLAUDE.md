@@ -322,6 +322,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   itself moves out onto the shelf (origins.js placesOf `shelf`), so thing, mark and visitor are at one spot. Never place
   by `floorAt(x)` twice on a wall: half a metre sideways is nine metres of depth. Anything parked beside a wall goes on
   the open-water side (the sub by the cage was inside the rock).
+- The story's deaths are named for what happened ("Pulled down", "Left for dead", "Robbed", "Eaten"), and any death in Kade's
+  cage is the story's (8.3.2). A plate never opens with nobody on it: alone, he says his word beside himself.
 - A story step that pays nothing shows no sum. What the story does to him (the robbery, the cage) is not billed
   (`die(c, 'story')`). Somebody's next line beside them replaces their last. The talk plate's line is fitted again when a
   first-seen face arrives.

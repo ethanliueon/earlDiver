@@ -1598,4 +1598,8 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   Finn's first round crossed the bell (he swam through the picture) and the mark stayed behind at his empty spot: his
   spots moved outside the frame and the mark follows whoever it is over. Margaret's ground slopes, so her spots keep a
   height over the sand.
-
+- Found by replaying both endings by screenshots: the story's deaths said "Attacked." (now "Pulled down", "Left for
+  dead", "Robbed", "Eaten"); a line of Finn's at the lip ran under the depth and the radar (say-lines keep clear of
+  them); the dark ending's cave opened a plate with nobody on it and one tab (he now says the word beside himself, the
+  thing kept off meanwhile); in Kade's cage the thing could take him before the script did, billed as an ordinary death
+  with a hospital bill (main.js die: in the cage any death is the story's).

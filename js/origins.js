@@ -141,7 +141,7 @@ export function originsTick(g, P, m, st, dt, A) {
       if (by && e.y > n.y + 0.4) { e.y = n.y + 0.4; e.vy = Math.min(e.vy || 0, n.vy); } // near him, nobody goes down faster than he does
       if (n.y >= 45 && !st.ossHit) { st.ossHit = { t: 0, with: by && e.y > 20 }; st.thingOn = true; if (st.ossHit.with) A.say("What's that?", n); if (ent) { ent.x = n.x + 30; ent.y = n.y + 420; } g.radarRipple = { t: 0 }; }
       if (st.ossHit) { const H = st.ossHit; H.t += dt; if (ent) { const k = Math.min(1, H.t / 2.6), tx = H.with ? e.x : n.x, ty = H.with ? e.y : n.y; ent.x += (tx - ent.x) * Math.min(1, dt * 3 * (0.4 + k)); ent.y += (ty - ent.y) * Math.min(1, dt * 3 * (0.4 + k)); }
-        if (H.t > 2.7) { st.followed = !!H.with; st.ossieGone = true; st.ossHit = null; g.logFall = null; if (ent) ent.placeFar(me, 1400); if (st.followed) A.die('Attacked'); else { for (const c of g.fauna.list) if (!c.squid && Math.hypot(c.x - e.x, c.y - e.y) < 60) { c.fleeT = 6; c.vy = -2.5; } } A.save(); } } }
+        if (H.t > 2.7) { st.followed = !!H.with; st.ossieGone = true; st.ossHit = null; g.logFall = null; if (ent) ent.placeFar(me, 1400); if (st.followed) A.die('Pulled down'); else { for (const c of g.fauna.list) if (!c.squid && Math.hypot(c.x - e.x, c.y - e.y) < 60) { c.fleeT = 6; c.vy = -2.5; } } A.save(); } } }
   }
   // Kade's lamp: squid come to it
   if (ev === 'lampPack' && !st.lampPack && near('slope300', 34)) { st.lampPack = true; wave(g, PL.slope300, 7); }
@@ -169,18 +169,18 @@ export function originsTick(g, P, m, st, dt, A) {
   // the ambush, past the Shoals
   if (ev === 'ambush' && !st.ambushed) { if (!st.ambT && me.x < PL.barge.x - 50) { st.ambT = 0.01; const dir = -1; for (const [id, dx, dy] of [['ellis', 9, 0], ['c1', 12, 2.5], ['c2', 12, -2.2]]) npc(g, id, { kind: id === 'ellis' ? 'ellis' : 'crew', x: me.x + dir * 36, y: me.y + dy + 8, lamp: true, sp: 3, set: { tx: me.x + dir * dx, ty: me.y + dy } }); g.subAmb = { x: me.x + dir * 30, y: me.y + 9, t: 0 }; }
     if (st.ambT) { st.ambT += dt; const n = npc(g, 'ellis'); if (st.ambT > 0.02 && !st.ambTalk && n && Math.hypot(n.x - me.x, n.y - me.y) < 11) { st.ambTalk = true; A.talk(SCENES.ambush, () => { const gone = () => { for (const id of ['ellis', 'c1', 'c2']) npcGone(g, id); g.subAmb = null; };
-      if (st.sold) { A.cash(10000000); st.ambushed = true; gone(); A.save(); } else { A.say(SCENES.ambushNo[0][1], n); setTimeout(() => { st.ambushed = true; gone(); A.die('Attacked'); A.save(); }, 1800); } }); } } }
+      if (st.sold) { A.cash(10000000); st.ambushed = true; gone(); A.save(); } else { A.say(SCENES.ambushNo[0][1], n); setTimeout(() => { st.ambushed = true; gone(); A.die('Left for dead'); A.save(); }, 1800); } }); } } }
   // the cave, if he refused: Ellis has been saying the wrong word for an hour
   if (ev === 'caveGood' && !st.robbed && near('cave') && !st.caveT) { st.caveT = 1; npc(g, 'ellis', { kind: 'ellis', x: PL.cave.x - 4, y: PL.cave.y + 1, lamp: true, set: { hold: true } });
-    A.talk(SCENES.caveGood, () => { st.stone = true; A.gain('stone'); setTimeout(() => A.talk(SCENES.caveRob, () => { st.stone = false; st.robbed = true; npcGone(g, 'ellis'); A.die('Attacked'); A.save(); }), 2600); }); }
+    A.talk(SCENES.caveGood, () => { st.stone = true; A.gain('stone'); setTimeout(() => A.talk(SCENES.caveRob, () => { st.stone = false; st.robbed = true; npcGone(g, 'ellis'); A.die('Robbed'); A.save(); }), 2600); }); }
   // the cage, if he sold it
   if (ev === 'cageMargaret' && !st.cageDropped) { st.cageT = st.cageT || 0.01; const n = npc(g, 'margaret', { kind: 'margaret', x: PL.cage.x, y: PL.cage.y, set: { hold: true, x: PL.cage.x, y: PL.cage.y + (st.cageFall || 0) } });
     if (near('cage') && !st.cageTalk) { st.cageTalk = true; A.talk(SCENES.cage, () => { st.cageGo = true; }); }
     if (st.cageGo) { st.cageFall = (st.cageFall || 0) + dt * (4 + (st.cageFall || 0) * 1.4); if (st.cageFall > 160) { st.cageDropped = true; st.margaretGone = true; st.cageFall = 0; st.cageGo = false; npcGone(g, 'margaret'); A.save(); } } }
   if (ev === 'caveDark' && !st.caged) {
-    if (near('cave') && !st.caveT) { st.caveT = 1; A.talk(SCENES.caveDark, () => { st.stone = true; A.gain('stone'); setTimeout(() => A.talk(SCENES.betrayed, () => { st.stone = false; st.inCage = 0.01; e.inSub = false; e.x = PL.cage.x; e.y = PL.cage.y; e.vx = e.vy = 0; if (ent) { ent.placeFar(e, 480); ent.marked = true; ent.attn = 1; } A.save(); }), 2600); }); }
+    if (near('cave') && !st.caveT) { st.caveT = 1; if (ent) ent.placeFar(e, 1200); /* the thing keeps off while the cave's moment plays: it took him here before the cage could */ A.say(SCENES.caveDark[0][1], e); /* (8.3.2) alone in the cave he says the word beside himself: a plate with nobody on it and one tab read as broken */ setTimeout(() => { st.stone = true; A.gain('stone'); setTimeout(() => A.talk(SCENES.betrayed, () => { st.stone = false; st.inCage = 0.01; e.inSub = false; e.x = PL.cage.x; e.y = PL.cage.y; e.vx = e.vy = 0; if (ent) { ent.placeFar(e, 480); ent.marked = true; ent.attn = 1; } A.save(); }), 2600); }, 2200); }
     if (st.inCage) { st.inCage += dt; e.x = clamp(e.x, PL.cage.x - 1.2, PL.cage.x + 1.2); e.y = clamp(e.y, PL.cage.y - 1.3, PL.cage.y + 1.3); if (ent) { ent.x += (e.x - ent.x) * Math.min(1, dt * 0.5); ent.y += (e.y - ent.y) * Math.min(1, dt * 0.5); }
-      if (st.inCage > 9) { st.inCage = 0; st.caged = true; if (ent) ent.placeFar(e, 1500); A.die('Attacked'); A.save(); } } }
+      if (st.inCage > 9) { st.inCage = 0; st.caged = true; if (ent) ent.placeFar(e, 1500); A.die('Eaten'); A.save(); } } }
 }
 // (8.3.1, owner: "they kind of stand out a bit too much... less bright, less defined") a story picture seen through the water
 // it is in: the same veil the reef's pieces and the animals get (render.js veilFor), a little thicker because these were
