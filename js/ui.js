@@ -2069,8 +2069,9 @@ export class UI {
     const dress = () => { const w = bx.offsetWidth, h = bx.offsetHeight; if (!w) return; const key = w + 'x' + h + (o.danger ? 'r' : ''); if (this.tkWH !== key) { this.tkWH = key; talkFrame(el.querySelector('.tk-bg'), w, h, !!o.danger); } for (const b of [A, B, C]) if (!b.hidden && b.offsetWidth) b.style.backgroundImage = `url(${talkTab(b.offsetWidth, b.offsetHeight, b.dataset.red ? 'red' : '')})`; if (nameEl.offsetWidth) nameEl.style.backgroundImage = `url(${talkTab(nameEl.offsetWidth, nameEl.offsetHeight, o.danger ? 'namered' : 'name')})`; }; /* (8.3.1) the plate and the tabs are painted to their size */
     const lay = () => { p.innerHTML = line.split('').map((c) => `<span class="ch">${c === ' ' ? ' ' : c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(''); return p.querySelectorAll('.ch'); };
     const type = () => { clearInterval(this.stT); i = 0; p.style.opacity = 1; buttons(); const L = lay(); this.stT = setInterval(() => { for (let n = 0; n < 2 && i < L.length; n++) L[i++].classList.add('on'); if (i >= L.length) clearInterval(this.stT); }, 22); };
-    const next = () => { if (k >= lines.length - 1) { if (plain) A.onclick(); return; } k++; line = lines[k]; p.style.transition = 'opacity 0.25s'; p.style.opacity = 0; setTimeout(type, 260); };
-    const tap = () => { if (i < line.length) { clearInterval(this.stT); p.querySelectorAll('.ch').forEach((c) => c.classList.add('on')); i = line.length; } else next(); };
+    const next = () => { if (k >= lines.length - 1) { if (plain) A.onclick(); return; } k++; line = lines[k]; fading = true; p.style.transition = 'opacity 0.25s'; p.style.opacity = 0; clearTimeout(this.stN); this.stN = setTimeout(() => { fading = false; type(); }, 260); }; /* (8.3.8) the page's turn is this plate's own timer, dropped when the plate closes: two quick taps let an old plate's page land on the next speaker's plate and hide the replies, and the talk could not go on */
+    let fading = false;
+    const tap = () => { if (fading) return; if (i < line.length) { clearInterval(this.stT); p.querySelectorAll('.ch').forEach((c) => c.classList.add('on')); i = line.length; } else next(); };
     cont.onclick = tap; el.onclick = (ev) => { if (ev.target.closest('button')) return; tap(); }; /* anywhere on the screen, not only on the box */
     type();
   }

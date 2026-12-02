@@ -166,7 +166,7 @@ function paint(ctx, X, Y, m) {
   tube(-2.5, cy - r, -2.5, cy - r - 4.5, 0.12, [96, 96, 88]); tube(-3.2, cy - r - 3.6, -1.8, cy - r - 3.6, 0.08, [96, 96, 88]);
 }
 
-export function drawStation(ctx, X, Y, m, t, lit) {
+export function drawStation(ctx, X, Y, m, t, lit, who) {
   const top = -STATION_TOP, cy = top - 1.9, r = 1.6;
   // the still parts, painted once at this scale
   const key = Math.round(m * 4) / 4;
@@ -190,6 +190,20 @@ export function drawStation(ctx, X, Y, m, t, lit) {
   { const g = ctx.createRadialGradient(X(-0.35), Y(cy - 0.35), 0.1 * m, X(0), Y(cy), 1.12 * m);
     g.addColorStop(0, lit ? 'rgba(206,178,124,0.8)' : 'rgba(40,46,40,0.9)'); g.addColorStop(1, lit ? 'rgba(96,74,44,0.9)' : 'rgba(16,20,16,0.95)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X(0), Y(cy), 1.12 * m, 0, TAU); ctx.fill();
+    // (8.3.8, owner: "Kade behind the Station's glass") the man at the viewport, seen from the chest up against the room's
+    // lamp: black coat, grey cropped head, the light catching one side of him. `who` = { x (m from the glass's middle),
+    // face (-1, 0 front, 1), bob }: he stands and watches, turns his head after the diver, walks off into the room, comes back.
+    if (who && lit) { ctx.save(); ctx.beginPath(); ctx.arc(X(0), Y(cy), 1.1 * m, 0, TAU); ctx.clip(); const bx = who.x, f = who.face || 0, by = cy - 0.16 + (who.bob || 0), px = (dx) => X(bx + dx), py = (dy) => Y(by + dy);
+      ctx.fillStyle = '#101113'; ctx.beginPath(); ctx.moveTo(px(-0.62), py(1.3)); ctx.bezierCurveTo(px(-0.62), py(0.62), px(-0.5), py(0.4), px(-0.17), py(0.3)); ctx.lineTo(px(-0.1), py(0.16)); ctx.lineTo(px(0.1), py(0.16)); ctx.lineTo(px(0.17), py(0.3)); ctx.bezierCurveTo(px(0.5), py(0.4), px(0.62), py(0.62), px(0.62), py(1.3)); ctx.closePath(); ctx.fill(); /* shoulders and chest: one sloping to the arm behind his back */
+      ctx.strokeStyle = 'rgba(232,196,136,0.42)'; ctx.lineWidth = Math.max(1, 0.03 * m); ctx.beginPath(); ctx.moveTo(px(-0.6), py(1.0)); ctx.bezierCurveTo(px(-0.6), py(0.62), px(-0.48), py(0.42), px(-0.18), py(0.31)); ctx.stroke(); /* the lamp along his far shoulder */
+      ctx.fillStyle = '#2a2c30'; ctx.beginPath(); ctx.moveTo(px(-0.13), py(0.3)); ctx.lineTo(px(f * 0.03), py(0.52)); ctx.lineTo(px(0.13), py(0.3)); ctx.lineTo(px(0.09), py(0.2)); ctx.lineTo(px(-0.09), py(0.2)); ctx.closePath(); ctx.fill(); /* the collar's opening */
+      const hx = f * 0.035, hy = -0.08; ctx.fillStyle = '#4a3c2e'; ctx.fillRect(px(-0.075), py(0.02), 0.15 * m, 0.2 * m); /* neck, in shadow */
+      ctx.fillStyle = '#6a5744'; ctx.beginPath(); ctx.ellipse(px(hx), py(hy), 0.17 * m, 0.215 * m, 0, 0, TAU); ctx.fill();
+      if (f) { ctx.beginPath(); ctx.moveTo(px(hx + f * 0.15), py(hy - 0.06)); ctx.lineTo(px(hx + f * 0.225), py(hy + 0.035)); ctx.lineTo(px(hx + f * 0.16), py(hy + 0.07)); ctx.lineTo(px(hx + f * 0.17), py(hy + 0.16)); ctx.lineTo(px(hx + f * 0.06), py(hy + 0.21)); ctx.closePath(); ctx.fill(); } /* turned: brow, nose and chin in profile */
+      ctx.fillStyle = 'rgba(14,12,10,0.5)'; ctx.beginPath(); ctx.ellipse(px(hx + (f || 0.3) * 0.07), py(hy + 0.04), 0.13 * m, 0.19 * m, 0, 0, TAU); ctx.fill(); /* his face is toward the dark water: in shade */
+      ctx.fillStyle = '#8c887e'; ctx.beginPath(); ctx.ellipse(px(hx - f * 0.03), py(hy - 0.075), 0.175 * m, 0.16 * m, 0, Math.PI * (1 - (f > 0 ? 0.12 : 0)), TAU + Math.PI * (f < 0 ? 0.12 : 0)); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(20,18,16,0.35)'; ctx.beginPath(); ctx.ellipse(px(hx - f * 0.03 + 0.03), py(hy - 0.07), 0.15 * m, 0.13 * m, 0, Math.PI, TAU); ctx.fill(); /* the grey crop, darker away from the lamp */
+      ctx.strokeStyle = 'rgba(240,210,150,0.5)'; ctx.lineWidth = Math.max(1, 0.022 * m); ctx.beginPath(); ctx.ellipse(px(hx), py(hy), 0.17 * m, 0.215 * m, 0, Math.PI * 0.85, Math.PI * 1.45); ctx.stroke(); /* the lamp's edge round the back of his head */
+      ctx.restore(); }
     ctx.strokeStyle = 'rgba(40,34,24,0.7)'; ctx.lineWidth = Math.max(1, 0.06 * m); ctx.beginPath(); ctx.moveTo(X(-1.12), Y(cy)); ctx.lineTo(X(1.12), Y(cy)); ctx.moveTo(X(0), Y(cy - 1.12)); ctx.lineTo(X(0), Y(cy + 1.12)); ctx.stroke();
     ctx.strokeStyle = 'rgba(240,226,190,0.3)'; ctx.lineWidth = Math.max(1, 0.08 * m); ctx.beginPath(); ctx.arc(X(0), Y(cy), 0.85 * m, Math.PI * 1.08, Math.PI * 1.42); ctx.stroke(); }
   // the docking lamp, and the mast's lamp: dim amber, swelling slowly, never blinking

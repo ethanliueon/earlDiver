@@ -1633,3 +1633,10 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - The dry walk had `gear.walk` fed the stride's phase where it wants the stride's strength, which is why it never
   looked right. Margaret lay flat in the cage because her round kept sending her to her pots at the hut (`noRound`).
 - The hose was one fixed curve ending beside his waist.
+
+## 8.3.8: routines for everybody; the talk plate's page-turn race
+- Owner: "nobody should just float in one spot". Dave, Kade (behind the glass), the Station's watch, the Academy's
+  students and the crab all have something to do now.
+- The refuse-ending replay stopped at the radio with June's plate showing the Listener's last line and no replies: the
+  old plate's 260 ms page turn fired after the next plate had opened. The turn is now the plate's own timer and taps are
+  ignored while a page is turning.

@@ -366,6 +366,13 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   (always outside its frame), Margaret at her pots and slate, Pryce along the deck's glass; a few metres at most, hands
   busy at the working spots (earl_draw.js takes `gear.armPose`). When he comes within 6.5 m they come back to their
   spot, turn to him and lift a hand. The mark goes about with them.
+- **Nobody floats in one spot** (8.3.8, owner): Dave has a body and a round outside his airlock (never past his terrace's
+  lip); Kade stands at the Station's big viewport, turns his head after the diver, walks off into the room and comes back
+  (station_draw.js `who`, `g.kadeWin`); two of the crew swim a watch round the Station (`n.patrol`); the Academy's
+  students work in its domes and walk between their spots (`n.round` about `n.home`, drawn a little faint for the
+  glass); the crab now and then lifts its helmet and walks it a hand along the ledge, and pulls its eyes in if rushed.
+- **A plate's page turn is its own timer** (8.3.8): two quick taps on a plate's second-to-last page let its last page
+  land on the next speaker's plate and hide the replies (found by the replay, made likelier by two-plate lines).
 - **A talk holds the sea** (8.3.2): animals, dangers and his air stand still (`g.frozen`, lessonHold) while people, water
   and snow go on; the view comes in an eighth and leans halfway to the speaker, the pair lifted clear of the plate
   (render.js talkK).
