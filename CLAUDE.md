@@ -354,7 +354,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   first-seen face arrives.
 - **Every story diver is their own person** (origins.js LOOKS): height, build, suit colours from the cast sheet, face in
   a glass helmet, own cylinders and fins; several of a kind differ; one who waits stands upright. Only Kade wears black.
-- The marks over people are the game's red "!" (a job) and a grey "?" (waiting), drawn by drawOrigins.
+- **The marks over people are the sign itself, as a thing** (8.6.2, owner: "don't make it a circle... part of the world...
+  closer... a bit bigger"): a red "!" (a job) or a grey "?" (waiting) cut out and painted, 0.62 m tall, its foot a hand
+  above the head, turning a little; no disc and no light of its own (drawOrigins). The HUD's red "!" badge is unchanged.
 - **The story has its own panels, never the menu's olive plate** (8.3.0-8.3.1, owner; reference Vampire's Fall): a talk
   is a dark see-through plate across the foot of the screen, painted to its size (ui.js talkFrame: dry-brushed board, one
   bone line laid by hand whose weight swells and thins and is worn through in a few long stretches, corners cut by eye

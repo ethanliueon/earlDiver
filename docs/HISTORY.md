@@ -1683,3 +1683,8 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - The stone was a toast reading "???". Owner, with a photograph of two fish ear stones: "here's a reference image for
   the hearstone". It is one of those now.
 - The cave was black water with an empty talk plate: the weakest moment left in the ending.
+
+## 8.6.2: the story's marks are things, not discs
+- Owner, with the crab's "!" circled: "don't make it a circle. Make it part of the world... a thing hanging above their
+  head... it's a bit too far from their head... a bit bigger". They were the HUD's red disc with "!" and a grey disc with
+  "?", 0.24 m across, 0.8 m over the head.
