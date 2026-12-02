@@ -228,12 +228,20 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   (species.js isDecor), never caught or in the journal. Each water has baked scenery pieces and a foreground at the
   screen's foot (tools/bake_reef.cjs ZONES, js/reef.js; reef, cold, slope, deep, vent, abyss), never hiding him. The
   seabed's material changes with steepness; the abyssal plain is strewn with nodules (7.9.24, 7.33.0).
-- **The ground is a body** (8.7.1, owner: "avoid the floating sea floors... gradient dissolving into the water";
-  render.js drawFloor): its fill stays rock below (it went on to three quarters black, the water's own darkness, so only
-  the lit top strip of a ledge showed); its light lies in a skin that follows every surface, a cliff's face as much as
-  a ledge's top, gone by 14 m in; its inside is bedded (beds a metre or two thick, dipping a little, broken, short
-  joints between them), pinned to the world and baked with the floor. Still to come: the cliffs' faces as painted
-  pieces (a cliff is one height per metre, so its face is a ruled line until then) and every ledge a wedge out of the wall.
+- **The rock is never a void** (8.8.0, owner: "the rock should not be a void... like a real rock face"; render.js
+  drawFloor, groundDark): the ground's inside is in shade but stays rock, its beds and joints showing (from 7.9.1 it
+  fell to near-black a few metres in, "the ground is not seen into", his call then; and its fill faded to the water's
+  own darkness, so a ledge read as a slab on nothing). Its light lies in a skin along every surface.
+- **The cliffs' faces are painted pieces** (8.8.0, owner; tools/bake_cliff.cjs, assets/cliff, js/cliff.js). The ground
+  is one height per metre, so a cliff's own edge is a ruled line: 12 m lengths of face are laid along every steep run
+  (more than 2.5 m down a metre, 5 m or more), turned to its lean, and a **lip** (the nose of a ledge: thick at the wall,
+  thinning outward, its underside in shadow) wherever flatter ground breaks over into one. Three kinds of rock by the
+  depth of the cliff's top, one kind per cliff, from the owner's three photographs: old reef to 230 m (knobbed, plates
+  shelving out), columns to 1,600 m (broken off at different heights), flutes below (long upright grooves, blunt
+  plates). Painted in greys and laid in the floor's colour for the depth; baked into the floor's picture, so they cost
+  nothing per frame. They stand out past the ground's edge by up to about a metre and are scenery: he passes in front.
+  Rules learnt: a plate drawn to a point is a thorn; lumps shaded as balls read as bubbles; a ruled step reads as a
+  drawing-office block (knock the corners off, let every edge wander). Run the bake after changing its painter.
 - **The whale fall** (7.36.0): the owner's skeleton kept, painted in detail and baked (assets/whalefall.webp,
   tools/bake_whalefall.cjs): weathered bone, worms, mats, small life for scale, enriched ooze round it; lying on the plain;
   spine sloping from the shoulders, ribs and spines tapering and leaning back, the tail on the ooze; no glow.

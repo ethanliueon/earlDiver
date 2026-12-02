@@ -5,6 +5,7 @@
 import { eyePicture } from './hud.js';
 import { bioPattern, bioLevels, bioStartle, startleAt } from './biolight.js'; // (7.9.18)
 import { drawOrigins } from './origins.js'; // (8.2.0)
+import { drawCliffs } from './cliff.js'; // (8.8.0)
 import { X0 as SEA_X0 } from './mapx.js';
 import { UPRIGHT, STAND } from './fauna.js';
 import { clamp, lerp, smoothstep, sampleTable, rgbStr, TAU, fbm1, hexToRgb, mixRgb, EARL_SIZE } from './util.js';
@@ -3042,7 +3043,7 @@ export class Renderer {
     const midD = V ? V.midD : g.world.floorAt(this.cam.x);
     const fg = ctx.createLinearGradient(0, Sy(midD - 6), 0, Sy(midD + 30));
     const c = midD > AREA2.ice - 1500 ? [78, 102, 112] : sampleTable(FLOOR_COL, midD); /* (7.9.7, owner) nearly clear: dark glass, not white */ /* (7.8.0, owner) the second sea's floor is ice VI: pale, glassy */
-    fg.addColorStop(0, rgbStr(c)); fg.addColorStop(0.15, rgbStr(mixRgb(c, [40, 36, 30], 0.35))); fg.addColorStop(1, rgbStr(mixRgb(c, [14, 15, 15], 0.6))); /* (8.8.0) it stays rock below: it went on to three quarters black, the water's own darkness */
+    fg.addColorStop(0, rgbStr(c)); fg.addColorStop(0.15, rgbStr(mixRgb(c, [40, 36, 30], 0.35))); fg.addColorStop(1, rgbStr(mixRgb(c, [30, 30, 28], 0.4))); /* (8.8.0, owner: "the rock should not be a void") it stays rock right down: it went on to three quarters black, the water's own darkness */
     ctx.fillStyle = fg; ctx.fill();
     // grain texture
     ctx.save(); ctx.clip();
@@ -3055,7 +3056,7 @@ export class Renderer {
       const deepK = smoothstep(40, 500, midD), lit = mixRgb(c, [176, 176, 160], 0.3);
       for (const [wM, al] of [[14, 0.07], [8, 0.08], [4, 0.08], [1.8, 0.06]]) skin(wM, lit, al * (0.55 + 0.45 * deepK)); /* four widths laid over one another: brightest at the surface, gone by 13 m in */
       const yT = (V ? V.y0 : camY - H / ppm / 2) - 2, yB = (V ? V.y1 : camY + H / ppm / 2) + 2, hsh = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
-      const bedA = 0.1 + 0.1 * deepK; ctx.lineCap = 'round';
+      const bedA = 0.16 + 0.1 * deepK; ctx.lineCap = 'round';
       for (let bi = Math.floor(yT / 1.5); bi * 1.5 < yB; bi++) { const wy = bi * 1.5 + (hsh(bi) - 0.5) * 0.9, dip = (hsh(bi + 0.5) - 0.5) * 0.02; if (wy < 0.5) continue;
         let pen = false; ctx.beginPath(); for (let wx = Math.floor(x0 / 1.5) * 1.5; wx <= x1 + 1.5; wx += 1.5) { const on = hsh(bi * 7.3 + Math.floor(wx / 6) * 3.1) > 0.3, yy = wy + (wx - x0) * dip + Math.sin(wx * 0.07 + bi * 1.9) * 0.25 + Math.sin(wx * 0.017 + bi) * 0.7; if (on) { if (pen) ctx.lineTo(S(wx), Sy(yy)); else { ctx.moveTo(S(wx), Sy(yy)); pen = true; } } else pen = false; }
         ctx.strokeStyle = `rgba(6,7,7,${bedA.toFixed(3)})`; ctx.lineWidth = Math.max(1, ppm * (0.035 + 0.05 * hsh(bi + 9))); ctx.stroke(); ctx.save(); ctx.translate(0, Math.max(1, ppm * 0.05)); ctx.strokeStyle = `rgba(214,212,196,${(bedA * 0.3).toFixed(3)})`; ctx.lineWidth = Math.max(0.8, ppm * 0.02); ctx.stroke(); ctx.restore(); /* each bed's parting: a dark line, and the lit edge of the bed under it */
@@ -3165,9 +3166,11 @@ export class Renderer {
     if (x0 < SEA_X0 + 12) this.paintCliff(g, ctx, S, Sy, ppm, x0, x1, W, H); // (7.9.20, owner) the west headland, painted last so the seabed's shading never dims the sunlit stone
     if (V) this.groundDark(g, ctx, S, Sy, ppm, x0, x1, step, W, H);
     ctx.restore();
+    // (8.8.0, owner) the cliffs' painted faces and the ledges' noses, over the ground and out past its ruled edge (baked with it)
+    if (!drawCliffs(ctx, g.world, S, Sy, ppm, x0, x1, c, () => { if (this.floorCache) this.floorCache.ppm = 0; }) && this.floorCache) this.cliffWait = true;
     // lit edge
     ctx.strokeStyle = 'rgba(255,250,235,0.16)'; ctx.lineWidth = Math.max(1, ppm * 0.06);
-    ctx.beginPath(); for (let x = x0; x <= x1 + step; x += step) ctx.lineTo(S(x), Sy(g.world.floorAt(x)) + 1); ctx.stroke();
+    ctx.beginPath(); { let pen = false; for (let x = x0; x <= x1 + step; x += step) { const fy = g.world.floorAt(x), steep = Math.abs(g.world.floorAt(x + 0.5) - fy) > 1.25; if (steep) { pen = false; continue; } if (pen) ctx.lineTo(S(x), Sy(fy) + 1); else { ctx.moveTo(S(x), Sy(fy) + 1); pen = true; } } } ctx.stroke(); /* (8.8.0) not down a cliff: there the painted face is the edge, and this drew the old ruled line through it */
   }
 
   // (7.9.3, owner) the Lighthouse's (and Pharos Heart's) turning beams as one smooth picture: brightness across each beam
@@ -3211,7 +3214,7 @@ export class Renderer {
     // the ice of the second sea's floor (and its last walls) is the mush's: no dark there
     const A = AREA2; if (x1 > A.drop2 && x0 < A.cliff - 470) { d.globalCompositeOperation = 'destination-out'; const ya = Sy(A.ice - 30); if (ya < H) { const gr = d.createLinearGradient(0, ya, 0, Sy(A.ice - 10)); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); d.fillStyle = gr; d.fillRect(S(A.drop2 + 4), ya, S(A.cliff - 470) - S(A.drop2 + 4), H - ya); } d.globalCompositeOperation = 'source-over'; }
     if (x0 < SEA_X0 + 14) { d.globalCompositeOperation = 'destination-out'; d.globalAlpha = 1; d.beginPath(); d.moveTo(S(SEA_X0 - 90), Sy(-20)); for (let y = -20; y <= 40; y += 0.5) d.lineTo(S(cliffEdgeX(y) - 1.2), Sy(y)); d.lineTo(S(SEA_X0 - 90), Sy(40)); d.closePath(); d.fill(); d.globalCompositeOperation = 'source-over'; } // (7.9.20) the headland is seen face-on, not cut through: no dark inside it
-    ctx.save(); ctx.globalAlpha = 1; ctx.imageSmoothingQuality = 'low'; ctx.drawImage(D, 0, 0, dw * 2, dh * 2); ctx.restore(); // (7.9.3, owner) fully dark: a light on it must not lift it to muddy brown
+    ctx.save(); ctx.globalAlpha = 0.42; ctx.imageSmoothingQuality = 'low'; ctx.drawImage(D, 0, 0, dw * 2, dh * 2); ctx.restore(); // (8.8.0, owner: "the rock should not be a void") the inside is in shade, never black: its beds and joints still show. (It was fully dark from 7.9.1-7.9.3, his own call then: "the ground is not seen into")
   }
   // (7.8.1, owner) the seabed on the second sea's wall, by the depth of each band of it: its colour from the same table
   // as the first sea's floor, then the painted textures (assets/textures/seabed*.png) multiplied over it in thin bands,

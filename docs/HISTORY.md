@@ -1712,3 +1712,12 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - Owner: "we should use advanced glow sticks for this because they glow blue instead of this amber color, which looks a
   bit too cozy... a pseudo advanced glow stick, except maybe like 1/10 that's powerful". It was an oil hurricane lantern
   with a warm flame, lighting 8 m. (The advanced stick's light in the game is a cold bone white, not blue.)
+
+## 8.8.0: the cliffs' faces, and rock that is not a void
+- Owner: "paint the cliff faces as pieces, as a PNG... make every ledge out of the wall"; three photographs (a sea cliff
+  of columns with a hard cap over a worn-back foot; a diver between two reef walls, lumpy against the blue; a drop-off
+  with pale silt on its lip and long flutes down a sheer dark face). Then, of the dark inside: "I'm not super sure if
+  we should have the fade outs in the parts unseen like Terraria style that we currently have now... the rock should
+  not be a void". That dark was groundDark (7.9.1-7.9.3, "the ground is not seen into... fully dark"): now 42 % shade.
+- The pieces are webp like the reef's (PNG would be about 5 MB for 21 pictures; these are 0.3 MB).
+- Three passes on the painting before any went in the game (thorns, bubbles, ruled blocks: see the rules above).
