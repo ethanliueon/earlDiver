@@ -345,8 +345,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   its ledge has a red "!" and gives him its helmet ("Take the house. I'll ride."); worn, its eyes come up behind the bonnet.
 - **Not built yet** (docs/BACKLOG.md): chart marks from people, the map opening with the story, rooms inside the Station
   and the Academy, the Station crew's banded helmets, Kade's fleet as boats of different makes (they are six of the
-  Station's No. 7 now), second faces for Ellis, June and Pryce (the owner's sheet is in hand; held until the portraits'
-  style is settled).
+  Station's No. 7 now), second faces for Ellis, June and Pryce.
 - A level-up never shows over a talk or a card. A speaker with no painting gets the empty plate, never the last face.
 - **The story's places are painted pictures** (8.2.1; js/origins_art.js, each painted once and kept): Margaret's hut is a
   spherical pod in a cradle on skids (the owner's photograph: belt band, round door with a lever, bolted porthole, lamps
@@ -397,13 +396,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   wooden handle, rust run down from the slit. **What a character wrote is written**, in pencil strokes from a small
   alphabet (ui.js HAND, handWrite), every letter a little different: the one exception to the one font. A handwriting
   font stays out.
-- **The cast was repainted rougher** (8.3.1, owner: the first were "too photogenic"; docs/CAST_PROMPTS.md): the sheets
-  are in tools/people_src, cut by tools/cut_people2.py (assets/people/raw2) and finished by tools/finish_people.py
-  (the portrait sheen pressed down, rosy skin made sallow, the sea in the shadows, Ossie's oilskin ochre, hair cleaned
-  of the sheet's grey). Never just darken a
-  portrait: a strong grade read as static and killed the faces. Ossie and the crab have portraits; June's mother, a
-  Station diver, a Hunter, a student and a second Dave are cut and waiting (dave2.png is not used: Dave keeps his own
-  drawing until the owner says).
+- **The cast's portraits** are the owner's pictures, prepared per person (8.9.0, see "The cast's portraits" below;
+  the sheets of 8.3.1 and their finishing are in docs/HISTORY.md). Never just darken a portrait: a strong grade read as
+  static and killed the faces. dave2.png is not used: Dave keeps his own drawing until the owner says.
 - **Story pictures are seen through the water** (8.3.1; origins.js sea): each underwater picture gets the reef's depth
   veil (render.js veilFor), a little thicker, kept per depth band; their lamps are at 85 %. Nothing in the story is drawn
   at full contrast at depth.
@@ -436,8 +431,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   **Red means danger and nothing else**: a reply that cannot be taken back is a blood-red tab (story.js `'red'`), and
   when somebody threatens him the plate's line turns rust-red and its board a shade of blood (a beat's `'r'`, or
   Kade's second face). The words stay bone and the busts are never tinted.
-- **People change** (8.3.3, owner): Margaret, Finn and Kade were repainted a third time (tools/people_src/cast3_*.webp,
-  tools/cut_people3.py) as three clearly different people, each with a second face (`_b`): Finn grins until the lip at
+- **People change** (8.3.3, owner): Margaret, Finn and Kade are three clearly different people, each with a second face (`_b`): Finn grins until the lip at
   1,000 m and is frightened after; Kade's smile goes on his marked lines; Margaret's eyes drop on hers (a beat's second
   argument `'b'`, main.js converse). A change of face starts a new plate.
 - **Death words** (8.3.3, owner): "Drowned at 4 m." whatever the pressure; the thing's kill is not named at all, only
@@ -461,6 +455,23 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **Status effects are on the health bar only** (hud_plate.js statusFx; no words or symbols): poison green with bubbles
   rising, bleeding dark with drops falling from it, stunned greyed with a dull band crossing it, dragged with streaks
   pulled along it.
+
+### The cast's portraits (8.9.0, owner; tools/portraits, tools/people_src/cast4)
+- **Every portrait is the owner's own picture, prepared one person at a time** (`python3 tools/portraits/all.py`
+  writes assets/people; a recipe per person in all.py R, the head's outline drawn by hand in heads.py). It replaces the
+  sheets of 8.3.1 and 8.3.3. The crab keeps the game's picture. What each recipe does: cuts the paper away (wisps of
+  hair become thin dark wisps, never a pale rim), lifts the face to the old portraits' brightness (lit skin about half
+  again brighter than the source) by scaling the light, never by a flat grade, takes the pink out of skin, brings
+  cloth into the palette (Kade black, lab coats bone, Ossie's oilskin a dull ochre) and quiets its mottle.
+- Rules learnt: one curve for everybody washes somebody out (measure each person); a colour pulled on cloth leaks onto
+  a neck unless flesh is kept out; local contrast on a coat reads as camouflage; **a person's hair keeps its colour**
+  (Finn and June black, Kade brown, Margaret bone grey) and the body in the water follows the portrait (origins.js LOOKS).
+- **Margaret's two faces are the other way round**: her ordinary face is eyes down and tired, her second (`'b'`) the
+  hard one, kept for the two lines where she is angry.
+- **Parker** (story.js `q`; portraits parker, parker_b) is above Kade: old, white-haired, in brown, and says almost
+  nothing. Kade names him in the Station; he stands further back at the glass, is last to leave the ambush, is with the
+  fleet ("You talk too much, Victor.") and at the cage, where after Kade has gone he swims up and turns the flood from
+  two thirds to full (`g.floodUp`, `g.floodK`) and says "Nothing personal."
 
 ### The squid fights (8.5.0, owner; origins.js fight, FIGHTS)
 - Never lost: a set piece on a hidden clock. **Thirty seconds with no air or health** (8.5.1-8.5.2, owner: both are held

@@ -2567,7 +2567,7 @@ function useAbility() {
 // (8.2.0, owner) Origins: the main quest's people and moments (js/story.js the steps and lines, js/origins.js the places,
 // the other divers and each step's event; docs/ORIGINS_SCRIPT.md). storyAt(who) is called when the diver comes to a
 // person: it plays what they have for him (a job to take, or a job to hand back) and says whether it played anything.
-const PORTRAIT = { sid: 'hunter', ansel: 'student', margaret: 'margaret', kade: 'kade', ellis: 'ellis', june: 'june', finn: 'tomas', pryce: 'pryce', listener: 'keeper', ossie: 'ossie', crab: 'crab' }; /* (8.3.1) the rougher cast (tools/finish_people.py); Ossie and the crab have theirs now */
+const PORTRAIT = { sid: 'hunter', ansel: 'student', margaret: 'margaret', kade: 'kade', ellis: 'ellis', june: 'june', finn: 'tomas', pryce: 'pryce', listener: 'keeper', ossie: 'ossie', crab: 'crab', parker: 'parker' /* (8.9.0) */ }; /* (8.3.1) the rougher cast (tools/finish_people.py); Ossie and the crab have theirs now */
 function storyNow() { const P = profile; if (!P || g.mode !== 'play') return null; const S = questsOf(P), m = QUEST_MAIN[S.main]; return m && STORY_IDS.has(m.id) ? { P, S, m, story: storyOf(P) } : null; }
 const withName = (t) => { const n = (profile && profile.name) || ''; return n ? t.replace(/\[name\]/g, n) : t.replace(/\[name\]\. /g, '').replace(/, \[name\]([,.?])/g, '$1').replace(/\[name\]\? /g, '').replace(/\[name\], /g, '').replace(/\[name\]/g, 'diver'); };
 // a talk: its beats played on the plate. Lines by one person are boxes turned with Continue; the diver's replies are the

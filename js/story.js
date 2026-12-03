@@ -16,11 +16,11 @@ export const PEOPLE = {
   margaret: { name: 'Margaret', k: 'm' }, ossie: { name: 'Ossie', k: 'o' }, kade: { name: 'Victor Kade', k: 'k' }, ellis: { name: 'Ellis', k: 'e' },
   finn: { name: 'Finn', k: 'f' }, june: { name: 'June', k: 'j' }, pryce: { name: 'Pryce', k: 'p' }, dave: { name: 'Dave', k: 'd' },
   crab: { name: 'The crab', k: 'c' }, listener: { name: 'The old Listener', k: 'l' }, oldone: { name: 'The Old One', k: 'x' }, you: { name: '', k: 'y' },
-  sid: { name: 'Sid', k: 'h' }, ansel: { name: 'Ansel', k: 't' }, /* (8.5.0) a Hunter and one of the Academy's, in the squid fights */
+  sid: { name: 'Sid', k: 'h' }, ansel: { name: 'Ansel', k: 't' }, parker: { name: 'Parker', k: 'q' }, /* (8.9.0, owner) the money behind Kade: he owns the boats and pays the divers; he speaks twice */ /* (8.5.0) a Hunter and one of the Academy's, in the squid fights */
 };
 export const WHO = Object.fromEntries(Object.entries(PEOPLE).map(([id, p]) => [p.k, id]));
 export const CHAPTERS = {}; // the player sees no parts
-const m = (t, f) => (f ? ['m', t, f] : ['m', t]) /* (8.3.3) a second argument 'b' shows the speaker's other face for that line: Margaret with her eyes down, Kade with the smile gone (main.js converse) */, o = (t) => ['o', t], k = (t, f) => (f ? ['k', t, f] : ['k', t]), e = (t, f) => (f ? ['e', t, f] : ['e', t]) /* 'r': a threat, the plate's line turns rust-red */, f = (t) => ['f', t], j = (t) => ['j', t], p = (t) => ['p', t], d = (t) => ['d', t], c = (t) => ['c', t], l = (t) => ['l', t], y = (...r) => ['y', ...r];
+const m = (t, f) => (f ? ['m', t, f] : ['m', t]) /* (8.3.3) a second argument 'b' shows the speaker's other face for that line: Kade with the smile gone, Parker cold, and (8.9.0, owner) Margaret angry: her everyday face is now the one with her eyes down (main.js converse) */, o = (t) => ['o', t], k = (t, f) => (f ? ['k', t, f] : ['k', t]), e = (t, f) => (f ? ['e', t, f] : ['e', t]) /* 'r': a threat, the plate's line turns rust-red */, f = (t) => ['f', t], j = (t) => ['j', t], p = (t) => ['p', t], d = (t) => ['d', t], c = (t) => ['c', t], l = (t) => ['l', t], q = (t, f) => (f ? ['q', t, f] : ['q', t]), y = (...r) => ['y', ...r];
 const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
 
 export const STORY = [
@@ -64,8 +64,8 @@ export const STORY = [
     intro: [o('I know, I know. Thursday.'), o("I was going to row it over. And then I thought, well... what do I say to her? So I didn't."), y("I'll take it."),
       o("You take it, yes. And tell her I... no. Don't tell her anything."), o("Here.")],
     outro: (s) => [m("Where's my log?"), s.followed ? y('We were attacked. He died.', "Something came up. I don't know what.") : y("He went in after it. He didn't come up.", 'Something was down there.'),
-      m("Ossie doesn't go in.", 'b'), y('He went in.'), m("He's not been in the water in 6 years. He wouldn't put a hand in to rinse a cup.", 'b'),
-      m("He heard something once, out past the bank. Came up and sold his gear the same week.", 'b'), y('Heard what?'), m("He never said and I never asked. That was the arrangement.", 'b'),
+      m("Ossie doesn't go in."), y('He went in.'), m("He's not been in the water in 6 years. He wouldn't put a hand in to rinse a cup."),
+      m("He heard something once, out past the bank. Came up and sold his gear the same week."), y('Heard what?'), m("He never said and I never asked. That was the arrangement."),
       m("You've died on my reef, haven't you? More than once."), y('*say nothing*', 'I woke up on the boat.'), m('Yes. You would.'),
       m("There's a word for what you are. I'm not going to be the one to tell you it."),
       m("Go west, past the Shoals. There's a man out there called Victor Kade who'll want to meet you."), m("That isn't a compliment.")] },
@@ -76,7 +76,7 @@ export const STORY = [
       f("I'm Finn! You're the one from the reef, aren't you? The one who went down after the old man?"), y('How do you know that?'),
       f("Everybody knows that, they were watching! Come on, he's been asking for you. The door's just under us."), f("Find me after, will you? I want to hear everything.")] },
   { id: 'o_lamp', giver: 'kade', on: 'visit', place: 'slope300', mark: 'slope300', back: 'kade', pay: 900, perDeath: 150, text: 'Bring back the lamp from the north slope', help: 'About 300 m down the seamount. It is still lit. Squid come to a light.', event: 'lampPack',
-    intro: [k('[name]! There you are. Come in, come in. Mind the floor, it\'s always wet.'), k("Victor Kade. I run the Station, for my sins."), k("That's Ellis. He won't say hello."), y('...', 'You wanted to see me.'),
+    intro: [k('[name]! There you are. Come in, come in. Mind the floor, it\'s always wet.'), k("Victor Kade. I run the Station, for my sins."), k("That's Ellis. He won't say hello."), k("And that's Parker, at the back. He doesn't like new people. Or old ones."), y('...', 'You wanted to see me.'),
       k('I did, yes. My crew watched you go into the water after that old man.'), k('And I watched you climb out of it an hour later, looking perfectly well.'),
       k("I've lost 9 divers in that water in 12 years, [name]. Good ones."), k("Not one of them climbed out."), y("I don't know what happened."),
       k("No, I don't expect you do. Nobody does, the first few times."),
@@ -222,18 +222,18 @@ export const SCENES = {
     ['x', 'Up. The old buoy in the west water, where nobody ties a boat. It hangs under that.'], y('Why tell me?', '...'), ['x', 'You said it right.']],
   // the surface, the stone in his hand, and Kade's fleet round him
   surface: [k('There you are.'), k("I was starting to think you'd drowned on me."), y('Kade.', '*say nothing*'), k('Twelve years I have looked for that. Down, always down.'), k('And then I thought: why should I dig, when [name] will fetch it?'), y('You let me go.'),
-    k('I let you work.', 'b'), e("I'll need that, [name].", 'r'), y('No.', '*say nothing*'), e("I know. I'm sorry. I did say I'd rather not.", 'r')],
-  surfacePaid: [k('There you are.'), k("I was starting to think you'd drowned on me."), y('Kade.', '*say nothing*'), k('$10,000,000, [name]. For a word that did nothing.'), k("So I'll have the stone instead. I think that's fair.", 'b'),
+    k('I let you work.', 'b'), q('You talk too much, Victor.'), e("I'll need that, [name].", 'r'), y('No.', '*say nothing*'), e("I know. I'm sorry. I did say I'd rather not.", 'r')],
+  surfacePaid: [k('There you are.'), k("I was starting to think you'd drowned on me."), y('Kade.', '*say nothing*'), k('$10,000,000, [name]. For a word that did nothing.'), k("So I'll have the stone instead. I think that's fair.", 'b'), q('You talk too much, Victor.'),
     e("I'll need that, [name].", 'r'), y('No.', '*say nothing*'), e("I know. I'm sorry.", 'r')],
   // the cage at 666 m, alone
   cageAlone: [k('Awake. Good.'), k("I wanted you to see it go. I think I've earned that."), y('Let me out.', '...'), k("I have waited 12 years to be what you are. You've had it for nothing, and you have never once been grateful.", 'b'),
-    k("I'm going through. You can stay here and think about that.", 'b')],
+    k("I'm going through. You can stay here and think about that.", 'b'), q('Nothing personal.', 'b')],
   // the cage with Margaret in it (he told her who sent him)
   cage: [k('Margaret. You know why we\'re here. And you know I\'d much rather not be.'), m("Victor Kade. You've got taller, or the window's got lower."), k('One word. Ellis opens the door, and you\'re home by dark.'),
-    m("You're a disappointment, you know. I thought you were the one.", 'b'), m("I chalked your depths.", 'b'), y('...', "I'm sorry."), m('Yes, well.', 'b'), m("It's hatchetfish. There.", 'b'), m("You'd have got it out of somebody in the end. I'd as soon it was me.", 'b'), k('Thank you, Margaret.'),
+    m("You're a disappointment, you know. I thought you were the one.", 'b'), m("I chalked your depths.", 'b'), y('...', "I'm sorry."), m('Yes, well.'), m("It's hatchetfish. There."), m("You'd have got it out of somebody in the end. I'd as soon it was me."), k('Thank you, Margaret.'),
     m("Don't thank me."), m("And [name]. Whatever else you do, don't let him go alone.")],
   betrayed: [k("Well done, [name], really. Ellis will take it from here."), y("You said I'd go with you."), k("Did I? I don't think I did. I think you hoped it.", 'b'),
-    k("I have waited 12 years to be what you are. You've had it for nothing, and you have never once been grateful.", 'b'), k("I'm going through. You can stay here and think about that.", 'b')],
+    k("I have waited 12 years to be what you are. You've had it for nothing, and you have never once been grateful.", 'b'), k("I'm going through. You can stay here and think about that.", 'b'), q('Nothing personal.', 'b')],
   crabEnd: [c("You're going somewhere."), y('Yes.'), c("Take the house. I'll ride.")],
 };
 // a visit with nothing new: one line, the next each time

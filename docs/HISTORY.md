@@ -1732,3 +1732,19 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 ## 8.8.2: green and blue glow sticks, white light
 - Owner: "I'd make normal glow sticks green and advanced glow sticks blue. Either way, they won't actually light the
   water that colour too much... their light is still mostly white." 8.8.1 had lit the water green.
+
+## 8.9.0: the cast from the owner's own pictures; Parker
+- Owner: "The portraits, you can just enter them into the game... I'll correct you if there's anything I see that's
+  off"; at every step ask "Is there an outline that's too harsh?... Was one diver too saturated? Is one diver's skin
+  too bright? Is one diver skewing from its original? Like is Finn's hair turning a different color". And: side by
+  side with the old one in the text box the new must look "even better fitting, less AI generated, more nuanced".
+- Each of the 18 pictures got its own recipe (tools/portraits/all.py), judged against the old portrait on the real
+  talk plate at 844 and 667. Replaces the cut sheets of 8.3.1 (cut_people2.py, finish_people.py) and 8.3.3
+  (cut_people3.py), which stay in tools/ as history.
+- Tried and dropped: one exposure curve for all (Margaret's coat washed pale); a navy tint without keeping flesh out
+  (her neck went blue); alpha straight from the matte (pale wisps round hair); filling every hole in the matte (paper
+  showed in the diver's hose loop); local contrast on cloth (camouflage).
+- Parker is the owner's: "Parker should be above Kade." He was given few words on purpose. Margaret's faces were
+  swapped because the new eyes-down picture is the calmer of her two, so it is the one she wears most.
+- The flood over the cage now starts at two thirds so that Parker turning it up is seen.
+- Still weakest: Ellis (a flat source). June's, Ellis's and Pryce's second faces are still to come.
