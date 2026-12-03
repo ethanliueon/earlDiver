@@ -8,7 +8,7 @@
 import { BOAT, ISLE, RADIO_X } from './world.js';
 import { drawEarl, DIVER_LOOK, setDiverLook } from './earl_draw.js';
 import { gunFire, drawGunShot } from './squidgun.js';
-import { hutArt, HUT, ART_PPM, potArt, POT, ossieBargeArt, academyArt, ACAD, cageArt, CAGE, sub7Art, SUB7, propArt, PROP, shelfArt, SHELF, villageArt, VILLAGE, tentArt, TENT, OBARGE, bellArt, BELL, floodArt, FLOOD, oldBuoyArt, OLDBUOY, stoneArt, hoardArt, HOARD } from './origins_art.js';
+import { hutArt, HUT, ART_PPM, potArt, POT, ossieBargeArt, academyArt, ACAD, cageArt, CAGE, sub7Art, SUB7, propArt, PROP, shelfArt, SHELF, villageArt, VILLAGE, tentArt, TENT, OBARGE, bellArt, BELL, floodArt, FLOOD, oldBuoyArt, OLDBUOY, stoneArt, hoardArt, HOARD, fleetArt, FLEET } from './origins_art.js';
 import { drawBang } from './coins.js';
 import { EARL_SIZE, clamp, TAU } from './util.js';
 import { SPECIES_BY_ID } from './species.js';
@@ -420,7 +420,8 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
   // Kade's fleet at the surface: his own boat first with him climbing out onto its hull (drawn before it, so its sail hides him until he is up), the others behind and below
   if (g.fleet) { const F = g.fleet, subIm = sub7Art(), k = m / SUB7.PPM, bx = PL.oldbuoy.x; F.subs.forEach(([dx, dy, sc, face], i) => { const sxw = bx + dx * F.k, syw = dy + Math.sin(t * 0.7 + i) * 0.05; if (!inView(sxw, syw, 20)) return;
       if (i === 0 && F.kadeUp) person(R, g, ctx, S, Sy, ppm, t, { id: 'kadeTop', kind: 'kade', dry: true, x: sxw - 1.3, y: syw - 1.42 - 0.86 + (1 - F.kadeUp) * (1 - F.kadeUp) * 1.8, face: -1, walkK: 0, step: 0, waveT: 0 }, amb); /* he comes up out of the hatch and stands forward of the sail */
-      ctx.save(); ctx.translate(X(sxw), Y(syw)); ctx.scale(face < 0 ? -sc : sc, sc); ctx.drawImage(subIm, -SUB7.cx * m, -SUB7.cy * m, subIm.width * k, subIm.height * k); ctx.restore(); }); }
+      const kd = ['sub7', 'cyl', 'bubble', 'wing', 'bubble', 'cyl'][i], D = kd === 'sub7' ? SUB7 : FLEET[kd], im2 = kd === 'sub7' ? subIm : fleetArt(kd); /* (8.9.0, owner) boats of different makes: his own No. 7, then two cylinders, two bubble boats and the winged one */
+      ctx.save(); ctx.translate(X(sxw), Y(syw)); ctx.scale(face < 0 ? -sc : sc, sc); ctx.drawImage(im2, -D.cx * m, -D.cy * m, im2.width * k, im2.height * k); ctx.restore(); }); }
   for (const s of [g.subAmb, st.cageT && !st.cageDropped && !st.kadeLeft ? { x: PL.cage.x + 9.5, y: PL.cage.y + 1, flip: true } /* east of the cage, in open water (the wall is to the west), its bow to the cage */ : null]) if (s && inView(s.x, s.y, 30)) { const im = sea(R, sub7Art(), s.y), k = m / SUB7.PPM, bob = Math.sin(t * 0.7 + s.x) * 0.05; ctx.save(); ctx.translate(X(s.x), Y(s.y + bob)); if (s.flip) ctx.scale(-1, 1); ctx.drawImage(im, -SUB7.cx * m, -SUB7.cy * m, im.width * k, im.height * k); ctx.restore(); } // (8.2.2) the Station's sub No. 7, painted
   // the village and the Listeners' tents, on the island
   // (8.2.2) the village and the Listener's tent on the island, painted (origins_art.js villageArt, tentArt); the aerial is a wire from the tent's pole to the low hut's roof

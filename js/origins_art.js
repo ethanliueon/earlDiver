@@ -628,3 +628,73 @@ export function hoardArt() {
     { const g = x.createLinearGradient(0, 0, 0, P * 2.2); g.addColorStop(0, 'rgba(2,3,4,1)'); g.addColorStop(1, 'rgba(2,3,4,0)'); x.fillStyle = g; x.fillRect(0, 0, H.w * P, P * 2.2); } /* it goes up into the dark */
   });
 }
+
+// ---- (8.9.0, owner: Kade's fleet "as boats of different makes"; his three photographs) Three more boats beside the
+// Station's No. 7, each a different make, all side-on with the bow to the right, 64 px a metre, hung by (cx, cy):
+//   bubble  a two-pontoon boat with an acrylic sphere between them (his yellow one, in worn ochre): long slatted
+//           pontoon, the sphere in its dark cradle with two people in it, a hatch ring on top, thrusters aft
+//   cyl     a white pressure cylinder with a dark dished nose and one small port, banded, slung in a tube frame with
+//           its gear under it, a shrouded thruster on its flank
+//   wing    a slim silver boat that flies: two bubble canopies on its back, short wings, a tail with fins and a whip aerial
+export const FLEET = { PPM: 64, bubble: { w: 7.2, h: 4.2, cx: 3.6, cy: 2.5 }, cyl: { w: 9.4, h: 4.2, cx: 4.7, cy: 2.0 }, wing: { w: 11.4, h: 3.8, cx: 5.7, cy: 2.2 } };
+export function fleetArt(kind) {
+  const F = FLEET[kind], P = FLEET.PPM;
+  return once('fleet' + kind, F.w * P, F.h * P, (x) => { const r = rng(kind.length * 311 + 5), T = tubeOf(x), ox = F.cx * P, oy = F.cy * P;
+    const plate = (path, cols, rustN, box) => { path(); const g = x.createLinearGradient(0, box[1], 0, box[1] + box[3]); cols.forEach((c, i) => g.addColorStop(i / (cols.length - 1), c)); x.fillStyle = g; x.fill(); x.save(); x.clip(); rustOn(x, r, box[0], box[1], box[2], box[3], rustN); for (let i = 0; i < rustN / 14; i++) { const sx = box[0] + r() * box[2], sy = box[1] + r() * box[3] * 0.6, LL = P * (0.2 + r() * 0.6), g2 = x.createLinearGradient(0, sy, 0, sy + LL); g2.addColorStop(0, 'rgba(104,54,26,0.4)'); g2.addColorStop(1, 'rgba(104,54,26,0)'); x.fillStyle = g2; x.fillRect(sx, sy, 2 + r() * 3, LL); } x.fillStyle = 'rgba(240,240,226,0.12)'; x.fillRect(box[0], box[1], box[2], box[3] * 0.12); x.fillStyle = 'rgba(6,10,10,0.3)'; x.fillRect(box[0], box[1] + box[3] * 0.72, box[2], box[3] * 0.28); x.restore(); };
+    const glass = (cx, cy, rx, ry) => { x.fillStyle = '#0a0e0e'; ell(x, cx, cy, rx * 1.04, ry * 1.04); x.fill(); const g = x.createRadialGradient(cx - rx * 0.3, cy - ry * 0.4, 2, cx, cy, Math.max(rx, ry)); g.addColorStop(0, 'rgba(214,228,214,0.9)'); g.addColorStop(0.55, 'rgba(120,150,146,0.75)'); g.addColorStop(1, 'rgba(34,50,52,0.9)'); x.fillStyle = g; ell(x, cx, cy, rx, ry); x.fill(); };
+    const shine = (cx, cy, rx, ry) => { x.strokeStyle = 'rgba(240,246,236,0.55)'; x.lineWidth = 2.4; x.lineCap = 'round'; x.beginPath(); x.ellipse(cx, cy, rx * 0.8, ry * 0.8, 0, Math.PI * 1.1, Math.PI * 1.45); x.stroke(); x.strokeStyle = 'rgba(240,246,236,0.2)'; x.lineWidth = 1.4; x.beginPath(); x.ellipse(cx, cy, rx * 0.6, ry * 0.6, 0, Math.PI * 0.1, Math.PI * 0.4); x.stroke(); };
+    const head = (cx, cy, s, f = 1) => { x.fillStyle = 'rgba(16,18,18,0.82)'; x.beginPath(); x.moveTo(cx - s * 0.75, cy + s * 2.4); x.quadraticCurveTo(cx - s * 0.8, cy + s * 1.0, cx - s * 0.2, cy + s * 0.85); x.lineTo(cx + s * 0.25, cy + s * 0.85); x.quadraticCurveTo(cx + s * 0.8, cy + s * 1.1, cx + s * 0.7, cy + s * 2.4); x.closePath(); x.fill(); ell(x, cx + f * s * 0.05, cy + s * 0.3, s * 0.42, s * 0.52); x.fill(); x.beginPath(); x.moveTo(cx + f * s * 0.4, cy + s * 0.2); x.lineTo(cx + f * s * 0.58, cy + s * 0.42); x.lineTo(cx + f * s * 0.36, cy + s * 0.5); x.fill(); }; /* somebody aboard, dark against the glass: shoulders, a head, a nose */
+    const thruster = (cx, cy, s) => { x.fillStyle = '#141a1a'; x.beginPath(); x.roundRect(cx - s, cy - s * 0.62, s * 2, s * 1.24, s * 0.3); x.fill(); x.fillStyle = 'rgba(200,208,196,0.22)'; x.fillRect(cx - s, cy - s * 0.62, s * 2, s * 0.16); x.fillStyle = '#05080a'; ell(x, cx - s * 0.96, cy, s * 0.2, s * 0.5); x.fill(); x.strokeStyle = '#56605a'; x.lineWidth = 1.6; ell(x, cx + s * 0.98, cy, s * 0.14, s * 0.58); x.stroke(); };
+    if (kind === 'bubble') { const R = 1.12 * P, sx = ox + P * 0.5, sy = oy - P * 0.72;
+      T(ox - 2.2 * P, oy + 1.2 * P, ox + 2.3 * P, oy + 1.2 * P, P * 0.1); for (const k of [-1.6, 0.2, 1.8]) T(ox + k * P, oy + 0.7 * P, ox + k * P, oy + 1.2 * P, P * 0.07); /* the skid */
+      thruster(ox - 2.9 * P, oy - 0.2 * P, P * 0.34); thruster(ox - 2.6 * P, oy - 1.0 * P, P * 0.26); T(ox - 2.6 * P, oy - 0.2 * P, ox - 1.8 * P, oy - 0.2 * P, P * 0.08);
+      // the far pontoon, darker, a little above and behind
+      plate(() => { x.beginPath(); x.roundRect(ox - 2.5 * P, oy - 0.55 * P, 5.3 * P, 0.8 * P, P * 0.3); }, ['#6e5a2e', '#4c3e20', '#201a0e'], 60, [ox - 2.5 * P, oy - 0.55 * P, 5.3 * P, 0.8 * P]);
+      // the sphere in its cradle
+      x.fillStyle = '#12181a'; x.beginPath(); x.moveTo(sx - R * 1.1, sy + R * 0.2); x.quadraticCurveTo(sx, sy + R * 1.5, sx + R * 1.1, sy + R * 0.2); x.lineTo(sx + R * 0.9, sy + R * 1.1); x.lineTo(sx - R * 0.9, sy + R * 1.1); x.closePath(); x.fill();
+      glass(sx, sy, R, R); head(sx - R * 0.34, sy - R * 0.2, R * 0.3); head(sx + R * 0.26, sy - R * 0.1, R * 0.3); x.fillStyle = 'rgba(20,26,26,0.7)'; x.fillRect(sx - R * 0.8, sy + R * 0.42, R * 1.6, R * 0.14); shine(sx, sy, R, R);
+      x.strokeStyle = '#1a2020'; x.lineWidth = P * 0.1; x.beginPath(); x.arc(sx, sy, R * 1.02, Math.PI * 0.12, Math.PI * 0.88); x.stroke(); x.strokeStyle = '#6a746c'; x.lineWidth = 2; x.beginPath(); x.arc(sx, sy, R * 1.06, Math.PI * 0.14, Math.PI * 0.86); x.stroke(); /* the cradle's band under it */
+      x.fillStyle = '#161c1c'; x.beginPath(); x.roundRect(sx - R * 0.42, sy - R * 1.14, R * 0.84, R * 0.22, 4); x.fill(); x.fillStyle = '#c8c0a0'; x.fillRect(sx - R * 0.36, sy - R * 1.1, R * 0.72, 3); T(sx - R * 0.2, sy - R * 1.14, sx - R * 0.2, sy - R * 1.5, P * 0.04); /* the hatch ring on top, a stub mast */
+      // the near pontoon: long, round-ended, slatted along its top half, worn ochre
+      plate(() => { x.beginPath(); x.roundRect(ox - 2.8 * P, oy - 0.12 * P, 5.7 * P, 0.98 * P, P * 0.36); }, ['#b4954e', '#8f7336', '#5a4720', '#2a2010'], 150, [ox - 2.8 * P, oy - 0.12 * P, 5.7 * P, 0.98 * P]);
+      for (let i = 0; i < 20; i++) { const vx = ox - 2.3 * P + i * P * 0.235; x.fillStyle = 'rgba(14,12,8,0.7)'; x.beginPath(); x.roundRect(vx, oy + P * 0.02, P * 0.1, P * 0.34, 2); x.fill(); x.fillStyle = 'rgba(244,226,170,0.2)'; x.fillRect(vx + P * 0.1, oy + P * 0.02, 1.4, P * 0.34); } /* the vent slats */
+      for (const bxp of [-2.2, 2.3]) { x.fillStyle = '#dcd6c0'; ell(x, ox + bxp * P, oy + 0.56 * P, P * 0.09, P * 0.09); x.fill(); x.fillStyle = '#2a2a24'; ell(x, ox + bxp * P, oy + 0.56 * P, P * 0.04, P * 0.04); x.fill(); }
+      for (const [lx, ly] of [[sx + R * 0.9, sy - R * 0.9], [sx + R * 1.1, sy + R * 0.7]]) { x.fillStyle = '#1a2020'; x.beginPath(); x.roundRect(lx - P * 0.16, ly - P * 0.09, P * 0.3, P * 0.18, 4); x.fill(); x.fillStyle = '#eef0e0'; ell(x, lx + P * 0.14, ly, P * 0.04, P * 0.08); x.fill(); } }
+    else if (kind === 'cyl') { const L = 3.3 * P, Hh = 1.02 * P;
+      // the frame it is slung in, and what hangs under it
+      T(ox - L * 0.8, oy + Hh + P * 0.7, ox + L * 0.9, oy + Hh + P * 0.7, P * 0.1); for (const k of [-0.7, -0.1, 0.5, 0.86]) T(ox + L * k, oy + Hh * 0.7, ox + L * k, oy + Hh + P * 0.7, P * 0.08); T(ox + L * 0.5, oy + Hh + P * 0.7, ox + L * 0.86, oy + Hh * 0.9, P * 0.07);
+      x.fillStyle = '#1c2222'; x.beginPath(); x.roundRect(ox - L * 0.4, oy + Hh + P * 0.12, L * 0.5, P * 0.4, 6); x.fill(); x.fillStyle = '#2c3432'; x.beginPath(); x.roundRect(ox + L * 0.16, oy + Hh + P * 0.2, L * 0.24, P * 0.34, 4); x.fill(); x.fillStyle = 'rgba(210,214,200,0.2)'; x.fillRect(ox - L * 0.4, oy + Hh + P * 0.12, L * 0.5, 3);
+      // the tail cone and its thruster
+      x.fillStyle = '#20282a'; x.beginPath(); x.moveTo(ox - L, oy - Hh * 0.8); x.lineTo(ox - L - P * 0.7, oy - Hh * 0.3); x.lineTo(ox - L - P * 0.7, oy + Hh * 0.3); x.lineTo(ox - L, oy + Hh * 0.8); x.closePath(); x.fill(); thruster(ox - L - P * 0.95, oy, P * 0.3);
+      // the cylinder: bone white, banded
+      plate(() => { x.beginPath(); x.roundRect(ox - L, oy - Hh, L * 1.72, Hh * 2, P * 0.16); }, ['#d8d4c4', '#b6b2a2', '#7c7a6e', '#34342e'], 170, [ox - L, oy - Hh, L * 1.72, Hh * 2]);
+      for (const k of [-0.86, -0.3, 0.26, 0.66]) { x.fillStyle = '#2a3030'; x.fillRect(ox + L * k, oy - Hh - 2, P * 0.13, Hh * 2 + 4); x.fillStyle = 'rgba(220,224,210,0.3)'; x.fillRect(ox + L * k, oy - Hh - 2, P * 0.13, 3); for (let q = 0; q < 5; q++) bolt(x, r, ox + L * k + P * 0.065, oy - Hh * 0.8 + q * Hh * 0.4, 1.5, 0.3); }
+      // the dished nose: dark metal, one small port
+      plate(() => { x.beginPath(); x.moveTo(ox + L * 0.72, oy - Hh * 1.02); x.bezierCurveTo(ox + L * 1.08, oy - Hh, ox + L * 1.2, oy - Hh * 0.5, ox + L * 1.2, oy); x.bezierCurveTo(ox + L * 1.2, oy + Hh * 0.5, ox + L * 1.08, oy + Hh, ox + L * 0.72, oy + Hh * 1.02); x.closePath(); }, ['#6a726c', '#444c48', '#20282a', '#0a0e0e'], 40, [ox + L * 0.72, oy - Hh * 1.02, L * 0.5, Hh * 2.04]);
+      x.strokeStyle = '#0a0e0e'; x.lineWidth = 3; x.beginPath(); x.moveTo(ox + L * 0.72, oy - Hh); x.lineTo(ox + L * 0.72, oy + Hh); x.stroke(); for (let q = 0; q < 9; q++) bolt(x, r, ox + L * 0.76, oy - Hh * 0.88 + q * Hh * 0.22, 1.6, 0.2);
+      glass(ox + L * 1.08, oy - P * 0.05, P * 0.2, P * 0.3); shine(ox + L * 1.08, oy - P * 0.05, P * 0.2, P * 0.3); x.strokeStyle = '#7a847c'; x.lineWidth = 2.4; ell(x, ox + L * 1.08, oy - P * 0.05, P * 0.24, P * 0.34); x.stroke();
+      // on its back: a fairing, a camera on a post, the whip
+      plate(() => { x.beginPath(); x.moveTo(ox - L * 0.5, oy - Hh + 2); x.lineTo(ox - L * 0.4, oy - Hh - P * 0.3); x.lineTo(ox + L * 0.2, oy - Hh - P * 0.3); x.lineTo(ox + L * 0.3, oy - Hh + 2); x.closePath(); }, ['#c8c4b4', '#8a887a', '#4a4a42'], 20, [ox - L * 0.5, oy - Hh - P * 0.3, L * 0.8, P * 0.34]);
+      T(ox + L * 0.44, oy - Hh, ox + L * 0.44, oy - Hh - P * 0.4, P * 0.05); x.fillStyle = '#141a1a'; x.beginPath(); x.roundRect(ox + L * 0.38, oy - Hh - P * 0.62, P * 0.36, P * 0.24, 4); x.fill(); x.strokeStyle = '#1a2020'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(ox - L * 0.6, oy - Hh); x.quadraticCurveTo(ox - L * 0.75, oy - Hh - P * 0.7, ox - L * 0.9, oy - Hh - P * 0.95); x.stroke();
+      thruster(ox - L * 0.1, oy + Hh * 0.3, P * 0.36); T(ox - L * 0.1, oy + Hh * 0.3, ox - L * 0.1, oy + Hh * 0.02, P * 0.07); }
+    else { const L = 4.6 * P, Hh = 0.6 * P;
+      // the tail: two fins, the whip aerial, a small screw
+      plate(() => { x.beginPath(); x.moveTo(ox - L * 0.82, oy - Hh * 0.6); x.lineTo(ox - L * 1.04, oy - Hh * 2.5); x.lineTo(ox - L * 0.92, oy - Hh * 2.5); x.lineTo(ox - L * 0.62, oy - Hh * 0.7); x.closePath(); }, ['#aab2ae', '#6e7672', '#3a4240'], 14, [ox - L * 1.04, oy - Hh * 2.5, L * 0.42, Hh * 1.9]);
+      plate(() => { x.beginPath(); x.moveTo(ox - L * 0.82, oy + Hh * 0.5); x.lineTo(ox - L * 1.0, oy + Hh * 1.7); x.lineTo(ox - L * 0.9, oy + Hh * 1.7); x.lineTo(ox - L * 0.66, oy + Hh * 0.6); x.closePath(); }, ['#7a827e', '#4a524e', '#20282a'], 10, [ox - L * 1.0, oy + Hh * 0.5, L * 0.34, Hh * 1.2]);
+      x.strokeStyle = '#1a2020'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(ox - L * 0.74, oy - Hh); x.quadraticCurveTo(ox - L * 0.6, oy - Hh * 3.4, ox - L * 0.3, oy - Hh * 4.4); x.stroke(); x.fillStyle = '#b04030'; ell(x, ox - L * 0.98, oy - Hh * 2.55, 3, 3); x.fill();
+      x.fillStyle = '#6a5a34'; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(ox - L * 1.06, oy + s * Hh * 0.4, P * 0.06, Hh * 0.42, s * 0.3, 0, TAU); x.fill(); }
+      // the fuselage: slim, tapered aft, a blunt rounded nose
+      plate(() => { x.beginPath(); x.moveTo(ox - L * 1.04, oy); x.bezierCurveTo(ox - L * 0.8, oy - Hh * 0.9, ox - L * 0.3, oy - Hh, ox + L * 0.5, oy - Hh); x.bezierCurveTo(ox + L * 0.9, oy - Hh, ox + L, oy - Hh * 0.5, ox + L, oy + Hh * 0.05); x.bezierCurveTo(ox + L, oy + Hh * 0.6, ox + L * 0.9, oy + Hh, ox + L * 0.5, oy + Hh); x.bezierCurveTo(ox - L * 0.3, oy + Hh, ox - L * 0.8, oy + Hh * 0.7, ox - L * 1.04, oy); x.closePath(); }, ['#c4ccc6', '#98a09a', '#5a625e', '#1c2222'], 120, [ox - L * 1.04, oy - Hh, L * 2.04, Hh * 2]);
+      for (const k of [-0.6, -0.2, 0.3, 0.7]) { x.strokeStyle = 'rgba(8,12,12,0.45)'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(ox + L * k, oy - Hh * 0.96); x.quadraticCurveTo(ox + L * k + 4, oy, ox + L * k, oy + Hh * 0.96); x.stroke(); }
+      x.strokeStyle = 'rgba(8,12,12,0.5)'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(ox + L * 0.78, oy - Hh * 0.8); x.quadraticCurveTo(ox + L * 0.84, oy, ox + L * 0.78, oy + Hh * 0.82); x.stroke(); /* the nose cap's seam */
+      // the wing, seen edge-on along the flank: a long thin slab, its tip turned down, a lamp at the tip
+      plate(() => { x.beginPath(); x.moveTo(ox - L * 0.34, oy + Hh * 0.1); x.lineTo(ox + L * 0.16, oy + Hh * 0.04); x.lineTo(ox + L * 0.1, oy + Hh * 0.42); x.lineTo(ox - L * 0.52, oy + Hh * 0.56); x.closePath(); }, ['#b6beb8', '#7a827e', '#30383a'], 26, [ox - L * 0.52, oy + Hh * 0.04, L * 0.68, Hh * 0.52]);
+      x.fillStyle = '#b04030'; x.fillRect(ox - L * 0.52, oy + Hh * 0.42, P * 0.16, P * 0.07);
+      // two canopies on its back, a head in each, and the gear between them
+      for (const [k, rr] of [[-0.06, 0.52], [0.3, 0.58]]) { const cx = ox + L * k, cy = oy - Hh * 0.92, Rr = rr * P; x.save(); x.beginPath(); x.rect(cx - Rr * 1.2, cy - Rr * 1.3, Rr * 2.4, Rr * 1.36); x.clip(); glass(cx, cy, Rr, Rr); head(cx + Rr * 0.05, cy - Rr * 0.62, Rr * 0.34); shine(cx, cy, Rr, Rr); x.restore(); x.fillStyle = '#1a2020'; x.beginPath(); x.roundRect(cx - Rr * 1.1, cy - 1, Rr * 2.2, P * 0.1, 3); x.fill(); x.fillStyle = 'rgba(214,220,208,0.3)'; x.fillRect(cx - Rr * 1.1, cy - 1, Rr * 2.2, 2); }
+      x.fillStyle = '#20282a'; x.beginPath(); x.roundRect(ox + L * 0.09, oy - Hh - P * 0.22, L * 0.1, P * 0.24, 3); x.fill();
+      // the nose: an instrument pod and its lamps
+      x.fillStyle = '#141a1a'; x.beginPath(); x.roundRect(ox + L * 0.58, oy - Hh - P * 0.3, P * 0.7, P * 0.34, 5); x.fill(); ell(x, ox + L * 0.58 + P * 0.36, oy - Hh - P * 0.02, P * 0.24, P * 0.2); x.fill(); x.fillStyle = '#eef0e0'; ell(x, ox + L * 0.58 + P * 0.66, oy - Hh - P * 0.14, P * 0.04, P * 0.08); x.fill();
+      T(ox - L * 0.3, oy + Hh, ox + L * 0.4, oy + Hh, P * 0.05); }
+  });
+}
