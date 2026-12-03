@@ -1,0 +1,70 @@
+# The look: from competent to ours (planning, after 8.11.2)
+
+A running record of the owner's conversation about the game's soul, kept as it happens. Nothing here is agreed to build
+until it says so. One thing at a time.
+
+## What the owner means by "it lacks a soul"
+
+- Vampire's Fall: Origins (the reference, with Wolf-style magic games for the fun side) is cohesive: every part looks
+  made for that one game, the world is always doing something, and one lettering voice runs through all of it.
+- Ours is already far past the early web versions and does not read as AI slop (the portraits, the animals, the
+  anglerfish plate, the story's places). What still reads generic: the controls and frames (a see-through round
+  joystick, round buttons, "a glorified Roblox game"), gradients standing in for things, undesigned or empty parts,
+  places where nothing moves, a neutral app font, and parts that do not match each other.
+- The owner's reframe: a team spent years on Vampire's Fall: Origins; this is one person with AI in a month or two. The
+  aim is to bridge the gap, not to match it. "Intriguing, interesting and personal", never "a stupid AI-generated game".
+
+## Agreed so far
+
+- **Honesty about capability.** Claude is strong at systems, numbers, consistency and preparing the owner's pictures
+  (cut, grade, fit, animate, bake); weak at painting from nothing in code (it reaches for gradients and tidy shapes).
+  Anything that needs real art starts from the owner's picture (his own or one he makes with an image tool), then the
+  same finishing step makes it belong. Curate hard; one recipe (palette, brush, light direction) for every picture.
+- **One thing at a time.** Each step is small, finished, tested and shown before the next.
+- **Not gritty for its own sake.** Ours is an ocean game: calm, bright shallows down to cold black where something
+  notices you. The fun (collecting, scrolls, magic, money) is the body; the horror is the seasoning, kept for the deep.
+  Warm-light-in-a-cold-world is their trick, not ours. Dredge was offered as a closer reference (asked, not answered).
+- **The goal is cohesion**: the same materials, the same lettering, nothing left at a default, no gradient standing in
+  for an object.
+- Multiplayer and tournaments are parked until the single-player game is finished; a leaderboard first, if ever.
+
+## The queue (in order; nothing starts without the owner's go)
+
+1. **The Station's docking collar**: painted from real photographs (an escape trunk, a rescue sub's mating hatch, the
+   Aquarius base's entrance), and its lamp a caged lamp head, not a dot. (Owner: "I completely agree". Waiting for go.)
+2. **The audit, changing nothing**: about 20 entries with screenshots, in three groups (default-looking controls and
+   frames; gradients and undesigned spots; still places), ranked by what a stranger sees in the first 30 seconds (title,
+   HUD, first dive, first catch, journal, shop).
+3. **The lettering**: mock-ups of candidate faces across real screens first (in progress), then the choice. The owner:
+   "whatever font we decide on needs to be used throughout the game", the important text everywhere, even small text,
+   as Vampire's Fall: Origins does. Open: whether the figures (depth, money) stay in Barlow for reading at a glance.
+   Mock-ups made (each face served under Barlow's own name, so every word in the game changed: title, the area moment,
+   the HUD, a talk, the shop, the bag): IM Fell English SC, IM Fell DW Pica SC, Almendra SC, Metamorphous, Grenze,
+   Texturina, Alegreya SC. Seen: IM Fell is the most archaic and personal but its old-style figures jump ("278") and its
+   small text in the shop is hard to read; Grenze (a roman and blackletter hybrid) keeps Barlow's narrow widths, so
+   nothing reflows, has real weights and steady figures, and still reads old; Texturina is close but wider (the shop's
+   tabs collide); Almendra, Metamorphous and Alegreya lean storybook fantasy. The title's HATCHETFISH is a painted
+   picture, so the logo is its own job (lettered by hand, perhaps with the fish in it).
+   Licence: Google Fonts (OFL) may be changed if renamed, so a few letters can be redrawn as our own signature (the O as
+   a diving helmet's side window with its grille was offered).
+4. **The anglerfish plate, picked apart**: a long look at one element, every weakness with two or three alternatives,
+   the owner picks, only those are built. Seen so far: the air and health bars are plain rectangles laid on it (could be
+   part of the fish: air as a glass tube with bubbles where its swim bladder is, health as a vein); its paper look is
+   used nowhere else (make paper the HUD's material, or move the plate to the game's own); finer detail while it stays
+   see-through (fin rays, scales catching the lure).
+5. **The controls**: the joystick and round buttons made the game's own (a brass gauge bezel, porthole rims, etched
+   icons), sizes kept.
+6. Later, one at a time: the chart as an engraved chart; the shop (see below); still places given small prepared motion
+   (gulls, rigging, smoke, kelp, vents, silt, far schools); landmarks such as ruins or a sunken temple tied to the
+   hearstone and the Old One; painted title art; music.
+
+## Open questions
+
+- The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
+  Claude's view: keep the website only where it is in the world (Dave's own computer, committed to a crusty old site of
+  its era); the main shop, where pearls are spent, becomes a stylised RPG shop in the shared parts (a ledger, a counter,
+  a chest on a shelf). Not harder than the website once the shared parts exist; harder before.
+- The shop's rarity colours (bright cyan blue, violet, gold) fight the palette even though rarity colour is allowed on
+  names: look at it in the audit.
+- Is Dredge the better north star?
+- For real art: Claude writes a brief and a prompt, the owner makes the picture?
