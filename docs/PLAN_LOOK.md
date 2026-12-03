@@ -144,6 +144,18 @@ until it says so. One thing at a time.
 - **The owner's image tool paints the ornament**: the talk plate and its shared parts. (The anglerfish plate was
   offered too; the owner: "it's fine right now", so it stays as it is and its pick-apart session is off the queue.) The brief and prompts: docs/BRIEF_UI_ART.md. Claude cuts, fits and tests what comes back.
 
+## The owner's talk plate designs (first round from his image tool; kept in the scratchpad images/99-104)
+
+- Sheet 1: riveted gunmetal frames with corner brackets, a riveted name plate and reply plate (1 clean, 2 with vents,
+  3 crusted). Sheet 2: the same with verdigris and rust (3 has skulls at the corners: out, rule of no gothic).
+  Sheet 3: bevelled slate-green frames, soft and plain. 4: a cracked slate slab. 5: an engraved border with corner
+  flourishes and a wave scroll at the foot's middle. 6: rougher tendril corners.
+- Claude's read: sheet 1 design 1 is the best working set (frame, name plate and reply plate already match; riveted
+  steel is our world: subs, Station 7, salvage); 5 has the most ornament and the closest feel to Vampire's Fall:
+  Origins (waves are ours) but no matching plates; out: the skulls, the crusted ones (noise), sheet 3 (plastic bevel),
+  4 (too plain), 6 (thorny, gothic). Proposed: 1-1's riveted structure with 5's engraved wave scroll and corner
+  flourishes, asked of the tool as one design; or cut 1-1 and 5 into the real talk plate first and judge them there.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
