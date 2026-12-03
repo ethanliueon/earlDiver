@@ -93,7 +93,7 @@ Attached are three painted busts. Paint one new bust of each, the same person in
 3. The balding man with glasses (right): shattered. Hair wet and flattened, one lens of the glasses cracked, a cut on the forehead, eyes wide and unfocused, mouth slightly open.
 Not models: uneven skin, flat overcast light, no gloss, muted colour.
 
-## Second faces still needed (8.9.2; the sheet is docs/second_faces.png)
+## Second faces: received and in the game (8.9.3; asked in 8.9.2 with docs/second_faces.png)
 Each is the same person in the same style, same side, same clothes and light as their first picture, with only the
 expression changed. Until they come, `ellis_b.png`, `june_b.png` and `pryce_b.png` are copies of the first face
 (tools/portraits/all.py STANDIN); the lines that use them are already marked in js/story.js. To put a real one in: save

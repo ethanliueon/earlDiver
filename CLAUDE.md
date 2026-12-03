@@ -471,9 +471,12 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   `edge`, EDGE per person): every strand stays; the rim is brought down to what lies just inside it, darkened, greyed
   and thinned, except on the side turned to the light (a face's front). Pictures get 8 px of clear margin each side.
   Judge a portrait whole, never on a sheet that crops it.
-- **Second faces** for Ellis (ashamed), June (told Finn is dead) and Pryce (after the glass) are asked of the owner in
-  docs/second_faces.png and docs/CAST_PROMPTS.md; until they come `ellis_b`, `june_b`, `pryce_b` are copies of the
-  first face (all.py STANDIN) and their lines are already marked (`'b'`; `'rb'` is a threat said with the second face).
+- **Second faces** for Ellis (ashamed), June (told Finn is dead) and Pryce (after the glass) are the owner's pictures
+  too (8.9.3; cast4/ellis_b, june_b, pryce_b on a dark ground, cut by all.py `second` and given the first face's
+  recipe for the edge). Their lines are marked (`'b'`; `'rb'` is a threat said with the second face).
+- **No pale flecks in dark hair** (8.9.3, owner: "remove the white spots"): the paper showing through a dark head as
+  pale cold specks is painted over with the hair round it (all.py `edge`, skipped for the pale-haired, `PALE`).
+  A `#` comment in the middle of a Python line there comments out the rest of the statement: own line only.
 - **Margaret's two faces are the other way round**: her ordinary face is eyes down and tired, her second (`'b'`) the
   hard one, kept for the two lines where she is angry.
 - **Parker** (story.js `q`; portraits parker, parker_b) is above Kade: old, white-haired, in brown, and says almost
@@ -487,6 +490,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   winged two-seater, the research vessel and the long-range explorer, one of each in the fleet. origins_art.js subPic
   lays each into a canvas once loaded (the old painting stands in until then). A mirrored No. 7 uses `sub7m`, whose 7
   is turned over beforehand so it reads true. More side views are on the sheet (attack sub 12, cargo, mining, support).
+  The sheet is small (a boat about 40 px to the metre), so each crop is **enlarged three times by a trained enlarger**
+  (8.9.3, owner; tools/subs_src/up, made by upscale.cjs there, kept so the cut can be re-run) and drawn at 118 px to
+  the metre. Plain resampling was soft; never enlarge a picture by resampling alone when it is shown this big.
 - **The view draws back when the fleet comes in** (`g.camPan.wide`, render.js): it showed one boat and slivers before.
 
 ### The squid fights (8.5.0, owner; origins.js fight, FIGHTS)

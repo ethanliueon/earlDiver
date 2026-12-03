@@ -338,7 +338,7 @@ export function cageArt(front = false) {
 // laid into a canvas at the art's scale once they have loaded; until then the old painting stands in.
 const SUBPIC = {}; if (typeof Image !== 'undefined') for (const k of ['sub7', 'sub7m', 'cyl', 'bubble', 'wing', 'research', 'explorer']) { const im = new Image(); im.src = `assets/fleet/${k}.webp`; SUBPIC[k] = im; }
 function subPic(kind, D, P) { const im = SUBPIC[kind]; if (!im || !im.complete || !im.naturalWidth) return null; return once('subpic' + kind, D.w * P, D.h * P, (x) => { x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, D.w * P, D.h * P); }); }
-export const SUB7 = { PPM: 64, w: 10.4, h: 4.4, cx: 5.2, cy: 2.35, lamp: [2.9, -0.15] };
+export const SUB7 = { PPM: 118 /* (8.9.3) the enlarged pictures' own grain; it was 64 */, w: 10.4, h: 4.4, cx: 5.2, cy: 2.35, lamp: [2.9, -0.15] };
 export function sub7Art(mirrored) { /* mirrored: the caller draws it turned round, so its 7 is turned over beforehand and reads true */
   const S = SUB7, P = S.PPM; const pic = subPic(mirrored ? 'sub7m' : 'sub7', S, P); if (pic) return pic;
   return once('sub7', S.w * P, S.h * P, (x) => { const r = rng(77), T = tubeOf(x), ox = S.cx * P, oy = S.cy * P, L = 4.2 * P, Hh = 1.25 * P;
@@ -641,7 +641,7 @@ export function hoardArt() {
 //   cyl     a white pressure cylinder with a dark dished nose and one small port, banded, slung in a tube frame with
 //           its gear under it, a shrouded thruster on its flank
 //   wing    a slim silver boat that flies: two bubble canopies on its back, short wings, a tail with fins and a whip aerial
-export const FLEET = { PPM: 64, bubble: { w: 7.2, h: 4.64, cx: 3.6, cy: 2.9 }, cyl: { w: 9.4, h: 3.75, cx: 4.7, cy: 1.9 }, wing: { w: 10.4, h: 3.6, cx: 5.2, cy: 2.0 }, research: { w: 8.2, h: 4.46, cx: 4.1, cy: 2.7 }, explorer: { w: 9.0, h: 4.2, cx: 4.5, cy: 2.4 } }; /* (8.9.2) sized to the owner's pictures */
+export const FLEET = { PPM: 118, bubble: { w: 7.2, h: 4.64, cx: 3.6, cy: 2.9 }, cyl: { w: 9.4, h: 3.75, cx: 4.7, cy: 1.9 }, wing: { w: 10.4, h: 3.6, cx: 5.2, cy: 2.0 }, research: { w: 8.2, h: 4.46, cx: 4.1, cy: 2.7 }, explorer: { w: 9.0, h: 4.2, cx: 4.5, cy: 2.4 } }; /* (8.9.2) sized to the owner's pictures */
 export function fleetArt(kind) {
   const F = FLEET[kind], P = FLEET.PPM; const pic = subPic(kind, F, P); if (pic) return pic; if (kind !== 'bubble' && kind !== 'cyl' && kind !== 'wing') return once('fleetnone', 4, 4, () => {});
   return once('fleet' + kind, F.w * P, F.h * P, (x) => { const r = rng(kind.length * 311 + 5), T = tubeOf(x), ox = F.cx * P, oy = F.cy * P;

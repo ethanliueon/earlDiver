@@ -1765,3 +1765,17 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   thickness, rust sprinkled evenly. The sheet's side views are used as they are.
 - Owner, of second faces: "put them into writing... a PNG of their faces, and then just write down what you need from
   it, and then just use placeholders for now."
+
+## 8.9.3: the three second faces, flecks out of the hair, the submarines enlarged
+- The owner sent second faces for Ellis (ashamed), Pryce (after the glass) and June (told Finn is dead). They are cut
+  from their dark ground (tools/portraits/all.py `second`) and take the place of the stand-in copies.
+- Owner: "you need to remove the white spots in these character designs too". Pale cold specks of paper inside dark
+  hair are painted over with the hair round them; a patch on Ellis's crown needed the median taken over the figure
+  only and wider (45 px), because the patch was its own local median.
+- Owner: "for the submarine resolutions maybe you can try increasing the resolution yourself". The sheet's boats are
+  about 40 px to the metre. Each crop was enlarged three times with a trained enlarger (the RDN model from the npm
+  package @upscalerjs/esrgan-medium, run in the test browser; the usual model hosts are closed from here) and the
+  game draws them at 118 px to the metre (it was 64, from a plain 2x resample).
+- Asked, not built: the dolphin swimming across the fleet's boats with the wrong light on it (animals to keep clear of
+  hulls, or be lit differently).
+

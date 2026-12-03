@@ -60,26 +60,47 @@ OLD={'margaret':'margaret','margaret_b':'margaret_b','finn':'tomas','finn_b':'to
 EDGE={'margaret':(9,0.55,0.5,0.6),'margaret_b':(9,0.55,0.5,0.6),'finn':(8,0.45,0.6,0.65),'finn_b':(8,0.45,0.6,0.65),'june':(9,0.45,0.6,0.6),
 'kade':(8,0.5,0.5,0.65),'kade_b':(8,0.5,0.5,0.65),'ellis':(9,0.4,0.5,0.6),'pryce':(9,0.48,0.6,0.55),'ansel':(8,0.52,0.5,0.65),
 'ossie':(8,0.55,0.5,0.6),'parker':(8,0.55,0.5,0.65),'parker_b':(8,0.55,0.5,0.65),'listener':(9,0.55,0.5,0.6)}
-def edge(n,A):
+PALE={'margaret','margaret_b','parker','parker_b','listener','ossie','dave','mother'}        # pale hair is not a fleck
+def edge(n,A,name=None):
     dp,floor,grey,thin=EDGE.get(n,(8,0.52,0.5,0.65)); al=A[...,3].astype(np.float32)/255.; c=A[...,:3].astype(np.float32)
     solid=(al>0.5).astype(np.uint8); d=cv2.distanceTransform(solid,cv2.DIST_L2,5); k=ss(d,0.5,dp)
     core=(d>dp).astype(np.float32); ins=prop(c/255.,core)*255.; ins=cv2.GaussianBlur(ins,(0,0),2.5)   # what lies just inside, carried out to the rim
     g=cv2.GaussianBlur(al,(0,0),5); gx=-cv2.Sobel(g,cv2.CV_32F,1,0); gy=-cv2.Sobel(g,cv2.CV_32F,0,1); m_=np.maximum(np.hypot(gx,gy),1e-5)
-    ld=R[n].get('ldir',(1,-0.6)); lit=ss((gx*ld[0]+gy*ld[1])/(m_*np.hypot(*ld)),0.1,0.75); e=(1-k)*(1-0.85*lit)       # how much of an edge this pixel is
+    # only the front of the face is spared (8.9.3: the crown was counted as lit, and kept its pale rim and its flecks)
+    ld=R[n].get('ldir',(1,-0.6)); lit=ss(gx*np.sign(ld[0])/m_,0.35,0.8); e=(1-k)*(1-0.85*lit)       # how much of an edge this pixel is
+    if n not in PALE:                                                          # (8.9.3, owner: "remove the white spots") flecks of the paper left in dark hair near the outline: lighter than the hair round them, and grey or cold
+        Lb=cv2.cvtColor(np.clip(c/255.,0,1).astype(np.float32),cv2.COLOR_BGR2Lab); med=cv2.medianBlur(cv2.copyMakeBorder(np.clip(c*al[...,None],0,255).astype(np.uint8),32,32,32,32,cv2.BORDER_CONSTANT),45)[32:-32,32:-32].astype(np.float32); Lm=cv2.cvtColor(med/255.,cv2.COLOR_BGR2Lab)
+        sp=((Lb[...,0]>Lm[...,0]+5.5)&(Lb[...,2]<3.5)&(np.abs(Lb[...,1])<5)&(Lm[...,0]<34)&(d<40)&((lit<0.5)|(Lm[...,0]<24))&(al>0.05)).astype(np.uint8); sp=cv2.dilate(sp,np.ones((3,3),np.uint8)).astype(np.float32); sp=cv2.GaussianBlur(sp,(0,0),0.8)[...,None]
+        c=c*(1-sp)+med*sp
     Y=c.mean(2); Yi=ins.mean(2); over=np.clip(Y-Yi,0,None)*e; c=c*(1-(over/np.maximum(Y,1))[...,None])        # a rim lighter than the inside is brought down to it
     c=c*(1-(1-floor)*e)[...,None]                                                                           # the edge falls away into shade
     gr=c.mean(2,keepdims=True); c=c+(gr-c)*(grey*e)[...,None]                                               # and loses its colour
     al=al*(1-(1-thin)*(1-ss(d,0,3.5))*(1-0.85*lit))                                                         # and thins, so a strand ends in the dark, not on a line
+    nn,lb,st,_=cv2.connectedComponentsWithStats((al>0.08).astype(np.uint8)); big=1+np.argmax(st[1:,4])           # a pale crumb floating free of the figure is paper, not hair
+    for i in range(1,nn):
+        if i!=big and st[i,4]<90 and c[lb==i].mean()>42: al[lb==i]=0
     A=A.copy(); A[...,:3]=np.clip(c,0,255); A[...,3]=np.clip(al*255,0,255)
     A=cv2.copyMakeBorder(A,0,0,8,8,cv2.BORDER_CONSTANT,value=(0,0,0,0)); A[:3,:,3]=(A[:3,:,3]*np.array([[0.2],[0.5],[0.8]])).astype(np.uint8); return A   # nothing touches the picture's own side
 def make(n):
     kw=dict(R[n]); A=edge(n,run(n,**kw)); cv2.imwrite(os.path.join(OUT,GAME[n]+'.png'),A); return A
-# (8.9.2, owner: "use placeholders for now") second faces not painted yet: the first face stands in under the second's name
-STANDIN=['ellis','june','pryce']
-def standins():
-    import shutil
-    for n in STANDIN:
-        if n+'_b' not in R: shutil.copy(os.path.join(OUT,GAME[n]+'.png'),os.path.join(OUT,GAME[n]+'_b.png'))
+# (8.9.3, owner) The second faces of Ellis, June and Pryce came as pictures already in the game's light on a dark ground
+# (tools/people_src/cast4/<name>_b.png), so they are only cut from that ground, sized to their first face and given
+# the same edge. The cut is by how far a pixel is from the ground's colour; whatever the figure encloses is the figure's.
+SECOND={'ellis_b':'ellis','june_b':'june','pryce_b':'pryce'}
+def second(n):
+    im=cv2.imread(os.path.join(SRCD,n+'.png')); L=lab(im); H,W=im.shape[:2]
+    bg=np.median(np.concatenate([L[:12].reshape(-1,3),L[:,:12].reshape(-1,3),L[:,-12:].reshape(-1,3)]),0)
+    d=np.sqrt((((L-bg)*np.array([1,1.3,1.3]))**2).sum(2)); d=cv2.GaussianBlur(d,(0,0),1.0); al=ss(d,2.5,7.0)
+    m=(al>0.5).astype(np.uint8); m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((7,7),np.uint8)); nn,lb,st,_=cv2.connectedComponentsWithStats(m); m=(lb==1+np.argmax(st[1:,4])).astype(np.uint8)
+    ff=m.copy(); msk=np.zeros((H+2,W+2),np.uint8); inv=(1-ff).astype(np.uint8)
+    for seed in [(0,0),(W-1,0),(0,H-1),(W-1,H-1),(W//2,0)]:
+        if inv[seed[1],seed[0]]: cv2.floodFill(inv,msk,seed,2)
+    solid=(inv!=2).astype(np.float32)                                   # the figure and everything it encloses
+    core=cv2.erode(solid,np.ones((5,5),np.uint8)); al=np.maximum(al*cv2.dilate(m,np.ones((5,5),np.uint8)),core); al=cv2.GaussianBlur(al,(0,0),0.7)
+    ys,xs=np.nonzero(solid>0); y0,y1,x0,x1=ys.min(),ys.max()-3,xs.min(),xs.max()+1
+    A=np.dstack([im.astype(np.float32),al*255])[y0:y1,x0:x1]; A=cv2.resize(A,(round(A.shape[1]*440/A.shape[0]),440),interpolation=cv2.INTER_AREA)
+    return np.clip(A,0,255).astype(np.uint8)
 if __name__=='__main__':
     for n in (sys.argv[1:] or list(R)): make(n); print(n,'->',GAME[n])
-    standins()
+    for n in SECOND:
+        A=edge(SECOND[n],second(n),n); cv2.imwrite(os.path.join(OUT,GAME[SECOND[n]]+'_b.png'),A); print(n)
