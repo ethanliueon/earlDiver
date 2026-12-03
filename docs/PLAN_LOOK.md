@@ -58,6 +58,27 @@ until it says so. One thing at a time.
    (gulls, rigging, smoke, kelp, vents, silt, far schools); landmarks such as ruins or a sunken temple tied to the
    hearstone and the Old One; painted title art; music.
 
+## The owner's leanings (after the first mock-ups)
+
+- IM Fell English SC: liked, but its old-style figures (a 2 and 7 half the height of an 8) and its large apostrophes
+  put him off. Alegreya SC "looks basically unchanged, although slightly better... maybe we should go with" it.
+  Claude: agreed, as a family: Alegreya SC for names, labels, tabs, titles and figures, plain Alegreya (the same
+  design with lower case) for dialogue and descriptions, so long lines stay easy to read. One family throughout.
+  Our signature letters can be redrawn in it (OFL, renamed).
+- Rarity colours: keep the rarities, change the shades. His reference: Vampire's Fall: Origins' item cards, where the
+  set purple and the mythic orange "feel intentional and powerful". What makes them so: dusky pigment colours, not
+  screen colours; set on near-black, so they glow; in the engraved small capitals with spacing; text only, no badge.
+  Ours are bright screen hues (a sky blue close to cyan, a pure violet, a bright gold, which our own palette rule
+  forbids) on a mid-tone olive card, where violet and green fight.
+- The shop: he wavers between the "Amazon of the ocean" joke (a shopping website on purpose) and an RPG shop. Claude:
+  the joke works only if fully committed, in the world (Dave's computer as a parody site with its own name, product
+  photos, star ratings); the pearl shop (chests, scrolls, pets) in the style of Vampire's Fall: Origins' shop and
+  inventory: item cards on near-black in the shared frame, the art and the coloured names doing the work. A wooden
+  room with shelves is a big painting job; the card style is reachable.
+- From his inventory reference: near-black panels with thin worn steel frames and ornamented corners, dark square
+  slots, painted items, tabs along the foot. A dark ground is what lets colour look intentional; try a near-black olive
+  before leaving olive.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
