@@ -5002,8 +5002,8 @@ export class Renderer {
       const R0 = L.adv ? 2 : 1, hc = L.adv ? [214, 226, 244] : [214, 238, 216], hk = L.adv ? 1.25 : 1; halo(x, y, ppm * 16 * R0, hc, 0.07 * hk * fade); halo(x, y, ppm * 9 * R0, hc, 0.08 * hk * fade); halo(x, y, ppm * 3 * R0, hc, 0.14 * fade); // (5.17.1) the water lit evenly 16 m round, not a bright knot
       const ln = Math.max(4, ppm * 0.22), rw = Math.max(1.4, ppm * 0.035), ang = L.rot + (L.rest ? 1.45 : Math.sin(g.time * 0.9 + L.ph) * 0.35);
       ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalAlpha = 0.35 + 0.65 * fade; ctx.lineCap = 'round';
-      ctx.strokeStyle = L.adv ? '#6aa8f6' : '#86ea96'; ctx.lineWidth = rw * 2; /* the stick itself is its colour: green, or blue */ ctx.beginPath(); ctx.moveTo(-ln / 2, 0); ctx.lineTo(ln / 2, 0); ctx.stroke();
-      ctx.strokeStyle = L.adv ? '#e6f0ff' : '#e6ffe8'; ctx.lineWidth = rw * 0.8; ctx.beginPath(); ctx.moveTo(-ln / 2 + rw, 0); ctx.lineTo(ln / 2 - rw * 2, 0); ctx.stroke();
+      ctx.strokeStyle = L.adv ? '#4c92f2' : '#5fe07a'; ctx.lineWidth = rw * 2; /* the stick itself is its colour: green, or blue */ ctx.beginPath(); ctx.moveTo(-ln / 2, 0); ctx.lineTo(ln / 2, 0); ctx.stroke();
+      ctx.strokeStyle = L.adv ? '#9cc6ff' : '#aaf5b4'; ctx.lineWidth = rw * 0.55; /* its core a paler tone of its own colour: near white, the stick read as white */ ctx.beginPath(); ctx.moveTo(-ln / 2 + rw, 0); ctx.lineTo(ln / 2 - rw * 2, 0); ctx.stroke();
       ctx.strokeStyle = L.adv ? '#8a8c88' : '#243026'; ctx.lineWidth = rw * 2.2; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(ln / 2 - rw * 1.2, 0); ctx.lineTo(ln / 2 + rw * 0.6, 0); ctx.stroke(); ctx.restore(); }
     if (this.boatLight) halo(this.boatLight.x, this.boatLight.y, ppm * 4, [255, 190, 110], 0.25 * this.boatLight.a);
   }

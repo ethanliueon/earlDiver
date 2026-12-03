@@ -1728,3 +1728,7 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   "advanced stay bone white". Green was taken. The story's warm lamps (hut windows, divers' small lamps) were left.
 - With the inside no longer black the seabed textures' tile showed as a grid of dark blots; and the first bedding
   lines, ruled with upright joints, read as brickwork.
+
+## 8.8.2: green and blue glow sticks, white light
+- Owner: "I'd make normal glow sticks green and advanced glow sticks blue. Either way, they won't actually light the
+  water that colour too much... their light is still mostly white." 8.8.1 had lit the water green.
