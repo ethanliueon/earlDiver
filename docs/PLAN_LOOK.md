@@ -156,6 +156,11 @@ until it says so. One thing at a time.
   4 (too plain), 6 (thorny, gothic). Proposed: 1-1's riveted structure with 5's engraved wave scroll and corner
   flourishes, asked of the tool as one design; or cut 1-1 and 5 into the real talk plate first and judge them there.
 
+- **The owner prefers number 6** (the rough worn edge with tendril corners; images/105). Claude, looking again at full
+  size: the corners read as kelp holdfasts or roots, not thorns, so it is the sea's and not gothic; the quiet board
+  suits text; the ornament stays in the corners as in Vampire's Fall: Origins. Missing: a matching name plate, reply
+  plates (normal, danger, pressed) and the "more" mark; to ask of the tool from this picture.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
