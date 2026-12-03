@@ -79,7 +79,7 @@ export class Chart {
   }
   // its plate: the buoy's number and the place, and Sail here (greyed, with the reason, away from the boat)
   openSail(s) {
-    this.sel = null; const { W, X, Y } = this.geo, r = this.cv.getBoundingClientRect(), k = r.width / W, ed = this.edit, why = this.h.sailWhy(), here = Math.abs(BOAT.x - (s.x + SAIL_OFF)) < 15;
+    this.sel = null; const { W, X, Y } = this.geo, r = this.cv.getBoundingClientRect(), k = r.width / W, ed = this.edit, why = this.h.sailWhy(s), here = Math.abs(BOAT.x - (s.x + SAIL_OFF)) < 15;
     ed.innerHTML = `<div class="ce-head">${esc(s.no)} <small>${esc(s.name)}</small></div>
       <div class="ce-btns"><button class="ce-save ce-sail"${why || here ? ' disabled' : ''}>Sail here</button><button class="ce-cancel">Close</button></div>${why || here ? `<div class="ce-why">${here ? 'The boat is here' : esc(why)}</div>` : ''}`;
     ed.hidden = false;

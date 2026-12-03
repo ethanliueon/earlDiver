@@ -9,22 +9,23 @@
 import { drawFace } from './face_draw.js';
 
 // (8.10.1, owner: "the helmet should give a bit more health... the legendaries at least 500. Otherwise they'd be kind of
-// pointless") rare 150-200, exotic 300-320, legendary 500-580: a legendary helmet about half a legendary suit
+// pointless") a legendary helmet about half a legendary suit. (8.11.0, owner) helmets are exotic and above, never rare:
+// exotic 260-320 health for about 500 pearls, legendary 500-580 for 1,500-2,000
 export const HELMETS = [
-  { id: 'h_bubble', name: 'Glass bubble helmet', rarity: 'rare', health: 150, pearls: 300,
+  { id: 'h_bubble', name: 'Glass bubble helmet', rarity: 'exotic', health: 260, pearls: 450,
     line: 'A clear dome on a brass neck ring.', desc: 'Pressed glass on a brass collar, the kind first worn in shallow research dives. It shows the face behind it.' },
-  { id: 'h_copper', name: 'Copper dress helmet', rarity: 'rare', health: 200, pearls: 400,
+  { id: 'h_copper', name: 'Copper dress helmet', rarity: 'exotic', health: 280, pearls: 500,
     line: 'Copper and brass, four ports.', desc: 'A copper helmet of the old standard dress: a spun copper bonnet bolted to a brass breastplate, a barred faceplate and side ports.' },
-  { id: 'h_knight', name: 'Armet of the drowned order', rarity: 'exotic', health: 320, pearls: 900,
+  { id: 'h_knight', name: 'Armet of the drowned order', rarity: 'exotic', health: 320, pearls: 550,
     line: 'A knight\'s helmet, sealed for the deep.', desc: 'A closed steel helmet with a pointed visor and a single eye slit, its comb ridged, its plates riveted and sealed with pitch.' },
-  { id: 'h_angel', name: 'Seraph helm', rarity: 'legendary', health: 540, pearls: 2200,
+  { id: 'h_angel', name: 'Seraph helm', rarity: 'legendary', health: 540, pearls: 1800,
     line: 'Pale wings, and a ring of light above.', desc: 'Bone-white enamel over steel, swept wings at the temples, and above it a worn brass ring set with small lights that never go out.' },
-  { id: 'h_abyss', name: 'Abyssal skull', rarity: 'legendary', health: 580, pearls: 2400,
+  { id: 'h_abyss', name: 'Abyssal skull', rarity: 'legendary', health: 580, pearls: 2000,
     line: 'An anglerfish\'s skull, and its lure.', desc: 'Black plates grown like a fish\'s skull, a jaw of ridged teeth across the chin, and a lure on a stalk that holds a pale light ahead of the face.' },
   { id: 'h_crab', name: "The crab's house", rarity: 'exotic', health: 300, story: true,
     line: 'A copper helmet with somebody living in it.', desc: 'A copper dress helmet from a ledge at 900 m, gone green. A crab lives in it and has agreed to share. Its eyes come up behind the bonnet now and then.' }, /* (8.6.1, owner) the crab's gift when the story is over: "Take the house. I'll ride." */
-  { id: 'h_june', name: 'Lamp helm', rarity: 'legendary', health: 500, pearls: 1800,
-    line: 'Brass, with a lamp on its crown.', desc: 'A dented brass helmet with an old brass lamp bolted to its crown, its lens cracked across.' }, /* (8.10.1, owner) sold in the shop now: it was June's, from the 7.37 story Origins replaced (in Origins her old helmet is the crab's house). 1,800 pearls: about the Seraph helm's pearls for each point of health */
+  { id: 'h_june', name: 'Lamp helm', rarity: 'legendary', health: 500, pearls: 1500,
+    line: 'Brass, with a lamp on its crown.', desc: 'A dented brass helmet with an old brass lamp bolted to its crown, its lens cracked across.' }, /* (8.10.1, owner) sold in the shop now: it was June's, from the 7.37 story Origins replaced (in Origins her old helmet is the crab's house). (8.11.0, owner) 1,500 pearls, the cheapest legendary */
 ];
 export const HELMET_BY_ID = Object.fromEntries(HELMETS.map((h) => [h.id, h]));
 

@@ -13,6 +13,7 @@ installFatFinger();
 import { clamp, lerp, dist, makeRng, formatTime, TAU, smoothstep } from './util.js';
 import { markOf, SUB_MARKS, BOAT_U, BOAT_LADDER, BOAT_DOOR, deckLine } from './earl_draw.js';
 import { AREA2, AREA2_OPEN, RADIO_X, GATE_X, SIGN, SIGN2, waterRes } from './world.js';
+import { westStage, westLimit, WEST_X, WEST_WORDS } from './westline.js'; // (8.11.0, owner) the west opened by the story
 import { maxHealth, damageFor, injuryLevel, tickHealth, VENT_HP } from './health.js';
 import { generateWorld, RESOURCES, BOAT, BOAT_HOME, BOAT_MIN, BOAT_MAX, ISLE, CAVE, CANYON, TRENCH, boatDock, SAIL, SAIL_OFF, yardX } from './world.js';
 import { SPECIES, SPECIES_BY_ID } from './species.js';
@@ -348,7 +349,7 @@ const ui = new UI({
       for (const id of ALL_ABILITIES) if (ITEMS[id] && !ownsItem(P, id)) K.items.push(mkItem(id));
       for (const q of K.items) { const A = abilityOf(q.id); if (A) { q.load = maxLoad(A); q.loadAt = Date.now(); } }
       ['ab_dauntless_mythical', 'ab_temper_legendary', 'ab_gust_legendary'].forEach((id, i) => equipScroll(P, wear(id).u, i + 1));
-      P.abilReadyAt = P.abilReadyAt2 = P.abilReadyAt3 = 0; P.wallPass = 1; P.keeperMet = 1;
+      P.abilReadyAt = P.abilReadyAt2 = P.abilReadyAt3 = 0; P.wallPass = 1; P.keeperMet = 1; P.westAll = 1; /* (8.11.0) the deep test opens the west */
       ui.closeAll && ui.closeAll(); ui.toggleStore && ui.toggleStore(false);
       g.aboard = null; g.helm = false; e.x = ISLE.palm - 3; e.vx = e.vy = 0; e.facing = 1; e.o2 = e.o2Max;
       g.ashore = { walk: 0, step: 0, hop: 0, wade: 0, saidT: 0 }; placeAshore();
@@ -484,13 +485,14 @@ const ui = new UI({
 // the player's own to mark
 const SAIL_SHOPS = new Set(['home', 'dave', 'station', 'cave']);
 function sailFound(P) { const F = P.sail || (P.sail = { home: true }); for (const k of Object.keys(F)) if (!SAIL_SHOPS.has(k)) delete F[k]; return F; }
-function sailWhy() {
+function sailWhy(pt) {
   if (!g || g.mode !== 'play') return 'Not now';
+  if (pt && g.westX != null && pt.x < g.westX) return 'Past the marker line'; // (8.11.0) the west is opened by the story
   if (!(g.aboard || g.helm) || !g.sub.docked) return 'From the boat, with the sub aboard';
   return null;
 }
 function sailTo(id) {
-  const pt = SAIL.find((s) => s.id === id), P = profile; if (!pt || !P || !sailFound(P)[id] || sailWhy()) return false;
+  const pt = SAIL.find((s) => s.id === id), P = profile; if (!pt || !P || !sailFound(P)[id] || sailWhy(pt)) return false;
   if (Math.abs(BOAT.x - (pt.x + SAIL_OFF)) < 15) return false;
   ui.chart.toggle(false); ui.closeAll && ui.closeAll();
   ui.sailScreen(pt, () => {
@@ -505,7 +507,7 @@ function sailFind() { // passing over a point finds it
   const P = profile; if (!P || !g || g.mode !== 'play') return; const F = sailFound(P), e = g.earl;
   for (const s of SAIL) if (SAIL_SHOPS.has(s.id) && !F[s.id] && (Math.abs(e.x - s.x) < 60 || Math.abs(BOAT.x - s.x) < 60)) { F[s.id] = true; saveProfile(P); if (s.id !== 'home') hud.toast(`${s.name} is on your chart now`, 'note'); }
 }
-ui.chart = new Chart({ getGame: () => g, getProfile: () => profile, save: () => saveProfile(profile), sail: (id) => sailTo(id), sailWhy: () => sailWhy(), sailFound: () => sailFound(profile),
+ui.chart = new Chart({ getGame: () => g, getProfile: () => profile, save: () => saveProfile(profile), sail: (id) => sailTo(id), sailWhy: (pt) => sailWhy(pt), sailFound: () => sailFound(profile),
   follow: (m) => { g.markGuide = m || null; if (m) hud.toast(`Following: ${m.name}`); }, following: () => g.markGuide || null });
 
 // ---------------- injuries ----------------
@@ -1856,6 +1858,20 @@ const KEEPER_RADIO = ['That set? Nobody has used it in years.', 'It takes tokens
 const KEEPER_TOKEN = ['So she found one. June always did.', 'Put it in. Listen.', "Hear that? Not static. Something's breathing on the other end.", 'Not yet. Not till the water out there is ready for you.'];
 const KEEPER_FIRST = ['Whoa there. Not past me, friend.', 'Nobody goes over that edge without a dive log signed by Station 7.'];
 const KEEPER_AGAIN = ['Signed log, or back you go.', "It's a long way down. Longer than you think.", "Station 7's signature. Then we'll talk.", 'Turn back. I won\'t ask twice. Well. I will.'];
+// (8.11.0, owner: the Western expansion "stopping the player from going over" until the story has reached it) the
+// marker line of the stage the story has opened (js/westline.js): the diver, his sub and the Margaret stop at it, and
+// the line's own words are written beside it in the water. Never during a set piece (a squid fight, a story scene),
+// which takes him where it must.
+function westGate(dt) {
+  const P = profile; if (!P || !g || g.mode !== 'play') { if (g) g.westX = null; return; }
+  const X = westLimit(westStage(P, questsOf(P).main, QUEST_MAIN)); g.westX = X; if (X == null) return;
+  g.westSaidT = Math.max(0, (g.westSaidT || 0) - dt); if (g.westSay) { g.westSay.t += dt; if (g.westSay.t > 7.5) g.westSay = null; } /* the line's words fade after 7 s (render.js) */
+  if (BOAT.x < X + 16) { BOAT.x = X + 16; g.boatV = Math.max(0, g.boatV || 0); }
+  if (g.fight || g.storyScene) return;
+  const e = g.earl, me = e.inSub ? g.sub : e, edge = X + (e.inSub ? 3 : 0.6); if (!me) return;
+  if (me.x < edge) { me.x = edge; me.vx = Math.max(me.vx || 0, 0.4);
+    if (!g.westSaidT) { const k = WEST_X.indexOf(X); g.westSay = { text: WEST_WORDS[Math.max(0, k)], x: X, t: 0 }; g.westSaidT = 11; } }
+}
 function wallGate(dt) {
   const e = g.earl; if (!profile || g.mode !== 'play' || e.inSub || g.ashore) return;
   g.keeperT = Math.max(0, (g.keeperT || 0) - dt);
@@ -2972,6 +2988,7 @@ function update(dt) {
     deckInput(dt, mv);
     ashoreInput(dt, mv); // (7.4.17)
     wallGate(dt); // (7.8.0)
+    westGate(dt); // (8.11.0)
     // seabed materials have to be worked loose: hold F (or the right mouse button), one at a time
     const holding = keys.has('f');
     const planting = canPlant(target);
@@ -4025,7 +4042,7 @@ window.addEventListener('actdown', (ev) => {
 // deepest-rated suit, the largest tank, lamp as asked, lessons done, the tutorial off), so nothing blurs, warns or kills
 // him while the picture is taken. Past the best suit's 1,300 m take the sub.
 function stageAt(depth, o = {}) {
-  const P = profile; kitOf(P);
+  const P = profile; kitOf(P); P.westAll = 1; /* (8.11.0) tests go anywhere: the west open */
   for (const [kind, key] of [['suit', 'press'], ['tank', 'air']]) { let best = null; for (const id in ITEMS) if (ITEMS[id].kind === kind && !ITEMS[id].retired && (!best || (ITEMS[id][key] || 0) > (ITEMS[best][key] || 0))) best = id;
     if (best && !(wornInst(P, kind) && wornInst(P, kind).id === best)) { const q = giveItem(P, best); if (q) putOn(P, q.u); } }
   for (const k of ['lessonTrawl', 'lessonChamber', 'lessonAir', 'lessonTank']) P[k] = 'done';

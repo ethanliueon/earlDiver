@@ -22,6 +22,7 @@ import { drawShipwreck, drawVentChimney, drawRockArt } from './scenery_draw.js';
 import { drawDart, drawBoxTrap, drawTrapBuoy } from './tools_draw.js';
 import { drawStation, STATION_TOP } from './station_draw.js';
 import { drawSailBuoy } from './buoy_draw.js';
+import { drawWestLine } from './westline.js'; // (8.11.0)
 import { drawTable, TABLE, LURE } from './oldone.js';
 import { pictureOf } from './catalog.js';
 const NO_A3D = typeof location !== 'undefined' && /[?&]noa3d/.test(location.search); // (7.17.0) ?noa3d: the sea's animals drawn the old way, to compare speed and look
@@ -914,6 +915,7 @@ export class Renderer {
     { const bx = yardX(); if (bx > x0 - 12 && bx < x1 + 12) { const B = BARGE, pic = bargePicture(!!night, this.steadyPpm(ppm)), sc = ppm / Math.max(12, Math.round(this.steadyPpm(ppm) * 4) / 4), bob = Math.sin(t * 0.9) * 0.05, roll = Math.sin(t * 0.7 + 1) * 0.008;
         { /* (7.34.1, owner) always at its exact place: snapped to whole pixels whenever the camera stood still, it jumped half a pixel as the camera started and stopped, and its slow bob moved in one-pixel steps */ ctx.save(); ctx.translate(S(bx), Sy(bob)); ctx.rotate(roll); ctx.drawImage(pic, -7 * ppm, -B.WL * ppm, pic.width * sc, pic.height * sc); /* (7.6.64) scaled from the held picture while the camera zooms */ ctx.restore(); } } }
     for (const pt of SAIL) if ((pt.id === 'home' || pt.id === 'dave' || pt.id === 'station' || pt.id === 'cave') /* (7.4.27, owner) buoys only at the shops: the others' chains read as a black line down the screen */ && pt.x > x0 - 6 && pt.x < x1 + 6 && y0 < 4 + 400) drawSailBuoy(ctx, S, Sy, ppm, t, pt, surfY, g.world.floorAt(pt.x), y1, night); // (6.8.1) the sail points' buoys
+    if (g.westX != null && g.westX > x0 - 8 && g.westX < x1 + 8) drawWestLine(ctx, S, Sy, ppm, t, g.westX, surfY, g.world.floorAt(g.westX), y0, y1); // (8.11.0, owner) the marker line of the west the story has not opened yet
     for (const tr of g.traps || []) {
       if (tr.x < x0 - 10 || tr.x > x1 + 10) continue;
       const T = TRAPS[tr.type], by = surfY(tr.x);
@@ -4256,6 +4258,17 @@ export class Renderer {
         ctx.globalAlpha = a; { const lift = m.at === 'sub' ? ppm * 2.6 : m.at === 'pet' ? Math.max(18, ppm * ((o.len || 1) * 0.35 + 0.5)) : Math.max(26, ppm * 1.15);
           ty = Math.max(fs + 70, Sy(o.y) - lift - (row - 1) * (fs + 6)); tx = Math.min(W - w - (ty < 150 ? 150 : 12) /* (8.3.2) clear of the depth and the radar: a line of Finn's ran under them */, Math.max(12, hx - w / 2)); }
         ctx.fillStyle = '#ece6d2'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(m.text, tx, ty); ctx.restore(); } }
+    // (8.11.0, owner: "an environmental message... in the environment around him", not a text box, and not "too short,
+    // very useless sentences") the marker line's words: a short block written in the water just east of the rope, above
+    // him, wrapped to a few lines, clear of the plate and the depth; it eases in and fades out over seven seconds
+    if (g.westSay && g.mode === 'play') { const Wd = g.westSay, me = g.earl.inSub ? g.sub : g.earl, a = clamp(Wd.t / 0.6, 0, 1) * clamp((7.5 - Wd.t) / 1.2, 0, 1);
+      if (a > 0.01 && me) { const ctx = this.ctx, fs = 15, lh = fs + 5, maxW = Math.min(300, this.W * 0.42); ctx.save(); ctx.font = `500 ${fs}px ${HUDF}`;
+        const lines = []; let cur = ''; for (const wd of Wd.text.split(' ')) { const tryL = cur ? cur + ' ' + wd : wd; if (ctx.measureText(tryL).width > maxW && cur) { lines.push(cur); cur = wd; } else cur = tryL; } if (cur) lines.push(cur);
+        const bw = Math.max(...lines.map((l) => ctx.measureText(l).width)), bh = lines.length * lh;
+        let tx = S(Wd.x) + Math.max(14, ppm * 0.5), ty = Sy(me.y) - Math.max(34, ppm * 1.8) - bh;
+        tx = Math.min(this.W - bw - 160, Math.max(12, tx)); ty = Math.max(tx < 300 ? 130 : 96, ty);   /* never under the plate (top left) or the depth and radar (top right) */
+        ctx.globalAlpha = a; ctx.fillStyle = '#ece6d2'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        lines.forEach((l, i) => ctx.fillText(l, tx, ty + i * lh)); ctx.restore(); } }
     // (6.0.0) Earl's one line, after the sea gives him back from its jaws: written into the scene beside him like the
     // game's labels (no box, no bubble), a thin line curving up from his head to the words, which run on under them; it
     // comes a few letters at a time, as if he were thinking it, and fades
