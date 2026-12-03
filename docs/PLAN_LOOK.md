@@ -95,6 +95,24 @@ until it says so. One thing at a time.
   two tides") rather than the layout: a web page fights rule 4 ("a real game, not a web page"), and two systems would
   be twice the work.
 
+## Round four (owner)
+
+- Dialogue gets its own face after all (owner, on seeing that Vampire's Fall: Origins does the same). Claude: plain
+  Alegreya, the same design with lower case, for talk lines, item descriptions and other long lines; Alegreya SC for
+  everything else. One family, so it still reads as one voice.
+- The shops' real problem is cohesion (owner): a website catalogue, Dave's version of it, the shipyard's workshop and
+  the pearl store each look different. Claude's proposal: **one shop screen, many sellers**, after Vampire's Fall:
+  Origins' merchant (their stock and your bag side by side, the chosen item's card with its figures and the buy
+  button), dark ground, the seller's portrait and name at the top, categories as tabs along the foot. Sell uses the
+  same screen. Each seller one job: Bayside (everyday gear for cash, ordered from the cabin's computer), the shipyard
+  barge (the sub and its parts), Dave's Haul (deep gear), the pearl store (chests, scrolls, pets, helmets, pearls),
+  the Sell door. Station 7: to decide.
+- The cabin is not made redundant: it is home. The computer is how Bayside is reached (an order terminal, the same
+  shop screen), and the cabin keeps the aquarium and the radio; the owner may give it more home jobs (the daily gift
+  at the radio, helmets and looks at a locker or mirror, pets living there).
+- Steps if agreed: a static mock-up of the one shop screen; then the pearl store on it; then Bayside, Dave, the
+  shipyard, selling, one at a time.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
