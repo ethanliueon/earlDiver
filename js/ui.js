@@ -791,7 +791,8 @@ export class UI {
     // (5.9.6) on a phone the journal's coin wears a red "!" (as games do) for a quest to claim or an animal not yet looked at
     const gJ = this.h.getGame && this.h.getGame(), jNew = !!(P0 && gJ && gJ.journal && gJ.journal.size > (P0.jSeenN ?? gJ.journal.size));
     if (P0 && gJ && gJ.journal && P0.jSeenN == null) P0.jSeenN = gJ.journal.size;
-    const want = n > 0 || (jNew), txt = '!';
+    const cNew = !!(P0 && P0.chartNew), want = n > 0 || jNew || cNew, txt = '!'; /* (8.11.1) a travel point just found: the chart's "!" until it is opened */
+    { const cb = $('hud-chart'); let ci = cb && cb.querySelector('i'); if (cb && !ci) { ci = document.createElement('i'); ci.className = 'bang'; ci.textContent = '!'; cb.appendChild(ci); } if (ci) ci.hidden = !cNew; }
     dot.hidden = !want; window.__journalBadge = !!want; // (5.15.7) the folded menu's tab shows it too
     if (want && dot.textContent !== txt) dot.textContent = txt; dot.classList.toggle('bang', true); // (6.5.0) these had slipped into the comment above: the badge was an empty white dot
     if (!$('quests').hidden && this.qLast !== Math.floor(performance.now() / 1000)) { this.qLast = Math.floor(performance.now() / 1000); this.renderQuests(); }
@@ -2123,29 +2124,29 @@ export class UI {
     el.querySelector('.cc-n').textContent = num; el.querySelector('.cc-t').textContent = name.toUpperCase();
     clearTimeout(this.ccT); el.style.opacity = '0'; requestAnimationFrame(() => { el.style.opacity = '1'; }); this.ccT = setTimeout(() => { el.style.opacity = '0'; }, 3200);
   }
-  // (8.11.0, owner: "the screen goes dim and you say new area unlocked"; "put some effort into it... cohesive") a new
-  // area's card, or a travel point's: a plaque painted by the talk plate's own hand (talkFrame: the dry-brushed board, the
-  // bone line laid in touches and worn through in places, the cut and chipped corners), so it belongs with the story's
-  // panels. It stands in the upper third, clear of him (the view keeps him in the middle) and of the banner. On it, small and spaced, what it is ("NEW AREA"); the name; under it one quiet line of figures. Behind it the
-  // scene dims a little. It eases in and out, holds about three seconds, and nothing waits for it: the sea goes on.
-  areaCard(kicker, name, line) {
+  // (8.11.1, owner: the plaque of 8.11.0 "looks like a train ticket", and "a level up animation does not have a box around
+  // it") a new area's moment, in the level-up's own manner: nothing boxed, the game's letters in bone on the dimmed scene.
+  // Small and spaced, "NEW AREA" (the level-up's "LEVEL"); the area's name; under it a thin bone line that draws itself
+  // out from the middle (the level-up's bar, filling). No figure line. It stands in the upper third, clear of him (the
+  // view keeps him in the middle) and under the banner; it eases in, holds about three seconds and fades; nothing waits.
+  areaCard(name, kicker = 'New area') {
     let el = document.getElementById('areacard');
     if (!el) { el = document.createElement('div'); el.id = 'areacard';
-      el.style.cssText = 'position:fixed;inset:0;z-index:9250;pointer-events:none;display:flex;align-items:flex-start;padding-top:21vh;box-sizing:border-box;justify-content:center;background:rgba(4,9,11,0);transition:background 0.9s ease;font-family:"Barlow Semi Condensed",sans-serif;color:#e6dcc0';
-      el.innerHTML = '<div class="ac-p" style="position:relative;opacity:0;transform:translateY(8px);transition:opacity 0.8s ease,transform 0.9s cubic-bezier(.25,.8,.3,1);padding:18px 46px 17px;text-align:center;min-width:300px">' +
-        '<canvas class="ac-bg" style="position:absolute;inset:0;width:100%;height:100%"></canvas>' +
-        '<div class="ac-k" style="position:relative;font-weight:500;font-size:12px;letter-spacing:0.46em;text-indent:0.46em;color:rgba(214,206,182,0.72)"></div>' +
-        '<div class="ac-n" style="position:relative;margin-top:4px;font-weight:600;font-size:31px;line-height:36px;letter-spacing:0.035em;text-shadow:0 2px 10px rgba(0,0,0,0.7)"></div>' +
-        '<div class="ac-l" style="position:relative;margin-top:5px;font-weight:500;font-size:13px;letter-spacing:0.06em;color:rgba(214,206,182,0.7)"></div></div>';
+      el.style.cssText = 'position:fixed;inset:0;z-index:9250;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding-top:19vh;box-sizing:border-box;background:rgba(4,9,11,0);transition:background 1s ease;font-family:"Barlow Semi Condensed",sans-serif;color:#e6dcc0;text-shadow:0 2px 12px rgba(0,0,0,0.85)';
+      el.innerHTML = '<div class="ac-k" style="font-weight:500;font-size:14px;letter-spacing:0.5em;text-indent:0.5em;opacity:0;transition:opacity 0.8s ease"></div>' +
+        '<div class="ac-n" style="margin-top:2px;font-weight:600;font-size:46px;line-height:54px;letter-spacing:0.02em;white-space:nowrap;opacity:0;transform:translateY(6px);transition:opacity 0.9s ease,transform 1s cubic-bezier(.25,.8,.3,1)"></div>' +
+        '<div class="ac-l" style="width:220px;height:2px;margin-top:8px;background:#cfc4a2;box-shadow:0 1px 6px rgba(0,0,0,0.6);transform:scaleX(0);opacity:0.85;transition:transform 1.3s cubic-bezier(.4,0,.2,1),opacity 0.8s ease"></div>';
       document.body.appendChild(el); }
-    const P = el.querySelector('.ac-p'), L = el.querySelector('.ac-l');
-    el.querySelector('.ac-k').textContent = String(kicker || '').toUpperCase(); el.querySelector('.ac-n').textContent = name || ''; L.textContent = line || ''; L.style.display = line ? '' : 'none';
-    for (const t of this.acT || []) clearTimeout(t); this.acT = [];
-    el.style.display = 'flex'; P.style.opacity = '0'; P.style.transform = 'translateY(8px)'; el.style.background = 'rgba(4,9,11,0)';
-    requestAnimationFrame(() => { const w = P.offsetWidth, h = P.offsetHeight; talkFrame(el.querySelector('.ac-bg'), w, h, false);
-      requestAnimationFrame(() => { el.style.background = 'rgba(4,9,11,0.34)'; P.style.opacity = '1'; P.style.transform = 'translateY(0)'; }); });
-    this.acT.push(setTimeout(() => { P.style.opacity = '0'; P.style.transform = 'translateY(-4px)'; el.style.background = 'rgba(4,9,11,0)'; }, 3900));
-    this.acT.push(setTimeout(() => { el.style.display = 'none'; }, 5000));
+    const k = el.querySelector('.ac-k'), n = el.querySelector('.ac-n'), l = el.querySelector('.ac-l');
+    k.textContent = String(kicker || '').toUpperCase(); n.textContent = name || '';
+    for (const t of this.acT || []) clearTimeout(t); this.acT = []; const at = (ms, fn) => this.acT.push(setTimeout(fn, ms));
+    el.style.display = 'flex'; for (const e of [k, n, l]) e.style.transition = 'none'; k.style.opacity = n.style.opacity = '0'; n.style.transform = 'translateY(6px)'; l.style.transform = 'scaleX(0)'; l.style.opacity = '0.85'; el.style.background = 'rgba(4,9,11,0)';
+    void el.offsetWidth; k.style.transition = 'opacity 0.8s ease'; n.style.transition = 'opacity 0.9s ease,transform 1s cubic-bezier(.25,.8,.3,1)'; l.style.transition = 'transform 1.3s cubic-bezier(.4,0,.2,1),opacity 0.8s ease';
+    el.style.background = 'rgba(4,9,11,0.36)'; k.style.opacity = '0.8';
+    at(250, () => { n.style.opacity = '1'; n.style.transform = 'translateY(0)'; });
+    at(700, () => { l.style.transform = 'scaleX(1)'; });
+    at(4000, () => { el.style.background = 'rgba(4,9,11,0)'; k.style.opacity = n.style.opacity = l.style.opacity = '0'; });
+    at(5100, () => { el.style.display = 'none'; });
   }
   toggleDave(force) {
     const el = $('dave'), open = force === undefined ? el.hidden : force;

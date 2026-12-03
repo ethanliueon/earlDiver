@@ -47,6 +47,7 @@ export class Chart {
     const open = force === undefined ? this.el.hidden : force; this.el.hidden = !open;
     cancelAnimationFrame(this.raf); this.closeEdit();
     if (!open) return;
+    { const P = this.h.getProfile && this.h.getProfile(); if (P && P.chartNew) { P.chartNew = false; this.h.save && this.h.save(); } } // (8.11.1) the chart's "!" (a travel point found) goes once it has been opened
     const g = this.h.getGame(); this.floor = [];
     for (let m = SEA_X0; m <= SEA_X1; m += 5) this.floor.push(Math.max(0, Math.min(DEPTH, g.world.floorAt(m)))); /* (7.8.0) the first sea, west wall to the island */
     this.list();
@@ -75,7 +76,7 @@ export class Chart {
     if (!this.h.sailFound) return null;
     const r = this.cv.getBoundingClientRect(), { W, H, X, Y } = this.geo, F = this.h.sailFound();
     const px = (ev.clientX - r.left) * (W / r.width), py = (ev.clientY - r.top) * (H / r.height);
-    let best = null, bd = 24; for (const s of TRAVEL) { if (!F[s.id]) continue; const d = Math.hypot(X(s.x) - px, (Y(0) - 2 - py) * 0.7); if (d < bd) { bd = d; best = s; } }
+    let best = null, bd = 24; for (const s of TRAVEL) { if (!F[s.id]) continue; const d = Math.hypot(X(s.x) - px, (Y(0) - (s.id === 'home' ? 22 : 10) - py) * 0.7); if (d < bd) { bd = d; best = s; } }
     return best;
   }
   // (8.11.0, owner) its plate: the place, Travel with its price in pearls, and when it cannot be done the reason, plainly;
@@ -150,7 +151,7 @@ export class Chart {
     x.strokeStyle = 'rgba(190,226,236,0.55)'; x.beginPath(); x.moveTo(0, Y(0)); x.lineTo(W, Y(0)); x.stroke();
     // places he knows: the Margaret, the station and Dave once found
     const label = (px, py, txt, col = 'rgba(236,230,210,0.85)') => { const w2 = x.measureText(txt).width / 2; x.fillStyle = col; x.textAlign = 'center'; x.fillText(txt, Math.max(w2 + 4, Math.min(W - w2 - 4, px)), py); x.textAlign = 'left'; };
-    { const bx = X(BOAT.x), by = Y(0); x.fillStyle = '#d8d0b8'; x.beginPath(); x.moveTo(bx - 9, by - 3); x.lineTo(bx + 9, by - 3); x.lineTo(bx + 6, by + 2); x.lineTo(bx - 6, by + 2); x.closePath(); x.fill(); x.fillRect(bx - 1, by - 11, 2, 8); label(bx, by - 14, 'the Margaret'); }
+    { const bx = X(BOAT.x), by = Y(0); x.fillStyle = '#d8d0b8'; x.beginPath(); x.moveTo(bx - 9, by - 3); x.lineTo(bx + 9, by - 3); x.lineTo(bx + 6, by + 2); x.lineTo(bx - 6, by + 2); x.closePath(); x.fill(); x.fillRect(bx - 1, by - 11, 2, 8); label(bx, by - 40, 'the Margaret'); } /* (8.11.1) above home's pin, which stands on her mast */
     const site = (sx, txt) => { const py = Y(this.floorAt(sx)); x.fillStyle = '#e8d49a'; x.fillRect(X(sx) - 4, py - 7, 8, 7); label(X(sx), py - 11, txt); };
     // (4.28) the lie of the land, named on the seabed itself: the kelp under the boat, the seamount, the plain, the trench
     if (!this.landmarks) {
@@ -160,12 +161,12 @@ export class Chart {
     x.save(); x.font = '600 12px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; x.textAlign = 'center'; x.letterSpacing = '1.5px';
     for (const [mx, nm] of this.landmarks) { x.fillStyle = 'rgba(236,228,200,0.5)'; x.fillText(nm.toUpperCase(), Math.max(60, Math.min(W - 60, X(mx))), Math.min(H - 8, Y(this.floorAt(mx)) + 22)); }
     x.restore();
-    // (8.11.0, owner) the travel points found: a few pinpricks of the living light's blue on the surface line, as on the
-    // water itself, with the place's name small beside them
-    if (this.h.sailFound) { const F = this.h.sailFound(); x.save(); x.font = '500 11px "Barlow Semi Condensed", "Arial Narrow", sans-serif';
-      for (const s of TRAVEL) { if (!F[s.id]) continue; const bx = X(s.x), by = Y(0) + 1;
-        for (const [dx, dy, rr] of [[-5, 1, 1.1], [-2, -1, 1.4], [1, 1.5, 1], [3.5, -0.5, 1.3], [6, 1, 0.9], [0, 3, 0.8]]) { x.fillStyle = 'rgba(120,176,255,0.28)'; x.beginPath(); x.arc(bx + dx, by + dy, rr * 2.4, 0, Math.PI * 2); x.fill(); x.fillStyle = 'rgba(214,232,255,0.95)'; x.beginPath(); x.arc(bx + dx, by + dy, rr, 0, Math.PI * 2); x.fill(); }
-        if (s.id !== 'home') { x.fillStyle = 'rgba(236,228,200,0.72)'; x.textAlign = 'center'; x.fillText(s.name, bx, by - 9); } } /* home: the boat says it */
+    // (8.11.1, owner: "just a normal placeholder, like a location icon") the travel points found: a location pin inked in
+    // the chart's own hand, like the story's compass: a rust head drawn to a point, a bone ring with the hole through it,
+    // a dark ink edge, half in shade, its faint shadow on the water, the place's name small above. Home's pin stands on
+    // the Margaret's mast, so the boat is still seen.
+    if (this.h.sailFound) { const F = this.h.sailFound(); x.save(); x.font = '600 11px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; x.textAlign = 'center';
+      for (const s of TRAVEL) { if (!F[s.id]) continue; travelPin(x, X(s.x), Y(0) - (s.id === 'home' ? 12 : 0), s.id === 'home' ? '' : s.name); }
       x.restore(); }
     // (8.7.0, owner's picture: a ring, four long points through it, four short between, a boss at the centre) where the main
     // story wants him next: the story's compass, inked in the chart's own bone with its north point rust, each point half in shade
@@ -202,4 +203,20 @@ export class Chart {
     if (name) { x.font = '500 13px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; x.fillStyle = '#ece6d2'; x.shadowColor = '#000'; x.shadowBlur = 4; x.fillText(name, px + 10, py - 8); }
     x.restore();
   }
+}
+
+// (8.11.1) a travel point's pin on the chart, tip at (px, py): the head about 7 px across its ring, the whole 21 px tall
+function travelPin(x, px, py, name) {
+  const ink = 'rgba(30,24,16,0.92)', R = 6.6, cy = py - 14;
+  x.save();
+  x.fillStyle = 'rgba(0,0,0,0.32)'; x.beginPath(); x.ellipse(px + 1.5, py + 1, 4.2, 1.5, 0, 0, Math.PI * 2); x.fill(); // its shadow on the water
+  const body = () => { x.beginPath(); x.moveTo(px, py); x.bezierCurveTo(px - R * 0.35, cy + R * 1.25, px - R * 1.02, cy + R * 0.55, px - R, cy); x.arc(px, cy, R, Math.PI, 0); x.bezierCurveTo(px + R * 1.02, cy + R * 0.55, px + R * 0.35, cy + R * 1.25, px, py); x.closePath(); };
+  body(); x.fillStyle = '#a2472e'; x.fill(); x.strokeStyle = ink; x.lineWidth = 2.2; x.stroke(); x.fillStyle = '#a2472e'; x.fill();
+  x.save(); body(); x.clip(); x.fillStyle = 'rgba(30,18,10,0.32)'; x.fillRect(px, cy - R - 2, R + 3, R * 3); // the side in shade, as the compass's points
+  x.strokeStyle = 'rgba(236,206,170,0.3)'; x.lineWidth = 1.2; x.beginPath(); x.arc(px, cy, R - 1.6, Math.PI * 1.1, Math.PI * 1.55); x.stroke(); x.restore(); // a worn light along its top
+  x.lineWidth = 1; body(); x.strokeStyle = ink; x.stroke();
+  x.fillStyle = '#e6dcc0'; x.beginPath(); x.arc(px, cy, R * 0.5, 0, Math.PI * 2); x.fill(); x.strokeStyle = ink; x.lineWidth = 0.9; x.stroke(); // the bone ring
+  x.fillStyle = ink; x.beginPath(); x.arc(px, cy, R * 0.22, 0, Math.PI * 2); x.fill(); // and the hole through it
+  if (name) { x.shadowColor = 'rgba(0,0,0,0.8)'; x.shadowBlur = 3; x.fillStyle = 'rgba(236,228,200,0.85)'; x.fillText(name, px, cy - R - 5); }
+  x.restore();
 }

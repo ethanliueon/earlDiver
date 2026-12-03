@@ -506,18 +506,20 @@ function sailTo(id) {
     if (withSub) { const sb = g.sub; sb.x = pt.x + 2; sb.y = 0.7; sb.vx = sb.vy = 0; e.x = sb.x; e.y = sb.y; }
     else { e.inSub = false; e.x = pt.x; e.y = 0.7; e.vx = e.vy = 0; }
     if (renderer.cam) renderer.cam.x = e.x; // the view opens there, not panning across the sea
+    { const seen = P.areasSeen || (P.areasSeen = { 0: true }); seen[areaAt(pt.x)] = true; } // (8.11.1, owner: "just the loading screen is good") arriving by travel shows no area card
     saveProfile(P);
   });
   return true;
 }
-// a point is found by reaching it, at any depth (Station 7 is found from its landing at 285 m); then its card, as an area's
+// a point is found by reaching it, at any depth (Station 7 is found from its landing at 285 m). (8.11.1, owner) No card for
+// it: its light shows on the water, and the chart wears the red "!" (on the quests' button, ui.js questsButton) until opened.
 function sailFind() {
   const P = profile; if (!P || !g || g.mode !== 'play') return; const F = sailFound(P), e = g.earl, me = e.inSub ? g.sub : e; if (!me) return;
   if (ui.storyTalkOpen() || g.storyScene || g.fight || g.fading) return;
-  for (const s of TRAVEL) if (s.found && !F[s.id] && Math.abs(me.x - s.x) < s.found) { F[s.id] = true; saveProfile(P); ui.areaCard('Travel point', s.name, 'On the chart  \u00b7  ' + TRAVEL_PEARLS + ' pearls'); return; }
+  for (const s of TRAVEL) if (s.found && !F[s.id] && Math.abs(me.x - s.x) < s.found) { F[s.id] = true; P.chartNew = true; saveProfile(P); ui.questsButton && ui.questsButton(); return; }
   // (8.11.0, owner) a new area: the first time he crosses into it, its card (the Reef is home: no card)
   const a = areaAt(me.x), seen = P.areasSeen || (P.areasSeen = { 0: true });
-  if (a > 0 && !seen[a]) { seen[a] = true; saveProfile(P); ui.areaCard('New area', AREAS[a].name, AREAS[a].line); }
+  if (a > 0 && !seen[a]) { seen[a] = true; saveProfile(P); ui.areaCard(AREAS[a].name); }
 }
 ui.chart = new Chart({ getGame: () => g, getProfile: () => profile, save: () => saveProfile(profile), sail: (id) => sailTo(id), sailWhy: (pt) => sailWhy(pt), sailFound: () => sailFound(profile), withSub: () => travelWithSub(),
   follow: (m) => { g.markGuide = m || null; if (m) hud.toast(`Following: ${m.name}`); }, following: () => g.markGuide || null });
