@@ -136,6 +136,14 @@ until it says so. One thing at a time.
   button in normal, danger and pressed), drawn as forged and worn metal from our world, then reused by the shop, the
   bag and every panel. Open: who paints the pieces (a brief and prompt for the owner's image tool, or Claude in code).
 
+## Round six (owner)
+
+- **Alegreya SC for every word**, dialogue included (owner: "it really doesn't look too unreadable, and I think it's
+  important"). This replaces round four's plain face for dialogue.
+- **Margaret sells from the cabin's computer** (owner: the boat is hers): the one shop screen with her face at the top.
+- **The owner's image tool paints the ornament**: the talk plate and its shared parts, and finer ornament on the
+  anglerfish plate's outline. The brief and prompts: docs/BRIEF_UI_ART.md. Claude cuts, fits and tests what comes back.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
