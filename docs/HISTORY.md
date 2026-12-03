@@ -1822,3 +1822,25 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - Found while answering the owner: the western limit ("a buoy line, Too far. Turn back.", 6.8; Origins' "new water opens
   three times") was never built. The east gate to the second sea (the keeper, P.wallPass) is a different thing.
 
+## 8.11.0: the west opened by the story, travel in place of sailing, areas, pearl prices made again
+- Owner: the Western expansion "should be the one that's stopping the player from going over" until the story reaches it
+  (planned in 6.8 as a buoy line, "Too far. Turn back.", and in the Origins script as water opening three times). Four
+  stages, three edges (x 4,300, 3,380, 2,450), opened after Ossie dies, after the squid war, after Margaret's word.
+  First built as a float line on the surface and a drop rope with floats tied along it, and a two-sentence warning: the
+  owner stopped it ("way too much text... what are these floating things"). Then: "just move that buoy" (the B-01 by the
+  ship) to the edge, and the words "Turn around." ("Too far. Turn back." had been "choppy"; three or four words, then his).
+- Owner: "do you think we even need the boat to be moving? ... if you die, you respawn at the boat. That's a good risk."
+  The Margaret stays at her mooring. In place of sailing, travel points (his: "teleportation points... pay pearls...
+  a loading screen... only if you're already on the surface"; "not a buoy, a blue effect over the water surface"):
+  the boat, Station 7 (Dave's Haul is on the same seamount, 1,200 m down, so one point serves both) and the trench.
+  Home costs the same 10 pearls (his: "going home is not free"); the sub comes only if he is in it (his). The day light
+  hid the first patch of light: thin ripples of it were added so it reads by day.
+- Owner: "the screen goes dim and you say new area unlocked... each part of the map can have its own area". Areas match
+  the stages. The card is the talk plate's painter on a small plaque; first placed in the middle, it covered him: moved
+  to the upper third.
+- Owner: "the inflation in the game with the pearls is a bit intense". The cause found: packs of 1,000 pearls for $0.99
+  had pushed every price into the thousands. His table: packs 200 / 1,200 (my middle step) / 3,000; helmets standard,
+  exotic 300 health for 250 and legendary 550 for 1,000; pets 300 / 500 / 1,000; scrolls 50 / 300 / 1,000; revive 50-150;
+  travel 10. Offered and left: coin offers tied to income ("intentional" that pearls buy little cash late). A daily
+  legendary quest was offered by him; legendaries are 1 in 2,000 met, so it became "bounties" in docs/BACKLOG.md.
+

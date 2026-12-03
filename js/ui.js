@@ -2123,6 +2123,30 @@ export class UI {
     el.querySelector('.cc-n').textContent = num; el.querySelector('.cc-t').textContent = name.toUpperCase();
     clearTimeout(this.ccT); el.style.opacity = '0'; requestAnimationFrame(() => { el.style.opacity = '1'; }); this.ccT = setTimeout(() => { el.style.opacity = '0'; }, 3200);
   }
+  // (8.11.0, owner: "the screen goes dim and you say new area unlocked"; "put some effort into it... cohesive") a new
+  // area's card, or a travel point's: a plaque painted by the talk plate's own hand (talkFrame: the dry-brushed board, the
+  // bone line laid in touches and worn through in places, the cut and chipped corners), so it belongs with the story's
+  // panels. It stands in the upper third, clear of him (the view keeps him in the middle) and of the banner. On it, small and spaced, what it is ("NEW AREA"); the name; under it one quiet line of figures. Behind it the
+  // scene dims a little. It eases in and out, holds about three seconds, and nothing waits for it: the sea goes on.
+  areaCard(kicker, name, line) {
+    let el = document.getElementById('areacard');
+    if (!el) { el = document.createElement('div'); el.id = 'areacard';
+      el.style.cssText = 'position:fixed;inset:0;z-index:9250;pointer-events:none;display:flex;align-items:flex-start;padding-top:21vh;box-sizing:border-box;justify-content:center;background:rgba(4,9,11,0);transition:background 0.9s ease;font-family:"Barlow Semi Condensed",sans-serif;color:#e6dcc0';
+      el.innerHTML = '<div class="ac-p" style="position:relative;opacity:0;transform:translateY(8px);transition:opacity 0.8s ease,transform 0.9s cubic-bezier(.25,.8,.3,1);padding:18px 46px 17px;text-align:center;min-width:300px">' +
+        '<canvas class="ac-bg" style="position:absolute;inset:0;width:100%;height:100%"></canvas>' +
+        '<div class="ac-k" style="position:relative;font-weight:500;font-size:12px;letter-spacing:0.46em;text-indent:0.46em;color:rgba(214,206,182,0.72)"></div>' +
+        '<div class="ac-n" style="position:relative;margin-top:4px;font-weight:600;font-size:31px;line-height:36px;letter-spacing:0.035em;text-shadow:0 2px 10px rgba(0,0,0,0.7)"></div>' +
+        '<div class="ac-l" style="position:relative;margin-top:5px;font-weight:500;font-size:13px;letter-spacing:0.06em;color:rgba(214,206,182,0.7)"></div></div>';
+      document.body.appendChild(el); }
+    const P = el.querySelector('.ac-p'), L = el.querySelector('.ac-l');
+    el.querySelector('.ac-k').textContent = String(kicker || '').toUpperCase(); el.querySelector('.ac-n').textContent = name || ''; L.textContent = line || ''; L.style.display = line ? '' : 'none';
+    for (const t of this.acT || []) clearTimeout(t); this.acT = [];
+    el.style.display = 'flex'; P.style.opacity = '0'; P.style.transform = 'translateY(8px)'; el.style.background = 'rgba(4,9,11,0)';
+    requestAnimationFrame(() => { const w = P.offsetWidth, h = P.offsetHeight; talkFrame(el.querySelector('.ac-bg'), w, h, false);
+      requestAnimationFrame(() => { el.style.background = 'rgba(4,9,11,0.34)'; P.style.opacity = '1'; P.style.transform = 'translateY(0)'; }); });
+    this.acT.push(setTimeout(() => { P.style.opacity = '0'; P.style.transform = 'translateY(-4px)'; el.style.background = 'rgba(4,9,11,0)'; }, 3900));
+    this.acT.push(setTimeout(() => { el.style.display = 'none'; }, 5000));
+  }
   toggleDave(force) {
     const el = $('dave'), open = force === undefined ? el.hidden : force;
     if (!open && this.catalogOpen && this.catalogOpen()) this.toggleCatalog(false); // (5.10.1) his shop is the catalogue in his colours: closing Dave closes it

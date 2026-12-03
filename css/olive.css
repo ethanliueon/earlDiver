@@ -2544,3 +2544,8 @@ html body #found canvas { position: static; inset: auto; display: block; }
 #found .tk-more { position: static; display: block; margin-top: 14px; width: 13px; height: 13px; border-right: 3px solid #b8ae8e; border-bottom: 3px solid #b8ae8e; transform: rotate(45deg); animation: tk-more 1.6s ease-in-out infinite; }
 @keyframes fd-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fd-up { from { transform: translateY(20px) rotate(1.5deg); } to { transform: none; } }
+
+/* (8.11.0, owner) the chart's Travel button carries its price: the pearl and the figure, small, inside the button */
+#chart .ce-sail { white-space: nowrap; }
+#chart .ce-sail .ce-pr { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; opacity: 0.9; vertical-align: -1px; }
+#chart .ce-sail .ce-pr img { width: 13px; height: 13px; }

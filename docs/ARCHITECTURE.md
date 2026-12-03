@@ -73,7 +73,7 @@ achievements, then the camera.
 - **touch.js**: the left thumb's stick (it grows where the thumb lands, `overLeftUi` keeps the plate and menu clear),
   the right hand's lamp, taps on the world.
 - **ui.js**: the DOM panels (bag, cards, shop, sell, journal, quests, settings, profile), with catalog.js (the shop's
-  pages), chart.js, chests.js (opening chests), itemcard.js, tutspot.js (the tutorial's spotlight), messages.js.
+  pages), chart.js (the chart; travel from it), travel.js (8.11.0: travel points and areas), westline.js (8.11.0: the west the story has opened), chests.js (opening chests), itemcard.js, tutspot.js (the tutorial's spotlight), messages.js.
 - **The tutorial** is the first steps of the main quest line (quests.js `MAIN`, `TUT_IDS`), driven each frame by main.js
   `tutor()` (`tutorWelcome`, `tutorFish`, `tutGated` for what a step lets through), shown through tutspot.js and the HUD.
 

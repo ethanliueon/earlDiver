@@ -22,7 +22,7 @@ import { drawShipwreck, drawVentChimney, drawRockArt } from './scenery_draw.js';
 import { drawDart, drawBoxTrap, drawTrapBuoy } from './tools_draw.js';
 import { drawStation, STATION_TOP } from './station_draw.js';
 import { drawSailBuoy } from './buoy_draw.js';
-import { drawWestLine } from './westline.js'; // (8.11.0)
+import { TRAVEL, drawTravelGlow } from './travel.js'; // (8.11.0)
 import { drawTable, TABLE, LURE } from './oldone.js';
 import { pictureOf } from './catalog.js';
 const NO_A3D = typeof location !== 'undefined' && /[?&]noa3d/.test(location.search); // (7.17.0) ?noa3d: the sea's animals drawn the old way, to compare speed and look
@@ -914,8 +914,12 @@ export class Renderer {
     // (7.6.23, owner) the shipyard barge off the Margaret's bow, a picture painted once (barge_draw.js), riding the swell
     { const bx = yardX(); if (bx > x0 - 12 && bx < x1 + 12) { const B = BARGE, pic = bargePicture(!!night, this.steadyPpm(ppm)), sc = ppm / Math.max(12, Math.round(this.steadyPpm(ppm) * 4) / 4), bob = Math.sin(t * 0.9) * 0.05, roll = Math.sin(t * 0.7 + 1) * 0.008;
         { /* (7.34.1, owner) always at its exact place: snapped to whole pixels whenever the camera stood still, it jumped half a pixel as the camera started and stopped, and its slow bob moved in one-pixel steps */ ctx.save(); ctx.translate(S(bx), Sy(bob)); ctx.rotate(roll); ctx.drawImage(pic, -7 * ppm, -B.WL * ppm, pic.width * sc, pic.height * sc); /* (7.6.64) scaled from the held picture while the camera zooms */ ctx.restore(); } } }
-    for (const pt of SAIL) if ((pt.id === 'home' || pt.id === 'dave' || pt.id === 'station' || pt.id === 'cave') /* (7.4.27, owner) buoys only at the shops: the others' chains read as a black line down the screen */ && pt.x > x0 - 6 && pt.x < x1 + 6 && y0 < 4 + 400) drawSailBuoy(ctx, S, Sy, ppm, t, pt, surfY, g.world.floorAt(pt.x), y1, night); // (6.8.1) the sail points' buoys
-    if (g.westX != null && g.westX > x0 - 8 && g.westX < x1 + 8) drawWestLine(ctx, S, Sy, ppm, t, g.westX, surfY, g.world.floorAt(g.westX), y0, y1); // (8.11.0, owner) the marker line of the west the story has not opened yet
+    // (8.11.0, owner: "literally just move that buoy to where the limit is") one buoy only: the Margaret's own B-01, which
+    // stands at the marker line of whatever west the story has not opened yet, and back at the mooring once it all is.
+    // The other sail buoys went with sailing (travel points are living light on the water, js/travel.js)
+    { const home = SAIL.find((q) => q.id === 'home'), bx = g.westX != null ? g.westX : home.x, pt = { ...home, x: bx };
+      if (bx > x0 - 6 && bx < x1 + 6 && y0 < 4 + 400) drawSailBuoy(ctx, S, Sy, ppm, t, pt, surfY, g.world.floorAt(bx), y1, night); }
+    if (y0 < 6) for (const tp of TRAVEL) if (g.profile && g.profile.travel && g.profile.travel[tp.id] && tp.x > x0 - 8 && tp.x < x1 + 8) drawTravelGlow(ctx, S, Sy, ppm, t, tp.x, surfY, g.day ? g.day.light : 1); // (8.11.0) the travel points found
     for (const tr of g.traps || []) {
       if (tr.x < x0 - 10 || tr.x > x1 + 10) continue;
       const T = TRAPS[tr.type], by = surfY(tr.x);

@@ -14,8 +14,9 @@ import { clamp, lerp, dist, makeRng, formatTime, TAU, smoothstep } from './util.
 import { markOf, SUB_MARKS, BOAT_U, BOAT_LADDER, BOAT_DOOR, deckLine } from './earl_draw.js';
 import { AREA2, AREA2_OPEN, RADIO_X, GATE_X, SIGN, SIGN2, waterRes } from './world.js';
 import { westStage, westLimit, WEST_X, WEST_WORDS } from './westline.js'; // (8.11.0, owner) the west opened by the story
+import { TRAVEL, TRAVEL_PEARLS, AREAS, areaAt } from './travel.js'; // (8.11.0, owner) the areas and the travel points
 import { maxHealth, damageFor, injuryLevel, tickHealth, VENT_HP } from './health.js';
-import { generateWorld, RESOURCES, BOAT, BOAT_HOME, BOAT_MIN, BOAT_MAX, ISLE, CAVE, CANYON, TRENCH, boatDock, SAIL, SAIL_OFF, yardX } from './world.js';
+import { generateWorld, RESOURCES, BOAT, BOAT_HOME, BOAT_MIN, BOAT_MAX, ISLE, CAVE, CANYON, TRENCH, boatDock, yardX } from './world.js';
 import { SPECIES, SPECIES_BY_ID } from './species.js';
 import { speciesIcon } from './creatures_draw.js';
 import { Chart } from './chart.js';
@@ -226,7 +227,7 @@ function newGame(mode) {
   const P = profile || newProfile();
   convertOldTraps(P); // old seabed traps become the new box traps
   if (P.trapRefund) { const r = P.trapRefund; delete P.trapRefund; setTimeout(() => hud.toast(`Traps changed: one of each kind now, one set at a time. ${money(r, false)} back for the extras`, 'note'), 2500); } // (7.3.0)
-  BOAT.x = clamp(P.boatX || BOAT_HOME, BOAT_MIN, BOAT_MAX); // she is where she was anchored (the shelf edge at first)
+  BOAT.x = BOAT_HOME; // (8.11.0, owner) the Margaret stays at her mooring: no helm, no sailing (travel is from the chart, js/travel.js)
   const seed = (Math.random() * 1e9) | 0;
   const world = generateWorld(seed);
   const rng = makeRng(seed ^ 0x5bd1e995);
@@ -479,35 +480,46 @@ const ui = new UI({
   canSellGear: () => !!(g && g.mode === 'play'), // (7.5.5, owner) sold from the bag anywhere (once only aboard, at the station or Dave's)
 });
 // (4.10.0) the chart (K, or the chart button under the journal): the whole sea, and the player's own markers
-// (6.8.1) Sail here: from the chart, to a sail point already found. Only aboard the boat with the sub in its cradle; a
-// short loading screen, then the boat is at the buoy with its anchor down (no voyage, nothing lost, the sea as it was)
-// (7.4.27, owner) nothing marks the chart by itself but the shops (home, Dave's, the station, the Old One's cave): places are
-// the player's own to mark
-const SAIL_SHOPS = new Set(['home', 'dave', 'station', 'cave']);
-function sailFound(P) { const F = P.sail || (P.sail = { home: true }); for (const k of Object.keys(F)) if (!SAIL_SHOPS.has(k)) delete F[k]; return F; }
+// (8.11.0, owner) travel, in place of sailing (6.8.1): the Margaret stays at her mooring, and from the chart he travels to
+// a point he has found (js/travel.js: the boat, Station 7, the trench) for 10 pearls, home included. Only from the surface,
+// never mid-dive; his sub comes only if he is in it (out in the water, not in its cradle). The short loading screen,
+// then he is at the surface on the point's patch of living light.
+function sailFound(P) { const F = P.travel || (P.travel = { home: true }); F.home = true; return F; }
+function surfaceNow() { const e = g.earl, me = e.inSub ? g.sub : e; return !!(g.aboard || (me && me.y < 2.5 && !g.ashore)); }
 function sailWhy(pt) {
-  if (!g || g.mode !== 'play') return 'Not now';
-  if (pt && g.westX != null && pt.x < g.westX) return 'Past the marker line'; // (8.11.0) the west is opened by the story
-  if (!(g.aboard || g.helm) || !g.sub.docked) return 'From the boat, with the sub aboard';
+  if (!g || g.mode !== 'play' || g.fight || g.storyScene || g.prisoner) return 'Not now';
+  const e = g.earl, me = e.inSub ? g.sub : e;
+  if (pt && !g.aboard && me && Math.abs(me.x - pt.x) < 40 && surfaceNow()) return 'You are here';
+  if (pt && pt.id === 'home' && g.aboard) return 'You are here';
+  if (!surfaceNow()) return 'From the surface';
+  if ((profile.pearls || 0) < TRAVEL_PEARLS) return 'Not enough pearls';
   return null;
 }
+const travelWithSub = () => !!(g && g.earl.inSub && g.sub && !g.sub.docked);
 function sailTo(id) {
-  const pt = SAIL.find((s) => s.id === id), P = profile; if (!pt || !P || !sailFound(P)[id] || sailWhy(pt)) return false;
-  if (Math.abs(BOAT.x - (pt.x + SAIL_OFF)) < 15) return false;
+  const pt = TRAVEL.find((s) => s.id === id), P = profile; if (!pt || !P || !sailFound(P)[id] || sailWhy(pt)) return false;
+  P.pearls = (P.pearls || 0) - TRAVEL_PEARLS; saveProfile(P); hud.toast(`\u2212${TRAVEL_PEARLS} pearls`, 'note');
+  const withSub = travelWithSub();
   ui.chart.toggle(false); ui.closeAll && ui.closeAll();
-  ui.sailScreen(pt, () => {
-    BOAT.x = clamp(pt.x + SAIL_OFF, BOAT_MIN, BOAT_MAX); g.boatV = 0; g.helm = false; g.anchorDir = 0;
-    const fl = g.world.floorAt(BOAT.x); g.anchored = true; g.anchorLen = fl; P.boatX = Math.round(BOAT.x); saveProfile(P);
-    boardDeck(false, false); // he stands on deck when it clears
-    if (renderer.cam) renderer.cam.x = BOAT.x - 7; // the view opens on the boat, not panning across the sea
+  ui.sailScreen({ no: 'Travel', name: pt.name }, () => {
+    const e = g.earl; g.aboard = null; g.helm = false;
+    if (withSub) { const sb = g.sub; sb.x = pt.x + 2; sb.y = 0.7; sb.vx = sb.vy = 0; e.x = sb.x; e.y = sb.y; }
+    else { e.inSub = false; e.x = pt.x; e.y = 0.7; e.vx = e.vy = 0; }
+    if (renderer.cam) renderer.cam.x = e.x; // the view opens there, not panning across the sea
+    saveProfile(P);
   });
   return true;
 }
-function sailFind() { // passing over a point finds it
-  const P = profile; if (!P || !g || g.mode !== 'play') return; const F = sailFound(P), e = g.earl;
-  for (const s of SAIL) if (SAIL_SHOPS.has(s.id) && !F[s.id] && (Math.abs(e.x - s.x) < 60 || Math.abs(BOAT.x - s.x) < 60)) { F[s.id] = true; saveProfile(P); if (s.id !== 'home') hud.toast(`${s.name} is on your chart now`, 'note'); }
+// a point is found by reaching it, at any depth (Station 7 is found from its landing at 285 m); then its card, as an area's
+function sailFind() {
+  const P = profile; if (!P || !g || g.mode !== 'play') return; const F = sailFound(P), e = g.earl, me = e.inSub ? g.sub : e; if (!me) return;
+  if (ui.storyTalkOpen() || g.storyScene || g.fight || g.fading) return;
+  for (const s of TRAVEL) if (s.found && !F[s.id] && Math.abs(me.x - s.x) < s.found) { F[s.id] = true; saveProfile(P); ui.areaCard('Travel point', s.name, 'On the chart  \u00b7  ' + TRAVEL_PEARLS + ' pearls'); return; }
+  // (8.11.0, owner) a new area: the first time he crosses into it, its card (the Reef is home: no card)
+  const a = areaAt(me.x), seen = P.areasSeen || (P.areasSeen = { 0: true });
+  if (a > 0 && !seen[a]) { seen[a] = true; saveProfile(P); ui.areaCard('New area', AREAS[a].name, AREAS[a].line); }
 }
-ui.chart = new Chart({ getGame: () => g, getProfile: () => profile, save: () => saveProfile(profile), sail: (id) => sailTo(id), sailWhy: (pt) => sailWhy(pt), sailFound: () => sailFound(profile),
+ui.chart = new Chart({ getGame: () => g, getProfile: () => profile, save: () => saveProfile(profile), sail: (id) => sailTo(id), sailWhy: (pt) => sailWhy(pt), sailFound: () => sailFound(profile), withSub: () => travelWithSub(),
   follow: (m) => { g.markGuide = m || null; if (m) hud.toast(`Following: ${m.name}`); }, following: () => g.markGuide || null });
 
 // ---------------- injuries ----------------
@@ -1868,7 +1880,7 @@ function westGate(dt) {
   g.westSaidT = Math.max(0, (g.westSaidT || 0) - dt); if (g.westSay) { g.westSay.t += dt; if (g.westSay.t > 7.5) g.westSay = null; } /* the line's words fade after 7 s (render.js) */
   if (BOAT.x < X + 16) { BOAT.x = X + 16; g.boatV = Math.max(0, g.boatV || 0); }
   if (g.fight || g.storyScene) return;
-  const e = g.earl, me = e.inSub ? g.sub : e, edge = X + (e.inSub ? 3 : 0.6); if (!me) return;
+  const e = g.earl, me = e.inSub ? g.sub : e, edge = X + (e.inSub ? 3.5 : 2.6); if (!me) return; /* clear of the buoy's rope, which bows east as it goes down */
   if (me.x < edge) { me.x = edge; me.vx = Math.max(me.vx || 0, 0.4);
     if (!g.westSaidT) { const k = WEST_X.indexOf(X); g.westSay = { text: WEST_WORDS[Math.max(0, k)], x: X, t: 0 }; g.westSaidT = 11; } }
 }
@@ -2395,9 +2407,9 @@ function rebirth(kind) {
 // thing draws off for about 20 s but he stays marked. Never in the tutorial, never on quitting
 const haulValue = () => [...g.bag, ...g.subTank].reduce((a, s) => a + specimenValue(s), 0);
 export const REVIVE_PEARLS = 100; // (7.3.9, owner) the least a revive costs
-// (7.6.2, owner) a revive costs by what is at stake: 100 pearls when the haul is a fifth of his cash or less, rising
-// evenly to 500 when it is worth all his cash or more
-export const revivePrice = (haul, cash) => { const r = cash > 0 ? haul / cash : 9; return Math.round(clamp(100 + (r - 0.2) / 0.8 * 400, 100, 500)); };
+// (7.6.2, owner) a revive costs by what is at stake: the least when the haul is a fifth of his cash or less, rising
+// evenly to the most when it is worth all his cash or more. (8.11.0, owner) 50 to 150 pearls (were 100 to 500)
+export const revivePrice = (haul, cash) => { const r = cash > 0 ? haul / cash : 9; return Math.round(clamp(50 + (r - 0.2) / 0.8 * 100, 50, 150)); };
 const reviveNeed = (cash) => Math.min(100000, Math.max(200, cash * 0.15));
 function reviveOfferFor(kind, cause) {
   if (kind === 'quit' || !profile || profile.tut === 'on' || g.reviveAsked) return null;

@@ -14,8 +14,11 @@
 // Products are consumables; nothing here is a subscription. (7.3.9) none yet: the revive is paid in pearls.
 
 export const PRODUCTS = {
-  pearls1000: { id: 'pearls_1000', fallback: '$0.99', pearls: 1000 }, // (7.6.2, owner) pearl packs
-  pearls5000: { id: 'pearls_5000', fallback: '$2.99', pearls: 5000 },
+  // (8.11.0, owner) the pearl packs, priced again with every pearl price: 200 for $0.99, 1,200 for $4.99, 3,000 for $9.99
+  // (they were 1,000 for $0.99 and 5,000 for $2.99, which is why every price in pearls had grown into the thousands)
+  pearls200: { id: 'pearls_200', fallback: '$0.99', pearls: 200 },
+  pearls1200: { id: 'pearls_1200', fallback: '$4.99', pearls: 1200 },
+  pearls3000: { id: 'pearls_3000', fallback: '$9.99', pearls: 3000 },
 };
 
 const native = () => (typeof window !== 'undefined' && window.__nativeStore) || null;

@@ -3,7 +3,8 @@
 // tutorial's trail leads there) or take it off. Markers are kept with the save, and show in the sea as small pins.
 import { X0 as SEA_X0, mapX } from './mapx.js';
 const SEA_X1 = 4994; // (7.8.2, owner) the chart ends at the island: the second sea is never on the map
-import { BOAT, STATION, DAVE, SAIL, SAIL_OFF } from './world.js';
+import { BOAT, STATION, DAVE } from './world.js';
+import { TRAVEL, TRAVEL_PEARLS } from './travel.js'; // (8.11.0, owner) travel points in place of sail points
 
 const DEPTH = 5200, MAX_MARKS = 24;
 export const MARK_COLS = ['#d9cfae', '#b0603c', '#8a9a5a', '#7f97a0', '#b8924a']; // (6.9.1) the game's own palette: bone, rust, olive, sea-grey, ochre (no bright gold, cyan or lilac)
@@ -69,21 +70,22 @@ export class Chart {
     for (const m of markersOf(this.h.getProfile())) { const d = Math.hypot(X(m.x) - px, Y(m.y) - 9 - py); if (d < bd) { bd = d; best = m; } }
     return best;
   }
-  // (6.8.1) a found sail point near the tap (its buoy on the surface line)
+  // (6.8.1) a found point near the tap: (8.11.0) a travel point, its living light on the surface line
   sailAt(ev) {
     if (!this.h.sailFound) return null;
     const r = this.cv.getBoundingClientRect(), { W, H, X, Y } = this.geo, F = this.h.sailFound();
     const px = (ev.clientX - r.left) * (W / r.width), py = (ev.clientY - r.top) * (H / r.height);
-    let best = null, bd = 22; for (const s of SAIL) { if (!F[s.id]) continue; const d = Math.hypot(X(s.x) - px, (Y(0) - 8 - py) * 0.7); if (d < bd) { bd = d; best = s; } }
+    let best = null, bd = 24; for (const s of TRAVEL) { if (!F[s.id]) continue; const d = Math.hypot(X(s.x) - px, (Y(0) - 2 - py) * 0.7); if (d < bd) { bd = d; best = s; } }
     return best;
   }
-  // its plate: the buoy's number and the place, and Sail here (greyed, with the reason, away from the boat)
+  // (8.11.0, owner) its plate: the place, Travel with its price in pearls, and when it cannot be done the reason, plainly;
+  // on foot (or with the sub in its cradle) a quiet note that the sub stays where it is
   openSail(s) {
-    this.sel = null; const { W, X, Y } = this.geo, r = this.cv.getBoundingClientRect(), k = r.width / W, ed = this.edit, why = this.h.sailWhy(s), here = Math.abs(BOAT.x - (s.x + SAIL_OFF)) < 15;
-    ed.innerHTML = `<div class="ce-head">${esc(s.no)} <small>${esc(s.name)}</small></div>
-      <div class="ce-btns"><button class="ce-save ce-sail"${why || here ? ' disabled' : ''}>Sail here</button><button class="ce-cancel">Close</button></div>${why || here ? `<div class="ce-why">${here ? 'The boat is here' : esc(why)}</div>` : ''}`;
+    this.sel = null; const { W, X, Y } = this.geo, r = this.cv.getBoundingClientRect(), k = r.width / W, ed = this.edit, why = this.h.sailWhy(s), sub = this.h.withSub && this.h.withSub();
+    ed.innerHTML = `<div class="ce-head">${esc(s.name)}</div>
+      <div class="ce-btns"><button class="ce-save ce-sail"${why ? ' disabled' : ''}>Travel <span class="ce-pr"><img src="assets/ui/icons/pearl.png" alt="">${TRAVEL_PEARLS}</span></button><button class="ce-cancel">Close</button></div>${why ? `<div class="ce-why">${esc(why)}</div>` : !sub ? '<div class="ce-why">Sub stays behind</div>' : ''}`;
     ed.hidden = false;
-    const left = X(s.x) * k, ew = 220;
+    const left = X(s.x) * k, ew = ed.offsetWidth || 220; /* (8.11.0) its real width: an assumed one let it run past the chart's edge */
     ed.style.left = Math.max(6, Math.min(r.width - ew - 6, left - ew / 2)) + 'px'; ed.style.top = Math.max(6, Y(0) * k + 18) + 'px';
     ed.onclick = (ev) => { const b = ev.target.closest('button'); if (!b || b.disabled) return; if (b.classList.contains('ce-sail')) { this.closeEdit(); this.h.sail(s.id); } else this.closeEdit(); };
   }
@@ -158,12 +160,12 @@ export class Chart {
     x.save(); x.font = '600 12px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; x.textAlign = 'center'; x.letterSpacing = '1.5px';
     for (const [mx, nm] of this.landmarks) { x.fillStyle = 'rgba(236,228,200,0.5)'; x.fillText(nm.toUpperCase(), Math.max(60, Math.min(W - 60, X(mx))), Math.min(H - 8, Y(this.floorAt(mx)) + 22)); }
     x.restore();
-    // (6.8.1) the sail points found: a small buoy on the surface line, its number above it
-    if (this.h.sailFound) { const F = this.h.sailFound(); x.save(); x.font = '600 11px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; x.textAlign = 'center';
-      for (const s of SAIL) { if (!F[s.id]) continue; const bx = X(s.x), by = Y(0);
-        x.fillStyle = '#8a4a2c'; x.beginPath(); x.moveTo(bx - 3, by + 2); x.lineTo(bx - 2.2, by - 6); x.lineTo(bx + 2.2, by - 6); x.lineTo(bx + 3, by + 2); x.closePath(); x.fill();
-        x.fillStyle = '#d6cba8'; x.fillRect(bx - 0.6, by - 10, 1.2, 4);
-        x.fillStyle = 'rgba(236,228,200,0.75)'; if (s.id === 'home') { x.textAlign = 'right'; x.fillText(s.no, bx - 6, by + 14); x.textAlign = 'center'; } else x.fillText(s.no, bx, by - 13); } /* home: below, to the left, clear of the boat's name and 'you' */
+    // (8.11.0, owner) the travel points found: a few pinpricks of the living light's blue on the surface line, as on the
+    // water itself, with the place's name small beside them
+    if (this.h.sailFound) { const F = this.h.sailFound(); x.save(); x.font = '500 11px "Barlow Semi Condensed", "Arial Narrow", sans-serif';
+      for (const s of TRAVEL) { if (!F[s.id]) continue; const bx = X(s.x), by = Y(0) + 1;
+        for (const [dx, dy, rr] of [[-5, 1, 1.1], [-2, -1, 1.4], [1, 1.5, 1], [3.5, -0.5, 1.3], [6, 1, 0.9], [0, 3, 0.8]]) { x.fillStyle = 'rgba(120,176,255,0.28)'; x.beginPath(); x.arc(bx + dx, by + dy, rr * 2.4, 0, Math.PI * 2); x.fill(); x.fillStyle = 'rgba(214,232,255,0.95)'; x.beginPath(); x.arc(bx + dx, by + dy, rr, 0, Math.PI * 2); x.fill(); }
+        if (s.id !== 'home') { x.fillStyle = 'rgba(236,228,200,0.72)'; x.textAlign = 'center'; x.fillText(s.name, bx, by - 9); } } /* home: the boat says it */
       x.restore(); }
     // (8.7.0, owner's picture: a ring, four long points through it, four short between, a boss at the centre) where the main
     // story wants him next: the story's compass, inked in the chart's own bone with its north point rust, each point half in shade

@@ -25,7 +25,7 @@ const STATIONS = [
   { id: 'door', x: ROOM.door, label: 'F  Out on deck' },
   { id: 'desk', x: ROOM.desk - 0.03, label: 'F  Shop' }, // (3.0.20: the computer is the shop; 4.0.0: centred on it)
   { id: 'tank', x: ROOM.tank, label: 'F  The aquarium' },
-  { id: 'wheel', x: ROOM.wheel - 0.075, label: 'F  Take the wheel' },
+  /* (8.11.0, owner) the Margaret stays at her mooring: the wheel is the wheelhouse's own furniture now, not a station */
 ];
 
 // a small seeded random, so the grain is the same every time the cabin is drawn

@@ -249,8 +249,26 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   spine sloping from the shoulders, ribs and spines tapering and leaning back, the tail on the ooze; no glow.
 - **The boat and home**: the Margaret; sales at the Sell door by the stern; the sub's things bought at the shipyard barge
   off the bow; the cabin. East, the coconut island (wading ashore; "Area available in a future update" past the palm);
-  west, the cliff. The chart marks only the shops; sail points are found by passing over their buoys. A sub left deep
-  can implode empty (lost, back in its cradle once he surfaces).
+  west, the cliff. A sub left deep can implode empty (lost, back in its cradle once he surfaces).
+- **The Margaret stays at her mooring** (8.11.0, owner: dying wakes him aboard, so a death far out costs the way back,
+  "a good risk"): no helm, no sailing (the wheel is the wheelhouse's furniture). **Travel** (js/travel.js) replaces
+  sailing: three points, the boat, Station 7 and the trench, each found by reaching it (any depth, within 70 m) and shown
+  on the water as a patch of the living light's blue (pinpricks and thin tapered ripples just under the surface; never a
+  buoy, a glow or a disc). From the chart, at the surface only (in the water, in the sub at the surface or aboard), 10
+  pearls each way, home included; the short loading screen; he arrives at the surface on the point. His sub comes only if
+  he is in it, out of its cradle; otherwise the plate says "Sub stays behind". Selling is at the boat only.
+- **Areas** (8.11.0, owner): the Reef (home), the Western Water, the Trench, the Far Wall, split at the story's marker
+  lines. The first time he crosses into a new one (and when he finds a travel point) its card shows (ui.js areaCard): a
+  small plaque painted by the talk plate's own painter (talkFrame), "NEW AREA" small and spaced, the name, one quiet line
+  of figures; the scene dims a little; it eases in, holds about three seconds and fades, in the upper third, clear of him;
+  nothing waits for it. Never over a talk or a set piece.
+- **The west opens with the story** (8.11.0, owner; js/westline.js): until Ossie dies he can go no further than x 4,300
+  (the reef, the shelf, the slope, the canyon, to about 1,700 m); until the squid war ends no further than 3,380 (the
+  Western Water, to about 3,000 m); until Margaret gives the word no further than 2,450 (the trench); then everywhere.
+  The Margaret's own buoy B-01 stands at the current edge (render.js; owner: "just move that buoy to where the limit is")
+  and goes back to the mooring when all is open. He and his sub stop a little east of its rope, and "Turn around." is
+  written in the water beside it (owner: a few words, no box). Never during a squid fight or a story scene. Tests that
+  place him anywhere (`__earl.stage`, the Test tab's deep test) open the west.
 
 ### The thing, health and danger
 - **The thing** (entity.js): roams, notices, marks, stalks, hunts; red water; the jaws. Nothing stops it once it strikes.
@@ -286,7 +304,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 
 ### Money, pearls and shops
 - **Pearls** are spent every day: daily gift (10, 100 at the week's end), legendary catches, Log quests, first depths,
-  packs. The shop's tabs: Chests, Scrolls (a shelf of three on 12-hour clocks), Pets, Coins, Pearls; and Test while the
+  packs. **Prices** (8.11.0, owner: "the inflation with the pearls is a bit intense"): packs 200 for $0.99, 1,200 for
+  $4.99, 3,000 for $9.99 (were 1,000 and 5,000); helmets exotic 250, legendary 1,000; pets 300, 500, 1,000; the scroll
+  shelf rare 50, exotic 300, legendary 1,000, every scroll of a rarity the same (a pure family's no longer 1.6 times),
+  sold back for a quarter (a mythical 500); a revive 50 to 150 by what is at stake; travel 10. The coin offers (pearls
+  for cash) stay fixed in cash on purpose: tempting early, poor value deep down. The shop's tabs: Chests, Scrolls (a shelf of three on 12-hour clocks), Pets, Coins, Pearls; and Test while the
   game is in testing (purchases.js `TEST_STORE = true`; **false for the App Store build**, see docs/RELEASE.md).
 - **Traps**: wire pot, fish trap, deep trap; real time, the game open or closed; three set at a time.
 - **Pets**: only from pearls, never items, never sold; fed once a day with a live catch; levels by points.
@@ -550,11 +572,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   wishbones, one barb. One painter for the item's picture, the button's face and the gun in his hand (true size, 0.96 m).
 
 ### Helmets (7.38.0; js/helmets.js)
-- Sold in the shop's Helmets tab for pearls, never for cash, never sold back: glass bubble, copper dress, the drowned
-  order's armet, the seraph helm, the abyss helm, and the Lamp helm (8.10.1, owner: June's, from the story Origins
-  replaced, now in the shop at 1,800 pearls, about the Seraph helm's pearls for each point of health). The crab's
-  house is the story's alone. Each adds health (8.10.1, owner: rare 150-200, exotic 300-320, legendary 500-580, about half a
-  legendary suit; they were 60-260, "kind of pointless") and is
+- Sold in the shop's Helmets tab for pearls, never for cash, never sold back, cheapest first: glass bubble, copper
+  dress, the drowned order's armet (exotic); the seraph helm, the abyssal skull and the Lamp helm (legendary; the Lamp
+  helm was June's, from the story Origins replaced). The crab's house is the story's alone. **Helmets are standard by
+  rarity, as pets are** (8.11.0, owner): exotic and above only, every exotic 300 health for 250 pearls, every legendary
+  550 for 1,000 (about half a legendary suit), so which one is a matter of looks (the glass bubble shows the face). Each is
   drawn on his head in the water and on the bag's stand (some show the face, some cover it). Bag slot `helmet`.
 - The diver wears the fins he has on: every fin's colours and blade length come from its item picture (gear_art.js
   finColours, main.js wornFinLook). On the bag's stand he stands at ease, legs a little apart (owner: only a little).

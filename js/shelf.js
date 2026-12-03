@@ -9,16 +9,16 @@ export const SHELF_SLOTS = 3, RESTOCK_PEARLS = 50;
 const ROLL = [['rare', 0.8], ['exotic', 0.15], ['legendary', 0.05]];
 // a scroll's place on the shelf and in the sale: hybrids 250 / 750 / 2,000; pure families about 1.6 times that; the
 // specials (one rarity only) at the legendary price; mythicals never on the shelf
-const BASE = { rare: 250, exotic: 750, legendary: 2000 };
+const BASE = { rare: 50, exotic: 300, legendary: 1000 }; // (8.11.0, owner) the shelf's scrolls: 50, 300, 1,000 (were 250, 750, 2,000)
 export const isPure = (id) => { const A = abilityOf(id); return !!(A && A.pure); };
 export const isSpecial = (id) => { const A = abilityOf(id); return !!(A && A.special); };
 export function shelfPrice(id) {
   const it = ITEMS[id]; if (!it) return 0;
   if (isSpecial(id)) return BASE.legendary;
-  const b = BASE[it.rarity] || 0; return isPure(id) ? Math.round(b * 1.6 / 10) * 10 : b;
+  return BASE[it.rarity] || 0; /* (8.11.0) every scroll of a rarity costs the same: a pure family's no longer costs 1.6 times */
 }
-// selling a scroll back: a quarter of its shelf price, in pearls (a mythical 1,500)
-export const scrollSellPearls = (id) => { const it = ITEMS[id]; if (!it) return 0; return it.rarity === 'mythical' ? 1500 : Math.round(shelfPrice(id) / 4); };
+// selling a scroll back: a quarter of its shelf price, in pearls (a mythical 500)
+export const scrollSellPearls = (id) => { const it = ITEMS[id]; if (!it) return 0; return it.rarity === 'mythical' ? 500 : Math.round(shelfPrice(id) / 4); }; // (8.11.0) a mythical 500 (was 1,500)
 
 function roll() {
   let r = Math.random(), tier = 'rare'; for (const [t, p] of ROLL) { if (r < p) { tier = t; break; } r -= p; }
@@ -46,7 +46,7 @@ export const dealTaken = (P, now = Date.now()) => P.coinDeal === dayKey(now);
 export const takeDeal = (P, now = Date.now()) => { P.coinDeal = dayKey(now); };
 
 // pearl packs (the stand-in store until the app's is connected)
-export const PACKS = [{ key: 'pearls1000', pearls: 1000, price: '$0.99' }, { key: 'pearls5000', pearls: 5000, price: '$2.99' }];
+export const PACKS = [{ key: 'pearls200', pearls: 200, price: '$0.99' }, { key: 'pearls1200', pearls: 1200, price: '$4.99' }, { key: 'pearls3000', pearls: 3000, price: '$9.99' }]; // (8.11.0, owner)
 
 const fmt = (n) => Math.floor(n).toLocaleString('en-US');
 const hm = (ms) => { const m = Math.ceil(ms / 60000), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : `${m} min`; };
