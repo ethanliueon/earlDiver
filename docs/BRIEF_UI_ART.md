@@ -29,7 +29,7 @@ cannot do transparency), every piece separate with space around it:
   pressed (a little darker, sunk);
 - the "more" mark: a small forged arrowhead, about 60 x 60.
 
-## 2. The anglerfish plate, enriched (the owner's own painting, improved, never redesigned)
+## 2. The anglerfish plate (dropped: the owner keeps it as it is)
 
 Image edit of assets/hud/angler_plate2.png (sent as anglerfish_plate_empty.png): keep its exact size, silhouette,
 see-through glass body, and every place where the game draws something (the round porthole on the left, the two bar

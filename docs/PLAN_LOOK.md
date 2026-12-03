@@ -47,7 +47,7 @@ until it says so. One thing at a time.
    picture, so the logo is its own job (lettered by hand, perhaps with the fish in it).
    Licence: Google Fonts (OFL) may be changed if renamed, so a few letters can be redrawn as our own signature (the O as
    a diving helmet's side window with its grille was offered).
-4. **The anglerfish plate, picked apart**: a long look at one element, every weakness with two or three alternatives,
+4. ~~**The anglerfish plate, picked apart**~~ (dropped by the owner: "it's fine right now"): a long look at one element, every weakness with two or three alternatives,
    the owner picks, only those are built. Seen so far: the air and health bars are plain rectangles laid on it (could be
    part of the fish: air as a glass tube with bubbles where its swim bladder is, health as a vein); its paper look is
    used nowhere else (make paper the HUD's material, or move the plate to the game's own); finer detail while it stays
@@ -141,8 +141,8 @@ until it says so. One thing at a time.
 - **Alegreya SC for every word**, dialogue included (owner: "it really doesn't look too unreadable, and I think it's
   important"). This replaces round four's plain face for dialogue.
 - **Margaret sells from the cabin's computer** (owner: the boat is hers): the one shop screen with her face at the top.
-- **The owner's image tool paints the ornament**: the talk plate and its shared parts, and finer ornament on the
-  anglerfish plate's outline. The brief and prompts: docs/BRIEF_UI_ART.md. Claude cuts, fits and tests what comes back.
+- **The owner's image tool paints the ornament**: the talk plate and its shared parts. (The anglerfish plate was
+  offered too; the owner: "it's fine right now", so it stays as it is and its pick-apart session is off the queue.) The brief and prompts: docs/BRIEF_UI_ART.md. Claude cuts, fits and tests what comes back.
 
 ## Open questions
 
