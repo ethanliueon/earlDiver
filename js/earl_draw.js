@@ -392,9 +392,18 @@ export function drawEarl(ctx, L, kick, moving, lampCol, rim, gear) {
   }
   if (gear && gear.kind === 'none') { pose = gear.armPose || null; } /* (8.3.2) a story diver's own gesture (a wave, hands at work): origins.js person */
   const hand = arm(0, true, pose);
-  // (8.9.5, owner) handcuffs: a steel bracelet on each wrist, the near one over the far one, two links between
-  if (gear && gear.cuffed) { const fa = hand.foreA ?? 0; for (const [o, near2] of [[-1.5, false], [0.6, true]]) { ctx.save(); ctx.translate(hand.hx - Math.cos(fa) * (3.3 - o) * u, hand.hy - Math.sin(fa) * (3.3 - o) * u + (near2 ? 0 : -0.9 * u)); ctx.rotate(fa);
-      ctx.fillStyle = '#0a0c0c'; ctx.fillRect(-1.25 * u, -3.5 * u, 2.5 * u, 7 * u); const cg = ctx.createLinearGradient(0, -3.2 * u, 0, 3.2 * u); cg.addColorStop(0, near2 ? '#a2a8a0' : '#6c726c'); cg.addColorStop(0.5, near2 ? '#5c625e' : '#40453f'); cg.addColorStop(1, '#262a28'); ctx.fillStyle = cg; ctx.fillRect(-0.85 * u, -3.1 * u, 1.7 * u, 6.2 * u); ctx.restore(); } }
+  // (8.9.5, owner) handcuffs on his wrists, the near over the far; (8.10.0, owner's photograph) each a dull steel band seen
+  // edge-on round the wrist with its lock box standing on the upper side, and the short chain between the two wrists
+  if (gear && gear.cuffed) { const fa = hand.foreA ?? 0, ca = Math.cos(fa), sa = Math.sin(fa); const at = (o, dy) => [hand.hx - ca * (3.3 - o) * u - sa * dy * u, hand.hy - sa * (3.3 - o) * u + ca * dy * u];
+    { const [x1, y1] = at(-1.5, -0.9), [x2, y2] = at(0.6, 0), mx = (x1 + x2) / 2 + sa * 1.6 * u, my = (y1 + y2) / 2 - ca * 1.6 * u;   // the chain, hanging a little between them
+      ctx.strokeStyle = '#0a0c0c'; ctx.lineWidth = 1.1 * u; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(mx, my, x2, y2); ctx.stroke(); ctx.strokeStyle = '#6a706e'; ctx.lineWidth = 0.5 * u; ctx.setLineDash([0.9 * u, 0.5 * u]); ctx.stroke(); ctx.setLineDash([]); }
+    for (const [o, near2] of [[-1.5, false], [0.6, true]]) { ctx.save(); ctx.translate(...at(o, near2 ? 0 : -0.9)); ctx.rotate(fa);
+      ctx.fillStyle = '#0a0c0c'; ctx.beginPath(); ctx.roundRect(-1.35 * u, -3.6 * u, 2.7 * u, 7.2 * u, 0.9 * u); ctx.fill();
+      ctx.fillStyle = near2 ? '#5f6563' : '#40453f'; ctx.beginPath(); ctx.roundRect(-0.9 * u, -3.15 * u, 1.8 * u, 6.3 * u, 0.6 * u); ctx.fill();
+      ctx.fillStyle = near2 ? 'rgba(160,166,162,0.55)' : 'rgba(120,126,122,0.4)'; ctx.fillRect(-0.9 * u, -3.15 * u, 0.55 * u, 6.3 * u);   // the edge that catches the light
+      ctx.fillStyle = '#0a0c0c'; ctx.beginPath(); ctx.roundRect(-1.6 * u, -4.9 * u, 3.2 * u, 2.4 * u, 0.5 * u); ctx.fill(); ctx.fillStyle = near2 ? '#6f7674' : '#4a4f4b'; ctx.beginPath(); ctx.roundRect(-1.15 * u, -4.5 * u, 2.3 * u, 1.6 * u, 0.4 * u); ctx.fill();   // the lock box
+      ctx.fillStyle = 'rgba(122,70,38,0.5)'; ctx.fillRect(-0.4 * u, -3.1 * u, 0.9 * u, 0.6 * u);   // rust at its seam
+      ctx.restore(); } }
 
   let tip = null;
   if (gear && gear.kind !== 'none') {

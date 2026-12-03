@@ -505,9 +505,9 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
         for (let i = 0; i < 7; i++) { const ph = (t * 0.55 + i / 7) % 1, bxx = wx + Math.sin(ph * 9 + i * 2.1) * 0.06 * (0.4 + ph), byy = wy - 0.1 - ph * 1.9, rr = (0.012 + 0.02 * ((i * 37) % 5) / 5) * (0.6 + ph) * m, a2 = Math.min(1, ph * 5) * (1 - ph) * 0.5; ctx.strokeStyle = `rgba(200,214,216,${a2.toFixed(2)})`; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(X(bxx), Y(byy), Math.max(0.8, rr), 0, TAU); ctx.stroke(); } /* the gas going straight up */ }
       ctx.restore(); } }
   // (8.2.1) the marks over people: the game's one red "!" over whoever has a job, a grey "?" over whoever waits for him (main.js storyTick)
-  // (8.3.0, owner's reference) whoever is talking has their name over them in the water, in place of the mark
-  if (g.talkWho && g.talkWho.name) { const w = g.talkWho, n = g.npcs && [...g.npcs.values()].find((q) => q.id === w.id || q.kind === w.id), at = n && !n.dry ? { x: n.x, y: n.y - (n.hold ? 1.25 : 0.75) } : null; /* only over somebody who is there in the water: a voice from inside a building has no body to name */
-    if (at && inView(at.x, at.y, 10)) { const k = w.k = Math.min(1, (w.k || 0) + 0.06), fs = Math.max(10, Math.min(13, m * 0.3)); ctx.save(); ctx.globalAlpha = k; ctx.font = `700 ${fs.toFixed(1)}px "Barlow Semi Condensed", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round'; ctx.lineWidth = fs * 0.28; ctx.strokeStyle = 'rgba(8,10,10,0.8)'; ctx.fillStyle = '#cfc8b0'; /* (8.3.1, owner) bone, not gold */ const tx = X(at.x), ty = Y(at.y + 0.1); try { ctx.letterSpacing = '0.08em'; } catch (e) { /* older WebKit */ } ctx.strokeText(w.name.toUpperCase(), tx, ty); ctx.fillText(w.name.toUpperCase(), tx, ty); ctx.restore(); } }
+  // (8.10.0, owner: the name over a speaker "looks a bit weird, and too high above her head") no name is written over
+  // anybody in the water: the talk plate's own name tab says who speaks, and the speaker turns to him (g.talkWho still leans
+  // the view and turns them). The 8.3.0 name over the head is gone.
   // (8.7.0, owner: "lit lanterns work very well... make it conservative") no sign hangs over anybody now. Whoever the main
   // story wants him to go to has a lit hand lantern (8.7.2: a guarded light stick, the advanced glow stick's cold white; it was an oil hurricane lantern in amber first): in their hand if they are in the
   // water or on a deck, stood beside the crab's helmet, hung at the Station's collar for Kade. Its light is half a glow

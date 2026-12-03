@@ -233,17 +233,44 @@ const ART = {
     x.fillStyle = '#4a4436'; x.fillRect(-42, 30, 84, 6); x.strokeStyle = '#0b0b08'; x.lineWidth = 2; x.strokeRect(-42, 30, 84, 6);
   },
   // the sub's claw: two hooked steel jaws on a jointed wrist
-  // (8.9.5, owner: "net slot becomes handcuffs") the prisoner's cuffs on the big button: two steel bracelets, each a double
-  // bow closed into a square lock case with its keyhole, hung a little askew, two welded links between; worn steel,
-  // rubbed bright on the bows' outer edge. No reference could be fetched from here: to be redone from a photograph.
+  // (8.10.0, owner: his photograph of a pair of police handcuffs, sent to replace the 8.9.5 drawing, whose square lock
+  // cases read as padlocks) Two rings in a three-quarter view, as in the photograph: on each, the rigid housing along the
+  // upper arc (two cheek plates riveted together, the keyhole on its face, the ratchet's mouth where the bow goes in) and
+  // the thinner single bow swinging round underneath; a swivel on each housing and two short links between, one seen flat
+  // and one edge-on. Dull salt-pitted steel, rust at the hinge and in the keyholes; no padlock shape anywhere.
   cuffs(x) { x.lineCap = 'round'; x.lineJoin = 'round';
-    const brace = (cx, cy, rot) => { x.save(); x.translate(cx, cy); x.rotate(rot);
-      for (const [w, c] of [[11, '#090a0b'], [7.4, '#6e7478'], [2.2, 'rgba(226,232,228,0.5)']]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.ellipse(0, w === 2.2 ? -1.6 : 0, 19, 22, 0, w === 2.2 ? Math.PI * 1.1 : 0, w === 2.2 ? Math.PI * 1.75 : TAU); x.stroke(); }
-      x.strokeStyle = '#090a0b'; x.lineWidth = 1.4; x.beginPath(); x.ellipse(0, 0, 19, 22, 0, 0, TAU); x.stroke(); /* the two bows' seam */
-      x.fillStyle = '#090a0b'; x.beginPath(); x.roundRect(-11.5, 13, 23, 19, 3); x.fill(); const g = x.createLinearGradient(0, 15, 0, 30); g.addColorStop(0, '#8a9092'); g.addColorStop(1, '#3e4346'); x.fillStyle = g; x.beginPath(); x.roundRect(-9.5, 15, 19, 15, 2); x.fill();
-      x.fillStyle = '#0a0b0c'; x.beginPath(); x.arc(0, 21, 2.3, 0, TAU); x.fill(); x.fillRect(-1, 21, 2, 5.5); x.fillStyle = 'rgba(132,74,40,0.4)'; x.fillRect(-9.5, 26, 19, 3); x.restore(); };
-    for (const [lx, ly, a] of [[-9, 6, 0.5], [9, 1, -0.5]]) { x.save(); x.translate(lx, ly); x.rotate(a); x.strokeStyle = '#090a0b'; x.lineWidth = 6.4; x.beginPath(); x.ellipse(0, 0, 8.5, 4.6, 0, 0, TAU); x.stroke(); x.strokeStyle = '#7c8286'; x.lineWidth = 3; x.stroke(); x.restore(); }
-    brace(-27, -6, 0.42); brace(27, -12, -0.5); },
+    const STEEL = ['#0b0c0d', '#454b4e', '#6f7678', '#9ca29f'];
+    const ring = (cx, cy, sg, tilt) => { x.save(); x.translate(cx, cy); x.scale(sg, 1); x.rotate(tilt);
+      const rx = 14, ry = 16.5, a0 = Math.PI * 1.02, a1 = Math.PI * 1.72;   // the housing's arc: from the outer side up to the lock box
+      const pt = (a, d = 0) => [Math.cos(a) * (rx + d), Math.sin(a) * (ry + d)];
+      // the bow: the thin single bar round the bottom, its end running into the lock box's mouth
+      x.strokeStyle = STEEL[0]; x.lineWidth = 5.6; x.beginPath(); x.ellipse(0, 0, rx, ry, 0, a1, a0 + Math.PI * 2); x.stroke();
+      x.strokeStyle = STEEL[1]; x.lineWidth = 3.2; x.stroke();
+      x.strokeStyle = 'rgba(156,162,159,0.5)'; x.lineWidth = 1; x.beginPath(); x.ellipse(0, 0, rx - 0.8, ry - 0.8, 0, Math.PI * 0.12, Math.PI * 0.62); x.stroke();   // worn bright along its inner curve
+      // the housing: two cheek plates, broad, square-ended, riveted
+      const band = (d0, d1) => { x.beginPath(); for (let k = 0; k <= 16; k++) { const [px, py] = pt(a0 + (a1 - a0) * k / 16, d1); k ? x.lineTo(px, py) : x.moveTo(px, py); } for (let k = 16; k >= 0; k--) { const [px, py] = pt(a0 + (a1 - a0) * k / 16, d0); x.lineTo(px, py); } x.closePath(); };
+      band(-4.6, 4.6); x.fillStyle = STEEL[0]; x.fill(); band(-3.4, 3.4); x.fillStyle = STEEL[1]; x.fill(); band(-0.2, 3.4); x.fillStyle = STEEL[2]; x.fill();   // the outer plate in the light
+      x.strokeStyle = 'rgba(156,162,159,0.55)'; x.lineWidth = 0.9; x.beginPath(); x.ellipse(0, 0, rx + 3.2, ry + 3.2, 0, a0 + 0.3, a1 - 0.25); x.stroke();   // its rubbed edge
+      // the lock box at the inner end: squarer, standing proud of the plates, the keyhole on its face
+      const [bx, by] = pt(a1 + 0.08); const ta = a1 + 0.08 + Math.PI / 2;
+      x.save(); x.translate(bx, by); x.rotate(ta);
+      x.fillStyle = STEEL[0]; x.beginPath(); x.roundRect(-6.4, -6.2, 12.8, 12.4, 2.2); x.fill(); x.fillStyle = STEEL[1]; x.beginPath(); x.roundRect(-5.2, -5, 10.4, 10, 1.6); x.fill();
+      x.fillStyle = STEEL[2]; x.beginPath(); x.roundRect(-5.2, 0.4, 10.4, 4.6, 1.4); x.fill();
+      x.fillStyle = STEEL[0]; x.beginPath(); x.arc(0.4, 1.6, 1.4, 0, TAU); x.fill(); x.fillRect(-0.2, 1.6, 1.2, 2.4);   // the keyhole
+      x.fillStyle = 'rgba(122,70,38,0.55)'; x.beginPath(); x.ellipse(1.4, 4.2, 1.6, 0.9, 0.3, 0, TAU); x.fill();   // rust bled from it
+      x.restore();
+      for (const a of [a0 + 0.22, a0 + (a1 - a0) * 0.55]) { const [px, py] = pt(a); x.fillStyle = STEEL[0]; x.beginPath(); x.arc(px, py, 1.6, 0, TAU); x.fill(); x.fillStyle = STEEL[3]; x.beginPath(); x.arc(px - 0.35, py - 0.45, 0.65, 0, TAU); x.fill(); }   // rivets
+      { const [hx, hy] = pt(a0 - 0.02); x.fillStyle = 'rgba(122,70,38,0.6)'; x.beginPath(); x.ellipse(hx + 0.6, hy + 2.4, 2.4, 1.6, 0.6, 0, TAU); x.fill(); x.fillStyle = STEEL[0]; x.beginPath(); x.arc(hx, hy, 2.4, 0, TAU); x.fill(); x.fillStyle = STEEL[2]; x.beginPath(); x.arc(hx - 0.4, hy - 0.4, 1, 0, TAU); x.fill(); }   // the hinge pin, rusted
+      x.fillStyle = 'rgba(11,12,13,0.5)'; for (const [a, d, r] of [[0.4, 0, 0.6], [0.9, 0, 0.5], [2.4, 0, 0.55], [a0 + 0.5, 1.5, 0.55], [a0 + 0.95, -1.2, 0.45]]) { const [px, py] = pt(a, d); x.beginPath(); x.arc(px, py, r, 0, TAU); x.fill(); }   // salt pits
+      x.restore(); return pt; };
+    x.save(); x.scale(1.14, 1.14);   // filling the button as the net does
+    ring(-23, 9, 1, -0.12); ring(23, 9, -1, -0.12);
+    // the swivels, each standing on its lock box, and the two links between them
+    for (const sg of [-1, 1]) { x.fillStyle = STEEL[0]; x.beginPath(); x.roundRect(sg * 12.5 - 2.6, -17.5, 5.2, 8, 1.8); x.fill(); x.fillStyle = STEEL[2]; x.beginPath(); x.roundRect(sg * 12.5 - 1.5, -16.7, 3, 6.4, 1.2); x.fill(); }
+    x.strokeStyle = STEEL[0]; x.lineWidth = 3.8; x.beginPath(); x.ellipse(-5.2, -18.6, 5.4, 3, 0, 0, TAU); x.stroke(); x.strokeStyle = STEEL[2]; x.lineWidth = 1.8; x.stroke();   // a link seen flat
+    x.strokeStyle = STEEL[0]; x.lineWidth = 4; x.beginPath(); x.moveTo(0.6, -18.6); x.lineTo(9.6, -18.6); x.stroke(); x.strokeStyle = STEEL[1]; x.lineWidth = 2; x.stroke();   // and one edge-on
+    x.restore();
+  },
   claw(x) {
     // (5.6.5) the sub's grab arm: a jointed steel limb with its hydraulic ram, a wrist, and two hooked jaws lined with
     // teeth, a bolt at each joint

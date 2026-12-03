@@ -1796,3 +1796,19 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - The cuffs and the weight are painted without a reference: openverse, flickr, unsplash, pexels and pixabay are all
   closed from the session, and Wikimedia is not to be used.
 
+## 8.10.0: the cast's colours back, softer outlines, the owner's handcuffs, no name over a speaker
+- Owner, of the portraits: Fable had changed them "a bit too much... we need to reintroduce more color and variety in
+  each color". Found by setting each beside its picture on the plate: the tints of 8.9.0 replaced a garment's colour
+  with one fixed hue (Margaret's coat navy, Ossie's oilskin khaki), a step to dull reds took Sid's red cap to brown and
+  Ansel's auburn hair to ash, and the cloth's brushwork was smoothed to felt. The lighting (faces lifted, clothes dark,
+  the light across the head) was right and is kept. A first try at warming Margaret's coat made it muddy brown with
+  rusty specks in the folds: the owner's picture shows a slate blue, so two thirds of Fable's navy stays, and colour is
+  only strengthened where there is light to carry it. Margaret's earlier rule "lab coats bone, Ossie a dull ochre" is
+  replaced by "each person keeps the owner's colours". June stays black-haired: the owner's own second face of her is.
+- Owner, of the outline pass: darkening "a bit too intense". Now it darkens about half as much and thins more.
+- Owner sent a photograph of police handcuffs for the cage ("I'd use handcuffs"): the 8.9.5 drawing's square lock
+  cases read as padlocks. Iron manacles were offered and dropped: at button size they read as plain rings.
+- Owner: the name over a speaker in the water "looks a bit weird, and too high above her head". It is removed: the
+  talk plate's name tab already says who speaks.
+- CLAUDE.md had kept the 8.6.2 "!"/"?" rule beside 8.7.0's "no sign hangs over anybody": the old line is gone.
+

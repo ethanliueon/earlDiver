@@ -61,6 +61,49 @@ EDGE={'margaret':(9,0.55,0.5,0.6),'margaret_b':(9,0.55,0.5,0.6),'finn':(8,0.45,0
 'kade':(8,0.5,0.5,0.65),'kade_b':(8,0.5,0.5,0.65),'ellis':(9,0.4,0.5,0.6),'pryce':(9,0.48,0.6,0.55),'ansel':(8,0.52,0.5,0.65),
 'ossie':(8,0.55,0.5,0.6),'parker':(8,0.55,0.5,0.65),'parker_b':(8,0.55,0.5,0.65),'listener':(9,0.55,0.5,0.6)}
 PALE={'margaret','margaret_b','parker','parker_b','listener','ossie','dave','mother'}        # pale hair is not a fleck
+
+# ---- (8.10.0, owner) the colour pass: each person's own colours back, with variety inside each (colour.py) ----
+# Fable's lighting above is kept as it was; these entries replace only what drifted from the owner's pictures.
+from colour import colour
+from p import poly
+_W = dict(warm=1.3, cool=1.1, rosy=0.2)
+for _n in ['kade','kade_b','parker','parker_b','june','diver','ossie','pryce','mother','margaret','margaret_b','sid','ansel','listener','finn','finn_b']:
+    R[_n]['csoft'] = 1.0
+for _n in ['kade','kade_b','parker','parker_b','june','diver']:
+    R[_n]['post'] = colour(**_W)
+# Sid: the red-dulling stays on his face only; the knit cap keeps the owner's brick red (it had gone brown)
+SID_HAT = [(380,560),(390,250),(470,130),(560,80),(720,80),(880,150),(980,250),(1010,380),(900,400),(760,440),(620,470),(520,500),(430,560)]
+def _sid_pre(L, c):
+    m = ((L[...,1] > 9) & (L[...,0] < 21) & (L[...,0] > 13)).astype(np.float32) * c['h'] * (1 - poly(L.shape, SID_HAT, 6))
+    m = cv2.GaussianBlur(m, (0,0), 1.5); L[...,1] = L[...,1]*(1-m) + (L[...,1]*0.62 - 1)*m; L[...,2] = L[...,2]*(1-m) + (L[...,2]*0.62 + 3)*m; return L
+R['sid'].update(pre=_sid_pre, sallow=0.4, post=colour(warm=1.2, cool=1.0, rosy=0.15, match=(lambda c, L: poly(c['im'].shape, SID_HAT, 6), 1.2)))
+# Margaret: the owner's slate blue coat at two thirds of the navy it had been pushed to; her hair his warm cream grey
+# (bone at half strength); her leather strap's brown given strength (a dark brown: the skin at her collar is lighter
+# and left alone); the coat's mid-tones a touch lighter so she does not sink into the plate
+def _bone_light(L, c):
+    m = c['h'] * ss(L[...,0], 28, 32) * (1 - ss(L[...,1], 3.6, 5.2)); L[...,1] *= (1 - 0.2*m); L[...,2] *= (1 - 0.25*m); return L
+_strap = lambda c, L: c['c'] * c['f'] * ss(L[...,2], 2, 6) * (1 - ss(L[...,0], 27, 33))
+R['margaret'].update(cloth=cl(17,19.5,21.1,19.6,9.5), tint=(1,-6,0.45,0.6), pre=_bone_light, post=colour([(_strap, 2.0)], warm=1.4, cool=1.2))
+R['margaret_b'].update(cloth=cl(16.8,19.3,21.1,19.6,9.5), tint=(1,-6,0.45,0.6), pre=_bone_light, post=colour([(_strap, 2.0)], warm=1.4, cool=1.2))
+# Ansel: his auburn hair (it had been dulled to ash brown); his lab coat a little less bleached
+ANSEL_HAIR = [(420,300),(520,150),(680,105),(860,120),(1010,190),(1090,300),(1000,330),(870,350),(830,420),(760,400),(700,420),(610,430),(590,560),(560,620),(480,610),(420,520)]
+R['ansel'].pop('pre', None)
+R['ansel'].update(tint=(1,6,0.5,0.55), post=colour(warm=1.3, cool=1.1, rosy=0.15, match=(lambda c, L: poly(c['im'].shape, ANSEL_HAIR, 8), 1.3)))
+# Ossie: his own rust oilskin, no tint (it had been made khaki)
+R['ossie'].pop('tint', None)
+R['ossie'].update(post=colour([(lambda c, L: c['c'] * c['f'], 1.1)], warm=1.3, cool=1.1, rosy=0.15))
+# Pryce: some of his tan kept, so his coat is not Ellis's
+R['pryce'].update(tint=(1,6,0.25,0.3), post=colour(warm=1.3, cool=1.1, rosy=0.15))
+# the Listener and the mother: pale hair a warm grey, as painted, not paper white
+_pale = lambda c, L: c['h'] * ss(L[...,0], 58, 68)
+R['listener'].update(post=colour(warm=1.3, cool=1.1, rosy=0.15, tone=(_pale, -5, 4)))
+R['mother'].update(post=colour(warm=1.3, cool=1.1, rosy=0.2, tone=(_pale, -5, 4)))
+# Finn (owner): darker black hair
+R['finn'].update(pre=black(FH2, 1.0, ab=(0.2,-1.6), dim=0.22), post=colour(**_W))
+R['finn_b'].update(pre=black(FH, 1.0, ab=(0.2,-1.6), dim=0.22), post=colour(**_W))
+# the outline (owner: "edge pass darkening outlines are a bit too intense"): the edge darkens less and thins more
+for _k, _v in list(EDGE.items()):
+    EDGE[_k] = (_v[0], min(0.82, _v[1] + 0.27), _v[2] * 0.7, max(0.42, _v[3] - 0.17))
 def edge(n,A,name=None):
     dp,floor,grey,thin=EDGE.get(n,(8,0.52,0.5,0.65)); al=A[...,3].astype(np.float32)/255.; c=A[...,:3].astype(np.float32)
     solid=(al>0.5).astype(np.uint8); d=cv2.distanceTransform(solid,cv2.DIST_L2,5); k=ss(d,0.5,dp)

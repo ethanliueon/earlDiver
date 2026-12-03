@@ -307,8 +307,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   nothing*"); a reply that matters is kept on `profile.story` (this is the one exception to "Earl never speaks").
 - **People are in the water** (js/origins.js): Margaret's hut in the kelp at 30 m, Ossie's barge, Finn on the Station's
   landing, Kade in the Station, Pryce on the Academy's deck (170 m, the shelf under the Shoals), the crab at 900 m, Dave
-  at his Haul, June and the Listener's tent on the island. A red "!" over whoever has the next job, a grey "?" over
-  whoever waits; the interact button talks. The Log names who to speak to and where. Places are found by floor depth
+  at his Haul, June and the Listener's tent on the island. Who he is wanted by is shown as "No sign hangs over
+  anybody" below says; the interact button talks. The Log names who to speak to and where. Places are found by floor depth
   (origins.js placesOf), so build anything that must be level on its own deck, never per-x on the slope.
 - **Divers beside him** (origins.js npc, npcStep): his own body in real items, following a little late, making room.
   Set pieces run from a step's `event` in originsTick (Ossie's dive, the squid fights with the borrowed gun, counting in
@@ -388,8 +388,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   and chipped; no ornament). The name in its top-left corner in bone (never gold), the line across its width, replies as
   worn tabs with cut ends (talkTab; never a rectangle), the speaker's bust at its left end with the text starting at the
   bust's own edge and its foot falling away into the plate. A tap anywhere goes on; tabs show only when he has something
-  to say or choose. The speaker's name is over them in the water (only if they have a body there) in place of the mark;
-  the stick, the action buttons and the bag's count fade away while it is open (`body.talking`). The screen is laid out
+  to say or choose. **No name is written over a speaker in the water** (8.10.0, owner: it "looks a bit weird, and too
+  high above her head"; the plate's name tab says who speaks, and the speaker turns to him); the stick, the action buttons and the bag's count fade away while it is open (`body.talking`). The screen is laid out
   700 px high on every phone (index.html), so sizes are chosen for that.
 - **A found thing is shown as itself** over the water (ui.js found). Dave's note is painted from the owner's photograph
   (paintNote): an upright foxed sheet, dirty and nibbled at the edges, the knife driven in steeply so you look down its
@@ -402,7 +402,6 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **Story pictures are seen through the water** (8.3.1; origins.js sea): each underwater picture gets the reef's depth
   veil (render.js veilFor), a little thicker, kept per depth band; their lamps are at 85 %. Nothing in the story is drawn
   at full contrast at depth.
-  own drawing.
 - **Every line is somebody's own** (8.3.2, owner; docs/ORIGINS_VOICE.md "Who talks how"): each person punctuates and
   talks their own way and changes over the story (Kade warm and loud until he is not, Finn eager then frightened,
   Margaret short and dry, Pryce flustered, Dave loud, Ossie cheerful). Exclamation marks are allowed where that person
@@ -456,8 +455,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   (origins.js PRISON, prisonChain: 1.25 m, it comes taut and throws him back), a third of his pace, no lamp
   (`e.noLamp`). The action buttons keep their places and are greyed and answer nothing; the big one shows the
   handcuffs (coins.js ART.cuffs). Greyed, never padlocked: nothing is locked behind anything. His gear only looks
-  gone. Margaret in her cage is cuffed and finless too. The cuffs and the weight were painted without a photograph
-  (the picture hosts are closed from here): redo them from one when the owner sends it.
+  gone. Margaret in her cage is cuffed and finless too. **The cuffs are the owner's photograph of police handcuffs**
+  (8.10.0; coins.js ART.cuffs, earl_draw.js `cuffed`): two rings standing apart, each a heavy riveted housing over the
+  top with its lock box and keyhole and a thin bow underneath, a swivel on each box and two links between; dull
+  salt-pitted steel, rust at the hinge and the keyholes; on his wrists, steel bands with their lock boxes and the chain.
+  Never a padlock shape (the 8.9.5 square lock cases read as padlocks). The weight is still painted without a photograph.
 - **A submarine is a wall to animals** (8.9.4, owner; fauna.js hullPush, `fauna.hulls` set by main.js from
   origins.js storyHulls and his own sub): they steer round a hull and are eased out of one; a fleet arriving clears
   the water for 55 m. While he drives his own sub only its hull counts, so its trawl still meets what it is after.
@@ -474,15 +476,24 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   writes assets/people; a recipe per person in all.py R, the head's outline drawn by hand in heads.py). It replaces the
   sheets of 8.3.1 and 8.3.3. The crab keeps the game's picture. What each recipe does: cuts the paper away (wisps of
   hair become thin dark wisps, never a pale rim), lifts the face to the old portraits' brightness (lit skin about half
-  again brighter than the source) by scaling the light, never by a flat grade, takes the pink out of skin, brings
-  cloth into the palette (Kade black, lab coats bone, Ossie's oilskin a dull ochre) and quiets its mottle.
+  again brighter than the source) by scaling the light, never by a flat grade, takes the pink out of skin.
+- **Each person keeps the owner's colours, with variety inside each** (8.10.0, owner: "reintroduce more color and
+  variety in each color"; tools/portraits/colour.py, the block at the end of all.py's recipes). A tint that pulled a
+  garment to one fixed colour flattened its brushwork and changed who people were (Margaret navy, Ossie khaki, Sid's red
+  cap brown, Ansel's auburn ash): now a garment keeps its own hue, a signature colour keeps its strength (Sid's cap and
+  Ansel's hair matched to the picture's own hue), the head takes a painter's light (lit side a touch warm, shadow a touch
+  cool), strength is added only where there is light to carry it (deep darks stay quiet, or they fill with rusty
+  specks), and the brushwork is smoothed half as much. Margaret's coat is the owner's slate blue at two thirds of the
+  navy; pale hair (the Listener, the mother) a warm grey, not paper white. Kade stays black and lab coats near bone, but
+  Pryce keeps some tan so he is not Ellis's twin. Judge every face on the real talk plate, before beside after.
 - Rules learnt: one curve for everybody washes somebody out (measure each person); a colour pulled on cloth leaks onto
   a neck unless flesh is kept out; local contrast on a coat reads as camouflage; **a person's hair keeps its colour**
-  (Finn and June black, Kade brown, Margaret bone grey) and the body in the water follows the portrait (origins.js LOOKS).
+  (Finn and June black, Finn's darker still (owner); Kade brown; Ansel auburn; Margaret warm cream grey) and the body in the water follows the portrait (origins.js LOOKS).
 - **A cut figure's edge is settled, never trimmed** (8.9.2, owner: "the edges are still more lighted... it looks cut out";
   "the pass you need isn't to take away hair. It's to darken hair or desaturate them or transparency them"; all.py
   `edge`, EDGE per person): every strand stays; the rim is brought down to what lies just inside it, darkened, greyed
-  and thinned, except on the side turned to the light (a face's front). Pictures get 8 px of clear margin each side.
+  and thinned, except on the side turned to the light (a face's front). (8.10.0, owner: the darkening was "a bit too
+  intense", a dark fringe on the plate) it darkens about half as much and thins more: transparency before darkness. Pictures get 8 px of clear margin each side.
   Judge a portrait whole, never on a sheet that crops it.
 - **Ellis's two faces are one pair** the owner sent on a dark ground (8.9.5; cast4/ellis_a, ellis_b): the paper
   Ellis was a different man from his second face.
