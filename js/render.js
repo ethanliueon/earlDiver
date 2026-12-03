@@ -919,7 +919,6 @@ export class Renderer {
     // The other sail buoys went with sailing (travel points are living light on the water, js/travel.js)
     { const home = SAIL.find((q) => q.id === 'home'), bx = g.westX != null ? g.westX : home.x, pt = { ...home, x: bx };
       if (bx > x0 - 6 && bx < x1 + 6 && y0 < 4 + 400) drawSailBuoy(ctx, S, Sy, ppm, t, pt, surfY, g.world.floorAt(bx), y1, night); }
-    if (y0 < 6) for (const tp of TRAVEL) if (g.profile && g.profile.travel && g.profile.travel[tp.id] && tp.x > x0 - 8 && tp.x < x1 + 8) drawTravelGlow(ctx, S, Sy, ppm, t, tp.x, surfY, g.day ? g.day.light : 1); // (8.11.0) the travel points found
     for (const tr of g.traps || []) {
       if (tr.x < x0 - 10 || tr.x > x1 + 10) continue;
       const T = TRAPS[tr.type], by = surfY(tr.x);
@@ -1677,6 +1676,9 @@ export class Renderer {
     if (this.selfDraw && this.selfC) { const D = this.selfDraw; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = D.a; ctx.drawImage(this.selfC, D.x, D.y); ctx.restore(); } /* (7.24.0) the diver's own figure, faintly, over the dark */
     ctx.globalCompositeOperation = 'lighter';
     this.drawGlows(g, S, Sy, ppm, head, subLamps, glowPts, horizon, dayEff);
+    // (8.11.0) the travel points found, as living light on the water; (8.11.1) laid on after the dark, as every living light
+    // is: under the night's dark it had sunk to a few dull specks
+    { const hw = this.W / 2 / ppm + 8, top = this.cam.y - this.H / 2 / ppm; if (top < 6 && g.mode === 'play') for (const tp of TRAVEL) if (g.profile && g.profile.travel && g.profile.travel[tp.id] && Math.abs(tp.x - this.cam.x) < hw) drawTravelGlow(ctx, S, Sy, ppm, g.time, tp.x, surfY, g.day ? g.day.light : 1); }
     if (this.ice && g.mode === 'play' && head && !g.earl.inSub) { const e3 = g.earl, on = !!(e3.lampOn || g.abilLight > 0), la = e3.lampOn ? this.lampAngle(g, e3, head) : (e3.facing > 0 ? 0.3 : Math.PI - 0.3); // (7.9.8, owner) the ice beyond the beam and the floor's glints
       this.ice.drawSheen(ctx, S, Sy, ppm, this.W, this.H, head.x, head.y, on); this.ice.drawIceLit(ctx, S, Sy, ppm, this.W, this.H, head.x, head.y, la, on, (x) => g.world.floorAt(x), this.slush && this.slush.iceIn); this.ice.drawFloorGlints(ctx, S, Sy, ppm, this.W, this.H, head.x, head.y, la, on, (x) => g.world.floorAt(x)); }
     if (g.abilLight >= 2 && ((g.lightFade ?? 1) * (g.abilOutK ?? 1)) > 0.01 && g.mode === 'play') { // (7.4.9, owner) the Lighthouse over the lit scene: up to half again as bright as it pulses, and its two beams turning, brighter still where they cross the screen

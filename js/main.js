@@ -516,6 +516,7 @@ function sailTo(id) {
 function sailFind() {
   const P = profile; if (!P || !g || g.mode !== 'play') return; const F = sailFound(P), e = g.earl, me = e.inSub ? g.sub : e; if (!me) return;
   if (ui.storyTalkOpen() || g.storyScene || g.fight || g.fading) return;
+  { const ld = document.getElementById('loading'), sl = document.getElementById('sailing'); if ((ld && !ld.hidden) || (sl && !sl.hidden)) return; } // (8.11.1) never over a loading screen
   for (const s of TRAVEL) if (s.found && !F[s.id] && Math.abs(me.x - s.x) < s.found) { F[s.id] = true; P.chartNew = true; saveProfile(P); ui.questsButton && ui.questsButton(); return; }
   // (8.11.0, owner) a new area: the first time he crosses into it, its card (the Reef is home: no card)
   const a = areaAt(me.x), seen = P.areasSeen || (P.areasSeen = { 0: true });
@@ -3291,7 +3292,11 @@ function update(dt) {
       if (!g.aboard && !e2.inSub && !g.tapMarks.some((m) => m.key === 'f') && g.prompt && /(^|·\s*)(Hold )?F  (?!Leave)/.test(g.prompt) && !/Observe/i.test(g.prompt)) {
         const St = g.world.station, D = g.world.dave;
         const at = /Station stores/.test(g.prompt) && St ? { x: St.x + STATION_COLLAR.dx + 1.5, y: St.y + STATION_COLLAR.dy, r: 2 } : /Dave's Haul/.test(g.prompt) && D ? { x: D.x + 6.5, y: D.y - 3.1, r: 2.4 } : { x: e2.x, y: e2.y, r: 0.9 };
-        g.tapMarks.push({ key: 'f', w: [at.x - at.r, at.y - at.r, at.x + at.r, at.y + at.r], what: 'other' });
+        // (8.11.1, owner: "why is there just a patch of light here") the stores' mark lies on the collar's hatch itself, a tall
+        // narrow oval over the flange; it stood 1.5 m off the end in open water (from 3.0.0), so its breathing light was a disc
+        // in the water with nothing in it
+        const w = /Station stores/.test(g.prompt) && St ? [St.x + STATION_COLLAR.dx - 0.55, St.y + STATION_COLLAR.dy - 1.15, St.x + STATION_COLLAR.dx + 0.15, St.y + STATION_COLLAR.dy + 1.15] : [at.x - at.r, at.y - at.r, at.x + at.r, at.y + at.r];
+        g.tapMarks.push({ key: 'f', w, what: 'other' });
       }
       const winchX = BOAT.x + 4.5 * Math.sign(Math.cos(BOAT.yaw || 0) || 1), nearB = !g.aboard && ((Math.abs(e2.x - winchX) < 1.6 && e2.y < 3 && !e2.inSub) /* (7.5.0, owner) at the Sell door, not at the ladder beside it; (7.6.69, owner) not from the docked sub: there only getting out */); // (7.1.0) only by the winch itself, not anywhere near the boat
       if (nearB && (bagN || e2.inSub || (g.tutAction && String(g.tutAction.key).toLowerCase() === 'u'))) g.tapMarks.push({ key: 'u', boat: [28.9, -10.2, 35.1, -2.2], what: 'winch' }); // (7.4.26, owner) the sell door in her side by the stern

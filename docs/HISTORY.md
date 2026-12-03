@@ -1844,3 +1844,22 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   travel 10. Offered and left: coin offers tied to income ("intentional" that pearls buy little cash late). A daily
   legendary quest was offered by him; legendaries are 1 in 2,000 met, so it became "bounties" in docs/BACKLOG.md.
 
+## 8.11.1: the area moment without a box, travel without cards, the chart's pin, the station's stray light
+- Owner, on 8.11.0's area card: "you can't just use middle dot, that looks AI generated"; "a level up animation does not
+  have a box around it... it just kind of looks like a train ticket". Redone in the level-up's manner: the scene dimmed,
+  "NEW AREA", the name, a bone line drawing itself; the figure line dropped.
+- Owner: the card popped up over the loading screen after travelling: "just the loading screen is good". Arriving by
+  travel marks the area seen; finding a travel point shows no card either (its light and the chart's "!" say it).
+- Owner: the chart's blue specks for travel points should be "a normal placeholder, like a location icon". An inked rust
+  pin in the chart's own hand, like the story's compass, not an app's map pin.
+- Owner: the water's light "should look a bit more intense... releasing particles in the air". Denser ripples and
+  specks, and sparks rising 1-2 m. First tries rose 3 m into the HUD and read as rain falling upwards by day: shorter,
+  bluer, lower, drifting. At night it had sunk to a few dull specks under the dark: now drawn after the dark.
+- Owner, on a test shot: "why is there just a patch of light here" (a soft disc in the water east of Station 7). First
+  put down to the station's round light pools; wrong (taking them out changed nothing). The light map showed it was the
+  "thing to use" breathing light of the Station stores, whose mark stood 1.5 m off the end of the docking collar in open
+  water (3.0.0, 7.0.13), so it showed only when he was near. The mark now lies on the collar's hatch. The owner also
+  called the collar's look "very cheap" (a gradient rectangle and a flat oval): a redraw was proposed, not built.
+- Owner: the stuck "Your air" lesson line in test shots is an artifact of skipping the tutorial in tests: written into
+  CLAUDE.md's Testing so it is ignored.
+

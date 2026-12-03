@@ -132,6 +132,9 @@ It is strictly a phone game, played sideways; there is no computer version (the 
 
 ## Testing
 
+- **"Your air / come up before it runs out" stuck on screen in a test shot is the tests' own doing** (8.11.1, owner: "a
+  lot of the times when you guys do tests that appears... just ignore it"): skipping the tutorial leaves that lesson's
+  line up. Ignore it; it is not a bug to report or fix.
 - Tests load `?noshell`. Put the diver anywhere with `window.__earl.stage(depth, { sub, lamp })` (deepest gear, lessons
   done): never screenshot an under-geared diver. The shop's Test tab gives cash, pearls, items, skills and "Deep test".
 - **Don't break anything:** after a change, `node tools/tests/phone.cjs 844 390 <out>` and `667 375` must print "reached
@@ -253,15 +256,20 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **The Margaret stays at her mooring** (8.11.0, owner: dying wakes him aboard, so a death far out costs the way back,
   "a good risk"): no helm, no sailing (the wheel is the wheelhouse's furniture). **Travel** (js/travel.js) replaces
   sailing: three points, the boat, Station 7 and the trench, each found by reaching it (any depth, within 70 m) and shown
-  on the water as a patch of the living light's blue (pinpricks and thin tapered ripples just under the surface; never a
-  buoy, a glow or a disc). From the chart, at the surface only (in the water, in the sub at the surface or aboard), 10
-  pearls each way, home included; the short loading screen; he arrives at the surface on the point. His sub comes only if
-  he is in it, out of its cradle; otherwise the plate says "Sub stays behind". Selling is at the boat only.
+  on the water as a patch of the living light's blue (pinpricks and thin tapered ripples just under the surface, and
+  sparks rising out of it 1-2 m into the air, slivers with a sharp head drifting like embers; never a buoy, a glow or a
+  disc; drawn after the dark as all living light is, 8.11.1). Finding one shows no card: the chart wears the red "!" until
+  opened (`P.chartNew`), and marks each point with an inked rust pin, its name small above (8.11.1, owner: "a normal
+  placeholder, like a location icon"). From the chart, at the surface only (in the water, in the sub at the surface or
+  aboard), 10 pearls each way, home included; only the short loading screen, no card after it (8.11.1, owner); he arrives
+  at the surface on the point. His sub comes only if he is in it, out of its cradle; otherwise the plate says "Sub stays
+  behind". Selling is at the boat only.
 - **Areas** (8.11.0, owner): the Reef (home), the Western Water, the Trench, the Far Wall, split at the story's marker
-  lines. The first time he crosses into a new one (and when he finds a travel point) its card shows (ui.js areaCard): a
-  small plaque painted by the talk plate's own painter (talkFrame), "NEW AREA" small and spaced, the name, one quiet line
-  of figures; the scene dims a little; it eases in, holds about three seconds and fades, in the upper third, clear of him;
-  nothing waits for it. Never over a talk or a set piece.
+  lines. The first time he swims into a new one its moment shows (ui.js areaCard), in the level-up's manner (8.11.1,
+  owner: the plaque "looks like a train ticket", "a level up animation does not have a box around it"): nothing boxed,
+  the scene dims a little, "NEW AREA" small and spaced, the name large, a thin bone line drawing itself out under it; no
+  figure line (a row of middle dots "looks AI generated"). It eases in, holds about three seconds and fades, in the upper
+  third, clear of him; nothing waits for it. Never over a talk, a set piece or a loading screen.
 - **The west opens with the story** (8.11.0, owner; js/westline.js): until Ossie dies he can go no further than x 4,300
   (the reef, the shelf, the slope, the canyon, to about 1,700 m); until the squid war ends no further than 3,380 (the
   Western Water, to about 3,000 m); until Margaret gives the word no further than 2,450 (the trench); then everywhere.
