@@ -113,6 +113,16 @@ until it says so. One thing at a time.
 - Steps if agreed: a static mock-up of the one shop screen; then the pearl store on it; then Bayside, Dave, the
   shipyard, selling, one at a time.
 
+## The shops as they are (checked in the code, 8.11.2)
+
+- Three websites from one template (js/catalog.js WEBSHOPS), each in its own colours: Bayside Marine Supply (the
+  cabin's computer), Station Stores (Station 7, at its docking collar: "requisitions", cold-water suits, cameras,
+  equipment cases), Dave's Haul (deep gear, "Dave buys").
+- Three other layouts: the shipyard barge's workshop (the sub; js/ui.js openShop), the Old One's cave (a slab of black
+  bone; ui.js renderCave), the pearl store (olive cards in tabs; js/store.js). Selling uses the workshop's layout.
+- Order met in play: the boat, Station 7, Dave's Haul (the last real shop), the Old One (odd things; may be removed).
+- Mock-up made: Alegreya SC for name and reply, plain Alegreya for the line, on the talk plate.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
