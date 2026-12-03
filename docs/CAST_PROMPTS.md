@@ -92,3 +92,15 @@ Attached are three painted busts. Paint one new bust of each, the same person in
 2. The woman with the ponytail and red vest (middle): she has just been told her brother is dead and will not cry in front of you. Jaw set hard, eyes wet and fixed straight ahead, nostrils flared, lips tight.
 3. The balding man with glasses (right): shattered. Hair wet and flattened, one lens of the glasses cracked, a cut on the forehead, eyes wide and unfocused, mouth slightly open.
 Not models: uneven skin, flat overcast light, no gloss, muted colour.
+
+## Second faces still needed (8.9.2; the sheet is docs/second_faces.png)
+Each is the same person in the same style, same side, same clothes and light as their first picture, with only the
+expression changed. Until they come, `ellis_b.png`, `june_b.png` and `pryce_b.png` are copies of the first face
+(tools/portraits/all.py STANDIN); the lines that use them are already marked in js/story.js. To put a real one in: save
+the picture as tools/people_src/cast4/<name>_b.png, add its recipe to all.py (R and GAME), take the name out of STANDIN.
+- **Ellis, ashamed** (the fleet: "I'll need that." / "I know. I'm sorry."): eyes down and away, brows pulled together
+  and up in the middle, mouth pressed shut, head tipped a little down.
+- **June, just told Finn is dead** ("No, he... no." to "Go away now. Please."): eyes wide and wet, staring past him,
+  brows up, mouth a little open, the colour gone from her face.
+- **Pryce, after the squid came through the glass** ("They came through the glass." to "We're Hunters now."): glasses
+  cracked in one lens and crooked, a cut on the forehead, hair wet and flat, eyes hollow, mouth slack, collar torn.

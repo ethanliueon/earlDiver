@@ -2567,7 +2567,7 @@ function useAbility() {
 // (8.2.0, owner) Origins: the main quest's people and moments (js/story.js the steps and lines, js/origins.js the places,
 // the other divers and each step's event; docs/ORIGINS_SCRIPT.md). storyAt(who) is called when the diver comes to a
 // person: it plays what they have for him (a job to take, or a job to hand back) and says whether it played anything.
-const PORTRAIT = { sid: 'hunter', ansel: 'student', margaret: 'margaret', kade: 'kade', ellis: 'ellis', june: 'june', finn: 'tomas', pryce: 'pryce', listener: 'keeper', ossie: 'ossie', crab: 'crab', parker: 'parker' /* (8.9.0) */ }; /* (8.3.1) the rougher cast (tools/finish_people.py); Ossie and the crab have theirs now */
+const PORTRAIT = { sid: 'hunter', ansel: 'student', margaret: 'margaret', kade: 'kade', ellis: 'ellis', june: 'june', finn: 'tomas', pryce: 'pryce', listener: 'keeper', ossie: 'ossie', crab: 'crab', parker: 'parker' /* (8.9.0) */ } /* (8.9.2) ellis_b, june_b and pryce_b are copies of the first face until the owner's pictures come (docs/CAST_PROMPTS.md) */; /* (8.3.1) the rougher cast (tools/finish_people.py); Ossie and the crab have theirs now */
 function storyNow() { const P = profile; if (!P || g.mode !== 'play') return null; const S = questsOf(P), m = QUEST_MAIN[S.main]; return m && STORY_IDS.has(m.id) ? { P, S, m, story: storyOf(P) } : null; }
 const withName = (t) => { const n = (profile && profile.name) || ''; return n ? t.replace(/\[name\]/g, n) : t.replace(/\[name\]\. /g, '').replace(/, \[name\]([,.?])/g, '$1').replace(/\[name\]\? /g, '').replace(/\[name\], /g, '').replace(/\[name\]/g, 'diver'); };
 // a talk: its beats played on the plate. Lines by one person are boxes turned with Continue; the diver's replies are the
@@ -2584,7 +2584,7 @@ function converse(beats, done) {
     else if (i >= B.length) acts = [['Go on', next]];
     const id = WHO[who] || who, W = PEOPLE[id] || { name: '' };
     { const at = id !== 'y' && g.world ? giverPlace(g.world, id) : null; g.talkWho = { id, name: W.name, at: at ? { x: at.x, y: at.y - 1.6 } : null }; } /* (8.3.0) their name is written over them in the water while they talk */
-    ui.storyTalk({ who: W.name, dave: id === 'dave', portrait: PORTRAIT[id] ? `assets/people/${PORTRAIT[id]}${face === 'b' || (id === 'finn' && !story.lipTalk) ? '_b' : ''}.png` /* (8.3.3, owner: people change) Finn grins until the lip at 1,000 m and is frightened after; Kade and Margaret change on their marked lines */ : null, lines, danger: face === 'r' || (face === 'b' && id === 'kade'), end: acts.length === 1 ? acts[0] : null, choice: acts.length > 1 ? acts : null });
+    ui.storyTalk({ who: W.name, dave: id === 'dave', portrait: PORTRAIT[id] ? `assets/people/${PORTRAIT[id]}${/b/.test(face || '') || (id === 'finn' && !story.lipTalk) ? '_b' : ''}.png` /* (8.3.3, owner: people change) Finn grins until the lip at 1,000 m and is frightened after; Kade and Margaret change on their marked lines */ : null, lines, danger: /r/.test(face || '') || (face === 'b' && id === 'kade') /* (8.9.2) 'rb': a threat said with the second face (Ellis, ashamed) */, end: acts.length === 1 ? acts[0] : null, choice: acts.length > 1 ? acts : null });
   };
   next();
 }

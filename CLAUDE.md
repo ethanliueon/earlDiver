@@ -344,8 +344,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **The crab's house** (8.6.1; helmets.js `h_crab`, exotic, 150 health, never sold): when the story is over the crab on
   its ledge has a red "!" and gives him its helmet ("Take the house. I'll ride."); worn, its eyes come up behind the bonnet.
 - **Not built yet** (docs/BACKLOG.md): chart marks from people, the map opening with the story, rooms inside the Station
-  and the Academy, the Station crew's banded helmets, Kade's fleet as boats of different makes (they are six of the
-  Station's No. 7 now), second faces for Ellis, June and Pryce.
+  and the Academy, the Station crew's banded helmets, second faces for Ellis, June and Pryce (stand-ins are in).
 - A level-up never shows over a talk or a card. A speaker with no painting gets the empty plate, never the last face.
 - **The story's places are painted pictures** (8.2.1; js/origins_art.js, each painted once and kept): Margaret's hut is a
   spherical pod in a cradle on skids (the owner's photograph: belt band, round door with a lever, bolted porthole, lamps
@@ -383,7 +382,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   helmet; hung at the Station's collar for Kade. Kept modest on purpose. Side jobs, when there are any, are to use
   something of the world too (a diver's slate was the owner's lean), never a sign or a float.
 - **The story has its own panels, never the menu's olive plate** (8.3.0-8.3.1, owner; reference Vampire's Fall): a talk
-  is a dark see-through plate across the foot of the screen, painted to its size (ui.js talkFrame: dry-brushed board, one
+  is a dark see-through plate across the foot of the screen (8.9.2, owner: thinner and its tabs greyer and a little
+  see-through, so they sit with the quiet painted faces; the danger plate keeps its blood shade), painted to its size (ui.js talkFrame: dry-brushed board, one
   bone line laid by hand whose weight swells and thins and is worn through in a few long stretches, corners cut by eye
   and chipped; no ornament). The name in its top-left corner in bone (never gold), the line across its width, replies as
   worn tabs with cut ends (talkTab; never a rectangle), the speaker's bust at its left end with the text starting at the
@@ -466,12 +466,28 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - Rules learnt: one curve for everybody washes somebody out (measure each person); a colour pulled on cloth leaks onto
   a neck unless flesh is kept out; local contrast on a coat reads as camouflage; **a person's hair keeps its colour**
   (Finn and June black, Kade brown, Margaret bone grey) and the body in the water follows the portrait (origins.js LOOKS).
+- **A cut figure's edge is settled, never trimmed** (8.9.2, owner: "the edges are still more lighted... it looks cut out";
+  "the pass you need isn't to take away hair. It's to darken hair or desaturate them or transparency them"; all.py
+  `edge`, EDGE per person): every strand stays; the rim is brought down to what lies just inside it, darkened, greyed
+  and thinned, except on the side turned to the light (a face's front). Pictures get 8 px of clear margin each side.
+  Judge a portrait whole, never on a sheet that crops it.
+- **Second faces** for Ellis (ashamed), June (told Finn is dead) and Pryce (after the glass) are asked of the owner in
+  docs/second_faces.png and docs/CAST_PROMPTS.md; until they come `ellis_b`, `june_b`, `pryce_b` are copies of the
+  first face (all.py STANDIN) and their lines are already marked (`'b'`; `'rb'` is a threat said with the second face).
 - **Margaret's two faces are the other way round**: her ordinary face is eyes down and tired, her second (`'b'`) the
   hard one, kept for the two lines where she is angry.
 - **Parker** (story.js `q`; portraits parker, parker_b) is above Kade: old, white-haired, in brown, and says almost
   nothing. Kade names him in the Station; he stands further back at the glass, is last to leave the ambush, is with the
   fleet ("You talk too much, Victor.") and at the cage, where after Kade has gone he swims up and turns the flood from
   two thirds to full (`g.floodUp`, `g.floodK`) and says "Nothing personal."
+
+### The story's submarines (8.9.2, owner; tools/cut_subs.py, tools/subs_src/sheet.webp, assets/fleet)
+- **The Station's No. 7 and the boats of Kade's fleet are the owner's pictures**, cut from his sheet of submarines (the
+  ones painted in code "were not really 3D looking"): No. 7, the banded cylinder, the bubble boat on its pontoon, the
+  winged two-seater, the research vessel and the long-range explorer, one of each in the fleet. origins_art.js subPic
+  lays each into a canvas once loaded (the old painting stands in until then). A mirrored No. 7 uses `sub7m`, whose 7
+  is turned over beforehand so it reads true. More side views are on the sheet (attack sub 12, cargo, mining, support).
+- **The view draws back when the fleet comes in** (`g.camPan.wide`, render.js): it showed one boat and slivers before.
 
 ### The squid fights (8.5.0, owner; origins.js fight, FIGHTS)
 - Never lost: a set piece on a hidden clock. **Thirty seconds with no air or health** (8.5.1-8.5.2, owner: both are held

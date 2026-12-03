@@ -52,7 +52,34 @@ R={
 GAME={'margaret':'margaret_b','margaret_b':'margaret','finn':'tomas','finn_b':'tomas_b','kade':'kade','kade_b':'kade_b','ellis':'ellis','june':'june','pryce':'pryce','ossie':'ossie','listener':'keeper','sid':'hunter','ansel':'student','diver':'crew','mother':'mother','parker':'parker','parker_b':'parker_b','dave':'dave2'}
 # which first-batch picture each is judged beside (Margaret: old everyday beside new everyday)
 OLD={'margaret':'margaret','margaret_b':'margaret_b','finn':'tomas','finn_b':'tomas_b','kade':'kade','kade_b':'kade_b','ellis':'ellis','june':'june','pryce':'pryce','ossie':'ossie','listener':'keeper','sid':'hunter','ansel':'student','diver':'crew','mother':'mother','dave':'dave2'}
+# (8.9.2, owner: "the edges are still more lighted... their hair edges get caught in the light. It looks cut out";
+# then: "The pass you need isn't to take away hair. It's to darken hair or desaturate them or transparency them")
+# Nothing is cut away: every strand stays. The rim of a cut figure was lighter than what lies just inside it, so each
+# person's edge is settled by itself: (how deep in px, how dark the very edge goes, how grey, how thin). Dark hair is
+# taken well down; pale hair and pale coats keep more. The side turned to the light (a face's front) is left nearly alone.
+EDGE={'margaret':(9,0.55,0.5,0.6),'margaret_b':(9,0.55,0.5,0.6),'finn':(8,0.45,0.6,0.65),'finn_b':(8,0.45,0.6,0.65),'june':(9,0.45,0.6,0.6),
+'kade':(8,0.5,0.5,0.65),'kade_b':(8,0.5,0.5,0.65),'ellis':(9,0.4,0.5,0.6),'pryce':(9,0.48,0.6,0.55),'ansel':(8,0.52,0.5,0.65),
+'ossie':(8,0.55,0.5,0.6),'parker':(8,0.55,0.5,0.65),'parker_b':(8,0.55,0.5,0.65),'listener':(9,0.55,0.5,0.6)}
+def edge(n,A):
+    dp,floor,grey,thin=EDGE.get(n,(8,0.52,0.5,0.65)); al=A[...,3].astype(np.float32)/255.; c=A[...,:3].astype(np.float32)
+    solid=(al>0.5).astype(np.uint8); d=cv2.distanceTransform(solid,cv2.DIST_L2,5); k=ss(d,0.5,dp)
+    core=(d>dp).astype(np.float32); ins=prop(c/255.,core)*255.; ins=cv2.GaussianBlur(ins,(0,0),2.5)   # what lies just inside, carried out to the rim
+    g=cv2.GaussianBlur(al,(0,0),5); gx=-cv2.Sobel(g,cv2.CV_32F,1,0); gy=-cv2.Sobel(g,cv2.CV_32F,0,1); m_=np.maximum(np.hypot(gx,gy),1e-5)
+    ld=R[n].get('ldir',(1,-0.6)); lit=ss((gx*ld[0]+gy*ld[1])/(m_*np.hypot(*ld)),0.1,0.75); e=(1-k)*(1-0.85*lit)       # how much of an edge this pixel is
+    Y=c.mean(2); Yi=ins.mean(2); over=np.clip(Y-Yi,0,None)*e; c=c*(1-(over/np.maximum(Y,1))[...,None])        # a rim lighter than the inside is brought down to it
+    c=c*(1-(1-floor)*e)[...,None]                                                                           # the edge falls away into shade
+    gr=c.mean(2,keepdims=True); c=c+(gr-c)*(grey*e)[...,None]                                               # and loses its colour
+    al=al*(1-(1-thin)*(1-ss(d,0,3.5))*(1-0.85*lit))                                                         # and thins, so a strand ends in the dark, not on a line
+    A=A.copy(); A[...,:3]=np.clip(c,0,255); A[...,3]=np.clip(al*255,0,255)
+    A=cv2.copyMakeBorder(A,0,0,8,8,cv2.BORDER_CONSTANT,value=(0,0,0,0)); A[:3,:,3]=(A[:3,:,3]*np.array([[0.2],[0.5],[0.8]])).astype(np.uint8); return A   # nothing touches the picture's own side
 def make(n):
-    kw=dict(R[n]); A=run(n,**kw); cv2.imwrite(os.path.join(OUT,GAME[n]+'.png'),A); return A
+    kw=dict(R[n]); A=edge(n,run(n,**kw)); cv2.imwrite(os.path.join(OUT,GAME[n]+'.png'),A); return A
+# (8.9.2, owner: "use placeholders for now") second faces not painted yet: the first face stands in under the second's name
+STANDIN=['ellis','june','pryce']
+def standins():
+    import shutil
+    for n in STANDIN:
+        if n+'_b' not in R: shutil.copy(os.path.join(OUT,GAME[n]+'.png'),os.path.join(OUT,GAME[n]+'_b.png'))
 if __name__=='__main__':
     for n in (sys.argv[1:] or list(R)): make(n); print(n,'->',GAME[n])
+    standins()

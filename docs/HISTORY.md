@@ -1751,3 +1751,17 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 
 ## 8.9.1: Parker in the frame at the ambush
 - He hung 17 m back and was off the screen for the whole talk; now he is behind Ellis, between the two crew.
+
+## 8.9.2: portrait edges settled; a thinner talk plate; the owner's submarines; second faces asked for
+- Owner, of the portraits: "the edges are still more lighted... their hair edges or something don't get caught in the
+  light. It looks cut out." The first pass drew the outline in and removed stray strands; he stopped it: "The pass you
+  need isn't to take away hair. It's to darken hair or desaturate them or transparency them." (He had also circled
+  Margaret's hair as cut off: that was the comparison sheet cropping her picture, not the picture.)
+- Owner, of the plate: the new faces are less saturated than the old, "how about we reduce the saturation of the black
+  text box and the buttons... they look kind of drawn, so having a texture kind of fights against that". Plate 0.84 to
+  0.64 opaque, tabs greyer and 16 % see-through. The danger plate went too blue at first and was given its red back.
+- Owner, of the fleet boats painted in 8.9.0: "not really 3D looking", and sent a sheet of submarines in 2.5D. Why the
+  painted ones failed: dead side-on with ruled bands, one top-to-bottom gradient, wings and thrusters without
+  thickness, rust sprinkled evenly. The sheet's side views are used as they are.
+- Owner, of second faces: "put them into writing... a PNG of their faces, and then just write down what you need from
+  it, and then just use placeholders for now."

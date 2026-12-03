@@ -262,7 +262,7 @@ function talkFrame(cv, w, h, danger) { /* (8.3.3, owner) danger: somebody threat
   const c = [13 + r() * 6, 11 + r() * 7, 12 + r() * 8, 14 + r() * 5], m = 5; /* the four cut corners */
   const P = [[m + c[0], m], [w - m - c[1], m], [w - m, m + c[1] * 0.9], [w - m, h - m - c[2]], [w - m - c[2] * 1.1, h - m], [m + c[3], h - m], [m, h - m - c[3] * 0.85], [m, m + c[0] * 1.1]];
   const body = (g) => { x.beginPath(); P.forEach(([a, b], i) => { const cx = w / 2, cy = h / 2, aa = a + Math.sign(cx - a) * -g, bb = b + Math.sign(cy - b) * -g; i ? x.lineTo(aa, bb) : x.moveTo(aa, bb); }); x.closePath(); };
-  body(3); x.fillStyle = danger ? 'rgba(20,7,7,0.86)' : 'rgba(7,10,10,0.84)'; x.fill();
+  body(3); x.fillStyle = danger ? 'rgba(34,9,9,0.74)' : 'rgba(11,14,15,0.64)'; x.fill(); /* (8.9.2, owner: the painted faces are quiet, and a heavy black board fights them) thinner, so the water shows through it */
   x.save(); body(3); x.clip();
   let g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(60,70,62,0.1)'); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.3)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
   for (let i = 0; i < 70; i++) { const yy = r() * h, x0 = r() * w, len = 60 + r() * 380; x.strokeStyle = r() < 0.55 ? `rgba(150,150,128,${(0.012 + r() * 0.022).toFixed(3)})` : `rgba(0,0,0,${(0.05 + r() * 0.08).toFixed(3)})`; x.lineWidth = 1 + r() * 5; x.beginPath(); x.moveTo(x0, yy); x.quadraticCurveTo(x0 + len / 2, yy + (r() - 0.5) * 5, x0 + len, yy + (r() - 0.5) * 3); x.stroke(); } /* the dry brush */
@@ -282,7 +282,7 @@ function talkFrame(cv, w, h, danger) { /* (8.3.3, owner) danger: somebody threat
 // (8.3.1) a reply is a worn tab, not a rectangle: a strip of the buttons' grey-brown with its two ends cut to a blunt point
 // by hand, brushed along its length, its top edge catching a little light, its paint thin at the ends
 const TABS = new Map();
-function talkTab(w, h, kind) { /* kind: '' a reply, 'red' a reply that cannot be taken back, 'name' the speaker's name tab standing on the plate's top edge */ const key = w + 'x' + h + (kind || ''), C3 = kind === 'red' ? ['#6a2a25', '#521f1c', '#371413'] : kind === 'name' ? ['#23272a', '#191c1d', '#101213'] : kind === 'namered' ? ['#341414', '#260e0e', '#170808'] : ['#635c4f', '#4f493f', '#3a362f']; if (TABS.has(key)) return TABS.get(key); const d = 2, cv = document.createElement('canvas'); cv.width = w * d; cv.height = h * d; const x = cv.getContext('2d'); x.scale(d, d);
+function talkTab(w, h, kind) { /* kind: '' a reply, 'red' a reply that cannot be taken back, 'name' the speaker's name tab standing on the plate's top edge */ const key = w + 'x' + h + (kind || ''), C3 = kind === 'red' ? ['#5a2c29', '#462220', '#2f1716'] : kind === 'name' ? ['#23272a', '#191c1d', '#101213'] : kind === 'namered' ? ['#2e1616', '#221010', '#150a0a'] : ['#57534b', '#45423c', '#32302c'] /* (8.9.2, owner) a shade greyer, to sit with the faces */; if (TABS.has(key)) return TABS.get(key); const d = 2, cv = document.createElement('canvas'); cv.width = w * d; cv.height = h * d; const x = cv.getContext('2d'); x.scale(d, d);
   let sd = 911 + w; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, e = h * 0.36, P = [[e + r() * 3, 2], [w - e - r() * 3, 2 + r()], [w - 2, h / 2 + (r() - 0.5) * 3], [w - e - r() * 3, h - 3], [e + r() * 3, h - 3 + r()], [2, h / 2 + (r() - 0.5) * 3]];
   const path = () => { x.beginPath(); P.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); };
   x.save(); x.shadowColor = 'rgba(0,0,0,0.6)'; x.shadowBlur = 6; x.shadowOffsetY = 3; path(); x.fillStyle = C3[1]; x.fill(); x.restore();
@@ -292,6 +292,7 @@ function talkTab(w, h, kind) { /* kind: '' a reply, 'red' a reply that cannot be
   x.restore();
   x.strokeStyle = 'rgba(236,224,196,0.26)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(P[5][0] + 3, P[5][1] - 2); x.lineTo(P[0][0], P[0][1] + 1); x.lineTo(P[1][0], P[1][1] + 1); x.lineTo(P[2][0] - 3, P[2][1] - 2); x.stroke();
   x.strokeStyle = 'rgba(10,9,6,0.7)'; x.lineWidth = 1; path(); x.stroke();
+  x.globalCompositeOperation = 'destination-out'; x.fillStyle = `rgba(0,0,0,${kind === 'name' || kind === 'namered' ? 0.2 : 0.16})`; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; /* (8.9.2, owner) the tabs a little see-through, like the plate they hang on */
   const u = cv.toDataURL(); TABS.set(key, u); return u; }
 function davePortrait() {
   if (davePic) return davePic;

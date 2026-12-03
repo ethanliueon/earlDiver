@@ -333,9 +333,14 @@ export function cageArt(front = false) {
 // ---- the Station's submarine, No. 7: a small work boat. A riveted pressure hull, a low fin with its hatch, the bow a
 // glass dome with the lamp ring round it, saddle tanks along the flank, skids under, the screw in its guard, the number
 // stencilled and worn. 10.4 m by 4 m at 64 px a metre; it faces right, the hull's middle at [5, 2.1].
-export const SUB7 = { PPM: 64, w: 10.4, h: 4, cx: 5, cy: 2.1, lamp: [2.9, -0.15] };
-export function sub7Art() {
-  const S = SUB7, P = S.PPM;
+// (8.9.2, owner: the boats painted in code "were not really 3D looking"; his own sheet of submarines is used instead)
+// The Station's No. 7 and the boats of Kade's fleet are pictures cut from that sheet (tools/cut_subs.py, assets/fleet),
+// laid into a canvas at the art's scale once they have loaded; until then the old painting stands in.
+const SUBPIC = {}; if (typeof Image !== 'undefined') for (const k of ['sub7', 'sub7m', 'cyl', 'bubble', 'wing', 'research', 'explorer']) { const im = new Image(); im.src = `assets/fleet/${k}.webp`; SUBPIC[k] = im; }
+function subPic(kind, D, P) { const im = SUBPIC[kind]; if (!im || !im.complete || !im.naturalWidth) return null; return once('subpic' + kind, D.w * P, D.h * P, (x) => { x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, D.w * P, D.h * P); }); }
+export const SUB7 = { PPM: 64, w: 10.4, h: 4.4, cx: 5.2, cy: 2.35, lamp: [2.9, -0.15] };
+export function sub7Art(mirrored) { /* mirrored: the caller draws it turned round, so its 7 is turned over beforehand and reads true */
+  const S = SUB7, P = S.PPM; const pic = subPic(mirrored ? 'sub7m' : 'sub7', S, P); if (pic) return pic;
   return once('sub7', S.w * P, S.h * P, (x) => { const r = rng(77), T = tubeOf(x), ox = S.cx * P, oy = S.cy * P, L = 4.2 * P, Hh = 1.25 * P;
     // the screw and its guard, the rudder
     x.fillStyle = '#1a2020'; x.beginPath(); x.moveTo(ox - L - P * 0.1, oy - P * 0.1); x.lineTo(ox - L - P * 0.52, oy - P * 0.86); x.lineTo(ox - L - P * 0.2, oy - P * 0.86); x.lineTo(ox - L + P * 0.5, oy - P * 0.2); x.closePath(); x.fill(); x.beginPath(); x.moveTo(ox - L - P * 0.1, oy + P * 0.1); x.lineTo(ox - L - P * 0.52, oy + P * 0.8); x.lineTo(ox - L - P * 0.2, oy + P * 0.8); x.lineTo(ox - L + P * 0.5, oy + P * 0.2); x.closePath(); x.fill();
@@ -636,9 +641,9 @@ export function hoardArt() {
 //   cyl     a white pressure cylinder with a dark dished nose and one small port, banded, slung in a tube frame with
 //           its gear under it, a shrouded thruster on its flank
 //   wing    a slim silver boat that flies: two bubble canopies on its back, short wings, a tail with fins and a whip aerial
-export const FLEET = { PPM: 64, bubble: { w: 7.2, h: 4.2, cx: 3.6, cy: 2.5 }, cyl: { w: 9.4, h: 4.2, cx: 4.7, cy: 2.0 }, wing: { w: 11.4, h: 3.8, cx: 5.7, cy: 2.2 } };
+export const FLEET = { PPM: 64, bubble: { w: 7.2, h: 4.64, cx: 3.6, cy: 2.9 }, cyl: { w: 9.4, h: 3.75, cx: 4.7, cy: 1.9 }, wing: { w: 10.4, h: 3.6, cx: 5.2, cy: 2.0 }, research: { w: 8.2, h: 4.46, cx: 4.1, cy: 2.7 }, explorer: { w: 9.0, h: 4.2, cx: 4.5, cy: 2.4 } }; /* (8.9.2) sized to the owner's pictures */
 export function fleetArt(kind) {
-  const F = FLEET[kind], P = FLEET.PPM;
+  const F = FLEET[kind], P = FLEET.PPM; const pic = subPic(kind, F, P); if (pic) return pic; if (kind !== 'bubble' && kind !== 'cyl' && kind !== 'wing') return once('fleetnone', 4, 4, () => {});
   return once('fleet' + kind, F.w * P, F.h * P, (x) => { const r = rng(kind.length * 311 + 5), T = tubeOf(x), ox = F.cx * P, oy = F.cy * P;
     const plate = (path, cols, rustN, box) => { path(); const g = x.createLinearGradient(0, box[1], 0, box[1] + box[3]); cols.forEach((c, i) => g.addColorStop(i / (cols.length - 1), c)); x.fillStyle = g; x.fill(); x.save(); x.clip(); rustOn(x, r, box[0], box[1], box[2], box[3], rustN); for (let i = 0; i < rustN / 14; i++) { const sx = box[0] + r() * box[2], sy = box[1] + r() * box[3] * 0.6, LL = P * (0.2 + r() * 0.6), g2 = x.createLinearGradient(0, sy, 0, sy + LL); g2.addColorStop(0, 'rgba(104,54,26,0.4)'); g2.addColorStop(1, 'rgba(104,54,26,0)'); x.fillStyle = g2; x.fillRect(sx, sy, 2 + r() * 3, LL); } x.fillStyle = 'rgba(240,240,226,0.12)'; x.fillRect(box[0], box[1], box[2], box[3] * 0.12); x.fillStyle = 'rgba(6,10,10,0.3)'; x.fillRect(box[0], box[1] + box[3] * 0.72, box[2], box[3] * 0.28); x.restore(); };
     const glass = (cx, cy, rx, ry) => { x.fillStyle = '#0a0e0e'; ell(x, cx, cy, rx * 1.04, ry * 1.04); x.fill(); const g = x.createRadialGradient(cx - rx * 0.3, cy - ry * 0.4, 2, cx, cy, Math.max(rx, ry)); g.addColorStop(0, 'rgba(214,228,214,0.9)'); g.addColorStop(0.55, 'rgba(120,150,146,0.75)'); g.addColorStop(1, 'rgba(34,50,52,0.9)'); x.fillStyle = g; ell(x, cx, cy, rx, ry); x.fill(); };

@@ -135,7 +135,7 @@ export const STORY = [
   { id: 'o_marker', giver: 'kade', on: 'visit', place: 'landing', back: null, text: "Go to Finn on the landing", help: 'Victor Kade has sent him down alone.', after: 'finnGone',
     intro: [k("That marker's gone out again, would you believe it? I've sent Finn down to see to it."), k("He knows the way now."), y('On his own?'), k('He was keen to go.')] },
   { id: 'o_telljune', on: 'none', mark: 'village', back: 'june', text: 'Tell June', help: 'The house with the blue door.',
-    outro: [j('No.'), y('He died.', 'Kade sent him down alone.'), j('No, he... no.'), j('How deep?'), y('1,000 m.'), j("He'd never been below 500. I told him. I told him what that man was for!"), j("Go away now. Please. I have to tell my mother.")] },
+    outro: [j('No.'), y('He died.', 'Kade sent him down alone.'), j('No, he... no.', 'b'), j('How deep?', 'b'), y('1,000 m.'), j("He'd never been below 500. I told him. I told him what that man was for!", 'b'), j("Go away now. Please. I have to tell my mother.", 'b')] },
   // ---- The Academy
   { id: 'o_crate2', giver: 'pryce', on: 'visit', place: 'feeding', mark: 'feeding', back: null, text: 'Take the feed to the feeding ground', help: 'On the hour, as before.', after: 'ruin',
     intro: [p("I heard about the boy. I'm sorry."), p("Victor Kade is a menace. I've said so for years, in writing."),
@@ -143,9 +143,9 @@ export const STORY = [
   { id: 'o_ruins', on: 'visit', place: 'academy', mark: 'academy', back: null, text: 'Nothing came. Go back to the Academy', help: 'Above the feeding ground.', after: 'note' },
   { id: 'o_haul', on: 'none', mark: 'dave', back: 'dave', text: "Go to Dave's Haul", help: 'The note said: come to the Haul, and don\'t bring anybody.',
     outro: [y('What did you do?'), d("Me? I pulled eleven of them out of the water, that's what I did! Half drowned, and one still clutching a clipboard."),
-      p('They came through the glass. All of them, at once. 40 years...'), p("I'd fed the big one by hand. By hand!"), y('Why?'),
-      p("Because they'd had enough of us, I suppose. We knew about him and we did nothing. They're not stupid."), d("So we've had a talk, me and the Professor, and we've come to an understanding."),
-      p("We're Hunters now."), d("They're Hunters now! Look at that. Somebody show him which end of the hook!")] },
+      p('They came through the glass. All of them, at once. 40 years...', 'b'), p("I'd fed the big one by hand. By hand!", 'b'), y('Why?'),
+      p("Because they'd had enough of us, I suppose. We knew about him and we did nothing. They're not stupid.", 'b'), d("So we've had a talk, me and the Professor, and we've come to an understanding."),
+      p("We're Hunters now.", 'b'), d("They're Hunters now! Look at that. Somebody show him which end of the hook!")] },
   { id: 'o_defend', giver: 'dave', on: 'flag', flag: 'haulHeld', back: 'dave', pay: 4000, event: 'haulFight', text: 'Hold the Haul', help: 'Stay with the others. The big button fires at the nearest squid.',
     intro: [d("They'll come here next. They're not daft, they know where I live."), d("You've still got my gun, I see. Good! Hang on to it.")],
     outro: [d("That's the lot. That's the lot! Is anybody dead? Pryce, are you dead?"), p("I don't believe so."), d('Then that went well.')] },
@@ -222,9 +222,9 @@ export const SCENES = {
     ['x', 'Up. The old buoy in the west water, where nobody ties a boat. It hangs under that.'], y('Why tell me?', '...'), ['x', 'You said it right.']],
   // the surface, the stone in his hand, and Kade's fleet round him
   surface: [k('There you are.'), k("I was starting to think you'd drowned on me."), y('Kade.', '*say nothing*'), k('Twelve years I have looked for that. Down, always down.'), k('And then I thought: why should I dig, when [name] will fetch it?'), y('You let me go.'),
-    k('I let you work.', 'b'), q('You talk too much, Victor.'), e("I'll need that, [name].", 'r'), y('No.', '*say nothing*'), e("I know. I'm sorry. I did say I'd rather not.", 'r')],
+    k('I let you work.', 'b'), q('You talk too much, Victor.'), e("I'll need that, [name].", 'rb'), y('No.', '*say nothing*'), e("I know. I'm sorry. I did say I'd rather not.", 'rb')],
   surfacePaid: [k('There you are.'), k("I was starting to think you'd drowned on me."), y('Kade.', '*say nothing*'), k('$10,000,000, [name]. For a word that did nothing.'), k("So I'll have the stone instead. I think that's fair.", 'b'), q('You talk too much, Victor.'),
-    e("I'll need that, [name].", 'r'), y('No.', '*say nothing*'), e("I know. I'm sorry.", 'r')],
+    e("I'll need that, [name].", 'rb'), y('No.', '*say nothing*'), e("I know. I'm sorry.", 'rb')],
   // the cage at 666 m, alone
   cageAlone: [k('Awake. Good.'), k("I wanted you to see it go. I think I've earned that."), y('Let me out.', '...'), k("I have waited 12 years to be what you are. You've had it for nothing, and you have never once been grateful.", 'b'),
     k("I'm going through. You can stay here and think about that.", 'b'), q('Nothing personal.', 'b')],

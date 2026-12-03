@@ -472,7 +472,7 @@ export class Renderer {
     // (8.3.2, owner: "the camera could zoom into them talking") a talk draws the view in by an eighth and leans it toward whoever
     // speaks, with the pair lifted clear of the talk plate at the screen's foot; eased both ways like every other move here
     const tw = g.talkWho, tkAt = tw ? ((g.npcs && [...g.npcs.values()].find((q) => (q.id === tw.id || q.kind === tw.id) && !q.dry)) || tw.at) : null; this.talkK = lerp(this.talkK || 0, tkAt && g.mode === 'play' ? 1 : 0, 1 - Math.exp(-dt * 1.6)); if (tkAt) this.talkAt = { x: tkAt.x, y: tkAt.y };
-    const wantV = targetView * (1 - 0.1 * lk) * (1 - 0.3 * this.grabK) * (1 - (1 - 1 / obZ) * ob) * (1 - 0.125 * this.talkK); this.viewW = lerp(this.viewW, wantV, 1 - Math.exp(-dt * 1.2)); this.zoomTarget = this.W / wantV;
+    const wantV = targetView * (1 - 0.1 * lk) * (1 - 0.3 * this.grabK) * (1 - (1 - 1 / obZ) * ob) * (1 - 0.125 * this.talkK) * (1 + ((g.camPan && g.camPan.wide || 1) - 1) * (g.camPan ? (this.panK || 0) : 0)) /* (8.9.2) a story view may draw back (camPan.wide), eased with the turn */; this.viewW = lerp(this.viewW, wantV, 1 - Math.exp(-dt * 1.2)); this.zoomTarget = this.W / wantV;
     if (Math.abs(this.viewW - wantV) < 0.01) this.viewW = wantV;
     // (7.4.0, owner) home on the autopilot: the view eases in and back out once, over a second and a half
     const hf = g.homeFx, hk = hf && hf.t < 1.5 ? Math.sin(Math.PI * hf.t / 1.5) : 0;
