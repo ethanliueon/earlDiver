@@ -1488,6 +1488,7 @@ export class Renderer {
         this.temperDraw = { lv: T.tier === 'iron' ? 0.62 : T.tier === 'legendary' ? 0.85 : T.tier === 'exotic' ? 0.7 : 0.55, k: T.k, leg: T.tier === 'legendary' }; // laid over the scene later, after the deep's darkness (see the skill effects)
       } else this.temperDraw = null;
       ctx.restore();
+      if (this.cageFront) { const f = this.cageFront; this.cageFront = null; f(); } /* (8.9.4, owner) the cage's near bars, over him */
       // (7.11.2) the near arms of a squid holding him, over him
       if (this.heldDraw) { const D = this.heldDraw; this.heldDraw = null; ctx.save(); ctx.setTransform(D.m); Object.assign(squidState, D.st, { on: true }); try { drawSpecies(ctx, D.sp, D.Ld, D.phase, 1, D.wob); } finally { squidState.on = false; squidState.wrap = null; squidState.part = 'all'; } ctx.restore(); }
       // (7.6.8, owner) Siphon: the squid of the tier where he is, mantle first along the jet, belly down whichever way

@@ -277,7 +277,7 @@ export function originsTick(g, P, m, st, dt, A) {
   if (st.inCage && !st.caged) { g.storyScene = true; e.x = clamp(e.x, PL.cage.x - 1.2, PL.cage.x + 1.2); e.y = clamp(e.y, PL.cage.y - 1.3, PL.cage.y + 1.3); e.inSub = false;
     const kd = npc(g, 'kadeW', { kind: 'kade', x: PL.cage.x + 5.4, y: PL.cage.y + 0.4, face: -1, set: { hold: true } });
     const pk = npc(g, 'parkerW', { kind: 'parker', x: PL.cage.x + 7.6, y: PL.cage.y - 0.7, face: -1, set: { hold: true } }); /* (8.9.0, owner) Parker a little behind Kade. Kade cannot watch what comes; Parker can: he stays, goes up to the flood and turns it full, and only then leaves */
-    g.camPan = st.cageSaid ? null : { x: PL.cage.x + 2.2, y: PL.cage.y + 2.9 }; /* while Kade speaks the view sits low, so the cage and the man are over the talk plate, not under it */
+    g.camPan = st.cageSaid ? { x: PL.cage.x, y: PL.cage.y - 0.9 } /* (8.9.4, owner) alone in it, the view holds the cage in the middle with its flood in the picture (it followed him, and the lamps were cut off by the screen's top) */ : { x: PL.cage.x + 2.2, y: PL.cage.y + 2.9 }; /* while Kade speaks the view sits low, so the cage and the man are over the talk plate, not under it */
     if (!st.cageSaid) { if (ent) { ent.marked = false; ent.attn = 0; if (Math.hypot(ent.x - e.x, ent.y - e.y) < 700) ent.placeFar(e, 1500); } if (!g.cageTalkOn && !g.fading) { g.cageTalkOn = true; setTimeout(() => A.talk(SCENES.cageAlone, () => { st.cageSaid = true; g.cageTalkOn = false; A.save(); }), 1400); } }
     else { st.inCage += dt; if (kd) { kd.hold = false; kd.tx = PL.cage.x + 60; kd.ty = PL.cage.y - 30; kd.sp = 2.2; kd.goneT = kd.goneT > 0 ? kd.goneT : 9; } st.kadeLeft = true;
       if (pk) { if (st.inCage < 4.2) { pk.hold = false; pk.tx = PL.cage.x + 2.6; pk.ty = PL.cage.y - 6.2; pk.sp = 1.5; if (st.inCage > 3.2) g.floodUp = true; } else { pk.tx = PL.cage.x + 60; pk.ty = PL.cage.y - 34; pk.sp = 2; pk.goneT = pk.goneT > 0 ? pk.goneT : 8; } }
@@ -323,6 +323,12 @@ function person(R, g, ctx, S, Sy, ppm, t, n, amb) {
   try { drawEarl(ctx, (n.dry ? 1.7 : EARL_SIZE) * (L.h || 1) * ppm, n.dry ? n.step || 0 : n.kick || 0, n.hold && !n.go ? 0 : clamp((n.v || 0) / 3, 0, 1), n.lamp ? 'rgba(232,226,200,0.9)' : null, amb, gear); } catch (err) { /* a look the body cannot wear: skipped */ }
   setDiverLook(was); ctx.restore();
 }
+// (8.9.4, owner: "we make animals think the sub is a wall") every story boat in the water as a hull animals steer round
+// (fauna.js hullPush): [centre, half length, half height]; `far` is how far off the larger noise of a fleet clears the water.
+export function storyHulls(g) { const H = [], P = g.profile, st = P && P.story; if (!st || !g.world) return H; const PL = placesOf(g.world);
+  if (g.fleet) g.fleet.subs.forEach(([dx, dy, sc], i) => { const kd = ['sub7', 'cyl', 'bubble', 'wing', 'research', 'explorer'][i], D = kd === 'sub7' ? SUB7 : FLEET[kd]; if (D) H.push({ x: PL.oldbuoy.x + dx * g.fleet.k, y: dy, rx: D.w * sc * 0.5, ry: D.h * sc * 0.45, far: 55 }); });
+  for (const s of [g.subAmb, st.cageT && !st.cageDropped && !st.kadeLeft ? { x: PL.cage.x + 9.5, y: PL.cage.y + 1 } : null]) if (s) H.push({ x: s.x, y: s.y, rx: SUB7.w * 0.5, ry: SUB7.h * 0.45 });
+  return H; }
 export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
   const W = g.world, P = g.profile; if (!P) return; const st = P.story || {}, PL = placesOf(W), m = ppm, amb = 1;
   const X = (x) => S(x), Y = (y) => Sy(y), box = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(X(x), Y(y), w * m, h * m); };
@@ -465,7 +471,7 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
   // the divers
   if (g.npcs) for (const n of g.npcs.values()) if (inView(n.x, n.y, 12)) { if (n.inside) { ctx.save(); ctx.globalAlpha = 0.78; person(R, g, ctx, S, Sy, ppm, t, n, amb); ctx.restore(); /* behind the dome's glass: a little of the room's light through them, nothing drawn round them */ } else person(R, g, ctx, S, Sy, ppm, t, n, amb); }
   { const n = g.npcs && g.npcs.get('finn'); if (n && n.hose && n.hold && !n.dry && inView(n.x, n.y, 12)) { const q = n.hose[n.hose.length - 1], q2 = n.hose[n.hose.length - 2], a = Math.atan2(Y(q2.y) - Y(q.y), X(q2.x) - X(q.x)); ctx.save(); ctx.translate(X(q.x), Y(q.y)); ctx.rotate(a); ctx.fillStyle = '#0e100f'; ctx.fillRect(-0.03 * m, -0.04 * m, 0.13 * m, 0.08 * m); ctx.fillStyle = '#5c6660'; ctx.fillRect(-0.045 * m, -0.05 * m, 0.045 * m, 0.1 * m); ctx.fillStyle = 'rgba(214,222,210,0.4)'; ctx.fillRect(-0.045 * m, -0.05 * m, 0.045 * m, 0.02 * m); ctx.restore(); } } /* (8.3.7) the hose's fitting on his cylinder, over him: a steel nut and the hose's cuff, so it is seen to be joined to him */
-  cageAt(true);
+  if (st.inCage && !st.caged) R.cageFront = () => cageAt(2); /* (8.9.4, owner: "the bars should be drawn overtop of the character") with him in it, the near bars wait until he has been drawn (render.js) */ else cageAt(true);
   // (8.3.3, owner: "a cool tool attached to him... sparks, just when you're welding") Finn's work on the bell's frame: he is on
   // an umbilical from the bell, and at his working spots he burns a rod against the steel. After the owner's three photographs
   // of wet welding: the stinger held close in both hands, one hard white point with a short star, sparks dropping away from it

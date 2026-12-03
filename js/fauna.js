@@ -614,6 +614,16 @@ export class Fauna {
     return [Math.max(0.8, lo), Math.max(lo + 1, hi)];
   }
 
+  // (8.9.4, owner: "we make animals think the sub is a wall") a submarine's hull is steered round: `this.hulls` (set
+  // each frame by main.js: his own sub in the water, the story's boats) are ellipses; an animal coming within about
+  // its own length of one turns along the outward normal, harder the nearer, and one that is inside anyway is eased
+  // out. A hull with `far` (a fleet arriving) also clears the water round it, gently, out to that many metres.
+  hullPush(c, len, dt) { let ax = 0, ay = 0; for (const h of this.hulls) { const dx = c.x - h.x, dy = c.y - h.y; if (Math.abs(dx) > (h.far || 0) + h.rx + 12 || Math.abs(dy) > (h.far || 0) + h.ry + 12) continue;
+      const pad = h.tight ? 0.2 + len * 0.25 : 0.6 + len * 0.5 /* his own sub while he drives it: the hull only, so what its trawl is after is not driven off */, rx = h.rx + pad, ry = h.ry + pad, q = Math.hypot(dx / rx, dy / ry) || 0.001; let nx = dx / (rx * rx), ny = dy / (ry * ry); const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl; if (!dx && !dy) ny = 1;
+      if (q < (h.tight ? 1.35 : 1.9)) { const k = 1 - (q - 1) / (h.tight ? 0.35 : 0.9); ax += nx * Math.min(1.6, k) * 7; ay += ny * Math.min(1.6, k) * 7; }
+      if (q < 1) { const o = (1 - q) * Math.min(1, dt * 4); c.x += nx * o * rx; c.y += ny * o * ry; }
+      else if (h.far) { const d = Math.hypot(dx, dy); if (d < h.far) { const k = 1 - d / h.far; ax += Math.sign(dx || 1) * 2.2 * k; ay += 0.9 * k; } } }
+    return [ax, ay]; }
   update(dt, cam, earl, entity, dread, time, night = false) {
     const W = this.W, rng = this.rng;
     this.night = night;
@@ -666,6 +676,7 @@ export class Fauna {
         const dx = s.x - h.x, dy = s.y - h.y, dd = Math.hypot(dx, dy) + 0.01, hz = s.r * 1.6 + 6;
         if (dd < hz) { const k = (1 - dd / hz) * 4; ax += dx / dd * k; ay += dy / dd * k * 0.6; }
       }
+      if (this.hulls && this.hulls.length) { const hp = this.hullPush(s, 2, dt); ax += hp[0]; ay += hp[1]; } /* (8.9.4) a school goes round a hull whole */
       s.vx += ax * dt; s.vy += ay * dt;
       const sp = 0.6 + s.threat * 2.4 + dread * 0.8; // (5.7.3: version 4's) a scared school moves off together, about as fast as a diver
       const v = Math.hypot(s.vx, s.vy);
@@ -942,6 +953,7 @@ export class Fauna {
         if (c.y > band[1] + 20) ay -= 2;
       }
       // (5.7.3) version 4's steady swim: no burst and glide
+      if (this.hulls && this.hulls.length && !school && !c.hidden && !(c.still > 0.5)) { const hp = this.hullPush(c, c.len, dt); ax += hp[0]; ay += hp[1]; } /* (8.9.4, owner) round a submarine's hull, never across it */
       c.vx += ax * dt; c.vy += ay * dt;
       const v = Math.hypot(c.vx, c.vy);
       if (v > sp) { c.vx *= sp / v; c.vy *= sp / v; }

@@ -37,7 +37,7 @@ import { DAVE_FINDS, DAVE_RATE } from './dave.js';
 import { STATION_COLLAR } from './station_draw.js';
 import { oldStock, overTable, leftOf, nearLure } from './oldone.js';
 import { STORY_IDS, storyOf, storyPlace, giverPlace, PEOPLE, WHO, IDLE, val, setPlacer, SCENES as SCENES_T } from './story.js'; // (8.2.0) Origins
-import { placer, placesOf, originsTick, originsAfter, nearPerson, gunTap, JUNE_X, wave as originsWave } from './origins.js'; setPlacer(placer);
+import { placer, placesOf, originsTick, originsAfter, nearPerson, gunTap, storyHulls, JUNE_X, wave as originsWave } from './origins.js'; setPlacer(placer);
 import { CHESTS } from './chests.js';
 import { giveRolled, wornInst, putOn2, equipScroll, slotKey, bagSlotOf, fixMythSlot, SLOT_HOOK, SLOT_KEYS } from './items.js';
 // (7.6.71) when two skill slots trade scrolls, their running states trade too
@@ -3665,6 +3665,7 @@ function update(dt) {
     }
   }
   // ----- life -----
+  { const H = storyHulls(g); if (g.sub && !g.sub.imploded && !g.sub.docked) H.push({ x: g.sub.x, y: g.sub.y, rx: 4, ry: 1.5, tight: !!e.inSub }); g.fauna.hulls = H; } /* (8.9.4, owner) submarines are walls to animals: his own and the story's */
   g.fauna.update(g.frozen ? 0 : dt, renderer.cam, e, ent, fx.dread, g.time, g.day.light < 0.3);
   updateFloorLife(g, g.frozen ? 0 : dt); /* (7.31.0) the floor's animals walk, creep and answer him */ // (4.7.0) a lesson holds the sea still
   if (!g.frozen) updatePet(g, dt, fx.dread);

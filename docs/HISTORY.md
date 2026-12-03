@@ -1779,3 +1779,12 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - Asked, not built: the dolphin swimming across the fleet's boats with the wrong light on it (animals to keep clear of
   hulls, or be lit differently).
 
+## 8.9.4: the cage's bars over him, the cage in the middle, submarines as walls
+- Owner: "the bars should be drawn overtop of the character, and the character should be able to move around but not
+  outside the cage". He was already held inside (1.2 m each way, 1.3 m up and down); but the near bars left the door's
+  gap in the middle, exactly where he floats, and were drawn before him. Now a shut-door painting, drawn after him.
+- Owner: "maybe move the lights a bit further up or the cage in the middle of the screen". The view holds the cage.
+- Owner, on a dolphin drawn across the fleet's boats: "yes option 1" (animals treat a submarine as a wall).
+- Asked, waiting on a go: in the cage he is a prisoner (no fins, cuffs in the net's place, camera, lamp and skills
+  out, chained to a weight).
+

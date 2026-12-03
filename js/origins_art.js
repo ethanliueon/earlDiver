@@ -308,9 +308,10 @@ const rustOn = (x, r, bx, by, bw, bh, n) => { for (let i = 0; i < n; i++) { cons
 export const CAGE = { w: 4.4, h: 6.2, cx: 2.2, top: 2.2, bw: 3.1, bh: 3.5, ring: 0.35 };
 export function cageArt(front = false) {
   const C = CAGE, P = ART_PPM;
-  return once('cage' + (front ? 1 : 0), C.w * P, C.h * P, (x) => { const r = rng(front ? 71 : 413), T = tubeOf(x), x0 = (C.cx - C.bw / 2) * P, x1 = (C.cx + C.bw / 2) * P, y0 = C.top * P, y1 = (C.top + C.bh) * P, mid = C.cx * P;
-    if (front) { for (let i = 1; i < 9; i++) { if (i === 4 || i === 5) continue; const bx = x0 + i * (x1 - x0) / 9; T(bx, y0 + 3, bx + (r() - 0.5) * 2, y1 - 3, P * 0.045, '#0c1010', '#4e5852', 'rgba(214,222,206,0.34)'); } // the near bars, the door's gap left in the middle
-      for (const by of [0.36, 0.7]) T(x0, y0 + (y1 - y0) * by, x0 + (x1 - x0) * 0.36, y0 + (y1 - y0) * by, P * 0.05, '#0c1010', '#4e5852'); for (const by of [0.36, 0.7]) T(x0 + (x1 - x0) * 0.64, y0 + (y1 - y0) * by, x1, y0 + (y1 - y0) * by, P * 0.05, '#0c1010', '#4e5852');
+  const shut = front === 2; /* (8.9.4, owner) with him in it the door is shut: every near bar and both rails whole, and they are drawn over him */
+  return once('cage' + (shut ? 2 : front ? 1 : 0), C.w * P, C.h * P, (x) => { const r = rng(front ? 71 : 413), T = tubeOf(x), x0 = (C.cx - C.bw / 2) * P, x1 = (C.cx + C.bw / 2) * P, y0 = C.top * P, y1 = (C.top + C.bh) * P, mid = C.cx * P;
+    if (front) { for (let i = 1; i < 9; i++) { if (!shut && (i === 4 || i === 5)) continue; const bx = x0 + i * (x1 - x0) / 9; T(bx, y0 + 3, bx + (r() - 0.5) * 2, y1 - 3, P * 0.045, '#0c1010', '#4e5852', 'rgba(214,222,206,0.34)'); } // the near bars, the door's gap left in the middle
+      for (const by of [0.36, 0.7]) T(x0, y0 + (y1 - y0) * by, x0 + (x1 - x0) * 0.36, y0 + (y1 - y0) * by, P * 0.05, '#0c1010', '#4e5852'); if (shut) for (const by of [0.36, 0.7]) T(x0 + (x1 - x0) * 0.36, y0 + (y1 - y0) * by, x0 + (x1 - x0) * 0.64, y0 + (y1 - y0) * by, P * 0.05, '#0c1010', '#4e5852'); for (const by of [0.36, 0.7]) T(x0 + (x1 - x0) * 0.64, y0 + (y1 - y0) * by, x1, y0 + (y1 - y0) * by, P * 0.05, '#0c1010', '#4e5852');
       x.save(); x.beginPath(); x.rect(x0, y0, x1 - x0, y1 - y0); x.clip(); rustOn(x, r, x0, y0, x1 - x0, y1 - y0, 0); x.restore(); return; }
     // the bridle: four chain legs to the ring, the ring on its shackle
     for (const [ax, sag] of [[x0 + 6, -8], [x1 - 6, 8], [x0 + (x1 - x0) * 0.3, -3], [x0 + (x1 - x0) * 0.7, 3]]) links(x, ax, y0, mid + sag * 0.2, C.ring * P + P * 0.16, P * 0.05);

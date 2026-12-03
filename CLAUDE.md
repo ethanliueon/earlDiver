@@ -448,6 +448,12 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   and go out, gas straight up, the hose behind him. It burns in bursts with pauses, and stops when he turns to the diver.
 - **June has a body** on the island and Ossie on his deck, and both walk between their spots as the diver does on deck
   (8.3.7; origins.js npcStep `n.dry`: a steady pace, `n.step` the stride's phase, `n.walkK` its strength). The three repainted people's bodies match their faces (grey bun, sandy curls, short grey crop).
+- **In the cage the bars are over him** (8.9.4, owner): with him inside, the door is shut (origins_art.js cageArt(2):
+  every near bar, both rails whole) and the near bars are drawn after him (render.js `cageFront`); he may move about
+  inside it and no further. Alone in it, the view holds the cage in the middle with the flood in the picture.
+- **A submarine is a wall to animals** (8.9.4, owner; fauna.js hullPush, `fauna.hulls` set by main.js from
+  origins.js storyHulls and his own sub): they steer round a hull and are eased out of one; a fleet arriving clears
+  the water for 55 m. While he drives his own sub only its hull counts, so its trawl still meets what it is after.
 - **The cage hangs in open water** (8.3.3, owner): x 4100, 666 m, between the canyon's buoy and the cold seep's, no rock
   within 400 m and 1,700 m of water under it.
 - Tests: the scratchpad's lab/story.cjs plays the whole quest by `window.__earl` (main, claim, place, quest, gun,
