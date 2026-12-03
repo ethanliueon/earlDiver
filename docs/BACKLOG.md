@@ -23,3 +23,11 @@ Things the owner has decided in conversation and asked to be kept for later. Not
   times a day for a small reward: cash, pearls, a chest, rarely a scroll).
 - The hearstone: its own slot at the top of the bag, never sold or dropped, rarity "???" in grey and black, its own typeface.
 - Part 2 is "The Hunt for Kade", in the Second World: a future update.
+
+## Bounties (owner, after 8.10.1: "we can implement that later")
+- A small bounty system, never a big mechanic: a bounty names one particular animal (a legendary, or something rare)
+  and an area where it is about more often than usual. Taken from the quest page, it marks that area on the chart.
+  Catch it and sell it to claim the bounty (experience and pearls; the owner's first thought was 100 pearls, one a day).
+- Why not a plain "catch a legendary every day": legendaries are 0.05 % of what is met, about one animal in 2,000, so
+  most days it could not be done. A bounty raises the odds in its own area instead.
+
