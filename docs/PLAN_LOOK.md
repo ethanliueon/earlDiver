@@ -123,6 +123,19 @@ until it says so. One thing at a time.
 - Order met in play: the boat, Station 7, Dave's Haul (the last real shop), the Old One (odd things; may be removed).
 - Mock-up made: Alegreya SC for name and reply, plain Alegreya for the line, on the talk plate.
 
+## Round five (owner)
+
+- **Option B chosen**: one RPG shop screen for every seller (bag beside stock, the chosen item's card, the seller's
+  name and face at the top). Open: who the cabin's computer belongs to.
+- **Dialogue: the second version** (plain Alegreya for the line, Alegreya SC for the name and replies).
+- **The talk plate must be redesigned, "even more critically"** (owner: it looks like "random parts lit up", "composed
+  of geometric shapes like the option buttons"; take Vampire's Fall: Origins' level of ornament and detail). Seen: the
+  bone line worn through in stretches reads as random lit streaks; the corners are plain chamfers; the name tab is a
+  flat hexagon; the replies are flat grey parallelograms; the "more" mark is a bare chevron; the board is a flat
+  see-through rectangle. Proposal: the plate becomes the first of the shared parts (frame, corner fitting, nameplate,
+  button in normal, danger and pressed), drawn as forged and worn metal from our world, then reused by the shop, the
+  bag and every panel. Open: who paints the pieces (a brief and prompt for the owner's image tool, or Claude in code).
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
