@@ -559,7 +559,7 @@ for (const it of Object.values(ITEMS)) if (it.kind === 'ability' && it.rarity ==
     L.forEach((it, i) => { it.success = +(B[0] + (B[1] - B[0]) * (L.length > 1 ? i / (L.length - 1) : 0.5)).toFixed(3); }); }
   if (ITEMS.hand) ITEMS.hand.success = 0.40; }
 // (7.38.0, owner) the helmets (js/helmets.js): bought for pearls in the shop's Helmets tab, worn in the bag's helmet slot,
-// their own health added to his; never sold (as pets are not); June's lamp only from the story's end
+// their own health added to his; never sold (as pets are not); (8.10.1) the Lamp helm, once June's, is sold too
 for (const h of HELMETS) { WORDS[h.id] = [h.line, h.desc]; } // their card line and description
 for (const h of HELMETS) ITEMS[h.id] = { id: h.id, kind: 'helmet', arch: 'helmet', rarity: h.rarity, name: h.name, line: h.line, desc: h.desc, good: `${h.health} health`, bad: '', price: 0, health: h.health, pearls: h.pearls || 0, story: !!h.story, noSell: true, sk: null };
 // (8.4.0, owner) the gun's own figures, set last: it nets nothing, reaches 18 m, waits 3 s between shots, and sells for

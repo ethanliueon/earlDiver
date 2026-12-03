@@ -76,11 +76,11 @@ export function packsHtml(P, tabs) {
   void PILE; const card = (k, i) => `<div class="st-card pk-card"><img class="pk-pic" src="${packPicture(i)}" alt=""><b>${fmt(k.pearls)}</b><small>Pearls</small><button data-pack="${k.key}">${k.price}</button></div>`;
   return `<div class="st-plate st-shopplate st-packs"><button class="st-x" aria-label="Close">×</button>${tabs}<div class="st-row">${PACKS.map(card).join('')}</div></div>`;
 }
-// (7.38.0, owner) the Helmets tab: every helmet the shop sells, for pearls (June's lamp is the story's, never here). Its
+// (7.38.0, owner) the Helmets tab: every helmet the shop sells, for pearls (the crab's house is the story's, never here). Its
 // picture, its name in its rarity's colour, its kind, its health, and Buy (Owned once he has it). A row that scrolls
 export function helmetsHtml(P, tabs, pic) {
   const have = Math.floor(P.pearls || 0), owned = new Set(((P.kit && P.kit.items) || []).map((q) => q.id));
-  const cards = Object.values(ITEMS).filter((it) => it.kind === 'helmet' && !it.story).map((it) => { const R = RARITY[it.rarity], own = owned.has(it.id);
+  const cards = Object.values(ITEMS).filter((it) => it.kind === 'helmet' && !it.story).sort((a, b) => (a.pearls || 0) - (b.pearls || 0)) /* (8.10.1) cheapest first */.map((it) => { const R = RARITY[it.rarity], own = owned.has(it.id);
     const btn = own ? '<button disabled>Owned</button>' : `<button data-helmetbuy="${it.id}"${have < it.pearls ? ' disabled' : ''}>${pearl}${fmt(it.pearls)}</button>`;
     return `<div class="st-card sh-card r-${it.rarity}"><img src="${pic(it)}" alt=""><b style="color:${R.col}">${it.name}</b><small style="color:${R.col}">${R.name} helmet</small><span class="sh-line">+${it.health} health</span>${btn}</div>`; }).join('');
   return `<div class="st-plate st-shopplate st-shelf"><button class="st-x" aria-label="Close">×</button>${tabs}<div class="st-row" style="overflow-x:auto;flex-wrap:nowrap">${cards}</div></div>`;

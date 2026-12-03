@@ -8,7 +8,7 @@
 import { BOAT, ISLE, RADIO_X } from './world.js';
 import { drawEarl, DIVER_LOOK, setDiverLook } from './earl_draw.js';
 import { gunFire, drawGunShot } from './squidgun.js';
-import { hutArt, HUT, ART_PPM, potArt, POT, ossieBargeArt, academyArt, ACAD, cageArt, CAGE, sub7Art, SUB7, propArt, PROP, shelfArt, SHELF, villageArt, VILLAGE, tentArt, TENT, OBARGE, bellArt, BELL, floodArt, FLOOD, oldBuoyArt, OLDBUOY, stoneArt, hoardArt, HOARD, fleetArt, FLEET } from './origins_art.js';
+import { hutArt, HUT, ART_PPM, potArt, POT, ossieBargeArt, academyArt, ACAD, cageArt, CAGE, sub7Art, SUB7, propArt, PROP, BALL_EYE, shelfArt, SHELF, villageArt, VILLAGE, tentArt, TENT, OBARGE, bellArt, BELL, floodArt, FLOOD, oldBuoyArt, OLDBUOY, stoneArt, hoardArt, HOARD, fleetArt, FLEET } from './origins_art.js';
 import { drawBang } from './coins.js';
 import { EARL_SIZE, clamp, TAU } from './util.js';
 import { SPECIES_BY_ID } from './species.js';
@@ -417,8 +417,8 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
   // (8.9.5, owner: "attached to a weight in the cage") the prisoner's weight on the cage's floor and the chain from its
   // eye to the iron on his ankle: links that hang in a sag while there is slack and pull straight when he strains
   const CL = PRISON, wAt = () => [PL.cage.x + CL.wx, PL.cage.y + CAGE.bh / 2 - 0.06];
-  if (st.inCage && !st.caged) { const [wx, wy] = wAt(), im = sea(R, propArt('clump'), wy), k = m / PROP.PPM; ctx.drawImage(im, X(wx) - im.width * k / 2, Y(wy) - im.height * k, im.width * k, im.height * k); }
-  const prisonChain = () => { const A0 = R.ankleAt; if (!A0) return; const [wx, wy] = wAt(), M = ctx.getTransform(), p0 = new DOMPoint(X(wx), Y(wy - 0.5)).matrixTransform(M), sc = Math.hypot(M.a, M.b), len = CL.len * m * sc, dx = A0[0] - p0.x, dy = A0[1] - p0.y, d = Math.hypot(dx, dy), slack = Math.max(0, len - d), sag = Math.sqrt(slack * (slack + 2 * d)) * 0.42;
+  if (st.inCage && !st.caged) { const [wx, wy] = wAt(), im = sea(R, propArt('ball'), wy), k = m / PROP.PPM; ctx.drawImage(im, X(wx) - im.width * k / 2, Y(wy) - im.height * k, im.width * k, im.height * k); }
+  const prisonChain = () => { const A0 = R.ankleAt; if (!A0) return; const [wx, wy] = wAt(), M = ctx.getTransform(), p0 = new DOMPoint(X(wx + BALL_EYE[0]), Y(wy + BALL_EYE[1])).matrixTransform(M), sc = Math.hypot(M.a, M.b), len = CL.len * m * sc, dx = A0[0] - p0.x, dy = A0[1] - p0.y, d = Math.hypot(dx, dy), slack = Math.max(0, len - d), sag = Math.sqrt(slack * (slack + 2 * d)) * 0.42;
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const cxm = (p0.x + A0[0]) / 2, cym = (p0.y + A0[1]) / 2 + sag, s = Math.max(1.5, m * sc * 0.034), n = Math.max(6, Math.round(len / (s * 1.55)));
     for (let i = 0; i <= n; i++) { const f = i / n, px = (1 - f) * (1 - f) * p0.x + 2 * f * (1 - f) * cxm + f * f * A0[0], py = (1 - f) * (1 - f) * p0.y + 2 * f * (1 - f) * cym + f * f * A0[1], f2 = Math.min(1, f + 0.02), tx = 2 * (1 - f2) * (cxm - p0.x) + 2 * f2 * (A0[0] - cxm), ty = 2 * (1 - f2) * (cym - p0.y) + 2 * f2 * (A0[1] - cym), an = Math.atan2(ty, tx);
       ctx.save(); ctx.translate(px, py); ctx.rotate(an); ctx.strokeStyle = '#0a0d0d'; ctx.lineWidth = s * 0.5; ctx.beginPath(); if (i % 2) { ctx.moveTo(-s * 0.85, 0); ctx.lineTo(s * 0.85, 0); } else ctx.ellipse(0, 0, s, s * 0.56, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#737a72'; ctx.lineWidth = s * 0.22; ctx.stroke(); ctx.restore(); }

@@ -1812,3 +1812,13 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   talk plate's name tab already says who speaks.
 - CLAUDE.md had kept the 8.6.2 "!"/"?" rule beside 8.7.0's "no sign hangs over anybody": the old line is gone.
 
+## 8.10.1: the ball and chain; the Lamp helm in the shop
+- The owner sent a photograph of a man with a ball and chain for the cage's weight (painted in 8.9.5 as a mooring clump
+  with no reference). First try read as a cartoon bomb (a round black ball with a ring standing up on top); the shackle
+  went low on the side as in the photograph. Then in the cage the depth's veil paled it to a grey bubble: painted darker.
+- Owner: June's helmet (7.38.0, from the 7.37 ending that Origins replaced) is "just a purchasable helmet". He offered
+  500 pearls, then agreed it should cost more: at 500 a legendary would undercut the Seraph helm and the Abyssal skull
+  (2,200 and 2,400 for 240 and 260 health), so 1,800. Renamed the Lamp helm: in Origins June's old helmet is the crab's.
+- Found while answering the owner: the western limit ("a buoy line, Too far. Turn back.", 6.8; Origins' "new water opens
+  three times") was never built. The east gate to the second sea (the keeper, P.wallPass) is a different thing.
+

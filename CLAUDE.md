@@ -459,7 +459,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   (8.10.0; coins.js ART.cuffs, earl_draw.js `cuffed`): two rings standing apart, each a heavy riveted housing over the
   top with its lock box and keyhole and a thin bow underneath, a swivel on each box and two links between; dull
   salt-pitted steel, rust at the hinge and the keyholes; on his wrists, steel bands with their lock boxes and the chain.
-  Never a padlock shape (the 8.9.5 square lock cases read as padlocks). The weight is still painted without a photograph.
+  Never a padlock shape (the 8.9.5 square lock cases read as padlocks). **The weight is a ball and chain** (8.10.1, the
+  owner's photograph; origins_art.js propArt 'ball', BALL_EYE): a cast-iron ball about 0.44 m across, mottled and
+  pitted, rust in its lower creases, a forged lug low on its side with a U shackle, the chain from there to the iron on
+  his ankle. Painted dark, because the depth's veil pales every story picture (pale, it read as a bubble); its shackle on
+  the side, never a ring on top (that reads as a cartoon bomb).
 - **A submarine is a wall to animals** (8.9.4, owner; fauna.js hullPush, `fauna.hulls` set by main.js from
   origins.js storyHulls and his own sub): they steer round a hull and are eased out of one; a fleet arriving clears
   the water for 55 m. While he drives his own sub only its hull counts, so its trawl still meets what it is after.
@@ -547,7 +551,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 
 ### Helmets (7.38.0; js/helmets.js)
 - Sold in the shop's Helmets tab for pearls, never for cash, never sold back: glass bubble, copper dress, the drowned
-  order's armet, the seraph helm, the abyss helm; June's helmet comes only from her ending. Each adds health (60-260) and is
+  order's armet, the seraph helm, the abyss helm, and the Lamp helm (8.10.1, owner: June's, from the story Origins
+  replaced, now in the shop at 1,800 pearls, about the Seraph helm's pearls for each point of health). The crab's
+  house is the story's alone. Each adds health (8.10.1, owner: rare 150-200, exotic 300-320, legendary 500-580, about half a
+  legendary suit; they were 60-260, "kind of pointless") and is
   drawn on his head in the water and on the bag's stand (some show the face, some cover it). Bag slot `helmet`.
 - The diver wears the fins he has on: every fin's colours and blade length come from its item picture (gear_art.js
   finColours, main.js wornFinLook). On the bag's stand he stands at ease, legs a little apart (owner: only a little).

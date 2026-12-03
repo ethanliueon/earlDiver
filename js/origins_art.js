@@ -379,7 +379,9 @@ export function sub7Art(mirrored) { /* mirrored: the caller draws it turned roun
 // recorder: the Listeners' box on a tripod, a hydrophone on its stalk, a red tell-tale. marker: a stake with a
 // strobe head and a strip of cloth. helm: the old copper helmet the crab lives in, on its side, crusted.
 // (8.2.2) timber: the baulk for Margaret's hut, lying in the kelp. log: Margaret's logbook, cloth-bound. boots: Ossie's, up on the crate. spanner: his, caught in the anchor chain. float: the pot's buoy.
-export const PROP = { PPM: 220, stick: [0.36, 0.8], lamp: [0.7, 0.9], recorder: [1.0, 1.3], marker: [0.8, 3.0], helm: [1.2, 1.0], timber: [2.4, 0.42], log: [0.6, 0.42], boots: [0.9, 0.56], spanner: [0.56, 0.2], float: [0.6, 0.74], clump: [0.66, 0.6] };
+export const PROP = { PPM: 220, stick: [0.36, 0.8], lamp: [0.7, 0.9], recorder: [1.0, 1.3], marker: [0.8, 3.0], helm: [1.2, 1.0], timber: [2.4, 0.42], log: [0.6, 0.42], boots: [0.9, 0.56], spanner: [0.56, 0.2], float: [0.6, 0.74], clump: [0.66, 0.6], ball: [0.64, 0.6] };
+// (8.10.1) where the ball's shackle is, in metres from the foot of its picture's middle: the prisoner's chain starts there
+export const BALL_EYE = [0.21, -0.21];
 export function propArt(kind) {
   const P = PROP.PPM, [w, h] = PROP[kind];
   return once('prop2' + kind, w * P, h * P, (x) => { const r = rng(kind.length * 97 + kind.charCodeAt(0)), T = tubeOf(x), mx = w * P / 2, fy = h * P - 3;
@@ -396,6 +398,29 @@ export function propArt(kind) {
       for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(6,8,8,${0.18 + r() * 0.2})`; x.beginPath(); x.ellipse(x0 + r() * bw, y0 + r() * bh, 1 + r() * 2.4, 0.8 + r() * 1.6, r() * 3, 0, 6.3); x.fill(); } /* the casting's pits */
       rustOn(x, r, x0, y0, bw, bh, 12); const sh = x.createLinearGradient(0, fy - bh * 0.25, 0, fy); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.5)'); x.fillStyle = sh; x.fillRect(x0, fy - bh * 0.25, bw, bh * 0.25); x.restore();
       x.strokeStyle = 'rgba(8,10,10,0.8)'; x.lineWidth = 1.6; x.stroke(body); }
+    // (8.10.1, owner's photograph of a man with a ball and chain: a cast-iron ball, a forged lug on its shoulder with an
+    // eye and a shackle, oval links to a hinged iron cuff on the ankle) the prisoner's weight is that ball now, about
+    // 0.44 m across, sat on the cage's floor. Matte and pitted, mottled like the photograph's casting, rust in flaked
+    // areas, its own shadow on the floor; no shine spot (a lit ball reads as a bubble), the light only a broad turn.
+    if (kind === 'ball') { const R0 = P * 0.22, cx = mx - P * 0.06, cy = fy - R0;
+      x.fillStyle = 'rgba(0,0,0,0.42)'; x.beginPath(); x.ellipse(cx + R0 * 0.15, fy - 1, R0 * 1.05, R0 * 0.15, 0, 0, TAU); x.fill();   // its shadow on the floor
+      const ball = new Path2D(); ball.arc(cx, cy, R0, 0, TAU);
+      const g = x.createRadialGradient(cx - R0 * 0.35, cy - R0 * 0.4, R0 * 0.15, cx, cy, R0 * 1.02); g.addColorStop(0, '#454844'); g.addColorStop(0.5, '#262826'); g.addColorStop(1, '#0b0c0c'); x.fillStyle = g; x.fill(ball);   /* dark under the depth's veil, which pales every story picture: iron, never a bubble */
+      x.save(); x.clip(ball);
+      for (let i = 0; i < 110; i++) { const a = r() * TAU, d = Math.sqrt(r()) * R0, bx = cx + Math.cos(a) * d, by = cy + Math.sin(a) * d, lit = ((cx - bx) * 0.7 + (cy - by)) / R0;
+        x.fillStyle = r() < 0.5 ? `rgba(8,10,10,${(0.08 + r() * 0.16).toFixed(2)})` : `rgba(${lit > 0 ? '128,132,124' : '72,76,70'},${(0.05 + r() * (lit > 0 ? 0.12 : 0.05)).toFixed(2)})`; x.beginPath(); x.ellipse(bx, by, 2 + r() * 6, 1.4 + r() * 4, r() * 3, 0, TAU); x.fill(); }   // the casting's mottle, paler on the lit side
+      for (let i = 0; i < 34; i++) { x.fillStyle = `rgba(4,6,6,${(0.3 + r() * 0.3).toFixed(2)})`; x.beginPath(); x.arc(cx + (r() - 0.5) * 2 * R0, cy + (r() - 0.5) * 2 * R0, 0.6 + r() * 1.3, 0, TAU); x.fill(); }   // pits
+      for (let i = 0; i < 9; i++) { const a = Math.PI * (0.15 + r() * 0.75), bx = cx + Math.cos(a) * R0 * (0.75 + r() * 0.2), by = cy + Math.sin(a) * R0 * (0.75 + r() * 0.2);
+        x.fillStyle = `rgba(${86 + (r() * 20 | 0)},${52 + (r() * 10 | 0)},${34 + (r() * 8 | 0)},${(0.25 + r() * 0.25).toFixed(2)})`; x.beginPath(); x.ellipse(bx, by, 3 + r() * 6, 1.5 + r() * 3, a + 1.4, 0, TAU); x.fill(); }   // rust, dark, in the lower creases where the silt sits
+      x.strokeStyle = 'rgba(150,156,148,0.14)'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, R0 - 2, Math.PI * 1.05, Math.PI * 1.5); x.stroke();   // the broad turn of the light along its top
+      x.restore();
+      x.strokeStyle = 'rgba(6,8,8,0.85)'; x.lineWidth = 1.6; x.stroke(ball);
+      // the forged lug low on its side, and the U of a shackle lying against the iron with its pin across
+      const lx = cx + R0 * 0.93, ly = cy + R0 * 0.1;
+      x.fillStyle = '#121514'; x.beginPath(); x.ellipse(lx - R0 * 0.04, ly, R0 * 0.13, R0 * 0.17, 0, 0, TAU); x.fill(); x.fillStyle = '#3c403c'; x.beginPath(); x.ellipse(lx - R0 * 0.06, ly - R0 * 0.02, R0 * 0.08, R0 * 0.11, 0, 0, TAU); x.fill();
+      x.strokeStyle = '#0c0e0e'; x.lineWidth = P * 0.03; x.beginPath(); x.moveTo(lx, ly - R0 * 0.14); x.lineTo(lx + R0 * 0.16, ly - R0 * 0.12); x.quadraticCurveTo(lx + R0 * 0.38, ly, lx + R0 * 0.16, ly + R0 * 0.12); x.lineTo(lx, ly + R0 * 0.14); x.stroke();
+      x.strokeStyle = '#5a605a'; x.lineWidth = P * 0.014; x.stroke();
+      x.strokeStyle = '#0c0e0e'; x.lineWidth = P * 0.022; x.beginPath(); x.moveTo(lx - R0 * 0.02, ly - R0 * 0.2); x.lineTo(lx - R0 * 0.02, ly + R0 * 0.2); x.stroke(); x.strokeStyle = '#6a706a'; x.lineWidth = P * 0.01; x.stroke(); }   // the pin
     if (kind === 'lamp') { for (const s of [-1, 0.2, 1]) T(mx + s * P * 0.06, fy - P * 0.2, mx + s * P * 0.2, fy, P * 0.03); // legs
       const g = x.createLinearGradient(mx - P * 0.16, 0, mx + P * 0.16, 0); g.addColorStop(0, '#6c6648'); g.addColorStop(0.4, '#4c4832'); g.addColorStop(1, '#1c1c14'); x.fillStyle = g; x.beginPath(); x.roundRect(mx - P * 0.16, fy - P * 0.36, P * 0.32, P * 0.17, 5); x.fill(); x.save(); x.clip(); rustOn(x, r, mx - P * 0.16, fy - P * 0.36, P * 0.32, P * 0.17, 16); x.restore();
       const g2 = x.createRadialGradient(mx, fy - P * 0.5, 1, mx, fy - P * 0.5, P * 0.16); g2.addColorStop(0, '#fffbe6'); g2.addColorStop(0.5, '#ecd9a0'); g2.addColorStop(1, '#a88c50'); x.fillStyle = g2; x.beginPath(); x.roundRect(mx - P * 0.11, fy - P * 0.64, P * 0.22, P * 0.28, 8); x.fill();
