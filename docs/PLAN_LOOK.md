@@ -79,6 +79,22 @@ until it says so. One thing at a time.
   slots, painted items, tabs along the foot. A dark ground is what lets colour look intentional; try a near-black olive
   before leaving olive.
 
+## Round three (owner)
+
+- **One face for every word** (owner: "the same uppercase font... for every single thing"): Alegreya SC everywhere,
+  the title too. (Fact for the record: Vampire's Fall: Origins sets its dialogue lines and some figures, HP, weight,
+  gold, in a plain face; the owner's call stands. If long lines tire on a phone, plain Alegreya is the fallback.)
+- **Dark, everywhere at once or not at all** (owner: "if we change one thing... everything should change"). Claude:
+  worth it, as near-black with a faint blue-olive cast (the deep is black; it is our world's colour, not a borrowed
+  one), every panel, menu, shop, bag, chart frame and setting together; the journal stays the one paper book.
+  Medium cost: olive.css is long and layered; done with the shared parts, in steps, behind a mock-up first.
+- **One shop for every seller** (owner: "they should have the same"). Sellers now: the Bayside catalogue on the
+  cabin's computer (a website), Dave's catalogue (the same site in his colours), the shipyard barge's workshop, the
+  pearl store (chests, scrolls, pets, helmets, coins, pearls), the sell panel. Claude: one RPG shop for all of them,
+  each seller with its own name and face at the top, the "Amazon of the ocean" joke kept in the copy (blurbs, "ships in
+  two tides") rather than the layout: a web page fights rule 4 ("a real game, not a web page"), and two systems would
+  be twice the work.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
