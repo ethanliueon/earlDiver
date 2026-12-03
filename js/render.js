@@ -1457,7 +1457,9 @@ export class Renderer {
       if (gear && !g.aboard && !g.ashore) gear.stiff = e.labour || 0; // (7.9.1) stiff, short strokes in thick water
       if (gear) gear.ice = !g.aboard && !g.ashore && !e.inSub && e.limbs && ((e.iceK || 0) > 0 || e.limbs.some((q) => q.held > 0 || Math.abs(q.off) > 0.01 || Math.abs(q.jit) > 0.005)) ? e.limbs : null; // (7.9.7, owner) limbs held by the ice
       if (gear) { const K0 = g.profile && g.profile.kit, hu = K0 && K0.on && K0.on.helmet; gear.helmet = hu && !gear.noMask ? (K0.items.find((q) => q.u === hu) || {}).id || null : null; } // (7.38.0) the helmet he wears, in the water
+      if (g.prisoner && gear) { gear.kind = 'none'; gear.noFins = true; gear.shackle = true; gear.cuffed = true; gear.armPose = { upA: Math.PI - 1.0, foreA: Math.PI - 1.96 }; gear.ankleAt = null; } /* (8.9.5, owner) in Kade's cage: his fins and tools gone, his hands cuffed in front of him, an iron on his ankle */
       const h = drawEarl(ctx, (g.aboard || g.ashore ? 1.7 : EARL_H) * ppm, e.kick, moving, lampCol, amb, gear); // (standing on deck he is drawn at a man's height)
+      this.ankleAt = g.prisoner && gear ? gear.ankleAt : null;
       if (sm0 < 1 && 'filter' in ctx) ctx.filter = 'none';
       // (7.24.0, owner: "why does the diver have a perfect oval glow around him?") his own lamp's stray light shows HIM, never the
       // water round him: his figure is drawn once more on a small side canvas and laid over the scene after the dark (a little

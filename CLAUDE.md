@@ -451,6 +451,13 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **In the cage the bars are over him** (8.9.4, owner): with him inside, the door is shut (origins_art.js cageArt(2):
   every near bar, both rails whole) and the near bars are drawn after him (render.js `cageFront`); he may move about
   inside it and no further. Alone in it, the view holds the cage in the middle with the flood in the picture.
+- **In the cage he is a prisoner** (8.9.5, owner; `g.prisoner`, set by originsTick): no fins (earl_draw.js
+  `noFins`), hands cuffed in front (`cuffed`), an iron on his ankle chained to a cast weight on the cage's floor
+  (origins.js PRISON, prisonChain: 1.25 m, it comes taut and throws him back), a third of his pace, no lamp
+  (`e.noLamp`). The action buttons keep their places and are greyed and answer nothing; the big one shows the
+  handcuffs (coins.js ART.cuffs). Greyed, never padlocked: nothing is locked behind anything. His gear only looks
+  gone. Margaret in her cage is cuffed and finless too. The cuffs and the weight were painted without a photograph
+  (the picture hosts are closed from here): redo them from one when the owner sends it.
 - **A submarine is a wall to animals** (8.9.4, owner; fauna.js hullPush, `fauna.hulls` set by main.js from
   origins.js storyHulls and his own sub): they steer round a hull and are eased out of one; a fleet arriving clears
   the water for 55 m. While he drives his own sub only its hull counts, so its trawl still meets what it is after.
@@ -477,6 +484,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   `edge`, EDGE per person): every strand stays; the rim is brought down to what lies just inside it, darkened, greyed
   and thinned, except on the side turned to the light (a face's front). Pictures get 8 px of clear margin each side.
   Judge a portrait whole, never on a sheet that crops it.
+- **Ellis's two faces are one pair** the owner sent on a dark ground (8.9.5; cast4/ellis_a, ellis_b): the paper
+  Ellis was a different man from his second face.
 - **Second faces** for Ellis (ashamed), June (told Finn is dead) and Pryce (after the glass) are the owner's pictures
   too (8.9.3; cast4/ellis_b, june_b, pryce_b on a dark ground, cut by all.py `second` and given the first face's
   recipe for the edge). Their lines are marked (`'b'`; `'rb'` is a threat said with the second face).

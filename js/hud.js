@@ -350,7 +350,7 @@ export class Hud {
   // coin waits where the big button was, quietly
   drawActions(g, W, H, s, dt, aboard) {
     const ctx = this.ctx, P = g.profile, e = g.earl, kx = window.innerWidth / this.c.width;
-    const hot = (x, y, w, h, key) => this.hots.push({ x: (x + this.safeL) * kx, y: (y + this.safeT) * kx, w: w * kx, h: h * kx, key });
+    const hot = (x, y, w, h, key) => { if (g.prisoner) return; /* (8.9.5, owner) a prisoner's buttons answer nothing */ this.hots.push({ x: (x + this.safeL) * kx, y: (y + this.safeT) * kx, w: w * kx, h: h * kx, key }); };
     // (5.3) sized from the finger, not the screen: CSS pixels (about 0.18 mm each on a phone). The main button about
     // 2 cm across, the others about 1.4 cm, never below Apple's 44 pt
     const u0 = (this.pxPt || 1.5) * (this.U || 1), u = u0 * 0.88 /* (7.10.0, owner) every control 12 % smaller */, pad = 9 * u0 /* and nearer the edges */, R = 41 * u; /* (7.7.0, owner) the corner a little tighter: the arc further right */ // (5.15.7) the buttons in the one unit: proportional on every screen
@@ -510,6 +510,7 @@ e.inSub ? [
       ctx.restore();
     };
     const btn = (a, x, y, r) => {
+      if (g.prisoner && !a.prisoned) a = { ...a, on: false, lit: false, badge: false, n: 0, why: '', prisoned: true }; /* (8.9.5, owner: "action wheel locked... all skills locked") in the cage every button keeps its place and is greyed */
       if (a.slotN > 1 && a.abil && !a.inN) return withSlot(g, P, null, a.slotN, () => { const s1 = AB, s2 = ABS; AB = this['abilDef' + a.slotN]; ABS = abilityState(g); try { return btn({ ...a, inN: true }, x, y, r); } finally { AB = s1; ABS = s2; } });
       if (a.empty) { // (7.6.71, owner) an empty skill slot: a bare socket sunk into the panel (dark, its lip lit from above), nothing on it
         const dn = pressFx('slotempty' + a.slotN, x, y, r); ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.arc(x, y + r * 0.06, r * 1.02, 0, TAU); ctx.fill();
@@ -696,13 +697,13 @@ e.inSub ? [
     const sel = g.toolSel === 'none' ? null : g.toolSel === 'trap' ? 'trap' : g.toolSel === 'cam' && owns(P, 'camera') ? 'cam' : 'net';
     const armT = e.inSub && owns(P, 'arm');
      // (5.6.8) aboard, the big button is his hand: the door, the computer, the bunk
-    const can = aboard ? false /* (6.5.0) the net waits aboard */ : e.inSub ? !!(armT && g.capPrompt && g.capPrompt.startsWith('Space')) : sel === 'net' ? !!g.catchTarget : !!(g.capPrompt && /^Space/.test(g.capPrompt));
+    const can = aboard || g.prisoner ? false /* (6.5.0) the net waits aboard */ : e.inSub ? !!(armT && g.capPrompt && g.capPrompt.startsWith('Space')) : sel === 'net' ? !!g.catchTarget : !!(g.capPrompt && /^Space/.test(g.capPrompt));
     ctx.save(); ctx.globalAlpha *= this.inKill ? 0.32 : 1; /* (5.16.7) opaque: an unusable tool shows its greyed face, not the water through it */ /* (5.10.10) dim in its jaws */ // (5.3.6) on deck: there, greyed
     const bKey = ' '; // (6.5.0) never the hand: aboard the hand is the arc's interact slot
     // (5.16.7) a legendary net or camera shows its rarity on its button: the legendary coin face, a slow glow behind it and
     // a few sparks round its rim (legendaries give off sparks wherever they are shown); every other tool stays plain
     const rarOf = (k) => ((k === 'net' || k === 'cam') && !e.inSub && !aboard && !(k === 'cam' && !owns(P, 'camera')) ? gear(P, k).rarity || 'common' : null); // (5.17.0) every net and camera on its rarity's coin
-    { const lk = aboard || e.inSub ? null : rarOf(sel || 'net');
+    { const lk = aboard || e.inSub || g.prisoner ? null : rarOf(sel || 'net');
       if (lk === 'legendary') { const q = 0.5 + 0.5 * Math.sin(g.time * 1.6), lg = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.32); lg.addColorStop(0, `rgba(200,156,80,${(0.3 + 0.12 * q).toFixed(3)})`); lg.addColorStop(1, 'rgba(200,156,80,0)');
         ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(cx, cy, R * 1.32, 0, TAU); ctx.fill();
         for (let i = 0; i < 7; i++) { const ph = (g.time * 0.35 + i * 0.37) % 1, ang = i * 2.39 + g.time * 0.12, rr = R * (1.02 + 0.22 * ph), sx3 = cx + Math.cos(ang) * rr, sy3 = cy + Math.sin(ang) * rr - ph * 6 * u, al = Math.sin(ph * Math.PI) * 0.75;
@@ -711,7 +712,7 @@ e.inSub ? [
     if (tutKey === bKey) ring(cx, cy, R); // (6.0.5) drawn before the coin, so the hand (or net) stays readable on top
     if (can) { const q = 0.5 + 0.5 * Math.sin(g.time * 3), gg = ctx.createRadialGradient(cx, cy, R * 0.85, cx, cy, R * 1.38); gg.addColorStop(0, `rgba(222,212,186,${(0.2 + 0.1 * q).toFixed(3)})`); gg.addColorStop(1, 'rgba(222,212,186,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(cx, cy, R * 1.38, 0, TAU); ctx.fill(); } // (6.0.5) quieter, bone
     const toolLook = (k) => (k === 'net' ? toolPic('net', gear(P, 'net')) || netLook(gear(P, 'net').look || 0) : k === 'cam' ? toolPic('cam', gear(P, 'cam')) || gear(P, 'cam').look : null); // (5.17.0) its own picture
-    { const noNet = !!(P && P.kit && P.kit.on && !P.kit.on.net), kind = e.inSub ? 'claw' : sel || 'net', look = kind === 'net' && noNet ? netLook(0) /* (7.4.26, owner) no net on: a plain common net, not the last one worn */ : toolLook(kind); /* (6.5.0) aboard too: the net, greyed */ /* (6.9.1) the net unequipped: its button greyed */ drawCoin(ctx, cx, cy, R, kind, pressFx(bKey, cx, cy, R) ? 'press' : aboard ? 'off' /* (7.7.0, owner) greyed everywhere aboard, the cabin door too: the action button takes him out */ : ((e.inSub && !armT) || (!sel && !e.inSub) || (kind === 'net' && noNet)) ? 'off' : 'on', look, rarOf(kind)); }
+    { const noNet = !!(P && P.kit && P.kit.on && !P.kit.on.net), kind = g.prisoner ? 'cuffs' /* (8.9.5, owner) the net's place is his handcuffs */ : e.inSub ? 'claw' : sel || 'net', look = g.prisoner ? null : kind === 'net' && noNet ? netLook(0) /* (7.4.26, owner) no net on: a plain common net, not the last one worn */ : toolLook(kind); /* (6.5.0) aboard too: the net, greyed */ /* (6.9.1) the net unequipped: its button greyed */ drawCoin(ctx, cx, cy, R, kind, pressFx(bKey, cx, cy, R) ? 'press' : aboard || g.prisoner ? 'off' /* (7.7.0, owner) greyed everywhere aboard, the cabin door too: the action button takes him out */ : ((e.inSub && !armT) || (!sel && !e.inSub) || (kind === 'net' && noNet)) ? 'off' : 'on', look, rarOf(kind)); }
     // (6.5.7) the swing's time on its button: a hair-thin bone arc runs round the rim while the net is in motion, so a slow
     // net is seen to take its second
     if (g.capture && g.capture.kind === 'net' && !aboard) { const k = clamp(g.capture.t / g.capture.dur, 0, 1); ctx.save(); ctx.lineCap = 'round';

@@ -155,6 +155,14 @@ export function drawEarl(ctx, L, kick, moving, lampCol, rim, gear) {
     }
     // fin: foot pocket + long blade continuing the line of the shin, flexing with the kick
     const flex = -s * (0.12 + 0.3 * m);
+    // (8.9.5, owner: "in the cage the character is like no fins... attached to a weight") a prisoner's foot: the suit's
+    // sock, toes pointed, no fin; on the near ankle the iron of his chain, and where it is on the screen is kept
+    // (gear.ankleAt) so the chain can be drawn to it
+    if (gear && gear.noFins) { ctx.save(); ctx.translate(ax, ay); ctx.rotate(shinA + 0.04);
+      ctx.fillStyle = near ? '#24272b' : '#191b1e'; ctx.beginPath(); ctx.moveTo(-1.5 * u, -2.6 * u); ctx.quadraticCurveTo(6 * u, -3.2 * u, 11.5 * u, -0.6 * u); ctx.quadraticCurveTo(12.4 * u, 0.9 * u, 10.5 * u, 1.5 * u); ctx.quadraticCurveTo(4 * u, 2.9 * u, -1.5 * u, 2.5 * u); ctx.closePath(); ctx.fill();
+      if (near && gear.shackle) { ctx.fillStyle = '#0c0e0e'; ctx.fillRect(-4.1 * u, -3.7 * u, 3.2 * u, 7.4 * u); const sg = ctx.createLinearGradient(0, -3.4 * u, 0, 3.4 * u); sg.addColorStop(0, '#7c837c'); sg.addColorStop(0.45, '#4c524e'); sg.addColorStop(1, '#262a28'); ctx.fillStyle = sg; ctx.fillRect(-3.7 * u, -3.3 * u, 2.4 * u, 6.6 * u); ctx.fillStyle = 'rgba(132,74,40,0.5)'; ctx.fillRect(-3.7 * u, 0.6 * u, 2.4 * u, 1.3 * u);
+        const M = ctx.getTransform(), q = new DOMPoint(-2.5 * u, 3.6 * u).matrixTransform(M); gear.ankleAt = [q.x, q.y]; }
+      ctx.restore(); return; }
     // pointed foot: the fin carries straight on from the shin, so the leg reads as one long line
     ctx.save(); ctx.translate(ax, ay); ctx.rotate(shinA + 0.04);
     ctx.fillStyle = near ? '#1d2024' : '#17191d';
@@ -227,7 +235,7 @@ export function drawEarl(ctx, L, kick, moving, lampCol, rim, gear) {
   };
 
   leg(Math.PI, false);
-  arm(Math.PI, false);
+  arm(Math.PI, false, gear && gear.cuffed ? { upA: Math.PI - 1.02, foreA: Math.PI - 2.0 } : undefined); /* (8.9.5) cuffed: the far hand held with the near one */
 
   // ---------- tank on his back ----------
   const TL = gear && gear.tankLook;
@@ -384,6 +392,10 @@ export function drawEarl(ctx, L, kick, moving, lampCol, rim, gear) {
   }
   if (gear && gear.kind === 'none') { pose = gear.armPose || null; } /* (8.3.2) a story diver's own gesture (a wave, hands at work): origins.js person */
   const hand = arm(0, true, pose);
+  // (8.9.5, owner) handcuffs: a steel bracelet on each wrist, the near one over the far one, two links between
+  if (gear && gear.cuffed) { const fa = hand.foreA ?? 0; for (const [o, near2] of [[-1.5, false], [0.6, true]]) { ctx.save(); ctx.translate(hand.hx - Math.cos(fa) * (3.3 - o) * u, hand.hy - Math.sin(fa) * (3.3 - o) * u + (near2 ? 0 : -0.9 * u)); ctx.rotate(fa);
+      ctx.fillStyle = '#0a0c0c'; ctx.fillRect(-1.25 * u, -3.5 * u, 2.5 * u, 7 * u); const cg = ctx.createLinearGradient(0, -3.2 * u, 0, 3.2 * u); cg.addColorStop(0, near2 ? '#a2a8a0' : '#6c726c'); cg.addColorStop(0.5, near2 ? '#5c625e' : '#40453f'); cg.addColorStop(1, '#262a28'); ctx.fillStyle = cg; ctx.fillRect(-0.85 * u, -3.1 * u, 1.7 * u, 6.2 * u); ctx.restore(); } }
+
   let tip = null;
   if (gear && gear.kind !== 'none') {
     if (toolA === null) toolA = gear.kind === 'net' ? lerp(hand.foreA - 0.5, Math.PI * 0.94, m) : hand.foreA;

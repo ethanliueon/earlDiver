@@ -86,7 +86,8 @@ def make(n):
 # (8.9.3, owner) The second faces of Ellis, June and Pryce came as pictures already in the game's light on a dark ground
 # (tools/people_src/cast4/<name>_b.png), so they are only cut from that ground, sized to their first face and given
 # the same edge. The cut is by how far a pixel is from the ground's colour; whatever the figure encloses is the figure's.
-SECOND={'ellis_b':'ellis','june_b':'june','pryce_b':'pryce'}
+# (8.9.5, owner) Ellis's first face too is from the dark-ground pair he sent (ellis_a), so both faces are one man; it replaces the paper one written above
+SECOND={'ellis_b':'ellis','june_b':'june','pryce_b':'pryce','ellis_a':'ellis'}
 def second(n):
     im=cv2.imread(os.path.join(SRCD,n+'.png')); L=lab(im); H,W=im.shape[:2]
     bg=np.median(np.concatenate([L[:12].reshape(-1,3),L[:,:12].reshape(-1,3),L[:,-12:].reshape(-1,3)]),0)
@@ -103,4 +104,4 @@ def second(n):
 if __name__=='__main__':
     for n in (sys.argv[1:] or list(R)): make(n); print(n,'->',GAME[n])
     for n in SECOND:
-        A=edge(SECOND[n],second(n),n); cv2.imwrite(os.path.join(OUT,GAME[SECOND[n]]+'_b.png'),A); print(n)
+        A=edge(SECOND[n],second(n),n); cv2.imwrite(os.path.join(OUT,GAME[SECOND[n]]+('_b.png' if n.endswith('_b') else '.png')),A); print(n)

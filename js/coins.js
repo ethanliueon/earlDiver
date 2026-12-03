@@ -233,6 +233,17 @@ const ART = {
     x.fillStyle = '#4a4436'; x.fillRect(-42, 30, 84, 6); x.strokeStyle = '#0b0b08'; x.lineWidth = 2; x.strokeRect(-42, 30, 84, 6);
   },
   // the sub's claw: two hooked steel jaws on a jointed wrist
+  // (8.9.5, owner: "net slot becomes handcuffs") the prisoner's cuffs on the big button: two steel bracelets, each a double
+  // bow closed into a square lock case with its keyhole, hung a little askew, two welded links between; worn steel,
+  // rubbed bright on the bows' outer edge. No reference could be fetched from here: to be redone from a photograph.
+  cuffs(x) { x.lineCap = 'round'; x.lineJoin = 'round';
+    const brace = (cx, cy, rot) => { x.save(); x.translate(cx, cy); x.rotate(rot);
+      for (const [w, c] of [[11, '#090a0b'], [7.4, '#6e7478'], [2.2, 'rgba(226,232,228,0.5)']]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.ellipse(0, w === 2.2 ? -1.6 : 0, 19, 22, 0, w === 2.2 ? Math.PI * 1.1 : 0, w === 2.2 ? Math.PI * 1.75 : TAU); x.stroke(); }
+      x.strokeStyle = '#090a0b'; x.lineWidth = 1.4; x.beginPath(); x.ellipse(0, 0, 19, 22, 0, 0, TAU); x.stroke(); /* the two bows' seam */
+      x.fillStyle = '#090a0b'; x.beginPath(); x.roundRect(-11.5, 13, 23, 19, 3); x.fill(); const g = x.createLinearGradient(0, 15, 0, 30); g.addColorStop(0, '#8a9092'); g.addColorStop(1, '#3e4346'); x.fillStyle = g; x.beginPath(); x.roundRect(-9.5, 15, 19, 15, 2); x.fill();
+      x.fillStyle = '#0a0b0c'; x.beginPath(); x.arc(0, 21, 2.3, 0, TAU); x.fill(); x.fillRect(-1, 21, 2, 5.5); x.fillStyle = 'rgba(132,74,40,0.4)'; x.fillRect(-9.5, 26, 19, 3); x.restore(); };
+    for (const [lx, ly, a] of [[-9, 6, 0.5], [9, 1, -0.5]]) { x.save(); x.translate(lx, ly); x.rotate(a); x.strokeStyle = '#090a0b'; x.lineWidth = 6.4; x.beginPath(); x.ellipse(0, 0, 8.5, 4.6, 0, 0, TAU); x.stroke(); x.strokeStyle = '#7c8286'; x.lineWidth = 3; x.stroke(); x.restore(); }
+    brace(-27, -6, 0.42); brace(27, -12, -0.5); },
   claw(x) {
     // (5.6.5) the sub's grab arm: a jointed steel limb with its hydraulic ram, a wrist, and two hooked jaws lined with
     // teeth, a bolt at each joint

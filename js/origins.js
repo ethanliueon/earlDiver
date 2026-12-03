@@ -267,14 +267,17 @@ export function originsTick(g, P, m, st, dt, A) {
           if (S.t > 1.3 && !S.fading) { S.fading = true; A.fade(() => { st.stone = false; st.robbed = true; g.camPan = null; g.fleet = null; for (let i = 0; i < 12; i++) npcGone(g, 'k' + i); npcGone(g, 'ellis'); npcGone(g, 'parkerF'); g.buoyS = null;
             st.cageT = 0.01; st.cageAlone = true; st.inCage = 0.01; st.cageSaid = false; e.inSub = false; e.x = PL.cage.x; e.y = PL.cage.y; e.vx = e.vy = 0; if (g.health) g.health.hp = Math.max(g.health.hp, g.health.max * 0.6); e.o2 = Math.max(e.o2, e.o2Max * 0.7); A.save(); }); } } } } }
   // the cage with Margaret in it (he told her who sent him): she gives the word, her cage is let go, and he is put in another
-  if (ev === 'cageMargaret' && !st.cageDropped) { st.cageT = st.cageT || 0.01; const n = npc(g, 'margaret', { kind: 'margaret', x: PL.cage.x, y: PL.cage.y, set: { hold: true, noRound: true /* (8.3.7) she was swimming for her hut's pots inside the cage, which laid her flat: here she stands */, go: false, work: 0, x: PL.cage.x, y: PL.cage.y + (st.cageFall || 0) } });
+  if (ev === 'cageMargaret' && !st.cageDropped) { st.cageT = st.cageT || 0.01; const n = npc(g, 'margaret', { kind: 'margaret', x: PL.cage.x, y: PL.cage.y, set: { hold: true, prisoner: true /* (8.9.5) in Kade's cage she too is cuffed and without fins */, noRound: true /* (8.3.7) she was swimming for her hut's pots inside the cage, which laid her flat: here she stands */, go: false, work: 0, x: PL.cage.x, y: PL.cage.y + (st.cageFall || 0) } });
     npc(g, 'kadeW', { kind: 'kade', x: PL.cage.x + 5.4, y: PL.cage.y + 0.4, face: -1, set: { hold: true } }); npc(g, 'parkerW', { kind: 'parker', x: PL.cage.x + 7.6, y: PL.cage.y - 0.7, face: -1, set: { hold: true } });
     if (near('cage') && !st.cageTalk) { st.cageTalk = true; g.storyScene = true; A.talk(SCENES.cage, () => { st.cageGo = true; }); }
     if (st.cageGo) { st.cageFall = (st.cageFall || 0) + dt * (4 + (st.cageFall || 0) * 1.4); if (st.cageFall > 160) { st.cageDropped = true; st.margaretGone = true; st.cageFall = 0; st.cageGo = false; npcGone(g, 'margaret'); A.save(); } } }
   if (ev === 'cageMargaret' && st.cageDropped && !st.caged && !st.inCage && !st.betT) { st.betT = 1; setTimeout(() => A.talk(SCENES.betrayed, () => A.fade(() => { st.inCage = 0.01; st.cageSaid = true; e.inSub = false; e.x = PL.cage.x; e.y = PL.cage.y; e.vx = e.vy = 0; A.save(); })), 1600); }
   // in the cage: alone he wakes to Kade outside the bars with the stone; then (either way) they leave, their flood left
   // burning over it, and the light brings the thing. It ends there.
+  g.prisoner = !!(st.inCage && !st.caged); e.noLamp = g.prisoner; /* (8.9.5, owner) in the cage he is a prisoner: no fins, cuffed, chained to a weight; the action buttons are greyed (hud.js) and nothing of his works */
   if (st.inCage && !st.caged) { g.storyScene = true; e.x = clamp(e.x, PL.cage.x - 1.2, PL.cage.x + 1.2); e.y = clamp(e.y, PL.cage.y - 1.3, PL.cage.y + 1.3); e.inSub = false;
+    { const v = Math.hypot(e.vx, e.vy), vm = 0.55; if (v > vm) { e.vx *= vm / v; e.vy *= vm / v; } /* without fins, a third of his pace */
+      const ax0 = PL.cage.x + PRISON.wx, ay0 = PL.cage.y + CAGE.bh / 2 - 0.56, fx = e.x - (e.facing || 1) * 0.25, fy = e.y + 0.62, dx = fx - ax0, dy = fy - ay0, d = Math.hypot(dx, dy); if (d > PRISON.len) { const o = (d - PRISON.len) / d, kk = Math.min(1, dt * 9); e.x -= dx * o * kk; e.y -= dy * o * kk; const vn = (e.vx * dx + e.vy * dy) / d; if (vn > 0) { e.vx -= dx / d * vn * 1.25; e.vy -= dy / d * vn * 1.25; } } } /* the chain: at its end it comes taut, eased, and throws him back a little */
     const kd = npc(g, 'kadeW', { kind: 'kade', x: PL.cage.x + 5.4, y: PL.cage.y + 0.4, face: -1, set: { hold: true } });
     const pk = npc(g, 'parkerW', { kind: 'parker', x: PL.cage.x + 7.6, y: PL.cage.y - 0.7, face: -1, set: { hold: true } }); /* (8.9.0, owner) Parker a little behind Kade. Kade cannot watch what comes; Parker can: he stays, goes up to the flood and turns it full, and only then leaves */
     g.camPan = st.cageSaid ? { x: PL.cage.x, y: PL.cage.y - 0.9 } /* (8.9.4, owner) alone in it, the view holds the cage in the middle with its flood in the picture (it followed him, and the lamps were cut off by the screen's top) */ : { x: PL.cage.x + 2.2, y: PL.cage.y + 2.9 }; /* while Kade speaks the view sits low, so the cage and the man are over the talk plate, not under it */
@@ -314,15 +317,18 @@ function person(R, g, ctx, S, Sy, ppm, t, n, amb) {
   const L = lookFor(n), was = DIVER_LOOK, still = n.hold && !n.go && !n.dry; ctx.save(); ctx.translate(S(n.x), Sy(n.y)); ctx.scale(n.face || 1, 1);
   ctx.rotate(n.dry ? -Math.PI / 2 /* (8.3.3) stood up, as the diver is on deck */ : still ? -1.32 + Math.sin(t * 0.7 + n.x) * 0.04 /* waiting: upright in the water, swaying a little */ : n.ang || 0); ctx.scale(1, L.w || 1); /* build: across the body */
   const gear = { kind: 'none', tier: 0, t, suit: L.suit || 'wet', bag: [], noTank: !!n.dry, noMask: !!n.dry, land: !!n.dry, helmet: n.dry ? null : L.helmet || null, tankLook: L.tank || null, finLook: L.fin || null }; if (n.dry) gear.walk = n.walkK || 0; /* (8.3.7) the walk's strength; its phase is n.step */
+  if (n.prisoner) { gear.noFins = true; gear.cuffed = true; }
   // (8.3.2) a hand lifted to him when he comes up (the arm up past the head, the forearm going to and fro), or both busy at something in front of them
   const stood = still || (n.dry && !(n.walkK > 0.12));
   if (stood && n.waveT > 0) { const k = Math.min(1, n.waveT / 0.3, (1.7 - Math.min(1.7, n.waveT)) / 0.3 + 0.2); gear.armPose = { upA: Math.PI - 0.5 + (0.75 - (Math.PI - 0.5)) * k, foreA: Math.PI - 0.22 + (0.35 + Math.sin(t * 7) * 0.42 - (Math.PI - 0.22)) * k }; }
   else if (stood && n.work) gear.armPose = { upA: 1.45 + Math.sin(t * 1.3 + n.x) * 0.1, foreA: 0.75 + Math.sin(t * 3.1 + n.x) * 0.3 };
   else if (n.lant) gear.armPose = { upA: n.lant.upA, foreA: n.lant.foreA }; /* (8.7.0) the hand the lantern is in */
+  if (n.prisoner) gear.armPose = { upA: Math.PI - 1.0, foreA: Math.PI - 1.96 };
   setDiverLook(L.look || null);
   try { drawEarl(ctx, (n.dry ? 1.7 : EARL_SIZE) * (L.h || 1) * ppm, n.dry ? n.step || 0 : n.kick || 0, n.hold && !n.go ? 0 : clamp((n.v || 0) / 3, 0, 1), n.lamp ? 'rgba(232,226,200,0.9)' : null, amb, gear); } catch (err) { /* a look the body cannot wear: skipped */ }
   setDiverLook(was); ctx.restore();
 }
+const PRISON = { wx: -0.5, len: 1.25 }; /* (8.9.5) the weight's place on the cage's floor (metres from its middle) and the chain's length */
 // (8.9.4, owner: "we make animals think the sub is a wall") every story boat in the water as a hull animals steer round
 // (fauna.js hullPush): [centre, half length, half height]; `far` is how far off the larger noise of a fleet clears the water.
 export function storyHulls(g) { const H = [], P = g.profile, st = P && P.story; if (!st || !g.world) return H; const PL = placesOf(g.world);
@@ -408,6 +414,15 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
     if (!front && !fall) { const cx = X(c.x), y1 = oy + (CAGE.ring - 0.17) * m, s = Math.max(1.6, m * 0.07); for (let yy = y1 - s; yy > -s * 2; yy -= s * 1.5) { const flat = ((yy / (s * 1.5)) | 0) % 2; ctx.strokeStyle = '#0c1010'; ctx.lineWidth = s * 0.5; ctx.beginPath(); if (flat) { ctx.moveTo(cx, yy - s * 0.9); ctx.lineTo(cx, yy + s * 0.9); } else ctx.ellipse(cx, yy, s * 0.56, s, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#6a6e66'; ctx.lineWidth = s * 0.24; ctx.stroke(); } }
     ctx.drawImage(im, ox, oy, im.width * k, im.height * k); };
   cageAt(false);
+  // (8.9.5, owner: "attached to a weight in the cage") the prisoner's weight on the cage's floor and the chain from its
+  // eye to the iron on his ankle: links that hang in a sag while there is slack and pull straight when he strains
+  const CL = PRISON, wAt = () => [PL.cage.x + CL.wx, PL.cage.y + CAGE.bh / 2 - 0.06];
+  if (st.inCage && !st.caged) { const [wx, wy] = wAt(), im = sea(R, propArt('clump'), wy), k = m / PROP.PPM; ctx.drawImage(im, X(wx) - im.width * k / 2, Y(wy) - im.height * k, im.width * k, im.height * k); }
+  const prisonChain = () => { const A0 = R.ankleAt; if (!A0) return; const [wx, wy] = wAt(), M = ctx.getTransform(), p0 = new DOMPoint(X(wx), Y(wy - 0.5)).matrixTransform(M), sc = Math.hypot(M.a, M.b), len = CL.len * m * sc, dx = A0[0] - p0.x, dy = A0[1] - p0.y, d = Math.hypot(dx, dy), slack = Math.max(0, len - d), sag = Math.sqrt(slack * (slack + 2 * d)) * 0.42;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const cxm = (p0.x + A0[0]) / 2, cym = (p0.y + A0[1]) / 2 + sag, s = Math.max(1.5, m * sc * 0.034), n = Math.max(6, Math.round(len / (s * 1.55)));
+    for (let i = 0; i <= n; i++) { const f = i / n, px = (1 - f) * (1 - f) * p0.x + 2 * f * (1 - f) * cxm + f * f * A0[0], py = (1 - f) * (1 - f) * p0.y + 2 * f * (1 - f) * cym + f * f * A0[1], f2 = Math.min(1, f + 0.02), tx = 2 * (1 - f2) * (cxm - p0.x) + 2 * f2 * (A0[0] - cxm), ty = 2 * (1 - f2) * (cym - p0.y) + 2 * f2 * (A0[1] - cym), an = Math.atan2(ty, tx);
+      ctx.save(); ctx.translate(px, py); ctx.rotate(an); ctx.strokeStyle = '#0a0d0d'; ctx.lineWidth = s * 0.5; ctx.beginPath(); if (i % 2) { ctx.moveTo(-s * 0.85, 0); ctx.lineTo(s * 0.85, 0); } else ctx.ellipse(0, 0, s, s * 0.56, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#737a72'; ctx.lineWidth = s * 0.22; ctx.stroke(); ctx.restore(); }
+    ctx.restore(); };
   // (8.6.0) the flood hung on the cage's chain, 3 m over it: the painted rig, then each lamp's glare and the lit water under it
   if ((st.cageT || (st.sold && st.askHow === 'kade')) && !st.cageFall && inView(PL.cage.x, PL.cage.y - 6, 30)) { const c = PL.cage, im = floodArt(), k = m / ART_PPM, fy = c.y - CAGE.top - CAGE.bh / 2 - 0.25, ox = X(c.x - FLOOD.cx), oy = Y(fy - FLOOD.cy);
     ctx.drawImage(im, ox, oy, im.width * k, im.height * k); ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -471,7 +486,7 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
   // the divers
   if (g.npcs) for (const n of g.npcs.values()) if (inView(n.x, n.y, 12)) { if (n.inside) { ctx.save(); ctx.globalAlpha = 0.78; person(R, g, ctx, S, Sy, ppm, t, n, amb); ctx.restore(); /* behind the dome's glass: a little of the room's light through them, nothing drawn round them */ } else person(R, g, ctx, S, Sy, ppm, t, n, amb); }
   { const n = g.npcs && g.npcs.get('finn'); if (n && n.hose && n.hold && !n.dry && inView(n.x, n.y, 12)) { const q = n.hose[n.hose.length - 1], q2 = n.hose[n.hose.length - 2], a = Math.atan2(Y(q2.y) - Y(q.y), X(q2.x) - X(q.x)); ctx.save(); ctx.translate(X(q.x), Y(q.y)); ctx.rotate(a); ctx.fillStyle = '#0e100f'; ctx.fillRect(-0.03 * m, -0.04 * m, 0.13 * m, 0.08 * m); ctx.fillStyle = '#5c6660'; ctx.fillRect(-0.045 * m, -0.05 * m, 0.045 * m, 0.1 * m); ctx.fillStyle = 'rgba(214,222,210,0.4)'; ctx.fillRect(-0.045 * m, -0.05 * m, 0.045 * m, 0.02 * m); ctx.restore(); } } /* (8.3.7) the hose's fitting on his cylinder, over him: a steel nut and the hose's cuff, so it is seen to be joined to him */
-  if (st.inCage && !st.caged) R.cageFront = () => cageAt(2); /* (8.9.4, owner: "the bars should be drawn overtop of the character") with him in it, the near bars wait until he has been drawn (render.js) */ else cageAt(true);
+  if (st.inCage && !st.caged) R.cageFront = () => { prisonChain(); cageAt(2); }; /* (8.9.4, owner: "the bars should be drawn overtop of the character") with him in it, the near bars wait until he has been drawn (render.js) */ else cageAt(true);
   // (8.3.3, owner: "a cool tool attached to him... sparks, just when you're welding") Finn's work on the bell's frame: he is on
   // an umbilical from the bell, and at his working spots he burns a rod against the steel. After the owner's three photographs
   // of wet welding: the stinger held close in both hands, one hard white point with a short star, sparks dropping away from it

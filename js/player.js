@@ -49,7 +49,7 @@ export class Earl {
   // the headlamp: on its own it comes on in the dark (below 200 m, or at night); L switches it
   // either way at any depth, and going down past 200 m hands it back to automatic (on)
   get lampOn() {
-    if (this.y <= 1) return false;
+    if (this.y <= 1 || this.noLamp) return false; /* (8.9.5) noLamp: a prisoner in the cage has no lamp */
     return this.lampAuto ? (this.y > 200 || this.dark) : this.lampWanted;
   }
 }

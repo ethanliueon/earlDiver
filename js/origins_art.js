@@ -379,10 +379,23 @@ export function sub7Art(mirrored) { /* mirrored: the caller draws it turned roun
 // recorder: the Listeners' box on a tripod, a hydrophone on its stalk, a red tell-tale. marker: a stake with a
 // strobe head and a strip of cloth. helm: the old copper helmet the crab lives in, on its side, crusted.
 // (8.2.2) timber: the baulk for Margaret's hut, lying in the kelp. log: Margaret's logbook, cloth-bound. boots: Ossie's, up on the crate. spanner: his, caught in the anchor chain. float: the pot's buoy.
-export const PROP = { PPM: 220, stick: [0.36, 0.8], lamp: [0.7, 0.9], recorder: [1.0, 1.3], marker: [0.8, 3.0], helm: [1.2, 1.0], timber: [2.4, 0.42], log: [0.6, 0.42], boots: [0.9, 0.56], spanner: [0.56, 0.2], float: [0.6, 0.74] };
+export const PROP = { PPM: 220, stick: [0.36, 0.8], lamp: [0.7, 0.9], recorder: [1.0, 1.3], marker: [0.8, 3.0], helm: [1.2, 1.0], timber: [2.4, 0.42], log: [0.6, 0.42], boots: [0.9, 0.56], spanner: [0.56, 0.2], float: [0.6, 0.74], clump: [0.66, 0.6] };
 export function propArt(kind) {
   const P = PROP.PPM, [w, h] = PROP[kind];
   return once('prop2' + kind, w * P, h * P, (x) => { const r = rng(kind.length * 97 + kind.charCodeAt(0)), T = tubeOf(x), mx = w * P / 2, fy = h * P - 3;
+    // (8.9.5, owner: "attached to a weight in the cage") the prisoner's weight: a cast-iron mooring clump, wider at its foot,
+    // its shoulders rounded off in the mould, the mould's seam across it, a forged eye let into its top with the first
+    // link through it; rust in a few flaked areas. No reference could be fetched from here (the picture hosts are
+    // closed): painted from the cage's own ironwork, to be redone from a photograph if the owner sends one.
+    if (kind === 'clump') { const bw = P * 0.56, bh = P * 0.36, tw = bw * 0.7, x0 = mx - bw / 2, y0 = fy - bh;
+      x.strokeStyle = '#0c1010'; x.lineWidth = P * 0.05; x.beginPath(); x.arc(mx, y0 - P * 0.03, P * 0.075, Math.PI * 0.95, Math.PI * 2.05); x.stroke(); x.strokeStyle = '#6a706a'; x.lineWidth = P * 0.026; x.stroke();
+      const body = new Path2D(); body.moveTo(x0 + 2, fy); body.lineTo(x0 + (bw - tw) / 2 - 3, y0 + bh * 0.2); body.quadraticCurveTo(x0 + (bw - tw) / 2, y0 - 1, x0 + (bw - tw) / 2 + bh * 0.22, y0); body.lineTo(mx + tw / 2 - bh * 0.2, y0 + 2); body.quadraticCurveTo(mx + tw / 2 + 2, y0 + 3, mx + tw / 2 + 4, y0 + bh * 0.24); body.lineTo(x0 + bw - 1, fy - 3); body.quadraticCurveTo(x0 + bw, fy, x0 + bw - 5, fy); body.closePath();
+      const g = x.createLinearGradient(x0, y0, x0 + bw, fy); g.addColorStop(0, '#666c66'); g.addColorStop(0.35, '#474d49'); g.addColorStop(1, '#1b1f1e'); x.fillStyle = g; x.fill(body); x.save(); x.clip(body);
+      const tg = x.createLinearGradient(0, y0, 0, y0 + bh * 0.3); tg.addColorStop(0, 'rgba(206,214,200,0.34)'); tg.addColorStop(1, 'rgba(206,214,200,0)'); x.fillStyle = tg; x.fillRect(x0, y0, bw, bh * 0.3);
+      x.strokeStyle = 'rgba(8,10,10,0.55)'; x.lineWidth = 2; x.beginPath(); x.moveTo(x0, y0 + bh * 0.56); for (let i = 1; i <= 8; i++) x.lineTo(x0 + bw * i / 8, y0 + bh * (0.56 + (r() - 0.5) * 0.05)); x.stroke(); x.strokeStyle = 'rgba(190,198,186,0.16)'; x.lineWidth = 1; x.beginPath(); x.moveTo(x0, y0 + bh * 0.56 + 2.5); x.lineTo(x0 + bw, y0 + bh * 0.58 + 2.5); x.stroke();
+      for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(6,8,8,${0.18 + r() * 0.2})`; x.beginPath(); x.ellipse(x0 + r() * bw, y0 + r() * bh, 1 + r() * 2.4, 0.8 + r() * 1.6, r() * 3, 0, 6.3); x.fill(); } /* the casting's pits */
+      rustOn(x, r, x0, y0, bw, bh, 12); const sh = x.createLinearGradient(0, fy - bh * 0.25, 0, fy); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.5)'); x.fillStyle = sh; x.fillRect(x0, fy - bh * 0.25, bw, bh * 0.25); x.restore();
+      x.strokeStyle = 'rgba(8,10,10,0.8)'; x.lineWidth = 1.6; x.stroke(body); }
     if (kind === 'lamp') { for (const s of [-1, 0.2, 1]) T(mx + s * P * 0.06, fy - P * 0.2, mx + s * P * 0.2, fy, P * 0.03); // legs
       const g = x.createLinearGradient(mx - P * 0.16, 0, mx + P * 0.16, 0); g.addColorStop(0, '#6c6648'); g.addColorStop(0.4, '#4c4832'); g.addColorStop(1, '#1c1c14'); x.fillStyle = g; x.beginPath(); x.roundRect(mx - P * 0.16, fy - P * 0.36, P * 0.32, P * 0.17, 5); x.fill(); x.save(); x.clip(); rustOn(x, r, mx - P * 0.16, fy - P * 0.36, P * 0.32, P * 0.17, 16); x.restore();
       const g2 = x.createRadialGradient(mx, fy - P * 0.5, 1, mx, fy - P * 0.5, P * 0.16); g2.addColorStop(0, '#fffbe6'); g2.addColorStop(0.5, '#ecd9a0'); g2.addColorStop(1, '#a88c50'); x.fillStyle = g2; x.beginPath(); x.roundRect(mx - P * 0.11, fy - P * 0.64, P * 0.22, P * 0.28, 8); x.fill();

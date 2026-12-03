@@ -1788,3 +1788,11 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - Asked, waiting on a go: in the cage he is a prisoner (no fins, cuffs in the net's place, camera, lamp and skills
   out, chained to a weight).
 
+## 8.9.5: the prisoner in the cage; Ellis's pair
+- Owner: "maybe in the cage the character is like no fins, action wheel locked, net slot becomes handcuffs, camera slot
+  locked, all skills locked, attached to a weight in the cage?" Proposed as bare sockets; built as greyed faces, the
+  game's own way of saying a thing cannot be used now (7.6.71: "nothing is locked, it is greyed").
+- Owner sent a new pair for Ellis (first face and ashamed) that are one man; the paper Ellis is replaced.
+- The cuffs and the weight are painted without a reference: openverse, flickr, unsplash, pexels and pixabay are all
+  closed from the session, and Wikimedia is not to be used.
+
