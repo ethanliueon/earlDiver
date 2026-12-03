@@ -161,6 +161,12 @@ until it says so. One thing at a time.
   suits text; the ornament stays in the corners as in Vampire's Fall: Origins. Missing: a matching name plate, reply
   plates (normal, danger, pressed) and the "more" mark; to ask of the tool from this picture.
 
+- **The owner's parts sheet** (images/106: the plate, name plate, reply plates normal/danger/pressed, the arrow, on a
+  transparent ground). He doubted it would work and asked whether Claude could code it instead. Claude cut it into
+  pieces (scratchpad talkkit/) and laid it on the real talk plate by stretching its edges (CSS border-image), with
+  Alegreya SC everywhere: it works (scratchpad lab/talkmock.cjs, out/talk/). Painted parts and coded assembly is the
+  way: better than either alone.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
