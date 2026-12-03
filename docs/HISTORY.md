@@ -1862,4 +1862,7 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   called the collar's look "very cheap" (a gradient rectangle and a flat oval): a redraw was proposed, not built.
 - Owner: the stuck "Your air" lesson line in test shots is an artifact of skipping the tutorial in tests: written into
   CLAUDE.md's Testing so it is ignored.
+- 8.11.2: on the chart the pins stood in a 26 px strip of sky, clipped at the top with their names cut off. The strip
+  is 62 px, the pins a third larger, home's pin carries the Margaret's name, and the station's floor label goes once its
+  pin names it.
 

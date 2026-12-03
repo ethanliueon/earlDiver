@@ -54,7 +54,7 @@ export class Chart {
     const loop = () => { if (this.el.hidden) return; this.draw(); this.raf = requestAnimationFrame(loop); }; loop();
   }
   // metres to the canvas and back: the whole width of the sea, the depth to 5,200 m
-  get geo() { const W = this.cv.width, H = this.cv.height, top = 26, bot = 8; return { W, H, X: (m) => ((m - SEA_X0) / (SEA_X1 - SEA_X0)) * W, Y: (y) => top + (y / DEPTH) * (H - top - bot), top, bot }; }
+  get geo() { const W = this.cv.width, H = this.cv.height, top = 62, bot = 8; /* (8.11.1) a strip of sky tall enough for the travel pins and their names */ return { W, H, X: (m) => ((m - SEA_X0) / (SEA_X1 - SEA_X0)) * W, Y: (y) => top + (y / DEPTH) * (H - top - bot), top, bot }; }
   toWorld(ev) {
     const r = this.cv.getBoundingClientRect(), { W, H, top, bot } = this.geo;
     const px = (ev.clientX - r.left) * (W / r.width), py = (ev.clientY - r.top) * (H / r.height);
@@ -76,7 +76,7 @@ export class Chart {
     if (!this.h.sailFound) return null;
     const r = this.cv.getBoundingClientRect(), { W, H, X, Y } = this.geo, F = this.h.sailFound();
     const px = (ev.clientX - r.left) * (W / r.width), py = (ev.clientY - r.top) * (H / r.height);
-    let best = null, bd = 24; for (const s of TRAVEL) { if (!F[s.id]) continue; const d = Math.hypot(X(s.x) - px, (Y(0) - (s.id === 'home' ? 22 : 10) - py) * 0.7); if (d < bd) { bd = d; best = s; } }
+    let best = null, bd = 24; for (const s of TRAVEL) { if (!F[s.id]) continue; const d = Math.hypot(X(s.x) - px, (Y(0) - (s.id === 'home' ? 26 : 13) - py) * 0.7); if (d < bd) { bd = d; best = s; } }
     return best;
   }
   // (8.11.0, owner) its plate: the place, Travel with its price in pearls, and when it cannot be done the reason, plainly;
@@ -151,7 +151,7 @@ export class Chart {
     x.strokeStyle = 'rgba(190,226,236,0.55)'; x.beginPath(); x.moveTo(0, Y(0)); x.lineTo(W, Y(0)); x.stroke();
     // places he knows: the Margaret, the station and Dave once found
     const label = (px, py, txt, col = 'rgba(236,230,210,0.85)') => { const w2 = x.measureText(txt).width / 2; x.fillStyle = col; x.textAlign = 'center'; x.fillText(txt, Math.max(w2 + 4, Math.min(W - w2 - 4, px)), py); x.textAlign = 'left'; };
-    { const bx = X(BOAT.x), by = Y(0); x.fillStyle = '#d8d0b8'; x.beginPath(); x.moveTo(bx - 9, by - 3); x.lineTo(bx + 9, by - 3); x.lineTo(bx + 6, by + 2); x.lineTo(bx - 6, by + 2); x.closePath(); x.fill(); x.fillRect(bx - 1, by - 11, 2, 8); label(bx, by - 40, 'the Margaret'); } /* (8.11.1) above home's pin, which stands on her mast */
+    { const bx = X(BOAT.x), by = Y(0); x.fillStyle = '#d8d0b8'; x.beginPath(); x.moveTo(bx - 9, by - 3); x.lineTo(bx + 9, by - 3); x.lineTo(bx + 6, by + 2); x.lineTo(bx - 6, by + 2); x.closePath(); x.fill(); x.fillRect(bx - 1, by - 11, 2, 8); } /* (8.11.1) her name is on home's pin, which stands on her mast */
     const site = (sx, txt) => { const py = Y(this.floorAt(sx)); x.fillStyle = '#e8d49a'; x.fillRect(X(sx) - 4, py - 7, 8, 7); label(X(sx), py - 11, txt); };
     // (4.28) the lie of the land, named on the seabed itself: the kelp under the boat, the seamount, the plain, the trench
     if (!this.landmarks) {
@@ -166,7 +166,7 @@ export class Chart {
     // a dark ink edge, half in shade, its faint shadow on the water, the place's name small above. Home's pin stands on
     // the Margaret's mast, so the boat is still seen.
     if (this.h.sailFound) { const F = this.h.sailFound(); x.save(); x.font = '600 11px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; x.textAlign = 'center';
-      for (const s of TRAVEL) { if (!F[s.id]) continue; travelPin(x, X(s.x), Y(0) - (s.id === 'home' ? 12 : 0), s.id === 'home' ? '' : s.name); }
+      for (const s of TRAVEL) { if (!F[s.id]) continue; travelPin(x, X(s.x), Y(0) - (s.id === 'home' ? 12 : 0), s.id === 'home' ? 'the Margaret' : s.name); }
       x.restore(); }
     // (8.7.0, owner's picture: a ring, four long points through it, four short between, a boss at the centre) where the main
     // story wants him next: the story's compass, inked in the chart's own bone with its north point rust, each point half in shade
@@ -176,7 +176,7 @@ export class Chart {
         for (let i = 0; i < 4; i++) point(Math.PI / 4 + i * Math.PI / 2, R * 0.6, R * 0.17, '#b9ad8c'); /* the four short ones, inside the ring */
         for (let i = 0; i < 4; i++) point(i * Math.PI / 2, R * 1.36, R * 0.24, i === 0 ? '#b0432c' : '#e6dcc0'); /* the four long ones, through it */
         x.fillStyle = ink; x.beginPath(); x.arc(0, 0, R * 0.3, 0, Math.PI * 2); x.fill(); x.fillStyle = '#e6dcc0'; x.beginPath(); x.arc(0, 0, R * 0.2, 0, Math.PI * 2); x.fill(); x.fillStyle = ink; x.beginPath(); x.arc(0, 0, R * 0.08, 0, Math.PI * 2); x.fill(); x.restore(); } }
-    if (P.stationFound) site(STATION.x, 'the station');
+    if (P.stationFound) site(STATION.x, this.h.sailFound && this.h.sailFound().station ? '' : 'the station'); /* (8.11.1) once its pin names it, not twice */
     if (P.daveVisits) site(DAVE.x, "Dave's");
     // the sub, when he is out of it; and him
     const e = g.earl;
@@ -205,11 +205,11 @@ export class Chart {
   }
 }
 
-// (8.11.1) a travel point's pin on the chart, tip at (px, py): the head about 7 px across its ring, the whole 21 px tall
+// (8.11.1) a travel point's pin on the chart, tip at (px, py): the head 17 px across, the whole 27 px tall
 function travelPin(x, px, py, name) {
-  const ink = 'rgba(30,24,16,0.92)', R = 6.6, cy = py - 14;
+  const ink = 'rgba(30,24,16,0.92)', R = 8.6, cy = py - 18.5;
   x.save();
-  x.fillStyle = 'rgba(0,0,0,0.32)'; x.beginPath(); x.ellipse(px + 1.5, py + 1, 4.2, 1.5, 0, 0, Math.PI * 2); x.fill(); // its shadow on the water
+  x.fillStyle = 'rgba(0,0,0,0.32)'; x.beginPath(); x.ellipse(px + 2, py + 1, 5.4, 1.9, 0, 0, Math.PI * 2); x.fill(); // its shadow on the water
   const body = () => { x.beginPath(); x.moveTo(px, py); x.bezierCurveTo(px - R * 0.35, cy + R * 1.25, px - R * 1.02, cy + R * 0.55, px - R, cy); x.arc(px, cy, R, Math.PI, 0); x.bezierCurveTo(px + R * 1.02, cy + R * 0.55, px + R * 0.35, cy + R * 1.25, px, py); x.closePath(); };
   body(); x.fillStyle = '#a2472e'; x.fill(); x.strokeStyle = ink; x.lineWidth = 2.2; x.stroke(); x.fillStyle = '#a2472e'; x.fill();
   x.save(); body(); x.clip(); x.fillStyle = 'rgba(30,18,10,0.32)'; x.fillRect(px, cy - R - 2, R + 3, R * 3); // the side in shade, as the compass's points
