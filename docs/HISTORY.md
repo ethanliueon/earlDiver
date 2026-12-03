@@ -1748,3 +1748,6 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   swapped because the new eyes-down picture is the calmer of her two, so it is the one she wears most.
 - The flood over the cage now starts at two thirds so that Parker turning it up is seen.
 - Still weakest: Ellis (a flat source). June's, Ellis's and Pryce's second faces are still to come.
+
+## 8.9.1: Parker in the frame at the ambush
+- He hung 17 m back and was off the screen for the whole talk; now he is behind Ellis, between the two crew.
