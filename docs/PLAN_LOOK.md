@@ -314,6 +314,20 @@ multiplayer and leaderboards (parked).
   soft top edge feathered over 10-20 m, thicker downward, much fainter), or are replaced by baked distant pictures per
   water (kelp, reef, rock) seen through haze, as in the owner's kelp reference. Part of step 5.
 
+## Round fourteen (owner): kelp, and fewer circles
+
+- **Kelp: keep its shapes; change how it sits in the water** (owner, three references). What the references show: the
+  near kelp warm olive and gold, lit through from behind, the light catching its edges and its float bladders; the far
+  kelp only blue silhouettes, fading into the water layer by layer; light coming down through the canopy in shafts.
+  Proposal: the kelp drawn in two or three depths (near warm and lit through, far hazed blue), shafts through the
+  canopy. Part of step 5.
+- **Fewer circles** (owner: the joystick, the radar, the action arc are all circles; irregular shapes, an oval joystick).
+  Claude: the radar stays round (it must read as a radar); the joystick's working area should stay round (the thumb
+  moves in every direction the same; an oval would feel uneven) but its look can change completely (a worn, slightly
+  uneven rim in the plate's metal, notches, not a thin perfect line). The real fix is fewer separate round things: join
+  the depth figure and the radar on one plate in the talk plate's family; the main action stays one big round
+  porthole; the other buttons could take the reply plate's shape. To mock up within step 10 (the controls).
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
