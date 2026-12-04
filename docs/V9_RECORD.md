@@ -343,3 +343,4 @@ choppy"; "I run the Station, for my sins" made no sense.)
 | owner_980_3, owner_980_4 | the owner's generated ornament parts (corner, edge, coral) and water-damaged parchment, two versions |
 | owner_981_1 | the owner's generated kit, steel version (calmer than owner_980_2) |
 | owner_981_2 | the owner's generated kit, organic version (encrusted stone or driftwood, coral, shells, kelp; wavy plates) |
+| owner_982_1 | the owner's generated kit, overgrown version (algae-mottled steel, everything greened) |
