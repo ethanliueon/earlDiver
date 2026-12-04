@@ -3,6 +3,14 @@
 The reasoning and every turn of the conversation are in docs/PLAN_LOOK.md. This is the plan itself. One step at a time,
 each built, tested at 844 x 390 and 667 x 375, shown and pushed before the next. Nothing starts without the owner's go.
 
+## The rule above every step (owner)
+
+**The structure is right: nothing moves.** Every panel, button, tab and figure keeps its place, size and layout. Version 9
+changes how things look, never where they are: olive steel becomes the talk plate's design (deep blue-black board,
+warm grey worn metal, bone words), gradients are replaced by painted, solid-looking surfaces, the details are improved.
+No mock-ups of the dark pass: it is the talk plate's design applied in place. The tank room is kept as it is laid out:
+each thing in it made more solid and real-looking, its gradients removed, its colours moved to the new palette.
+
 ## The design, for every step
 
 - **Palette**: warm grey worn metal (the talk plate's frame), deep blue-black boards (the talk plate's board), bone for
@@ -48,8 +56,8 @@ each built, tested at 844 x 390 and 667 x 375, shown and pushed before the next.
 7. **The dark pass on every panel**: the bag and locker, item cards, the quest log, settings, pause, the daily gift and
    events, the chest reveal's frame, confirm questions, toasts, death, revive and Rebirth, the character creator, the
    aquarium, the Sell door, loading and title screens. The chart's frame, and its inside an engraved chart. The journal
-   stays the one paper book, in a dark cover. The close mark a small forged cross in the frame's corner. A mock-up on
-   three screens first.
+   stays the one paper book, in a dark cover. The close mark a small forged cross in the frame's corner. No mock-up:
+   applied in place, nothing moved.
 8. **The shops.**
    - The websites: the same bones (header, categories, wide rows, item card, cart, sell tab), different faces (colours,
      header with the seller's name and face, voice, signature details), all inside one old computer's frame. Bayside
@@ -60,7 +68,8 @@ each built, tested at 844 x 390 and 667 x 375, shown and pushed before the next.
 9. **Old coins as the pity system**: a few from every chest; the Old One's things laid out in its cave, tapped to
    observe, given for coins; never a shop.
 10. **The pearl store** in the dark look, its items as wide rows.
-11. **The tank room and the chamber room** brought up to the new detail.
+11. **The tank room and the chamber room**: kept as laid out; each thing made more solid and real-looking, gradients
+    removed, colours moved to the new palette.
 12. **The owner's rewritten lines**, put back by their references whenever they come.
 
 ## Later, not planned yet
