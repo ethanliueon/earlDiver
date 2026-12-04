@@ -298,6 +298,16 @@ replies turn red too (VFO's are all red; ours are grey with red only for what ca
 - The tank room: "the lighting from the tank looks a bit awkward... make it look a bit murky." (Found: the tank's water
   is lit by sunbeams, which a tank inside a submarine cannot have.)
 
+## 18. Selling, throwing away, the shops as people (owner)
+
+- Gear is sold only in a shop; the bag can only throw a thing away (a bin). Fish stay at the Sell door.
+- **Confirmation only for exotic and above**, for selling and for throwing away (owner: "it should definitely be rarity
+  specific... exotic and above"); nothing below asks.
+- The cabin's computer is decoration; things are bought from the people themselves (Margaret at her hut under the boat,
+  Finn at the landing, Dave at his Haul), a Trade reply on the talk plate opening one shop screen in the kit with their
+  bust. Open: what happens to Bayside when the bad ending takes Margaret; the tutorial's buying lesson moves to her.
+- **The owner designs the parchment** (water-damaged, as VFO's quest note).
+
 ---
 
 ## Order (once the owner says go)
