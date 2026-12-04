@@ -278,6 +278,9 @@ replies turn red too (VFO's are all red; ours are grey with red only for what ca
   is not play (bag, journal, Log, chart, shop, events, settings as its tabs, opened from the portrait), so the left
   column goes and the HUD keeps only the plate, the depth and radar, and the two thumbs' places; the stick invisible
   until a thumb lands (now it waits under the portrait), on the left half, with the HUD's places as plain dead zones.
+- Owner, after: the HUD follows **The Wolf** (an action game needing its buttons), so **the drop-down menu stays** ("that
+  is how players interact with it"); not everything into the portrait. The trouble is that "everything is just a circle
+  or a square... it needs more detail." Same font with a few sizes; long dialogue may take a plainer face (to decide).
 
 ---
 
