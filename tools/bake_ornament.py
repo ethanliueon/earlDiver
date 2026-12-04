@@ -19,11 +19,11 @@ from scipy import ndimage
 OUT = 'assets/ui/orn/'
 SS = 2                                   # drawn at twice the size, then brought down
 rng = np.random.default_rng(97)
-STEEL, ROPE, BARN, BARNIN, ROOT, CORAL, BOSS, RIVET, RED, GREY = range(1, 11)
-COL = {STEEL: (0.25, 0.245, 0.235), ROPE: (0.22, 0.17, 0.12), BARN: (0.47, 0.46, 0.42), BARNIN: (0.17, 0.16, 0.15),
-       ROOT: (0.22, 0.17, 0.11), CORAL: (0.6, 0.54, 0.52), BOSS: (0.22, 0.215, 0.205), RIVET: (0.34, 0.33, 0.31),
-       RED: (0.20, 0.045, 0.042), GREY: (0.15, 0.15, 0.155)}
-SPEC = {STEEL: 0.22, BOSS: 0.2, RIVET: 0.35, RED: 0.08, GREY: 0.08, BARN: 0.05, CORAL: 0.06, ROPE: 0.02, ROOT: 0.06, BARNIN: 0.0}
+STEEL, ROPE, BARN, BARNIN, ROOT, CORAL, BOSS, RIVET, RED, GREY, WELL = range(1, 12)
+COL = {STEEL: (0.46, 0.44, 0.41), ROPE: (0.22, 0.17, 0.12), BARN: (0.47, 0.46, 0.42), BARNIN: (0.17, 0.16, 0.15),
+       ROOT: (0.22, 0.17, 0.11), CORAL: (0.6, 0.54, 0.52), BOSS: (0.40, 0.385, 0.36), RIVET: (0.52, 0.50, 0.47),
+       RED: (0.20, 0.045, 0.042), GREY: (0.15, 0.15, 0.155), WELL: (0.05, 0.06, 0.08)}
+SPEC = {STEEL: 0.22, BOSS: 0.2, RIVET: 0.35, RED: 0.08, GREY: 0.08, WELL: 0.0, BARN: 0.05, CORAL: 0.06, ROPE: 0.02, ROOT: 0.06, BARNIN: 0.0}
 
 
 class Piece:
@@ -59,6 +59,20 @@ class Piece:
         # (the board's own light: brighter toward its middle, as VFO's red plates are)
         cxn, cyn = np.abs(self.xx - cx) / (hx + 1), np.abs(self.yy - cy) / (hy + 1)
         self.glow = getattr(self, 'glow', np.zeros_like(self.h)); self.glow[inside] = np.clip(1 - np.maximum(cxn, cyn * 0.9) ** 2, 0, 1)[inside]
+
+    def shape(self, mask, hgt=8, bevel=5, mat=STEEL, glow=False, over=False):
+        """any outline (a boolean mask at piece pixels x SS), raised with a bevel of its own"""
+        d = ndimage.distance_transform_edt(mask)
+        prof = hgt * SS * np.clip(d / (bevel * SS), 0, 1) ** 0.8
+        win = mask & ((prof >= self.h) | over); self.h[win] = prof[win]; self.m[win] = mat
+        if glow:
+            self.glow = getattr(self, 'glow', np.zeros_like(self.h))
+            g = np.clip(d / (d.max() + 1e-6), 0, 1); self.glow[mask] = np.maximum(self.glow[mask], g[mask])
+
+    def poly(self, pts):
+        from PIL import ImageDraw
+        im = Image.new('L', (self.W, self.H), 0); ImageDraw.Draw(im).polygon([(x * SS, y * SS) for x, y in pts], fill=255)
+        return np.asarray(im) > 127
 
     # --- what lies on top (it adds to the height under it, so it rides over what is there) ---
     def stack(self, prof, mat, thr=0.15):
@@ -193,6 +207,7 @@ class Piece:
         if hasattr(self, 'glow'):
             gl = self.glow * (self.m == RED); lit = lit + np.array([0.26, 0.035, 0.03]) * gl[..., None] ** 1.5
             gg = self.glow * (self.m == GREY); lit = lit + np.array([0.06, 0.06, 0.065]) * gg[..., None] ** 1.5
+            gw = self.glow * (self.m == WELL); lit = lit + np.array([0.13, 0.135, 0.15]) * gw[..., None] ** 2.2
         a = np.clip(self.h / (0.6 * SS), 0, 1)
         img = np.dstack([np.clip(lit, 0, 1), a])
         im = Image.fromarray((img * 255).astype(np.uint8), 'RGBA')
@@ -205,15 +220,19 @@ def corner(size, coral=False, seed=1):
     s = size; P = Piece(s, s); bw = s * 0.095; o = s * 0.3   # (room outside the frame for what grows off it)
     P.bar(o, o, s, o + bw, hgt=9); P.bar(o, o, o + bw, s, hgt=9)
     bc = o + bw / 2; P.boss(bc, bc, bw * 1.5, hgt=11)
-    big = s > 140
-    P.lash(s * 0.8, bc, bw * 1.2, 0, turns=3, r=max(1.5, s * 0.011))
-    P.lash(bc, s * 0.8, bw * 1.2, 0, turns=3, r=max(1.5, s * 0.011), vertical=True)
+    big, small = s > 200, s < 120
+    if not small:
+        P.lash(s * 0.8, bc, bw * 1.2, 0, turns=3, r=max(1.5, s * 0.011))
+        P.lash(bc, s * 0.8, bw * 1.2, 0, turns=3, r=max(1.5, s * 0.011), vertical=True)
     if coral: P.coral(bc - bw * 0.4, bc - bw * 0.4, np.radians(225), s * 0.3, seed=seed + 5)
-    P.holdfast(bc + bw * 0.5, bc + bw * 0.5, s * (0.2 if big else 0.18), spread=(-20, 110), n=11 if big else 6,
-               r0=max(1.4, s * 0.016), seed=seed)
+    if big:
+        P.holdfast(bc + bw * 0.5, bc + bw * 0.5, s * 0.2, spread=(-20, 110), n=11, r0=max(1.4, s * 0.016), seed=seed)
+    elif not small:   # bold and few, so it reads when small
+        P.holdfast(bc + bw * 0.5, bc + bw * 0.5, s * 0.17, spread=(-5, 95), n=4, r0=s * 0.03, seed=seed)
     g = np.random.default_rng(seed + 11)
-    for (fx, fy, fr) in ((0.36, 0.0, 0.045), (0.42, 0.012, 0.03), (0.465, -0.01, 0.02), (0.0, 0.38, 0.04), (0.012, 0.44, 0.026)):
-        if not big and fr < 0.03: continue
+    cl = ((0.36, 0.0, 0.045), (0.42, 0.012, 0.03), (0.465, -0.01, 0.02), (0.0, 0.38, 0.04), (0.012, 0.44, 0.026)) if big else \
+         ((0.36, 0.0, 0.06), (0.43, 0.01, 0.04)) if not small else ((0.3, 0.0, 0.07),)
+    for (fx, fy, fr) in cl:
         P.barnacle(o + s * fx + bw * 0.5 + g.normal(0, 0.6), o + s * fy + bw * 0.5 + g.normal(0, 0.6), s * fr)
     return P.render()
 
@@ -270,12 +289,65 @@ def slot(s=160):
     return P.render()
 
 
+def divider(L=512, Hh=64):
+    """an inner line across a card, its ends finished with a small boss and a barnacle (VFO's ornamented divider)"""
+    P = Piece(L, Hh); bw = 14; y0 = (Hh - bw) / 2
+    P.bar(18, y0, L - 18, y0 + bw, hgt=6)
+    for x in (22, L - 22): P.boss(x, Hh / 2, 13, hgt=9)
+    P.barnacle(46, Hh / 2 - 4, 6); P.barnacle(L - 50, Hh / 2 + 3, 5)
+    return P.render()
+
+
+def tabtop(w=360, h=96, mat=RED):
+    """a tab standing on a panel's top edge (or hanging under a divider when flipped): sloped sides, a rim"""
+    P = Piece(w, h); outer = P.poly([(26, 6), (w - 26, 6), (w - 4, h - 2), (4, h - 2)])
+    P.shape(outer, hgt=9, bevel=7, mat=STEEL)
+    inner = P.poly([(34, 15), (w - 34, 15), (w - 16, h - 2), (16, h - 2)])
+    P.shape(inner, hgt=6, bevel=3, mat=mat, glow=True, over=True)
+    return P.render()
+
+
+def pressed(w=480, h=128, mat=RED):
+    """the same plate pressed: sunk, its light gone flatter"""
+    P = Piece(w, h); P.plate(4, 6, w - 4, h - 6, hgt=4, mat=mat, rim=STEEL, rw=8, r=12)
+    P.glow = getattr(P, 'glow', np.zeros_like(P.h)) * 0.45
+    return P.render()
+
+
+def well(s=240):
+    """an item's tile: a sunken dark well in a thin rim, lit softly from within so the thing in it reads"""
+    P = Piece(s, int(s * 1.0)); P.plate(4, 4, s - 4, s - 4, hgt=4, mat=WELL, rim=GREY, rw=4, r=5)   # a darker, thinner rim than a panel's: the thing in it leads
+    X0, Y0 = 4 * SS, 4 * SS; d = np.hypot((P.xx - P.W / 2) / (P.W * 0.42), (P.yy - P.H * 0.45) / (P.H * 0.42))
+    P.glow = np.clip(1 - d, 0, 1) * (P.m == WELL)
+    return P.render()
+
+
+def moneybox(w=480, h=104):
+    P = Piece(w, h); P.plate(4, 4, w - 4, h - 4, hgt=6, mat=WELL, rim=STEEL, rw=6, r=4)
+    for x, y in ((14, 14), (w - 14, 14), (14, h - 14), (w - 14, h - 14)): P.rivet(x, y, 4)
+    return P.render()
+
+
+def closeplate(s=128):
+    """the close mark on its own small square steel plate (as VFO's), the crossed bars lashed"""
+    P = Piece(s, s); P.plate(4, 4, s - 4, s - 4, hgt=6, mat=WELL, rim=STEEL, rw=7, r=6); c = s / 2
+    for sgn in (1, -1):
+        pts = [(c - s * 0.26, c - sgn * s * 0.26), (c + s * 0.26, c + sgn * s * 0.26)]
+        P.tube(np.linspace(pts[0], pts[1], 12), s * 0.06, s * 0.06, STEEL)
+    for k in range(3):
+        off = (k - 1) * 5.6
+        P.tube(np.linspace((c - 11 + off, c - 11 - off * 0.2), (c + 11 + off, c + 11 - off * 0.2), 6), 2.8, 2.8, ROPE, twist=7)
+    return P.render()
+
+
 if __name__ == '__main__':
     import os; os.makedirs(OUT, exist_ok=True)
     parts = {
         'corner_l': corner(256, seed=1), 'corner_m': corner(160, seed=2), 'corner_s': corner(96, seed=3),
         'corner_leg': corner(256, coral=True, seed=4), 'edge': edge(), 'joint': joint(), 'tab': tab(),
         'btn_red': button(mat=RED), 'btn_grey': button(mat=GREY), 'close': close(), 'slot': slot(),
+        'btn_red_down': pressed(mat=RED), 'btn_grey_down': pressed(mat=GREY), 'divider': divider(), 'tab_red': tabtop(mat=RED),
+        'tab_grey': tabtop(mat=GREY), 'well': well(), 'money': moneybox(), 'closeplate': closeplate(),
     }
     for k, im in parts.items(): im.save(OUT + k + '.png', optimize=True)
     print('baked', ', '.join(parts))

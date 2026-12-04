@@ -289,3 +289,4 @@ choppy"; "I run the Station, for my sins" made no sense.)
 | owner_vfo_1-16 | Vampire's Fall: Origins from a new account: title, credits, creator, intro, village, dialogue, shop, item detail, inventory, fight, victory, quests |
 | owner_vfo_17-23 | VFO: a merchant's grid and item detail, a worn item's card (Superior Mythic), quests, the town HUD |
 | mine_ornament_* | Claude's first ornament sheet, its corners up close, and a card built from it |
+| mine_style_* | Claude's style sheet (the kit's parts, type, colours) and two mocks built only from it: Margaret's Hut's shop, an item card |
