@@ -306,6 +306,14 @@ multiplayer and leaderboards (parked).
   after a death or when he is marked, storm for the story's bad moments (Ossie, the ambush, the fleet and the cage),
   clearing again after. Made in advance, eased in and out, never random.
 
+- **The abrupt colour patches in the shallows** (owner's circled shot at 70 m, and the kelp): found. render.js
+  drawFar paints two "far seabed" layers (since the early versions): the seabed's outline raised 30 m and 70 m, each
+  filled with one flat water colour at 35-45 %, with a hard edge. Where an outline crosses the screen the water jumps
+  from turquoise to navy; in the kelp, where the seabed is shallow, it covers nearly the whole screen in flat navy
+  (switched off in a test, the water there is the clear gradient). Proposal: the far layers become haze, not shapes (a
+  soft top edge feathered over 10-20 m, thicker downward, much fainter), or are replaced by baked distant pictures per
+  water (kelp, reef, rock) seen through haze, as in the owner's kelp reference. Part of step 5.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
