@@ -1,0 +1,74 @@
+# Version 9: the look (the plan, agreed with the owner after 8.11.2)
+
+The reasoning and every turn of the conversation are in docs/PLAN_LOOK.md. This is the plan itself. One step at a time,
+each built, tested at 844 x 390 and 667 x 375, shown and pushed before the next. Nothing starts without the owner's go.
+
+## The design, for every step
+
+- **Palette**: warm grey worn metal (the talk plate's frame), deep blue-black boards (the talk plate's board), bone for
+  words. Teal only as a faint cast in shadows, never a colour of its own. Olive and brass are retired. Red only for
+  danger and what cannot be undone. Rarity colours re-mixed as dusky pigments (a greyed violet, a burnt orange), never
+  screen colours.
+- **One face**: Alegreya SC for every word, dialogue included, the depth figure too (same size as now).
+- **One kit**: the owner's painted parts (the talk plate, its name plate, its reply plates normal, danger and pressed,
+  its arrow), toned, cut and assembled in code. Panels are a family of it, not one copy: the heavy frame for big panels,
+  lighter ones for small notices and questions.
+- **Shapes**: the controls keep their places and sizes; their outlines carry thin, deep slots machined into the rim
+  (The Wolf's attack button), bigger on bigger coins; the joystick has four wide shallow bites at the diagonals.
+- **Plain words** wherever a player acts: Buy, Sell, Upgrade.
+- **Nothing generated-looking**: no gradient standing in for an object, no plain circle or box left as it was drawn,
+  no part that does not match its neighbours.
+
+## The steps
+
+1. **9.0.0, the talk plate and the face.** The owner's parts toned (see-through board, quieter middle, softened metal),
+   deep blue-black; the name plate grows with the name; the reply plates hang lower; edges repeat rather than stretch;
+   room at the screen's foot; the danger plate for red replies. Alegreya SC on every word in the game, every screen
+   checked for text that no longer fits.
+2. **The Station's docking collar**, painted from real photographs (an escape trunk, a rescue sub's mating hatch, the
+   Aquarius base's entrance), its lamp a caged lamp head.
+3. **The radar**: the same radar, its rim in the warm grey metal with engraved ticks, its lines a dull green, its face a
+   little see-through; the thing's red dot unchanged.
+4. **The audit**, changing nothing: every screen looked at, every inconsistency listed with a screenshot, ranked by
+   what a stranger sees first (gradients, default shapes, the old font, clashing layouts or colours, still places,
+   icons, the tank room and the chamber room).
+5. **The world.**
+   - The far seabed layers become haze (soft, fading with distance), no more flat colour blocks.
+   - Kelp drawn at two or three depths: near warm and lit from behind, far hazed into blue; light shafts through the
+     canopy (shapes unchanged).
+   - The shallow water's colour toward the references' blues and greens, with depth haze and light shafts; not murky.
+   - The sky: a few prepared skies (fair with cumulus, overcast, storm, dusk) painted from the owner's references,
+     with the sea's surface to match, chosen by the story (overcast after a death or when marked, storms for the bad
+     moments), crossfaded slowly, never random.
+6. **The dark pass on every panel**: the bag and locker, item cards, the quest log, settings, pause, the daily gift and
+   events, the chest reveal's frame, confirm questions, toasts, death, revive and Rebirth, the character creator, the
+   aquarium, the Sell door, loading and title screens. The chart's frame, and its inside an engraved chart. The journal
+   stays the one paper book, in a dark cover. The close mark a small forged cross in the frame's corner. A mock-up on
+   three screens first.
+7. **The controls.** Each coin's painter redrawn: a simpler, darker rim in the warm grey metal with its slots machined
+   in (light on one wall, shadow on the other), sized by the coin; the joystick's ring with its four bites and a slim
+   warm-grey knob; empty skill slots bare sockets; the icons given one style. One button done first (the net) to judge.
+8. **The shops.**
+   - The websites: the same bones (header, categories, wide rows, item card, cart, sell tab), different faces (colours,
+     header with the seller's name and face, voice, signature details), all inside one old computer's frame. Bayside
+     with Margaret at the cabin's computer; Station Stores, cold and official; Dave's Haul, home-made. Mock-ups first.
+   - The shipyard as a place: the next sub he can buy hangs at the yard on its own winch line; tapped, a card with its
+     figures and Buy, or where it is unlocked, or "To be discovered" with a question mark if its area is not reached;
+     tapping the yard shows his current sub to upgrade, and his other subs to switch to.
+9. **Old coins as the pity system**: a few from every chest; the Old One's things laid out in its cave, tapped to
+   observe, given for coins; never a shop.
+10. **The pearl store** in the dark look, its items as wide rows.
+11. **The tank room and the chamber room** brought up to the new detail.
+12. **The owner's rewritten lines**, put back by their references whenever they come.
+
+## Later, not planned yet
+
+Landmarks (ruins, a sunken temple tied to the hearstone and the Old One); small prepared motion in still places
+(gulls, rigging, smoke, kelp, vents, silt, far schools); the painted title and the Hatchetfish logo lettered by hand;
+music; a leaderboard (multiplayer parked).
+
+## Open decisions
+
+- Whether the cave's animal-for-cash trade and the Reliquary chests go (Claude: yes).
+- Whose face is on Station Stores (Kade, or a quartermaster without a portrait yet).
+- Whether the controls move earlier in the order (they are on screen all the time).
