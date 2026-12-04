@@ -1,5 +1,5 @@
-# (9.7.0) The style sheet and two mock screens (docs/v9_record/mine_style_*), built only from assets/ui/orn (tools/bake_ornament.py)
-# and the game's own item pictures (dumped by the scratchpad's lab/itemsdump.cjs). Paths point at a scratchpad: a tool for mock-ups, not the game.
+# (9.7.0) The style sheet and two mock screens (docs/v9_record/mine_style_*), built only from tools/bake_ornament.py's pieces and
+# baked frames, and the game's own item pictures (dumped by the scratchpad's lab/itemsdump.cjs). Paths point at a scratchpad.
 # the style sheet and two mock screens, built only from assets/ui/orn and the game's own pictures
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import json
@@ -8,7 +8,7 @@ D='/home/user/earldiver/assets/ui/orn/'
 SC=lambda sz,w='': ImageFont.truetype(S+('alegsc%s.ttf'%w if w else 'alegsc.ttf'), sz)
 TX=lambda sz: ImageFont.truetype(S+'fonts/Alegreya[wght].ttf', sz)
 L=lambda n: Image.open(D+n+'.png').convert('RGBA')
-RAR={'common':(201,205,196),'uncommon':(138,174,124),'rare':(111,156,200),'exotic':(169,135,198),'legendary':(207,138,74)}
+RAR={'common':(186,188,184),'uncommon':(128,176,112),'rare':(178,48,44),'exotic':(169,135,198),'legendary':(126,192,236),'mythical':(58,92,186)}
 BONE=(226,218,200); DIM=(160,154,140); BOARD=(12,16,24)
 items={x['id']:x for x in json.load(open(S+'items/items.json'))}
 pic=lambda i: Image.open(S+'items/%s.png'%i).convert('RGBA')
@@ -21,34 +21,14 @@ def spaced(d, xy, t, f, fill, sp=0.06, anchor='l'):
     for c in t: d.text((x,y),c,font=f,fill=fill); x+=d.textlength(c,font=f)+sp*f.size
     return w
 
-def panel(bg, x0,y0,x1,y1, corner='corner_m', K=0.5, board=BOARD, legendary=False):
-    """a framed panel: board, edges tiled between the corners, corners (flipped) on top"""
+import sys; sys.path.insert(0,'/home/user/earldiver/tools'); import bake_ornament as B
+_FR={}
+def panel(bg, x0,y0,x1,y1, corner='corner_m', K=0.5, board=BOARD, legendary=False, size='m', seed=3):
+    """a panel: its board, and its whole frame baked as one piece at its own size (tools/bake_ornament.py panel_frame)"""
     d=ImageDraw.Draw(bg); d.rectangle([x0,y0,x1,y1],fill=board+(250,))
-    c=L(corner); s=c.width; o=0.3*s; bwp=0.095*s; c=sc_(c,K); bwS=bwp*K
-    e=L('edge'); Ke=K*bwp/(256*0.095); e=sc_(e,Ke)
-    off=(o+bwp/2)*K; cx0=x0+bwS/2-off; cy0=y0+bwS/2-off; cs=c.width
-    # edges
-    yt, yb, xl, xr = y0+bwS/2, y1-bwS/2, x0+bwS/2, x1-bwS/2
-    a0=cx0+cs-4; a1=(x1-bwS/2+off)-cs+4
-    x=a0
-    while a1-x>=1:
-        w=int(min(e.width,a1-x)); 
-        for yy,flip in ((yt,False),(yb,True)):
-            im=e.crop((0,0,w,e.height)); im=im.transpose(Image.FLIP_TOP_BOTTOM) if flip else im
-            bg.alpha_composite(im,(int(x),int(yy-e.height/2)))
-        x+=w
-    ev=e.rotate(90,expand=True); b0=cy0+cs-4; b1=(y1-bwS/2+off)-cs+4; y=b0
-    while b1-y>=1:
-        h=int(min(ev.height,b1-y))
-        for xx,flip in ((xl,False),(xr,True)):
-            im=ev.crop((0,0,ev.width,h)); im=im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im
-            bg.alpha_composite(im,(int(xx-ev.width/2),int(y)))
-        y+=h
-    leg=sc_(L('corner_leg'),K*L(corner).width/L('corner_leg').width) if legendary else c
-    bg.alpha_composite(leg,(int(cx0),int(cy0)))
-    bg.alpha_composite(c.transpose(Image.FLIP_LEFT_RIGHT),(int(x1-bwS/2+off-cs),int(cy0)))
-    bg.alpha_composite(c.transpose(Image.FLIP_TOP_BOTTOM),(int(cx0),int(y1-bwS/2+off-cs)))
-    bg.alpha_composite((leg if legendary else c).transpose(Image.ROTATE_180),(int(x1-bwS/2+off-cs),int(y1-bwS/2+off-cs)))
+    M={'s':30,'m':60,'l':80}[size]; key=(x1-x0,y1-y0,size,legendary,seed)
+    if key not in _FR: _FR[key]=B.panel_frame(x1-x0+2*M, y1-y0+2*M, size, legendary, seed)
+    bg.alpha_composite(_FR[key],(x0-M,y0-M))
 
 def plate(bg, name, x,y,w,h, text=None, f=None, col=BONE):
     im=L(name).resize((w,h),Image.LANCZOS); bg.alpha_composite(im,(x,y))   # whole, never sliced: its light runs across it
@@ -80,19 +60,19 @@ def shop():
     # the title tab: the shop's own name
     plate(bg,'btn_grey',(gx0+gx1)//2-200,4,400,56,"MARGARET'S HUT",SC(30,'700'))
     # wells: 3 across, 2 rows
-    ids=['rubber','reeffin','oarcrest','dry','rebreather','oldskin']; ww,wh=226,232; sx=gx0+44; sy=gy0+40
+    ids=['rubber','reeffin','oarcrest','dry','rebreather','oldskin']; ww,wh=200,204; sx=gx0+(gx1-gx0-3*200-2*30)//2; sy=gy0+52
     for k,i in enumerate(ids):
-        it=items[i]; x=sx+(k%3)*(ww+14); y=sy+(k//3)*(wh+14)
+        it=items[i]; x=sx+(k%3)*(ww+30); y=sy+(k//3)*(wh+34)
         bg.alpha_composite(sc_(L('well'),ww/240),(x,y))
-        p=fitpic(pic(i),ww-50,wh-90); bg.alpha_composite(p,(x+ww//2-p.width//2,y+wh//2-p.height//2+4))
+        p=fitpic(pic(i),ww-40,wh-80); bg.alpha_composite(p,(x+ww//2-p.width//2,y+wh//2-p.height//2-6))
         if it['rarity'] not in ('common',):
             n=it['name'] if len(it['name'])<20 else it['name'][:18]+'…'
-            spaced(d,(x+ww/2,y+12),n.upper(),SC(19,'700'),RAR[it['rarity']],0.05,'c')
+            spaced(d,(x+ww/2,y-26),n.upper(),SC(18,'700'),RAR[it['rarity']],0.05,'c')
         pr='$'+f"{it['price']:,}"
-        spaced(d,(x+ww-16,y+wh-44),pr,SC(26,'700'),(214,206,186),0.02,'r')
+        spaced(d,(x+ww-14,y+wh-40),pr,SC(24,'700'),(214,206,186),0.02,'r')
         if k==2: sel=(x,y)
     # the detail panel
-    dx0,dy0,dx1,dy1=1130,40,1650,740
+    dx0,dy0,dx1,dy1=1136,62,1640,742
     it=items['oarcrest']; panel(bg,dx0,dy0,dx1,dy1,'corner_m',0.62,legendary=True)
     spaced(d,((dx0+dx1)/2,dy0+30),it['name'].upper(),SC(34,'700'),RAR['legendary'],0.06,'c')
     f=SC(22); a='LEGENDARY'; b=' FINS'; wa=d.textlength(a,font=f); wb=d.textlength(b,font=f); x=(dx0+dx1)/2-(wa+wb)/2
@@ -125,7 +105,7 @@ def card():
         if tmp.textlength(t,font=ft)>x1-x0-90: lines.append(line); line=w_
         else: line=t
     lines.append(line)
-    y0=14; ty=y0+420; y1=ty+len(lines)*30+118
+    y0=34; ty=y0+420; y1=ty+len(lines)*30+100
     panel(bg,x0,y0,x1,y1,'corner_m',0.62); d=ImageDraw.Draw(bg)
     f=SC(30,'700')
     spaced(d,((x0+x1)/2,y0+28),'CLEARANCE DIVER’S',f,RAR['exotic'],0.05,'c'); spaced(d,((x0+x1)/2,y0+64),'REBREATHER SUIT',f,RAR['exotic'],0.05,'c')
@@ -143,16 +123,16 @@ def card():
 
 # ------------------------------------------------------------- the sheet
 def sheet():
-    W,H=1800,1500; bg=Image.new('RGBA',(W,H),(9,12,18,255)); d=ImageDraw.Draw(bg)
+    W,H=1800,1700; bg=Image.new('RGBA',(W,H),(9,12,18,255)); d=ImageDraw.Draw(bg)
     def head(t,y): spaced(d,(40,y),t,SC(30,'700'),BONE,0.12); d.line([(40,y+44),(W-40,y+44)],fill=(60,62,66),width=2)
     def lab(t,x,y): spaced(d,(x,y),t,SC(18),DIM,0.08)
     spaced(d,(40,26),'HATCHETFISH  ·  THE KIT',SC(40,'800'),BONE,0.14); d.text((40,82),'Every panel, card and shop is built only from these parts.',font=TX(24),fill=DIM)
     y=140; head('FRAME AND CORNERS',y); y+=64; x=40
-    for n,lbl,k in (('corner_s','small: slots, chips',1),('corner_m','medium: cards',1),('corner_l','large: rooms',1),('corner_leg','legendary',1)):
-        im=L(n); bg.alpha_composite(im,(x,y)); lab(lbl,x,y+im.height+6); x+=im.width+40
-    e=L('edge'); bg.alpha_composite(e,(x,y+40)); lab('edge (repeats)',x,y+110); 
-    y+=300; head('JOINTS AND TABS',y); y+=64; x=40
-    for n,lbl in (('divider','divider'),('joint','joint'),('tab_red','tab, chosen'),('tab_grey','tab')):
+    for sz,lbl,w_,h_,leg in (('s','small: slots, chips',150,150,False),('m','medium: cards',300,240,False),('l','large: rooms',380,300,False),('m','legendary',300,240,True)):
+        M={'s':30,'m':60,'l':80}[sz]; im=B.panel_frame(w_+2*M,h_+2*M,sz,leg,7)
+        d.rectangle([x+M,y+M-40,x+M+w_,y+M+h_-40],fill=BOARD); bg.alpha_composite(im,(x,y-40)); lab(lbl,x+M,y+M+h_+M-30); x+=w_+2*M-20
+    y+=440; head('JOINTS AND TABS',y); y+=64; x=40
+    for n,lbl in (('divider','divider'),('tab_red','tab, chosen'),('tab_grey','tab')):
         im=L(n); bg.alpha_composite(im,(x,y)); lab(lbl,x,y+im.height+6); x+=im.width+36
     y+=170; head('BUTTONS AND WELLS',y); y+=64; x=40
     for n,lbl,k in (('btn_red','action',0.6),('btn_red_down','pressed',0.6),('btn_grey','plain',0.6),('btn_grey_down','pressed',0.6)):
@@ -169,8 +149,8 @@ def sheet():
     for nm,c in (('board',BOARD),('frame',(117,112,104)),('blood red',(70,14,13)),('plain',(38,38,40)),('bone',BONE),('living light',(110,170,210))):
         d.rectangle([x,y,x+90,y+70],fill=c,outline=(70,72,76)); lab(nm,x,y+78); x+=108
     x=1100
-    for r in ('common','uncommon','rare','exotic','legendary'):
-        d.rectangle([x,y+120,x+90,y+150],fill=RAR[r]); lab(r,x,y+156); x+=108
+    for r,nm_ in (('common','common'),('uncommon','rare'),('rare','unique'),('exotic','exotic'),('legendary','legendary'),('mythical','mythical')):
+        d.rectangle([x,y+120,x+90,y+150],fill=RAR[r]); lab(nm_,x,y+156); x+=108
     bg=bg.crop((0,0,W,y+200)); bg.convert('RGB').save(S+'style_sheet.png')
 
 shop(); card(); sheet(); print('ok')

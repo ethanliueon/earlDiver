@@ -20,8 +20,8 @@ OUT = 'assets/ui/orn/'
 SS = 2                                   # drawn at twice the size, then brought down
 rng = np.random.default_rng(97)
 STEEL, ROPE, BARN, BARNIN, ROOT, CORAL, BOSS, RIVET, RED, GREY, WELL = range(1, 12)
-COL = {STEEL: (0.46, 0.44, 0.41), ROPE: (0.22, 0.17, 0.12), BARN: (0.47, 0.46, 0.42), BARNIN: (0.17, 0.16, 0.15),
-       ROOT: (0.22, 0.17, 0.11), CORAL: (0.6, 0.54, 0.52), BOSS: (0.40, 0.385, 0.36), RIVET: (0.52, 0.50, 0.47),
+COL = {STEEL: (0.38, 0.365, 0.34), ROPE: (0.22, 0.17, 0.12), BARN: (0.47, 0.46, 0.42), BARNIN: (0.17, 0.16, 0.15),
+       ROOT: (0.30, 0.24, 0.15), CORAL: (0.6, 0.54, 0.52), BOSS: (0.40, 0.385, 0.36), RIVET: (0.52, 0.50, 0.47),
        RED: (0.20, 0.045, 0.042), GREY: (0.15, 0.15, 0.155), WELL: (0.05, 0.06, 0.08)}
 SPEC = {STEEL: 0.22, BOSS: 0.2, RIVET: 0.35, RED: 0.08, GREY: 0.08, WELL: 0.0, BARN: 0.05, CORAL: 0.06, ROPE: 0.02, ROOT: 0.06, BARNIN: 0.0}
 
@@ -79,7 +79,7 @@ class Piece:
         on = prof > thr * SS
         self.h[on] = self.h[on] + prof[on]; self.m[on] = mat
 
-    def tube(self, pts, r0, r1, mat, twist=0.0, knob=0.0):
+    def tube(self, pts, r0, r1, mat, twist=0.0, knob=0.0, flat=False):
         """a tapering tube along a polyline (piece pixels); twist > 0 lays three strands round it (rope); knob > 0
         raises small polyps along it (coral)"""
         P = np.zeros_like(self.h); pts = np.array(pts, float) * SS; n = len(pts)
@@ -101,6 +101,10 @@ class Piece:
                 ph = 2 * np.pi * (s / (twist * SS) + side / (r * 2.2 + 1e-6) * 0.5)
                 r = r * (0.86 + 0.14 * np.abs(np.sin(ph * 1.5)))
             prof = np.sqrt(np.clip(r * r - d * d, 0, None))
+            if flat:   # a forged strip: a flat face with chamfered edges and a cut line along it, not a round pipe
+                u = np.clip(d / (r + 1e-6), 0, 1)
+                prof = r * 0.75 * np.clip((1 - u) / 0.3, 0, 1) ** 0.8 * (u < 1)
+                prof = prof - r * 0.16 * np.exp(-((u - 0.45) / 0.07) ** 2) * (u < 1)
             if mat == ROOT:   # a holdfast's root is flattened where it grips, lumpy and fibrous along its length
                 nx, ny = -dy / np.sqrt(ll), dx / np.sqrt(ll); side = (X - px) * nx + (Y - py) * ny
                 prof = prof * 0.7 * (1 + 0.16 * np.sin(s / (2.3 * SS) + side / (r + 1e-6) * 2.0) + 0.1 * np.sin(s / (7 * SS)))
@@ -164,7 +168,7 @@ class Piece:
         angs = np.linspace(np.radians(spread[0]), np.radians(spread[1]), n)
         for i, a in enumerate(angs):
             branch(cx, cy, a + g.normal(0, 0.08), reach * g.uniform(0.6, 1.0) * grow, r0 * g.uniform(0.8, 1.1), 0)
-        d = np.hypot(self.xx - cx * SS, self.yy - cy * SS); R = r0 * 2.3 * SS   # the knot
+        d = np.hypot(self.xx - cx * SS, self.yy - cy * SS); R = r0 * 1.5 * SS   # the knot
         self.stack(np.sqrt(np.clip(R * R - d * d, 0, None)) * 0.9, ROOT)
 
     def coral(self, cx, cy, ang, length, seed=3):
@@ -197,6 +201,28 @@ class Piece:
             msk = self.m == mid; col[msk] = c; sp[msk] = SPEC[mid]
         grain = ndimage.gaussian_filter(rng.standard_normal(h.shape), 0.8 * SS) * 0.06 + ndimage.gaussian_filter(rng.standard_normal(h.shape), 6 * SS) * 0.08
         col = col * (1 + grain[..., None])
+        # (9.7.0, owner: "the steel is too clean... more microdetails") pits, scratches, salt and rust runs
+        steel0 = np.isin(self.m, [STEEL, BOSS, RIVET])
+        g2 = np.random.default_rng(int(self.W * 7 + self.H))
+        pits = (g2.random(h.shape) > 0.9965) & steel0
+        pitd = ndimage.gaussian_filter(pits.astype(float), 0.7 * SS) * 9
+        scr = np.zeros(h.shape)
+        from PIL import ImageDraw as _D
+        sim = Image.new('L', (self.W, self.H), 0); sd = _D.Draw(sim)
+        for _ in range(int(self.W * self.H / (9000 * SS * SS))):
+            x, y = g2.random() * self.W, g2.random() * self.H; a = g2.normal(0, 0.35) + (0 if g2.random() < 0.6 else 1.57); L = g2.uniform(4, 16) * SS
+            sd.line([(x, y), (x + np.cos(a) * L, y + np.sin(a) * L)], fill=int(g2.uniform(60, 160)), width=1)
+        scr = np.asarray(sim) / 255.0 * steel0
+        salt = np.clip(cav / (2.5 * SS), 0, 1) * np.clip(ndimage.gaussian_filter(g2.random(h.shape), 0.8 * SS) * 4 - 1.7, 0, 1)
+        src = np.isin(self.m, [ROPE, RIVET, BARN, ROOT]).astype(float)
+        run = src.copy()
+        for k in range(1, 18):                                  # rust weeping down from rope, rivets, roots, barnacles
+            run = np.maximum(run, np.roll(src, k * SS, axis=0) * (1 - k / 18) * (ndimage.gaussian_filter(g2.random(h.shape), 2 * SS) > 0.5))
+        run = ndimage.gaussian_filter(run, 0.8 * SS) * steel0
+        col = col * (1 - 0.55 * pitd[..., None]) * (1 - 0.18 * scr[..., None])
+        col = col + np.array([0.12, 0.12, 0.11]) * scr[..., None] * 0.6
+        col = col * (1 - run[..., None] * 0.45) + np.array([0.30, 0.15, 0.07]) * run[..., None] * 0.45
+        col = col * (1 - salt[..., None] * 0.5) + np.array([0.62, 0.62, 0.58]) * salt[..., None] * 0.5
         # wear: steel rubbed bright on its ridges, rust in the crevices round the roots and barnacles
         steel = np.isin(self.m, [STEEL, BOSS])
         ridge = np.clip(-ndimage.laplace(ndimage.gaussian_filter(h, SS)) * 0.6, 0, 1)
@@ -290,11 +316,13 @@ def slot(s=160):
 
 
 def divider(L=512, Hh=64):
-    """an inner line across a card, its ends finished with a small boss and a barnacle (VFO's ornamented divider)"""
-    P = Piece(L, Hh); bw = 14; y0 = (Hh - bw) / 2
-    P.bar(18, y0, L - 18, y0 + bw, hgt=6)
-    for x in (22, L - 22): P.boss(x, Hh / 2, 13, hgt=9)
-    P.barnacle(46, Hh / 2 - 4, 6); P.barnacle(L - 50, Hh / 2 + 3, 5)
+    """an inner line across a card: the frame's own forged strip, each end curling into a small scroll (as the corners)"""
+    P = Piece(L, Hh); c = Hh / 2; g = np.random.default_rng(5)
+    pts = [(x, c + ndimage.gaussian_filter1d(g.normal(0, 1, 1), 1)[0] * 0) for x in np.linspace(34, L - 34, 60)]
+    P.tube(pts, 4.5, 4.5, STEEL, flat=True)
+    scroll(P, 36, c, np.pi * 0.85, 10, 1.1, 3.2, hand=1); scroll(P, 36, c, -np.pi * 0.85, 10, 1.1, 3.2, hand=-1)
+    scroll(P, L - 36, c, np.pi * 0.15, 10, 1.1, 3.2, hand=-1); scroll(P, L - 36, c, -np.pi * 0.15, 10, 1.1, 3.2, hand=1)
+    P.barnacle(62, c - 3, 5); P.barnacle(L - 70, c + 2, 4.2)
     return P.render()
 
 
@@ -337,6 +365,63 @@ def closeplate(s=128):
     for k in range(3):
         off = (k - 1) * 5.6
         P.tube(np.linspace((c - 11 + off, c - 11 - off * 0.2), (c + 11 + off, c + 11 - off * 0.2), 6), 2.8, 2.8, ROPE, twist=7)
+    return P.render()
+
+
+def scroll(P, cx, cy, ang, r0, turns, w, hand=1):
+    """a forged scroll: a short stem out of the frame's corner curling into a tapering spiral (iron scrollwork)"""
+    pts = []; a = ang; x, y = cx, cy
+    for i in range(10): x += np.cos(a) * r0 * 0.25; y += np.sin(a) * r0 * 0.25; pts.append((x, y))
+    n = int(40 * turns); R = r0
+    for i in range(n):
+        a += hand * (2 * np.pi * turns) / n; R *= 0.985; x += np.cos(a) * R * 0.16; y += np.sin(a) * R * 0.16; pts.append((x, y))
+    P.tube(pts, w, w * 0.45, STEEL)
+
+
+def panel_frame(W, H, size='m', legendary=False, seed=1):
+    """the whole frame of one panel of W x H (pixels at 2x), baked as one piece: nothing pasted on"""
+    M = {'s': 30, 'm': 60, 'l': 80}[size]; P = Piece(W, H); g = np.random.default_rng(seed)
+    bw = {'s': 7, 'm': 10, 'l': 13}[size]
+    x0, y0, x1, y1 = M, M, W - M, H - M
+    def wander(pts):
+        n = len(pts); off = ndimage.gaussian_filter1d(g.normal(0, 1, n), 6) * 0.9
+        return [(px + (off[i] if abs(py - y0) > 2 and abs(py - y1) > 2 else 0), py + (off[i] if abs(px - x0) > 2 and abs(px - x1) > 2 else 0)) for i, (px, py) in enumerate(pts)]
+    # the strip all round, one tube with a flat, worn section (a rounded rectangle path)
+    rr = 12; path = []
+    def arc(cx, cy, a0, a1):
+        for t in np.linspace(a0, a1, 8): path.append((cx + np.cos(t) * rr, cy + np.sin(t) * rr))
+    def line(ax, ay, bx, by):
+        n = max(2, int(np.hypot(bx - ax, by - ay) / 6))
+        for t in np.linspace(0, 1, n): path.append((ax + (bx - ax) * t, ay + (by - ay) * t))
+    line(x0 + rr, y0, x1 - rr, y0); arc(x1 - rr, y0 + rr, -np.pi / 2, 0); line(x1, y0 + rr, x1, y1 - rr); arc(x1 - rr, y1 - rr, 0, np.pi / 2)
+    line(x1 - rr, y1, x0 + rr, y1); arc(x0 + rr, y1 - rr, np.pi / 2, np.pi); line(x0, y1 - rr, x0, y0 + rr); arc(x0 + rr, y0 + rr, np.pi, 1.5 * np.pi)
+    path.append(path[0]); path = wander(path)
+    P.tube(path, bw * 0.5, bw * 0.5, STEEL, flat=True)
+    P.h = np.minimum(P.h, ndimage.maximum_filter(P.h, 3) * 0.0 + P.h)          # (keep)
+    # the corners: a pair of forged scrolls curling off each, the crook bound with rope, growth in it
+    for (cx, cy, ax, ay) in ((x0, y0, -1, -1), (x1, y0, 1, -1), (x0, y1, -1, 1), (x1, y1, 1, 1)):
+        base = np.arctan2(ay, ax); k = {'s': 0.6, 'm': 1.45, 'l': 1.9}[size]
+        if size != 's':   # two scrolls, one leaving along each side, curling back over the corner (wrought-iron scrollwork)
+            for sgn in (-1, 1):
+                a0 = base + sgn * 0.95
+                scroll(P, cx - ax * 1, cy - ay * 1, a0, 9 * k, 1.15, bw * 0.4, hand=sgn * (-1 if ax * ay > 0 else 1))
+        P.boss(cx, cy, bw * 0.75, hgt=9) if size == 's' else P.rivet(cx, cy, bw * 0.45)
+        if size in ('m', 'l'):
+            hb = np.degrees(base) + 180                                  # the roots run back along the two strips
+            P.holdfast(cx - ax * bw * 0.4, cy - ay * bw * 0.4, {'m': 30, 'l': 44}[size], spread=(hb - 55, hb + 55),
+                       n={'m': 5, 'l': 9}[size], r0={'m': 3.2, 'l': 3.4}[size], seed=seed * 10 + int(ax + 2 * ay + 5))
+        for j in range(int(g.integers(1, 4 if size == 'l' else 3))):           # barnacles settled along the strip by the corner
+            along = g.uniform(18, 46); side = g.choice([0, 1])
+            bx = cx - ax * along if side == 0 else cx; by = cy if side == 0 else cy - ay * along
+            for q in range(int(g.integers(1, 3))):   # in small clusters, touching
+                P.barnacle(bx + g.normal(0, 2.5), by + g.normal(0, 2.0), g.uniform(4.5, 7.5) * (1.15 if size == 'l' else 1) * (0.7 if q else 1))
+        if legendary and ax < 0 and ay < 0: P.coral(cx + 2, cy + 2, np.radians(225), 38 * k, seed=seed + 5)
+    # rope lashed at uneven places along the long sides, each at its own slant
+    for (ax_, ay_, bx_, by_) in ((x0, y0, x1, y0), (x0, y1, x1, y1), (x0, y0, x0, y1), (x1, y0, x1, y1)):
+        L = np.hypot(bx_ - ax_, by_ - ay_); nl = 1 if L < 400 else 2
+        for t in g.uniform(0.22, 0.78, nl):
+            cx_, cy_ = ax_ + (bx_ - ax_) * t, ay_ + (by_ - ay_) * t
+            P.lash(cx_, cy_, bw * 1.6, 0, turns=int(g.integers(2, 4)), r=bw * 0.24, vertical=(ax_ == bx_))
     return P.render()
 
 
