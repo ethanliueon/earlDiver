@@ -327,15 +327,53 @@ replies turn red too (VFO's are all red; ours are grey with red only for what ca
 
 ---
 
-## Order (once the owner says go)
+## THE PLAN FOR 9.7.0 (agreed with the owner; this list wins over anything above it)
 
-1. Section 1 (profile and eye).
-2. Section 4 (the panel family), shown before anything else uses it.
-3. Section 3's colour sheet for his choice, then section 2's sweep (UI and HUD first, then the item grade).
-4. Section 5 (the cave).
-5. Section 6 mock-ups, then the shops and the yard in one format.
-6. Sections 7, 8, 9.
-7. Section 10's leftovers.
+Sections 1-19 above are the conversation that led here; where they disagree, this list and the latest section win.
+Each step: built, judged by section 0, shown with its "still wrong" list, both sizes, pushed; then the next, without
+stopping (standing order). Nothing that waits on the owner's art is guessed.
 
-Each step: built, checked by section 0, shown with its "still wrong" list, pushed; the next one follows without
-stopping (standing order), except where a section says the owner chooses first.
+**A. Clear fixes**
+1. The profile and the mark's eye stay up over small cards; the eye goes and comes with the profile (s. 1).
+2. Banners wait while a panel is open.
+3. No fixed tilts anywhere (stamps, stickers, the Old One's things, tags); only real motion tilts (s. 9).
+4. The marked eye red, not orange.
+5. The lamp one colour at every depth; marked, the beam dims instead of passing through white (s. 8).
+
+**B. Weather** (s. 11): a change waits at least 30 s and turns while the sky cannot be seen (below about 10 m, or in a
+death's dark); at the surface it turns slowly; a death brings the overcast only if it happened below 10 m.
+
+**C. The dialogue** (s. 19)
+6. Rewrite docs/ORIGINS_VOICE.md: real spoken sentences, coherent and natural first; each person's character felt
+   lightly, never in every sentence (Dave may be abrasive); no clipped one-statement plates.
+7. Re-look at every line in the game (the story, the tutorial, the people's lines in the world) for coherency first,
+   then voice; longer talks where they are thin. Story content unchanged. A strong draft for the owner's rewrite.
+8. Lines appear word by word: each word fading in quickly, about 4-5 words a second, long words a little longer,
+   pauses at commas, longer at full stops, longer at "..." and dashes; one tap shows the rest, the next goes on; only
+   spoken lines (written things appear whole). Each person's own pace (to confirm; default: everyone slightly
+   different, never extreme).
+
+**D. Shops and selling** (s. 17, 18)
+9. Buying from people: Margaret's hut (Trade at its door), Finn at the landing (his empty frame after), Dave at his Haul;
+   one shop screen in the kit (their bust at the left, tabs and the grid of three, the detail with the red Buy on the
+   right, a Sell tab). After the bad ending Margaret's hut still trades with her frame empty. The cabin's computer is
+   decoration; the tutorial's buying lesson moves to her hut. Mock-up of Margaret's shop shown before building.
+10. Gear sold only in a shop; the bag only throws away (a bin); confirmation only for exotic and above, selling or
+    throwing away.
+11. The shipyard: no sub in the water; tapping the barge opens its sub page (version 8's), restyled; Buy or Use in its
+    top bar; older subs taken out again.
+
+**E. Places**
+12. The Old One's things (s. 5): a real stone display, a textured cave floor; near one, its name above and Buy with the
+    coin price below (greyed if short); the interact button buys; a tap on the thing opens its card; no ring.
+13. The tank room and chamber room (s. 13): the tank's water murky, lit by the room's lamp (no sunbeams); the chambers
+    as baked steel pressure vessels; the walls' detail and a few quiet mysteries (cables into the wall); no gradients.
+
+**F. The kit's groundwork** (s. 15, 16)
+14. The flat deep blue-black board; the deep blood-red action plate; the colour meanings; three type sizes; plain
+    placeholder corners and frames, so the owner's ornament sheet drops into every panel at once.
+
+**Waiting on the owner** (not built until he sends or decides): the ornament sheet (kelp roots, barnacles, rope,
+coral) and the exact red; the water-damaged parchment; pressure as a gauge or the figure; empty slots with an engraved
+ghost or a bare socket; talk replies grey with red for the serious one, or all red; where bought things go (bag, else
+locker: proposed); a thrown-away thing gone or seen sinking.
