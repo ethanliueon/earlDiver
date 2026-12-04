@@ -364,6 +364,11 @@ multiplayer and leaderboards (parked).
 - Owner: only the joystick takes the joystick's bites; every action button (the net included) takes the attack
   button's small nicks. Mock-up updated (ctlmock cut_cmp2).
 
+- Owner: the nicks far smaller (as The Wolf's, against its coins); the joystick's bites without a white edge, in the
+  ring's own colour; the joystick's middle smaller, thinner, in the darker look; **the interface moves from olive to a
+  muted dark teal**. Mock-up updated (ctlmock cut_cmp3: nicks about 15 % of a coin's radius wide; the knob a thin ring in
+  dark teal).
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
