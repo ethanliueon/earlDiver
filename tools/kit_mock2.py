@@ -55,7 +55,7 @@ def scene(W, H):
     return Image.fromarray(np.dstack([c, np.full((H, W), 255)]).astype('uint8'), 'RGBA')
 
 def kindline(d, cx, y, rar, kind, f):
-    a = rar.upper(); b = ' ' + kind.upper(); wa = d.textlength(a, font=f); wb = d.textlength(b, font=f); x = cx - (wa + wb) / 2
+    a = rar[:1].upper() + rar[1:]; b = ' ' + kind; wa = d.textlength(a, font=f); wb = d.textlength(b, font=f); x = cx - (wa + wb) / 2
     d.text((x, y), a, font=f, fill=RAR[rar]); d.text((x + wa, y), b, font=f, fill=DIM)
 
 def wrap(d, text, f, width):
@@ -74,8 +74,8 @@ def shop():
     tw = 124; tx = gx0 + 40
     for i, cn in enumerate(['For you', 'Fins', 'Suits', 'Nets', 'Air']):
         bg.alpha_composite(P['tab_red' if i == 0 else 'tab_grey'].resize((tw, 46), Image.LANCZOS), (tx + i * (tw + 6), gy0 - 44))
-        spaced(d, (tx + i * (tw + 6) + tw / 2, gy0 - 44 + 23 - 21 * 0.62 + 1), cn.upper(), SC(21), BONE if i == 0 else DIM, 0.06, 'c')
-    plate(bg, 'btn_grey', (gx0 + gx1) // 2 - 200, 6, 400, 56, "MARGARET'S HUT", SC(30))
+        spaced(d, (tx + i * (tw + 6) + tw / 2, gy0 - 44 + 23 - 21 * 0.62 + 1), cn, SC(21), BONE if i == 0 else DIM, 0.06, 'c')
+    plate(bg, 'btn_grey', (gx0 + gx1) // 2 - 200, 6, 400, 56, "Margaret's Hut", SC(30))
     ids = ['rubber', 'reeffin', 'oarcrest', 'dry', 'rebreather', 'oldskin']; ww, wh = 180, 184
     sx = gx0 + (gx1 - gx0 - 3 * ww - 2 * 44) // 2; sy = gy0 + 58
     for n, i in enumerate(ids):
@@ -83,20 +83,20 @@ def shop():
         bg.alpha_composite(P['well'].resize((ww, wh), Image.LANCZOS), (x, y))
         p = fitpic(pic(i), ww - 40, wh - 80); bg.alpha_composite(p, (x + ww // 2 - p.width // 2, y + wh // 2 - p.height // 2 - 6))
         if rr != 'common':
-            nm = it['name'] if len(it['name']) < 20 else it['name'][:18] + '…'; spaced(d, (x + ww / 2, y - 26), nm.upper(), SC(18), RAR[rr], 0.05, 'c')
+            nm = it['name'] if len(it['name']) < 20 else it['name'][:18] + '…'; spaced(d, (x + ww / 2, y - 26), nm, SC(18), RAR[rr], 0.05, 'c')
         spaced(d, (x + ww - 14, y + wh - 40), '$' + f"{it['price']:,}", SC(24), (214, 206, 186), 0.02, 'r')
     dx0, dy0, dx1, dy1 = 1130, 60, 1630, 730; it = items['oarcrest']
     panel(bg, dx0, dy0, dx1, dy1, legendary=True, seed=7)
-    spaced(d, ((dx0 + dx1) / 2, dy0 + 30), it['name'].upper(), SC(34), RAR['legendary'], 0.06, 'c')
+    spaced(d, ((dx0 + dx1) / 2, dy0 + 30), it['name'], SC(34), RAR['legendary'], 0.06, 'c')
     kindline(d, (dx0 + dx1) / 2, dy0 + 76, 'legendary', 'fins', SC(22, ''))
     p = fitpic(pic('oarcrest'), 340, 140); bg.alpha_composite(p, (int((dx0 + dx1) / 2 - p.width / 2), dy0 + 112))
     dv = P['divider'].resize((dx1 - dx0 - 40, int(P['divider'].height * (dx1 - dx0 - 40) / P['divider'].width)), Image.LANCZOS); bg.alpha_composite(dv, (dx0 + 20, dy0 + 284))
-    spaced(d, (dx0 + 40, dy0 + 248), 'SPEED +24 %', SC(24), BONE, 0.04); spaced(d, (dx1 - 40, dy0 + 248), 'AIR −6 %', SC(24), BONE, 0.04, 'r')
+    spaced(d, (dx0 + 40, dy0 + 248), 'Speed +24 %', SC(24), BONE, 0.04); spaced(d, (dx1 - 40, dy0 + 248), 'Efficiency +6 %', SC(24), BONE, 0.04, 'r')
     y = dy0 + 322; ft = TX(24)
     for l in wrap(d, it['line'], ft, dx1 - dx0 - 80): d.text((dx0 + 40, y), l, font=ft, fill=(214, 206, 190)); y += 34
     y += 16; d.text((dx0 + 40, y), 'Tidecall III', font=SC(24), fill=RAR['legendary']); d.text((dx0 + 40 + d.textlength('Tidecall III  ', font=SC(24)), y + 2), 'fish come to the lamp', font=TX(23), fill=DIM)
-    plate(bg, 'btn_red', dx0 + 70, dy1 - 100, dx1 - dx0 - 140, 66, 'BUY  $4,050,000', SC(30))
-    plate(bg, 'btn_red', gx0 + 10, gy1 + 44, 170, 58, 'BUY', SC(28)); plate(bg, 'btn_grey', gx0 + 196, gy1 + 44, 170, 58, 'SELL', SC(28), DIM)
+    plate(bg, 'btn_red', dx0 + 70, dy1 - 100, dx1 - dx0 - 140, 66, 'Buy  $4,050,000', SC(30))
+    plate(bg, 'btn_red', gx0 + 10, gy1 + 44, 170, 58, 'Buy', SC(28)); plate(bg, 'btn_grey', gx0 + 196, gy1 + 44, 170, 58, 'Sell', SC(28), DIM)
     bg.alpha_composite(three(P['money'], 280, 56), (gx1 - 280, gy1 + 44)); spaced(d, (gx1 - 26, gy1 + 56), '$250,000', SC(28), (214, 206, 186), 0.03, 'r')
     cl = P['close'].resize((54, 54), Image.LANCZOS); bg.alpha_composite(cl, (dx1 - 54 - 30, dy0 + 26))
     bg.convert('RGB').save(OUT + 'mine_kit2_shop.png')
@@ -106,42 +106,42 @@ def card():
     W, H = 1688, 780; bg = scene(W, H); it = items['rebreather']; ft = TX(23); x0, x1 = 540, 1150
     lines = wrap(ImageDraw.Draw(bg), it['line'], ft, x1 - x0 - 90); y0 = 22; ty = y0 + 420; y1 = ty + len(lines) * 30 + 112
     panel(bg, x0, y0, x1, y1, seed=9); d = ImageDraw.Draw(bg)
-    spaced(d, ((x0 + x1) / 2, y0 + 30), 'CLEARANCE DIVER’S', SC(30), RAR['exotic'], 0.05, 'c'); spaced(d, ((x0 + x1) / 2, y0 + 66), 'REBREATHER SUIT', SC(30), RAR['exotic'], 0.05, 'c')
+    spaced(d, ((x0 + x1) / 2, y0 + 30), 'Clearance Diver’s', SC(30), RAR['exotic'], 0.05, 'c'); spaced(d, ((x0 + x1) / 2, y0 + 66), 'Rebreather Suit', SC(30), RAR['exotic'], 0.05, 'c')
     kindline(d, (x0 + x1) / 2, y0 + 108, 'exotic', 'suit', SC(22, ''))
     p = fitpic(pic('rebreather'), 380, 150); bg.alpha_composite(p, (int((x0 + x1) / 2 - p.width / 2), y0 + 148))
     dv = P['divider'].resize((x1 - x0 - 40, int(P['divider'].height * (x1 - x0 - 40) / P['divider'].width)), Image.LANCZOS); bg.alpha_composite(dv, (x0 + 20, y0 + 338))
-    spaced(d, (x0 + 44, y0 + 302), 'HEALTH 620', SC(24), BONE, 0.04); spaced(d, (x1 - 44, y0 + 302), 'RATED 2,400 M', SC(24), BONE, 0.04, 'r')
+    spaced(d, (x0 + 44, y0 + 302), 'HP +620', SC(24), BONE, 0.04); spaced(d, (x1 - 44, y0 + 302), 'Rated 2,400 m', SC(24), BONE, 0.04, 'r')
     t = P['tab_red'].transpose(Image.FLIP_TOP_BOTTOM).resize((200, 44), Image.LANCZOS); bg.alpha_composite(t, (int((x0 + x1) / 2 - 100), y0 + 356))
-    spaced(d, ((x0 + x1) / 2, y0 + 356 + 22 - 20 * 0.62 - 2), 'COMPARE', SC(20), BONE, 0.08, 'c')
+    spaced(d, ((x0 + x1) / 2, y0 + 356 + 22 - 20 * 0.62 - 2), 'Compare', SC(20), BONE, 0.08, 'c')
     for i, l in enumerate(lines): d.text((x0 + 46, ty + i * 30), l, font=ft, fill=(214, 206, 190))
-    plate(bg, 'btn_red', x0 + 160, y1 - 88, x1 - x0 - 320, 60, 'EQUIP', SC(30))
+    plate(bg, 'btn_red', x0 + 160, y1 - 88, x1 - x0 - 320, 60, 'Equip', SC(30))
     cl = P['close'].resize((50, 50), Image.LANCZOS); bg.alpha_composite(cl, (x1 - 50 - 30, y0 + 26))
     bg.convert('RGB').save(OUT + 'mine_kit2_card.png')
 
 def sheet():
     W, H = 1800, 1600; bg = Image.new('RGBA', (W, H), (9, 12, 18, 255)); d = ImageDraw.Draw(bg)
     def head(t, y): spaced(d, (40, y), t, SC(30), BONE, 0.12); d.line([(40, y + 44), (W - 40, y + 44)], fill=(60, 62, 66), width=2)
-    def lab(t, x, y): spaced(d, (x, y), t.upper(), SC(18, ''), DIM, 0.08)
+    def lab(t, x, y): spaced(d, (x, y), t, SC(18, ''), DIM, 0.08)
     spaced(d, (40, 26), 'HATCHETFISH  ·  THE KIT', SC(40, '800'), BONE, 0.14)
     d.text((40, 82), "Every panel, card and shop is built only from these parts. The owner's steel.", font=TX(24), fill=DIM)
-    y = 140; head('FRAMES', y); y += 70; x = 40
+    y = 140; head('Frames', y); y += 70; x = 40
     for (w, h, k, leg, lbl) in ((360, 300, 0.42, False, 'panel'), (360, 300, 0.42, True, 'legendary'), (220, 220, 0.34, False, 'card'), (140, 140, 0.26, False, 'small: slots, chips')):
         panel(bg, x, y, x + w, y + h, k, leg, seed=x); lab(lbl, x, y + h + 10); x += w + 50
-    y += 360; head('DIVIDER AND TABS', y); y += 70
+    y += 360; head('Divider and tabs', y); y += 70
     bg.alpha_composite(P['divider'].resize((480, int(P['divider'].height * 480 / P['divider'].width)), Image.LANCZOS), (40, y + 20)); lab('divider', 40, y + 60)
     bg.alpha_composite(P['tab_red'].resize((220, 70), Image.LANCZOS), (600, y)); lab('tab, chosen', 600, y + 80)
     bg.alpha_composite(P['tab_grey'].resize((220, 70), Image.LANCZOS), (860, y)); lab('tab', 860, y + 80)
-    y += 150; head('BUTTONS AND WELLS', y); y += 70; x = 40
+    y += 150; head('Buttons and wells', y); y += 70; x = 40
     for n, lbl in (('btn_red', 'action'), ('btn_red_down', 'pressed'), ('btn_grey', 'plain'), ('btn_grey_down', 'pressed')):
         bg.alpha_composite(three(P[n], 280, 64), (x, y)); lab(lbl, x, y + 74); x += 310
     y += 130; x = 40
     for n, lbl, sz in (('well', 'item well', (170, 170)), ('slot', 'empty slot', (130, 130)), ('money', 'money box', None), ('close', 'close', (100, 100)), ('close_bare', 'close (bare)', (100, 100))):
         im = three(P[n], 300, 64) if sz is None else P[n].resize(sz, Image.LANCZOS)
         bg.alpha_composite(im, (x, y)); lab(lbl, x, y + im.height + 10); x += im.width + 50
-    y += 240; head('TYPE AND COLOUR', y); y += 70
-    spaced(d, (40, y), 'OARFISH CREST', SC(40), RAR['legendary'], 0.06); lab('names, titles: Alegreya SC, spaced', 40, y + 54)
+    y += 240; head('Type and colour', y); y += 70
+    spaced(d, (40, y), 'Oarfish Crest', SC(40), RAR['legendary'], 0.06); lab('names, titles: Alegreya SC, spaced', 40, y + 54)
     kindline(d, 600, y + 8, 'legendary', 'fins', SC(24, '')); lab('kind line', 520, y + 54)
-    spaced(d, (790, y + 4), 'BUY  $2,600', SC(30), BONE, 0.08); lab('buttons, figures', 790, y + 54)
+    spaced(d, (790, y + 4), 'Buy  $2,600', SC(30), BONE, 0.08); lab('buttons, figures', 790, y + 54)
     d.text((40, y + 100), 'Split blades with a quiet edge. The reef does not hear them.', font=TX(28), fill=(214, 206, 190)); lab('descriptions, dialogue, notes: Alegreya', 40, y + 146)
     x = 1000
     for nm, c in (('board', BOARD), ('frame', (122, 118, 110)), ('blood red', (70, 14, 13)), ('plain', (38, 38, 40)), ('bone', BONE), ('living light', (110, 170, 210))):

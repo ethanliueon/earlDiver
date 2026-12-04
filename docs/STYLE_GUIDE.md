@@ -52,6 +52,12 @@ drawing any panel, card, button, icon or effect.
 ## 6. Type
 - Two roles, one family: small capitals (Alegreya SC, set a little spaced, capitals clearly taller) for names, titles,
   labels, buttons and figures; Alegreya's ordinary letters for descriptions, dialogue and notes. Few sizes.
+- **Never all capitals** (owner, on the item card: "even titles... the real capitals get written bigger"): every name,
+  title, label, tab and button is written in ordinary mixed case in Alegreya SC, so its real capitals stand taller
+  than the rest ("Oarfish Crest", "Margaret's Hut", "Buy", "Legendary fins"). No text-transform: uppercase anywhere;
+  a kind line starts with a capital ("Exotic suit").
+- **Stat names on a card are short and say what is good** (owner): a suit's health is "HP +620"; a fin's lower air use
+  is "Efficiency +6 %" (never "Air −6 %", which reads as a loss).
 
 ## 7. The world is the interface
 - Shops are places (Margaret's Hut, Finn's Station, Dave's Haul), opened at the place, the keeper's portrait in the

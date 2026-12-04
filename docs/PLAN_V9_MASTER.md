@@ -66,7 +66,10 @@ The style sheet (docs/v9_record/mine_style_*_3, tools/bake_ornament.py, tools/st
 - Empty slots: a bare socket or an engraved ghost of what goes there (owner to choose).
 
 **3b. Type**: two roles, one family, few sizes (three, plus the depth figure): Alegreya SC spaced for names, titles,
-labels, buttons, figures; Alegreya for descriptions, dialogue, quest notes.
+labels, buttons, figures; Alegreya for descriptions, dialogue, quest notes. **Nothing in all capitals** (owner, after the
+kit mock): mixed case in Alegreya SC everywhere, so real capitals are written bigger; every `text-transform: uppercase`
+and every caps literal in the code goes. Card stats: "HP +620" for health, "Efficiency +6 %" for a fin's air saving.
+**To decide**: a shorter name for the Skin of the Old One (too long for a slot; the owner offered "Forgotten Armor").
 
 **3c. Colour meanings**: blue living light is power (bioluminescence, auras, runes); red is danger, blood and the action
 (the deep blood red, about #2B0A0A to #41100E on plates); air blue; rarity colours only on items; living-light blue

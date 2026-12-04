@@ -4157,3 +4157,36 @@ no, legendaries and exotics all by hand. do you think you can keep in mind out e
 **18:36** [4 pictures]  
 no i said you should go ahead witha  dialogue so that i hav ea strong draft when i ask for it. anyways i think the runes can instea dof runes be ancient egyptian heiroglyphs? or greek letters? or nordic? idk what looks good. style sheet we should probably get ready even before these things. thoughts? pressurce gauge or number: right now is good. parchment? - ignore the rarity inconsistencies these were from earlier. thoughts?
 
+**18:43** [2 pictures]  
+thoughts?
+
+**18:46** [2 pictures]  
+so this version? id like to hear your thoughts? i made another one too
+
+**18:47**  
+you're right, id go with steel as well
+
+**18:58**  
+chat gpt has really a lot of problems trying to upscale this. maybe you should? idk the TOP-LEFT CORNER only of a picture frame: two steel bars meeting at a right angle, joined by a rounded forged iron knuckle (not a square block), a lashing of rope on each bar near the corner, a small cluster of barnacles on the knuckle, each bar running off the right edge and bottom edge of the image.
+
+**18:58**  
+[Request interrupted by user]
+
+**18:58** [1 picture]  
+(pictures only)
+
+**19:01** [1 picture]  
+, no i meant these that we descided on
+
+**19:58** [1 picture]  
+thoughts_
+
+**20:14**  
+Sure, go ahead
+
+**20:22**  
+[Request interrupted by user]
+
+**20:22** [2 pictures]  
+It’s good except I’d say you should on the let side write HP + x instead of health +. For suits, als the name for the legendary skin of the old one is too long. Perhaps rename it to something like “forgotten armor” or something. Also for fins instead of saying Air  -  6% if u mean air use reduction aka efficiency I’d say efficiency + 6%. Also for all non caps text in the game even titles use capitals ur the real capitals get written bigger yk what I mean?
+
