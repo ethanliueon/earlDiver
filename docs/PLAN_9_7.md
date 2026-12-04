@@ -209,6 +209,40 @@ the buoy and the HUD), and it was shipped without a word. From now on, for every
   porthole has the retired olive rim; the "?" button is a navy square; the catch net is bright green.
 - The owner's story lines: waiting for his document.
 
+## 11. Weather changes when nobody is looking (owner, after the plan)
+
+- Owner: the sky should not simply crossfade half a minute after the story asks for it; "wait until a player goes in the
+  water or dies below a certain depth"; "maybe like half a minute minimum, but after that, if the player stays on the
+  surface, it will change"; the overcast after a death "only if the player dies below a certain depth... like 10 m".
+- Proposal: a wanted change of weather is held at least 30 s, then made while the sky cannot be seen: he is under the
+  water deeper than about 10 m, or in the dark of a death and waking (and, to decide, inside the cabin). If he stays
+  at the surface past that, it turns there, slowly (a few minutes, not 25 s). A death brings the overcast only if it
+  happened deeper than 10 m.
+
+## 12. Colour: too much of it everywhere (owner, after the plan)
+
+- Owner: the rarity colours are saturated "and that's fine"; "the problem isn't exactly the color saturation... just
+  everything we have is pretty saturated. We have a radar that's pretty saturated. We have colors everywhere. The
+  icons... the bag icons."
+- So section 3's rarity changes are on hold (rare's bluer tone excepted, to be shown). The work is a **colour budget**:
+  the chrome (radar, menu tiles, bag and menu icons, chips, gauges) nearly colourless (bone, warm grey, blue-black);
+  colour kept for what it means: rarity on the thing, red for danger and the thing, living light. The radar's green
+  goes toward a dull grey-green phosphor; every icon checked against the budget. The bag's and menu's icons were not
+  redesigned in version 9: they are part of this pass.
+
+## 13. The tank room and chamber room, properly (owner: "it looks pretty much the same to me")
+
+- What 9.6.1 changed: the two hatches (baked solids), the tank's window frame (baked steel with bolts), the light
+  switch's plate (warm grey) and its pilot light, the chamber price tags (card tags). Everything else is as it was:
+  the bulkhead plates, the chamber cylinders (still a gradient), the tank's water (cyan), the porthole (olive rim), the
+  depth counter, the net bag, the ceiling lamp and beacon, the pipe, the grating, the room names. The record's "more
+  realistic, more 3D, remove the gradients, change the colours" (section 11 there) was not met.
+- Proposal: the chamber cylinders as baked solids (thick steel pressure vessels with bolted end caps, a round viewport
+  in each, a dial gauge and a valve wheel on the cap, the feed pipe's flanges); the tank's water cold and clear, a real
+  glass reflection; the bulkhead given its detail (weld seams, stencilled numbers, cable runs on brackets, a few gauges
+  and valves where pipes come through), all baked; every gradient in the two rooms replaced. Shown as before beside
+  after, both rooms, both sizes, with the "still wrong" list.
+
 ---
 
 ## Order (once the owner says go)
