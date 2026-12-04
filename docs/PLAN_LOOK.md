@@ -223,19 +223,29 @@ until it says so. One thing at a time.
   dive; trades for old coins; its wares and the Reliquary chests): it keeps its own screen, in the dark look. The pearl
   store is the game's own (the menu), in the dark look. A plan with mock-ups before any of it.
 
-## Round ten (owner): old coins out
+## Round ten (owner): old coins kept, as the pity system; the Old One takes offerings
 
-- Owner: "anything with old coins in the game needs to be removed"; the ideas added over time "start losing the plot".
-  What old coins are today (checked): a legendary locker item (`P.gold`), found only as a bonus in chests (each chest
-  has a `coin` chance), spent only at the Old One's three-thing shop on timers (main.js showOldShop, oldBuy). Leftovers
-  of the 3.0.0 coins (`P.coins`, WARES blessing and eye, upgrade coins) are already worth nothing. The Old One's cave
-  screen also trades animals for cash, and has its own Reliquary chests.
-- Proposal: remove old coins everywhere (item, chest bonus, the Old One's shop, the cave's trade, wares and Reliquary,
-  the dead `P.coins` code); the Old One stays a story presence only. What only the Old One gave must find another
-  home or go (to check one by one before removing).
-- Owner asked whether money should be fantasy instead of dollars. Claude: keep dollars. The world is modern and
-  grounded (Bayside since 1974, websites, subs) and the story counts in dollars ($1,000 debts, Kade's $10,000,000);
-  a made-up money would be one more invented thing, the opposite of cutting back. The strangeness belongs to the deep.
+- Owner (voice, then confirmed in text): old coins stay. Their job is a pity system: chests drop them, and enough of
+  them buy an exotic or legendary from the Old One that luck has not given. Today they drop only by chance, so for a
+  real pity system each chest should give a few, steadily.
+- **The Old One never has a shop** (owner). Its things lie out in the cave itself, on a ledge or the floor in the dark;
+  he swims to one, taps it to observe it (as an animal is observed), and offers coins for it: a trade, an offering,
+  never a menu. To decide: whether the cave's other parts (the animal-for-cash trade, the Reliquary chests, the dead
+  3.0.0 coin code) go.
+- Dollars stay (Claude's view, not disputed): the world is grounded and the story counts in dollars.
+
+## Round eleven: the websites (owner: same or different, and how)
+
+- Claude's proposal: **the same bones, different faces.** Every site keeps one layout in the same places (header,
+  categories down the side, wide rows for wide items, the item card, the cart, a sell tab), so it is learned once.
+  What changes per seller: the page's colours, the header (name and logo, the seller's face in its corner), the voice
+  of the copy, and two or three signature details. Bayside: a friendly harbour chandler, warm paper, its anchor mark,
+  "same day to the boat". Station Stores: cold and official, grey-teal, serial numbers, stamped "released" marks,
+  "requisition" for buy. Dave's Haul: home-made and dark, lot numbers, his notes written in by hand, a "cash only, no
+  refunds" sticker, a visitor counter. All shown inside one old computer's frame in the dark look.
+- Open: the shipyard barge as a fourth site (the yard's terminal); the face in the site's corner (Margaret for
+  Bayside, the quartermaster for the Station, Dave); whether the sites use the game's face or a plainer screen face
+  (Claude: the game's, for the one-face rule, unless the mock-up reads wrong). Mock-ups of the three before anything.
 
 ## Open questions
 
