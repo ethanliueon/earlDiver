@@ -4,7 +4,7 @@ The game is **Hatchetfish — Deep Sea Survival** (formerly Earl the Diver; the 
 Earl stays the default diver's name. Read this before any change, including the small ones. It is the owner's design
 philosophy and working rules, agreed in conversation. Then, as needed: `docs/ARCHITECTURE.md` (where things are in the
 code), **`docs/V9_RECORD.md` (version 9: every instruction, decision and picture from the owner's conversation, the
-accurate source after any context compression: read it before any version 9 work)**, `docs/HISTORY.md` (every decision in the order it was made, with its reasons: look there before changing something
+accurate source after any context compression: read it before any version 9 work)**, **`docs/STYLE_GUIDE.md` (how the game should look: cohesion, microdetail, the kit, colour meanings, rarities, type; read before drawing any panel, button, icon or effect)**, `docs/HISTORY.md` (every decision in the order it was made, with its reasons: look there before changing something
 that seems arbitrary), `docs/ONBOARDING.pdf` (a picture guide), and the plans (`docs/PLAN_*.md`).
 
 ## What the game is

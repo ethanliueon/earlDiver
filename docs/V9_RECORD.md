@@ -270,6 +270,10 @@ choppy"; "I run the Station, for my sins" made no sense.)
   for these things." VFO's order, read from its cards: common white, rare green, unique red, legendary blue, mythic
   orange (unique above rare).
 
+- **Rarities decided** (owner): common grey, **rare green**, **unique red**, exotic purple, legendary sky blue, mythical
+  deep blue ("this makes sense": VFO's word order, our colours). What has been learnt about the look is gathered in
+  docs/STYLE_GUIDE.md.
+
 ## Index of the owner's pictures (docs/v9_record)
 
 | File | What it shows |
