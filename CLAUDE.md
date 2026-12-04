@@ -316,10 +316,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   tools/bake_whalefall.cjs): weathered bone, worms, mats, small life for scale, enriched ooze round it; lying on the plain;
   spine sloping from the shoulders, ribs and spines tapering and leaning back, the tail on the ooze; no glow.
 - **The boat and home**: the Margaret; sales at the Sell door by the stern; the sub's things bought at the shipyard barge
-  off the bow; the cabin. **The yard is a place** (9.5.1, owner): the next sub he can buy rides beside the barge on the
-  derrick's winch line (render.js yardNext; under a grey tarpaulin while its plans are not found); tapped, its page with
-  its figures and Buy, or the row of all subs with "???" and where it is to be discovered. Every sub he has owned has
-  **Use** on its page (economy.js `P.subPick`, ownedHull): he can take an older one out again; buying goes on from the
+  off the bow; the cabin (its desk computer is furniture now, 9.9.0). **The yard**: no sub hangs in the water (9.9.0,
+  owner: "we shouldn't have the sub displayed in the water"; 9.5.1's sub on the winch line is gone); the barge itself
+  opens the sub page. Every sub he has owned has **Use** on its page (economy.js `P.subPick`, ownedHull): he can take
+  an older one out again; buying goes on from the
   best he owns. A sub page's Buy or Use stands in its top bar. East, the coconut island (wading ashore; "Area available in a future update" past the palm);
   west, the cliff. A sub left deep can implode empty (lost, back in its cradle once he surfaces).
 - **The Margaret stays at her mooring** (8.11.0, owner: dying wakes him aboard, so a death far out costs the way back,
@@ -332,7 +332,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   placeholder, like a location icon"). From the chart, at the surface only (in the water, in the sub at the surface or
   aboard), 10 pearls each way, home included; only the short loading screen, no card after it (8.11.1, owner); he arrives
   at the surface on the point. His sub comes only if he is in it, out of its cradle; otherwise the plate says "Sub stays
-  behind". Selling is at the boat only.
+  behind". Fish are sold at the Margaret's Sell door; gear in the shops.
 - **Areas** (8.11.0, owner): the Reef (home), the Western Water, the Trench, the Far Wall, split at the story's marker
   lines. The first time he swims into a new one its moment shows (ui.js areaCard), in the level-up's manner (8.11.1,
   owner: the plaque "looks like a train ticket", "a level up animation does not have a box around it"): nothing boxed,
@@ -387,11 +387,22 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   sold back for a quarter (a mythical 500); a revive 50 to 150 by what is at stake; travel 10. The coin offers (pearls
   for cash) stay fixed in cash on purpose: tempting early, poor value deep down. The shop's tabs: Chests, Scrolls (a shelf of three on 12-hour clocks), Pets, Coins, Pearls; and Test while the
   game is in testing (purchases.js `TEST_STORE = true`; **false for the App Store build**, see docs/RELEASE.md).
-- **The shops' websites** (9.5.0, owner: the websites stay, same bones, different faces; docs/V9_RECORD.md section 9):
-  every site sits in the same old terminal housing (tools/bake_terminal.py), never a page in an app; the seller's face
-  is a small print in the header's corner (Margaret at Bayside, Finn at Station Stores and an empty frame once he is
-  gone, Dave his own drawing); each site its own furniture (the Station's "Released" stamp in blue-grey ink and serials,
-  Dave's sticker and visitor counter, Bayside's hours).
+- **Shops are places** (9.9.0, owner: "you buy from Margaret's Hut, you buy from Finn's Station, you buy from Dave's
+  Haul... the people's profiles show on the corner"; the websites and their terminal housing are gone): Margaret's Hut
+  at the round door of her pod under the boat (and he breathes from her pod's air while at its door: the shop is 30 m
+  down and the first tank holds 20 s), Finn's Station at the Station's collar, Dave's Haul through his door talk. One
+  shop screen in the kit (catalog.js Catalog; css #catalog.shopplace): the keeper's portrait in the corner as on the
+  talk plate (an empty corner once they are gone), the shop's name on its plate, tabs ("For you" first: a step up from
+  each thing he has on, then the best stock), the stock in sunken wells (a name over the better things only, the price
+  at the foot), the chosen thing on the right (name in its rarity, kind, picture, two key figures, description, his
+  own skills when selling) with the red Buy, and Buy / Sell beside the money. **Gear is sold only in a shop's Sell tab;
+  the bag only throws away** (its Throw away button); selling or throwing away asks first only for exotic and above and
+  for chests. Scrolls still sell for pearls from the bag. The tutorial's buying lesson is at Margaret's Hut.
+- **The kit** (9.9.0; docs/STYLE_GUIDE.md section 10): the owner's steel pieces baked by tools/bake_kit.py into
+  assets/ui/kit (buttons, tabs, well, slot, money box, close, divider from his sheet, kept as cut pieces in
+  tools/ui_src/kit; his frame's four corners, bar lengths and a rope lashing from owner_984_frame). Any element with
+  the class kit-panel gets the frame painted behind it at its size by js/kitframe.js (bars tiled from uneven starts,
+  ropes at uneven heights; kit-leg the legendary corner with coral). Plates are CSS border-images of the pieces.
 - **Traps**: wire pot, fish trap, deep trap; real time, the game open or closed; three set at a time.
 - **Pets**: only from pearls, never items, never sold; fed once a day with a live catch; levels by points.
 - **Chests**: as locker items, opened with their reveal; Siren's casket 15/80/5 (rare/exotic/legendary). **Old coins are

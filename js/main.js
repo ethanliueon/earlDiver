@@ -838,6 +838,8 @@ function displaySpecimen(key) {
 const ANGLER_RATE = 0.7, CRAVE_RATE = 3;
 // (2.7.0) Dave's Haul: at his airlock (docked in the sub, or swimming), F opens his shop
 const nearStation = () => { const St = g.world.station; return !!St && dist(g.earl.x, g.earl.y, St.x + STATION_COLLAR.dx + 1.5, St.y + STATION_COLLAR.dy) < (g.earl.inSub ? 16 : 9); }; // (3.0.0) (7.0.13) from the sub, farther: its hull keeps it off
+const hutDoor = () => { const L = g.world && placer(g.world, 'hut'); return L ? { x: L.x - 0.4, y: L.y + 0.2 } : null; }; // (9.9.0) the round door with its lever, on the hut's face toward us
+const nearHut = () => { const D = hutDoor(); return !!D && !g.aboard && dist(g.earl.x, g.earl.y, D.x, D.y) < (g.earl.inSub ? 12 : 3.2); }; // (9.9.0, owner: "you buy from Margaret's Hut") at its door
 const nearDave = () => { const D = g.world.dave; return !!D && dist(g.earl.x, g.earl.y, D.x + 6.5, D.y - 3.1) < (g.earl.inSub ? 16 : 10); };
 // he buys odd finds for a quarter more than the Margaret pays: one kind, or 'all' of them
 function daveSell(k) {
@@ -1164,10 +1166,15 @@ function buy(kind) {
     const used = all.slice(0, 3), wasOn = used.some((x) => isOn(P, x)); if (wasOn) { const w = used.find((x) => isOn(P, x)); buy('off:' + ITEMS[w.id].kind); }
     for (const x of used) removeItem(P, x.u);
     { const nq = giveItem(P, nId); if (wasOn && nq) { putOn(P, nq.u); applyKit(e, P); } } /* the new one goes on where the old one was */ ui.lkSel = null; ui.showGains([{ kind: 'item', id: nId, how: 'Combined' }]); ok = true;
-  } else if (kind.startsWith('sellgear:')) { // (7.5.5, owner) rare and up, and every chest, asked first; a common or uncommon sells on a tap
+  } else if (kind.startsWith('bin:') || kind.startsWith('binok:')) { // (9.9.0, owner: "throw it away... confirmations... rarity specific, exotic and above") the bag's bin: gone for good; exotic and above, and every chest, asked first
+    const ok2 = kind.startsWith('binok:'), q = instOf(P, kind.slice(ok2 ? 6 : 4)); if (!q || isOn(P, q)) return false; const it = ITEMS[q.id];
+    if (!ok2 && (it.kind === 'chest' || ['exotic', 'legendary', 'mythical'].includes(it.rarity))) { const R = RARITY[it.rarity];
+      ui.confirm(`Throw away ${it.name}?`, `${R ? rarKind(R.name, it.kind) : ''}. It is gone for good.`, 'Throw away', 'Keep', () => { buy('binok:' + q.u); ui.renderInventory && ui.renderInventory(); }); return false; }
+    if (removeItem(P, q.u)) { ok = true; hud.toast(`Threw away ${it.name}`); }
+  } else if (kind.startsWith('sellgear:')) { // (7.5.5, owner) rare and up, and every chest, asked first; a common or uncommon sells on a tap; (9.9.0, owner) only exotic and above now
     const q = instOf(P, kind.slice(9)); if (!q || isOn(P, q)) return false; const it = ITEMS[q.id], v = sellValue(q);
-    if (it.kind === 'chest' || !['common', 'uncommon'].includes(it.rarity)) { const R = RARITY[it.rarity];
-      ui.confirm(`Sell ${it.name}?`, it.kind === 'chest' ? `${R ? R.name + ' ' : ''}chest, unopened` : (R ? rarKind(R.name, it.kind) : ''), `Sell, ${money(v)}`, 'Keep', () => { buy('sellok:' + q.u); ui.renderInventory && ui.renderInventory(); }); return false; }
+    if (it.kind === 'chest' || ['exotic', 'legendary', 'mythical'].includes(it.rarity)) { const R = RARITY[it.rarity];
+      ui.confirm(`Sell ${it.name}?`, it.kind === 'chest' ? `${R ? R.name + ' ' : ''}chest, unopened` : (R ? rarKind(R.name, it.kind) : ''), `Sell, ${money(v)}`, 'Keep', () => { buy('sellok:' + q.u); ui.renderInventory && ui.renderInventory(); if (ui.catalog && !document.getElementById('catalog').hidden) ui.catalog.render(); }); return false; }
     return buy('sellok:' + q.u);
   } else if (kind.startsWith('sellok:')) {
     // (2.8.0) selling gear back, for about a third of what it is worth; never what he has on
@@ -1490,7 +1497,7 @@ function tutor() {
   if (done) {
     // (7.6.26, owner) no claiming by hand: a step done pays out by itself a moment later (the money, and the pearls flying to
     // their counter), and the next step begins; the last one ends with the "Tutorial complete" card
-    text = 'Done'; if (!ui.anyOpen('cabin davetalk') || shown('quests')) { /* the cabin is a place, not a screen in the way */ if (g.autoClaimAt == null) g.autoClaimAt = g.time; if (g.time - g.autoClaimAt > 0.7) { g.autoClaimAt = null; ui.h.onQuestClaim && ui.h.onQuestClaim('main'); } } else { g.autoClaimAt = null; spot = { sel: ['#catalog .cat-x', '#workshop-close', '#workshop .refit-x', '#inventory .inv-close', '#journal-close'] }; } /* another screen up: point at its way out */
+    text = 'Done'; if (!ui.anyOpen('cabin davetalk') || shown('quests')) { /* the cabin is a place, not a screen in the way */ if (g.autoClaimAt == null) g.autoClaimAt = g.time; if (g.time - g.autoClaimAt > 0.7) { g.autoClaimAt = null; ui.h.onQuestClaim && ui.h.onQuestClaim('main'); } } else { g.autoClaimAt = null; spot = { sel: ['#catalog .sp-x', '#workshop-close', '#workshop .refit-x', '#inventory .inv-close', '#journal-close'] }; } /* another screen up: point at its way out */
   } else if (m.id === 'firstfish') {
     // (4.3.4) one dive: down to the fish, observe it, catch it (the first swing misses, the next catches), back up.
     // The step is only done at the surface, so the claim is never made underwater.
@@ -1551,16 +1558,18 @@ function tutor() {
       if (g.aboard || !zone('boat', nearBoat)) { text = 'Not enough cash for gear yet: sell your catch first'; to = ladder; }
       else if (shopOpen) spot = { sel: ['#workshop button[data-act="sellall"]:not([disabled])'], say: 'Sell all' };
       else { text = 'Sell your catch first'; offer('sell', 'Sell your catch', 'U'); }
-    } else if (catOpen) {
-      const sel = ['#catalog button[data-buy^="item:"]:not([disabled])', '#catalog [data-cart="checkout"]:not([disabled])'];
-      if (pick) sel.push(`#catalog .cat-main [data-go="item:${pick.id}"]`, `#catalog .cat-nav [data-go="${pick.kind}"]`);
-      text = pick ? (`Buy the ${pick.name.toLowerCase()} for ${money(pick.price, false)}: it is lit below`) : 'Not enough cash yet: sell more catch first';
+    } else if (catOpen) { // (9.9.0) Margaret's Hut, its screen in the kit: the thing he can afford lit, then its Buy
+      const sel = [];
+      if (pick) { const cell = document.querySelector(`#catalog .sp-cell[data-k="item:${pick.id}"]`); if (cell && cell.classList.contains('sel')) sel.push('#catalog .sp-buy[data-buy^="item:"]:not([disabled])'); else if (cell) sel.push(`#catalog .sp-cell[data-k="item:${pick.id}"]`); else sel.push(`#catalog .sp-tab[data-tab="${pick.kind}"]`); }
+      text = pick ? `Buy the ${pick.name.toLowerCase()} for ${money(pick.price, false)}` : 'Not enough cash yet: sell more catch first';
       spot = pick ? { sel, say: `Buy a piece of gear (the ${pick.name.toLowerCase()} is ${money(pick.price, false)})`, confirm: 'Confirm the purchase' } : null;
     }
-    else if (inCabin) { text = 'Walk to the computer: the shop sells better gear'; cabinTo('desk', 'shop', 'Open the shop'); }
-    else if (g.aboard) { text = 'Go into the cabin: the door by the wheelhouse'; to = { x: BOAT.x + DOOR_M * dir, y: -1.2 }; door = true; if (zone('door', deckAtDoor())) { offer('cabin', 'Enter the cabin'); spot = null; g.tutVig = 1; text = 'Tap the cabin door to go in'; } /* (7.6.22, owner) no glove at the door: the door glows and the screen's edges darken */
-      /* (7.6.62, owner) no glove: it turned with him and shifted awkwardly; the door's own frame glows (render.js, guide.door) */ } // (7.5.0, owner) up on deck: the glove points at the cabin door itself // (4.3.5) the door itself lit up
-    else { text = 'Climb aboard the Margaret by the ladder'; to = ladder; g.tutLadder = true; if (ladderZone()) { offer('climb', 'Climb aboard'); text = 'Tap the ladder to climb aboard'; } }
+    else if (inCabin) { text = 'Leave the cabin: walk to the door'; cabinTo('door', 'outdoor', 'Out on deck'); }
+    else if (g.aboard) { const ax = g.aboard.x || 0, endX = ax < (DECK_MIN + DECK_MAX) / 2 ? DECK_MIN - 1.2 : DECK_MAX + 1.2; to = { x: BOAT.x + endX * dir, y: 0.6 }; text = 'Walk off the end of the deck to jump in'; } // (9.9.0) gear is bought at Margaret's Hut, under the boat
+    else { // (9.9.0, owner: "buy things from Margaret's Hut") down the anchor chain to the hut, and its door
+      const door = hutDoor();
+      if (door) { to = door; text = "Swim down to Margaret's Hut: it sells better gear"; if (zone('hut', nearHut())) { offer('shop', "Margaret's Hut"); text = "Tap the hut's door to trade"; } }
+    }
   } else if (m.id === 'wear') {
     const Kit = P.kit || { items: [], on: {} }, worn = new Set(Object.values(Kit.on || {}));
     const it = Kit.items.find((q) => q.paid && !worn.has(q.u)), name = it ? 'the ' + ITEMS[it.id].name.toLowerCase() : 'what you bought';
@@ -1695,7 +1704,7 @@ function runTutAction(id) {
   else if (id === 'sell') ui.openShop('sell', ['sell']);
   else if (id === 'climb') boardDeck();
   else if (id === 'cabin') useStation('door');
-  else if (id === 'shop') ui.toggleCatalog(true);
+  else if (id === 'shop') ui.toggleCatalog(true, 'bayside'); // (9.9.0) Margaret's Hut
   else if (id === 'outdoor') ui.toggleCabin(false);
   else if (id === 'leavesub') leaveSub();
   else if (id === 'tank') ui.toggleTank && ui.toggleTank(true);
@@ -2974,14 +2983,15 @@ function update(dt) {
     g.prompt = promptFor(target);
     // (5.6.4) where the thing F acts on is, so its button can sit beside it (not over Earl)
     g.fAnchor = target ? (target.kind === 'board' ? { x: g.sub.x, y: g.sub.y } : target.kind === 'pickup' ? { x: target.p.x, y: target.p.y } : target.kind === 'trap' ? { x: target.t.x, y: target.t.y - 0.5 } : null) : null;
-    const atAngler = nearAngler(), atDave = !atAngler && nearDave(), atStation = !atAngler && !atDave && nearStation();
+    const atAngler = nearAngler(), atDave = !atAngler && nearDave(), atStation = !atAngler && !atDave && nearStation(), atHut = !atAngler && !atDave && !atStation && nearHut(); e.atHut = atHut && !e.inSub;
     g.atLure = !atDave && !atStation && nearLure(e.x, e.y, e.inSub ? 6 : undefined); // (6.1.8) her lure: the way into what she has
-    g.subHandF = !!(e.inSub && (atDave || atStation || overTable(e.x, e.y))); // (5.7.1) the hand in the sub: the stores, Dave, the old one's table
+    g.subHandF = !!(e.inSub && (atDave || atStation || atHut || overTable(e.x, e.y))); // (5.7.1) the hand in the sub: the stores, Dave, the old one's table
     if (atStation) {
-      g.prompt = 'F  Station stores' + (e.inSub ? '   ·   hold F  Leave sub' : '');
-      if (!profile.stationFound) { profile.stationFound = true; saveProfile(profile); hud.toast('A research station, lit up on the summit', 'big'); hud.hint("The station's stores sell to visiting divers. The Margaret's yard now has more for the sub"); }
+      g.prompt = "F  Finn's Station" + (e.inSub ? '   ·   hold F  Leave sub' : ''); // (9.9.0, owner) the shop is Finn's Station
+      if (!profile.stationFound) { profile.stationFound = true; saveProfile(profile); hud.toast('A research station, lit up on the summit', 'big'); hud.hint("Finn's Station sells to visiting divers. The Margaret's yard now has more for the sub"); }
     }
     if (atDave) g.prompt = "F  Dave's Haul" + (e.inSub ? '   ·   hold F  Leave sub' : '');
+    if (atHut) g.prompt = "F  Margaret's Hut" + (e.inSub ? '   ·   hold F  Leave sub' : ''); // (9.9.0)
     // (3.0.0) the old one trades no more: her things lie on the table below her
     g.oldHover = overTable(e.x, e.y); // (9.6.0) the lure no longer stands in front of her things
     g.oldWas = !!g.oldHover; // (7.37.0) at the Old One's table: the story's trades // (6.1.8) at her lure, the lure
@@ -3037,6 +3047,7 @@ function update(dt) {
     if (pressed.has('f-tap') && g.storyNear && !ui.storyTalkOpen()) { pressed.delete('f-tap'); storyAt(g.storyNear.who); } // (8.2.0) a person of the story, within reach
     if (pressed.has('f-tap') && g.oldHover) showOldCard(g.oldHover);
     else if (pressed.has('f-tap') && atDave) { if (!ui.daveTalkOpen() && !ui.storyTalkOpen() && !storyAt('dave')) ui.daveTalk(); } // (6.5.4) he speaks at his door first; (7.37.0) the story first, when Dave has some
+    else if (pressed.has('f-tap') && atHut) { if (!ui.storyTalkOpen()) ui.toggleCatalog(true, 'bayside'); } // (9.9.0) Margaret's Hut, at its door
     else if (pressed.has('f-tap') && atStation) { if (!ui.storyTalkOpen() && !storyAt('kade')) ui.toggleCatalog(undefined, 'station'); } // (7.37.0) Kade first, when he has something
     else if (pressed.has('f-tap') && !holdJob && !planting) interact(target, false);
     else if (pressed.has('f-tap') && holdJob && (g.holdTipT || 0) < g.time - 2.5) { g.holdTipT = g.time; const nm = target.p.type === 'clam' ? 'the clam' : 'it'; hud.toast(`Hold the hand button to pry ${nm} loose`, 'note'); } /* (7.4.27, owner) a quick tap on something that needs holding said nothing */
@@ -3284,7 +3295,8 @@ function update(dt) {
       if (g.aboard && !cabinOn && !g.aboard.jump && !g.aboard.climb && g.aboard.near === 'door') g.tapMarks.push({ key: 'f', boat: [16.2, -24.8, 21.8, -10.4], what: 'door' });
       if (!g.aboard && !e2.inSub) {
         const T = findTarget();
-        if (T && T.kind === 'board') g.tapMarks.push({ key: 'f', w: [g.sub.x - 4.6, g.sub.y - 2.05, g.sub.x + 4.6, g.sub.y + 0.35], what: 'sub', capsule: true }); // (6.5.0) the whole sub: a capsule round its hull (a tap anywhere on it boards)
+        if (nearHut() && !g.storyNear) { const HD = hutDoor(); g.tapMarks.push({ key: 'f', w: [HD.x - 1.1, HD.y - 1.1, HD.x + 1.1, HD.y + 1.1], what: 'hut' }); } // (9.9.0) at Margaret's Hut its door comes first (her pots and anything lying by it do not take the hand)
+        else if (T && T.kind === 'board') g.tapMarks.push({ key: 'f', w: [g.sub.x - 4.6, g.sub.y - 2.05, g.sub.x + 4.6, g.sub.y + 0.35], what: 'sub', capsule: true }); // (6.5.0) the whole sub: a capsule round its hull (a tap anywhere on it boards)
         else if (T && T.kind === 'yard') { const yx = yardX(); g.tapMarks.push({ key: 'f', w: [yx - 6.2, -5, yx + 6.2, 1.1], what: 'yard' }); } // (7.6.23) the whole barge
         else if (T && T.kind === 'pickup') g.tapMarks.push({ key: 'f', w: [T.p.x - 0.7, T.p.y - 0.7, T.p.x + 0.7, T.p.y + 0.7], what: 'pickup' });
         else if (T && T.kind === 'trap') g.tapMarks.push({ key: 'f', w: [T.t.x - 0.9, T.t.y - 1.4, T.t.x + 0.9, T.t.y + 0.4], what: 'trap' });
@@ -3294,19 +3306,19 @@ function update(dt) {
       // blade): the place itself where there is one, else a mark round Earl
       if (!g.aboard && !e2.inSub && !g.tapMarks.some((m) => m.key === 'f') && g.prompt && /(^|·\s*)(Hold )?F  (?!Leave)/.test(g.prompt) && !/Observe/i.test(g.prompt)) {
         const St = g.world.station, D = g.world.dave;
-        const at = /Station stores/.test(g.prompt) && St ? { x: St.x + STATION_COLLAR.dx + 1.5, y: St.y + STATION_COLLAR.dy, r: 2 } : /Dave's Haul/.test(g.prompt) && D ? { x: D.x + 6.5, y: D.y - 3.1, r: 2.4 } : { x: e2.x, y: e2.y, r: 0.9 };
+        const HD = /Margaret's Hut/.test(g.prompt) ? hutDoor() : null, at = /Finn's Station/.test(g.prompt) && St ? { x: St.x + STATION_COLLAR.dx + 1.5, y: St.y + STATION_COLLAR.dy, r: 2 } : /Dave's Haul/.test(g.prompt) && D ? { x: D.x + 6.5, y: D.y - 3.1, r: 2.4 } : HD ? { x: HD.x, y: HD.y, r: 1.1 } : { x: e2.x, y: e2.y, r: 0.9 }; /* (9.9.0) the hut's round door */
         // (8.11.1, owner: "why is there just a patch of light here") the stores' mark lies on the collar's hatch itself, a tall
         // narrow oval over the flange; it stood 1.5 m off the end in open water (from 3.0.0), so its breathing light was a disc
         // in the water with nothing in it
-        const w = /Station stores/.test(g.prompt) && St ? [St.x + STATION_COLLAR.dx - 0.55, St.y + STATION_COLLAR.dy - 1.15, St.x + STATION_COLLAR.dx + 0.15, St.y + STATION_COLLAR.dy + 1.15] : [at.x - at.r, at.y - at.r, at.x + at.r, at.y + at.r];
-        g.tapMarks.push({ key: 'f', w, what: 'other' });
+        const w = /Finn's Station/.test(g.prompt) && St ? [St.x + STATION_COLLAR.dx - 0.55, St.y + STATION_COLLAR.dy - 1.15, St.x + STATION_COLLAR.dx + 0.15, St.y + STATION_COLLAR.dy + 1.15] : [at.x - at.r, at.y - at.r, at.x + at.r, at.y + at.r];
+        g.tapMarks.push({ key: 'f', w, what: HD ? 'hut' : 'other' });
       }
       const winchX = BOAT.x + 4.5 * Math.sign(Math.cos(BOAT.yaw || 0) || 1), nearB = !g.aboard && ((Math.abs(e2.x - winchX) < 1.6 && e2.y < 3 && !e2.inSub) /* (7.5.0, owner) at the Sell door, not at the ladder beside it; (7.6.69, owner) not from the docked sub: there only getting out */); // (7.1.0) only by the winch itself, not anywhere near the boat
       if (nearB && (bagN || e2.inSub || (g.tutAction && String(g.tutAction.key).toLowerCase() === 'u'))) g.tapMarks.push({ key: 'u', boat: [28.9, -10.2, 35.1, -2.2], what: 'winch' }); // (7.4.26, owner) the sell door in her side by the stern
       // (5.6.9) during the tutorial only the step's own thing is marked (the door on the first step, the hatch on the
       // swim down and the ladder while the winch is wanted all pulled the eye the wrong way)
       if (profile.tut === 'on' && g.questMainId === 'subtrip') g.tapMarks = g.tapMarks.filter((m) => m.what === 'sub' || m.what === 'pickup'); /* (7.4.26) the sub trip: the sub to tap, not the cabin door */
-      else if (profile.tut === 'on') { const id = g.tutAction && g.tutAction.id, want = { climb: 'ladder', cabin: 'door', sell: 'winch' }[id]; g.tapMarks = want ? g.tapMarks.filter((m) => m.what === want) : []; }
+      else if (profile.tut === 'on') { const id = g.tutAction && g.tutAction.id, want = { climb: 'ladder', cabin: 'door', sell: 'winch', shop: 'hut' }[id]; g.tapMarks = want ? g.tapMarks.filter((m) => m.what === want) : []; }
     }
     // (5.6.7) the tutorial's first dive cannot drown him: a miss, a chase and a sprint still leave a quarter of the tank
     g.firstDive = firstDive(profile); // (5.6.9) the HUD keeps the red air figures out of it

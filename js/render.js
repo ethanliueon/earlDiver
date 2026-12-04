@@ -914,7 +914,7 @@ export class Renderer {
     // (7.6.23, owner) the shipyard barge off the Margaret's bow, a picture painted once (barge_draw.js), riding the swell
     { const bx = yardX(); if (bx > x0 - 12 && bx < x1 + 12) { const B = BARGE, pic = bargePicture(!!night, this.steadyPpm(ppm)), sc = ppm / Math.max(12, Math.round(this.steadyPpm(ppm) * 4) / 4), bob = Math.sin(t * 0.9) * 0.05, roll = Math.sin(t * 0.7 + 1) * 0.008;
         { /* (7.34.1, owner) always at its exact place: snapped to whole pixels whenever the camera stood still, it jumped half a pixel as the camera started and stopped, and its slow bob moved in one-pixel steps */ ctx.save(); ctx.translate(S(bx), Sy(bob)); ctx.rotate(roll); ctx.drawImage(pic, -7 * ppm, -B.WL * ppm, pic.width * sc, pic.height * sc); /* (7.6.64) scaled from the held picture while the camera zooms */ ctx.restore(); }
-        this.yardNext(g, bx, bob, S, Sy, ppm, t); } }
+        this.yardHit = null; /* (9.9.0, owner: "we shouldn't have the sub displayed in the water") no sub on the winch line: the barge itself opens the sub page */ } }
     // (8.11.0, owner: "literally just move that buoy to where the limit is") one buoy only: the Margaret's own B-01, which
     // stands at the marker line of whatever west the story has not opened yet, and back at the mooring once it all is.
     // The other sail buoys went with sailing (travel points are living light on the water, js/travel.js)

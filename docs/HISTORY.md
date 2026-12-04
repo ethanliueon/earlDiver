@@ -2023,3 +2023,20 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   case. Painted signs and stencils in the world keep their capitals: a sign is a made thing.
 - Card figures (owner): suits show "HP +x" first; fins and suits "Efficiency +x %" for the air they save (it was
   "Air use x0.94"); the profile's Health is HP; a helmet's line is "HP +300".
+
+## 9.9.0 Shops are places, in the kit (owner)
+- Owner: "you don't buy from people. You would buy from the people's shops... Margaret's Hut, Finn's Station, Dave's
+  Hall... the people's profiles show on the corner"; "make selling only from the shop... remove with a garbage can...
+  the computer can just be decoration"; "we shouldn't have the sub displayed in the water". The three websites
+  (Bayside Marine Supply on the cabin computer, Station Stores, Dave's homemade site, each in the old terminal housing
+  of 9.5.0) became one shop screen in the owner's steel kit, opened at the place: Margaret's Hut at her pod's round
+  door, Finn's Station at the collar, Dave's Haul from his door. The cart, the wishlist and the product pages went with
+  the websites; Buy buys at once. The cabin's computer is furniture. Gear is sold only in a shop; the bag has Throw
+  away. The ask-first rule for selling moved from Unique and up to Exotic and up (owner: "exotic and above").
+- The tutorial's buying lesson goes down the anchor chain to the hut. The first tank holds 20 s and the hut is at
+  30 m, so at the hut's door he breathes from her pod (the air refills as at the surface). Her pots beside the hut took
+  the F mark first now and then and the tutorial filtered it out, leaving him at the door with nothing lit (found by the
+  phone test, which drowned there once): the door now comes first.
+- The tabs: Bayside had nine tabs, too many for the 667-wide phone; traps went under Supplies and the trawl
+  nets under Nets.
+- The yard's next sub on the winch line (9.5.1) is gone; the barge opens the sub page.

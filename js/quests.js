@@ -32,7 +32,7 @@ export const MAIN = [
   // (4.3.4) the first three steps are one dive now: down to the fish, observe it, catch it, back up (FIRST_FISH)
   { id: 'firstfish', text: 'Your first fish', help: 'Swim down to a fish, observe it, net it, and come back up.', need: 1, on: 'firstFish', pay: 50, kit: [['item', 'flicknet']] },
   { id: 'sell', text: 'Sell your catch', help: 'Swim up beside the Margaret and tap its winch, then Sell all.', need: 1, on: 'sell', pay: 30 },
-  { id: 'buy', text: 'Buy a piece of gear from Bayside Marine Supply', help: "The computer in the Margaret's cabin. Bought gear goes into your inventory (supplies don't count).", need: 1, on: 'bought', pay: 40 },
+  { id: 'buy', text: "Buy a piece of gear at Margaret's Hut", help: "Her hut is under the boat, straight down the anchor chain. Bought gear goes into your inventory (supplies don't count).", need: 1, on: 'bought', pay: 40 }, // (9.9.0, owner) the shops are places
   { id: 'wear', text: 'Put on the gear you bought', help: 'Open your bag, tap the gear and Put it on.', need: 1, on: 'wear', pay: 30 },
   // (6.6.0) the tutorial's last step, one trip in parts (main.js tutor, seen.st): into the sub, drive to a fish (and
   // sprint), out to net it, a second one deeper, call the sub to him, a look at the bag's catch, autopilot home

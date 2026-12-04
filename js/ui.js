@@ -1691,7 +1691,7 @@ export class UI {
     let body, acts = '';
     if (it.kind === 'chest') { // (6.4.0) a chest in the locker: its card, and Open (with room in the locker for all it can give)
       { const col = this.itemCol(P, q, 'Chest'), odds = chestOddsHtml(String(it.id).replace(/^chest_/, '')), cut = col.lastIndexOf('</div>'); body = `<div class="ip-cols one">${cut > 0 ? col.slice(0, cut) + odds + col.slice(cut) : col + odds}</div>`; } acts += `<button data-lk="open:${q.u}">Open</button>`; // (7.4.1, owner) its odds in the card's empty space
-      if (seller) acts += `<button class="sell" data-lk="sellgear:${q.u}">Sell ${money(sellValue(q), false)}</button>`;
+      acts += `<button class="bin" data-lk="bin:${q.u}">Throw away</button>`; /* (9.9.0, owner) the bag only throws away: things are sold in a shop */
       return `<div class="item-pop"><div class="ip-box r-${it.rarity}"><button class="ip-close" aria-label="Close">×</button>${body}<div class="lk-acts">${acts}</div></div></div>`;
     }
     if (on) {
@@ -1716,8 +1716,8 @@ export class UI {
       if (free && !scr) acts += `<button data-lk="on:${q.u}">Put it on</button>`;
       if (free && scr) for (const n of myth ? [1] : [1, 2, 3]) acts += this.slotBtn(K, n, q, myth ? 'Equip' : SLOT_NAME[n]); // (7.6.71, owner) a scroll into one of the three slots; a Heart only into the mythic slot
       // (7.4.11, owner) three of the same scroll at the same rarity, none of them on: they combine into one of the next rarity
-      if (seller && !it.noSell) acts += it.kind === 'ability' ? `<button class="sell" data-lk="sellscroll:${q.u}">Sell <img class="st-pearl" src="assets/ui/icons/pearl.png" alt="">${scrollSellPearls(q.id).toLocaleString('en-US')}</button>` /* (7.6.2, owner) scrolls sell for pearls */ : `<button class="sell" data-lk="sellgear:${q.u}">Sell ${money(sellValue(q), false)}</button>`;
-      else acts += '<small>Sell it on the Margaret, at the station, or to Dave.</small>';
+      if (seller && !it.noSell && it.kind === 'ability') acts += `<button class="sell" data-lk="sellscroll:${q.u}">Sell <img class="st-pearl" src="assets/ui/icons/pearl.png" alt="">${scrollSellPearls(q.id).toLocaleString('en-US')}</button>`; /* (7.6.2, owner) scrolls sell for pearls */
+      if (it.kind !== 'ability' && !it.noSell) acts += `<button class="bin" data-lk="bin:${q.u}">Throw away</button>`; /* (9.9.0, owner: "make selling only from the shop... remove with a garbage can") gear is sold in a shop's Sell tab; here it can only be thrown away */
     }
     // (7.6.3, owner) charges: a notch for each one loaded, then Load (one) and Load full, priced in pearls; only at the surface
     // (7.6.7, owner) inside the card, under its description, where they belong to the scroll; away from the surface the same

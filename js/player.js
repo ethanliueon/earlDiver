@@ -202,9 +202,9 @@ export function updateEarl(g, dt, inp) {
       } }
     // oxygen
     e.atSurface = e.y < 0.9;
-    if (e.atSurface) {
+    if (e.atSurface || e.atHut) { // (9.9.0) at Margaret's Hut he breathes from her pod's own air, as at the surface: the shop is 30 m down and the first tank is small
       e.o2 = Math.min(e.o2Max, e.o2 + (e.o2Max / 3.5) * dt);
-      e.surfacing = Math.min(1, e.surfacing + dt);
+      e.surfacing = e.atSurface ? Math.min(1, e.surfacing + dt) : 0;
     } else {
       e.surfacing = 0;
       e.o2 -= dt * (1 + (diverDrainMult(e.y, e.pressStart || 300) - 1) * (e.pressRes ?? 1) / (e.pressMul || 1)) / (e.pressBeyond && e.y > e.pressStart ? e.pressBeyond : 1) * (inp.sprint && e.speedNow > 1 ? (e.sprintAir ?? 2) : 1) * e.o2Mul * (g.airMul || 1) * (e.abilNoAir ? 0 : 1) * (1 + 0.6 * (e.labour || 0)); // (7.9.1) heavy going in thick water costs breath // (5.9.0) Riptide: no air used // (2.8.0: Resilience, the Harbour Patrol set)

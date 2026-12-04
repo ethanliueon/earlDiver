@@ -95,7 +95,7 @@ icon, the figures' type). The radar and the action buttons keep their shapes; th
 **3g. Parchment** (the world in the UI, as VFO's bloody quest note): water-damaged parchment for quest notes and found
 notes. The owner designs it (prompts given in the conversation).
 
-## Part 4. Shops and selling
+## Part 4. Shops and selling (done in 9.9.0, except the sub page's restyle, which goes with 3e)
 
 1. **Shops are places, not people** (owner): Margaret's Hut (at her hut under the boat), Finn's Station (the landing),
    Dave's Haul. Opened at the place (the interact button at its door: Trade). One shop screen in the kit (mock:

@@ -15,8 +15,9 @@ import { drawHelmetPicture } from './helmets.js'; // (7.38.0)
 import { drawFins3, drawCam3, drawTank3, drawBag3, drawNet3 } from './gear_art.js';
 import { TAU } from './util.js';
 import { chestsOf, oddsText, chestPicture } from './chests.js';
-import { rarKind } from './itemcard.js';
+import { rarKind, skillsHtml } from './itemcard.js';
 import { drawCash } from './coins.js';
+import { kitPanels } from './kitframe.js'; // (9.9.0) the shop's panels in the owner's steel frame
 import { drawTrawl3, drawTrap3, drawFilm3 , drawMed3 } from './kit_art.js'; // (6.5.1) the trawl nets, traps and small supplies, drawn solid
 
 // the shops with a website: their names, look and stock. cats: the categories in the side bar (null: a gap)
@@ -92,185 +93,133 @@ export const MEASURES = {
   suit: [['HP', (it) => `+${it.health || 0}`, (it) => it.health || 0, true] /* (9.8.0, owner: "HP + x instead of health") */, ['Pressure starts', (it) => `at ${it.press} m`, (it) => it.press, true], ['Efficiency', (it) => effOf(it.air), (it) => -it.air, true] /* (6.5.8) the wetsuit's x1.05 shown too; (9.8.0) as efficiency */], // (5.12.0) no speed: fins alone give it
 };
 
+// (9.9.0, owner: "you buy from Margaret's Hut, you buy from Finn's Station, you buy from Dave's Haul... the people's
+// profiles show on the corner, like how they appear on the text boxes"; docs/PLAN_V9_MASTER.md part 4) every shop is a
+// place with one shop screen in the kit, never a website: the keeper's portrait in the corner as on the talk plate (an
+// empty corner once they are gone), the shop's name on its plate, the categories as tabs ("For you" first), the stock as
+// a grid of three in sunken wells (a name over the better things only, the price at the foot), the thing chosen shown in
+// the panel on the right (its name in its rarity's colour, what kind of thing, the picture, its two key figures, what it
+// is, its skill) with the red Buy; Buy and Sell at the foot beside the money. The stock, the prices and buying are as
+// they were (entries, h.buy).
+const SHOP_LOOK = {
+  bayside: { name: "Margaret's Hut", tabs: [['you', 'For you'], ['suit', 'Suits'], ['fins', 'Fins'], ['tank', 'Air'], ['net', 'Nets'], ['bag', 'Bags'], ['cam', 'Cameras'], ['supply', 'Supplies']] }, // the trawl nets under Nets, the traps under Supplies
+  station: { name: "Finn's Station", tabs: [['you', 'For you'], ['cam', 'Cameras'], ['suit', 'Suits'], ['net', 'Nets'], ['fins', 'Fins'], ['tank', 'Air'], ['bag', 'Bags']] },
+  dave: { name: "Dave's Haul", tabs: [['you', 'For you'], ['tank', 'Air'], ['suit', 'Suits'], ['net', 'Nets'], ['fins', 'Fins'], ['bag', 'Bags'], ['cam', 'Cameras'], ['trap', 'Traps'], ['finds', 'Dave buys']] },
+};
+const escH = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export class Catalog {
   constructor(root, hooks) {
-    this.root = root; this.h = hooks; this.page = 'home'; this.pics = new Map(); this.carts = {}; this.id = 'bayside'; this.cfg = WEBSHOPS.bayside;
-    root.innerHTML = `<div class="cat-wallet"><canvas width="96" height="76"></canvas><b></b></div><button class="cat-x" aria-label="Close"></button><div class="cat-bezel"><div class="cat-glass"><header><h1></h1><span class="sub"></span><div class="right"><a class="cat-cart" href="#" data-go="cart"></a><a class="cat-off" href="#">Log off</a></div></header><div class="cat-wrap"><nav class="cat-nav"></nav><main class="cat-main"></main></div></div></div>`;
-    this.nav = root.querySelector('.cat-nav'); this.main = root.querySelector('.cat-main');
-    root.querySelector('.cat-off').addEventListener('click', (ev) => { ev.preventDefault(); this.h.close(); });
-    root.querySelector('.cat-x').addEventListener('click', (ev) => { ev.preventDefault(); this.h.close(); }); // (5.15.5) the game's own close, top right, level with the money; Log off still works
+    this.root = root; this.h = hooks; this.id = 'bayside'; this.cfg = WEBSHOPS.bayside; this.tab = 'you'; this.mode = 'buy'; this.sel = null; this.carts = {};
+    root.innerHTML = `<div class="sp-face"><img alt=""></div>
+      <div class="sp-main"><div class="sp-name"><b></b></div><nav class="sp-tabs"></nav>
+        <div class="sp-gridwrap kit-panel" data-seed="5"><div class="sp-grid"></div></div>
+        <div class="sp-foot"><button class="sp-mode" data-mode="buy">Buy</button><button class="sp-mode" data-mode="sell">Sell</button><div class="sp-money"><b></b></div></div></div>
+      <aside class="sp-detail kit-panel" data-seed="9"></aside><button class="sp-x" aria-label="Close"></button>`;
     root.addEventListener('click', (ev) => {
-      const a = ev.target.closest('[data-go], [data-buy], [data-wish], [data-cart], [data-sellfind]');
-      if (!a) { if (ev.target === root) this.h.close(); return; }
-      ev.preventDefault();
-      if (a.disabled) return;
-      if (a.dataset.go) { if (a.dataset.go === 'yard') { this.h.yard(); return; } this.go(a.dataset.go); }
-      else if (a.dataset.buy) { this.h.buy(a.dataset.buy); this.render(); }
-      else if (a.dataset.wish) { const P = this.h.getProfile(); P.wish = P.wish === a.dataset.wish ? null : a.dataset.wish; this.h.save(); this.render(); }
-      else if (a.dataset.sellfind) { this.h.sellFind && this.h.sellFind(a.dataset.sellfind); this.render(); }
-      else if (a.dataset.cart) {
-        const cart = this.cart(), [act, arg] = a.dataset.cart.split('|');
-        if (act === 'add' && !cart.includes(arg)) { if (cart.length >= 5) { this.h.toast && this.h.toast('The cart holds 5 things', 'warn'); } else cart.push(arg); } // (4.5.0) five at most
-        else if (act === 'rm') cart.splice(cart.indexOf(arg), 1);
-        else if (act === 'checkout') { const done = this.h.checkout && this.h.checkout(cart.slice()); if (done) cart.length = 0; }
-        this.render();
-      }
+      const t = ev.target;
+      if (t.closest('.sp-x')) { this.h.close(); return; }
+      const tb = t.closest('[data-tab]'); if (tb) { this.tab = tb.dataset.tab; this.sel = null; this.render(); this.root.querySelector('.sp-grid').scrollTop = 0; return; }
+      const md = t.closest('[data-mode]'); if (md) { this.mode = md.dataset.mode; this.sel = null; this.render(); return; }
+      const cell = t.closest('[data-k]'); if (cell) { this.sel = cell.dataset.k; this.render(); return; }
+      const b = t.closest('[data-buy]'); if (b && !b.disabled) { this.h.buy(b.dataset.buy); this.render(); return; }
+      const sf = t.closest('[data-sellfind]'); if (sf) { this.h.sellFind && this.h.sellFind(sf.dataset.sellfind); this.render(); return; }
+      if (t === root) this.h.close();
     });
   }
-  // open a shop's website (the cart is kept per shop until checkout)
+  // open a shop: its keeper, its name, its stock
   show(id = 'bayside') {
-    this.id = WEBSHOPS[id] ? id : 'bayside'; this.cfg = WEBSHOPS[this.id];
-    this.root.className = 'webshop th-' + this.cfg.theme;
-    // (5.15.1) each shop its own business: Bayside's anchor-and-net mark; Dave's plain heavy name; the Station's spaced masthead
-    const h1 = this.root.querySelector('h1'); h1.textContent = this.cfg.title; this.root.querySelector('.sub').textContent = this.cfg.sub;
-    // (9.5.0, owner: the websites keep their bones and each gets its own face; docs/V9_RECORD.md section 9) the seller's face
-    // in a small print in the header's corner: Margaret at Bayside (the cabin computer is hers), Finn at Station Stores,
-    // and once Finn is gone (story finnGone) an empty frame: the store still runs, nobody is in it; Dave his own drawing
-    { const hd = this.root.querySelector('header'); let f = hd.querySelector('.cat-face'); if (!f) { f = document.createElement('div'); f.className = 'cat-face'; hd.prepend(f); }
-      const P = this.h.getProfile(), gone = !!(P && P.story && P.story.finnGone);
-      const src = this.id === 'bayside' ? 'assets/people/margaret.png' : this.id === 'station' ? (gone ? '' : 'assets/people/tomas_b.png') : this.id === 'dave' && this.h.daveFace ? this.h.daveFace() : '';
-      f.classList.toggle('empty', !src); f.innerHTML = src ? `<img src="${src}" alt="">` : ''; }
-    if (this.id === 'bayside') h1.insertAdjacentHTML('afterbegin', '<svg class="smark" viewBox="0 0 30 30" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="15" cy="5" r="2.5"/><path d="M15 7.5v18M9 11h12M5 18c1 5 5 7.5 10 7.5S24 23 25 18"/><path d="M4 18l1.5-2.5L7 18M23 18l1.5-2.5L26 18"/></g><g stroke="currentColor" stroke-width="0.8" opacity="0.7"><path d="M9 21h12M10 23h10M12 25h6M11 19l2 6M15 19v6M19 19l-2 6"/></g></svg>');
-    this.go('home');
+    this.id = WEBSHOPS[id] ? id : 'bayside'; this.cfg = WEBSHOPS[this.id]; this.look = SHOP_LOOK[this.id];
+    this.root.className = 'shopplace sp-' + this.id; this.tab = 'you'; this.mode = 'buy'; this.sel = null;
+    const P = this.h.getProfile(), st = (P && P.story) || {};
+    const src = this.id === 'bayside' ? (st.margaretGone ? '' : 'assets/people/margaret.png') : this.id === 'station' ? (st.finnGone ? '' : 'assets/people/tomas_b.png') : this.h.daveFace ? this.h.daveFace() : '';
+    const im = this.root.querySelector('.sp-face img'); this.root.querySelector('.sp-face').classList.toggle('empty', !src); if (src) im.src = src; else im.removeAttribute('src');
+    this.root.querySelector('.sp-name b').textContent = this.look.name;
+    this.render(); kitPanels(this.root);
   }
   cart() { return this.carts[this.id] || (this.carts[this.id] = []); }
   get cats() { return this.cfg.cats; }
-  go(page) { if (page.startsWith('item:') && !this.page.startsWith('item:')) this.back = this.page; this.page = page; this.render(); this.main.scrollTop = 0; }
+  go(page) { if (SHOP_LOOK[this.id].tabs.some((t) => t[0] === page)) this.tab = page; this.render(); } // kept for the hooks that still call it
   // every thing this shop sells in a category, in one shape
   entries(cat) {
     const P = this.h.getProfile(), g = this.h.getGame(); kit(P);
     if (ITEM_CATS.includes(cat)) {
-      // (2.8.0) items, suits included; a bought one goes into the locker, and is put on in the inventory (B)
       const on = wornItem(P, cat);
-      return ITEMS_OF(cat, this.cfg.stock).map((it) => ({ key: 'item:' + it.id, id: it.id, it, kind: cat, name: it.name, price: it.price, line: it.line, good: it.kind === 'cam' && it.idx && !/^Quality/.test(it.good || '') ? `Quality ${it.idx.toFixed(2)}, ${it.good || ''}` : it.good, bad: it.bad, /* (5.10.10) a camera shows its Quality */ tag: RARITY[it.rarity].name, rarity: it.rarity,
+      return ITEMS_OF(cat, this.cfg.stock).map((it) => ({ key: 'item:' + it.id, id: it.id, it, kind: cat, name: it.name, price: it.price, line: it.line, desc: it.desc, good: it.good, bad: it.bad, rarity: it.rarity,
         owned: ownsItem(P, it.id), on: !!on && on.id === it.id, pic: [cat, it] }));
     }
-    if (this.id !== 'bayside' && !(this.id === 'dave' && cat === 'trap')) return []; // (7.3.0) Dave sells the deep trap
-    if (cat === 'trawl') return ['basic', 'adv', 'deep'].map((k) => { const T = NETS_SUB[k], have = g && g.items ? netsOf(g.items)[k] : 0, full = have >= T.cap; // (4.11.1) both nets, as before
-      return { key: 'subnet:' + k, id: k, kind: 'trawl', name: T.name, price: T.price, line: k === 'deep' ? `The trawl for the abyss: a steel-framed mouth and room for twenty-four animals, as many as the deepest submersibles carry. Carry ${T.cap} (${have}/${T.cap}).` : k === 'adv' ? `The net for big game: a wide mouth, ten animals, and no legend escapes it. Carry ${T.cap} (${have}/${T.cap}).` : `A light net for the sub's belly hatch. Carry up to ${T.cap} (${have}/${T.cap}).`,
-        good: k === 'deep' ? 'A full tank in one haul' : k === 'adv' ? 'Sharks, oarfish and legends stay in' : 'A haul of fish while you drive', bad: k === 'deep' ? 'Only worth it in a big submersible' : k === 'adv' ? 'Dear' : 'Big animals often break out, and may tear it', owned: full, on: full, onText: `In the hatch (${have}/${T.cap})`, pic: ['trawl', k] }; });
+    if (this.id !== 'bayside' && !(this.id === 'dave' && cat === 'trap')) return [];
+    if (cat === 'trawl') return ['basic', 'adv', 'deep'].map((k) => { const T = NETS_SUB[k], have = g && g.items ? netsOf(g.items)[k] : 0, full = have >= T.cap;
+      return { key: 'subnet:' + k, id: k, kind: 'trawl', name: T.name, price: T.price, rarity: k === 'deep' ? 'rare' : k === 'adv' ? 'uncommon' : 'common', desc: k === 'deep' ? 'The trawl for the abyss: a steel-framed mouth and room for twenty-four animals.' : k === 'adv' ? 'A heavier trawl: sharks, oarfish and legends stay in.' : 'A trawl net for the sub: a haul of fish while you drive.',
+        good: `Carry ${T.cap} (${have} aboard)`, full, count: full ? 'Hatch full' : '', pic: ['trawl', k] }; });
     if (cat === 'trap') {
-      const tr = P.traps || {};
-      // (7.3.0) the wire pot and fish trap at the boat's shops, the deep trap at Dave's
-      const LINE = { pot: 'A galvanised box with one funnel.', fish: 'A mesh box with a funnel at each end.', cage: TRAPS.cage.desc }, GOOD = { pot: 'Five animals in five minutes', fish: 'Fifteen animals in half an hour', cage: 'Twenty animals in four hours' };
-      return (this.id === 'dave' ? ['cage'] : ['pot', 'fish']).map((k) => { const T = TRAPS[k], have = tr[k] || 0; return { key: 'trap:' + k, id: k, kind: 'trap', name: T.name, rarity: T.rarity, price: T.price, line: LINE[k], good: GOOD[k], bad: T.winch ? "Emptied with the Margaret's winch" : '', count: `you have (${have}/${T.max})`, full: have >= T.max, pic: ['trap', k] }; });
+      const tr = P.traps || {}, LINE = { pot: 'A galvanised box with one funnel. Five animals in five minutes.', fish: 'A mesh box with a funnel at each end. Fifteen animals in half an hour.', cage: TRAPS.cage.desc };
+      return (this.id === 'dave' ? ['cage'] : ['pot', 'fish']).map((k) => { const T = TRAPS[k], have = tr[k] || 0; return { key: 'trap:' + k, id: k, kind: 'trap', name: T.name, rarity: T.rarity, price: T.price, desc: LINE[k], good: `${have} owned`, pic: ['trap', k] }; });
     }
     if (cat === 'supply') {
-      return Object.entries(SUPPLIES).filter(([k, S]) => !S.needs || owns(P, S.needs)).map(([k, S]) => { const have = ((g && g.items[k]) || 0) + ((P.spare && P.spare[k]) || 0), mx = supplyMax(P, k); return { key: k, id: k, kind: 'supply', name: S.name, price: S.price, line: S.desc, count: `you have (${have}/${mx})`, full: have >= mx, pic: ['supply', k] }; });
+      return Object.entries(SUPPLIES).filter(([, S]) => !S.needs || owns(P, S.needs)).map(([k, S]) => { const have = ((g && g.items[k]) || 0) + ((P.spare && P.spare[k]) || 0), mx = supplyMax(P, k);
+        return { key: k, id: k, kind: 'supply', name: S.name, price: S.price, rarity: 'common', desc: S.desc || S.line || '', good: `${have} of ${mx} carried`, full: have >= mx, count: have >= mx ? 'Full' : '', pic: ['supply', k] }; });
     }
     return [];
   }
-  wallet(cash) {
-    const w = this.root.querySelector('.cat-wallet'); if (!w) return;
-    const b = w.querySelector('b'), txt = moneyExact(cash); if (b.textContent !== txt) b.textContent = txt;
-    if (!w.drawn) { const c = w.querySelector('canvas'), ctx = c.getContext('2d'); ctx.setTransform(2, 0, 0, 2, 0, 0); drawCash(ctx, 24, 19, 30); w.drawn = true; } // the HUD's own banknotes, at its size
+  find(key) { for (const c of [...ITEM_CATS, 'trawl', 'trap', 'supply']) { const e = this.entries(c).find((q) => q.key === key); if (e) return { e, cat: c }; } return null; }
+  catName(cat) { return ((this.look || SHOP_LOOK.bayside).tabs.find((c) => c[0] === cat) || [, ''])[1]; }
+  // what the For you tab holds: for each thing he has on, the cheapest step up this shop sells, then the best it has
+  forYou() {
+    const P = this.h.getProfile(), out = [], seen = new Set();
+    for (const cat of ['suit', 'fins', 'tank', 'net', 'bag', 'cam']) {
+      const M = MEASURES[cat], cur = wornItem(P, cat); if (!M) continue;
+      const better = this.entries(cat).filter((e) => !e.owned && (!cur || M[0][2](e.it) > M[0][2](cur))).sort((a, b) => a.price - b.price)[0];
+      if (better && !seen.has(better.key)) { seen.add(better.key); out.push(better); }
+    }
+    const rest = ITEM_CATS.flatMap((c) => this.entries(c)).filter((e) => !e.owned && !seen.has(e.key)).sort((a, b) => b.price - a.price).slice(0, Math.max(0, 9 - out.length));
+    return out.concat(rest);
   }
-  find(key) { for (const c of this.cats) if (c && !['home', 'yard', 'chest', 'sell', 'finds'].includes(c[0])) { const e = this.entries(c[0]).find((q) => q.key === key); if (e) return { e, cat: c[0] }; } return null; }
-  catName(cat) { return (this.cats.find((c) => c && c[0] === cat) || [, ''])[1]; }
+  list() {
+    const P = this.h.getProfile();
+    if (this.mode === 'sell') return kitOf(P).items.filter((q) => !isOn(P, q) && ITEMS[q.id] && !ITEMS[q.id].free && !ITEMS[q.id].noSell).map((q) => { const it = ITEMS[q.id];
+      return { key: 'sellgear:' + q.u, sell: true, it, sk: q.sk || [], kind: it.kind, name: it.name, price: sellValue(q), rarity: it.rarity, desc: it.desc || it.line, pic: [it.kind, it] }; });
+    if (this.tab === 'you') return this.forYou();
+    if (this.tab === 'net') return this.entries('net').concat(this.id === 'bayside' ? this.entries('trawl') : []);
+    if (this.tab === 'supply') return this.entries('supply').concat(this.entries('trap'));
+    return this.entries(this.tab);
+  }
   render() {
     const P = this.h.getProfile(); if (!P) return;
-    const cart = this.cart();
-    // (5.11.2) the money is the game's, not the website's: the supplier does not know the player. It sits outside the
-    // monitor, top left, drawn as the HUD draws it in play (the painted banknotes and the sum)
-    this.wallet(P.cash || 0);
-    this.root.querySelector('.cat-cart').textContent = `Cart (${cart.length})`;
-    const cur = this.page.includes(':') ? (this.find(this.page) || {}).cat : this.page;
-    this.nav.innerHTML = this.cats.map((c) => (c ? `<a href="#" data-go="${c[0]}" class="${c[0] === cur ? 'on' : ''}">${c[1]}</a>` : '<div class="gap"></div>')).join('')
-      // (9.5.0) each site's own furniture at the foot of its side bar: Dave's home-made counter and his sticker, the
-      // Station's terminal line, Bayside's hours
-      + (this.id === 'dave' ? `<div class="dv-foot"><span class="dv-sticker">Cash only<br>No refunds</span><span class="dv-count">${String(4170 + ((this.h.getProfile() || {}).daveVisits || 0)).padStart(7, '0')}</span><small>visitors</small></div>`
-        : this.id === 'station' ? '<div class="st-foot">Terminal 7-B<br>Stores, level 2</div>' : '<div class="bs-foot">Open 6 till 6<br>Harbour Road</div>');
-    let html = '';
-    if (this.page === 'home') {
-      const wish = null; // (4.5.0) saving for something is gone
-      if (wish) {
-        const k = Math.min(1, (P.cash || 0) / Math.max(1, wish.e.price));
-        html += `<a href="#" class="cat-saving" data-go="${wish.e.key}"><img src="${this.pic(wish.e, 240, 128)}" alt=""><div><small>SAVING FOR</small><div class="nm">${wish.e.name}</div><div class="bar"><i style="width:${Math.round(k * 100)}%"></i></div></div><div class="amt">(${money(Math.min(P.cash, wish.e.price), false)}/${money(wish.e.price, false)})</div></a>`;
-      } else html += `<p class="cat-lede">${this.cfg.lede}</p>`;
-      if (false) html = /* (6.5.4) no greeting on his site: he says it at his door */ `<div class="cat-says"><b>Dave:</b> “${this.h.daveSays()}”</div>` + html;
-      let pick = this.cfg.newIn.map((k) => this.find(k)).filter((q) => q && !q.e.owned).slice(0, 3);
-      if (!pick.length) pick = ITEM_CATS.flatMap((c) => this.entries(c)).filter((e) => !e.owned).sort((a2, b2) => b2.price - a2.price).slice(0, 3).map((e) => ({ e }));
-      if (pick.length) html += `<h4>${this.id === 'dave' ? 'Just in' : this.id === 'station' ? 'Recently released' : 'New in'}</h4><div class="cat-grid">${pick.map((q) => this.card(q.e)).join('')}</div>`;
-      // (4.18.1) for each thing he has on, the cheapest step up this shop sells (by what matters most for it: a
-      // net's fish size, the air in a tank, a bag's room, fins' speed, the depth a suit holds out to)
-      const KEY = { net: 0, tank: 0, bag: 0, fins: 0, suit: 0 /* (5.12.0) pressure is first now */ }, shown = new Set(pick.map((q) => q.e.key));
-      const ups = Object.entries(KEY).map(([cat, i]) => {
-        const M = MEASURES[cat], cur = wornItem(P, cat); if (!M || !cur) return null;
-        const better = this.entries(cat).filter((e) => !e.owned && !shown.has(e.key) && e.it && M[i][2](e.it) > M[i][2](cur));
-        return better.sort((a2, b2) => a2.price - b2.price)[0] || null;
-      }).filter(Boolean).sort((a2, b2) => a2.price - b2.price).slice(0, 3);
-      if (ups.length) html += `<h4>A step up from what you have on</h4><div class="cat-grid">${ups.map((e) => this.card(e)).join('')}</div>`;
-    } else if (this.page === 'chest') {
-      html += `<h2>${this.cfg.chestTitle}</h2><p class="cat-lede">${this.cfg.chestLede}</p>`;
-      html += chestsOf(this.id).map((c) => `<div class="cat-chest"><img src="${chestPicture(c.look, 320, 250)}" alt=""><div><h3 style="color:${nameCol(c.tier)}">${c.name}</h3><div class="price">${money(c.price, false)}</div><p class="say">${c.line}</p><p class="odds">${oddsText(c.odds, c.coin)}</p><button class="cat-btn" data-buy="chest:${c.key}" ${(P.cash || 0) < c.price ? 'disabled' : ''}>${(P.cash || 0) < c.price ? `${money(c.price, false)}, not enough cash` : `Buy and open, ${money(c.price, false)}`}</button></div></div>`).join('');
-    } else if (this.page === 'cart') {
-      html += this.cartPage(P, cart);
-    } else if (this.page === 'sell') {
-      html += this.sellPage(P);
-    } else if (this.page === 'finds') {
-      html += this.h.findsHtml ? this.h.findsHtml() : '';
-    } else if (this.find(this.page)) {
-      html += this.itemPage(this.find(this.page));
-    } else {
-      const list = this.entries(this.page);
-      html += `<h2>${this.catName(this.page)}</h2><p class="cat-lede">${this.id === 'bayside' ? LEDE[this.page] || '' : ''}</p><div class="cat-grid">${list.map((e) => this.card(e)).join('')}</div>`;
-    }
-    this.main.innerHTML = html;
+    const look = this.look || SHOP_LOOK[this.id];
+    { const m = this.root.querySelector('.sp-money b'), txt = moneyExact(P.cash || 0); if (m.textContent !== txt) m.textContent = txt; }
+    this.root.querySelectorAll('.sp-mode').forEach((b) => b.classList.toggle('on', b.dataset.mode === this.mode));
+    this.root.querySelector('.sp-tabs').innerHTML = this.mode === 'sell' ? '<span class="sp-tab on solo">Your locker</span>' : look.tabs.map(([k, n]) => `<button class="sp-tab${k === this.tab ? ' on' : ''}" data-tab="${k}">${n}</button>`).join('');
+    const grid = this.root.querySelector('.sp-grid'), det = this.root.querySelector('.sp-detail');
+    if (this.mode === 'buy' && this.tab === 'finds') { grid.innerHTML = `<div class="sp-finds">${this.h.findsHtml ? this.h.findsHtml() : ''}</div>`; det.innerHTML = this.detailHtml(null); kitPanels(this.root); return; }
+    const L = this.list();
+    if (this.sel && !L.some((e) => e.key === this.sel)) this.sel = null;
+    if (!this.sel && L.length) this.sel = L[0].key;
+    grid.innerHTML = L.length ? L.map((e) => this.cellHtml(e)).join('') : `<p class="sp-empty">${this.mode === 'sell' ? 'Nothing to sell: what you have on is not for sale.' : 'Nothing here.'}</p>`;
+    det.innerHTML = this.detailHtml(L.find((e) => e.key === this.sel) || null);
+    kitPanels(this.root);
   }
-  // the cart: what is in it, the total, room in the locker, one checkout
-  cartPage(P, cart) {
-    const rows = cart.map((k) => this.find(k)).filter(Boolean);
-    if (!rows.length) return `<h2>Your cart</h2><p class="cat-lede">Nothing in it yet.</p>`;
-    const total = rows.reduce((a, q) => a + q.e.price, 0), room = lockerFree(P), short = (P.cash || 0) < total, full = rows.length > room;
-    return `<h2>Your cart</h2><table class="cat-cartlist">${rows.map((q) => `<tr><td><img src="${this.pic(q.e, 120, 60)}" alt=""></td><td><a href="#" data-go="${q.e.key}">${q.e.name}</a><small>${q.e.tag || ''}</small></td><td class="pr">${money(q.e.price, false)}</td><td><a href="#" class="rm" data-cart="rm|${q.e.key}">Remove</a></td></tr>`).join('')}
-      <tr class="tot"><td></td><td>Total</td><td class="pr">${money(total, false)}</td><td></td></tr></table>
-      <p class="cat-lede">${full ? `Your locker has room for ${room} more (${LOCKER} in all). Sell something first.` : `Delivered to your locker: put things on from your bag.`}</p>
-      <button class="cat-btn" data-cart="checkout" ${short || full ? 'disabled' : ''}>${short ? `${money(total, false)}, not enough cash` : `Check out, ${money(total, false)}`}</button>`;
+  cellHtml(e) {
+    const named = e.rarity && e.rarity !== 'common', col = e.rarity && RARITY[e.rarity] ? RARITY[e.rarity].col : '#d8d0c0';
+    const tag = e.on ? 'On you' : e.owned ? 'Owned' : e.count || (e.price ? money(e.price, false) : 'Free');
+    return `<button class="sp-cell r-${e.rarity || 'common'}${e.key === this.sel ? ' sel' : ''}${e.owned || e.on || e.full ? ' have' : ''}" data-k="${escH(e.key)}">${named ? `<span class="sp-nm" style="color:${col}">${escH(e.name)}</span>` : '<span class="sp-nm"></span>'}<span class="sp-well"><img src="${this.pic(e, 240, 150)}" alt=""><span class="sp-pr">${escH(tag)}</span></span></button>`;
   }
-  // selling gear back: anything in the locker that isn't on him
-  sellPage(P) {
-    const can = this.h.canSell ? this.h.canSell() : true;
-    const list = kitOf(P).items.filter((q) => !isOn(P, q) && ITEMS[q.id] && !ITEMS[q.id].free);
-    let html = `<h2>${this.catName('sell')}</h2><p class="cat-lede">${this.id === 'dave' ? "I'll take it off your hands. Not for much." : 'About a third of what it is worth. What you have on is not for sale.'}</p>`;
-    if (!list.length) return html + '<p class="cat-lede">Nothing to sell: everything in the locker is on you.</p>';
-    return html + `<table class="cat-cartlist">${list.map((q) => { const it = ITEMS[q.id]; return `<tr><td><img src="${pictureOf(it.kind, it, 120, 60)}" alt=""></td><td><span style="color:${nameCol(it.rarity)}">${it.name}</span><small class="r-${it.rarity}">${RARITY[it.rarity].name}</small></td><td class="pr">${money(sellValue(q), false)}</td><td><button class="cat-mini" data-buy="sellgear:${q.u}" ${can ? '' : 'disabled'}>Sell</button></td></tr>`; }).join('')}</table>`;
-  }
-  card(e) {
-    const tag = e.on ? `<div class="tag own">${e.onText || 'On'}</div>` : e.owned ? '<div class="tag own">Owned</div>' : e.count ? `<div class="tag">${e.count}</div>` : `<div class="tag${e.rarity ? ' r-' + e.rarity : ''}">${e.good ? `<span class="good">${e.good}</span>` : ''}${e.rarity && e.rarity !== 'common' ? `<em>${e.tag}</em>` : !e.good ? e.tag || '' : ''}</div>`; // (4.28) what it does on the card; the rarity only when it is not common
-    const go = `data-go="${e.key}"`; // (4.16.9) supplies open their own page too
-    const buy = e.kind === 'supply' ? `<button class="cat-mini" data-buy="${e.key}" ${e.full || this.h.getProfile().cash < e.price ? 'disabled' : ''}>${e.full ? 'Full' : 'Buy'}</button>` : '';
-    let hk = 7; for (const ch of String(e.key)) hk = (hk * 31 + ch.charCodeAt(0)) >>> 0; // (5.15.1) Dave numbers his lots; the Station its stock
-    const lot = this.id === 'dave' ? `<span class="lot">Lot ${10 + (hk % 89)}</span>` : '', code = this.id === 'station' ? `<span class="scode">ST-${String(100 + (hk % 900)).padStart(4, '0')}</span>` : '';
-    return `<a href="#" class="cat-card" ${go}><img src="${this.pic(e, 300, 118)}" alt=""><div class="t">${lot}<b${e.rarity && RARITY[e.rarity] ? ` style="color:${nameCol(e.rarity)}"` : ''}>${e.name}</b>${code}<span>${e.price ? money(e.price, false) : 'Free'}</span></div>${tag}${buy}</a>`;
-  }
-  itemPage({ e, cat }) {
-    const P = this.h.getProfile(), cash = P.cash || 0;
-    let vs = '';
-    const M = MEASURES[cat];
-    if (M && !e.on) {
-      const cur = wornItem(P, cat);
-      const rows = M.map(([label, txt, num, hi]) => {
-        const b = measureHtml(cat, [label, txt], e.it, e.it.sk ? [e.it.sk] : null); if (!cur) return `<div class="row"><span>${label}</span><span>${b}</span></div>`;
-        const a = txt(cur); if (a === b) return '';
-        const d = num(e.it) - num(cur), up = hi ? d > 0 : d < 0;
-        return `<div class="row"><span>${label}</span><span>${a} → ${b} <b class="${up ? 'up' : 'down'}">${up ? '▲' : '▼'}</b></span></div>`;
-      }).join('');
-      if (rows) vs = `<div class="vs"><h3>${cur ? `Against your ${cur.name.toLowerCase()}` : 'What it does'}</h3>${rows}</div>`;
-    }
+  detailHtml(e) {
+    if (!e) return this.tab === 'finds' ? '<p class="sp-say">What Dave pays for the things you bring up from the deep.</p>' : '';
+    const P = this.h.getProfile(), cash = P.cash || 0, R = e.rarity && RARITY[e.rarity];
+    const M = MEASURES[e.kind], figs = M && e.it ? M.slice(0, 2).map((r) => `<span><i>${r[0]}</i> ${measureHtml(e.kind, r, e.it, e.sk || null)}</span>`).join('') : e.good ? `<span>${escH(e.good)}</span>` : '';
+    const sk = e.sk && e.sk.length ? `<div class="sp-sk">${skillsHtml(e.sk)}</div>` : ''; /* a thing's skills are rolled when it is bought: only his own things show them */
     let btn;
-    const inCart = this.cart().includes(e.key), item = e.key.startsWith('item:');
-    if (e.on) btn = `<span class="cat-have">${e.onText || 'You have it on'}</span>`;
-    else if (e.owned && e.kind !== 'trawl') btn = `<span class="cat-have">In your locker</span>`;
-    else if (e.full) btn = `<span class="cat-have">${e.count}</span>`;
-    else btn = `<button class="cat-btn" data-buy="${e.key}" ${cash < e.price ? 'disabled' : ''}>${cash < e.price ? `${money(e.price, false)}, not enough cash` : `Buy now, ${money(e.price, false)}`}</button>`
-      + (item ? (inCart ? `<a href="#" class="cat-save" data-go="cart">In your cart ✓</a>` : `<a href="#" class="cat-btn2" data-cart="add|${e.key}">Add to cart</a>`) : '')
-      ; // (4.5.0) no 'Save for this'
-    return `<div class="crumbs"><a href="#" data-go="${cat}">${this.catName(cat)}</a> ›</div><div class="cat-item"><div class="cat-photo"><img src="${this.pic(e, 640, 420)}" alt=""></div><div>
-      <h2${e.rarity && RARITY[e.rarity] ? ` style="color:${nameCol(e.rarity)}"` : ''}>${e.name}</h2>${e.rarity ? `<div class="rr r-${e.rarity}">${rarKind(RARITY[e.rarity].name, e.kind)}</div>` : ''}<div class="price">${e.price ? money(e.price, false) : 'Free'}</div><p class="say">${e.line || ''}</p>
-      <div class="gf">${e.good ? `<div class="g">${e.good}</div>` : ''}${e.bad ? `<div class="b">${e.bad}</div>` : ''}</div>${vs}<div class="buy">${btn}</div></div></div>`;
+    if (e.sell) btn = `<button class="sp-buy" data-buy="${escH(e.key)}">Sell ${money(e.price, false)}</button>`;
+    else if (e.on) btn = '<button class="sp-buy grey" disabled>You have it on</button>';
+    else if (e.owned && e.kind !== 'trawl') btn = '<button class="sp-buy grey" disabled>In your locker</button>';
+    else if (e.full) btn = `<button class="sp-buy grey" disabled>${escH(e.count || 'Full')}</button>`;
+    else btn = `<button class="sp-buy${cash < e.price ? ' grey' : ''}" data-buy="${escH(e.key)}"${cash < e.price ? ' disabled' : ''}>Buy ${money(e.price, false)}</button>`;
+    return `<h3 style="color:${R ? R.col : '#e6ddce'}">${escH(e.name)}</h3>${R ? `<div class="sp-kind" style="color:${R.col}">${escH(rarKind(R.name, e.kind))}</div>` : ''}
+      <div class="sp-pic"><img src="${this.pic(e, 420, 240)}" alt=""></div>${figs ? `<div class="sp-figs">${figs}</div>` : ''}<div class="sp-div"></div>
+      <p class="sp-desc">${escH(e.desc || e.line || '')}</p>${sk}${btn}`;
   }
-  // the pictures: the game's own drawings where it has them; simple drawn ones for fins, tanks, bags
-  pic(e, w, h) { return pictureOf(e.pic[0], e.pic[1], w, h); }
+  // the pictures: the game's own drawings, on the well's dark ground (plain)
+  pic(e, w, h) { return pictureOf(e.pic[0], e.pic[1], w, h, true); }
 }
 // a picture of a thing, as a data URL (cached): kind, and the item (or suit key, trap index, supply key)
 const PICS = new Map();

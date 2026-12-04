@@ -23,7 +23,7 @@ import { SPECIES_BY_ID } from './species.js';
 const ROOM = { door: 0.075, desk: 0.74, min: 0.07, max: 1.4, width: 1.45, radio: 1.1, wheel: 1.31, tank: 0.965 }; // (2.6.8) the aquarium: a lit tank across the room from the door
 const STATIONS = [
   { id: 'door', x: ROOM.door, label: 'F  Out on deck' },
-  { id: 'desk', x: ROOM.desk - 0.03, label: 'F  Shop' }, // (3.0.20: the computer is the shop; 4.0.0: centred on it)
+  /* (9.9.0, owner: "the computer can just be decoration") the desk's old computer is furniture now: gear is bought at Margaret's Hut */
   { id: 'tank', x: ROOM.tank, label: 'F  The aquarium' },
   /* (8.11.0, owner) the Margaret stays at her mooring: the wheel is the wheelhouse's own furniture now, not a station */
 ];

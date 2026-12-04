@@ -2649,3 +2649,58 @@ html body .store-panel .st-packs .pk-card button:not(#_a) { grid-column: 3; grid
 :root, #inventory, #gains, #rates, .store-panel, #gainfx, #oldcard, .cx, #netpick .gain { --r-common: #babcb8; --r-uncommon: #80b070; --r-rare: #a987c6; --r-exotic: #84a0ff; --r-legendary: #96d4f0; --r-mythical: #cee4ff; }
 /* (9.8.0, owner: "for all ... text in the game even titles ... the real capitals get written bigger") nothing is set in
    all capitals: every word in its own mixed case in Alegreya SC, so its real capitals stand taller than the rest */
+
+/* ===================== (9.9.0) the kit's panels, and the shop as a place (owner; docs/PLAN_V9_MASTER.md part 4) =====
+   Every shop is one screen in the owner's steel kit (tools/bake_kit.py, assets/ui/kit): the keeper's portrait in the
+   corner as on the talk plate, the shop's name on a plate, tabs, the stock in sunken wells, the chosen thing on the
+   right with the red Buy, Buy and Sell beside the money. The frames are painted by js/kitframe.js. */
+.kit-panel { position: relative; }
+.kit-panel > canvas.kit-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.kit-panel > :not(canvas.kit-bg) { position: relative; z-index: 1; }
+html body #catalog.shopplace:not(#_a) { position: fixed; inset: 0; z-index: 30; display: block; padding: 0; margin: 0; width: auto; height: auto; max-width: none; border: 0; border-radius: 0; box-shadow: none; transform: none; background: rgba(4, 7, 10, 0.88); font-family: 'Alegreya SC', serif; color: #e6ddce; overflow: hidden; }
+html body #catalog.shopplace[hidden]:not(#_a) { display: none; }
+#catalog.shopplace .sp-face { position: absolute; left: 0; bottom: 0; width: 25%; height: 84%; pointer-events: none; }
+#catalog.shopplace .sp-face img { position: absolute; left: 0; bottom: 0; height: 100%; max-width: 100%; object-fit: contain; object-position: left bottom; -webkit-mask-image: linear-gradient(#000 82%, transparent 99%); mask-image: linear-gradient(#000 82%, transparent 99%); }
+#catalog.shopplace .sp-face.empty img { display: none; }
+#catalog.shopplace .sp-main { position: absolute; left: 21%; top: 2.5%; bottom: 3%; width: 46%; display: flex; flex-direction: column; }
+#catalog.shopplace .sp-name { align-self: center; height: 52px; display: flex; align-items: center; padding: 0 22px; border: solid transparent; border-width: 0 40px; border-image: url(../assets/ui/kit/btn_grey.webp) 0 86 fill / 0 40px stretch; }
+#catalog.shopplace .sp-name b { font: 700 28px/1 'Alegreya SC', serif; letter-spacing: 0.06em; color: #e2dac8; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); white-space: nowrap; }
+#catalog.shopplace .sp-tabs { display: flex; gap: 2px; margin: 10px 14px -4px; z-index: 2; position: relative; overflow-x: auto; scrollbar-width: none; }
+#catalog.shopplace .sp-tabs::-webkit-scrollbar { display: none; }
+#catalog.shopplace .sp-tab { flex: 1 1 auto; min-width: 0; height: 42px; padding: 0 0 2px; border: solid transparent; border-width: 0 17px; border-image: url(../assets/ui/kit/tab_grey.webp) 0 74 fill / 0 17px stretch; background: none; font: 600 16px/1 'Alegreya SC', serif; display: flex; align-items: center; justify-content: center; color: #aaa294; white-space: nowrap; cursor: pointer; }
+#catalog.shopplace .sp-tab.on { border-image-source: url(../assets/ui/kit/tab_red.webp); color: #f2e6d6; }
+#catalog.shopplace .sp-gridwrap { flex: 1; min-height: 0; padding: 24px 24px 20px; }
+#catalog.shopplace .sp-grid { height: 100%; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 14px; align-content: start; scrollbar-width: none; }
+#catalog.shopplace .sp-grid::-webkit-scrollbar { display: none; }
+#catalog.shopplace .sp-cell { display: flex; flex-direction: column; align-items: stretch; padding: 0; border: 0; background: none; cursor: pointer; min-width: 0; }
+#catalog.shopplace .sp-nm { height: 19px; margin-bottom: -1px; font: 600 15px/19px 'Alegreya SC', serif; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#catalog.shopplace .sp-well { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 144 / 104; border: solid transparent; border-width: 14px; border-image: url(../assets/ui/kit/well.webp) 30 fill / 14px stretch; transition: filter 0.2s; }
+#catalog.shopplace .sp-well img { width: 92%; height: 80%; object-fit: contain; }
+#catalog.shopplace .sp-pr { position: absolute; right: -2px; bottom: -6px; font: 600 17px/1 'Alegreya SC', serif; color: #e6ddce; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+#catalog.shopplace .sp-cell.have .sp-pr { color: #9a9488; }
+#catalog.shopplace .sp-cell.sel .sp-well { filter: brightness(1.3) contrast(1.05); } /* the chosen one a little brighter; never a ring round it */
+#catalog.shopplace .sp-empty, #catalog.shopplace .sp-say { grid-column: 1 / -1; margin: 18px 6px; font: 500 18px/1.4 'Alegreya SC', serif; color: #b8b0a0; text-align: center; }
+#catalog.shopplace .sp-finds { grid-column: 1 / -1; }
+#catalog.shopplace .sp-foot { display: flex; align-items: center; gap: 12px; height: 54px; margin-top: 8px; }
+#catalog.shopplace .sp-mode { width: 150px; height: 50px; padding: 0 0 2px; border: solid transparent; border-width: 0 30px; border-image: url(../assets/ui/kit/btn_grey.webp) 0 86 fill / 0 30px stretch; background: none; font: 700 24px/1 'Alegreya SC', serif; color: #a39b8c; cursor: pointer; }
+#catalog.shopplace .sp-mode.on { border-image-source: url(../assets/ui/kit/btn_red.webp); color: #f2e6d6; }
+#catalog.shopplace .sp-money { margin-left: auto; min-width: 210px; height: 50px; display: flex; align-items: center; justify-content: flex-end; padding: 0 4px 2px; border: solid transparent; border-width: 0 30px; border-image: url(../assets/ui/kit/money.webp) 0 86 fill / 0 30px stretch; }
+#catalog.shopplace .sp-money b { font: 700 24px/1 'Alegreya SC', serif; color: #e6ddce; font-variant-numeric: tabular-nums; }
+#catalog.shopplace .sp-detail { position: absolute; right: 2.6%; top: 11%; bottom: 4%; width: 28%; padding: 32px 30px 26px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+#catalog.shopplace .sp-detail h3 { margin: 4px 30px 0; font: 700 27px/1.1 'Alegreya SC', serif; letter-spacing: 0.03em; }
+#catalog.shopplace .sp-kind { margin-top: 3px; font: 600 16px/1 'Alegreya SC', serif; letter-spacing: 0.04em; }
+#catalog.shopplace .sp-pic { width: 100%; height: 118px; margin: 6px 0 2px; display: flex; align-items: center; justify-content: center; }
+#catalog.shopplace .sp-pic img { max-width: 100%; max-height: 100%; object-fit: contain; }
+#catalog.shopplace .sp-figs { width: 100%; display: flex; justify-content: space-between; gap: 10px; font: 700 18px/1.2 'Alegreya SC', serif; color: #e6ddce; }
+#catalog.shopplace .sp-figs i { font-style: normal; color: #b4ac9c; }
+#catalog.shopplace .sp-div { width: 112%; height: 20px; margin: 4px -6% 6px; background: url(../assets/ui/kit/divider.webp) center / 100% 100% no-repeat; flex: none; }
+#catalog.shopplace .sp-desc { flex: 1; min-height: 0; overflow-y: auto; margin: 0; font: 500 17px/1.35 'Alegreya SC', serif; color: #d6cebe; text-align: left; scrollbar-width: none; }
+#catalog.shopplace .sp-sk { width: 100%; text-align: left; font-size: 15px; }
+#catalog.shopplace .sp-buy { flex: none; width: 88%; height: 56px; margin-top: 10px; padding: 0 0 2px; border: solid transparent; border-width: 0 32px; border-image: url(../assets/ui/kit/btn_red.webp) 0 86 fill / 0 32px stretch; background: none; font: 700 23px/1 'Alegreya SC', serif; color: #f2e6d6; cursor: pointer; white-space: nowrap; }
+#catalog.shopplace .sp-buy:active:not(:disabled) { border-image-source: url(../assets/ui/kit/btn_red_down.webp); }
+#catalog.shopplace .sp-buy.grey { border-image-source: url(../assets/ui/kit/btn_grey.webp); color: #9a9488; cursor: default; }
+html body #catalog.shopplace .sp-x:not(#_a) { position: absolute; right: 40px; top: 14px; width: 50px; height: 50px; padding: 0; border: 0; background: url(../assets/ui/kit/close.webp) center / contain no-repeat; font-size: 0; color: transparent; cursor: pointer; z-index: 3; }
+html body #catalog.shopplace .sp-x:not(#_a)::before, html body #catalog.shopplace .sp-x:not(#_a)::after { content: none; }
+#catalog.shopplace .sp-tab.solo { flex: 0 0 auto; padding: 0 18px 2px; }
+/* (9.9.0) the bag's bin: Throw away, the kit's plain grey button (selling is a shop's) */
+html body #inventory .lk-acts button.bin:not(#_a) { color: #b4aa98; }
