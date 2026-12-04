@@ -373,6 +373,15 @@ multiplayer and leaderboards (parked).
   own outline folds straight in, runs about 15 % of the radius deep, turns round a small rounded bottom and comes back,
   about 7 % of the radius wide, drawn in the coin's outline colour (ctlmock cut_cmp4).
 
+- Owner: the slots look drawn on, not part of the design; the bigger button's should be bigger and deeper (in
+  proportion to the coin); the joystick's new middle is "a bit too blue and teal". Claude: they look drawn on because
+  only the thin outline is cut while the coin's thick bevelled rim, its light and shadow and its face ignore the slot;
+  The Wolf's coins are a flat dark face with one thin outline, so there the outline is the whole design. Proposal: build
+  the slots into the coin's own painter when the dark pass reaches the controls, the rim's bevel turning into each slot
+  (light on one wall, shadow on the other, as if machined); the rims themselves simpler and darker, closer to The
+  Wolf's flatness; slot size by the coin's size (the net button's clearly bigger and deeper). Colour: metal parts in the
+  talk plate's worn warm grey, boards blue-black, teal only as a faint cast, never a colour of its own.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
