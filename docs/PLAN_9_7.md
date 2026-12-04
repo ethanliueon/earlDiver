@@ -282,6 +282,15 @@ replies turn red too (VFO's are all red; ours are grey with red only for what ca
   is how players interact with it"); not everything into the portrait. The trouble is that "everything is just a circle
   or a square... it needs more detail." Same font with a few sizes; long dialogue may take a plainer face (to decide).
 
+## 17. The shipyard keeps its own page (owner, after the plan for 9.7.0)
+
+- Owner: "the subs' layout is pretty good. I like the depth marker. Everything's pretty fine... change it to match the
+  style... basically everything in version 7 with obviously your good changes. And the radar, of course, and the text
+  font." This replaces section 6's "subs as items in the shop grid": the yard page stays as it is (the sub's picture,
+  the depth marker beside it, its figures, "All submersibles" with the unfound as "???"), with 9.5.1's changes kept (Buy
+  or Use in its top bar, older subs taken out again), restyled to the game's style. Opened by tapping the barge; no sub
+  in the water.
+
 ---
 
 ## Order (once the owner says go)
