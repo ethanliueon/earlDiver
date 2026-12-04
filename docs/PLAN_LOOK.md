@@ -369,6 +369,10 @@ multiplayer and leaderboards (parked).
   muted dark teal**. Mock-up updated (ctlmock cut_cmp3: nicks about 15 % of a coin's radius wide; the knob a thin ring in
   dark teal).
 
+- Owner, on The Wolf's close-up: the nicks are "thin, lean and deep", not round and wide. Now: a slot where the coin's
+  own outline folds straight in, runs about 15 % of the radius deep, turns round a small rounded bottom and comes back,
+  about 7 % of the radius wide, drawn in the coin's outline colour (ctlmock cut_cmp4).
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
