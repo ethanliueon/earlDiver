@@ -285,6 +285,10 @@ choppy"; "I run the Station, for my sins" made no sense.)
   blue, mythical (scrolls) deep blue with sky blue and intense particles; common grey and rare green as before. Contrast
   measured on the board (mine_rarity_swatch): deep legendary 2.4:1 and deep mythical 1.4:1 are too dark to read as text.
 
+- **Rarities, nearly settled** (owner): exotic the paler sky blue (option A); legendary a bright white-blue name glowing
+  deep blue (option B's mythical colour and effect); mythical: owner suggests red, asks for a recommendation
+  (mine_rarity_mythic: red living light, crimson, nacre).
+
 ## Index of the owner's pictures (docs/v9_record)
 
 | File | What it shows |
