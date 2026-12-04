@@ -266,6 +266,10 @@ choppy"; "I run the Station, for my sins" made no sense.)
   givers of strength in this game." Rarities: common grey; unique (replaces uncommon) green; rare the same blood red;
   exotic the current purple; legendary sky blue; mythical a deeper blue. Each shown by its effect, never a gradient.
 
+- **Copy VFO?** (owner, with owner_vfo_24-26: VFO's merchant across its rarities): "I'm just thinking about copying VFO
+  for these things." VFO's order, read from its cards: common white, rare green, unique red, legendary blue, mythic
+  orange (unique above rare).
+
 ## Index of the owner's pictures (docs/v9_record)
 
 | File | What it shows |
@@ -302,3 +306,4 @@ choppy"; "I run the Station, for my sins" made no sense.)
 | mine_ornament_* | Claude's first ornament sheet, its corners up close, and a card built from it |
 | mine_style_* | Claude's style sheet (the kit's parts, type, colours) and two mocks built only from it: Margaret's Hut's shop, an item card |
 | owner_970_1 | the shop mock zoomed: corners and tabs looking stuck on, clean steel |
+| owner_vfo_24-26 | VFO's merchant across its rarities: Superior Rare (green), Unique (red), Legendary (blue) |
