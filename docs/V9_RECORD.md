@@ -281,6 +281,10 @@ choppy"; "I run the Station, for my sins" made no sense.)
   each panel's frame baked as one piece; corner scrolls smaller; small scroll pairs, barnacle pairs and root tufts
   along every side at uneven intervals; more room between panels and wells (mine_style_*_3).
 
+- **Rarities, revised** (owner, proposed): unique purple (no red in the rarities), exotic sky blue, legendary a deeper
+  blue, mythical (scrolls) deep blue with sky blue and intense particles; common grey and rare green as before. Contrast
+  measured on the board (mine_rarity_swatch): deep legendary 2.4:1 and deep mythical 1.4:1 are too dark to read as text.
+
 ## Index of the owner's pictures (docs/v9_record)
 
 | File | What it shows |
