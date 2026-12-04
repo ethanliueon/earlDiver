@@ -223,6 +223,20 @@ until it says so. One thing at a time.
   dive; trades for old coins; its wares and the Reliquary chests): it keeps its own screen, in the dark look. The pearl
   store is the game's own (the menu), in the dark look. A plan with mock-ups before any of it.
 
+## Round ten (owner): old coins out
+
+- Owner: "anything with old coins in the game needs to be removed"; the ideas added over time "start losing the plot".
+  What old coins are today (checked): a legendary locker item (`P.gold`), found only as a bonus in chests (each chest
+  has a `coin` chance), spent only at the Old One's three-thing shop on timers (main.js showOldShop, oldBuy). Leftovers
+  of the 3.0.0 coins (`P.coins`, WARES blessing and eye, upgrade coins) are already worth nothing. The Old One's cave
+  screen also trades animals for cash, and has its own Reliquary chests.
+- Proposal: remove old coins everywhere (item, chest bonus, the Old One's shop, the cave's trade, wares and Reliquary,
+  the dead `P.coins` code); the Old One stays a story presence only. What only the Old One gave must find another
+  home or go (to check one by one before removing).
+- Owner asked whether money should be fantasy instead of dollars. Claude: keep dollars. The world is modern and
+  grounded (Bayside since 1974, websites, subs) and the story counts in dollars ($1,000 debts, Kade's $10,000,000);
+  a made-up money would be one more invented thing, the opposite of cutting back. The strangeness belongs to the deep.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
