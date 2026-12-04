@@ -328,6 +328,13 @@ multiplayer and leaderboards (parked).
   the depth figure and the radar on one plate in the talk plate's family; the main action stays one big round
   porthole; the other buttons could take the reply plate's shape. To mock up within step 10 (the controls).
 
+- **The Wolf's HUD as the reference for the controls** (owner's screenshot). Seen: its joystick and its minimap are
+  still round, but stylised: a thick dark see-through ring with a bevel, notches at the four points, an emblem as the
+  knob, and on the map a tab that breaks the outline. That is the plan for ours: the joystick a dark disc with a thick
+  worn-metal rim in the plate's family, four small notches like a dive compass's bezel, a knob with its own mark; the
+  radar's bezel broken by a tab that carries the depth figure (the two as one shape); the main button a porthole rim;
+  an empty skill slot a bare socket, never a "?" scroll.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
