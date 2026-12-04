@@ -1969,3 +1969,10 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - The tank light switch's plate was olive: warm grey; its pilot light bone by day (it was yellow).
 - The pearl store's packs, which overflowed the panel, are wide rows; the helmet buttons were the browser's white.
 
+### 9.6.2: the far kelp's stalks joined up
+- Owner (a photo under the boat): "I see some parts of disconnection". Cause: the painted far kelp sways by being drawn
+  in 48 horizontal strips, each slid sideways by its own amount, and the phase jumped 0.6 between neighbours, so on a
+  phone a strip was about 25 px tall and slid up to 5 px from the next: every stalk broke into steps. Now the strips are
+  2 screen px tall, meet on whole pixels (overlapping strips would double the see-through parts into lines), and the
+  bend runs smoothly once up the whole stand; only the strips on screen are drawn.
+

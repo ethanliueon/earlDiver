@@ -3579,17 +3579,24 @@ export class Renderer {
     for (const L of this.kelpBack) { // (9.3.1) both layers on phones too
       const scale = ppm * L.f / L.PX;               // image pixels -> screen pixels
       const x0 = W / 2 + (L.X0 - cam.x) * ppm * L.f; // further layers slide slower and look smaller
-      const bands = 48, bh = L.c.height / bands; // (4.28) thin bands: neighbouring offsets differ by a pixel, so no visible seams
-      for (let b = 0; b < bands; b++) {
+      // (9.6.2, owner: "I see some parts of disconnection") the sway is drawn in horizontal strips, each slid sideways by
+      // its own amount. There were 48 strips with a phase step of 0.6 between neighbours, so on a phone one strip was
+      // about 25 px tall and slid up to 5 px from the next: every stalk broke into steps. Now a strip is 2 screen px and
+      // the bend runs once smoothly up the whole stand (a phase of 2.2 from foot to top), so neighbours differ by a
+      // fraction of a pixel and a stalk stays one line; only the strips on screen are drawn.
+      const fullH = L.c.height * scale, bands = Math.max(48, Math.ceil(fullH / 2)), sh = fullH / bands;
+      const b0 = Math.max(0, Math.floor(-surfY / sh) - 1), b1 = Math.min(bands - 1, Math.ceil((H - surfY) / sh) + 1);
+      for (let b = b0; b <= b1; b++) {
         // sway grows toward the tops of the stalks (top bands)
         const up = 1 - b / bands;
-        const off = Math.sin(t * 0.45 + b * 0.6 + L.f * 5) * 9 * up * up;
-        const dy = surfY + b * bh * scale, dh = (bh + 1) * scale;
-        if (dy > H || dy + dh < 0) continue;
+        const off = Math.sin(t * 0.45 + up * 2.2 + L.f * 5) * 9 * up * up;
+        const dy = Math.round(surfY + b * sh), dh = Math.round(surfY + (b + 1) * sh) - dy; /* strips meet on whole pixels: overlapping, the see-through parts doubled into lines */
+        if (dh <= 0 || dy > H || dy + dh < 0) continue;
+        const sy = (dy - surfY) / scale, shh = dh / scale;
         // copy only the part of the painting that is on screen
         const dx = x0 + off * scale, sx0 = Math.max(0, -dx / scale), sx1 = Math.min(L.c.width, (W - dx) / scale);
         if (sx1 <= sx0) continue;
-        ctx.drawImage(L.c, sx0, b * bh, sx1 - sx0, bh + 1, dx + sx0 * scale, dy, (sx1 - sx0) * scale, dh);
+        ctx.drawImage(L.c, sx0, sy, sx1 - sx0, Math.min(shh, L.c.height - sy), dx + sx0 * scale, dy, (sx1 - sx0) * scale, dh);
       }
     }
   }

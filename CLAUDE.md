@@ -218,7 +218,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **The world's distance** (9.4.0, owner: the far seabed was "blocky and cartoon-like... a flat color"): the far seabed
   is haze (render.js drawFar: much fainter, no edge, thickening in over ~15 m), and the painted far kelp forest shows on
   phones too (it never had: the game is phone-only); the back kelp stand sits a little into the water, the near blades are
-  lit olive-gold from behind near the surface (owner's kelp references). Kelp shapes unchanged (owner).
+  lit olive-gold from behind near the surface (owner's kelp references). Kelp shapes unchanged (owner). **The far kelp's
+  sway** (9.6.2, owner: "some parts of disconnection") is drawn in strips 2 screen px tall that meet on whole pixels,
+  one smooth bend up the stand, so a stalk never breaks into steps (it was 48 strips each slid its own way).
 - **Weather by story** (9.4.0, owner: "weather systems for dramatic irony depending on the quest"; main.js weatherWant):
   never random, always fading over about half a minute. Fair in the calm; overcast (~0.45) for four minutes after a death
   and while marked; a storm building over the story's bad moments (main steps o_thursday, o_ohno, o_bottom, o_ambush,
