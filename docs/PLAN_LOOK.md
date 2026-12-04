@@ -335,6 +335,12 @@ multiplayer and leaderboards (parked).
   radar's bezel broken by a tab that carries the depth figure (the two as one shape); the main button a porthole rim;
   an empty skill slot a bare socket, never a "?" scroll.
 
+- **Controls, round two** (owner: "the problem isn't the outline, it's the shape... organic shapes... a circle with a
+  corner"; the depth tab disliked: the depth stays the big figure, only in the new face; the new radar liked). Mock-ups
+  (scratchpad ctlmock/, three variants): 1 rounded squares (squircles) for every button, the main one big; 2 the main a
+  rounded square, the others petals, a circle with one corner pointing in at it; 3 the main a round porthole, the
+  others fish scales round it. Alegreya SC has no lower case, so the depth reads "295 M".
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
