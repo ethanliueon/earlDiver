@@ -11,6 +11,10 @@ import { TAU } from './util.js';
 
 export const STATION_TOP = 30;    // how far above the summit the station's deck frame stands
 export const STATION_COLLAR = { dx: 10.2, dy: -31.9 }; // the docking collar, east end
+// (9.3.0) the collar's baked picture (tools/bake_collar.py prints these): its box in metres round the collar's centre
+// (cx along the station, y up), and where its lamp's glass is
+const COLLAR_PIC = { cx: 10.1, x0: -2.25, x1: 1.55, y0: -2.0, y1: 2.45, lensX: -0.674, lensY: 1.418 };
+const COLLAR_IMG = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: 'assets/station/collar.png' }) : {};
 
 const L = -24, R = 24, T = -(STATION_TOP + 11), B = 1.5; // the painted area, metres from the foot
 const hash = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -142,13 +146,10 @@ function paint(ctx, X, Y, m) {
     ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(X(0), Y(cy), rr, 0, TAU); ctx.fill();
     ctx.fillStyle = 'rgba(26,22,16,0.9)'; for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; ctx.beginPath(); ctx.arc(X(0) + Math.cos(a) * rr * 0.9, Y(cy) + Math.sin(a) * rr * 0.9, 0.04 * m, 0, TAU); ctx.fill(); } }
 
-  // ---- the docking collar at the east end: a short tube and a flanged ring, seen turned ----
-  { const C = STATION_COLLAR, tg = ctx.createLinearGradient(0, Y(C.dy - 0.8), 0, Y(C.dy + 0.8));
-    tg.addColorStop(0, '#5e5b50'); tg.addColorStop(0.3, '#aaa48f'); tg.addColorStop(1, '#34332d');
-    ctx.fillStyle = tg; ctx.fillRect(X(9.0), Y(C.dy - 0.8), 0.95 * m, 1.6 * m);
-    const fg = ctx.createLinearGradient(X(9.75), 0, X(10.25), 0); fg.addColorStop(0, '#8a8574'); fg.addColorStop(1, '#3a3832');
-    ctx.fillStyle = fg; ctx.beginPath(); ctx.ellipse(X(10.0), Y(C.dy), 0.28 * m, 1.12 * m, 0, 0, TAU); ctx.fill();
-    ctx.strokeStyle = 'rgba(22,22,20,0.8)'; ctx.lineWidth = lw(0.05); ctx.stroke(); }
+  // ---- the docking collar at the east end (9.3.0, owner: it "looks very cheap", a gradient box and a flat oval): a real
+  // solid, rendered once by tools/bake_collar.py and laid in here (trunk, bolted flange, hatch with hinge, dogs and wheel,
+  // tube struts to the dome, the caged lamp). Until its picture has loaded the station is painted without it ----
+  if (COLLAR_IMG.complete && COLLAR_IMG.naturalWidth) { const P = COLLAR_PIC; ctx.drawImage(COLLAR_IMG, X(P.cx + P.x0), Y(STATION_COLLAR.dy - P.y1), (P.x1 - P.x0) * m, (P.y1 - P.y0) * m); }
 
   // ---- racks and a sample basket hung off the deck ----
   { const rk = (x, w, h) => { const g = ctx.createLinearGradient(X(x), 0, X(x + w), 0); g.addColorStop(0, '#4a4942'); g.addColorStop(0.3, '#6e6b5e'); g.addColorStop(1, '#2a2925'); ctx.fillStyle = g; ctx.fillRect(X(x), Y(top + 0.6), w * m, h * m);
@@ -169,7 +170,7 @@ function paint(ctx, X, Y, m) {
 export function drawStation(ctx, X, Y, m, t, lit, who) {
   const top = -STATION_TOP, cy = top - 1.9, r = 1.6;
   // the still parts, painted once at this scale
-  const key = Math.round(m * 4) / 4;
+  const key = Math.round(m * 4) / 4 + (COLLAR_IMG.complete && COLLAR_IMG.naturalWidth ? 0.001 : 0); // (9.3.0) painted again once the collar's picture is in
   if (m < 70 && (!cache || cache.key !== key)) {
     const w = Math.ceil((R - L) * key), h = Math.ceil((B - T) * key), cv = (typeof OffscreenCanvas !== 'undefined') ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
     const c2 = cv.getContext('2d'); paint(c2, (dx) => (dx - L) * key, (dy) => (dy - T) * key, key); cache = { key, cv };
@@ -212,6 +213,8 @@ export function drawStation(ctx, X, Y, m, t, lit, who) {
     ctx.strokeStyle = 'rgba(240,226,190,0.3)'; ctx.lineWidth = Math.max(1, 0.08 * m); ctx.beginPath(); ctx.arc(X(0), Y(cy), 0.85 * m, Math.PI * 1.08, Math.PI * 1.42); ctx.stroke(); }
   // the docking lamp, and the mast's lamp: dim amber, swelling slowly, never blinking
   const C = STATION_COLLAR, sw = 0.55 + 0.45 * Math.sin(t * 0.9);
-  ctx.fillStyle = `rgba(236,180,96,${0.55 + 0.35 * sw})`; ctx.beginPath(); ctx.arc(X(10.0), Y(C.dy - 1.3), 0.12 * m, 0, TAU); ctx.fill();
+  { const lx = X(COLLAR_PIC.cx + COLLAR_PIC.lensX + 0.03), ly = Y(C.dy - COLLAR_PIC.lensY + 0.02); // (9.3.0) the caged lamp's glass: a small sharp point, never a disc
+    ctx.fillStyle = `rgba(236,190,112,${0.35 + 0.25 * sw})`; ctx.beginPath(); ctx.arc(lx, ly, 0.07 * m, 0, TAU); ctx.fill();
+    ctx.fillStyle = `rgba(255,236,196,${0.7 + 0.3 * sw})`; ctx.beginPath(); ctx.arc(lx, ly, 0.03 * m, 0, TAU); ctx.fill(); }
   ctx.fillStyle = `rgba(226,170,92,${0.35 + 0.45 * sw})`; ctx.beginPath(); ctx.arc(X(-2.5), Y(cy - r - 4.65), 0.15 * m, 0, TAU); ctx.fill();
 }

@@ -270,6 +270,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   nothing per frame. They stand out past the ground's edge by up to about a metre and are scenery: he passes in front.
   Rules learnt: a plate drawn to a point is a thorn; lumps shaded as balls read as bubbles; a ruled step reads as a
   drawing-office block (knock the corners off, let every edge wander). Run the bake after changing its painter.
+- **Station 7's docking collar** (9.3.0, owner: it "looked very cheap"; tools/bake_collar.py, assets/station/collar.png):
+  a real solid rendered once by a small ray-caster and baked, never flat shapes: trunk out of the dome turned toward the
+  viewer, bolted flange, hatch with hinge, dogs and handwheel, tube struts to the dome, a caged lamp whose glass is a small
+  live point. Matched to the module's matte steel. Big set objects are made this way: modelled, lit, baked.
 - **The whale fall** (7.36.0): the owner's skeleton kept, painted in detail and baked (assets/whalefall.webp,
   tools/bake_whalefall.cjs): weathered bone, worms, mats, small life for scale, enriched ooze round it; lying on the plain;
   spine sloping from the shoulders, ribs and spines tapering and leaning back, the tail on the ooze; no glow.

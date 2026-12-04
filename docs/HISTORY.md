@@ -1916,3 +1916,10 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   kept), not the mock-up the owner had approved. It is now that mock-up, with the depth kept as the big figure.
 - docs/V9_RECORD.md written: every instruction, decision and picture of the version 9 conversation, so compression
   cannot lose them again.
+
+## 9.3.0: Station 7's docking collar
+- The collar was a gradient rectangle, a flat oval and an amber dot ("looks very cheap"). Owner: it should look 2.5D,
+  solid, in perspective, intentional, never geometric shapes; references the Aquarius habitat and a habitat in a tube
+  frame. Now modelled and lit in tools/bake_collar.py (a numpy ray-caster: capped cylinders, spheres, swept tori) and
+  baked. First bake: rings of swept spheres read as bead chains (packed closer), the hatch face fell black away from
+  the key light (a fill from the viewer's side added), and it was brighter than the module it is welded to (toned).
