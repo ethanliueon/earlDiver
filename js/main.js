@@ -1560,7 +1560,7 @@ function tutor() {
       else { text = 'Sell your catch first'; offer('sell', 'Sell your catch', 'U'); }
     } else if (catOpen) { // (9.9.0) Margaret's Hut, its screen in the kit: the thing he can afford lit, then its Buy
       const sel = [];
-      if (pick) { const cell = document.querySelector(`#catalog .sp-cell[data-k="item:${pick.id}"]`); if (cell && cell.classList.contains('sel')) sel.push('#catalog .sp-buy[data-buy^="item:"]:not([disabled])'); else if (cell) sel.push(`#catalog .sp-cell[data-k="item:${pick.id}"]`); else sel.push(`#catalog .sp-tab[data-tab="${pick.kind}"]`); }
+      if (pick) { const cell = document.querySelector(`#catalog .sp-cell[data-k="item:${pick.id}"]`); if (cell && cell.classList.contains('sel')) sel.push('#catalog .sp-buy[data-buy^="item:"]:not([disabled])'); else if (cell) sel.push(`#catalog .sp-cell[data-k="item:${pick.id}"]`); else sel.push(`#catalog .sp-tab[data-tab="${({ suit: 'gear', fins: 'gear', tank: 'gear', bag: 'gear', net: 'net', cam: 'cam' })[pick.kind] || 'gear'}"]`); } /* (9.9.1) the five tabs */
       text = pick ? `Buy the ${pick.name.toLowerCase()} for ${money(pick.price, false)}` : 'Not enough cash yet: sell more catch first';
       spot = pick ? { sel, say: `Buy a piece of gear (the ${pick.name.toLowerCase()} is ${money(pick.price, false)})`, confirm: 'Confirm the purchase' } : null;
     }

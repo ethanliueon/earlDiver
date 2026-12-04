@@ -4193,3 +4193,6 @@ It’s good except I’d say you should on the let side write HP + x instead of 
 **20:24**  
 Forgotten armor is good. Go ahead with everything else. Try hard. Be critical. Repeat
 
+**23:43** [3 pictures]  
+margaret overlap, enpty space above every single character.  way too many tabs. make a fixed amount of tabs for every store, missing items should just not display. if you see VFO you see their shops have like 3-4 tabs max. i guess we can have 5 max but thats it also dave is still this terrible design. are you sure we didnt decide on an improved dave design?
+

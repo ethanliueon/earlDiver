@@ -609,7 +609,7 @@ e.inSub ? [
       // fight the whole of what is his leaves the screen (the plate with its portrait, bars and money, and the menu's column
       // under it), eased out and back; nothing there answers a tap while it is away
       const calmK = this.calmK = clamp((this.calmK || 0) + (g.fightCalm ? 1 : -1) * (dt || 0.016) / 0.6, 0, 1), hotsBefore = this.hots.length; ctx.save(); ctx.globalAlpha *= 1 - calmK;
-      const PL = drawPlate(this, ctx, g, u0 * 0.85, dt, { plus: plusStud }); // (7.10.8, owner) the plate 15 % smaller than the mock-up
+      const PL = drawPlate(this, ctx, g, u0 * 0.85, dt, { plus: plusStud }); this.plateAt = performance.now(); /* (9.9.1) the eye is drawn only while the plate is */ // (7.10.8, owner) the plate 15 % smaller than the mock-up
       hot(PL.cx - PL.R, PL.cy - PL.R, PL.R * 2, PL.R * 2, 'profile'); // (7.10.0, owner) the portrait opens the profile page (the pause, settings, the look, the name)
       window.__hudPortraitX = (PL.cx + this.safeL) * kx; window.__hudPlateRect = [(PL.x0 + this.safeL) * kx, (PL.y0 + this.safeT) * kx, (PL.right - PL.x0) * kx, (PL.bottom - PL.y0) * kx]; // (7.34.1) the joystick never grows on the plate
       this.plate = PL; this.plateSeen = true; this.moneyTextX = PL.sumEnd; this.moneyRowBottom = PL.bottom; this.moneyAt = { x: (PL.x0 + 300 * PL.K + this.safeL) * kx, y: (PL.bottom + 2 * u + this.safeT) * kx }; /* (7.10.1) a sum paid shows under the money row, never over the pearls */
@@ -1210,7 +1210,7 @@ e.inSub ? [
     // shine), darker and bloodshot. It watches: as the thing comes nearer the lids part wider and the slit narrows.
     // Each good deed fades it a step.
     if (!(g.entity && g.entity.marked)) this.wasMarked = false;
-    if (g.entity && g.entity.marked && !dying && !this.panel && !(g.mode === 'play' && (this.calmK || 0) > 0.98)) { /* (9.7.0, owner) the eye is part of the profile: shown and hidden with the plate, never left alone over a card */
+    if (g.entity && g.entity.marked && !dying && performance.now() - (this.plateAt || 0) < 120 && (this.calmK || 0) < 0.98) { /* (9.9.1) only while the plate itself is being drawn: never the eye alone */ /* (9.7.0, owner) the eye is part of the profile: shown and hidden with the plate, never left alone over a card */
       const calm = 0 /* (5.16.0) no calm meter */, near = clamp(1 - (g.entity.dist ?? 2000) / 900, 0, 1);
       const a = 1 - calm * 0.6;
       // (6.0.6) one eye, the painted picture (eyePicture), with its slit and lids laid on live: quiet and dim while the

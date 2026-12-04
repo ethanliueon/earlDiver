@@ -101,11 +101,11 @@ export const MEASURES = {
 // the panel on the right (its name in its rarity's colour, what kind of thing, the picture, its two key figures, what it
 // is, its skill) with the red Buy; Buy and Sell at the foot beside the money. The stock, the prices and buying are as
 // they were (entries, h.buy).
-const SHOP_LOOK = {
-  bayside: { name: "Margaret's Hut", tabs: [['you', 'For you'], ['suit', 'Suits'], ['fins', 'Fins'], ['tank', 'Air'], ['net', 'Nets'], ['bag', 'Bags'], ['cam', 'Cameras'], ['supply', 'Supplies']] }, // the trawl nets under Nets, the traps under Supplies
-  station: { name: "Finn's Station", tabs: [['you', 'For you'], ['cam', 'Cameras'], ['suit', 'Suits'], ['net', 'Nets'], ['fins', 'Fins'], ['tank', 'Air'], ['bag', 'Bags']] },
-  dave: { name: "Dave's Haul", tabs: [['you', 'For you'], ['tank', 'Air'], ['suit', 'Suits'], ['net', 'Nets'], ['fins', 'Fins'], ['bag', 'Bags'], ['cam', 'Cameras'], ['trap', 'Traps'], ['finds', 'Dave buys']] },
-};
+// (9.9.1, owner: "way too many tabs. make a fixed amount of tabs for every store... 5 max") the same five tabs in every
+// shop; a shop that sells nothing of a kind shows its tab empty. Dave's "Dave buys" is on his Sell side.
+const TABS = [['you', 'For you'], ['gear', 'Gear'], ['net', 'Nets'], ['cam', 'Cameras'], ['supply', 'Supplies']];
+const TAB_CATS = { gear: ['suit', 'fins', 'tank', 'bag'], net: ['net', 'trawl'], cam: ['cam'], supply: ['supply', 'trap'] };
+const SHOP_LOOK = { bayside: { name: "Margaret's Hut" }, station: { name: "Finn's Station" }, dave: { name: "Dave's Haul" } };
 const escH = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export class Catalog {
   constructor(root, hooks) {
@@ -118,8 +118,9 @@ export class Catalog {
     root.addEventListener('click', (ev) => {
       const t = ev.target;
       if (t.closest('.sp-x')) { this.h.close(); return; }
+      const stb = t.closest('[data-selltab]'); if (stb) { this.sellTab = stb.dataset.selltab; this.sel = null; this.render(); return; }
       const tb = t.closest('[data-tab]'); if (tb) { this.tab = tb.dataset.tab; this.sel = null; this.render(); this.root.querySelector('.sp-grid').scrollTop = 0; return; }
-      const md = t.closest('[data-mode]'); if (md) { this.mode = md.dataset.mode; this.sel = null; this.render(); return; }
+      const md = t.closest('[data-mode]'); if (md) { this.mode = md.dataset.mode; this.sellTab = 'locker'; this.sel = null; this.render(); return; }
       const cell = t.closest('[data-k]'); if (cell) { this.sel = cell.dataset.k; this.render(); return; }
       const b = t.closest('[data-buy]'); if (b && !b.disabled) { this.h.buy(b.dataset.buy); this.render(); return; }
       const sf = t.closest('[data-sellfind]'); if (sf) { this.h.sellFind && this.h.sellFind(sf.dataset.sellfind); this.render(); return; }
@@ -129,7 +130,7 @@ export class Catalog {
   // open a shop: its keeper, its name, its stock
   show(id = 'bayside') {
     this.id = WEBSHOPS[id] ? id : 'bayside'; this.cfg = WEBSHOPS[this.id]; this.look = SHOP_LOOK[this.id];
-    this.root.className = 'shopplace sp-' + this.id; this.tab = 'you'; this.mode = 'buy'; this.sel = null;
+    this.root.className = 'shopplace sp-' + this.id; this.tab = 'you'; this.mode = 'buy'; this.sellTab = 'locker'; this.sel = null;
     const P = this.h.getProfile(), st = (P && P.story) || {};
     const src = this.id === 'bayside' ? (st.margaretGone ? '' : 'assets/people/margaret.png') : this.id === 'station' ? (st.finnGone ? '' : 'assets/people/tomas_b.png') : this.h.daveFace ? this.h.daveFace() : '';
     const im = this.root.querySelector('.sp-face img'); this.root.querySelector('.sp-face').classList.toggle('empty', !src); if (src) im.src = src; else im.removeAttribute('src');
@@ -138,7 +139,7 @@ export class Catalog {
   }
   cart() { return this.carts[this.id] || (this.carts[this.id] = []); }
   get cats() { return this.cfg.cats; }
-  go(page) { if (SHOP_LOOK[this.id].tabs.some((t) => t[0] === page)) this.tab = page; this.render(); } // kept for the hooks that still call it
+  go(page) { if (TABS.some((t) => t[0] === page)) this.tab = page; this.render(); } // kept for the hooks that still call it
   // every thing this shop sells in a category, in one shape
   entries(cat) {
     const P = this.h.getProfile(), g = this.h.getGame(); kit(P);
@@ -162,7 +163,7 @@ export class Catalog {
     return [];
   }
   find(key) { for (const c of [...ITEM_CATS, 'trawl', 'trap', 'supply']) { const e = this.entries(c).find((q) => q.key === key); if (e) return { e, cat: c }; } return null; }
-  catName(cat) { return ((this.look || SHOP_LOOK.bayside).tabs.find((c) => c[0] === cat) || [, ''])[1]; }
+  catName(cat) { return (TABS.find((c) => c[0] === cat) || [, ''])[1]; }
   // what the For you tab holds: for each thing he has on, the cheapest step up this shop sells, then the best it has
   forYou() {
     const P = this.h.getProfile(), out = [], seen = new Set();
@@ -179,22 +180,19 @@ export class Catalog {
     if (this.mode === 'sell') return kitOf(P).items.filter((q) => !isOn(P, q) && ITEMS[q.id] && !ITEMS[q.id].free && !ITEMS[q.id].noSell).map((q) => { const it = ITEMS[q.id];
       return { key: 'sellgear:' + q.u, sell: true, it, sk: q.sk || [], kind: it.kind, name: it.name, price: sellValue(q), rarity: it.rarity, desc: it.desc || it.line, pic: [it.kind, it] }; });
     if (this.tab === 'you') return this.forYou();
-    if (this.tab === 'net') return this.entries('net').concat(this.id === 'bayside' ? this.entries('trawl') : []);
-    if (this.tab === 'supply') return this.entries('supply').concat(this.entries('trap'));
-    return this.entries(this.tab);
+    return (TAB_CATS[this.tab] || [this.tab]).flatMap((c) => this.entries(c).slice().sort((a, b) => a.price - b.price)); /* each kind together, cheapest first */
   }
   render() {
     const P = this.h.getProfile(); if (!P) return;
-    const look = this.look || SHOP_LOOK[this.id];
     { const m = this.root.querySelector('.sp-money b'), txt = moneyExact(P.cash || 0); if (m.textContent !== txt) m.textContent = txt; }
     this.root.querySelectorAll('.sp-mode').forEach((b) => b.classList.toggle('on', b.dataset.mode === this.mode));
-    this.root.querySelector('.sp-tabs').innerHTML = this.mode === 'sell' ? '<span class="sp-tab on solo">Your locker</span>' : look.tabs.map(([k, n]) => `<button class="sp-tab${k === this.tab ? ' on' : ''}" data-tab="${k}">${n}</button>`).join('');
+    this.root.querySelector('.sp-tabs').innerHTML = this.mode === 'sell' ? (this.id === 'dave' ? [['locker', 'Your locker'], ['finds', 'Your finds']] : [['locker', 'Your locker']]).map(([k, n]) => `<button class="sp-tab solo${(this.sellTab || 'locker') === k ? ' on' : ''}" data-selltab="${k}">${n}</button>`).join('') : TABS.map(([k, n]) => `<button class="sp-tab${k === this.tab ? ' on' : ''}" data-tab="${k}">${n}</button>`).join('');
     const grid = this.root.querySelector('.sp-grid'), det = this.root.querySelector('.sp-detail');
-    if (this.mode === 'buy' && this.tab === 'finds') { grid.innerHTML = `<div class="sp-finds">${this.h.findsHtml ? this.h.findsHtml() : ''}</div>`; det.innerHTML = this.detailHtml(null); kitPanels(this.root); return; }
+    if (this.mode === 'sell' && this.sellTab === 'finds') { grid.innerHTML = `<div class="sp-finds">${this.h.findsHtml ? this.h.findsHtml() : ''}</div>`; det.innerHTML = this.detailHtml(null); kitPanels(this.root); return; }
     const L = this.list();
     if (this.sel && !L.some((e) => e.key === this.sel)) this.sel = null;
     if (!this.sel && L.length) this.sel = L[0].key;
-    grid.innerHTML = L.length ? L.map((e) => this.cellHtml(e)).join('') : `<p class="sp-empty">${this.mode === 'sell' ? 'Nothing to sell: what you have on is not for sale.' : 'Nothing here.'}</p>`;
+    grid.innerHTML = L.length ? L.map((e) => this.cellHtml(e)).join('') : `<p class="sp-empty">${this.mode === 'sell' ? 'Nothing to sell' : 'None here'}</p>`;
     det.innerHTML = this.detailHtml(L.find((e) => e.key === this.sel) || null);
     kitPanels(this.root);
   }
@@ -204,7 +202,7 @@ export class Catalog {
     return `<button class="sp-cell r-${e.rarity || 'common'}${e.key === this.sel ? ' sel' : ''}${e.owned || e.on || e.full ? ' have' : ''}" data-k="${escH(e.key)}">${named ? `<span class="sp-nm" style="color:${col}">${escH(e.name)}</span>` : '<span class="sp-nm"></span>'}<span class="sp-well"><img src="${this.pic(e, 240, 150)}" alt=""><span class="sp-pr">${escH(tag)}</span></span></button>`;
   }
   detailHtml(e) {
-    if (!e) return this.tab === 'finds' ? '<p class="sp-say">What Dave pays for the things you bring up from the deep.</p>' : '';
+    if (!e) return '';
     const P = this.h.getProfile(), cash = P.cash || 0, R = e.rarity && RARITY[e.rarity];
     const M = MEASURES[e.kind], figs = M && e.it ? M.slice(0, 2).map((r) => `<span><i>${r[0]}</i> ${measureHtml(e.kind, r, e.it, e.sk || null)}</span>`).join('') : e.good ? `<span>${escH(e.good)}</span>` : '';
     const sk = e.sk && e.sk.length ? `<div class="sp-sk">${skillsHtml(e.sk)}</div>` : ''; /* a thing's skills are rolled when it is bought: only his own things show them */

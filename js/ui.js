@@ -253,6 +253,8 @@ function paintNote(x, W, H, text) {
 }
 // (9.0.0) the talk plate and its tabs, once painted here, are the owner's painted parts now (tools/bake_talk.py, css #storytalk)
 function davePortrait() {
+  return 'assets/people/dave2.png'; // (9.9.1, owner: "are you sure we didn't decide on an improved dave design?") his portrait from the owner's own cast (tools/portraits, prepared in 8.9 and kept back until now), as every other person's; the drawing below is no longer used
+  // eslint-disable-next-line no-unreachable
   if (davePic) return davePic;
   // (7.0.0) redrawn as one figure, after the owner's references: the neck runs down into a thick roll-neck sweater whose
   // collar wraps round it; the oilskin hangs open over the sweater with a lapel at the front; the shoulders slope away
@@ -1995,29 +1997,12 @@ export class UI {
   daveOpen() { return !$('dave').hidden; }
   // (6.5.4) at Dave's door: a box with his words typed out and two choices, Shop and Leave. The first time it is his
   // hello; after that a short word. Earl never speaks: his side is only the choice. Shop opens Dave's site
-  daveTalk() {
-    let el = document.getElementById('davetalk');
-    if (!el) { el = document.createElement('section'); el.id = 'davetalk'; el.hidden = true; el.innerHTML = '<div class="dt-box"><b class="dt-name">Dave</b><p class="dt-line"></p><div class="dt-acts"><button class="dt-cont">Continue ›</button><button class="dt-shop">Shop</button><button class="dt-leave">Not now</button></div></div>'; document.body.appendChild(el);
-      { const bx = el.querySelector('.dt-box'), im = new Image(); im.onload = () => { const P = daveTalkPlate(1640, 700, im); bx.classList.add('painted'); bx.style.setProperty('--dt-plate', `url(${P.url})`); bx.style.setProperty('--dt-left', (P.textLeft * 100).toFixed(1) + '%'); bx.style.setProperty('--dt-top', (P.top * 100).toFixed(1) + '%'); }; im.src = davePortrait(); } // (7.0.10) the old Dave, baked into the card with the box
-      el.querySelector('.dt-shop').addEventListener('click', () => { el.hidden = true; clearTimeout(this.dtT); clearTimeout(this.dtN); this.toggleDave(true); });
-      el.querySelector('.dt-leave').addEventListener('click', () => { el.hidden = true; clearTimeout(this.dtT); clearTimeout(this.dtN); });
-      el.addEventListener('click', (ev) => { if (ev.target === el) { el.hidden = true; clearTimeout(this.dtT); } }); }
-    // (7.1.9) the first meeting in two parts: the first with Continue (or on by itself after a few seconds), the last
-    // with Shop; every later visit one short line with Shop and Not now. Shop works at once, even mid-typing
+  daveTalk() { // (9.9.1) at Dave's door he speaks on the story's talk plate, as everybody does (his old box with the drawn figure is gone): his hello the first time, a short word after; Shop opens Dave's Haul
     let g0 = this.dave.greeting(); const first = g0.endsWith('#first'); if (first) g0 = g0.slice(0, -6);
-    const parts = g0.split('|'), p = el.querySelector('.dt-line'); el.hidden = false; p.classList.remove('long');
-    const cont = el.querySelector('.dt-cont'), shop = el.querySelector('.dt-shop'), leave = el.querySelector('.dt-leave');
-    let k = 0, line = parts[0]; clearTimeout(this.dtT); clearTimeout(this.dtN);
-    const buttons = () => { const last = k >= parts.length - 1; cont.hidden = last; shop.hidden = !last; leave.hidden = first || !last; };
-    let say = null; /* (9.7.0) word by word, at Dave's own quick pace (story.js PACE.d) */
-    const shown = () => !say || say.done();
-    const type = () => { if (say) say.stop(); p.style.opacity = 1; buttons(); say = wordsIn(p, line, 0.88); this.dtSay = say; const wait = () => { if (!say.done()) { this.dtT = setTimeout(wait, 120); return; } if (k < parts.length - 1) this.dtN = setTimeout(next, 4000); }; clearTimeout(this.dtT); wait(); };
-    const next = () => { clearTimeout(this.dtN); if (k >= parts.length - 1) return; k++; line = parts[k]; p.style.transition = 'opacity 0.25s'; p.style.opacity = 0; setTimeout(type, 260); };
-    this.dtNext = () => { if (!shown()) { say.all(); } else next(); };
-    type();
-    el.querySelector('.dt-box').onclick = (ev) => { if (ev.target.closest('button')) return; this.dtNext(); };
+    const shop = () => this.toggleCatalog(true, 'dave');
+    this.storyTalk({ who: 'Dave', portrait: davePortrait(), pace: 0.88, lines: g0.split('|'), choice: first ? null : [['Not now', () => {}], ['Shop', shop]], end: first ? ['Shop', shop] : null });
   }
-  daveTalkOpen() { const el = document.getElementById('davetalk'); return !!el && !el.hidden; }
+  daveTalkOpen() { return false; } // (9.9.1) his words are on the story's plate (storyTalkOpen)
   // (7.37.0, owner) the story's people speak on Dave's plate: their own portrait baked into it (cached per person), the
   // lines typed in letter by letter, Continue between them; the last line carries the step's own word ("Take the job") or,
   // once, a choice of two. o: { who, portrait (a data URL), lines: [...], end: [label, fn] | null, choice: [[label, fn],

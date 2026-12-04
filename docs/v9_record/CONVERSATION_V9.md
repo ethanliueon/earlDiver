@@ -3930,3 +3930,54 @@ Which one do you prefer? Meanwhile I'm going back to the dialogue draft.
 
 Forgotten armor is good. Go ahead with everything else. Try hard. Be critical. Repeat
 
+### Claude · 2026-12-04 22:01
+
+I've pushed three versions (9.7.0, 9.8.0, 9.9.0). Both phone sizes reach the sub trip with no errors.
+
+**9.7.0: the dialogue and the clear fixes**
+- **Dialogue:** every line in the story, the talks between steps and the squid fights is rewritten as real sentences that follow from the line before. Nothing that happens in the story changed. The draft for your own rewrite is `docs/DIALOGUE_DRAFT.md`; it is regenerated from the game.
+- **Contradictions fixed on the way:**
+  - Dave took the gun back after the first fight but later said "you've still got my gun"; he now hands it over again.
+  - Finn's helmets line now says whose helmets they were.
+  - The Listener's "she" is now named as the radio.
+- **Word by word:** lines now appear a word at a time, each person at their own speed, with pauses at commas and full stops. One tap shows the rest of the line. Dave's door talk works the same way.
+- **Fixed plate height:** eight lines were too long for one plate on the smaller phone, so each became two plates. The plate now stays one height for every line.
+- **Weather:** it changes only at the story's bad moments: Ossie's death, the ambush, the cage and the fleet. There is no overcast after a death or while marked. A change waits 30 seconds and happens while the sky is out of sight.
+- **Clear fixes:**
+  - The profile plate stays on screen over small cards, and the marked eye goes with it.
+  - Banners wait while a screen is open.
+  - Every fixed tilt is gone (about 60 of them).
+  - The marked eye is red instead of orange.
+  - The lamp is one colour at every depth; when you're marked it dims instead of changing colour.
+- **Rename:** Forgotten Armour, spelled with the game's British "armour".
+
+**9.8.0: rarities and type**
+- **Rarities:** your names and colours are in: Common grey, Rare green, Unique purple, then Exotic, Legendary and Mythical in blues. Legendary sparks and the scroll cloths are blue now too.
+- **No all-capitals text:** every UI word is in mixed case, so real capitals stand taller. I kept capitals on painted signs and stencils in the world (Dave's sign, a sub's name on its hull), because those are made objects. Tell me if those should change too.
+- **Card figures:** HP +620 and Efficiency +6 %.
+
+**9.9.0: shops are places**
+- **One shop screen:** the three websites are now one shop screen in your steel kit: Margaret's Hut, Finn's Station and Dave's Haul. Each has the keeper's portrait in the corner, tabs, the stock in sunken wells, a detail panel with the red Buy, and Buy/Sell beside the money box.
+- **Where they open:** Margaret's Hut opens at her pod's round door, Finn's Station at the Station, Dave's Haul from his door.
+- **Cabin computer:** it is now just furniture.
+- **Selling:** gear is sold only in a shop. The bag has a Throw away button. Exotic and above (and chests) ask first.
+- **Tutorial:** the buying lesson now leads down to the hut.
+- **Breathing at the hut:** the starter tank holds only 20 seconds and the hut is at 30 m, so you breathe from Margaret's pod while at its door. That is a gameplay change; say if you'd rather solve it another way.
+- **Shipyard:** the sub that hung on the shipyard's winch line is gone.
+
+**Still wrong:**
+- In the tutorial you now visit Margaret's hut before the story has you meet her, and her slate already says "Owed $1,000". I'd have her first talk play at that first visit.
+- The shipyard's sub page isn't restyled yet. It moves into the next step.
+- Tab labels are small on the 844-wide phone.
+- The dark item pictures read a bit dim in the dark wells.
+
+**Next:** your kit on every other screen (bag, cards, quests, settings, sub page) and the HUD's small parts. Then the Old One's display and the tank rooms. Then the exotic and legendary items by hand, which still needs your rune choice: our own script, Norse, or hieroglyphs.
+
+Links:
+https://raw.githack.com/ethanliueon/earlDiver/claude/fish-mobile/index.html
+https://rawcdn.githack.com/ethanliueon/earlDiver/8381e3e/index.html
+
+### Owner · 2026-12-04 23:43 [3 pictures]
+
+margaret overlap, enpty space above every single character.  way too many tabs. make a fixed amount of tabs for every store, missing items should just not display. if you see VFO you see their shops have like 3-4 tabs max. i guess we can have 5 max but thats it also dave is still this terrible design. are you sure we didnt decide on an improved dave design?
+

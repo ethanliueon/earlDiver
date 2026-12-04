@@ -2040,3 +2040,17 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - The tabs: Bayside had nine tabs, too many for the 667-wide phone; traps went under Supplies and the trawl
   nets under Nets.
 - The yard's next sub on the winch line (9.5.1) is gone; the barge opens the sub page.
+
+## 9.9.1 The shops, corrected (owner)
+- Owner: "margaret overlap, empty space above every single character": the portrait sat over the stock's frame and was
+  scaled to a box with room above the head. Now it has its own column, as tall as the screen, cropped from the back of
+  the head (the faces look right, toward the stock), and never reaches the stock.
+- Owner: "way too many tabs. make a fixed amount of tabs for every store... 5 max": For you, Gear (suits, fins, air,
+  bags), Nets (hand and trawl), Cameras, Supplies (and traps); the same in every shop, empty where a shop has none.
+  Dave buys moved to his Sell side as a second tab, "Your finds".
+- Owner: "dave is still this terrible design. are you sure we didn't decide on an improved dave design?" Yes: his
+  portrait from the owner's cast (dave2.png) was prepared in 8.9 and held back ("Dave keeps his own drawing until the
+  owner says"). It is used everywhere now, and his door talk is on the story's talk plate (the old box drew the old
+  figure into its own plate).
+- The marked eye could show alone when the plate was away for another reason (a talk, a lesson): it is now drawn only
+  while the plate is.
