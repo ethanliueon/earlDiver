@@ -380,7 +380,7 @@ def scroll(P, cx, cy, ang, r0, turns, w, hand=1):
 
 def panel_frame(W, H, size='m', legendary=False, seed=1):
     """the whole frame of one panel of W x H (pixels at 2x), baked as one piece: nothing pasted on"""
-    M = {'s': 30, 'm': 60, 'l': 80}[size]; P = Piece(W, H); g = np.random.default_rng(seed)
+    M = {'s': 30, 'm': 44, 'l': 56}[size]; P = Piece(W, H); g = np.random.default_rng(seed)
     bw = {'s': 7, 'm': 10, 'l': 13}[size]
     x0, y0, x1, y1 = M, M, W - M, H - M
     def wander(pts):
@@ -400,7 +400,7 @@ def panel_frame(W, H, size='m', legendary=False, seed=1):
     P.h = np.minimum(P.h, ndimage.maximum_filter(P.h, 3) * 0.0 + P.h)          # (keep)
     # the corners: a pair of forged scrolls curling off each, the crook bound with rope, growth in it
     for (cx, cy, ax, ay) in ((x0, y0, -1, -1), (x1, y0, 1, -1), (x0, y1, -1, 1), (x1, y1, 1, 1)):
-        base = np.arctan2(ay, ax); k = {'s': 0.6, 'm': 1.45, 'l': 1.9}[size]
+        base = np.arctan2(ay, ax); k = {'s': 0.6, 'm': 0.85, 'l': 1.1}[size]   # (owner: smaller corner ornaments, more of them)
         if size != 's':   # two scrolls, one leaving along each side, curling back over the corner (wrought-iron scrollwork)
             for sgn in (-1, 1):
                 a0 = base + sgn * 0.95
@@ -408,14 +408,29 @@ def panel_frame(W, H, size='m', legendary=False, seed=1):
         P.boss(cx, cy, bw * 0.75, hgt=9) if size == 's' else P.rivet(cx, cy, bw * 0.45)
         if size in ('m', 'l'):
             hb = np.degrees(base) + 180                                  # the roots run back along the two strips
-            P.holdfast(cx - ax * bw * 0.4, cy - ay * bw * 0.4, {'m': 30, 'l': 44}[size], spread=(hb - 55, hb + 55),
-                       n={'m': 5, 'l': 9}[size], r0={'m': 3.2, 'l': 3.4}[size], seed=seed * 10 + int(ax + 2 * ay + 5))
+            P.holdfast(cx - ax * bw * 0.4, cy - ay * bw * 0.4, {'m': 18, 'l': 26}[size], spread=(hb - 55, hb + 55),
+                       n={'m': 4, 'l': 6}[size], r0={'m': 2.4, 'l': 2.8}[size], seed=seed * 10 + int(ax + 2 * ay + 5))
         for j in range(int(g.integers(1, 4 if size == 'l' else 3))):           # barnacles settled along the strip by the corner
-            along = g.uniform(18, 46); side = g.choice([0, 1])
+            along = g.uniform(16, 34); side = g.choice([0, 1])
             bx = cx - ax * along if side == 0 else cx; by = cy if side == 0 else cy - ay * along
             for q in range(int(g.integers(1, 3))):   # in small clusters, touching
-                P.barnacle(bx + g.normal(0, 2.5), by + g.normal(0, 2.0), g.uniform(4.5, 7.5) * (1.15 if size == 'l' else 1) * (0.7 if q else 1))
+                P.barnacle(bx + g.normal(0, 2.5), by + g.normal(0, 2.0), g.uniform(3.2, 5.2) * (1.15 if size == 'l' else 1) * (0.7 if q else 1))
         if legendary and ax < 0 and ay < 0: P.coral(cx + 2, cy + 2, np.radians(225), 38 * k, seed=seed + 5)
+    # (owner: "increase their quantity") along every side, small ornaments at uneven intervals: a pair of little scrolls
+    # leaving the strip's outer edge, now and then a barnacle pair or a small tuft of roots gripping it
+    if size != 's':
+        for (ax_, ay_, bx_, by_, ox, oy) in ((x0, y0, x1, y0, 0, -1), (x0, y1, x1, y1, 0, 1), (x0, y0, x0, y1, -1, 0), (x1, y0, x1, y1, 1, 0)):
+            L = np.hypot(bx_ - ax_, by_ - ay_); n = max(1, int(L / 130))
+            ts = np.sort(g.uniform(0.15, 0.85, n)) if n > 1 else [0.5 + g.normal(0, 0.06)]
+            for t in ts:
+                cx_, cy_ = ax_ + (bx_ - ax_) * t, ay_ + (by_ - ay_) * t; out = np.arctan2(oy, ox)
+                kind = g.random()
+                if kind < 0.55:
+                    for sgn in (-1, 1): scroll(P, cx_ + ox * bw * 0.3, cy_ + oy * bw * 0.3, out + sgn * 1.15, 5.5, 1.0, bw * 0.28, hand=sgn)
+                elif kind < 0.8:
+                    for q in range(2): P.barnacle(cx_ + (g.normal(0, 4) if oy else 0), cy_ + (g.normal(0, 4) if ox else 0), g.uniform(2.6, 4.2))
+                else:
+                    P.holdfast(cx_, cy_, 11, spread=(np.degrees(out) - 70, np.degrees(out) + 70), n=3, r0=1.8, seed=int(g.integers(1, 999)))
     # rope lashed at uneven places along the long sides, each at its own slant
     for (ax_, ay_, bx_, by_) in ((x0, y0, x1, y0), (x0, y1, x1, y1), (x0, y0, x0, y1), (x1, y0, x1, y1)):
         L = np.hypot(bx_ - ax_, by_ - ay_); nl = 1 if L < 400 else 2

@@ -277,6 +277,10 @@ choppy"; "I run the Station, for my sins" made no sense.)
   deep blue ("this makes sense": VFO's word order, our colours). What has been learnt about the look is gathered in
   docs/STYLE_GUIDE.md.
 
+- **Style sheet, third pass** (owner: "too cramped. Reduce the corner ornaments' size and increase their quantity"):
+  each panel's frame baked as one piece; corner scrolls smaller; small scroll pairs, barnacle pairs and root tufts
+  along every side at uneven intervals; more room between panels and wells (mine_style_*_3).
+
 ## Index of the owner's pictures (docs/v9_record)
 
 | File | What it shows |

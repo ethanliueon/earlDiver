@@ -26,7 +26,7 @@ _FR={}
 def panel(bg, x0,y0,x1,y1, corner='corner_m', K=0.5, board=BOARD, legendary=False, size='m', seed=3):
     """a panel: its board, and its whole frame baked as one piece at its own size (tools/bake_ornament.py panel_frame)"""
     d=ImageDraw.Draw(bg); d.rectangle([x0,y0,x1,y1],fill=board+(250,))
-    M={'s':30,'m':60,'l':80}[size]; key=(x1-x0,y1-y0,size,legendary,seed)
+    M={'s':30,'m':44,'l':56}[size]; key=(x1-x0,y1-y0,size,legendary,seed)
     if key not in _FR: _FR[key]=B.panel_frame(x1-x0+2*M, y1-y0+2*M, size, legendary, seed)
     bg.alpha_composite(_FR[key],(x0-M,y0-M))
 
@@ -47,22 +47,22 @@ def bgscene(W,H):
 # ------------------------------------------------------------- the shop (844 x 390 at 2x)
 def shop():
     W,H=1688,780; bg=bgscene(W,H); d=ImageDraw.Draw(bg)
-    port=Image.open('/home/user/earldiver/assets/people/margaret.png').convert('RGBA'); port=fitpic(port,330,620)
+    port=Image.open('/home/user/earldiver/assets/people/margaret.png').convert('RGBA'); port=fitpic(port,300,560)
     # the grid panel
-    gx0,gy0,gx1,gy1=330,120,1090,650
+    gx0,gy0,gx1,gy1=340,128,1040,640
     panel(bg,gx0,gy0,gx1,gy1,'corner_m',0.62)
     bg.alpha_composite(port,(10,H-port.height-6))
     # category tabs on its top edge
-    cats=['For you','Fins','Suits','Nets','Air']; tw=138; tx=gx0+34
+    cats=['For you','Fins','Suits','Nets','Air']; tw=124; tx=gx0+40
     for i,cn in enumerate(cats):
         im=L('tab_red' if i==0 else 'tab_grey').resize((tw,50),Image.LANCZOS); bg.alpha_composite(im,(tx+i*(tw+6),gy0-48))
-        spaced(d,(tx+i*(tw+6)+tw/2,gy0-48+25-24*0.62+2),cn.upper(),SC(24,'700'),BONE if i==0 else DIM,0.08,'c')
+        spaced(d,(tx+i*(tw+6)+tw/2,gy0-48+25-21*0.62+2),cn.upper(),SC(21,'700'),BONE if i==0 else DIM,0.06,'c')
     # the title tab: the shop's own name
     plate(bg,'btn_grey',(gx0+gx1)//2-200,4,400,56,"MARGARET'S HUT",SC(30,'700'))
     # wells: 3 across, 2 rows
-    ids=['rubber','reeffin','oarcrest','dry','rebreather','oldskin']; ww,wh=200,204; sx=gx0+(gx1-gx0-3*200-2*30)//2; sy=gy0+52
+    ids=['rubber','reeffin','oarcrest','dry','rebreather','oldskin']; ww,wh=180,184; sx=gx0+(gx1-gx0-3*180-2*44)//2; sy=gy0+58
     for k,i in enumerate(ids):
-        it=items[i]; x=sx+(k%3)*(ww+30); y=sy+(k//3)*(wh+34)
+        it=items[i]; x=sx+(k%3)*(ww+44); y=sy+(k//3)*(wh+52)
         bg.alpha_composite(sc_(L('well'),ww/240),(x,y))
         p=fitpic(pic(i),ww-40,wh-80); bg.alpha_composite(p,(x+ww//2-p.width//2,y+wh//2-p.height//2-6))
         if it['rarity'] not in ('common',):
@@ -72,26 +72,26 @@ def shop():
         spaced(d,(x+ww-14,y+wh-40),pr,SC(24,'700'),(214,206,186),0.02,'r')
         if k==2: sel=(x,y)
     # the detail panel
-    dx0,dy0,dx1,dy1=1136,62,1640,742
+    dx0,dy0,dx1,dy1=1130,60,1630,730
     it=items['oarcrest']; panel(bg,dx0,dy0,dx1,dy1,'corner_m',0.62,legendary=True)
     spaced(d,((dx0+dx1)/2,dy0+30),it['name'].upper(),SC(34,'700'),RAR['legendary'],0.06,'c')
     f=SC(22); a='LEGENDARY'; b=' FINS'; wa=d.textlength(a,font=f); wb=d.textlength(b,font=f); x=(dx0+dx1)/2-(wa+wb)/2
     d.text((x,dy0+76),a,font=f,fill=RAR['legendary']); d.text((x+wa,dy0+76),b,font=f,fill=DIM)
-    p=fitpic(pic('oarcrest'),380,170); bg.alpha_composite(p,(int((dx0+dx1)/2-p.width/2),dy0+118))
-    dv=sc_(L('divider'),(dx1-dx0-30)/512); bg.alpha_composite(dv,(dx0+15,dy0+300))
-    spaced(d,(dx0+40,dy0+270),'SPEED +24 %',SC(24,'700'),BONE,0.04); spaced(d,(dx1-40,dy0+270),'AIR −6 %',SC(24,'700'),BONE,0.04,'r')
+    p=fitpic(pic('oarcrest'),340,140); bg.alpha_composite(p,(int((dx0+dx1)/2-p.width/2),dy0+112))
+    dv=sc_(L('divider'),(dx1-dx0-30)/512); bg.alpha_composite(dv,(dx0+15,dy0+276))
+    spaced(d,(dx0+40,dy0+248),'SPEED +24 %',SC(24,'700'),BONE,0.04); spaced(d,(dx1-40,dy0+248),'AIR −6 %',SC(24,'700'),BONE,0.04,'r')
     # the description in the text face (Alegreya), wrapped
-    words=it['line'].split(); line=''; y=dy0+350; ft=TX(25)
+    words=it['line'].split(); line=''; y=dy0+322; ft=TX(24)
     for w_ in words:
         t=(line+' '+w_).strip()
         if d.textlength(t,font=ft)>dx1-dx0-80: d.text((dx0+40,y),line,font=ft,fill=(214,206,190)); y+=34; line=w_
         else: line=t
     d.text((dx0+40,y),line,font=ft,fill=(214,206,190)); y+=50
     d.text((dx0+40,y),'Tidecall III',font=SC(24,'700'),fill=RAR['legendary']); d.text((dx0+40+d.textlength('Tidecall III  ',font=SC(24,'700')),y+2),'fish come to the lamp',font=TX(23),fill=DIM)
-    plate(bg,'btn_red',dx0+70,dy1-112,dx1-dx0-140,78,'BUY  $4,050,000',SC(30,'700'))
+    plate(bg,'btn_red',dx0+70,dy1-96,dx1-dx0-140,70,'BUY  $4,050,000',SC(30,'700'))
     # foot: buy / sell and the money
-    plate(bg,'btn_red',gx0+10,gy1+28,180,64,'BUY',SC(28,'700')); plate(bg,'btn_grey',gx0+200,gy1+28,180,64,'SELL',SC(28,'700'),DIM)
-    mb=sc_(L('money'),300/480); bg.alpha_composite(mb,(gx1-300,gy1+24)); spaced(d,(gx1-28,gy1+42),'$250,000',SC(30,'700'),(214,206,186),0.03,'r')
+    plate(bg,'btn_red',gx0+10,gy1+44,170,60,'BUY',SC(28,'700')); plate(bg,'btn_grey',gx0+196,gy1+44,170,60,'SELL',SC(28,'700'),DIM)
+    mb=sc_(L('money'),280/480); bg.alpha_composite(mb,(gx1-280,gy1+42)); spaced(d,(gx1-26,gy1+58),'$250,000',SC(28,'700'),(214,206,186),0.03,'r')
     cp=sc_(L('closeplate'),58/128); bg.alpha_composite(cp,(dx1-cp.width-24,dy0+22))
     bg.convert('RGB').save(S+'style_shop.png')
 
@@ -129,7 +129,7 @@ def sheet():
     spaced(d,(40,26),'HATCHETFISH  ·  THE KIT',SC(40,'800'),BONE,0.14); d.text((40,82),'Every panel, card and shop is built only from these parts.',font=TX(24),fill=DIM)
     y=140; head('FRAME AND CORNERS',y); y+=64; x=40
     for sz,lbl,w_,h_,leg in (('s','small: slots, chips',150,150,False),('m','medium: cards',300,240,False),('l','large: rooms',380,300,False),('m','legendary',300,240,True)):
-        M={'s':30,'m':60,'l':80}[sz]; im=B.panel_frame(w_+2*M,h_+2*M,sz,leg,7)
+        M={'s':30,'m':44,'l':56}[sz]; im=B.panel_frame(w_+2*M,h_+2*M,sz,leg,7)
         d.rectangle([x+M,y+M-40,x+M+w_,y+M+h_-40],fill=BOARD); bg.alpha_composite(im,(x,y-40)); lab(lbl,x+M,y+M+h_+M-30); x+=w_+2*M-20
     y+=440; head('JOINTS AND TABS',y); y+=64; x=40
     for n,lbl in (('divider','divider'),('tab_red','tab, chosen'),('tab_grey','tab')):
