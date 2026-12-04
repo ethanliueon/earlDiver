@@ -345,6 +345,11 @@ multiplayer and leaderboards (parked).
   square; the camera swap a small square tab on its rim; small notches at points round the rims (the dash button
   notched at four points). Mocked up (ctlmock v4) beside the controls as they are.
 
+- **Owner, firmly: change only the shapes.** The coins' layout, places, sizes and icons are right and stay exactly as
+  they are (no moving, resizing or re-cropping). The camera switch stays round. The only change: a small piece added at
+  one corner so a coin goes a little square there. The wedge notches looked coded: out. Plan with him before any
+  further mock-up.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
