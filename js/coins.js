@@ -37,7 +37,7 @@ function face(x, R, hue, seed) {
 }
 function lip(x, R, state) {
   x.lineWidth = R * 0.085; x.strokeStyle = '#15130f'; x.beginPath(); x.arc(0, 0, R, 0, TAU); x.stroke();
-  x.lineWidth = R * (state === 'lit' ? 0.022 : 0.028); x.strokeStyle = state === 'lit' ? 'rgba(226,212,176,0.55)' : 'rgba(190,172,132,0.35)'; // (5.10.8) lit: a quiet cream rim, not a glowing ring
+  x.lineWidth = R * (state === 'lit' ? 0.022 : 0.028); x.strokeStyle = state === 'lit' ? 'rgba(226,218,198,0.55)' : 'rgba(176,170,156,0.35)'; // (5.10.8) lit: a quiet cream rim, not a glowing ring; (9.0.0) the worn warm grey of the talk plate's metal, no longer bronze
   if (state === 'lit') { x.beginPath(); x.arc(0, 0, R * 0.95, 0, TAU); x.stroke(); }
   else { x.beginPath(); x.arc(0, 0, R * 0.95, Math.PI * 1.12, Math.PI * 1.88); x.stroke(); }
 }
@@ -589,9 +589,30 @@ for (const [k, f] of Object.entries(PAINTED)) ART[k] = (x, look) => { x.save(); 
 // bronze, not app-bright), and a thin lip in the rarity's own colour
 const TINT = { common: [110, 8, 13], uncommon: [112, 26, 13], rare: [208, 30, 14], exotic: [276, 22, 14], legendary: [36, 40, 13], mythical: [8, 46, 12] }; // (7.4.15) mythical: oxblood
 const TINT_LIP = { common: 'rgba(201,205,196,0.35)', uncommon: 'rgba(110,170,112,0.45)', rare: 'rgba(80,140,200,0.45)', exotic: 'rgba(160,110,200,0.45)', legendary: 'rgba(190,146,70,0.55)', mythical: 'rgba(220,96,66,0.65)' }; // (5.10.8) the rarity's rim, muted
-export function drawCoin(ctx, cx, cy, r, kind, state = 'on', look = null, tint = null) {
+// (9.0.0, owner; reference The Wolf's attack button: "thin, lean and deep") a coin's slots: four narrow notches cut into
+// its edge at its sides, machined, not drawn: the edge folds straight in, runs deep, turns round a small rounded floor
+// and comes back; the cut goes through (the water shows in it); the rim's dark band runs down both walls, the wall facing
+// the light (upper left) catches a hairline of it. Sized with the coin, so a bigger coin's slots are bigger and deeper.
+const SLOT_A = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
+const slotGeo = (R) => ({ h: Math.max(1.6, R * 0.04), dep: R * 0.16 });
+function slotPath(x, R, a) { const { h, dep } = slotGeo(R); x.save(); x.rotate(a); x.moveTo(R * 1.2, -h); x.lineTo(R - dep + h, -h); x.arc(R - dep + h, 0, h, -Math.PI / 2, Math.PI / 2, true); x.lineTo(R * 1.2, h); x.closePath(); x.restore(); }
+// cut: through, so the water shows (on a coin's own canvas); walls: the rim's band and lit hairline along them
+export function coinSlots(x, R, cut = true) {
+  const { h, dep } = slotGeo(R);
+  if (cut) { x.save(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); for (const a of SLOT_A) slotPath(x, R, a); x.fill(); x.restore(); }
+  for (const a of SLOT_A) { x.save(); x.rotate(a); x.lineJoin = 'round';
+    x.beginPath(); x.moveTo(R * 1.02, -h - R * 0.02); x.lineTo(R - dep + h, -h - R * 0.02); x.arc(R - dep + h, 0, h + R * 0.02, -Math.PI / 2, Math.PI / 2, true); x.lineTo(R * 1.02, h + R * 0.02);
+    x.strokeStyle = '#15130f'; x.lineWidth = R * 0.04; x.stroke();                                      // the rim's dark band down both walls
+    const lit = Math.cos(a + Math.PI * 0.75) > 0.2 ? -1 : 1;                                            // the wall turned to the light
+    x.beginPath(); x.moveTo(R * 0.99, lit * (h + R * 0.045)); x.lineTo(R - dep + h * 1.2, lit * (h + R * 0.045));
+    x.strokeStyle = 'rgba(176,170,156,0.34)'; x.lineWidth = R * 0.018; x.stroke(); x.restore(); }
+}
+// for a ring drawn straight onto the screen over a slotted coin (the interact button's bezel, an empty socket): what is
+// drawn inside it leaves the slots open. Call inside a save/restore; then coinSlots(ctx at the centre, R, false)
+export function slotClipOut(ctx, cx, cy, R) { ctx.beginPath(); ctx.rect(cx - R * 3, cy - R * 3, R * 6, R * 6); ctx.save(); ctx.translate(cx, cy); for (const a of SLOT_A) slotPath(ctx, R, a); ctx.restore(); ctx.clip('evenodd'); }
+export function drawCoin(ctx, cx, cy, r, kind, state = 'on', look = null, tint = null, slots = false) {
   const lk = look && typeof look === 'object' ? (look.id || JSON.stringify(look).slice(0, 40)) : String(look ?? '');
-  const key = `${kind}|${state}|${Math.round(r * 2)}|${lk}|${tint || ''}`;
+  const key = `${kind}|${state}|${Math.round(r * 2)}|${lk}|${tint || ''}|${slots ? 's' : ''}`;
   let t = cache.get(key);
   if (!t) {
     const R = Math.round(r * 2) / 2, pad = Math.ceil(R * 0.14) + 2, size = Math.ceil(R * 2 + pad * 2), c = document.createElement('canvas');
@@ -620,6 +641,7 @@ export function drawCoin(ctx, cx, cy, r, kind, state = 'on', look = null, tint =
       const pg = x.createRadialGradient(0, 0, 0, 0, 0, R); pg.addColorStop(0, 'rgba(255,240,205,0.24)'); pg.addColorStop(0.7, 'rgba(255,230,180,0.08)'); pg.addColorStop(1, 'rgba(255,230,180,0.16)'); /* (5.10.8) softer */ x.fillStyle = pg; x.fillRect(-R, -R, R * 2, R * 2); x.restore(); }
     lip(x, R, state === 'press' ? 'lit' : state);
     if (tint && TINT_LIP[tint] && state !== 'off') { x.lineWidth = R * 0.03; x.strokeStyle = TINT_LIP[tint]; x.beginPath(); x.arc(0, 0, R * 0.955, 0, TAU); x.stroke(); }
+    if (slots) coinSlots(x, R);
     t = { c, half: size / 2 }; cache.set(key, t); if (cache.size > 320) cache.delete(cache.keys().next().value);
   }
   if (state === 'press') { const k = 0.92, hh = t.half * k; ctx.drawImage(t.c, cx - hh, cy - hh + r * 0.05, hh * 2, hh * 2); return; } // (5.7.0) pressed in: smaller and a little lower

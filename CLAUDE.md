@@ -167,7 +167,12 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   and waits under the portrait (7.34.1). A finger on the right half turns the lamp relative to his body, by how far it
   moves, never snapping (7.34.1). The action arc bottom right: the big button is only the net or the camera (greyed
   aboard), the interact button (a brass porthole ring) does everything else and changes with where he is; three skill
-  buttons; the lamp coin above, and the glow switch beside it when worn gear glows. **Tapping an animal observes it**: any
+  buttons; the lamp coin above, and the glow switch beside it when worn gear glows. **Their shapes** (9.1.0, owner; reference
+  The Wolf): every action coin has four thin, deep slots machined into its edge at its sides (coins.js coinSlots: cut
+  through to the water, the rim's dark band down both walls, the wall facing the light lit), sized with the coin; the
+  camera switch and small chips stay plain; an empty skill slot is a bare socket. The joystick (css #stick) is a dark
+  see-through disc in a worn warm-grey ring with four wide shallow bites at its diagonals, its knob a slim grey ring.
+  Places and sizes never moved (owner: "the structure is right"). **Tapping an animal observes it**: any
   animal on the screen that can be seen (in daylight, in a lamp's light, or by its own light when near), at any depth (8.0.0). Every tappable thing has the same press
   (sinks, brightens, a soft ring from the fingertip, a short vibration). One red "!" everywhere (coins.js `drawBang`).
 - **Panels**: one close cross on screen at a time, in the panel's top right (about 40 pt in, 14 pt down on full-screen

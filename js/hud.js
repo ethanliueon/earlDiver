@@ -6,14 +6,14 @@ import { uiUnit } from './settings.js';
 import { depthUnit } from './units.js';
 import { drawBagIcon, drawTankIcon, drawChamberIcon } from './coin_art.js';
 import { parsePrompt, dymo, brassBezel, oliveNine, HUDF } from './fittings.js';
-import { drawCoin, drawTile, drawBang } from './coins.js';
+import { drawCoin, drawTile, drawBang, coinSlots, slotClipOut } from './coins.js';
 import { drawPlate, piece } from './hud_plate.js';
 import { abilityState, whyNot, cooldownLeft, minLeft, MIN_CD, fmtLeft, withSlot } from './abilities.js';
 import { drawNet3, drawCam3 } from './gear_art.js';
 import { drawHourglass, drawPowerBadge, POWER_EMBLEMS } from './coin_art.js';
 import { LEGEND } from './item_data.js';
 import { rarityOf } from './specimens.js';
-import { legendMotes, glint, ember, drawScroll3 } from './scrolls.js';
+import { legendMotes, glint, ember } from './scrolls.js';
 import { drawGlyph } from './glyphs.js';
 import { calState } from './store.js';
 // (4.27) the painted HUD icons (tools/icon_kit.py)
@@ -37,31 +37,6 @@ import { ECHO, echoHears } from './abilities.js';
 
 // (7.2.8) the tutorial's pointing glove (painted by tools/action_icons.py point()), pointing down in its picture, the
 // fingertip at 0.451, 0.883 of it
-// (7.6.80, owner) an empty ability slot's mark: the game's own scroll drawn as an engraving, its rolls, turns and edges traced
-// from the painted scroll (drawScroll3, its light and dark edges found once) with no paper colour, and in the middle,
-// where a scroll's emblem sits, a shaped question mark (a tapering hook and a dot, never a typed "?")
-let GHOST_SCROLL = null;
-function ghostScroll() {
-  if (GHOST_SCROLL || typeof document === 'undefined') return GHOST_SCROLL; const S = 200, mk = () => { const c = document.createElement('canvas'); c.width = c.height = S; return c; };
-  const src = mk(), sx = src.getContext('2d'); sx.filter = 'blur(0.7px)'; drawScroll3(sx, S / 2, S / 2, S * 0.88, 'sprint', 'common', 1); sx.filter = 'none';
-  const im = sx.getImageData(0, 0, S, S), d = im.data, L = new Float32Array(S * S), A = new Float32Array(S * S);
-  for (let i = 0; i < S * S; i++) { A[i] = d[i * 4 + 3] / 255; L[i] = (0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2]) / 255 * A[i]; }
-  const out = sx.createImageData(S, S), o = out.data, ex = S / 2 - 2 / 104 * S * 0.88, ey = S / 2 + 1 / 104 * S * 0.88, er = S * 0.88 * 0.27;
-  for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) { const i = y * S + x;
-    const gx = (L[i - S + 1] + 2 * L[i + 1] + L[i + S + 1]) - (L[i - S - 1] + 2 * L[i - 1] + L[i + S - 1]), gy = (L[i + S - 1] + 2 * L[i + S] + L[i + S + 1]) - (L[i - S - 1] + 2 * L[i - S] + L[i - S + 1]);
-    const ax = (A[i - S + 1] + 2 * A[i + 1] + A[i + S + 1]) - (A[i - S - 1] + 2 * A[i - 1] + A[i + S - 1]), ay = (A[i + S - 1] + 2 * A[i + S] + A[i + S + 1]) - (A[i - S - 1] + 2 * A[i - S] + A[i - S + 1]);
-    let m = Math.max(Math.hypot(gx, gy) * 2.2, Math.hypot(ax, ay) * 1.4); m = Math.max(0, Math.min(1, (m - 0.36) / 0.5));
-    if (Math.hypot(x - ex, y - ey) < er) m = 0; // the emblem's place, cleared for the question mark
-    o[i * 4] = o[i * 4 + 1] = o[i * 4 + 2] = 255; o[i * 4 + 3] = Math.round(m * 255); }
-  const line = mk(), lx = line.getContext('2d'); lx.putImageData(out, 0, 0);
-  // the question mark: a hook that thickens toward its foot, then a round dot, in the emblem's place
-  { lx.save(); lx.translate(ex, ey); const k = er / 22; lx.strokeStyle = '#fff'; lx.lineCap = 'round'; lx.lineJoin = 'round';
-    const hook = (w, a, b, c2, d2) => { lx.lineWidth = w * k; lx.beginPath(); lx.moveTo(a[0] * k, a[1] * k); lx.bezierCurveTo(b[0] * k, b[1] * k, c2[0] * k, c2[1] * k, d2[0] * k, d2[1] * k); lx.stroke(); };
-    hook(4.2, [-8, -8], [-8, -18], [9, -19], [8, -9]); hook(4.6, [8, -9], [7, -3], [0, -2], [0, 4]); lx.lineWidth = 4.8 * k; lx.beginPath(); lx.moveTo(0, 4 * k); lx.lineTo(0, 7 * k); lx.stroke();
-    lx.fillStyle = '#fff'; lx.beginPath(); lx.arc(0, 14 * k, 3 * k, 0, TAU); lx.fill(); lx.restore(); }
-  const tint = (col) => { const c = mk(), x = c.getContext('2d'); x.drawImage(line, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, S, S); return c; };
-  GHOST_SCROLL = { dark: tint('rgba(0,0,0,0.9)'), lit: tint('rgba(214,206,178,0.55)'), S }; return GHOST_SCROLL;
-}
 const TUT_POINT = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: 'assets/ui/icons/tut-point.png' }) : null;
 const MONO = '"Alegreya SC", "Arial Narrow", sans-serif';
 const HUDT = '"Alegreya SC", "Arial Narrow", sans-serif'; // (4.28) the instruments' figures
@@ -492,7 +467,7 @@ e.inSub ? [
     // something in reach a faint warm light shows round its rim, so a change is noticed without anything shouting
     const bezel = (x, y, r, warm, down) => { // (6.5.1) inside the coin's own edge (the same size as the others), worn gunmetal, not gold
       const R1 = r * 0.84, R2 = r * 1.0, Rm = (R1 + R2) / 2;
-      ctx.save(); if (down) ctx.translate(0, 1 * u);
+      ctx.save(); if (down) ctx.translate(0, 1 * u); slotClipOut(ctx, x, y, r); /* (9.0.0) the coin's slots run through the bezel too */
       const bg = ctx.createLinearGradient(x - R2, y - R2, x + R2 * 0.6, y + R2);
       bg.addColorStop(0, '#77756c'); bg.addColorStop(0.45, '#46453f'); bg.addColorStop(1, '#22221e');
       ctx.beginPath(); ctx.arc(x, y, R2, 0, TAU); ctx.arc(x, y, R1, 0, TAU, true); ctx.fillStyle = bg; ctx.fill('evenodd');
@@ -507,21 +482,21 @@ e.inSub ? [
         ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(10,10,8,0.7)'; ctx.lineWidth = Math.max(0.5, 0.5 * u); ctx.stroke(); }
       // something in reach: a thin warm line of light just inside the ring, breathing slowly (never a glow over the picture)
       if (warm) { const q = 0.5 + 0.5 * Math.sin(g.time * 2.4); ctx.strokeStyle = `rgba(232,200,146,${(0.4 + 0.35 * q).toFixed(3)})`; ctx.lineWidth = Math.max(1.2, 1.5 * u); ctx.beginPath(); ctx.arc(x, y, R1 - 1.2 * u, 0, TAU); ctx.stroke(); }
-      ctx.restore();
+      ctx.restore(); ctx.save(); ctx.translate(x, y + (down ? 1 * u : 0)); coinSlots(ctx, r, false); ctx.restore();
     };
     const btn = (a, x, y, r) => {
       if (g.prisoner && !a.prisoned) a = { ...a, on: false, lit: false, badge: false, n: 0, why: '', prisoned: true }; /* (8.9.5, owner: "action wheel locked... all skills locked") in the cage every button keeps its place and is greyed */
       if (a.slotN > 1 && a.abil && !a.inN) return withSlot(g, P, null, a.slotN, () => { const s1 = AB, s2 = ABS; AB = this['abilDef' + a.slotN]; ABS = abilityState(g); try { return btn({ ...a, inN: true }, x, y, r); } finally { AB = s1; ABS = s2; } });
       if (a.empty) { // (7.6.71, owner) an empty skill slot: a bare socket sunk into the panel (dark, its lip lit from above), nothing on it
-        const dn = pressFx('slotempty' + a.slotN, x, y, r); ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.arc(x, y + r * 0.06, r * 1.02, 0, TAU); ctx.fill();
+        const dn = pressFx('slotempty' + a.slotN, x, y, r); ctx.save(); slotClipOut(ctx, x, y, r); /* (9.0.0) slotted as every coin */ ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.arc(x, y + r * 0.06, r * 1.02, 0, TAU); ctx.fill();
         const sg = ctx.createRadialGradient(x, y + r * 0.25, r * 0.2, x, y, r); sg.addColorStop(0, dn ? 'rgba(24,30,28,0.62)' : 'rgba(18,24,22,0.48)'); sg.addColorStop(1, 'rgba(6,9,9,0.66)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x, y, r * 0.96, 0, TAU); ctx.fill();
         ctx.lineWidth = 1.6 * u; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.beginPath(); ctx.arc(x, y, r * 0.96, 0, TAU); ctx.stroke();
         ctx.strokeStyle = 'rgba(206,198,170,0.3)'; ctx.lineWidth = 1.4 * u; ctx.beginPath(); ctx.arc(x, y, r * 0.99, 0, TAU); ctx.stroke(); ctx.strokeStyle = 'rgba(214,206,178,0.42)'; /* (7.6.78, owner) the rim a little brighter: empty, not missing */ ctx.beginPath(); ctx.arc(x, y, r * 0.99, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke(); // its rim, the lip catching light below
         ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 3 * u; ctx.beginPath(); ctx.arc(x, y + 1.5 * u, r * 0.86, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); // its inner shadow under the top rim
         // (7.6.79, owner) what goes here: the outline of the game's own scroll, engraved into the socket's floor (its shadow above,
         // its lit lip below), nothing inside it: empty, not missing; a tap still opens the bag
-        { const G0 = ghostScroll(); if (G0) { const sz = r * 1.62, gx = x - sz / 2, gy = y - sz / 2; ctx.save(); ctx.globalAlpha = 0.75; ctx.drawImage(G0.dark, gx, gy - 1 * u, sz, sz); ctx.globalAlpha = 0.9; ctx.drawImage(G0.lit, gx, gy + 1 * u, sz, sz); ctx.globalAlpha = 0.55; ctx.drawImage(G0.dark, gx, gy, sz, sz); ctx.restore(); } }
-        ctx.restore(); return; } /* (7.6.94, owner) an empty socket does nothing when tapped */
+        /* (9.0.0, owner's agreed plan: "empty skill slots bare sockets") the engraved scroll on the socket's floor is gone: it read as a "?" icon */
+        ctx.restore(); ctx.save(); ctx.translate(x, y); coinSlots(ctx, r, false); ctx.restore(); return; } /* (7.6.94, owner) an empty socket does nothing when tapped */
       if (a.dom) { this.journalAt = { x: (x + this.safeL) * kx, y: (y + this.safeT) * kx, r: r * kx }; this.journalR = r * kx; return; } // (5.6.9) the journal's HTML coin is placed here by main.js
       const down = pressFx(a.key, x, y, r);
       // one that comes and goes rises in (and sinks away) over a fifth of a second rather than blinking
@@ -547,7 +522,7 @@ e.inSub ? [
         if (!a.on && !this.inKill) padlock(x + r * 0.5, y + r * 0.5, r * 0.4); } // (7.5.0, owner) one that cannot be used now carries a padlock; tapped, it still says why
       else { if (a.inter && a.on && a.lit && !this.inKill) { const q = 0.5 + 0.5 * Math.sin(g.time * 2.4), R0 = r * 0.92, R3 = r * (1.34 + 0.06 * q); /* (6.5.6) something in reach: a soft warm glow round the button, behind it (the thin line inside its ring read as an outline cut off) */
         const hg = ctx.createRadialGradient(x, y, R0, x, y, R3); hg.addColorStop(0, `rgba(226,196,146,${(0.34 + 0.16 * q).toFixed(3)})`); hg.addColorStop(1, 'rgba(226,196,146,0)'); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(x, y, R3, 0, TAU); ctx.fill(); }
-      drawCoin(ctx, x, y, r, a.icon, down ? 'press' : tideReady ? 'lit' : this.inKill || !a.on ? 'off' : a.lit && !a.inter ? 'lit' : 'on', a.inter ? { ...(a.look || {}), k: a.icon === 'hand' ? 0.92 : 1.15 } /* (6.5.6) the hand smaller: it outsized the others */ : a.lit && LIT_ART.has(a.icon) ? { lit: true } : a.look, a.tint); } /* (6.5.1) the interact button: its picture larger, never the lit face (its glow says it) */
+      drawCoin(ctx, x, y, r, a.icon, down ? 'press' : tideReady ? 'lit' : this.inKill || !a.on ? 'off' : a.lit && !a.inter ? 'lit' : 'on', a.inter ? { ...(a.look || {}), k: a.icon === 'hand' ? 0.92 : 1.15 } /* (6.5.6) the hand smaller: it outsized the others */ : a.lit && LIT_ART.has(a.icon) ? { lit: true } : a.look, a.tint, !a.row); } /* (9.0.0) the arc's coins slotted */ /* (6.5.1) the interact button: its picture larger, never the lit face (its glow says it) */
       if (a.inter) bezel(x, y, r, false, down);
       if (want) ringLight(x, y, r, !!a.tile); // (7.7.0) the tutorial's light over the rim, after the button
       if (a.lock) padlock(x + r * 0.42, y + r * 0.42, r * 0.42);
@@ -712,7 +687,7 @@ e.inSub ? [
     if (tutKey === bKey) ring(cx, cy, R); // (6.0.5) drawn before the coin, so the hand (or net) stays readable on top
     if (can) { const q = 0.5 + 0.5 * Math.sin(g.time * 3), gg = ctx.createRadialGradient(cx, cy, R * 0.85, cx, cy, R * 1.38); gg.addColorStop(0, `rgba(222,212,186,${(0.2 + 0.1 * q).toFixed(3)})`); gg.addColorStop(1, 'rgba(222,212,186,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(cx, cy, R * 1.38, 0, TAU); ctx.fill(); } // (6.0.5) quieter, bone
     const toolLook = (k) => (k === 'net' ? toolPic('net', gear(P, 'net')) || netLook(gear(P, 'net').look || 0) : k === 'cam' ? toolPic('cam', gear(P, 'cam')) || gear(P, 'cam').look : null); // (5.17.0) its own picture
-    { const noNet = !!(P && P.kit && P.kit.on && !P.kit.on.net), kind = g.prisoner ? 'cuffs' /* (8.9.5, owner) the net's place is his handcuffs */ : e.inSub ? 'claw' : sel || 'net', look = g.prisoner ? null : kind === 'net' && noNet ? netLook(0) /* (7.4.26, owner) no net on: a plain common net, not the last one worn */ : toolLook(kind); /* (6.5.0) aboard too: the net, greyed */ /* (6.9.1) the net unequipped: its button greyed */ drawCoin(ctx, cx, cy, R, kind, pressFx(bKey, cx, cy, R) ? 'press' : aboard || g.prisoner ? 'off' /* (7.7.0, owner) greyed everywhere aboard, the cabin door too: the action button takes him out */ : ((e.inSub && !armT) || (!sel && !e.inSub) || (kind === 'net' && noNet)) ? 'off' : 'on', look, rarOf(kind)); }
+    { const noNet = !!(P && P.kit && P.kit.on && !P.kit.on.net), kind = g.prisoner ? 'cuffs' /* (8.9.5, owner) the net's place is his handcuffs */ : e.inSub ? 'claw' : sel || 'net', look = g.prisoner ? null : kind === 'net' && noNet ? netLook(0) /* (7.4.26, owner) no net on: a plain common net, not the last one worn */ : toolLook(kind); /* (6.5.0) aboard too: the net, greyed */ /* (6.9.1) the net unequipped: its button greyed */ drawCoin(ctx, cx, cy, R, kind, pressFx(bKey, cx, cy, R) ? 'press' : aboard || g.prisoner ? 'off' /* (7.7.0, owner) greyed everywhere aboard, the cabin door too: the action button takes him out */ : ((e.inSub && !armT) || (!sel && !e.inSub) || (kind === 'net' && noNet)) ? 'off' : 'on', look, rarOf(kind), true); } /* (9.0.0) slotted */
     // (6.5.7) the swing's time on its button: a hair-thin bone arc runs round the rim while the net is in motion, so a slow
     // net is seen to take its second
     if (g.capture && g.capture.kind === 'net' && !aboard) { const k = clamp(g.capture.t / g.capture.dur, 0, 1); ctx.save(); ctx.lineCap = 'round';
@@ -794,7 +769,7 @@ e.inSub ? [
     // first time each is needed, which showed as a button popping in a beat late
     if (!this.prewarmed) { this.prewarmed = true; const off = document.createElement('canvas').getContext('2d'), st = ['on', 'off', 'lit', 'press'];
       const sets = [[R, ['net', 'cam', 'trap', 'claw', 'hand', 'cabin']], [r, ['sub', 'glow', 'hand', 'lamp', 'leave', 'dive', 'door', 'ladder', 'basket', 'hatch']], [19 * u, ['bag', 'tank', 'auto', 'air', 'cam', 'trap', 'net', 'trawl']], [18 * u, ['sprint']], [17 * u, ['gear']]];
-      for (const [sz, kinds] of sets) for (const kd of kinds) for (const s0 of st) { try { drawCoin(off, 0, 0, sz, kd, s0, kd === 'net' ? netLook(gear(P, 'net').look || 0) : (s0 === 'lit' && LIT_ART.has(kd)) ? { lit: true } : null, kd === 'net' ? (gear(P, 'net').rarity || null) : null); } catch (e) { /* skip */ } } }
+      for (const [sz, kinds] of sets) for (const kd of kinds) for (const s0 of st) { try { drawCoin(off, 0, 0, sz, kd, s0, kd === 'net' ? netLook(gear(P, 'net').look || 0) : (s0 === 'lit' && LIT_ART.has(kd)) ? { lit: true } : null, kd === 'net' ? (gear(P, 'net').rarity || null) : null, sz === R || sz === r); } catch (e) { /* skip */ } } }
     this.wasHeld = new Set(held); // (5.7.0) for the next frame's press rings
     hot(cx - R, cy - R, R * 2, R * 2, aboard ? 'msg:For the water' : e.inSub && !armT ? 'msg:This sub has no arm: the yard fits one' : !sel ? 'msg:Nothing in hand: pick the net in the bag' : ' ');
   }

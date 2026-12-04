@@ -1880,3 +1880,10 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   laid it on the real plate; then toned it (owner: more see-through, less texture in the middle, the paint "too shiny and
   sharp"), in deep blue-black (chosen over slate green and neutral black). The code-painted plate and tabs are gone.
 
+## 9.1.0: the controls' shapes
+- Owner: fewer plain circles, but "the structure is right": nothing moves or resizes. After several mock-ups (rounded
+  squares, petals, fish scales, a squared corner, wide round nicks: all wrong) the reference was The Wolf's attack
+  button: thin, lean, deep slots in the outline, and its joystick's wide shallow bites. A slot drawn on top "looks drawn
+  on"; machined into the coin's own picture (cut through, the rim's band down its walls) it belongs. The joystick's
+  middle smaller and slimmer, warm grey ("a bit too blue and teal"). Empty skill slots lost the engraved "?" scroll.
+
