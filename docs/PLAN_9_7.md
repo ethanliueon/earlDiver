@@ -290,6 +290,13 @@ replies turn red too (VFO's are all red; ours are grey with red only for what ca
   the depth marker beside it, its figures, "All submersibles" with the unfound as "???"), with 9.5.1's changes kept (Buy
   or Use in its top bar, older subs taken out again), restyled to the game's style. Opened by tapping the barge; no sub
   in the water.
+- Owner, after: "in version 8 the shipyard had a different layout, and it's fine... a shipyard should just have a sub
+  page, and that sub page should be in the style." Revert 9.5.1's sub in the water (and anything else built at the
+  yard); the yard is its sub page, version 8's, in the game's style. The direction for the whole game: "it doesn't look
+  bad right now, but it needs more cohesion": the dark blue, Vampire's Fall's grittiness and the text style applied to
+  every part, as version 9 began, and version 9 changes that did not work reverted.
+- The tank room: "the lighting from the tank looks a bit awkward... make it look a bit murky." (Found: the tank's water
+  is lit by sunbeams, which a tank inside a submarine cannot have.)
 
 ---
 
