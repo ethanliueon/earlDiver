@@ -190,6 +190,20 @@ until it says so. One thing at a time.
   buttons with "?" scroll icons, the large white depth figure, three websites beside three other shop layouts, the
   collar.
 
+## Round eight (owner)
+
+- **The radar stays a radar** (owner: "no one knows what radar looks like. It's supposed to look cliche"): no painted
+  bezel; in code, the familiar rings, cross, sweep and blips kept, its neon toned to a dull sea green, its rim recoloured
+  to the talk plate's worn metal with a fine engraved tick ring, its face a little see-through. Claude agrees: it must
+  read as radar at a glance.
+- **The lines sound "unnatural and choppy"** (owner). Claude's read of js/story.js: the scenes are often good (the
+  haggling with Margaret), but nearly every line is a short declarative sentence on its own plate ("Hm." "$600." "I
+  heard you the first time."), every speaker shares one clipped rhythm, many plates end on a neat closing quip, and
+  habits repeat ("Well." to open, "mind"). Causes: the voice rules piled up over many sessions (plain, dry, "a line with a
+  turn is two plates") and the same writer for every person. Proposal: a dialogue pass, one character at a time, read
+  aloud: fewer, fuller plates; mixed sentence lengths with real run-ons and interruptions; each person their own
+  rhythm; the closing quips cut to a few. A before-and-after of one scene first for the owner's approval.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
