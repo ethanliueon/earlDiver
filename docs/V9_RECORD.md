@@ -236,6 +236,11 @@ choppy"; "I run the Station, for my sins" made no sense.)
   withdrawn; colours stay; colour changes only where he names one. Asked first whether to go "Vampire's Fall gritty or
   slightly more friendly and Roblox-y": neither; the direction as it is.
 
+- **How to plan with him** (owner): "I want you to be as curious and honest as you can with me... very critical. I want
+  you to ask me for reference images. I want you to ask me exactly what I think I should do. When I'm asking you for
+  your opinion, give me your thoughts and then ask me which one I would prefer. Give me alternative options." He offered
+  Vampire's Fall: Origins screenshots of its UI.
+
 ## Index of the owner's pictures (docs/v9_record)
 
 | File | What it shows |

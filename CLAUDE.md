@@ -104,6 +104,10 @@ It is strictly a phone game, played sideways; there is no computer version (the 
 - **"Thoughts?" asks for an opinion, not a go-ahead.** "What are your thoughts?" at the end of a message means thoughts on
   every single point in it, one by one, and a plan. A problem raised or a question asked gets a proposal, then wait.
   Build a design change only on a clear go ("go ahead", "do it", "yes"). Clear fixes are just done.
+- **In planning, be curious, critical and honest** (owner, 9.7): ask him for reference images (never guess a look from
+  vague words), ask exactly what he thinks should be done, give your own view and then **alternatives, and ask which he
+  prefers**; say plainly what you cannot do well (painterly, organic art from nothing) and what you can (hard objects
+  modelled and baked, cutting, grading and fitting his pictures, layout).
 - **Standing order (7.26.3): once a plan is agreed, carry it on step after step without stopping to ask**; show the
   result of each step and go to the next. Being told to work autonomously covers the agreed plan, not new ideas.
 - **Do exactly what was asked**; anything said "do not do" stays out. Check an ambiguous request instead of guessing.
