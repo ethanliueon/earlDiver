@@ -325,6 +325,18 @@ replies turn red too (VFO's are all red; ours are grey with red only for what ca
   - only for spoken lines (the talk plate, lines said beside people in the world); what is written (notes, parchment,
     cards) appears whole.
 
+## 20. Two faces of type (owner, from VFO)
+
+- Owner: VFO's small capitals are for names, titles and labels, never the descriptions; and "it doesn't look all the
+  same size... the uppercases are larger and the lowercases smaller... for them everything has that feel."
+- Found: VFO has two faces: a characterful small-caps display face (its own odd letters, set spaced) for every name,
+  title, tab, button and figure; a plain face for descriptions, stats and dialogue (the least polished part of it).
+  Ours is one face for everything (Alegreya SC, 9.0.0), dialogue included.
+- Proposal for the owner to choose (a sheet of real game text in each, before anything changes): names, titles,
+  labels, buttons and figures stay in small capitals, set a little spaced, the capitals clearly taller; descriptions,
+  dialogue, quest notes and long text in a readable text face of the same family (Alegreya, its lower case), never a
+  plain sans. Optionally a display face with more character for titles only (old-print faces such as IM Fell).
+
 ---
 
 ## THE PLAN FOR 9.7.0 (agreed with the owner; this list wins over anything above it)
