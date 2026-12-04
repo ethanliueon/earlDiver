@@ -341,6 +341,10 @@ multiplayer and leaderboards (parked).
   rounded square, the others petals, a circle with one corner pointing in at it; 3 the main a round porthole, the
   others fish scales round it. Alegreya SC has no lower case, so the depth reads "295 M".
 
+- **The owner's drawing** (images/122): the net button round except its corner toward the screen's corner, which goes
+  square; the camera swap a small square tab on its rim; small notches at points round the rims (the dash button
+  notched at four points). Mocked up (ctlmock v4) beside the controls as they are.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
