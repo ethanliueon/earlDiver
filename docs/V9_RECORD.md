@@ -1,5 +1,8 @@
 # Version 9: the record of the conversation (owner and Claude, after 8.11.2)
 
+The full text of the conversation is in docs/v9_record/CONVERSATION_V9.md (owner and Claude) and docs/OWNER_MESSAGES.md
+(every owner message since the start); this file is the summary.
+
 Why this file exists: the conversation that planned version 9 is very long, and when Claude's context is compressed the
 summary keeps words, not pictures, and loses nuance. Twice a built thing then drifted from what the owner had approved
 (the radar, the controls' slots). This file keeps **every instruction, every decision and every image** from that
