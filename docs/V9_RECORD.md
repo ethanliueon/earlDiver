@@ -211,6 +211,25 @@ choppy"; "I run the Station, for my sins" made no sense.)
 
 ---
 
+## 14. The review after 9.6.2 (planned in docs/PLAN_9_7.md, not yet built)
+
+- Owner's pictures owner_962_1-6. Everything he said, the causes found and the proposals are in docs/PLAN_9_7.md;
+  nothing is built until he says go.
+- Decided by the owner: the profile never disappears for a card, and the mark's eye goes with the profile; **cold:
+  red, black, blue** ("orange is not a cold color"; "more ghostly and cold and gritty"); animals and item paintings
+  keep their colours, item pictures given a cold light with some colour taken out; gold mostly out; the marked eye red,
+  not orange; rare's blue less sky, more greyed and ancient; scrolls follow their rarity's colour; the Old One's things
+  bought in the world (name above, "Buy" with the price below, greyed if short), no pop-up to buy; a real display under
+  them and a textured cave floor; no sub in the water at the yard: the shipyard sells subs as a shop in the normal shop
+  format, subs with rarities, the unfound greyed with "?" and where they are unlocked; the websites become shops (same
+  3-wide grid, same size, the background changed, more ancient, like VFO); no tilted things; the seller's face not a
+  small square; the panels borrow the talk plate's corners and lines ("the text box is a text box").
+- His working note: "really compare and contrast... there are things you should notice, like how the submarine
+  rectangles were visible, how it looked way too big... bring that out to me." Every change now goes with a written
+  "still wrong" list (PLAN_9_7.md section 0).
+- Open: the surface's daylight; legendary and mythical colours; the yard's seller; the subs' rarities; a confirm for a
+  10-coin legendary; pressure as a gauge or a figure.
+
 ## Index of the owner's pictures (docs/v9_record)
 
 | File | What it shows |
@@ -236,3 +255,10 @@ choppy"; "I run the Station, for my sins" made no sense.)
 | owner_69952_2 | a habitat inside a tube frame on legs |
 | owner_70137_1 | our shop pop-up: "way too small... too crowded" |
 | owner_71237_1 | our built 9.1.0 buttons: "these aren't cutouts... lines" |
+| owner_962_1 | the Old One's cave at 1,805 m: offerings floating over flat silt; their card with the profile gone and the eye left |
+| owner_962_2 | the yard sub half out of the water beside the Margaret, circled; the banner over the yard page's title |
+| owner_962_3 | Dave's Haul: the small portrait and the tilted sticker circled |
+| owner_962_4 | Station Stores: the tilted "Released" stamps |
+| owner_962_5 | the lamp at 1,343 m (white, marked) and 1,905 m (blue); "Pressure x1.3" |
+| owner_962_6 | the Old One's card close: the "crumpled paper" board, the unclear coin buttons, orange |
+
