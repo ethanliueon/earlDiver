@@ -6,6 +6,23 @@ decide, and how it will be checked. The last section is how every change in this
 
 ---
 
+## The principle (owner, after the plan: "what we have now is fine... the vision is always adding microdetails and
+## improving the consistency")
+
+The owner's philosophy is **not** "take the colour out and put bone everywhere". The colours as they are stay; the
+direction stays. Every change in this version is judged by two questions:
+- **Microdetail**: what small, true, made-by-hand detail does this thing lack that a player who looks would be rewarded
+  by? (a weld seam, a stencilled number, a scratch on a glass, a screw's slot, wear where hands go, a reflection, a
+  tide line, a cord's whipping) Detail is added, never colour taken away to look "serious".
+- **Consistency**: does it agree with everything near it? One light (from the top left), one metal (warm grey, worn
+  through on the edges), one corner family, one font, one shadow, one press, one way of resting on things, one way of
+  hanging, the same level of detail as its neighbours. A thing that is plainer than its neighbours, or lit from another
+  side, or made in another way (a gradient beside a baked solid), is what reads as generated.
+
+Colour is changed only where the owner has said so, one thing at a time: the marked eye's orange to red; the
+pressure line (no orange; red only where it is danger); rare's blue a little less sky; gold out where it plays
+"treasure" (the old coins' faces), case by case.
+
 ## 0. How each change is judged before it is shown (owner: "really compare and contrast... bring that out to me")
 
 The 9.5.1 yard sub matched the plan and still looked wrong (too big, a rectangle showing under it, overlapping the boat,
@@ -21,7 +38,9 @@ the buoy and the HUD), and it was shipped without a word. From now on, for every
    - anything floating that should rest on something?
    - any fixed tilt (only real motion may tilt)?
    - any ring, outline or box drawn round a thing?
-   - any warm colour (orange, gold, yellow) outside what section 2 allows?
+   - is it plainer than its neighbours (fewer microdetails), lit from another side, or made another way (a gradient
+     beside a baked solid)?
+   - a colour changed that the owner did not name?
    - any gradient standing in for an object?
    - the words: terse, no sentences unless a person speaks?
 5. **Say what is still wrong**, even where it follows the plan: a "still wrong" list goes with every set of screenshots.
@@ -38,53 +57,19 @@ the buoy and the HUD), and it was shipped without a word. From now on, for every
   journal, chart) put the HUD away. The eye is drawn with the plate, under its tail, and goes and comes with it.
 - Check: open every small card in the game with the thing's mark on; the plate and eye stay, nothing overlaps.
 
-## 2. Cold: blue and black, bone for words, red only for danger and the thing
+## 2. Colour: only what the owner named (was "Cold: blue and black"; withdrawn)
 
-- Owner: "the game should be either red, black, or blue... it needs to be cold. Orange is not a cold color." "We want to
-  make things more ghostly and cold and gritty." "The marked eye should go from orange to be more red."
-- The rule replaces "olive, bronze, bone, deep water, rust" in CLAUDE.md's philosophy 2.
-- **Left as they are** (owner): every animal's own colours; every item painting's colours. Item pictures get **one cold
-  grade**: a cool light on them and some colour taken out, applied where every item picture is made, so all change at once.
-- **Gold leaves the game's chrome**: the old coins become blackened pewter (their picture and every icon of them), the
-  coin and hourglass icons on cards, the money and pearl icons if warm. Owner: "I'm not sure if we should take every
-  gold out of the game, but I think it would make sense." Open: the Skin of the Old One (a legendary suit, painted gold).
-- **Orange and yellow in the UI and HUD, all going** (found so far; a scan of the code finds about 2,000 warm colours,
-  roughly half of them animals, which stay):
-  - the pressure line (cream to rust by design since 6.3.0) and "Heavy: N kg" (salmon): see section 7;
-  - the marked eye's orange glow: red;
-  - the tank room's gauge readings (#e89a20, #f0b040) and the large tank's hazard tape (yellow);
-  - the chamber price tags and the large tank's work order (tan card): stamped steel tags, no tilt;
-  - the item card's skill line (#9fc0d8, a light cyan): a cold slate;
-  - Dave's yellow sticker and the terminal's amber lamp (go with section 6 anyway);
-  - the dread shift of the lamp's beam toward orange (section 8).
-- Done when: a scan of css/ and the UI and HUD modules shows no warm hue outside rarity colours, animals and item
-  paintings, and a screenshot pass at both sizes shows none.
-- **Open (owner):** the surface world. Claude's push-back: keep plain daylight up top (sky, the Margaret, the sand, the
-  sunlit kelp), with no orange or gold accents there, because a little daylight at the surface is what makes the cold
-  below felt (owner, earlier: "the upper water calm provides a nice contrast"). Or take the surface cold too.
+- Withdrawn: the sweep that would have taken orange, gold and colour out of the UI and the item pictures, and the cold
+  grade on every item painting. The owner: "what we have now is fine." Animals and item paintings keep their colours.
+- Kept, because the owner named them: the marked eye from orange to red; the pressure line (section 7); rare's blue a
+  little more greyed and ancient, shown before it is changed; scrolls and anything else drawn in a rarity's colour read
+  it from RARITY, so a rarity's colour changes everywhere at once; the old coins' gold faces (a "treasure" look) to be
+  shown as old struck metal, darker and worn, before choosing.
 
-## 3. Rarity colours and where rarity shows
+## 3. Rarity colours (on hold: "what we have now is fine")
 
-- Owner: rare "looks a bit too sky blue... a bit more grayed or a bit more ancient looking blue"; exotic a different
-  purple is fine; "the legendary color being yellow is a common thing in many games. I'm not sure if we should change
-  it"; mythic red, unsure; "when changing a rarity color, the scroll's background... should also change alongside it."
-  "In Vampire's Fall: Origins, rarities aren't displayed in the inventory boxes themselves, but more so in the item's
-  detail and the level of design around it... Our game is more like The Wolf or Roblox style."
-- Claude's view:
-  - **Keep five rarity hues**: players of games like The Wolf read them at a glance; the colour stays on the thing
-    itself (its name, its sparks), as the philosophy already says.
-  - **Rare**: an old greyed blue (about #6f86a0, from #6f9cc8), less sky.
-  - **Exotic**: a greyed violet, a step colder than #a987c6.
-  - **Legendary: keep it warm**, but old tarnished gold rather than yellow (philosophy 2: gold "unless truly earned";
-    once the rest of the game is cold, the one warm thing a player sees is the thing he earned). Its burnt orange
-    (#cf8a4a) moves to a dull old gold.
-  - **Mythical: keep oxblood**: the deep's own red (7.4.15, owner).
-  - **Inventory boxes neutral**: slots and boxes carry no rarity tint; rarity is told by the name's colour, the item's
-    own detail and the legendaries' sparks (VFO's lesson, kept within our style).
-  - **Scrolls follow**: their backgrounds, emblems and coin faces are drawn from RARITY, not their own colours (to find:
-    every place a rarity colour is written out by hand instead of read from RARITY).
-- **Open (owner):** the five colours, shown as a sheet (names, scrolls, coins, an item card, a bag) before anything is
-  changed; keep or change legendary and mythical.
+- The five colours stay. Only rare is shown a little less sky-blue for the owner to choose. Every place a rarity colour
+  is written out by hand (scroll backgrounds, coin faces, frames) is made to read it from RARITY, so they agree.
 
 ## 4. The panels: borrow the talk plate's corners and lines, do not copy it
 
@@ -219,16 +204,11 @@ the buoy and the HUD), and it was shipped without a word. From now on, for every
   at the surface past that, it turns there, slowly (a few minutes, not 25 s). A death brings the overcast only if it
   happened deeper than 10 m.
 
-## 12. Colour: too much of it everywhere (owner, after the plan)
+## 12. Colour (withdrawn; see "The principle")
 
-- Owner: the rarity colours are saturated "and that's fine"; "the problem isn't exactly the color saturation... just
-  everything we have is pretty saturated. We have a radar that's pretty saturated. We have colors everywhere. The
-  icons... the bag icons."
-- So section 3's rarity changes are on hold (rare's bluer tone excepted, to be shown). The work is a **colour budget**:
-  the chrome (radar, menu tiles, bag and menu icons, chips, gauges) nearly colourless (bone, warm grey, blue-black);
-  colour kept for what it means: rarity on the thing, red for danger and the thing, living light. The radar's green
-  goes toward a dull grey-green phosphor; every icon checked against the budget. The bag's and menu's icons were not
-  redesigned in version 9: they are part of this pass.
+- The colour budget that would have greyed the radar, the icons and the chips is withdrawn. Instead the radar, the bag's
+  and the menu's icons and the chips get the same two questions: what microdetail do they lack, and do they agree with
+  their neighbours (light, metal, line weight, how they sit on their plate)? Found and shown, then fixed.
 
 ## 13. The tank room and chamber room, properly (owner: "it looks pretty much the same to me")
 

@@ -230,6 +230,12 @@ choppy"; "I run the Station, for my sins" made no sense.)
 - Open: the surface's daylight; legendary and mythical colours; the yard's seller; the subs' rarities; a confirm for a
   10-coin legendary; pressure as a gauge or a figure.
 
+- **The principle, clarified** (owner, after the plan): "what we have now is fine. I just meant when you think of my
+  design philosophy as 'remove color, add bone everywhere' I think you aren't really understanding what I mean. The
+  vision is always adding microdetails and improving the consistency." The cold sweep and the colour budget are
+  withdrawn; colours stay; colour changes only where he names one. Asked first whether to go "Vampire's Fall gritty or
+  slightly more friendly and Roblox-y": neither; the direction as it is.
+
 ## Index of the owner's pictures (docs/v9_record)
 
 | File | What it shows |
