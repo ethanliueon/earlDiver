@@ -79,11 +79,15 @@ export function rollChest(key, rnd = Math.random, force = null) {
 }
 // (6.4.0) everything a chest gives: its 1 or 3 items (a chest that promises at least one exotic keeps its word), and
 // whether an old coin comes up besides
+// (9.6.0, owner: old coins stay "as the pity system": every chest gives a few, steadily, so enough of them buy the Old One
+// an exotic (3) or a legendary (10) that luck has not given; docs/V9_RECORD.md section 10) the coins a chest always holds:
+// one in a crate or a case, one or two in an exotic chest, three to six in a legendary one (its old chance, an eighth)
+export const coinsOf = (C) => Math.max(1, Math.round(((C && C.coin) || 0) / 8));
 export function rollChestAll(key, rnd = Math.random) {
   const C = CHESTS[key]; if (!C) return null;
   const items = []; for (let i = 0; i < C.n; i++) items.push(rollChest(key, rnd));
   if (C.atLeast && !items.some((d) => d && RARITY[d.rarity].k >= RARITY[C.atLeast].k)) items[Math.floor(rnd() * items.length)] = rollChest(key, rnd, C.atLeast);
-  return { items: items.filter(Boolean), coin: rnd() * 100 < (C.coin || 0) };
+  return { items: items.filter(Boolean), coin: coinsOf(C) };
 }
 // the odds as words for the shop: "Common 60 % · Uncommon 30 % · …"
 // (6.1.0) a chest's odds, and the chance of a gold coin besides (on top of its item, never in its place)
@@ -93,7 +97,7 @@ export const oddsText = (odds, coin = 0) => { const k = Object.keys(CHESTS).find
 export function ratesTable(key) { // (6.1.9) names and figures only; the coin by its picture
   const C = CHESTS[key]; if (!C) return '';
   const rows = Object.entries(C.odds).map(([r, p]) => `<tr><td class="r-${r}"><span class="sw"></span>${RARITY[r].name}</td><td>${p} %</td></tr>`).join('');
-  const coin = C.coin ? `<table class="rt-extra"><tr><td class="r-legendary"><img class="gc" src="${coinPic()}" alt="">Old coin</td><td>+${C.coin} %</td></tr></table>` : '';
+  const coin = C.coin ? `<table class="rt-extra"><tr><td class="r-legendary"><img class="gc" src="${coinPic()}" alt="">Old coins</td><td>${coinsOf(C)}</td></tr></table>` : '';
   // (6.4.1) the details too, opened by the shop card's i: the chest's picture, its line, how many items, and its rule
   const sure = C.atLeast ? `<tr><td>At least</td><td>1 ${RARITY[C.atLeast].name}</td></tr>` : '';
   return `<div class="rt-box"><button class="rt-x" aria-label="Close">×</button><img class="rt-pic" src="${chestPicture(C.look, 220, 160)}" alt=""><h4>${C.name}</h4><p class="rt-line">${C.line}</p><table class="rt-head"><tr><td>Items</td><td>${C.n}</td></tr>${sure}</table><table>${rows}</table>${coin}</div>`;
@@ -103,7 +107,7 @@ export function ratesTable(key) { // (6.1.9) names and figures only; the coin by
 export function chestOddsHtml(key) {
   const C = CHESTS[key]; if (!C) return '';
   const rows = Object.entries(C.odds).map(([r, p]) => `<div><span style="color:${RARITY[r].col}">${RARITY[r].name}</span><b>${p} %</b></div>`).join('');
-  return `<div class="ch-odds"><div><span>Items</span><b>${C.n}</b></div>${C.atLeast ? `<div><span>At least</span><b style="color:${RARITY[C.atLeast].col}">1 ${RARITY[C.atLeast].name}</b></div>` : ''}${rows}${C.coin ? `<div><span><img class="gc" src="${coinPic()}" alt="">Old coin</span><b>+${C.coin} %</b></div>` : ''}</div>`;
+  return `<div class="ch-odds"><div><span>Items</span><b>${C.n}</b></div>${C.atLeast ? `<div><span>At least</span><b style="color:${RARITY[C.atLeast].col}">1 ${RARITY[C.atLeast].name}</b></div>` : ''}${rows}${C.coin ? `<div><span><img class="gc" src="${coinPic()}" alt="">Old coins</span><b>${coinsOf(C)}</b></div>` : ''}</div>`;
 }
 let COINPIC = null;
 function coinPic() { if (COINPIC) return COINPIC; const c = document.createElement('canvas'); c.width = c.height = 48; import('./catalog.js').then((m) => { const x = c.getContext('2d'); m.drawGoldCoins(x, 48, 48, 1); COINPIC = c.toDataURL(); }); return c.toDataURL(); }
@@ -152,12 +156,12 @@ export class ChestReveal {
     });
   }
   open(key, finds, coin = false) {
-    const C = CHESTS[key]; this.C = C; this.finds = finds.concat(coin ? [{ coin: true }] : []); this.done = false; this.parts = []; this.burst = false;
+    const C = CHESTS[key]; this.C = C; this.finds = finds.concat(coin ? [{ coin: +coin || 1 }] : []); /* (9.6.0) how many old coins came with it */ this.done = false; this.parts = []; this.burst = false;
     const best = finds.reduce((a, f) => Math.max(a, RARITY[f.def.rarity].k), 0); this.best = Object.keys(RARITY).find((r) => RARITY[r].k === best) || 'common';
     this.T = TIER_T[C.tier] || TIER_T.rare; this.t0 = performance.now();
     const R = this.root; R.hidden = false; R.className = `chest-reveal cx t-${C.tier}`; this.cardEl = R.querySelector('.cx-card'); this.cardEl.hidden = true; R.querySelector('.cx-take').hidden = true;
     const box = R.querySelector('.cx-finds'); box.innerHTML = this.finds.map((f, i) => f.coin
-      ? `<button class="cx-find r-legendary" data-i="${i}"><img src="${this.h.coinPic()}" alt=""><span>Old coin</span></button>`
+      ? `<button class="cx-find r-legendary" data-i="${i}"><img src="${this.h.coinPic()}" alt=""><span>${f.coin > 1 ? f.coin + ' old coins' : 'Old coin'}</span></button>`
       : `<button class="cx-find r-${f.def.rarity}" data-i="${i}"><img src="${this.h.picture(f.def, 160, 110)}" alt=""><span>${f.def.name}</span></button>`).join('');
     this.findEls = [...box.children];
     const loop = () => { if (R.hidden) return; this.draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);

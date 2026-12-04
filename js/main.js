@@ -288,7 +288,7 @@ const ui = new UI({
   onClaim: () => claimGift(), // (6.4.0) the daily gift
   onBuyNow: (k) => { guardBuy.ok = true; try { return buy(k); } finally { guardBuy.ok = false; ui.refreshOpen(); } }, // (4.16.4) already confirmed by its own prompt
   costOf: (k) => costOf(k),
-  onOldBuy: (k) => { const ok = oldBuy(k); if (ok && g.oldShopOpen) setTimeout(showOldShop, 0); return ok; },
+  onOldBuy: (k) => oldBuy(k),
   questsReady: () => (profile ? questsReady(profile) + achReadyCount(profile) : 0), // (7.6.38) a star to claim counts too
   onAchClaim: (id) => { const P = profile; if (!P) return false; const s0 = ((P.ach || {})[id]) || 0, n = achClaim(P, id); if (!n) return false;
     if (id === 'deep') { giveXp(DEPTH_XP[s0] || 0); if (s0 === 4 && ITEMS.ab_dauntless_mythical) { const q = giveItem(P, 'ab_dauntless_mythical'); if (q) { q.gift = true; syncProfile && syncProfile(); ui.showGains([{ kind: 'item', id: 'ab_dauntless_mythical', how: '5,000 m' }]); } } } /* (7.9.14, owner) depth stars give experience; the 5,000 m star a diver's first Heart, Hadal Heart (the one Heart not combined from three legendaries) */
@@ -594,21 +594,8 @@ function sellSpecimens(list, lines) {
 }
 hud.questMain = QUEST_MAIN;
 // (3.0.0) the old one's card: one of her things (its skills, her price) or a bundle (its odds)
-// (6.1.8) her shop, opened at her lure: her three things side by side on the paper, each with how long she keeps it out
-// and her price in gold coins; giving her coins for one leaves the shop open, the new thing already in its place
-function showOldShop() {
-  const P = profile, st = oldStock(P), have = P.gold || 0, ROMAN = ['', 'I', 'II', 'III', 'IV'], HGI = `<img class="hg" src="${hourglassURL()}" alt="">`, GC = `<img class="gc" src="${pictureOf('gold', 1, 40, 40, true)}" alt="">`;
-  const left = (it) => { const l = leftOf(it), hh = Math.floor(l / 3600), mm = Math.floor((l % 3600) / 60); return `${hh ? hh + ' h ' : ''}${mm} min`; };
-  const col = (it, i) => { const def = ITEMS[it.id]; if (!def) return '';
-    const sk = (it.sk || []).map(([k, l]) => `<div><b style="color:${skillCol(k, l)}">${SKILLS[k].name}${SKILLS[k].flat ? '' : ' ' + ROMAN[l]}</b></div>`).join('');
-    // (6.1.9) given for: it stays, dimmed, and in place of her price an hourglass with the time until she lays out another
-    const foot = it.sold ? `<div class="os-wait">${HGI}${left(it)}</div>` : `<small class="os-left">${HGI}${left(it)}</small><button data-oc="item:${i}" ${have < it.cost ? 'disabled' : ''}>${GC}${it.cost}</button>`;
-    return `<div class="os-item r-${def.rarity}${it.sold ? ' gone' : ''}"><div class="os-pic"><img src="${pictureOf(def.kind, def, 240, 144, true)}" alt=""></div><small class="rr">${RARITY[def.rarity].name}</small><b style="color:${RARITY[def.rarity].col}">${def.name}</b><div class="oc-sk">${sk}</div>${foot}</div>`; };
-  g.oldShopOpen = true;
-  ui.oldCard(`<div class="os-head"><b>The Old One</b><span>${GC}${have}</span></div><div class="os-row">${st.items.map(col).join('')}</div>`);
-}
+// (9.6.0) the shop at her lure (6.1.8) is gone: the Old One is never a shop (owner)
 function showOldCard(H) {
-  g.oldShopOpen = false;
   // (6.1.1) one of her three things: its card, how long it stays, and her price in gold coins (nothing else will do)
   const P = profile, st = oldStock(P), ROMAN = ['', 'I', 'II', 'III', 'IV'];
   const it = st.items[H.i]; if (!it) return;
@@ -725,7 +712,7 @@ function oldBuy(what) { // (6.1.1) paid in gold coins only; the thing is replace
   P.gold -= it.cost; // the coins' own stacks free their room first
   if (lockerFree(P) <= 0) { P.gold += it.cost; hud.toast('Locker full', 'warn'); return false; }
   giveRolled(P, it); it.sold = true; oldStock(P); saveProfile(P); audio.ready && audio.sale();
-  if (!g.oldShopOpen) ui.showGains([{ kind: 'item', id: it.id, how: 'From the old one' }]); // (6.1.9) in her shop the dimmed thing and its hourglass say it
+  ui.showGains([{ kind: 'item', id: it.id, how: 'From the old one' }]); // (6.1.9) in her shop the dimmed thing and its hourglass say it
   return true;
 }
 // (7.3.0, owner) a trap's catch at its buoy: sold where it comes up (at the Margaret's prices, the climb from deep water
@@ -1110,7 +1097,7 @@ function buy(kind) {
     K.items = K.items.filter((x) => x.u !== u);
     const roll = rollChestAll(it.chestKey), finds = [];
     for (const def of roll.items) { const g2 = giveItem(P, def.id); if (g2) finds.push({ q: g2, def }); }
-    let coin = false; if (roll.coin) { P.gold = (P.gold || 0) + 1; if (lockerFree(P) < 0) P.gold--; else coin = true; }
+    let coin = 0; if (roll.coin) { const had = P.gold || 0; P.gold = had + roll.coin; if (lockerFree(P) < 0) P.gold = had; else coin = roll.coin; } // (9.6.0) every chest's few old coins
     saveProfile(P); ui.chestFromBag = true; ui.closeAll && ui.toggleInventory && ui.toggleInventory(false); ui.showChest(it.chestKey, finds, coin); audio.ready && audio.sale();
     return true;
   }
@@ -1986,6 +1973,9 @@ function tapFish(x, y) {
   if (g && g.mode === 'play' && !g.kill && renderer.cam && renderer.yardHit && !g.aboard) { // (9.5.1) the next sub on the yard's winch line: its page at the yard
     const cm = renderer.cam, kk = innerWidth / renderer.c.width, wx = cm.x + (x / kk - renderer.c.width / 2) / cm.ppm, wy = cm.y + (y / kk - renderer.c.height / 2) / cm.ppm, Y = renderer.yardHit;
     if (Math.abs(wx - Y.cx) < Y.hw && Math.abs(wy - Y.cy) < Y.hh) { ui.openYardSub && ui.openYardSub(Y.k, Y.known); return true; } }
+  if (g && g.mode === 'play' && !g.kill && renderer.cam && profile) { // (9.6.0) one of the Old One's things on its table, tapped: observed where it lies, its card and its price in old coins
+    const cm = renderer.cam, kk = innerWidth / renderer.c.width, wx = cm.x + (x / kk - renderer.c.width / 2) / cm.ppm, wy = cm.y + (y / kk - renderer.c.height / 2) / cm.ppm, M = g.earl.inSub ? g.sub : g.earl;
+    const H = Math.hypot(wx - M.x, wy - M.y) < 30 ? overTable(wx, wy + 0.3) : null; if (H && H.kind === 'item') { showOldCard(H); return true; } }
   if (!g || g.mode !== 'play' || g.aboard || !g.fauna || !renderer.cam || g.kill) return false;
   const e = g.earl, cm = renderer.cam, kk = innerWidth / renderer.c.width, M = e.inSub ? g.sub : e, reach = e.inSub ? 34 : 24; /* (7.7.2, owner) any fish he can see near him, not only one at arm's length (was 3.5 m); (8.0.0, owner: "tapping fish does nothing") any fish on the screen that can be seen: the lamp shows them to 21 m and the reach was 9 */
   const sx = (wx) => ((wx - cm.x) * cm.ppm + renderer.c.width / 2) * kk, sy = (wy) => ((wy - cm.y) * cm.ppm + renderer.c.height / 2) * kk, fing = 34 * (window.__fingerK || 1);
@@ -2988,14 +2978,14 @@ function update(dt) {
     g.fAnchor = target ? (target.kind === 'board' ? { x: g.sub.x, y: g.sub.y } : target.kind === 'pickup' ? { x: target.p.x, y: target.p.y } : target.kind === 'trap' ? { x: target.t.x, y: target.t.y - 0.5 } : null) : null;
     const atAngler = nearAngler(), atDave = !atAngler && nearDave(), atStation = !atAngler && !atDave && nearStation();
     g.atLure = !atDave && !atStation && nearLure(e.x, e.y, e.inSub ? 6 : undefined); // (6.1.8) her lure: the way into what she has
-    g.subHandF = !!(e.inSub && (atDave || atStation || g.atLure || overTable(e.x, e.y))); // (5.7.1) the hand in the sub: the stores, Dave, the old one's table
+    g.subHandF = !!(e.inSub && (atDave || atStation || overTable(e.x, e.y))); // (5.7.1) the hand in the sub: the stores, Dave, the old one's table
     if (atStation) {
       g.prompt = 'F  Station stores' + (e.inSub ? '   ·   hold F  Leave sub' : '');
       if (!profile.stationFound) { profile.stationFound = true; saveProfile(profile); hud.toast('A research station, lit up on the summit', 'big'); hud.hint("The station's stores sell to visiting divers. The Margaret's yard now has more for the sub"); }
     }
     if (atDave) g.prompt = "F  Dave's Haul" + (e.inSub ? '   ·   hold F  Leave sub' : '');
     // (3.0.0) the old one trades no more: her things lie on the table below her
-    g.oldHover = g.atLure ? null : overTable(e.x, e.y);
+    g.oldHover = overTable(e.x, e.y); // (9.6.0) the lure no longer stands in front of her things
     g.oldWas = !!g.oldHover; // (7.37.0) at the Old One's table: the story's trades // (6.1.8) at her lure, the lure
     if (g.oldHover) {
       const st = oldStock(profile), H = g.oldHover;
@@ -3003,7 +2993,7 @@ function update(dt) {
       else g.prompt = `F  Look at the ${CHESTS[H.key].name}`;
       if (e.inSub) g.prompt += '   ·   hold F  Leave sub';
     }
-    if (g.atLure && !g.oldHover) g.prompt = 'F  The Old One' + (e.inSub ? '   ·   hold F  Leave sub' : '');
+    /* (9.6.0, owner: the Old One "is never a shop") its lure opens no list of wares any more: its things lie on the stone table, each observed where it lies (a tap, or the hand over it) */
     if (atAngler && !g.caveMet) g.caveMet = true;
     // in the submersible the prompt stays out of the way: hidden while moving, and gone after
     // 5 s of the same text (it comes back when something new is in reach or the sub stops again)
@@ -3048,7 +3038,6 @@ function update(dt) {
     } else g.plant = 0;
     if (pressed.has('f-tap') && g.storyNear && !ui.storyTalkOpen()) { pressed.delete('f-tap'); storyAt(g.storyNear.who); } // (8.2.0) a person of the story, within reach
     if (pressed.has('f-tap') && g.oldHover) showOldCard(g.oldHover);
-    else if (pressed.has('f-tap') && g.atLure) showOldShop();
     else if (pressed.has('f-tap') && atDave) { if (!ui.daveTalkOpen() && !ui.storyTalkOpen() && !storyAt('dave')) ui.daveTalk(); } // (6.5.4) he speaks at his door first; (7.37.0) the story first, when Dave has some
     else if (pressed.has('f-tap') && atStation) { if (!ui.storyTalkOpen() && !storyAt('kade')) ui.toggleCatalog(undefined, 'station'); } // (7.37.0) Kade first, when he has something
     else if (pressed.has('f-tap') && !holdJob && !planting) interact(target, false);

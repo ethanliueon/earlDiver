@@ -367,7 +367,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   Dave's sticker and visitor counter, Bayside's hours).
 - **Traps**: wire pot, fish trap, deep trap; real time, the game open or closed; three set at a time.
 - **Pets**: only from pearls, never items, never sold; fed once a day with a live catch; levels by points.
-- **Chests**: as locker items, opened with their reveal; Siren's casket 15/80/5 (rare/exotic/legendary).
+- **Chests**: as locker items, opened with their reveal; Siren's casket 15/80/5 (rare/exotic/legendary). **Old coins are
+  the pity system** (9.6.0, owner): every chest gives a few (chests.js coinsOf: one in a crate, one or two in an exotic
+  chest, three to six in a legendary), spent on **the Old One's things laid on its stone table** in its cave, each
+  observed where it lies (a tap or the hand over it: its card, its time, its price, 3 coins an exotic, 10 a legendary).
+  The Old One is never a shop: its lure opens no list of wares (the 6.1.8 shop card is gone).
 
 ### Performance
 - Phones always run lite mode (no rim light, no film grain, a lower-resolution light map); Battery saver caps at 30 fps.

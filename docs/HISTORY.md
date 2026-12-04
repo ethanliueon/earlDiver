@@ -1949,3 +1949,9 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   to owned subs at the yard. A nine-metre hull cannot hang from the barge's small jib, so it rides alongside on the
   line. "Had it" became Use (economy tlv('tHull') honours P.subPick; buying always follows the best owned hull). The sub
   page's Buy sat below the fold: moved into its top bar.
+
+## 9.6.0: old coins as the pity system; the Old One never a shop
+- Owner (call): keep old coins as the pity system, the Old One's things laid in the cave, tapped to observe, never a
+  shop; cut the cave's animal trade and Reliquary. Found: the 3.0.0 cave panel (Trade, wares, Reliquary) was already
+  unreachable since 6.1.8; what the player met was a shop card at the lure listing all three things. That card is
+  gone; each thing on the table is tapped where it lies. Chests gave one coin by a 2-50 % chance; now always a few.
