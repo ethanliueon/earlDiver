@@ -292,6 +292,9 @@ choppy"; "I run the Station, for my sins" made no sense.)
 - **Rarities decided** (owner: "I like this"): common grey, rare green, unique purple, exotic sky blue, legendary a
   white-blue name glowing deep blue, mythical a pale red name glowing deep red (red living light). docs/STYLE_GUIDE.md.
 
+- **Rarities final** (owner: "I like version B"): common grey, rare green, unique purple, exotic cornflower blue,
+  legendary sky blue, mythical starlight blue; names plain colour, no glow; the effects on the items. docs/STYLE_GUIDE.md.
+
 ## Index of the owner's pictures (docs/v9_record)
 
 | File | What it shows |

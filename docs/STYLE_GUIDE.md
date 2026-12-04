@@ -34,19 +34,20 @@ drawing any panel, card, button, icon or effect.
 ## 5. Colour means one thing
 - **Blue living light is power**: bioluminescence, magic auras and runes are the givers of strength. **Red is danger,
   blood and the action** (the deep blood red of Vampire's Fall, about #2B0A0A to #41100E). The thing is red.
-- **Rarities** (decided, owner; docs/v9_record/mine_rarity_mythic.png, option a):
+- **Rarities** (decided, owner; docs/v9_record/mine_rarity_myth_bright.png, version B). Names are plain colour, never
+  a glow (a halo round words is fuzzy and is a soft outline); the power is shown on the item itself:
   | tier | name colour | effect on the item |
   |---|---|---|
   | common | grey #BABCB8 | none |
-  | rare (was uncommon) | green #80B070 | a faint sheen |
-  | unique (was rare) | purple #A987C6 | an oily shimmer crossing it |
-  | exotic | sky blue #96D4F0 | living-light pinpricks along its edges |
-  | legendary | white-blue #E2EAFF, glowing deep blue #4664D6 | runes lit, the light running along their strokes |
-  | mythical | pale red #FFD6CE, glowing deep red #C81E1E | red living light from within, intense red pinpricks and slivers rising |
-  Mythical's red is the rarest real light in the sea (red-glowing dragonfish) and the thing's own colour: forbidden
-  power. A glowing pale name never looks like the dark blood-red action plate. The code's tier keys stay as they are;
-  only names and colours change. Rarity is shown by design and effect, never a gradient; effects follow the item's own
-  shape and read as power, not particles.
+  | rare (was uncommon) | green #80B070 | a faint sheen passing |
+  | unique (was rare) | purple #A987C6 | an oily violet shimmer crossing it |
+  | exotic | cornflower blue #84A0FF | living-light pinpricks along its edges |
+  | legendary | sky blue #96D4F0 | runes cut into it, light running along their strokes |
+  | mythical | starlight blue #CEE4FF | deep blue from within, the runes alive, intense sky-blue slivers and pinpricks rising |
+  The top three are one blue getting brighter as the power rises (blue living light is power). No red among the
+  rarities: red is danger and the action only. The code's tier keys stay; only names and colours change. On the
+  journal's paper the top tiers are written in a deeper ink of their blue. Effects follow the item's own shape and
+  read as power, not particles; never a gradient.
 
 ## 6. Type
 - Two roles, one family: small capitals (Alegreya SC, set a little spaced, capitals clearly taller) for names, titles,
