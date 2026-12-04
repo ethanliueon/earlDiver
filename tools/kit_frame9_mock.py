@@ -1,4 +1,4 @@
-# the owner's generated frame (owner_984_frame) cut into a nine-slice: four corners, plain edge lengths, one rope band
+# (9.7.0) the owner's generated frame (owner_984_frame) cut into a nine-slice: four corners, plain edge lengths, one rope band
 from PIL import Image
 import numpy as np, random
 D = '/tmp/claude-0/-home-user-earldiver/b41c1f7e-0b97-5070-b71a-d1c24bdba339/scratchpad/up/'
@@ -26,8 +26,8 @@ top = rgba(a[Y0:Y0 + BI + 4, X0 + CB:X0 + CB + 520], al[Y0:Y0 + BI + 4, X0 + CB:
 side = rgba(a[Y0 + CB:Y0 + CB + 230, X0:X0 + BI + 4], al[Y0 + CB:Y0 + CB + 230, X0:X0 + BI + 4])
 rope = rgba(a[470:530, X0 - 12:X0 + BI + 14], al[470:530, X0 - 12:X0 + BI + 14])
 
-def panel(w, h, k, legendary=False, seed=2):
-    random.seed(seed); bg = Image.new('RGBA', (w, h), (12, 16, 24, 255))
+def panel(w, h, k, legendary=False, seed=2, board=(12, 16, 24, 255)):
+    random.seed(seed); bg = Image.new('RGBA', (w, h), board or (0, 0, 0, 0))
     sc = lambda img: img.resize((max(1, int(img.width * k)), max(1, int(img.height * k))), Image.LANCZOS)
     cs = int(CB * k); m = 6
     T, Sd = sc(top), sc(side)
@@ -47,7 +47,8 @@ def panel(w, h, k, legendary=False, seed=2):
     bg.alpha_composite(C[2], (m, h - m - C[2].height)); bg.alpha_composite(C[3], (w - m - C[3].width, h - m - C[3].height))
     return bg
 
-out = Image.new('RGBA', (1700, 760), (7, 9, 13, 255))
-out.alpha_composite(panel(560, 700, 0.42), (20, 30)); out.alpha_composite(panel(1060, 420, 0.42, legendary=True), (610, 30))
-out.alpha_composite(panel(300, 300, 0.42), (610, 440)); out.alpha_composite(panel(160, 160, 0.42), (940, 440))
-out.save(D + 'frame9.png'); out.crop((610, 30, 1010, 330)).resize((800, 600), Image.LANCZOS).save(D + 'frame9_zoom.png'); print('ok')
+if __name__ == '__main__':
+    out = Image.new('RGBA', (1700, 760), (7, 9, 13, 255))
+    out.alpha_composite(panel(560, 700, 0.42), (20, 30)); out.alpha_composite(panel(1060, 420, 0.42, legendary=True), (610, 30))
+    out.alpha_composite(panel(300, 300, 0.42), (610, 440)); out.alpha_composite(panel(160, 160, 0.42), (940, 440))
+    out.save(D + 'frame9.png'); out.crop((610, 30, 1010, 330)).resize((800, 600), Image.LANCZOS).save(D + 'frame9_zoom.png'); print('ok')
