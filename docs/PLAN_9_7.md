@@ -247,6 +247,25 @@ the buoy and the HUD), and it was shipped without a word. From now on, for every
   redesigned as the real objects (the journal's cover, a rolled chart, the tank hatch's wheel, a cylinder), made as
   items are made; if they do not read as the owner's hand, ask him for a painted sheet as he gave for the talk plate.
 
+## 15. The kit, after Vampire's Fall (owner's screenshots owner_vfo_1-16; his answers)
+
+What makes VFO intentional: about six parts reused everywhere (a thin steel frame line, one ornamental corner also used
+at joints, a near-black board, a blood-red plate for the action or the chosen thing, a dark grey plate for the rest, a
+square steel slot), one material for every control, quiet empty boards with the detail on the edges, colours with
+fixed meanings, the world's grit in the UI (the bloody parchment), empty slots showing a ghost of what goes in them.
+
+Decided by the owner:
+- **The ornament**: kelp roots, barnacles, rope work and coral, combined. **The owner designs it himself** ("I can
+  design this and I think I should").
+- **The board**: our deep blue-black, flat, no texture.
+- **The action plate**: red like theirs, the deep blood red ("a specific feel of red, it looks deep like blood"), for
+  the main action and the chosen thing.
+- **Colour meanings** (the list, taken as agreed): red for health, danger and the action; blue for air; rarity colours
+  only on items; the living light's blue for what guides him; pearls their own colour; nothing else coloured.
+- **The world in the UI**: water damage and parchment paper (quest notes, found notes).
+Open: empty slots with an engraved ghost of what goes in them (replaces "a bare socket"); whether ordinary talk
+replies turn red too (VFO's are all red; ours are grey with red only for what cannot be taken back).
+
 ---
 
 ## Order (once the owner says go)
