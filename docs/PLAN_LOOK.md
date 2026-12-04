@@ -209,6 +209,20 @@ until it says so. One thing at a time.
   o_meet.i3; the people's voices with Claude's notes). Made by the scratchpad's dumpstory.mjs, dumptut.mjs and
   mkdoc.py. When it comes back, Claude puts each change back by its reference.
 
+## Round nine (owner, partly by voice)
+
+- **The world itself may need to change for the dark look** (voice; owner: corals and colourful fish toned down, the
+  sea murkier, the open water less bright even by day, the sky cloudy). He will send references (grey skies, murky
+  water, light fading with depth). Not decided; the voice assistant leaned: colours muted everywhere, overcast, then
+  dark with depth, with care that a murky sea still shows animals on a phone.
+- **Shops** (voice, then text): no split screen (owner: Vampire's Fall: Origins' shop is the whole screen, buy and sell
+  tabs). Our items are wide, not square, so rows suit them better than a grid. The websites are the original idea and
+  already good: keep them. Claude's proposal: one structure (the website's rows, side bar of categories, item card,
+  cart) for every human seller, each its own site in its own style, all shown inside the same old computer's screen
+  frame so they read as in the world. The Old One is not a shop but a trade with a creature (it craves one species a
+  dive; trades for old coins; its wares and the Reliquary chests): it keeps its own screen, in the dark look. The pearl
+  store is the game's own (the menu), in the dark look. A plan with mock-ups before any of it.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
