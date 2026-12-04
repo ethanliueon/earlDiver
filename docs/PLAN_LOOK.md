@@ -267,6 +267,24 @@ until it says so. One thing at a time.
 Later, not planned yet: landmarks (ruins, a sunken temple), still places given motion, painted title art, music,
 multiplayer and leaderboards (parked).
 
+## Round twelve: the dark pass beyond the shops, and the shipyard
+
+- Owner (voice): olive and brass was the version-2 goal and now reads web-like; the target is the darker, gripping
+  look, and every pop-up and shop front should share it. Mostly a lighting change for the world (fog, a blue-black
+  tint deepening with depth, less saturation); repaint only fish that still glare.
+- Claude's proposal for every panel: one kit (the talk plate's worn metal edge and kelp-root corners, a see-through
+  blue-black ground, tabs as name plates, buttons as reply plates, red only for danger and things that cannot be
+  undone, the close mark a small forged cross in the frame's corner instead of the rust-red square), Alegreya SC in bone,
+  colour only on the world, the items and rarity names. Panels it reaches: the bag and locker, item cards, the quest
+  log, settings, pause, the daily gift and events, the chest reveal, confirm questions, toasts, the death and revive
+  screen and Rebirth, the character creator, the aquarium, the Sell door, the loading and title screens, the chart's
+  frame (its inside becomes the engraved chart). The journal stays the one paper book, in a dark cover. The level-up
+  and area moments are already boxless and stay so.
+- The shipyard as a fourth site: the yard's works terminal. Same bones (categories: Hulls, Refits, Name and paint;
+  wide rows, the item card, the cart); its own face: an engineering catalogue, each sub as a side-elevation drawing
+  with dimension lines beside its picture, figures as a spec table (depth rating, speed, battery, hold), "Book refit"
+  for buy, a works-order number on the cart.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
