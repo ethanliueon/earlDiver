@@ -646,7 +646,7 @@ export class Renderer {
     }
 
     // painted kelp forests far behind (baked once, high detail, gently swaying)
-    if (!this.phone) this.drawKelpBackdrop(g, ppm, t); // (5.3.2) the far painted kelp: not on a phone
+    this.drawKelpBackdrop(g, ppm, t); // (5.3.2) the far painted kelp; (9.3.1, owner's kelp references: far kelp only blue silhouettes fading into the water) on phones too, both layers: the game is played on phones only, so they had never shown
     // ================= TERRAIN & STRUCTURES =================
     for (const w of g.world.wrecks) if (Math.abs(w.x - cam.x) < cam.w / 2 + w.len && visible(w.x, w.y, w.len * 0.6)) this.drawWreck(ctx, w, S, Sy, ppm);
     if (!(this.skip && this.skip.kelp)) this.drawKelp(g, S, Sy, ppm, 0, x0, x1);
@@ -2848,11 +2848,15 @@ export class Renderer {
 
   drawFar(g, S, Sy, dayEff) {
     const ctx = this.ctx, cam = this.cam, ppm = cam.ppm, W = this.W, H = this.H;
-    for (const [par, alpha, off] of [[0.35, 0.35, 70], [0.6, 0.45, 30]]) {
-      ctx.fillStyle = rgbStr(sampleTable(WATER_ALBEDO, cam.y + 200), alpha);
+    // (9.3.1, owner: "very blocky and cartoon-like... a flat color... abruptly changes from turquoise to teal to blue") the
+    // far seabed is haze now, not a shape: each layer much fainter and with no edge, its outline filled eight times, each a
+    // step lower, so it thickens in over about 15 m below where its edge was (stacked fills, no canvas blur: iPhone Safari)
+    const HZ = 8;
+    for (const [par, alpha, off] of [[0.35, 0.2, 70], [0.6, 0.26, 30]]) {
+      ctx.fillStyle = rgbStr(sampleTable(WATER_ALBEDO, cam.y + 200), alpha / HZ);
+      const pts = [];
       // (7.9.4, owner) past the edge of the second sea the far seabed fades out sideways as it falls away, so no line is left
-      { const kE = ppm * par, sxE = W / 2 + (AREA2.edge - cam.x) * kE, fw = 60 * kE; if (AREA2_OPEN && sxE < W + 10) { const col = sampleTable(WATER_ALBEDO, cam.y + 200), gr = ctx.createLinearGradient(sxE - fw * 0.2, 0, sxE + fw, 0); gr.addColorStop(0, rgbStr(col, alpha)); gr.addColorStop(1, rgbStr(col, 0)); ctx.fillStyle = gr; } }
-      ctx.beginPath(); ctx.moveTo(-10, H + 10);
+      { const kE = ppm * par, sxE = W / 2 + (AREA2.edge - cam.x) * kE, fw = 60 * kE; if (AREA2_OPEN && sxE < W + 10) { const col = sampleTable(WATER_ALBEDO, cam.y + 200), gr = ctx.createLinearGradient(sxE - fw * 0.2, 0, sxE + fw, 0); gr.addColorStop(0, rgbStr(col, alpha / HZ)); gr.addColorStop(1, rgbStr(col, 0)); ctx.fillStyle = gr; } }
       // (7.1.1) sampled at fixed places in the world (not at fixed places on the screen): the outline no longer shimmers
       // up and down as the camera moves
       const k = ppm * par, stepW = Math.pow(2, Math.round(Math.log2(Math.max(0.25, 20 / k)))), f0 = Math.floor((cam.x + (-10 - W / 2) / k) / stepW) * stepW, f1 = cam.x + (W + 20 - W / 2) / k + stepW;
@@ -2860,9 +2864,10 @@ export class Renderer {
         const sx = W / 2 + (fx - cam.x) * k;
         const past = Math.max(0, fx - AREA2.edge), d = g.world.floorAt(clamp(Math.min(fx, AREA2.edge), SEA_X0 + 60, WORLD_W)) - off /* (7.9.19, owner) never sampled past the west wall (solid rock above the water there made the far seabed jump to the surface: a hard vertical edge in the water) */ + fbm1(fx / 40, 3, 99) * 25 + Math.pow(past, 1.3) * 0.9; // (7.9.4, owner) over the second sea the far seabed falls away in a curve into the dark (it stopped dead, leaving a straight bright line)
         const sy = H / 2 + (d - cam.y) * ppm * par;
-        ctx.lineTo(sx, Math.max(Sy(0) + 4, sy));
+        pts.push(sx, Math.max(Sy(0) + 4, sy));
       }
-      ctx.lineTo(W + 20, H + 10); ctx.closePath(); ctx.fill();
+      const step = 15 * ppm * par / HZ;
+      for (let h = 0; h < HZ; h++) { const dy = (h + 0.5) * step; ctx.beginPath(); ctx.moveTo(-10, H + 10); for (let i = 0; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1] + dy); ctx.lineTo(W + 20, H + 10); ctx.closePath(); ctx.fill(); }
     }
   }
 
@@ -3552,7 +3557,7 @@ export class Renderer {
     if (cam.x < EAST + 700 || cam.x > WORLD_W || cam.y > 120) return;
     if (!this.kelpBack || this.kelpBackWorld !== g.world) { this.bakeKelpBackdrop(g.world); this.kelpBackWorld = g.world; }
     const ctx = this.ctx, W = this.W, H = this.H, surfY = (H / 2) - cam.y * ppm;
-    for (const L of this.lite ? this.kelpBack.slice(1) : this.kelpBack) { // lite: only the nearer layer
+    for (const L of this.kelpBack) { // (9.3.1) both layers on phones too
       const scale = ppm * L.f / L.PX;               // image pixels -> screen pixels
       const x0 = W / 2 + (L.X0 - cam.x) * ppm * L.f; // further layers slide slower and look smaller
       const bands = 48, bh = L.c.height / bands; // (4.28) thin bands: neighbouring offsets differ by a pixel, so no visible seams
@@ -3665,7 +3670,7 @@ export class Renderer {
     }
     if (!any) return;
     const dark = layer === 1 ? 0.86 : 1; // (7.2.6) lighter, as the blades
-    ctx.strokeStyle = layer === 0 ? 'rgba(84,92,72,0.7)' : rgbStr([96 * dark, 80 * dark, 38 * dark]);
+    ctx.strokeStyle = layer === 0 ? 'rgba(70,86,82,0.6)' /* (9.3.1) the back stand's stalks hazed toward the water */ : rgbStr([96 * dark, 80 * dark, 38 * dark]);
     ctx.lineWidth = Math.max(1, ppm * 0.07);
     ctx.stroke(stalks);
     // blades: thin and a little see-through, golden-brown, a darker midrib down each (stored pictures)
@@ -3678,13 +3683,13 @@ export class Renderer {
       // M x translate(bx,by) x rotate(a2) x scale(sx, sy)
       const a_ = ca * sx, b_ = sa * sx, c_ = -sa * sy, d_ = ca * sy;
       ctx.setTransform(M.a * a_ + M.c * b_, M.b * a_ + M.d * b_, M.a * c_ + M.c * d_, M.b * c_ + M.d * d_, M.a * bx + M.c * by + M.e, M.b * bx + M.d * by + M.f);
-      const spm = this.bladeMip(spr, bl * Math.hypot(M.a, M.b)); ctx.drawImage(spm, 0, -32, 128, 64);
-      if (wy < 14) warm.push([ctx.getTransform(), spm, 1 - wy / 14]);
+      const spm = this.bladeMip(spr, bl * Math.hypot(M.a, M.b)); if (layer === 0) ctx.globalAlpha = 0.78; /* (9.3.1) the back stand a little into the water, so the near kelp stands out from it */ ctx.drawImage(spm, 0, -32, 128, 64); ctx.globalAlpha = 1;
+      if (wy < 18) warm.push([ctx.getTransform(), spm, 1 - wy / 18]); // (9.3.1) the sun shows through the near blades a little deeper
     }
     // (7.2.6) near the surface the sun shows through them: the same blade laid over itself, added faintly (warm)
     if (warm.length && (g.day ? g.day.light : 1) > 0.2) {
       const op = ctx.globalCompositeOperation, ga = ctx.globalAlpha; ctx.globalCompositeOperation = 'lighter';
-      const sun = (g.day ? g.day.light : 1) * (layer === 1 ? 0.22 : 0.14);
+      const sun = (g.day ? g.day.light : 1) * (layer === 1 ? 0.34 : 0.12); // (9.3.1, owner's references) near blades lit from behind, olive-gold
       for (const [T, spr, k] of warm) { ctx.setTransform(T); ctx.globalAlpha = sun * k * k; ctx.drawImage(spr, 0, -32, 128, 64); }
       ctx.globalCompositeOperation = op; ctx.globalAlpha = ga;
     }

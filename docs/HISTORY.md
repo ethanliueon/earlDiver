@@ -1923,3 +1923,12 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   frame. Now modelled and lit in tools/bake_collar.py (a numpy ray-caster: capped cylinders, spheres, swept tori) and
   baked. First bake: rings of swept spheres read as bead chains (packed closer), the hatch face fell black away from
   the key light (a fill from the viewer's side added), and it was brighter than the module it is welded to (toned).
+
+## 9.4.0: the world's distance and weather by story
+- The far-seabed layers (render.js drawFar, since the early versions) were the seabed's shape raised 30 m and 70 m and
+  filled with one flat colour: a hard edge across the screen (the diagonal band the owner circled at 70 m) and a flat
+  navy over the kelp. Now haze: one fifth as strong, built from eight stacked faint fills so it thickens in over 15 m.
+- The painted far kelp forest had been switched off on phones since 5.3.2 (for speed) and the game is phone-only, so it
+  never showed: on now, both layers. The back kelp stand is drawn a little into the water and the near blades take the sun.
+- Weather: the sky's storm deck existed (g.storm) but nothing set it. main.js weatherWant chooses it from the story's
+  step, a recent death and the thing's mark, crossfaded over ~25 s. The storm's swell trimmed (the Margaret rolled ~12 deg).

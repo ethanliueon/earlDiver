@@ -2435,8 +2435,19 @@ function revive(kind) {
   if (ent) { ent.faceLock = null; ent.placeFar(e, 1000); if (ent.goAway) ent.goAway(e.x, e.y, ent.band(g)[0], 30); } // (7.7.2, owner) it is gone from beside him: 1,000 m off and below (7.35.0: off the 500 m radar; the escape no shorter), and it keeps off a while; the mark stays
   g.rebirthT = 3; g.wake = { t: 0, eaten: false, plain: true }; ui.closeAll && ui.closeAll(); audio.ready && audio.drop && audio.drop();
 }
+// (9.3.1) what the weather wants now (0 fair, ~0.45 overcast, 1 storm): see the update's weather note
+const STORM_STEPS = { o_thursday: 0.7, o_ohno: 1, o_bottom: 0.6, o_ambush: 1, o_ask: 0.5, o_ask2: 0.5, o_cage: 1, o_oldone: 0.8, o_buoy: 1, o_radio: 0.45 };
+function weatherWant() {
+  if (g.weatherTest != null) return g.weatherTest; // tests hold a weather
+  let w = 0; const st = profile ? QUEST_MAIN[questsOf(profile).main] : null;
+  if (st && STORM_STEPS[st.id] != null) w = STORM_STEPS[st.id];
+  if (profile && profile.lastDeathAt && Date.now() - profile.lastDeathAt < 4 * 60000) w = Math.max(w, 0.45 * (1 - (Date.now() - profile.lastDeathAt) / (4 * 60000)) + 0.1);
+  if (g.entity && g.entity.marked) w = Math.max(w, 0.45);
+  return w;
+}
 function die(cause, kind = 'normal', declined = false) {
   if (g.mode !== 'play' || g.noDeath) return;
+  if (profile) profile.lastDeathAt = Date.now(); // (9.3.1) the sky stays overcast for a while after
   if (g.fightGuard && kind !== 'story' && kind !== 'quit') { g.fightGuard(cause); return; } /* (8.5.0, owner) inside one of the story's squid fights a death is the scene's to deal with (origins.js fight): never billed, never a card of its own */
   if (kind !== 'story' && kind !== 'quit' && profile && profile.story && profile.story.inCage > 0) { profile.story.inCage = 0; profile.story.caged = true; cause = 'Eaten'; kind = 'story'; declined = true; } /* (8.3.2) in Kade's cage the thing taking him IS the story's end: it was billed as an ordinary death (hospital, lost things, a revive offer) when it came before the script's nine seconds */
   g.storyDied = true; if (profile && profile.story) profile.story.stepDeaths = (profile.story.stepDeaths || 0) + 1; // (8.2.0) Victor Kade asks how many times
@@ -3667,9 +3678,14 @@ function update(dt) {
   const near = Math.pow(clamp((500 - d) / 500, 0, 1), 0.6); // the surface reacts early
   
   // only a faint, uneasy swell at the surface when it is near; the sky is left alone
-  g.waveBoost = lerp(g.waveBoost, near * 0.18, dt * 0.5);
-  g.storm = 0;
-  g.dayEff = g.day.light;
+  // (9.3.1, owner: "weather systems for dramatic irony depending on the quest... if someone dies, you go up to the surface,
+  // it's more overcast"; docs/V9_RECORD.md section 8) the weather is chosen by what is happening, never at random, and
+  // always fades in and out over half a minute: fair in the calm; overcast (about 0.45) for a few minutes after a death
+  // and while the thing has marked him; a storm (1) building over the story's bad moments (Ossie's last dive and its
+  // morning after, the ambush, the fleet and the cage), clearing after. g.storm drives the sky's cloud deck and the sea
+  g.storm = lerp(g.storm || 0, weatherWant(), clamp(dt / 25, 0, 1));
+  g.waveBoost = lerp(g.waveBoost, near * 0.18 + g.storm * 0.28, dt * 0.5);
+  g.dayEff = g.day.light * (1 - 0.22 * g.storm);
   if (!e.inSub && e.y > 200 && (e.prevLampY ?? 0) <= 200 && !e.lampAuto) { e.lampAuto = true; }
   e.prevLampY = e.y;
   e.dark = Math.sqrt(g.dayEff * Math.exp(-Math.max(0, e.y) / 140)) * (1 - fx.darken) < 0.3;

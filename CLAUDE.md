@@ -209,6 +209,15 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   200 m); the lamp's water stops darkening at 1,000 m (7.9.20, 7.10.7).
 - **Living light** (biolight.js): pinpricks at real organs' places, blue, dark most of the time with flashes, runs and
   winks; never a bar, blob or circle; a legend's lights live more, never simply brighter (7.24.0).
+- **The world's distance** (9.4.0, owner: the far seabed was "blocky and cartoon-like... a flat color"): the far seabed
+  is haze (render.js drawFar: much fainter, no edge, thickening in over ~15 m), and the painted far kelp forest shows on
+  phones too (it never had: the game is phone-only); the back kelp stand sits a little into the water, the near blades are
+  lit olive-gold from behind near the surface (owner's kelp references). Kelp shapes unchanged (owner).
+- **Weather by story** (9.4.0, owner: "weather systems for dramatic irony depending on the quest"; main.js weatherWant):
+  never random, always fading over about half a minute. Fair in the calm; overcast (~0.45) for four minutes after a death
+  and while marked; a storm building over the story's bad moments (main steps o_thursday, o_ohno, o_bottom, o_ambush,
+  o_cage, o_oldone, o_buoy), overcast while it clears. g.storm darkens the sky's deck, raises the sea and dims the day a
+  little. Prepared, painted skies per weather are still to come (docs/V9_RECORD.md section 8).
 - **Marine snow** (render.js drawSnow): dust, tiny flakes and rare living drifters, each moving its own way, by depth
   (none above 120 m, densest 300-1,000 m); parted by the diver and the sub (7.17.9).
 
