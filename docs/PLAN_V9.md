@@ -25,16 +25,19 @@ each built, tested at 844 x 390 and 667 x 375, shown and pushed before the next.
    deep blue-black; the name plate grows with the name; the reply plates hang lower; edges repeat rather than stretch;
    room at the screen's foot; the danger plate for red replies. Alegreya SC on every word in the game, every screen
    checked for text that no longer fits.
-2. **The Station's docking collar** (owner: no one knows what one looks like; it must look solid and three-dimensional,
+2. **The controls.** Each coin's painter redrawn: a simpler, darker rim in the warm grey metal with its slots machined
+   in (light on one wall, shadow on the other), sized by the coin; the joystick's ring with its four bites and a slim
+   warm-grey knob; empty skill slots bare sockets; the icons given one style. One button done first (the net) to judge.
+3. **The Station's docking collar** (owner: no one knows what one looks like; it must look solid and three-dimensional,
    in perspective, intentional, never flat shapes; references: the Aquarius habitat on its deck with a dome hut, and a
    habitat inside a tube frame on legs). Read from them: short and heavy, built of parts (a flanged trunk, a ring of
    bolts, a hatch seen at an angle), a tube frame or brackets around it, growth and rust. Its lamp a caged lamp head.
-3. **The radar**: the same radar, its rim in the warm grey metal with engraved ticks, its lines a dull green, its face a
+4. **The radar**: the same radar, its rim in the warm grey metal with engraved ticks, its lines a dull green, its face a
    little see-through; the thing's red dot unchanged.
-4. **The audit**, changing nothing: every screen looked at, every inconsistency listed with a screenshot, ranked by
+5. **The audit**, changing nothing: every screen looked at, every inconsistency listed with a screenshot, ranked by
    what a stranger sees first (gradients, default shapes, the old font, clashing layouts or colours, still places,
    icons, the tank room and the chamber room).
-5. **The world.**
+6. **The world.**
    - The far seabed layers become haze (soft, fading with distance), no more flat colour blocks.
    - Kelp drawn at two or three depths: near warm and lit from behind, far hazed into blue; light shafts through the
      canopy (shapes unchanged).
@@ -42,14 +45,11 @@ each built, tested at 844 x 390 and 667 x 375, shown and pushed before the next.
    - The sky: a few prepared skies (fair with cumulus, overcast, storm, dusk) painted from the owner's references,
      with the sea's surface to match, chosen by the story (overcast after a death or when marked, storms for the bad
      moments), crossfaded slowly, never random.
-6. **The dark pass on every panel**: the bag and locker, item cards, the quest log, settings, pause, the daily gift and
+7. **The dark pass on every panel**: the bag and locker, item cards, the quest log, settings, pause, the daily gift and
    events, the chest reveal's frame, confirm questions, toasts, death, revive and Rebirth, the character creator, the
    aquarium, the Sell door, loading and title screens. The chart's frame, and its inside an engraved chart. The journal
    stays the one paper book, in a dark cover. The close mark a small forged cross in the frame's corner. A mock-up on
    three screens first.
-7. **The controls.** Each coin's painter redrawn: a simpler, darker rim in the warm grey metal with its slots machined
-   in (light on one wall, shadow on the other), sized by the coin; the joystick's ring with its four bites and a slim
-   warm-grey knob; empty skill slots bare sockets; the icons given one style. One button done first (the net) to judge.
 8. **The shops.**
    - The websites: the same bones (header, categories, wide rows, item card, cart, sell tab), different faces (colours,
      header with the seller's name and face, voice, signature details), all inside one old computer's frame. Bayside
@@ -79,4 +79,4 @@ music; a leaderboard (multiplayer parked).
   an empty frame, so nobody's progress is blocked and his absence is felt. Agreed by the owner.
 - **The words are the owner's.** He is doing a wording pass over the whole story himself (the lines document); Claude
   changes no story line in version 9, and puts his rewrites back by their references when they come.
-- Whether the controls move earlier in the order (they are on screen all the time).
+- The controls moved up to step 2 (Claude's recommendation: on screen all the time); the owner may move them back.
