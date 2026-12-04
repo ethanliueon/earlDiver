@@ -195,6 +195,12 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   blue-black ink, closer with depth, the rock cut in sepia with its relief in lines, words inked with a paper halo).
   Painted metal in canvas painters goes warm grey at the same lightness (tools/deep_metal.py). A pop-up that is plainly
   too small or crowded is enlarged in place (`zoom`), never redesigned (owner): the shop 1.32, the daily gift 1.25.
+- **The sub's rooms** (9.6.1; tankroom.js): the hatches are baked solids (tools/bake_hatch.py: frame, bolts, door,
+  hinges, dogs; the wheel apart, turning), kept inside the screen on a narrow phone; the tank's window is a baked steel
+  frame with hex bolts and a rubber gasket (tools/bake_tankframe.py, drawn as corners and whole bolt lengths); a
+  chamber's price is the supplier's card tag on a string with the price typed large (fittings.js paperTag `big`); the
+  light switch's plate is warm grey and its pilot light bone. The pearl store's packs are wide rows; helmet buttons
+  are the kit's.
 - **The tutorial** is the first steps of the main quest line, played in the running world with Earl's own glove pointing
   (tut-point.png) and the thing itself glowing in its own outline; the first fish's two moments are the one frozen
   lesson (7.6.82). It ends with the first sub trip. Skipping it marks every taught-once lesson done.

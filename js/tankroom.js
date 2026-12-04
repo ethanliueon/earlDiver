@@ -24,6 +24,7 @@ const TANK_LIGHTS = { day: { name: 'Daylight', water: ['#1d5f70', '#0a2a33'], ti
 const MAX_CHAMBERS = UPGRADES.pressTanks.base + UPGRADES.pressTanks.max;
 const ROOMS = { chambers: 'The chamber room', tank: 'The tank room', big: 'The large tank' }, ROOM_ORDER = ['chambers', 'tank', 'big'];
 // (3.5.0) painted on each room's bulkhead, as a ship marks its compartments
+const HATCH = typeof Image !== 'undefined' ? { door: Object.assign(new Image(), { src: 'assets/ui/deep/hatch.png' }), wheel: Object.assign(new Image(), { src: 'assets/ui/deep/hatch_wheel.png' }) } : { door: {}, wheel: {} }; // (9.6.1) baked
 const ROOM_SIGN = { chambers: 'CHAMBER ROOM', tank: 'TANK ROOM', big: 'LARGE TANK' };
 const TRANS = 0.62; // going through a hatch: the wheel spins, then a dark wipe across, the next room behind it
 // (3.2.0) a chamber, in its own units (3.2.1: 90 taller, so a tall rectangle), about 2.4 times as wide inside (EX more), so they
@@ -111,6 +112,31 @@ export function tankWater(ctx, w, h, top, bot, t, lit = 1) {
   ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(w * 0.04, 0); ctx.lineTo(w * 0.16, 0); ctx.lineTo(w * 0.02, h * 0.7); ctx.lineTo(0, h * 0.7); ctx.lineTo(0, h * 0.1); ctx.closePath(); ctx.fill();
   ctx.restore();
 }
+// (9.6.1) the tank's window frame, baked once (tools/bake_tankframe.py, assets/ui/deep/tankframe.png at 2x): corners of
+// FB and edges whose middle repeats every FP with one bolt in it. Each side takes a whole number of those lengths,
+// stretched a little to fit, so no bolt is cut. Drawn round the glass x, y, w, h; false until the picture has loaded.
+const FRAME = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: 'assets/ui/deep/tankframe.png' }) : null;
+const FB = 22, FP = 48, FNX = 4, FNY = 3;
+function tankFrame(ctx, x, y, w, h) {
+  if (!FRAME || !FRAME.complete || !FRAME.naturalWidth) return false;
+  const k = FRAME.naturalWidth / (2 * FB + FNX * FP), b = FB * k, p = FP * k, iw = FRAME.naturalWidth, ih = FRAME.naturalHeight;
+  const X0 = x - FB, Y0 = y - FB, X1 = x + w, Y1 = y + h;
+  ctx.drawImage(FRAME, 0, 0, b, b, X0, Y0, FB, FB); ctx.drawImage(FRAME, iw - b, 0, b, b, X1, Y0, FB, FB);
+  ctx.drawImage(FRAME, 0, ih - b, b, b, X0, Y1, FB, FB); ctx.drawImage(FRAME, iw - b, ih - b, b, b, X1, Y1, FB, FB);
+  const nx = Math.max(1, Math.round(w / FP)), sx = w / nx, ny = Math.max(1, Math.round(h / FP)), sy = h / ny;
+  for (let i = 0; i < nx; i++) {
+    const src = b + (i % FNX) * p;
+    ctx.drawImage(FRAME, src, 0, p, b, x + i * sx, Y0, sx + 0.5, FB);
+    ctx.drawImage(FRAME, src, ih - b, p, b, x + i * sx, Y1, sx + 0.5, FB);
+  }
+  for (let i = 0; i < ny; i++) {
+    const src = b + (i % FNY) * p;
+    ctx.drawImage(FRAME, 0, src, b, p, X0, y + i * sy, FB, sy + 0.5);
+    ctx.drawImage(FRAME, iw - b, src, b, p, X1, y + i * sy, FB, sy + 0.5);
+  }
+  return true;
+}
+
 export class TankRoom {
   constructor(root, hooks) {
     this.root = root; this.h = hooks;
@@ -641,6 +667,15 @@ export class TankRoom {
     const T = this.trans, spinning = T && !T.switched && side && ((T.dir > 0) === (side === 'R'));
     const wa = hov * 0.35 + (spinning ? ease(T.t / (TRANS / 2)) * Math.PI * 1.2 : 0);
     ctx.save(); ctx.translate(h.x, h.y);
+    if (HATCH.door.complete && HATCH.door.naturalWidth && HATCH.wheel.complete && HATCH.wheel.naturalWidth) {
+      // (9.6.1, owner: "make things... more realistic... more look 3D... remove the gradients") the door and its wheel are
+      // solids rendered once (tools/bake_hatch.py): the frame and bolts, the door on its lip, hinges and dogs; the wheel
+      // apart, turning as before. The door's radius in the picture is 0.92 of its half-width 1.25, set to the old h.r
+      const k = Math.min((h.r + 10) / 1.21, (Math.min(h.x, window.innerWidth - h.x) - 8) / 1.25), D = 2.5 * k, Wd = 1.2 * k; /* its frame's edge where the old disc's ring was (h.r + 10), so the room's name round it stays clear; (9.6.1) never past the screen's edge on a narrow phone */
+      ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 0.12 * k; ctx.shadowOffsetY = 0.05 * k; ctx.drawImage(HATCH.door, -D / 2, -D / 2, D, D); ctx.shadowColor = 'transparent';
+      ctx.save(); ctx.rotate(wa); ctx.drawImage(HATCH.wheel, -Wd / 2, -Wd / 2, Wd, Wd); ctx.restore();
+      ctx.restore();
+    } else {
     ctx.fillStyle = '#1d2122'; ctx.beginPath(); ctx.arc(0, 0, h.r + 10, 0, TAU); ctx.fill();
     const dg = ctx.createRadialGradient(-h.r * 0.3, -h.r * 0.3, 4, 0, 0, h.r);
     dg.addColorStop(0, '#5d6668'); dg.addColorStop(1, '#2c3233');
@@ -651,6 +686,7 @@ export class TankRoom {
     for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + wa; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * h.r * 0.42, Math.sin(a) * h.r * 0.42); ctx.stroke(); }
     ctx.fillStyle = '#8a9294'; ctx.beginPath(); ctx.arc(0, 0, 6, 0, TAU); ctx.fill();
     ctx.restore();
+    }
     if (to) hatchRim(ctx, h, ROOM_SIGN[to], side === 'R' ? 1 : -1, hov);
   }
 
@@ -705,16 +741,13 @@ export class TankRoom {
   drawPriceTag(ctx, n, ps) {
     const price = (UPGRADES.pressTanks.costs || [])[n - 1]; if (price == null) return;
     const next = n === ps, hot = this.hot && this.hot.kind === 'buyChamber' && this.hot.n === n;
-    const w = 130 + EX * 0.6, h = 84, x = CW / 2 - w / 2, y = CH / 2 - h / 2 + 4;
+    // (9.6.1) the supplier's own card tag on a string, as the large tank's work order (fittings.js paperTag): it was a
+    // plain cream rounded box, an app's button standing in for a thing
+    const w = 172, h = 118, y = 132;
     ctx.save(); ctx.globalAlpha = next ? 1 : 0.42;
-    ctx.strokeStyle = 'rgba(150,140,110,0.8)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(CW / 2, 110); ctx.lineTo(CW / 2, y); ctx.stroke(); // the string from the strap
-    const gr = ctx.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, hot ? '#f0e8d0' : '#e2dac0'); gr.addColorStop(0.6, hot ? '#e2dac0' : '#d2c9ac'); gr.addColorStop(1, '#b8ae90'); // (olive) the cream deck paint every price is in (docs/ART_DIRECTION.md)
-    ctx.fillStyle = gr; ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
-    ctx.beginPath(); ctx.roundRect(x, y, w, h, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-    ctx.strokeStyle = 'rgba(30,28,20,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x + 0.5, y + 0.5, w - 1, h - 1, 7); ctx.stroke();
-    ctx.fillStyle = '#26241a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = '500 17px "Alegreya SC", "Arial Narrow", sans-serif'; ctx.fillText(`Chamber ${n + 1}`, CW / 2, y + 24);
-    ctx.font = '500 26px "Alegreya SC", "Arial Narrow", sans-serif'; ctx.fillText(money(price, false), CW / 2, y + 56);
+    if (hot) { ctx.translate(CW / 2, y + h / 2); ctx.scale(1.03, 1.03); ctx.translate(-CW / 2, -y - h / 2); }
+    paperTag(ctx, CW / 2, y, w, h, { t: this.t, seed: 11 + n, from: { x: CW / 2, y: 112 }, title: `CHAMBER ${n + 1}`, form: "BAYSIDE MARINE SUPPLY",
+      big: money(price, false) });
     ctx.restore();
   }
   drawBracket(ctx) {
@@ -802,10 +835,11 @@ export class TankRoom {
   drawTankRoom(ctx, G, g, dt) {
     const T = G.tank;
     // the tank set into the bulkhead: a deep steel surround
-    ctx.fillStyle = '#16191a'; ctx.fillRect(T.x - 18, T.y - 18, T.w + 36, T.h + 36);
-    ctx.fillStyle = '#4b5355'; ctx.fillRect(T.x - 12, T.y - 12, T.w + 24, T.h + 24);
-    ctx.fillStyle = '#9aa29e';
-    for (let x = T.x - 4; x < T.x + T.w + 8; x += 24) { ctx.beginPath(); ctx.arc(x, T.y - 6, 2, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(x, T.y + T.h + 6, 2, 0, TAU); ctx.fill(); }
+    // (9.6.1) the baked steel frame (tools/bake_tankframe.py) round the glass; the old flat strips until it has loaded
+    if (!tankFrame(ctx, T.x, T.y, T.w, T.h)) {
+      ctx.fillStyle = '#16191a'; ctx.fillRect(T.x - 18, T.y - 18, T.w + 36, T.h + 36);
+      ctx.fillStyle = '#4b4945'; ctx.fillRect(T.x - 12, T.y - 12, T.w + 24, T.h + 24);
+    }
     ctx.save(); ctx.beginPath(); ctx.rect(T.x, T.y, T.w, T.h); ctx.clip(); ctx.translate(T.x, T.y);
     this.drawOpenWater(ctx, g, T.w, T.h, dt);
     ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(0, 0, T.w, 8);
@@ -814,7 +848,7 @@ export class TankRoom {
     this.drawHatch(ctx, G.hatchR, 'R');
     this.drawPile(ctx, G, g);
     // (3.5.0) the tank's light: a toggle switch on a plate beside it
-    if (!G.narrow) this.switchBox = toggleSwitch(ctx, T.x - 92, T.y + 24, ((g.profile && g.profile.subTankLight) || 'day') === 'day', { hover: (this.hoverK || {}).switch || 0, lamp: ((g.profile && g.profile.subTankLight) || 'day') === 'day' ? '#f2dc8a' : '#7ab0e8' });
+    if (!G.narrow) this.switchBox = toggleSwitch(ctx, T.x - 92, T.y + 24, ((g.profile && g.profile.subTankLight) || 'day') === 'day', { hover: (this.hoverK || {}).switch || 0, lamp: ((g.profile && g.profile.subTankLight) || 'day') === 'day' ? '#e3d4b0' : '#7f9fc4' }); /* (9.6.1) a pale bone pilot light by day (it was yellow) */
   }
   // (3.0.36) the open tank's water and what swims in it, at 0,0, w by h: here and on the inventory's Catch page
   drawOpenWater(ctx, g, w, h, dt, hits) {

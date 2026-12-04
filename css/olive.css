@@ -2631,3 +2631,14 @@ html body #catalog.th-station .cat-card::after { content: 'Released'; position: 
 /* (9.5.1) a sub's own page: its Buy or Use in the top bar beside All submersibles, never below the fold */
 html body #workshop .yd-top .yd-act { margin-left: auto; margin-right: 12px; display: flex; align-items: center; }
 html body #workshop .yd-top .yd-act:empty { display: none; }
+/* (9.6.1) the helmets' prices on the store's own plain buttons (they fell back to the browser's white ones) */
+html body .store-panel button[data-helmetbuy]:not(#_a) { margin-top: 4px; border: 12px solid transparent !important; border-image: var(--o-btn) 28 fill / 12px stretch !important; background: none !important; color: #efe8d2 !important; font: 600 15px 'Alegreya SC', sans-serif !important; padding: 0 8px !important; min-height: 36px; box-shadow: none !important; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+html body .store-panel button[data-helmetbuy]:disabled { opacity: 0.5; }
+/* (9.6.1, PLAN_V9 step 10: "the pearl store in the dark look, its items as wide rows") the pearl packs as wide rows, one
+   above another (the third had fallen out below the panel): its picture, how many, and its price at the right */
+html body .store-panel .st-packs .st-row:not(#_a):not(#_b) { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 6px; padding: 0 18px; }
+html body .store-panel .st-packs .pk-card:not(#_a):not(#_b) { display: grid; grid-template-columns: 120px 1fr auto; grid-template-rows: auto auto; align-items: center; column-gap: 18px; width: auto; min-height: 0; height: 80px; padding: 4px 18px; text-align: left; }
+html body .store-panel .st-packs .pk-card img.pk-pic:not(#_a) { grid-row: 1 / span 2; width: 120px; height: 74px; }
+html body .store-panel .st-packs .pk-card b:not(#_a) { align-self: end; font-size: 22px !important; }
+html body .store-panel .st-packs .pk-card small:not(#_a) { align-self: start; }
+html body .store-panel .st-packs .pk-card button:not(#_a) { grid-column: 3; grid-row: 1 / span 2; margin: 0; min-width: 110px; }

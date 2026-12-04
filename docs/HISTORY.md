@@ -1955,3 +1955,17 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   shop; cut the cave's animal trade and Reliquary. Found: the 3.0.0 cave panel (Trade, wares, Reliquary) was already
   unreachable since 6.1.8; what the player met was a shop card at the lure listing all three things. That card is
   gone; each thing on the table is tapped where it lies. Chests gave one coin by a 2-50 % chance; now always a few.
+
+### 9.6.1: the sub's rooms baked
+- The tank room's two hatches were flat discs with gradients: now solids ray-cast once (tools/bake_hatch.py), the
+  wheel a separate picture so it still turns; sized so the room's name round them stays clear and, on a narrow phone,
+  never past the screen's edge (they were cut off at 667 x 375 before).
+- The tank's surround was two flat grey rectangles and a row of dots: a baked steel frame (tools/bake_tankframe.py),
+  its outer edge rounded over, hex bolts with rust weeping from them, a step down over a black gasket; each side gets
+  a whole number of bolt lengths so none is cut.
+- The chamber room's prices were cream rounded boxes, an app's button: now the supplier's card tag (as the large tank's
+  work order) hung from the bracket by a string, the price typed large across it. The next one is full strength, the
+  rest dim, as before.
+- The tank light switch's plate was olive: warm grey; its pilot light bone by day (it was yellow).
+- The pearl store's packs, which overflowed the panel, are wide rows; the helmet buttons were the browser's white.
+

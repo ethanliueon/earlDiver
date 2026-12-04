@@ -122,7 +122,7 @@ export function hatchRim(ctx, h, label, dir, hover = 0) {
 // ---------------- paper ----------------
 // a manila tag on string, printed and typed: the supplier's name, a form number, typed fields with dotted
 // leaders, a rubber stamp across it in red. It sways a little.
-export function paperTag(ctx, x, y, w, h, { title = 'BAYSIDE MARINE SUPPLY', form = 'WORK ORDER  No. 0417', fields = [], stamp = '', t = 0, seed = 1, from = null } = {}) {
+export function paperTag(ctx, x, y, w, h, { title = 'BAYSIDE MARINE SUPPLY', form = 'WORK ORDER  No. 0417', fields = [], stamp = '', t = 0, seed = 1, from = null, big = '' } = {}) {
   const sway = Math.sin(t * 0.9 + seed) * 0.03 + Math.sin(t * 2.3 + seed) * 0.006;
   if (from) {
     ctx.strokeStyle = 'rgba(196,182,140,0.9)'; ctx.lineWidth = 1.2;
@@ -156,6 +156,11 @@ export function paperTag(ctx, x, y, w, h, { title = 'BAYSIDE MARINE SUPPLY', for
     ctx.fillStyle = 'rgba(38,46,60,0.35)'; for (let dx = L + lw + 4; dx < R - vw - 4; dx += 4) ctx.fillRect(dx, fy - 1, 1, 1);
     let cx = R - vw; for (const ch of val) { const rr = r(); ctx.fillStyle = `rgba(20,18,16,${(0.78 + rr * 0.2).toFixed(3)})`; ctx.fillText(ch, cx, fy + (rr - 0.5) * 0.8); cx += ctx.measureText(ch).width; }
     fy += 18;
+  }
+  // (9.6.1) one figure typed large across the card's foot (a chamber's price), read at a glance
+  if (big) {
+    ctx.font = `500 25px ${MONO}`; ctx.textAlign = 'left'; const bw = ctx.measureText(big).width;
+    let bx = -bw / 2; for (const ch of big) { const rr = r(); ctx.fillStyle = `rgba(20,18,16,${(0.8 + rr * 0.18).toFixed(3)})`; ctx.fillText(ch, bx, h - 16 + (rr - 0.5) * 1.2); bx += ctx.measureText(ch).width; }
   }
   ctx.restore();
   ctx.strokeStyle = 'rgba(90,64,24,0.5)'; ctx.lineWidth = 1; ctx.stroke(tag);
@@ -243,15 +248,15 @@ export function hazardTape(ctx, x0, x1, y, h = 9) {
 
 // ---------------- brass you operate ----------------
 // a toggle switch on a small steel plate: up for the first label, down for the second; a pilot lamp
-export function toggleSwitch(ctx, x, y, up, { top = 'DAY', bottom = 'DIM', title = 'TANK LIGHT', hover = 0, lamp = '#9fe08a' } = {}) {
+export function toggleSwitch(ctx, x, y, up, { top = 'DAY', bottom = 'DIM', title = 'TANK LIGHT', hover = 0, lamp = '#d9b27a' } = {}) {
   const W = 62, H = 112;
   ctx.save(); ctx.translate(x, y);
   // the plate: painted steel, screwed to the bulkhead
   ctx.fillStyle = '#121414'; ctx.beginPath(); ctx.roundRect(-1, 1, W + 2, H + 2, 4); ctx.fill();
-  const pg = ctx.createLinearGradient(0, 0, 0, H); pg.addColorStop(0, '#46504a'); pg.addColorStop(1, '#2e3530');
+  const pg = ctx.createLinearGradient(0, 0, 0, H); pg.addColorStop(0, '#4d4a45'); pg.addColorStop(1, '#33312d');
   ctx.fillStyle = pg; ctx.beginPath(); ctx.roundRect(0, 0, W, H, 4); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,240,0.1)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(0.5, 0.5, W - 1, H - 1, 4); ctx.stroke();
-  for (const [sx, sy] of [[6, 6], [W - 6, 6], [6, H - 6], [W - 6, H - 6]]) { ctx.fillStyle = '#8a8f88'; ctx.beginPath(); ctx.arc(sx, sy, 2.2, 0, TAU); ctx.fill(); ctx.strokeStyle = '#2a2e2a'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(sx - 1.5, sy); ctx.lineTo(sx + 1.5, sy); ctx.stroke(); }
+  for (const [sx, sy] of [[6, 6], [W - 6, 6], [6, H - 6], [W - 6, H - 6]]) { ctx.fillStyle = '#8a8f88'; ctx.beginPath(); ctx.arc(sx, sy, 2.2, 0, TAU); ctx.fill(); ctx.strokeStyle = '#2c2a27'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(sx - 1.5, sy); ctx.lineTo(sx + 1.5, sy); ctx.stroke(); }
   // dymo tape title
   ctx.fillStyle = '#121312'; ctx.fillRect(6, 10, W - 12, 13);
   ctx.font = `600 7.5px ${MONO}`; ctx.fillStyle = '#f2f2ea'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(title, W / 2, 17);
