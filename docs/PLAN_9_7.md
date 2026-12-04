@@ -14,7 +14,7 @@ direction stays. Every change in this version is judged by two questions:
 - **Microdetail**: what small, true, made-by-hand detail does this thing lack that a player who looks would be rewarded
   by? (a weld seam, a stencilled number, a scratch on a glass, a screw's slot, wear where hands go, a reflection, a
   tide line, a cord's whipping) Detail is added, never colour taken away to look "serious".
-- **Consistency**: does it agree with everything near it? One light (from the top left), one metal (warm grey, worn
+- **Consistency**: does it agree with everything near it? One light (whatever lights it in its scene), one metal (warm grey, worn
   through on the edges), one corner family, one font, one shadow, one press, one way of resting on things, one way of
   hanging, the same level of detail as its neighbours. A thing that is plainer than its neighbours, or lit from another
   side, or made in another way (a gradient beside a baked solid), is what reads as generated.
@@ -222,6 +222,30 @@ the buoy and the HUD), and it was shipped without a word. From now on, for every
   glass reflection; the bulkhead given its detail (weld seams, stencilled numbers, cable runs on brackets, a few gauges
   and valves where pipes come through), all baked; every gradient in the two rooms replaced. Shown as before beside
   after, both rooms, both sizes, with the "still wrong" list.
+
+## 14. One game, not several stacked; mystery in the detail (owner, after the principle)
+
+- Owner: "I don't think it should be lit from the top left." "You need more of a mysterious feel in the game... It's
+  just like the ocean. A single color isn't mystery, and neither is a whole bunch of colorful colors... mysteries in the
+  detail... cables coming out of the pressure kegs. You're like, oh, where did that lead to?" "It isn't just adding
+  micro detail... we need to be redesigning things, like the bag icons. If they look generic, how can we change it?"
+  "In Vampire's Fall: Origins... you click on the player and you go to inventory." Rarity colours stay. "The shop
+  interfaces are too vibrant." "It just overall needs to look more like a single game instead of multiple games stacked
+  on top."
+- Light: no fixed direction. Things are lit by what lights them in their scene: the sun at the surface, the room's
+  ceiling lamp in the sub's rooms, his lamp in the deep, a soft light from above on the HUD and panels.
+- Mystery: details that hint and are never explained: cables leaving the pressure chambers and running into the wall;
+  a hatch welded shut with a stencilled number; a tally scratched by somebody before him; names on the helmets in the
+  Old One's hoard; a second sealed collar on the Station. Few, placed, never random, never a sign or a word.
+- The seams found so far (each looks like a different game): the shops' cream web pages; item pictures on light grey
+  studio backdrops; the menu column's generic icon tiles; the sub's rooms drawn in code beside baked solids; CSS cards.
+  The game's own language is the owner's paintings (the anglerfish plate, the talk plate, the portraits) and the
+  painted world: everything is to look made by the same hand as those.
+- First step proposed: a seams sheet, one shot of every screen side by side, each marked with what makes it look like
+  another game, for the owner to see the whole before the redesigns (shops, bag and menu, the rooms, item backdrops).
+- The bag: proposed opened by tapping the portrait in the anglerfish plate (VFO), its tile gone; the menu's other tiles
+  redesigned as the real objects (the journal's cover, a rolled chart, the tank hatch's wheel, a cylinder), made as
+  items are made; if they do not read as the owner's hand, ask him for a painted sheet as he gave for the talk plate.
 
 ---
 
