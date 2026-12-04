@@ -176,6 +176,20 @@ until it says so. One thing at a time.
   Claude: next after the talk plate, a round bezel from the same painted family (the owner's tool), a dark glass face,
   bone ticks, the sweep dull; the thing's red dot unchanged.
 
+## Round seven (owner)
+
+- **Plate colour: deep blue-black** (owner: "I like your pick"). Build it for real, but not yet: planning first.
+- **The collar: yes** ("absolutely"), when building resumes.
+- **The radar**: the owner doubts a radar can look old and of the sea (his references are 1980s green screens) and
+  that his tool can paint one. Claude: radar is 1940s, sonar older (ASDIC, 1918 on); ours should be a ship's
+  instrument, like a brass compass or barometer dial: a heavy round bezel with an engraved bearing ring (0 to 360),
+  a few screws, dark old glass, the sweep a faint bone line, contacts dim pinpricks, no neon green. Only the still
+  bezel is painted (one round object, which image tools do well); the face, sweep and dots stay in code.
+- **The audit** is not done yet; it is the planned look through every screen (nothing changed). Already noticed along
+  the way: the chart's gradient water, the shop's rarity colours, the radar, the see-through round joystick, the round
+  buttons with "?" scroll icons, the large white depth figure, three websites beside three other shop layouts, the
+  collar.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
