@@ -204,6 +204,11 @@ until it says so. One thing at a time.
   aloud: fewer, fuller plates; mixed sentence lengths with real run-ons and interruptions; each person their own
   rhythm; the closing quips cut to a few. A before-and-after of one scene first for the owner's approval.
 
+- **The lines: the owner rewrites them himself.** Sent: Hatchetfish_lines_for_review.docx (every tutorial Log line,
+  all 39 story steps with their Log text, help and every beat, and every set piece, each line with a reference like
+  o_meet.i3; the people's voices with Claude's notes). Made by the scratchpad's dumpstory.mjs, dumptut.mjs and
+  mkdoc.py. When it comes back, Claude puts each change back by its reference.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
