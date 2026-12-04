@@ -250,6 +250,11 @@ choppy"; "I run the Station, for my sins" made no sense.)
   redesign how they are said, maybe longer; and lines appear word by word at a natural pace, a bit faster than speech,
   "like another person is voice typing to you", never letter by letter at one speed. Spec in docs/PLAN_9_7.md s. 19.
 
+- **More VFO** (owner_vfo_17-23: a merchant's grid of goods, an item's detail beside it, a worn item's card, the quest
+  page, the town's HUD). Owner on the ornament sheet: "definitely the right path... a great improvement... could
+  definitely be improved"; on VFO's items: they have many stats, ours few, "so we're definitely going to need an item
+  description"; their rarity colours are unusual ("legendary, I think it's blue... very creative").
+
 ## Index of the owner's pictures (docs/v9_record)
 
 | File | What it shows |
@@ -282,3 +287,5 @@ choppy"; "I run the Station, for my sins" made no sense.)
 | owner_962_5 | the lamp at 1,343 m (white, marked) and 1,905 m (blue); "Pressure x1.3" |
 | owner_962_6 | the Old One's card close: the "crumpled paper" board, the unclear coin buttons, orange |
 | owner_vfo_1-16 | Vampire's Fall: Origins from a new account: title, credits, creator, intro, village, dialogue, shop, item detail, inventory, fight, victory, quests |
+| owner_vfo_17-23 | VFO: a merchant's grid and item detail, a worn item's card (Superior Mythic), quests, the town HUD |
+| mine_ornament_* | Claude's first ornament sheet, its corners up close, and a card built from it |
