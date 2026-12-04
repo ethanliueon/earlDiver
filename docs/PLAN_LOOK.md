@@ -350,6 +350,13 @@ multiplayer and leaderboards (parked).
   one corner so a coin goes a little square there. The wedge notches looked coded: out. Plan with him before any
   further mock-up.
 
+- **What The Wolf actually does** (enlarged from the owner's screenshot): nothing sticks out. The edge itself is cut:
+  the attack button's outline dips inward in small rounded nicks at its sides and foot; the joystick's outline steps in
+  with four wide, shallow, rounded bites at the diagonals, like a stamp or a cog. One continuous outline, the cut part
+  of the shape, never a mark drawn on top. Proposal for ours: the same, every coin's own silhouette cut (small nicks on
+  the small coins, wider shallow bites on the net button and the joystick), the rim following the cut; positions, sizes,
+  icons and rims otherwise unchanged; the camera switch plain.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
