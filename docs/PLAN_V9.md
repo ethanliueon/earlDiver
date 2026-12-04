@@ -69,6 +69,8 @@ music; a leaderboard (multiplayer parked).
 
 ## Open decisions
 
-- Whether the cave's animal-for-cash trade and the Reliquary chests go (Claude: yes).
-- Whose face is on Station Stores (Kade, or a quartermaster without a portrait yet).
+- Decided: the cave's animal-for-cash trade and the Reliquary tab go (owner agreed). The Reliquary is already empty:
+  no chest is stocked there any more (chests.js chestsOf('oldone') finds none).
+- Station Stores' face: the Station's lead, Victor Kade ("I run the Station, for my sins.", story.js o_station).
+  To confirm with the owner.
 - Whether the controls move earlier in the order (they are on screen all the time).
