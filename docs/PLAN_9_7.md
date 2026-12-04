@@ -308,6 +308,23 @@ replies turn red too (VFO's are all red; ours are grey with red only for what ca
   bust. Open: what happens to Bayside when the bad ending takes Margaret; the tutorial's buying lesson moves to her.
 - **The owner designs the parchment** (water-damaged, as VFO's quest note).
 
+## 19. The dialogue: spoken in sentences, shown word by word (owner)
+
+- Owner: "you don't talk in sentences. You're talking periods, you're talking structures. It's not okay." Keep what is
+  said, redesign how it is said: real spoken sentences, maybe more lines and longer talks. (The 8.3 voice rules in
+  docs/ORIGINS_VOICE.md, "Margaret full stops", "commas are not a cure for short sentences", "a line with a turn in it
+  is two plates", made every plate one clipped statement: those rules are to be rewritten first.) Open: whether this
+  replaces the owner's own rewrite (V9_RECORD section 12).
+- **How a line appears** (owner: "make it appear word by word, as a natural person would say it... a bit faster... not
+  letter after letter at the same speed... like another person is voice typing to you"):
+  - word by word, each word fading in quickly (about 60 ms), never letter by letter;
+  - a pace a little faster than speech, about 4 to 5 words a second, a long word taking a little longer than a short;
+  - the rhythm of speech: a short pause after a comma, a longer one at a full stop, longer still at "..." or a dash;
+  - each person at their own pace (Dave quick, Margaret even, Parker slow): voice through rhythm;
+  - a tap shows the rest of the line at once; the next tap goes on;
+  - only for spoken lines (the talk plate, lines said beside people in the world); what is written (notes, parchment,
+    cards) appears whole.
+
 ---
 
 ## Order (once the owner says go)

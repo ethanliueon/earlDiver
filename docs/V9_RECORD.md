@@ -246,6 +246,10 @@ choppy"; "I run the Station, for my sins" made no sense.)
   detailed and intentional and ornamented. There's not one pixel that doesn't look intentional and part of something
   greater. Now, we can't really do this, but I'd like to hear your thoughts."
 
+- **Dialogue** (owner): the lines are not spoken sentences ("you're talking periods, you're talking structures");
+  redesign how they are said, maybe longer; and lines appear word by word at a natural pace, a bit faster than speech,
+  "like another person is voice typing to you", never letter by letter at one speed. Spec in docs/PLAN_9_7.md s. 19.
+
 ## Index of the owner's pictures (docs/v9_record)
 
 | File | What it shows |
