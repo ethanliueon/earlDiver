@@ -25,8 +25,10 @@ each built, tested at 844 x 390 and 667 x 375, shown and pushed before the next.
    deep blue-black; the name plate grows with the name; the reply plates hang lower; edges repeat rather than stretch;
    room at the screen's foot; the danger plate for red replies. Alegreya SC on every word in the game, every screen
    checked for text that no longer fits.
-2. **The Station's docking collar**, painted from real photographs (an escape trunk, a rescue sub's mating hatch, the
-   Aquarius base's entrance), its lamp a caged lamp head.
+2. **The Station's docking collar** (owner: no one knows what one looks like; it must look solid and three-dimensional,
+   in perspective, intentional, never flat shapes; references: the Aquarius habitat on its deck with a dome hut, and a
+   habitat inside a tube frame on legs). Read from them: short and heavy, built of parts (a flanged trunk, a ring of
+   bolts, a hatch seen at an angle), a tube frame or brackets around it, growth and rust. Its lamp a caged lamp head.
 3. **The radar**: the same radar, its rim in the warm grey metal with engraved ticks, its lines a dull green, its face a
    little see-through; the thing's red dot unchanged.
 4. **The audit**, changing nothing: every screen looked at, every inconsistency listed with a screenshot, ranked by
