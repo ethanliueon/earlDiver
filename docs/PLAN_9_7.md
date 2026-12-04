@@ -266,6 +266,19 @@ Decided by the owner:
 Open: empty slots with an engraved ghost of what goes in them (replaces "a bare socket"); whether ordinary talk
 replies turn red too (VFO's are all red; ours are grey with red only for what cannot be taken back).
 
+## 16. Type, one menu, the stick (owner, from VFO)
+
+- Owner: VFO "seems most of their UI is in one font size"; "they organize their entire thing (inventory, shop, quests)
+  in a specific box... and the UI really only touches one part of it"; "they don't have a defined joystick but one that
+  shows up where your hand goes (even on the right side of the screen) but with obvious dead zones where you are
+  clicking things."
+- Found: VFO uses about three sizes (titles, everything else, small captions) and a plain sans for long dialogue. Our
+  CSS alone has 39 different pixel sizes, before the canvas's own.
+- Proposals for the owner to choose: a type scale of three sizes (plus the depth figure); one book for everything that
+  is not play (bag, journal, Log, chart, shop, events, settings as its tabs, opened from the portrait), so the left
+  column goes and the HUD keeps only the plate, the depth and radar, and the two thumbs' places; the stick invisible
+  until a thumb lands (now it waits under the portrait), on the left half, with the HUD's places as plain dead zones.
+
 ---
 
 ## Order (once the owner says go)
