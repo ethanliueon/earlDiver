@@ -29,7 +29,7 @@ import { ABOUT } from '../data/species_about.js';
 import { xEyes } from './gallery.js';
 import { usualDepth } from './fauna.js';
 import { RESOURCES, BOAT , yardX } from './world.js';
-import { TRAPS, hullCap } from './economy.js';
+import { TRAPS, hullCap, ownedHull } from './economy.js';
 import { toolIcon } from './tools_draw.js';
 import { livesOnBottom, isSessile, specimenValue, deepPremium, conditionName, rarityOf, rarityStars, rarityCls, rarityCol } from './specimens.js';
  // (animals that can't be captured show no rarity)
@@ -372,6 +372,7 @@ export class UI {
         h.onBuy(arg); // (4.11.0) the hatch holds two beginner nets and an advanced one: nothing is replaced
       }
       else if (act === 'buy' && b.classList.contains('pay-tag')) { const nm = (b.closest('.yd-refit, .yd-card, .yd-info') || b).querySelector('b, h4, h3'); this.confirm(`Buy ${nm ? nm.textContent.replace(/^No\. \d+(of \d+)?\s*/, '').trim() : 'it'}?`, money(h.costOf(arg), false), 'Buy', 'Cancel', () => { h.onBuyNow(arg); this.renderWorkshop(); }); } // (4.16.4) the sub page's price tags ask first
+      else if (act === 'subpick') h.onSubPick && h.onSubPick(+arg); // (9.5.1)
       else if (act === 'buy') h.onBuy(arg);
       else if (act === 'sellall') { const sale = h.onSellAll(); if (sale) this.showLedger(sale); }
       else if (act === 'tobasket') { (this.sellPick || (this.sellPick = new Set())).add(arg); }
@@ -2273,6 +2274,9 @@ export class UI {
       this.confirm('Full screen', 'Tap the Share button, then Add to Home Screen. Opened from there, the game plays full screen and sideways, with no browser bars.', 'OK', 'Close', () => {});
     });
   }
+  // (9.5.1) a tap on the next sub at the yard: its own page (figures and Buy), or, its plans not found, the yard's row of
+  // all the subs, where it stands as ??? with where it is to be discovered
+  openYardSub(k, known) { this.openShop('sub', ['sub']); this.ydSub = known ? k : null; this.ydAll = !known; this.renderWorkshop(); }
   setPaused(p) { $('pause').hidden = !p; if (p) this.renderProfile(); }
   // (7.10.0, owner) the profile page, on the pause: the diver in a porthole, the name as its title, the rank, the level and
   // the experience to the next; Customise opens the creator on this diver (the look free; the name free once, then pearls)
@@ -2571,17 +2575,18 @@ export class UI {
           ${RULER.map(([id, dd]) => `<img class="ru-fish${dd <= S.rated ? ' in' : ''}" src="${pic(id)}" style="top:${Y(dd)}" alt="">`).join('')}</div>`; };
       // the refits drawn as parts, in ink, like a page of a parts catalogue
       
+      const own = ownedHull(P); // (9.5.1) the best he owns; hl is the one in the water
       const statusOf = (k) => {
         if (k === hl && !sub.imploded) return '';
-        if (k < hl) return '<span class="yd-tag past">Had it</span>';
-        if (k === hl + 1 && k <= cap) return `<button class="pay-tag" data-act="buy" data-arg="up:tHull" ${can(SUBS[k].price) ? '' : 'disabled'} title="Buy it">${money(SUBS[k].price, false)}</button>`;
+        if (k <= own) return `<button class="pay-tag" data-act="subpick" data-arg="${k}" title="Put her in the water">Use</button>`; /* (9.5.1, owner) switch to a sub he owns */
+        if (k === own + 1 && k <= cap) return `<button class="pay-tag" data-act="buy" data-arg="up:tHull" ${can(SUBS[k].price) ? '' : 'disabled'} title="Buy it">${money(SUBS[k].price, false)}</button>`;
         return '';
       };
-      const open = this.ydSub != null && this.ydSub <= Math.min(hl + 1, cap) ? this.ydSub : null;
+      const open = this.ydSub != null && this.ydSub <= Math.min(own + 1, cap) ? this.ydSub : null;
       if (open != null) { // one sub, large: its picture, its sheet, a word about it
         const S = SUBS[open];
-        html += `<div class="yd-top"><h3><small>No. ${open + 1} of ${SUBS.length}</small>${S.name}</h3><button class="yd-tab" data-yd="all">← All submersibles</button></div>
-          <div class="yd-hero"><div class="yd-portcol"><div class="yd-port"><canvas class="yd-pic big" data-hull="${open}"></canvas></div>${ruler(S)}</div><div class="yd-info"><p class="yd-about">${SUB_ABOUT[open]}</p>${sheet(S, open, open === hl ? null : S0, open === hl && !sub.imploded ? 'IN SERVICE' : '', true)}<div class="yd-foot">${statusOf(open)}</div></div></div>`;
+        html += `<div class="yd-top"><h3><small>No. ${open + 1} of ${SUBS.length}</small>${S.name}</h3><span class="yd-act">${statusOf(open)}</span><button class="yd-tab" data-yd="all">← All submersibles</button></div>
+          <div class="yd-hero"><div class="yd-portcol"><div class="yd-port"><canvas class="yd-pic big" data-hull="${open}"></canvas></div>${ruler(S)}</div><div class="yd-info"><p class="yd-about">${SUB_ABOUT[open]}</p>${sheet(S, open, open === hl ? null : S0, open === hl && !sub.imploded ? 'IN SERVICE' : '', true)}</div></div>`; /* (9.5.1) its Buy or Use stands in the top bar, always in view (it sat below the fold) */
       } else if (this.ydAll) {
         html += `<div class="yd-allwrap"><div class="yd-top"><h3 class="yd-stencil">All submersibles</h3><button class="yd-tab" data-yd="back">← Back to your sub</button></div><div class="yd-grid">`;
         // (4.15.12) all eight: the ones whose plans are still to be found as black shapes, ??? for a name, where to
@@ -2594,7 +2599,7 @@ export class UI {
             html += `<div class="yd-card unknown"><div class="yd-photo"><canvas class="yd-pic" data-hull="${k}" data-shadow="1"></canvas></div><h4><small>No. ${k + 1}</small>???</h4><p class="yd-disc">To be discovered at ${where}</p><div class="yd-locked">${sheet(S, k, S0)}<div class="yd-lock">${lockSvg}</div></div></div>`;
             continue;
           }
-          const foot = k > hl + 1 ? `<span class="yd-tag lock">${money(S.price, false)}, buy No. ${hl + 2} first</span>` : statusOf(k);
+          const foot = k > own + 1 ? `<span class="yd-tag lock">${money(S.price, false)}, buy No. ${own + 2} first</span>` : statusOf(k);
           html += `<div class="yd-card${k === hl ? ' cur' : ''}" data-yd="sub:${k}" title="See the ${esc(S.name)}"><div class="yd-photo"><canvas class="yd-pic" data-hull="${k}"></canvas></div><h4><small>No. ${k + 1}</small>${S.name}</h4>${sheet(S, k, k === hl ? null : S0, k === hl && !sub.imploded ? 'IN SERVICE' : '')}<div class="yd-foot">${foot}</div></div>`;
         }
         html += '</div></div>';

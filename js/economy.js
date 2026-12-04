@@ -276,8 +276,11 @@ export const tlv = (P, t) => {
   if (!P.tlv) { migrateTracks(P); P.tlvV = 2; } else if (P.tlvV !== 2) rescaleTracks(P);
   // (4.13.0) chambers split off the rating (bought in the chamber room), and the engine in fifty steps: an old save keeps what it had
   if (P.tlvCh !== 1) { P.tlvCh = 1; if (P.tlv.tPress == null) P.tlv.tPress = P.tlv.tChambers || 0; P.tlv.tEngine = Math.min(50, (P.tlv.tEngine || 0) * 10); }
-  return Math.min(P.tlv[t] || 0, TRACKS[t].max);
+  const raw = Math.min(P.tlv[t] || 0, TRACKS[t].max);
+  return t === 'tHull' && P.subPick != null ? Math.min(P.subPick, raw) : raw; // (9.5.1, owner: "players can switch back to subs they already own in the Shipyard's interaction menu") the sub in the water, of those he owns
 };
+// (9.5.1) the best hull he owns, whichever he has out
+export const ownedHull = (P) => { tlv(P, 'tHull'); return Math.min((P.tlv && P.tlv.tHull) || 0, TRACKS.tHull.max); };
 // (3.0.0) the diver's, the tools' and the buyers' upgrades are scrapped (the gear is the upgrade): their levels
 // count as nothing, even on an old save. The sub's yard (hull, engine, chambers, tanks, rack) and the claw stay.
 const SCRAPPED = new Set(['Diver', 'Buyers', 'Net', 'Slurp gun', 'Tag gun', 'Camera']);

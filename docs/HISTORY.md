@@ -1943,3 +1943,9 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - The three sites sat in cream, grey and khaki gradient bezels. One baked terminal housing now (worn steel, recessed lip,
   screws, a dull amber lamp in its foot). Faces: Margaret (owner), Finn (owner) with an empty frame after finnGone
   (agreed: the store still sells), Dave's own drawing. The Station's stamp first sat behind the pictures (lifted).
+
+## 9.5.1: the shipyard as a place
+- Owner (call): no website for the yard, plain Buy, the next sub hanging at the yard on its winch line, switching back
+  to owned subs at the yard. A nine-metre hull cannot hang from the barge's small jib, so it rides alongside on the
+  line. "Had it" became Use (economy tlv('tHull') honours P.subPick; buying always follows the best owned hull). The sub
+  page's Buy sat below the fold: moved into its top bar.

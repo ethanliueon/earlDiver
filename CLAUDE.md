@@ -289,7 +289,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   tools/bake_whalefall.cjs): weathered bone, worms, mats, small life for scale, enriched ooze round it; lying on the plain;
   spine sloping from the shoulders, ribs and spines tapering and leaning back, the tail on the ooze; no glow.
 - **The boat and home**: the Margaret; sales at the Sell door by the stern; the sub's things bought at the shipyard barge
-  off the bow; the cabin. East, the coconut island (wading ashore; "Area available in a future update" past the palm);
+  off the bow; the cabin. **The yard is a place** (9.5.1, owner): the next sub he can buy rides beside the barge on the
+  derrick's winch line (render.js yardNext; under a grey tarpaulin while its plans are not found); tapped, its page with
+  its figures and Buy, or the row of all subs with "???" and where it is to be discovered. Every sub he has owned has
+  **Use** on its page (economy.js `P.subPick`, ownedHull): he can take an older one out again; buying goes on from the
+  best he owns. A sub page's Buy or Use stands in its top bar. East, the coconut island (wading ashore; "Area available in a future update" past the palm);
   west, the cliff. A sub left deep can implode empty (lost, back in its cradle once he surfaces).
 - **The Margaret stays at her mooring** (8.11.0, owner: dying wakes him aboard, so a death far out costs the way back,
   "a good risk"): no helm, no sailing (the wheel is the wheelhouse's furniture). **Travel** (js/travel.js) replaces

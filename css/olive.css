@@ -2627,3 +2627,7 @@ html body #catalog .dv-count { display: inline-block; padding: 2px 5px; backgrou
 /* the Station's issue stamp on its new stock: a requisition's rubber stamp in faded blue-grey ink (never red: red is danger) */
 html body #catalog.th-station .cat-card { position: relative; }
 html body #catalog.th-station .cat-card::after { content: 'Released'; position: absolute; z-index: 2; right: 10px; top: 10px; padding: 2px 7px; border: 2px solid rgba(48, 74, 96, 0.55); color: rgba(48, 74, 96, 0.6); font: 700 12px "Alegreya SC", sans-serif; letter-spacing: 0.18em; text-transform: uppercase; transform: rotate(-9deg); pointer-events: none; mix-blend-mode: multiply; }
+
+/* (9.5.1) a sub's own page: its Buy or Use in the top bar beside All submersibles, never below the fold */
+html body #workshop .yd-top .yd-act { margin-left: auto; margin-right: 12px; display: flex; align-items: center; }
+html body #workshop .yd-top .yd-act:empty { display: none; }

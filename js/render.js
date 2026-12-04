@@ -29,7 +29,7 @@ const NO_A3D = typeof location !== 'undefined' && /[?&]noa3d/.test(location.sear
 const SIMPLE_SMALL = false; // (4.3.7) small animals as generic shapes (off: each is drawn as itself)
 import { drawPrompt, HUDF } from './fittings.js'; // (4.3.2) the tutorial's prompt beside the fish
 import { Wake } from './trail.js';
-import { TRAPS, lv, statValue } from './economy.js';
+import { TRAPS, lv, statValue, hullCap, ownedHull, SUBS } from './economy.js';
 import { armPose } from './arm.js';
 import { SPECIES_BY_ID } from './species.js';
 import { LEGENDARY } from './specimens.js';
@@ -913,7 +913,8 @@ export class Renderer {
     const night = g.day && g.day.light < 0.3;
     // (7.6.23, owner) the shipyard barge off the Margaret's bow, a picture painted once (barge_draw.js), riding the swell
     { const bx = yardX(); if (bx > x0 - 12 && bx < x1 + 12) { const B = BARGE, pic = bargePicture(!!night, this.steadyPpm(ppm)), sc = ppm / Math.max(12, Math.round(this.steadyPpm(ppm) * 4) / 4), bob = Math.sin(t * 0.9) * 0.05, roll = Math.sin(t * 0.7 + 1) * 0.008;
-        { /* (7.34.1, owner) always at its exact place: snapped to whole pixels whenever the camera stood still, it jumped half a pixel as the camera started and stopped, and its slow bob moved in one-pixel steps */ ctx.save(); ctx.translate(S(bx), Sy(bob)); ctx.rotate(roll); ctx.drawImage(pic, -7 * ppm, -B.WL * ppm, pic.width * sc, pic.height * sc); /* (7.6.64) scaled from the held picture while the camera zooms */ ctx.restore(); } } }
+        { /* (7.34.1, owner) always at its exact place: snapped to whole pixels whenever the camera stood still, it jumped half a pixel as the camera started and stopped, and its slow bob moved in one-pixel steps */ ctx.save(); ctx.translate(S(bx), Sy(bob)); ctx.rotate(roll); ctx.drawImage(pic, -7 * ppm, -B.WL * ppm, pic.width * sc, pic.height * sc); /* (7.6.64) scaled from the held picture while the camera zooms */ ctx.restore(); }
+        this.yardNext(g, bx, bob, S, Sy, ppm, t); } }
     // (8.11.0, owner: "literally just move that buoy to where the limit is") one buoy only: the Margaret's own B-01, which
     // stands at the marker line of whatever west the story has not opened yet, and back at the mooring once it all is.
     // The other sail buoys went with sailing (travel points are living light on the water, js/travel.js)
@@ -2839,6 +2840,29 @@ export class Renderer {
     if (!holder.tp) holder.tp = ctx.createPattern(holder.tc, 'repeat');
     holder.tp.setTransform(new DOMMatrix([1, 0, 0, 1, Math.round(((ox % n) + n) % n), Math.round(((oy % n) + n) % n)]));
     return holder.tp;
+  }
+
+  // (9.5.1, owner: "the next sub hangs at the yard on its own winch line; tapped, a card with its figures and Buy, or
+  // To be discovered with a question mark if its area is not reached"; docs/V9_RECORD.md section 9) the next sub he can
+  // buy rides beside the barge, low in the water, on a line from the yard's derrick (a nine-metre hull is far too big
+  // for the barge's little jib to lift). Its plans not found yet: it lies under a grey tarpaulin, its shape only. Its
+  // place on the screen is kept for a tap (main.js)
+  yardNext(g, bx, bob, S, Sy, ppm, t) {
+    this.yardHit = null; const P = g.profile; if (!P || g.aboard === 'cabin') return;
+    const k = ownedHull(P) + 1; if (k >= SUBS.length) return;
+    const known = k <= hullCap(P), cx = bx - 11.5, cy = 0.55 + Math.sin(t * 0.8 + 2) * 0.06, tilt = Math.sin(t * 0.6) * 0.012;
+    const Lp = 9 * ppm, look = subLook({ ...P, subPick: null, tlv: { ...(P.tlv || {}), tHull: k } });
+    const ctx = this.ctx, hx = S(bx - 2.8), hy = Sy(bob - 2.63), ex = S(cx - 0.4), ey = Sy(cy - 1.55);
+    // the winch line: from the derrick's hook down and out to the lifting eye on her back, sagging a little
+    ctx.save(); ctx.strokeStyle = 'rgba(28,28,24,0.85)'; ctx.lineWidth = Math.max(1, 0.035 * ppm); ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo((hx + ex) / 2, Math.max(hy, ey) + 0.3 * ppm, ex, ey); ctx.stroke(); ctx.restore();
+    const C = this.yardC || (this.yardC = document.createElement('canvas')), w = Math.ceil(Lp * 1.3), h = Math.ceil(Lp * 0.75);
+    if (C.width !== w || C.height !== h || this.yardKey !== k + ':' + known + ':' + Math.round(ppm)) {
+      C.width = w; C.height = h; const q = C.getContext('2d'); q.translate(w / 2, h * 0.55); drawSub(q, Lp, 0, 0, false, null, look);
+      if (!known) { q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; const tg = q.createLinearGradient(0, 0, 0, h); tg.addColorStop(0, 'rgba(118,120,114,0.78)'); tg.addColorStop(0.6, 'rgba(78,80,76,0.8)'); tg.addColorStop(1, 'rgba(46,48,46,0.85)'); q.fillStyle = tg; q.fillRect(0, 0, w, h); // a grey tarpaulin over all of her: lit on top, in shade below, her form still showing through it
+        q.globalCompositeOperation = 'source-atop'; q.strokeStyle = 'rgba(26,26,24,0.55)'; q.lineWidth = Math.max(1, Lp * 0.006); for (let i = 0; i < 9; i++) { q.beginPath(); q.moveTo(w * (0.1 + i * 0.1), 0); q.quadraticCurveTo(w * (0.12 + i * 0.1), h * 0.5, w * (0.08 + i * 0.1), h); q.stroke(); } } // its folds and lashings
+      this.yardKey = k + ':' + known + ':' + Math.round(ppm); }
+    ctx.save(); ctx.translate(S(cx), Sy(cy)); ctx.rotate(tilt); ctx.drawImage(C, -w / 2, -h * 0.55); ctx.restore();
+    this.yardHit = { cx, cy: cy - 0.5, hw: 4.6, hh: 1.9, k, known }; // in metres
   }
 
   drawFar(g, S, Sy, dayEff) {

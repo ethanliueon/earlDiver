@@ -62,7 +62,7 @@ import { HAZARD, DEFENSIVE, TERRITORIAL, GENTLE, touchR } from './temper.js'; //
 import { addXp, catchXp, photoXp, questXp, sellXp, DEPTH_XP, xpNeed, MAX_LEVEL } from './levels.js'; // (7.9.14)
 import { calState, calClaimed, calWeek, giftPearls, syncServerTime } from './store.js';
 syncServerTime(); setInterval(syncServerTime, 10 * 60e3); /* (7.4.26) the daily gift's clock */
-import { hullCap } from './economy.js';
+import { hullCap, ownedHull } from './economy.js';
 import { loadBest, TRACKS, tlv, GEAR, lv, statValue, upgradeCost, owns, gear, coinsFor, upgradeCoins, WARES } from './economy.js';
 import { SUB_ADDONS, SUPPLIES, supplyMax, GOODS, PATCH_PRICE, HOSPITAL_SHARE, hospitalCap, replacementPrice, SUBS, rollCrush, crushMean, newProfile, loadProfile, saveProfile, marketTick, priceOf, sell, spend, money } from './economy.js';
 import { updateHunters, directEncounters, AGGRO } from './hunters.js';
@@ -284,6 +284,7 @@ const ui = new UI({
   getGame: () => g,
   onQuit: () => die('Ended the dive', 'quit'),
   onBuy: (k) => guardBuy(costOf(k), () => buy(k)),
+  onSubPick: (k) => { const P = profile; if (!P || !g || k < 0 || k > ownedHull(P)) return; P.subPick = k === ownedHull(P) ? null : k; if (g.sub) applySub(g.sub, P); saveProfile(P); ui.renderWorkshop && ui.renderWorkshop(); hud.toast(`The ${SUBS[k].name} is in the water`); }, // (9.5.1) switching to a sub he owns, at the yard
   onClaim: () => claimGift(), // (6.4.0) the daily gift
   onBuyNow: (k) => { guardBuy.ok = true; try { return buy(k); } finally { guardBuy.ok = false; ui.refreshOpen(); } }, // (4.16.4) already confirmed by its own prompt
   costOf: (k) => costOf(k),
@@ -1188,10 +1189,11 @@ function buy(kind) {
     // one more step on a track: every stat it covers improves together
     const id = kind.slice(3), T = TRACKS[id];
     const cc = T ? upgradeCoins(P, id) : 0;
-    if (T && (!T.needs || owns(P, T.needs)) && lv(P, id) < T.max && (id !== 'tHull' || lv(P, id) < hullCap(P)) && (P.coins || 0) >= cc && spend(P, upgradeCost(P, id))) {
+    const cur = id === 'tHull' ? ownedHull(P) : lv(P, id); /* (9.5.1) a new hull is the next after the best he owns, whichever is in the water */
+    if (T && (!T.needs || owns(P, T.needs)) && cur < T.max && (id !== 'tHull' || cur < hullCap(P)) && (P.coins || 0) >= cc && spend(P, upgradeCost(P, id))) {
       P.coins = (P.coins || 0) - cc;
       const mk0 = markOf(statValue(P, 'depth'));
-      tlv(P, id); P.tlv = Object.assign({}, P.tlv, { [id]: lv(P, id) + 1 }); ok = true;
+      tlv(P, id); P.tlv = Object.assign({}, P.tlv, { [id]: cur + 1 }); if (id === 'tHull') P.subPick = null; ok = true; // (9.5.1) the new one goes in the water
       const mk1 = markOf(statValue(P, 'depth'));
       if (mk1 > mk0) {
         hud.toast(`New sub: ${SUBS[lv(P, 'depth')].name} · ${SUBS[lv(P, 'depth')].rated.toLocaleString()} m`, 'big');
@@ -1981,6 +1983,9 @@ function tapSign(x, y) {
   return false;
 }
 function tapFish(x, y) {
+  if (g && g.mode === 'play' && !g.kill && renderer.cam && renderer.yardHit && !g.aboard) { // (9.5.1) the next sub on the yard's winch line: its page at the yard
+    const cm = renderer.cam, kk = innerWidth / renderer.c.width, wx = cm.x + (x / kk - renderer.c.width / 2) / cm.ppm, wy = cm.y + (y / kk - renderer.c.height / 2) / cm.ppm, Y = renderer.yardHit;
+    if (Math.abs(wx - Y.cx) < Y.hw && Math.abs(wy - Y.cy) < Y.hh) { ui.openYardSub && ui.openYardSub(Y.k, Y.known); return true; } }
   if (!g || g.mode !== 'play' || g.aboard || !g.fauna || !renderer.cam || g.kill) return false;
   const e = g.earl, cm = renderer.cam, kk = innerWidth / renderer.c.width, M = e.inSub ? g.sub : e, reach = e.inSub ? 34 : 24; /* (7.7.2, owner) any fish he can see near him, not only one at arm's length (was 3.5 m); (8.0.0, owner: "tapping fish does nothing") any fish on the screen that can be seen: the lamp shows them to 21 m and the reach was 9 */
   const sx = (wx) => ((wx - cm.x) * cm.ppm + renderer.c.width / 2) * kk, sy = (wy) => ((wy - cm.y) * cm.ppm + renderer.c.height / 2) * kk, fing = 34 * (window.__fingerK || 1);
