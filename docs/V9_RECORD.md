@@ -241,6 +241,11 @@ choppy"; "I run the Station, for my sins" made no sense.)
   your opinion, give me your thoughts and then ask me which one I would prefer. Give me alternative options." He offered
   Vampire's Fall: Origins screenshots of its UI.
 
+- **Vampire's Fall: Origins, the owner's screenshots of a new account** (owner_vfo_1-16: title, credits, creator,
+  intro, village, dialogue, shop, item detail, inventory, fight, victory, quests). Owner: "everywhere has polish and is
+  detailed and intentional and ornamented. There's not one pixel that doesn't look intentional and part of something
+  greater. Now, we can't really do this, but I'd like to hear your thoughts."
+
 ## Index of the owner's pictures (docs/v9_record)
 
 | File | What it shows |
@@ -272,4 +277,4 @@ choppy"; "I run the Station, for my sins" made no sense.)
 | owner_962_4 | Station Stores: the tilted "Released" stamps |
 | owner_962_5 | the lamp at 1,343 m (white, marked) and 1,905 m (blue); "Pressure x1.3" |
 | owner_962_6 | the Old One's card close: the "crumpled paper" board, the unclear coin buttons, orange |
-
+| owner_vfo_1-16 | Vampire's Fall: Origins from a new account: title, credits, creator, intro, village, dialogue, shop, item detail, inventory, fight, victory, quests |
