@@ -593,52 +593,56 @@ const TINT_LIP = { common: 'rgba(201,205,196,0.35)', uncommon: 'rgba(110,170,112
 // its edge at its sides, machined, not drawn: the edge folds straight in, runs deep, turns round a small rounded floor
 // and comes back; the cut goes through (the water shows in it); the rim's dark band runs down both walls, the wall facing
 // the light (upper left) catches a hairline of it. Sized with the coin, so a bigger coin's slots are bigger and deeper.
+// (9.2.1, owner: "the rim's lining should literally draw the line... you're literally reshaping the rim... we're changing
+// the design of the coin"; "bake it into a PNG") the slotted coins are shaped, not cut: tools/bake_coinrim.py bakes one
+// outline (a disc whose edge folds in at 12, 3, 6 and 9 o'clock in four thin fangs) and the coin's rim built from it, so
+// the dark band and its lining run down into each notch and back out as one edge. A coin is painted as before, then shaped
+// by the mask, its rim and lining laid on from the baked pictures, its shadow put under it from the same shape.
+// (An 9.0.0-9.1.1 slot was cut out of the finished coin and traced over: it read as lines drawn on, and its cut left two
+// stubs of the coin's shadow standing by the mouth.)
+const RIM = {}, RIM_N = 1024, RIM_R = 352, RIM_RO = 1.0425;
+for (const n of ['mask', 'band', 'line_full', 'line_top', 'shadow']) { const im = new Image(); im.src = `assets/ui/coin/${n}.png`; RIM[n] = im; }
+export const rimReady = () => Object.values(RIM).every((im) => im.complete && im.naturalWidth);
+const rimDraw = (x, n, R) => { const k = R / RIM_R * RIM_N; x.drawImage(RIM[n], -k / 2, -k / 2, k, k); };
+const TINTED = new Map();
+function rimLine(x, n, R, col) { // a lining in a colour
+  const k = R / RIM_R * RIM_N, sz = Math.max(2, Math.ceil(k)), key = `${n}|${sz}|${col}`; let c = TINTED.get(key);
+  if (!c) { c = document.createElement('canvas'); c.width = c.height = sz; const q = c.getContext('2d'); q.drawImage(RIM[n], 0, 0, sz, sz); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, sz, sz); TINTED.set(key, c); if (TINTED.size > 200) TINTED.delete(TINTED.keys().next().value); }
+  x.drawImage(c, -k / 2, -k / 2, k, k);
+}
+// on a canvas centred on the coin: shape what is drawn (destination-in), lay the rim and lining on, put the shadow under
+export function shapeCoin(x, R) { x.save(); x.globalCompositeOperation = 'destination-in'; rimDraw(x, 'mask', R); x.restore(); }
+export function coinRim(x, R, line = null, lineCol = null, tintCol = null) { rimDraw(x, 'band', R); if (line) rimLine(x, line, R, lineCol); if (tintCol) rimLine(x, 'line_full', R, tintCol); }
+export function coinShadow(x, R, a = 0.32, dy = 0.08) { x.save(); x.globalCompositeOperation = 'destination-over'; x.globalAlpha = a; x.translate(0, R * dy); rimDraw(x, 'shadow', R); x.restore(); }
+// the same notches as a vector path, only for clipping a thing drawn live over a shaped coin (the interact button's warm
+// line): in units of R, the mouth at the outline, the point at 0.78 R, as the bake
 const SLOT_A = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
-// (9.1.1, owner: "these aren't cutouts. These are literally lines... make one side slightly more slanted than the
-// other... like a fang... an actual cutout from the thing") each slot a fang cut clean through the coin: a thin, deep
-// notch whose leading wall runs nearly straight in and whose trailing wall comes in on a slant and bows, meeting it in
-// a small rounded point; its mouth's corners eased, never ruled. All four turn the same way round, as teeth on a ring.
-// In the coin's frame with the slot pointing along +x (y is round the rim).
-const slotGeo = (R) => ({ dep: R * 0.22, a0: Math.max(0.9, R * 0.026), a1: Math.max(2.2, R * 0.088) });
 function slotPath(x, R, a) {
-  const { dep, a0, a1 } = slotGeo(R), out = R * 1.25, m = R * 1.004, tip = R - dep, f = R * 0.018;
-  x.save(); x.rotate(a);
-  x.moveTo(out, -a0 - f); x.lineTo(m + f, -a0 - f);
-  x.quadraticCurveTo(m - f * 0.3, -a0 - f * 0.3, m - f, -a0);                                    // the mouth's corner, eased
-  x.quadraticCurveTo(R - dep * 0.5, -a0 * 0.55, tip + R * 0.014, -R * 0.004);                    // the leading wall, nearly straight in
-  x.quadraticCurveTo(tip - R * 0.006, R * 0.006, tip + R * 0.022, R * 0.016);                    // the point, small and round
-  x.quadraticCurveTo(R - dep * 0.52, a1 * 0.18, m - f * 1.6, a1);                                // the trailing wall: slanted, bowed in like a fang's curve
-  x.quadraticCurveTo(m - f * 0.2, a1 + f * 0.5, m + f, a1 + f * 0.6); x.lineTo(out, a1 + f * 0.6);
-  x.closePath(); x.restore();
+  const q = (cx, cy, px, py) => x.quadraticCurveTo(cx * R, cy * R, px * R, py * R), m = RIM_RO - 0.004, tip = 0.78, f = 0.018, A0 = 0.026, A1 = 0.088;
+  x.save(); x.rotate(a); x.moveTo(1.45 * R, (-A0 - f) * R); x.lineTo((m + f) * R, (-A0 - f) * R);
+  q(m - f * 0.3, -A0 - f * 0.3, m - f, -A0); q(tip + (m - tip) * 0.5, -A0 * 0.55, tip + 0.014, -0.004); q(tip - 0.006, 0.006, tip + 0.022, 0.016);
+  q(tip + (m - tip) * 0.48, A1 * 0.18, m - f * 1.6, A1); q(m - f * 0.2, A1 + f * 0.5, m + f, A1 + f * 0.6); x.lineTo(1.45 * R, (A1 + f * 0.6) * R); x.closePath(); x.restore();
 }
-// cut: through, so the water shows (on a coin's own canvas). The coin's own rim then folds in along the cut, as The
-// Wolf's outline does: the rim's dark band runs down both walls to the point, and its worn grey line follows inside it
-// (brighter on the wall turned to the light), so the edge reads as one continuous outline with a bite out of it, never as
-// a line drawn on top. Only the metal side is painted; the hole stays open.
-export function coinSlots(x, R, cut = true) {
-  if (cut) { x.save(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); for (const a of SLOT_A) slotPath(x, R, a); x.fill(); x.restore(); }
-  for (const a of SLOT_A) {
-    x.save(); x.beginPath(); x.arc(0, 0, R * 1.04, 0, TAU); x.clip();
-    x.beginPath(); x.rect(-R * 2, -R * 2, R * 4, R * 4); slotPath(x, R, a); x.clip('evenodd');
-    const lit = Math.max(0, Math.cos(a - Math.PI * 1.25));                                        // how far this slot's mouth faces the light (top left)
-    x.lineJoin = 'round'; x.beginPath(); slotPath(x, R, a);
-    x.strokeStyle = `rgba(176,170,156,${(0.22 + 0.22 * lit).toFixed(3)})`; x.lineWidth = R * 0.1; x.stroke(); // the rim's grey line, folded in
-    x.strokeStyle = '#15130f'; x.lineWidth = R * 0.056; x.stroke();                               // the rim's dark band, down both walls
-    x.restore();
-  }
-}
-// for a ring drawn straight onto the screen over a slotted coin (the interact button's bezel, an empty socket): what is
-// drawn inside it leaves the slots open. Call inside a save/restore; then coinSlots(ctx at the centre, R, false)
 export function slotClipOut(ctx, cx, cy, R) { ctx.beginPath(); ctx.rect(cx - R * 3, cy - R * 3, R * 6, R * 6); ctx.save(); ctx.translate(cx, cy); for (const a of SLOT_A) slotPath(ctx, R, a); ctx.restore(); ctx.clip('evenodd'); }
+// (9.2.1) a whole shaped coin piece made once and kept: paint(x) draws it round (0, 0) as a plain disc of radius R; it
+// comes back shaped, its rim and lining on, its shadow under it. For the interact button's bezel and the empty sockets
+const PIECES = new Map();
+export function shapedPiece(key, R, paint, { line = null, lineCol = null, shadow = 0.3 } = {}) {
+  const k = `${key}|${Math.round(R * 4)}|${rimReady() ? 1 : 0}`; let c = PIECES.get(k);
+  if (!c) { const pad = Math.ceil(R * 0.3) + 2, size = Math.ceil(R * 2 + pad * 2); c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'); x.translate(size / 2, size / 2);
+    paint(x); if (rimReady()) { shapeCoin(x, R); coinRim(x, R, line, lineCol); if (shadow) coinShadow(x, R, shadow, 0.06); }
+    c.half = size / 2; PIECES.set(k, c); if (PIECES.size > 80) PIECES.delete(PIECES.keys().next().value); }
+  return c;
+}
 export function drawCoin(ctx, cx, cy, r, kind, state = 'on', look = null, tint = null, slots = false) {
   const lk = look && typeof look === 'object' ? (look.id || JSON.stringify(look).slice(0, 40)) : String(look ?? '');
-  const key = `${kind}|${state}|${Math.round(r * 2)}|${lk}|${tint || ''}|${slots ? 's' : ''}`;
+  const shaped = slots && rimReady(), key = `${kind}|${state}|${Math.round(r * 2)}|${lk}|${tint || ''}|${shaped ? 's' : ''}`; /* (9.2.1) a slotted coin is shaped once its baked rim has loaded */
   let t = cache.get(key);
   if (!t) {
-    const R = Math.round(r * 2) / 2, pad = Math.ceil(R * 0.14) + 2, size = Math.ceil(R * 2 + pad * 2), c = document.createElement('canvas');
+    const R = Math.round(r * 2) / 2, pad = Math.ceil(R * (shaped ? 0.22 : 0.14)) + 2, size = Math.ceil(R * 2 + pad * 2), c = document.createElement('canvas');
     c.width = c.height = size; const x = c.getContext('2d'); x.translate(size / 2, size / 2);
-    // its shadow on the water
-    x.fillStyle = 'rgba(0,0,0,0.32)'; x.beginPath(); x.arc(0, R * 0.08, R * 1.03, 0, TAU); x.fill();
+    // its shadow on the water (a shaped coin's is put under it from its own shape, last)
+    if (!shaped) { x.fillStyle = 'rgba(0,0,0,0.32)'; x.beginPath(); x.arc(0, R * 0.08, R * 1.03, 0, TAU); x.fill(); }
     face(x, R, (tint && TINT[tint]) || HUE[kind] || [190, 20, 13], kind.length * 31 + 7);
     // a soft light behind the art
     const gl = x.createRadialGradient(0, 0, 0, 0, 0, R * 0.7); gl.addColorStop(0, 'rgba(230,236,220,0.13)'); gl.addColorStop(1, 'rgba(230,236,220,0)');
@@ -659,9 +663,9 @@ export function drawCoin(ctx, cx, cy, r, kind, state = 'on', look = null, tint =
     // (5.7.0) pressed: the face lights up and its colours deepen, as if a lamp came on behind it
     if (state === 'press') { x.save(); x.beginPath(); x.arc(0, 0, R * 0.95, 0, TAU); x.clip(); x.globalCompositeOperation = 'saturation'; x.globalAlpha = 0.35; x.fillStyle = 'hsl(40,100%,50%)'; x.fill(); x.globalCompositeOperation = 'screen'; x.globalAlpha = 1;
       const pg = x.createRadialGradient(0, 0, 0, 0, 0, R); pg.addColorStop(0, 'rgba(255,240,205,0.24)'); pg.addColorStop(0.7, 'rgba(255,230,180,0.08)'); pg.addColorStop(1, 'rgba(255,230,180,0.16)'); /* (5.10.8) softer */ x.fillStyle = pg; x.fillRect(-R, -R, R * 2, R * 2); x.restore(); }
-    lip(x, R, state === 'press' ? 'lit' : state);
-    if (tint && TINT_LIP[tint] && state !== 'off') { x.lineWidth = R * 0.03; x.strokeStyle = TINT_LIP[tint]; x.beginPath(); x.arc(0, 0, R * 0.955, 0, TAU); x.stroke(); }
-    if (slots) coinSlots(x, R);
+    if (shaped) { const lit = state === 'press' || state === 'lit'; shapeCoin(x, R); coinRim(x, R, lit ? 'line_full' : 'line_top', lit ? 'rgba(226,218,198,0.55)' : 'rgba(176,170,156,0.4)', tint && TINT_LIP[tint] && state !== 'off' ? TINT_LIP[tint] : null); coinShadow(x, R); }
+    else { lip(x, R, state === 'press' ? 'lit' : state);
+      if (tint && TINT_LIP[tint] && state !== 'off') { x.lineWidth = R * 0.03; x.strokeStyle = TINT_LIP[tint]; x.beginPath(); x.arc(0, 0, R * 0.955, 0, TAU); x.stroke(); } }
     t = { c, half: size / 2 }; cache.set(key, t); if (cache.size > 320) cache.delete(cache.keys().next().value);
   }
   if (state === 'press') { const k = 0.92, hh = t.half * k; ctx.drawImage(t.c, cx - hh, cy - hh + r * 0.05, hh * 2, hh * 2); return; } // (5.7.0) pressed in: smaller and a little lower

@@ -161,7 +161,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **HUD** (hud.js): the anglerfish plate top left (hud_plate.js, the owner's painting; portrait in the jaws lit by the
   lure, air above health with their figures, level in the tail, name on the jaw, money and pearls on the belly; marked,
   the fish turns red with a slow heartbeat and the watching eye sits under the tail) (7.10-7.13.4). Money on the HUD is
-  never wider than $999,999 ($1.07M after). The depth top right, the radar under it, pressure under that (7.10.10). The
+  never wider than $999,999 ($1.07M after). The depth top right (the big figure), the radar under it, pressure under that (7.10.10). **The radar** is the
+  owner's approved mock-up (9.2.1; docs/V9_RECORD.md section 6): a cliché scope with a wide dark warm-grey rim, bone ticks
+  every 15 degrees (the quarters long), four dark screws, near-black see-through glass, two dull-green rings and the cross,
+  no grid, a soft dull-green sweep; the thing's red dot unchanged (fittings.js radarRim). The
   banner sits centred in the gap between plate and depth and wraps rather than run under either (7.10.4). The left menu
   column starts folded and sits only just clear of the Dynamic Island (7.34.1). Lines about a thing are said beside it in
   the scene (main.js `say`), no line to their owner.
@@ -169,10 +172,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   and waits under the portrait (7.34.1). A finger on the right half turns the lamp relative to his body, by how far it
   moves, never snapping (7.34.1). The action arc bottom right: the big button is only the net or the camera (greyed
   aboard), the interact button (a brass porthole ring) does everything else and changes with where he is; three skill
-  buttons; the lamp coin above, and the glow switch beside it when worn gear glows. **Their shapes** (9.1.0, owner; reference
-  The Wolf): every action coin has four thin, deep slots machined into its edge at its sides (coins.js coinSlots: cut
-  through to the water, the rim's dark band down both walls, the wall facing the light lit), sized with the coin; the
-  camera switch and small chips stay plain; an empty skill slot is a bare socket. The joystick (css #stick) is a dark
+  buttons; the lamp coin above, and the glow switch beside it when worn gear glows. **Their shapes** (9.1.0-9.2.1, owner; reference
+  The Wolf's attack button): every action coin's own outline folds in at 12, 3, 6 and 9 o'clock in four thin fangs (one
+  wall nearly straight, the other slanted and bowed, a small round point), the net button's biggest. The coin is
+  **shaped, never cut**: tools/bake_coinrim.py bakes the outline and the rim built from it (assets/ui/coin: mask, band,
+  linings, shadow), so the dark band and its lining run into each notch and back out as one edge; coins.js shapeCoin,
+  coinRim, coinShadow, and shapedPiece for the interact button's bezel and the empty sockets. (A slot cut out of a
+  finished coin and traced over read as lines drawn on, and left stubs of the coin's shadow by its mouth.) The camera
+  switch and small chips stay plain; an empty skill slot is a bare socket. The joystick (css #stick) is a dark
   see-through disc in a worn warm-grey ring with four wide shallow bites at its diagonals, its knob a slim grey ring.
   Places and sizes never moved (owner: "the structure is right"). **Tapping an animal observes it**: any
   animal on the screen that can be seen (in daylight, in a lamp's light, or by its own light when near), at any depth (8.0.0). Every tappable thing has the same press

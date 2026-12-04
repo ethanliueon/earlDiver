@@ -6,7 +6,7 @@ import { uiUnit } from './settings.js';
 import { depthUnit } from './units.js';
 import { drawBagIcon, drawTankIcon, drawChamberIcon } from './coin_art.js';
 import { parsePrompt, dymo, radarRim, oliveNine, HUDF } from './fittings.js';
-import { drawCoin, drawTile, drawBang, coinSlots, slotClipOut } from './coins.js';
+import { drawCoin, drawTile, drawBang, slotClipOut, shapedPiece } from './coins.js';
 import { drawPlate, piece } from './hud_plate.js';
 import { abilityState, whyNot, cooldownLeft, minLeft, MIN_CD, fmtLeft, withSlot } from './abilities.js';
 import { drawNet3, drawCam3 } from './gear_art.js';
@@ -467,36 +467,38 @@ e.inSub ? [
     // something in reach a faint warm light shows round its rim, so a change is noticed without anything shouting
     const bezel = (x, y, r, warm, down) => { // (6.5.1) inside the coin's own edge (the same size as the others), worn gunmetal, not gold
       const R1 = r * 0.84, R2 = r * 1.0, Rm = (R1 + R2) / 2;
-      ctx.save(); if (down) ctx.translate(0, 1 * u); slotClipOut(ctx, x, y, r); /* (9.0.0) the coin's slots run through the bezel too */
-      const bg = ctx.createLinearGradient(x - R2, y - R2, x + R2 * 0.6, y + R2);
-      bg.addColorStop(0, '#77756c'); bg.addColorStop(0.45, '#46453f'); bg.addColorStop(1, '#22221e');
-      ctx.beginPath(); ctx.arc(x, y, R2, 0, TAU); ctx.arc(x, y, R1, 0, TAU, true); ctx.fillStyle = bg; ctx.fill('evenodd');
-      ctx.lineWidth = Math.max(1, 0.9 * u); ctx.strokeStyle = 'rgba(10,10,8,0.85)'; ctx.beginPath(); ctx.arc(x, y, R2, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, R1, 0, TAU); ctx.stroke();
-      // the knurling: fine ticks round the band, a faint bronze in the worn ones, lit from the top left
-      const n = 48; for (let i = 0; i < n; i++) { const a2 = i / n * TAU, c = Math.cos(a2), s2 = Math.sin(a2), lit = 0.5 - 0.5 * Math.cos(a2 + Math.PI * 0.75);
-        ctx.strokeStyle = i % 3 ? `rgba(14,14,12,${(0.3 + 0.3 * (1 - lit)).toFixed(3)})` : `rgba(140,116,80,${(0.1 + 0.18 * lit).toFixed(3)})`; ctx.lineWidth = Math.max(0.7, 0.7 * u);
-        ctx.beginPath(); ctx.moveTo(x + c * (R1 + 1 * u), y + s2 * (R1 + 1 * u)); ctx.lineTo(x + c * (R2 - 1 * u), y + s2 * (R2 - 1 * u)); ctx.stroke(); }
-      ctx.strokeStyle = 'rgba(220,214,196,0.22)'; ctx.lineWidth = Math.max(0.7, 0.7 * u); ctx.beginPath(); ctx.arc(x, y, R2 - 0.6 * u, Math.PI * 1.05, Math.PI * 1.7); ctx.stroke();
-      for (let i = 0; i < 4; i++) { const a2 = Math.PI / 4 + i * Math.PI / 2, rx = x + Math.cos(a2) * Rm, ry = y + Math.sin(a2) * Rm, rr = (R2 - R1) * 0.36;
-        const rg = ctx.createRadialGradient(rx - rr * 0.35, ry - rr * 0.35, rr * 0.1, rx, ry, rr); rg.addColorStop(0, '#b4b0a4'); rg.addColorStop(1, '#3a3934');
-        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(rx, ry, rr, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(10,10,8,0.7)'; ctx.lineWidth = Math.max(0.5, 0.5 * u); ctx.stroke(); }
+      // (9.2.1) the band, its knurling and rivets made once and shaped by the coin's own outline (coins.js shapedPiece): the
+      // notches run through it because the coin's edge folds in, not because anything is cut away afterwards
+      const pc = shapedPiece('bezel', r, (q) => {
+        const bg = q.createLinearGradient(-R2, -R2, R2 * 0.6, R2);
+        bg.addColorStop(0, '#77756c'); bg.addColorStop(0.45, '#46453f'); bg.addColorStop(1, '#22221e');
+        q.beginPath(); q.arc(0, 0, R2, 0, TAU); q.arc(0, 0, R1, 0, TAU, true); q.fillStyle = bg; q.fill('evenodd');
+        q.lineWidth = Math.max(1, 0.9 * u); q.strokeStyle = 'rgba(10,10,8,0.85)'; q.beginPath(); q.arc(0, 0, R1, 0, TAU); q.stroke();
+        // the knurling: fine ticks round the band, a faint bronze in the worn ones, lit from the top left
+        const n = 48; for (let i = 0; i < n; i++) { const a2 = i / n * TAU, c = Math.cos(a2), s2 = Math.sin(a2), lit = 0.5 - 0.5 * Math.cos(a2 + Math.PI * 0.75);
+          q.strokeStyle = i % 3 ? `rgba(14,14,12,${(0.3 + 0.3 * (1 - lit)).toFixed(3)})` : `rgba(140,116,80,${(0.1 + 0.18 * lit).toFixed(3)})`; q.lineWidth = Math.max(0.7, 0.7 * u);
+          q.beginPath(); q.moveTo(c * (R1 + 1 * u), s2 * (R1 + 1 * u)); q.lineTo(c * (R2 - 1 * u), s2 * (R2 - 1 * u)); q.stroke(); }
+        for (let i = 0; i < 4; i++) { const a2 = Math.PI / 4 + i * Math.PI / 2, rx = Math.cos(a2) * Rm, ry = Math.sin(a2) * Rm, rr = (R2 - R1) * 0.36;
+          const rg = q.createRadialGradient(rx - rr * 0.35, ry - rr * 0.35, rr * 0.1, rx, ry, rr); rg.addColorStop(0, '#b4b0a4'); rg.addColorStop(1, '#3a3934');
+          q.fillStyle = rg; q.beginPath(); q.arc(rx, ry, rr, 0, TAU); q.fill(); q.strokeStyle = 'rgba(10,10,8,0.7)'; q.lineWidth = Math.max(0.5, 0.5 * u); q.stroke(); }
+      }, { line: 'line_top', lineCol: 'rgba(220,214,196,0.3)', shadow: 0 });
+      const dy = down ? 1 * u : 0; ctx.drawImage(pc, x - pc.half, y + dy - pc.half);
       // something in reach: a thin warm line of light just inside the ring, breathing slowly (never a glow over the picture)
-      if (warm) { const q = 0.5 + 0.5 * Math.sin(g.time * 2.4); ctx.strokeStyle = `rgba(232,200,146,${(0.4 + 0.35 * q).toFixed(3)})`; ctx.lineWidth = Math.max(1.2, 1.5 * u); ctx.beginPath(); ctx.arc(x, y, R1 - 1.2 * u, 0, TAU); ctx.stroke(); }
-      ctx.restore(); ctx.save(); ctx.translate(x, y + (down ? 1 * u : 0)); coinSlots(ctx, r, false); ctx.restore();
+      if (warm) { ctx.save(); slotClipOut(ctx, x, y + dy, r); const q2 = 0.5 + 0.5 * Math.sin(g.time * 2.4); ctx.strokeStyle = `rgba(232,200,146,${(0.4 + 0.35 * q2).toFixed(3)})`; ctx.lineWidth = Math.max(1.2, 1.5 * u); ctx.beginPath(); ctx.arc(x, y + dy, R1 - 1.2 * u, 0, TAU); ctx.stroke(); ctx.restore(); }
     };
     const btn = (a, x, y, r) => {
       if (g.prisoner && !a.prisoned) a = { ...a, on: false, lit: false, badge: false, n: 0, why: '', prisoned: true }; /* (8.9.5, owner: "action wheel locked... all skills locked") in the cage every button keeps its place and is greyed */
       if (a.slotN > 1 && a.abil && !a.inN) return withSlot(g, P, null, a.slotN, () => { const s1 = AB, s2 = ABS; AB = this['abilDef' + a.slotN]; ABS = abilityState(g); try { return btn({ ...a, inN: true }, x, y, r); } finally { AB = s1; ABS = s2; } });
       if (a.empty) { // (7.6.71, owner) an empty skill slot: a bare socket sunk into the panel (dark, its lip lit from above), nothing on it
-        const dn = pressFx('slotempty' + a.slotN, x, y, r); ctx.save(); slotClipOut(ctx, x, y, r); /* (9.0.0) slotted as every coin */ ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.arc(x, y + r * 0.06, r * 1.02, 0, TAU); ctx.fill();
-        const sg = ctx.createRadialGradient(x, y + r * 0.25, r * 0.2, x, y, r); sg.addColorStop(0, dn ? 'rgba(24,30,28,0.62)' : 'rgba(18,24,22,0.48)'); sg.addColorStop(1, 'rgba(6,9,9,0.66)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x, y, r * 0.96, 0, TAU); ctx.fill();
-        ctx.lineWidth = 1.6 * u; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.beginPath(); ctx.arc(x, y, r * 0.96, 0, TAU); ctx.stroke();
-        ctx.strokeStyle = 'rgba(206,198,170,0.3)'; ctx.lineWidth = 1.4 * u; ctx.beginPath(); ctx.arc(x, y, r * 0.99, 0, TAU); ctx.stroke(); ctx.strokeStyle = 'rgba(214,206,178,0.42)'; /* (7.6.78, owner) the rim a little brighter: empty, not missing */ ctx.beginPath(); ctx.arc(x, y, r * 0.99, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke(); // its rim, the lip catching light below
-        ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 3 * u; ctx.beginPath(); ctx.arc(x, y + 1.5 * u, r * 0.86, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); // its inner shadow under the top rim
-        // (7.6.79, owner) what goes here: the outline of the game's own scroll, engraved into the socket's floor (its shadow above,
-        // its lit lip below), nothing inside it: empty, not missing; a tap still opens the bag
+        // (9.2.1) shaped by the coins' own outline, made once (coins.js shapedPiece): a dark sunk floor, the rim's band and a bone
+        // lining running into every notch, its inner shadow under the top rim; nothing on it
+        const dn = pressFx('slotempty' + a.slotN, x, y, r), pc = shapedPiece('socket' + (dn ? 'd' : ''), r, (q) => {
+          const sg = q.createRadialGradient(0, r * 0.25, r * 0.2, 0, 0, r); sg.addColorStop(0, dn ? 'rgba(24,30,28,0.62)' : 'rgba(18,24,22,0.48)'); sg.addColorStop(1, 'rgba(6,9,9,0.66)'); q.fillStyle = sg; q.beginPath(); q.arc(0, 0, r * 1.05, 0, TAU); q.fill();
+          q.strokeStyle = 'rgba(0,0,0,0.5)'; q.lineWidth = 3 * u; q.beginPath(); q.arc(0, 1.5 * u, r * 0.84, Math.PI * 1.1, Math.PI * 1.9); q.stroke(); // its inner shadow under the top rim
+        }, { line: 'line_full', lineCol: 'rgba(214,206,178,0.55)' /* (7.6.78, owner) the rim a little bright: empty, not missing */, shadow: 0.3 });
+        ctx.drawImage(pc, x - pc.half, y - pc.half);
         /* (9.0.0, owner's agreed plan: "empty skill slots bare sockets") the engraved scroll on the socket's floor is gone: it read as a "?" icon */
-        ctx.restore(); ctx.save(); ctx.translate(x, y); coinSlots(ctx, r, false); ctx.restore(); return; } /* (7.6.94, owner) an empty socket does nothing when tapped */
+        return; } /* (7.6.94, owner) an empty socket does nothing when tapped */
       if (a.dom) { this.journalAt = { x: (x + this.safeL) * kx, y: (y + this.safeT) * kx, r: r * kx }; this.journalR = r * kx; return; } // (5.6.9) the journal's HTML coin is placed here by main.js
       const down = pressFx(a.key, x, y, r);
       // one that comes and goes rises in (and sinks away) over a fifth of a second rather than blinking

@@ -1904,3 +1904,15 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   the side tabs went from green cloth to the book's blue-black. The Sell door's flat blue box is a sunken well; the
   loading gauge's olive bezel, the fittings' bezels and the steel textures warm grey; brass variables retired.
 - Rarity colours were screen colours (#5aa8f0 blue, #c27af0 violet, #f2b84a gold): re-mixed as dusky pigments.
+
+## 9.2.1: the coins reshaped; the radar as approved
+- The 9.1.0 slots, then a first fang version, were cut out of the finished coin (destination-out) and their walls
+  traced with the rim's band and lining. Owner: "these aren't cutouts. These are literally lines"; "the rim's lining
+  should literally draw the line... you're literally reshaping the rim... we're changing the design of the coin"; and the
+  cut had left two stubs of the coin's shadow standing at each mouth. Now the coin is shaped: one baked outline with four
+  fangs (one wall steep, one slanted, owner: "like a fang, not that much of a fang"), the band and lining built from its
+  distance field, the shadow from its shape; the bezel and empty sockets shaped by it too. Icons and their zoom unchanged.
+- The radar had been rebuilt after a context compression from words alone (a light thin rim, small ticks, the grid
+  kept), not the mock-up the owner had approved. It is now that mock-up, with the depth kept as the big figure.
+- docs/V9_RECORD.md written: every instruction, decision and picture of the version 9 conversation, so compression
+  cannot lose them again.
