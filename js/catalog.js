@@ -78,16 +78,18 @@ export function crossBoosts(kind, sk) {
   if (kind !== 'bag' && lv('pockets')) out.push(['Spaces', `+${[0, 2, 5, 10, 20][Math.min(4, lv('pockets'))]}`]);
   return out;
 }
+// (9.8.0) an air-use factor said as efficiency: 0.94 is "+6 %", 1.05 is "−5 %", 1 is "normal"
+const effOf = (k) => { const v = Math.round((1 - k) * 100); return v > 0 ? `+${v} %` : v < 0 ? `−${-v} %` : 'normal'; };
 // the numbers compared, per kind: [label, value as text, a number to compare, higher is better?]
 export const MEASURES = {
   net: [['Catch rate', (it) => `${Math.round((it.success || 0) * 100)} %`, (it) => it.success || 0, true] /* (7.7.0, owner) */, ['Fish size', sizeOf, (it) => it.maxLen, true], ['Reach', (it) => `${it.range} m`, (it) => it.range, true], ['Swing speed', (it) => `${it.time.toFixed(2)} s`, (it) => -it.time, true]], // (6.0.8) just the seconds
   slurp: [['Fish size', sizeOf, (it) => it.maxLen, true], ['Reach', (it) => `${it.range} m`, (it) => it.range, true], ['Reload', (it) => `${it.time} s`, (it) => -it.time, true]],
   tag: [['Range', (it) => `${it.range} m`, (it) => it.range, true], ['Reload', (it) => `${it.time} s`, (it) => -it.time, true]],
   cam: [['Quality', (it) => (it.idx || 10).toFixed(2), (it) => it.idx || 10, true], /* (5.10.10) */ ['Holds', (it) => `${it.shots} exposures`, (it) => it.shots, true], ['Shutter', (it) => `${it.exp} s`, (it) => -it.exp, true], ['Range', (it) => `${it.range} m`, (it) => it.range, true]],
-  fins: [['Speed', (it) => n2(it.swim), (it) => it.swim, true], ['Air use', (it) => `×${(it.airUse ?? 1).toFixed(2)}`, (it) => -(it.airUse ?? 1), true]], // (7.6.49, owner) the sprint figure is gone: a stiffer kick is easier on air // (6.5.8) the real figure: the rubber fins 1, the best about 3
+  fins: [['Speed', (it) => n2(it.swim), (it) => it.swim, true], ['Efficiency', (it) => effOf(it.airUse ?? 1), (it) => -(it.airUse ?? 1), true]], // (9.8.0, owner: "instead of saying Air -6 %... efficiency +6 %") the air a fin saves, said as what is good // (7.6.49, owner) the sprint figure is gone: a stiffer kick is easier on air // (6.5.8) the real figure: the rubber fins 1, the best about 3
   tank: [['Air', (it) => `about ${secs(it.air)}`, (it) => it.air, true], ['Speed', (it) => (it.speed >= 1 ? 'no slower' : it.speed >= 0.96 ? 'a little slower' : 'slower'), (it) => it.speed, true]],
   bag: [['Spaces', (it) => `${it.slots}`, (it) => it.slots, true]], // (5.14.0)
-  suit: [['Pressure starts', (it) => `at ${it.press} m`, (it) => it.press, true], ['Air use', (it) => (it.air !== 1 ? x(it.air) : 'normal'), (it) => -it.air, true] /* (6.5.8) the wetsuit's x1.05 shown too */], // (5.12.0) no speed: fins alone give it
+  suit: [['HP', (it) => `+${it.health || 0}`, (it) => it.health || 0, true] /* (9.8.0, owner: "HP + x instead of health") */, ['Pressure starts', (it) => `at ${it.press} m`, (it) => it.press, true], ['Efficiency', (it) => effOf(it.air), (it) => -it.air, true] /* (6.5.8) the wetsuit's x1.05 shown too; (9.8.0) as efficiency */], // (5.12.0) no speed: fins alone give it
 };
 
 export class Catalog {

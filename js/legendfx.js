@@ -49,7 +49,8 @@ export function startLegendFx() {
   requestAnimationFrame(frame);
 }
 
-// (7.4.15, owner) a mythical's motes: more of them than a legendary's, embers rising, red cooling to orange (no sweep of
+// (7.4.15, owner) a mythical's motes: more of them than a legendary's, slivers rising (9.8.0: starlight blue, were red
+// cooling to orange) (no sweep of
 // shine: clipped to the picture's frame it showed as a pale box)
 function mythMotes(x, r, t, seed) {
   x.save(); x.globalCompositeOperation = 'lighter';

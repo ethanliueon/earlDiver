@@ -150,7 +150,7 @@ export class Chart {
       this.landmarks = [[4750, 'kelp forest'], [pick(mapX(2400), mapX(3900), (u, v) => u < v) + 60, 'seamount'], [mapX(3620), 'abyssal plain'], [pick(mapX(100), mapX(2150), (u, v) => u > v), 'trench']]; /* (7.8.2) in the shortened sea */
     }
     x.save(); x.font = '600 12px "Alegreya SC", "Arial Narrow", sans-serif'; x.textAlign = 'center'; x.letterSpacing = '1.5px';
-    for (const [mx, nm] of this.landmarks) inked(x, nm.toUpperCase(), Math.max(60, Math.min(W - 60, X(mx))), Math.min(H - 8, Y(this.floorAt(mx)) + 22), 'rgba(44,32,20,0.82)');
+    for (const [mx, nm] of this.landmarks) inked(x, nm /* (9.8.0) mixed case */, Math.max(60, Math.min(W - 60, X(mx))), Math.min(H - 8, Y(this.floorAt(mx)) + 22), 'rgba(44,32,20,0.82)');
     x.restore();
     // (8.11.1, owner: "just a normal placeholder, like a location icon") the travel points found: a location pin inked in
     // the chart's own hand, like the story's compass: a rust head drawn to a point, a bone ring with the hole through it,
@@ -223,7 +223,7 @@ export class Chart {
     x.font = '600 13px "Alegreya SC", "Arial Narrow", sans-serif'; x.textBaseline = 'alphabetic';
     for (const [d, name] of ZONES) {
       if (d) { x.strokeStyle = 'rgba(30,26,20,0.38)'; x.setLineDash([3, 5]); x.beginPath(); x.moveTo(0, Y(d)); x.lineTo(W, Y(d)); x.stroke(); x.setLineDash([]); }
-      inked(x, `${name.toUpperCase()}${d ? '  ' + d.toLocaleString() + ' m' : ''}`, 14, Y(d) + 14, 'rgba(26,30,36,0.85)');
+      inked(x, `${name}${d ? '  ' + d.toLocaleString() + ' m' : ''}`, 14, Y(d) + 14, 'rgba(26,30,36,0.85)');
     }
     this._plate = c; this._plateKey = key; return c;
   }

@@ -48,10 +48,12 @@ function noisePattern(x) {
 // plum with an extra pair of thin bands, legendary a near-black, very old scroll with dark bronze ends, a band of
 // painted wave pattern and its emblem in dull aged gold.
 const BODY3 = {
-  rare: { mid: '#3a5470', dark: '#22344a', light: '#557292', band: null },
-  exotic: { mid: '#553a5e', dark: '#33223a', light: '#71537a', band: null },
-  legendary: { mid: '#2e2829', dark: '#171314', light: '#463d3c', band: '#a8874a' },
-  mythical: { mid: '#4a1c18', dark: '#22090a', light: '#6c2a22', band: '#b85a36' }, // (7.4.15) oxblood
+  // (9.8.0, owner) the cloth follows the new colours: Unique (the 'rare' key) plum, Exotic a deep cornflower, Legendary
+  // near-black with a sky-blue band, Mythical the deep blue of the trench with a starlight band (it was oxblood)
+  rare: { mid: '#553a5e', dark: '#33223a', light: '#71537a', band: null },
+  exotic: { mid: '#33406e', dark: '#1e2644', light: '#4c5a8e', band: null },
+  legendary: { mid: '#24323a', dark: '#121a1f', light: '#3a4a54', band: '#7fa8bc' },
+  mythical: { mid: '#1c2a4a', dark: '#0b1224', light: '#2c3e66', band: '#a8c4e8' },
 };
 const fade = (hex, k) => { const [r, g, b] = hexRgb(hex), gr = (r + g + b) / 3, f = (c) => Math.round(c + (gr - c) * k).toString(16).padStart(2, '0'); return `#${f(r)}${f(g)}${f(b)}`; };
 // (7.6.26, owner) a scroll's charges in its picture: the emblem (and a Heart's seal) more saturated the more are loaded,
@@ -172,7 +174,7 @@ export function drawScroll3(ctx, cx, cy, size, fam, tier = 'rare', sat = 1) {
 // (-PI/2 straight up), k 0..1 how bright
 export function ember(ctx, px, py, len, w, ang, k) {
   if (k <= 0.02) return; const c = Math.cos(ang), s = Math.sin(ang), tx = px - c * len, ty = py - s * len, nx = -s * w * 0.5, ny = c * w * 0.5;
-  const g = ctx.createLinearGradient(px, py, tx, ty); g.addColorStop(0, `rgba(255,214,170,${k.toFixed(3)})`); g.addColorStop(0.25, `rgba(244,130,72,${(k * 0.85).toFixed(3)})`); g.addColorStop(1, 'rgba(150,40,22,0)');
+  const g = ctx.createLinearGradient(px, py, tx, ty); g.addColorStop(0, `rgba(238,248,255,${k.toFixed(3)})`); g.addColorStop(0.25, `rgba(150,212,240,${(k * 0.85).toFixed(3)})`); g.addColorStop(1, 'rgba(40,90,150,0)'); /* (9.8.0, owner: blue living light is power) a sliver of sky-blue light, white at its head, no longer ash and fire */
   ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(px + c * w * 0.6, py + s * w * 0.6); ctx.quadraticCurveTo(px + nx, py + ny, tx + nx * 0.15, ty + ny * 0.15); ctx.lineTo(tx - nx * 0.15, ty - ny * 0.15); ctx.quadraticCurveTo(px - nx, py - ny, px + c * w * 0.6, py + s * w * 0.6); ctx.fill();
 }
 export function glint(ctx, px, py, sz, k, rot = 0, col = [255, 222, 150]) {
@@ -184,12 +186,12 @@ export function glint(ctx, px, py, sz, k, rot = 0, col = [255, 222, 150]) {
   const hg = ctx.createRadialGradient(0, 0, 0, 0, 0, sz * 0.7); hg.addColorStop(0, `rgba(255,250,236,${k.toFixed(3)})`); hg.addColorStop(0.35, c(k * 0.5)); hg.addColorStop(1, c(0)); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, sz * 0.7, 0, TAU); ctx.fill();
   ctx.restore();
 }
-export function legendMotes(ctx, cx, cy, w, h, t, seed = 1) {
+export function legendMotes(ctx, cx, cy, w, h, t, seed = 1) { // (9.8.0) in the legendary's sky blue (was old gold)
   // (6.0.10) glints, not soft dots: each drifts up slowly and flares once on the way (a quick rise, a slow fade), turning a little
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 9; i++) { const r = rnd(seed * 31 + i * 7), ph = (t * (0.18 + r() * 0.12) + r()) % 1, px = cx + (r() - 0.5) * w * 0.9 + Math.sin(t * 1.3 + i) * w * 0.04, py = cy + h * 0.45 - ph * h * 1.05;
     const fl = ph < 0.18 ? ph / 0.18 : Math.pow(1 - (ph - 0.18) / 0.82, 1.6), a = fl * (0.6 + r() * 0.4), sz = Math.max(2.2, Math.min(w, h) * (0.03 + r() * 0.03));
-    glint(ctx, px, py, sz, a, (r() - 0.5) * 0.5 + t * 0.15 * (r() - 0.5)); }
+    glint(ctx, px, py, sz, a, (r() - 0.5) * 0.5 + t * 0.15 * (r() - 0.5), [170, 222, 246]); }
   ctx.restore();
 }
 

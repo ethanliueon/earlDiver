@@ -79,7 +79,7 @@ html body :is(.shop .nameplate .shop-sub, .shop .shop-sub, #title .t-plate span,
 
 /* ---- section labels: small capitals in the paint, no tape */
 html body :is(#settings h4, #inventory .inv-sec h4, #inventory .lk-head h4, #inventory .inv-catch2 .inv-left > h4, #inventory .inv-catch2 .sub-bay > h4, #quests h3, #quests h4, #title .t-label, .shop h3, .shop .yd-stencil, .gl-catch h4) {
-  font: 600 13.5px var(--o-text) !important; font-variant: normal !important; letter-spacing: 0.12em !important; text-transform: uppercase !important;
+  font: 600 13.5px var(--o-text) !important; font-variant: normal !important; letter-spacing: 0.12em !important; text-transform: none !important;
   color: var(--o-cream-dim) !important; background: none !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5) !important;
   -webkit-mask-image: none !important; mask-image: none !important; }
 html body :is(#inventory .inv-catch2 h4 i, #inventory .lk-head span) { font: 14px var(--o-num) !important; color: var(--o-cream-dim) !important; font-variant: normal !important; }
@@ -130,7 +130,7 @@ html body .gear-btn::before { background: var(--o-cream) !important; inset: 0 !i
 /* ---- cash, one way: the figure in a dark window, its name in small capitals */
 html body :is(#inventory .cash-plate, .shop .counter) { background: #0d100c !important; border: 0 !important; border-radius: 3px !important; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 240, 0.08) !important; padding: 2px 10px !important; }
 html body .shop .counter .drum, html body .shop .counter .sep { background: none !important; box-shadow: none !important; animation: none !important; width: auto !important; font: 500 22px/1.3 var(--o-num) !important; color: #efe8d2 !important; }
-html body :is(#inventory .cash-plate span, .shop .shop-cash span) { font: 500 14px var(--o-text) !important;  text-transform: uppercase !important; letter-spacing: 0.05em !important; color: var(--o-cream-dim) !important; }
+html body :is(#inventory .cash-plate span, .shop .shop-cash span) { font: 500 14px var(--o-text) !important;  text-transform: none !important; letter-spacing: 0.05em !important; color: var(--o-cream-dim) !important; }
 html body #inventory .cash-plate b { font: 500 21px var(--o-num) !important; color: #efe8d2 !important; letter-spacing: 0 !important; }
 
 /* ---- no characters as icons */
@@ -147,7 +147,7 @@ html body #workshop .yd-port .yd-pic { border-radius: 2px !important; box-shadow
 html body #workshop .yd-ruler { box-shadow: inset 0 0 0 1px #0a0c08 !important; border-radius: 3px !important; }
 html body #workshop :is(.yd-sheet, .yd-refit) { background: none !important; border: 10px solid transparent !important; border-image: url("../assets/ui/deep/well.png") 30 fill / 10px stretch !important; box-shadow: none !important; transform: none !important; border-radius: 0 !important; color: var(--o-cream) !important; }
 #workshop :is(.yd-sheet, .yd-refit)::before, #workshop :is(.yd-sheet, .yd-refit)::after { content: none !important; }
-html body #workshop :is(.ys-head, .ys-head span) { font: 500 15px var(--o-text) !important;  text-transform: uppercase !important; letter-spacing: 0.04em !important; color: var(--o-cream-dim) !important; border-color: rgba(0, 0, 0, 0.5) !important; }
+html body #workshop :is(.ys-head, .ys-head span) { font: 500 15px var(--o-text) !important;  text-transform: none !important; letter-spacing: 0.04em !important; color: var(--o-cream-dim) !important; border-color: rgba(0, 0, 0, 0.5) !important; }
 html body #workshop .ys-row, html body #workshop .ys-row span { font: 16px var(--o-text) !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--o-cream-dim) !important; }
 html body #workshop .ys-row b, html body #workshop .yd-sheet b { font: 500 15px var(--o-num) !important; color: #efe8d2 !important; }
 html body #workshop .ys-row::after, html body #workshop .ys-row i { border-color: rgba(230, 221, 206, 0.12) !important; }
@@ -155,7 +155,7 @@ html body #workshop .ys-note, html body #workshop .yd-refit p { font: 16px var(-
 html body #workshop .yd-refit b { font: 500 18px var(--o-text) !important; color: var(--o-cream) !important; }
 html body #workshop .ys-stamp { transform: none !important; border: 0 !important; box-shadow: none !important; background: none !important; padding: 0 !important; font: 16px var(--o-text) !important; letter-spacing: 0 !important; text-transform: none !important; color: #d1c9bb !important; }
 html body #workshop .yd-info h3 { font: 500 26px var(--o-text) !important; color: var(--o-cream) !important; }
-html body #workshop .yd-info h3 small { font: 500 15px var(--o-text) !important;  text-transform: uppercase !important; letter-spacing: 0.04em !important; color: var(--o-cream-dim) !important; }
+html body #workshop .yd-info h3 small { font: 500 15px var(--o-text) !important;  text-transform: none !important; letter-spacing: 0.04em !important; color: var(--o-cream-dim) !important; }
 html body #workshop .yd-hull { font: 16px var(--o-text) !important; color: var(--o-cream-dim) !important; }
 html body #workshop .yd-photo { background: #13161b !important; padding: 5px !important; box-shadow: inset 0 0 0 1px #0a0c08 !important; transform: none !important; }
 html body #workshop .yd-photo .yd-pic, html body #workshop .yd-allwrap .yd-card .yd-photo .yd-pic { box-shadow: none !important; border-radius: 2px !important; }
@@ -178,7 +178,7 @@ html body #title .hint { font: 16px var(--o-text) !important; color: var(--o-cre
 
 /* ---- the inventory's names: painted small capitals, not label tape */
 html body #inventory .eq-stage .eq-slot .slot-nm, html body #inventory .air-txt .tape { background: none !important; box-shadow: none !important; padding: 0 !important; transform: none !important;
-  font: 500 14px var(--o-text) !important;  text-transform: uppercase !important; letter-spacing: 0.04em !important; color: var(--o-cream-dim) !important; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6) !important; }
+  font: 500 14px var(--o-text) !important;  text-transform: none !important; letter-spacing: 0.04em !important; color: var(--o-cream-dim) !important; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6) !important; }
 html body #inventory .eq-slot.sq .key { font: 500 13px var(--o-num) !important; color: var(--o-cream-faint) !important; }
 html body #inventory .air-txt b { font: 500 26px var(--o-num) !important; color: #efe8d2 !important; }
 /* a price that cannot be paid: the olive plate, the figure faint (named outright, after every cream rule) */
@@ -194,7 +194,7 @@ html body #quests-btn i { background: #e6ddce !important; color: #1f242d !import
 html body #quests-hud .qh-step { font: 17px var(--o-text) !important; color: #efe8d2 !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important; }
 /* ---- rarity in print: the word in its colour, small capitals, as a field guide sets it (no coloured pill) */
 html body .rbadge { background: none !important; color: var(--rc) !important; padding: 0 !important; border-radius: 0 !important; box-shadow: none !important;
-  font: 600 13px var(--o-text) !important;  text-transform: uppercase !important; letter-spacing: 0.04em !important; margin-left: 6px !important; filter: brightness(0.8) saturate(1.2); }
+  font: 600 13px var(--o-text) !important;  text-transform: none !important; letter-spacing: 0.04em !important; margin-left: 6px !important; filter: brightness(0.8) saturate(1.2); }
 html body .r-stars b svg { display: block; }
 /* the pause menu's two drastic choices: quiet written links in the reading face */
 html body #pause .p-links .link { font: 16px var(--o-text) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--o-cream-dim) !important; border-bottom: 1px dotted rgba(230, 221, 206, 0.35) !important; }
@@ -273,7 +273,7 @@ html body #gains .gain { border: 22px solid transparent !important; border-image
   background: none !important; backdrop-filter: none !important; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55) !important; border-radius: 0 !important; padding: 0 !important; gap: 6px !important; }
 html body #gains .g-tile { border: 10px solid transparent !important; border-image: url("../assets/ui/deep/well.png") 30 fill / 10px stretch !important; background: none !important; border-radius: 0 !important; box-shadow: none !important; box-sizing: border-box; }
 html body #gains .g-tile::after { display: none !important; }
-html body #gains .g-tile .new { background: #e6ddce !important; color: #1f242d !important; font: 600 12px var(--o-text) !important; letter-spacing: 0.04em !important; text-transform: uppercase !important;  border-radius: 2px !important; padding: 1px 6px 2px !important; }
+html body #gains .g-tile .new { background: #e6ddce !important; color: #1f242d !important; font: 600 12px var(--o-text) !important; letter-spacing: 0.04em !important; text-transform: none !important;  border-radius: 2px !important; padding: 1px 6px 2px !important; }
 html body #gains .gain b { font: 500 21px/1.15 var(--o-text) !important; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8) !important; }
 html body #gains .gain.r-supply b { color: #efe8d2 !important; }
 html body #gains .g-plus { font: 500 18px var(--o-num) !important; color: var(--o-cream-dim) !important; }
@@ -292,7 +292,7 @@ html body .shop button.primary span:not(#_a), html body .shop button.go span:not
 html body .shop button.go[data-act="sellall"] { font-size: 20px !important; }
 /* the two columns' names painted on, as the other headings: no tape */
 html body #workshop .sell-col h4:not(#_a) { display: block; background: none !important; box-shadow: none !important; transform: none !important; padding: 0 2px !important;
-  font: 500 18px var(--o-text) !important; font-variant: normal !important; letter-spacing: 0.05em !important; text-transform: uppercase !important; color: var(--o-cream-dim) !important; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5) !important; }
+  font: 500 18px var(--o-text) !important; font-variant: normal !important; letter-spacing: 0.05em !important; text-transform: none !important; color: var(--o-cream-dim) !important; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5) !important; }
 html body #workshop .sell-col { background: none !important; box-shadow: none !important; padding: 4px 2px !important; }
 /* a row: the painted well; the animal's name in the reading face, the price in figures */
 html body #workshop .sell-row .sell-item:not(#_a) { border: 8px solid transparent !important; border-image: url("../assets/ui/deep/well.png") 30 fill / 8px stretch !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; padding: 2px 6px !important; }
@@ -368,7 +368,7 @@ body:has(#title:not(.gone)) #quests-hud { visibility: hidden !important; }
 /* ---------- (4.28) small fixes from the review ---------- */
 /* the catalog card: what the thing does, then its rarity when it is not common */
 html body #catalog .cat-card .tag { display: flex; flex-direction: column; gap: 2px; font-size: 15px !important; color: #3c4650 !important; }
-html body #catalog .cat-card .tag em { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+html body #catalog .cat-card .tag em { font-size: 12px; letter-spacing: 0.1em; text-transform: none; }
 /* focus: the game's own ring, not the browser's rectangle */
 html body button:focus { outline: none !important; }
 /* pause: the two lesser choices as buttons, side by side */
@@ -378,7 +378,7 @@ html body #pause .p-links .link:not(#_a) { flex: 1; border: 12px solid transpare
 html body #journal .j-gear { display: none !important; } /* (4.28) settings live in the pause menu */
 /* the rarity badge: a small coloured tab, the word in the page's ink (it was a second coloured word in a code face) */
 html body .rbadge { display: inline-block; vertical-align: 3px; margin-left: 6px; padding: 1px 7px 1px 6px; border-left: 4px solid var(--rc); border-radius: 2px; background: rgba(60, 48, 30, 0.08);
-  font: 600 11px/1.5 var(--o-text) !important; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(50, 40, 26, 0.8) !important; }
+  font: 600 11px/1.5 var(--o-text) !important; letter-spacing: 0.1em; text-transform: none; color: rgba(50, 40, 26, 0.8) !important; }
 html body #journal .entry h3 { color: #2e2416 !important; }
 /* the bag's cards: picture, name, condition, price stacked in a column with room for each; the pocket number in the
    top corner (it sat on the name), no dashed inner rectangle */
@@ -395,14 +395,14 @@ html body #inventory .inv-catch2 .fc small { font: 600 13px var(--o-text) !impor
 html body #title .title-panel:not(#_a) { background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important; padding: 0 !important; width: min(420px, 86vw) !important; }
 html body #title .t-plate h1:not(#_a) { display: flex; flex-direction: column; gap: 0.3em; margin: 0 0 26px; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.5) !important; opacity: 1 !important; }
 html body #title .t-plate h1 b { font: 700 clamp(56px, 7.4vw, 110px)/0.8 var(--o-title); /* (6.8.2) Hatchetfish */ letter-spacing: 0.01em; color: #efe8d6; }
-html body #title .t-plate h1 span:not(#_a):not(#_b) { font: 600 clamp(15px, 1.6vw, 24px)/1 var(--o-title) !important; letter-spacing: 0.55em !important; text-transform: uppercase !important; color: rgba(239, 232, 214, 0.75) !important; padding-left: 0.2em; }
+html body #title .t-plate h1 span:not(#_a):not(#_b) { font: 600 clamp(15px, 1.6vw, 24px)/1 var(--o-title) !important; letter-spacing: 0.55em !important; text-transform: none !important; color: rgba(239, 232, 214, 0.75) !important; padding-left: 0.2em; }
 html body #title .t-label, html body #title .menu-links { display: none !important; }
 html body #title .slot .info span:not(#_a) { font: 500 15px var(--o-text) !important; color: var(--o-cream-dim) !important; }
 html body #title .slot:has(.info b:only-child), html body #title .slot .info b { font: 600 19px var(--o-text) !important; }
 html body #title .hint { text-align: left !important; margin-top: 10px !important; font-size: 13px !important; opacity: 0.6; }
 html body #title .t-gear { position: absolute !important; right: 0; top: 6px; }
 html body #title .t-plate h1 span:not(#_a) { display: block !important; }
-html body #title .t-plate h1 b { text-transform: uppercase; }
+html body #title .t-plate h1 b { text-transform: none; }
 html body #title .t-gear:not(#_a) { position: fixed !important; right: 22px !important; top: 20px !important; left: auto !important; }
 
 /* ---------- 5.0: the Catch page's pet slot and photographs; the pet's card; a photograph large; sell rows ---------- */
@@ -412,7 +412,7 @@ html body #inventory .inv-catch2 .pet-slot { position: relative; flex: 0 0 196px
 html body #inventory .inv-catch2 .pet-slot.on { cursor: pointer; outline: none; background: radial-gradient(ellipse at 50% 35%, rgba(90, 130, 140, 0.16), rgba(0, 0, 0, 0.42)); box-shadow: 0 0 0 1px #0c0e0b, 0 0 0 3px #524f4a, 0 0 0 4px #1a1d18, inset 0 3px 8px rgba(0, 0, 0, 0.6); }
 html body #inventory .inv-catch2 .pet-slot.on:hover { filter: brightness(1.12); }
 html body #inventory .inv-catch2 .pet-slot.drop-on { outline: 2px solid rgba(244, 246, 240, 0.85); outline-offset: -4px; }
-html body #inventory .inv-catch2 .pet-slot .ps-lbl { position: absolute; left: 10px; top: 7px; font: 600 11px var(--o-text); letter-spacing: 0.16em; text-transform: uppercase; color: var(--o-cream-dim); }
+html body #inventory .inv-catch2 .pet-slot .ps-lbl { position: absolute; left: 10px; top: 7px; font: 600 11px var(--o-text); letter-spacing: 0.16em; text-transform: none; color: var(--o-cream-dim); }
 html body #inventory .inv-catch2 .pet-slot img { height: 44px; max-width: 150px; object-fit: contain; margin-bottom: 2px; }
 html body #inventory .inv-catch2 .pet-slot b { font: 600 14px/1.1 var(--o-text); color: #efe8d2; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html body #inventory .inv-catch2 .pet-slot small { font: 500 12px var(--o-text); color: var(--o-cream-dim); }
@@ -497,7 +497,7 @@ html body #inventory .inv-catch2 .worth-paint:not(#_a):not(#_b)::before { conten
 html body #title .t-plate h1 b:not(#_a) { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='9'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' fill='%23000'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='9'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' fill='%23000'/%3E%3C/svg%3E");
   color: #ebe3cc !important; text-shadow: none !important; filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.45)); }
-html body #title #continue:not(#_a):not(#_b) { font: 700 24px var(--o-title) !important; letter-spacing: 0.12em !important; text-transform: uppercase; padding: 12px 54px 14px !important; margin: 0 0 26px !important; }
+html body #title #continue:not(#_a):not(#_b) { font: 700 24px var(--o-title) !important; letter-spacing: 0.12em !important; text-transform: none; padding: 12px 54px 14px !important; margin: 0 0 26px !important; }
 html body #title #slots.slots:not(#_a) { display: flex !important; flex-direction: row !important; gap: 14px !important; flex-wrap: nowrap; }
 html body #title .slot.tag:not(#_a):not(#_b) { position: relative; flex: 0 0 136px; height: 92px; padding: 12px 12px 10px 14px !important; display: flex !important; flex-direction: column !important; justify-content: space-between; align-items: flex-start !important; gap: 0 !important;
   border: 0 !important; border-image: none !important; border-radius: 10px 10px 10px 10px / 12px; cursor: pointer;
@@ -510,7 +510,7 @@ html body #title .slot.tag .hole { position: absolute; right: 12px; top: 12px; w
 html body #title .slot.tag .tg-n { font: 700 34px/0.9 var(--o-title); color: rgba(38, 40, 34, 0.85); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45), 0 -1px 0 rgba(0, 0, 0, 0.25); letter-spacing: 0.02em; }
 html body #title .slot.tag .info { display: flex; flex-direction: column; gap: 1px; }
 html body #title .slot.tag .info b:not(#_a):not(#_b) { font: 700 17px/1 var(--o-title) !important; color: rgba(30, 32, 26, 0.9) !important; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) !important; letter-spacing: 0.03em; }
-html body #title .slot.tag .info span:not(#_a):not(#_b) { font: 600 12px/1.1 var(--o-text) !important; color: rgba(36, 38, 32, 0.75) !important; text-transform: uppercase; letter-spacing: 0.06em; }
+html body #title .slot.tag .info span:not(#_a):not(#_b) { font: 600 12px/1.1 var(--o-text) !important; color: rgba(36, 38, 32, 0.75) !important; text-transform: none; letter-spacing: 0.06em; }
 html body #title .slot.tag.empty .tg-n, html body #title .slot.tag.empty .info b:not(#_a):not(#_b) { color: rgba(229, 220, 205, 0.75) !important; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4) !important; }
 html body #title .slot.tag .del:not(#_a):not(#_b) { position: absolute; right: 6px; bottom: 6px; width: 24px; height: 24px; min-width: 0; padding: 0 !important; border: 0 !important; border-image: none !important; border-radius: 50%;
   background: rgba(30, 32, 26, 0.18) !important; color: rgba(30, 32, 26, 0.7) !important; font: 600 16px/24px var(--o-text) !important; opacity: 0; transition: opacity 0.15s; }
@@ -530,7 +530,7 @@ html body #journal .jcell b { font: 600 14px/1.15 var(--o-text); color: #3a3022;
 html body #journal .jcell i { position: absolute; left: 8px; right: 8px; bottom: 4px; height: 2px; border-radius: 1px; opacity: 0.8; }
 /* the bookmarks: two ribbons, not a website's nav bar */
 html body #journal .tabs:not(#_a) { display: flex; gap: 6px; border: 0 !important; margin: 0 0 12px !important; }
-html body #journal .tabs button:not(#_a):not(#_b) { font: 700 14px var(--o-title) !important; letter-spacing: 0.12em; text-transform: uppercase; color: #f4ecd6 !important; background: #7a5a3a !important;
+html body #journal .tabs button:not(#_a):not(#_b) { font: 700 14px var(--o-title) !important; letter-spacing: 0.12em; text-transform: none; color: #f4ecd6 !important; background: #7a5a3a !important;
   border: 0 !important; border-radius: 2px 2px 0 0; padding: 7px 16px 9px !important; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); opacity: 0.6; box-shadow: none !important; }
 html body #journal .tabs button.on:not(#_a):not(#_b) { opacity: 1; background: #8a3a2a !important; padding-bottom: 13px !important; }
 html body #journal #journal-count:not(#_a) { font: 600 15px var(--o-text) !important; color: rgba(70, 58, 38, 0.7) !important; }
@@ -545,7 +545,7 @@ html body #journal .jd-sci { margin: 0; font: 500 15px var(--o-text); color: rgb
 html body #journal .jd-desc { margin: 0; font: 500 17px/1.4 var(--o-text); color: #3a3022; }
 html body #journal .jd-rows { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 html body #journal .jd-rows div { background: rgba(120, 100, 60, 0.08); border-radius: 3px; padding: 7px 9px; }
-html body #journal .jd-rows dt { font: 600 11px var(--o-text); letter-spacing: 0.1em; text-transform: uppercase; color: rgba(70, 58, 38, 0.6); }
+html body #journal .jd-rows dt { font: 600 11px var(--o-text); letter-spacing: 0.1em; text-transform: none; color: rgba(70, 58, 38, 0.6); }
 html body #journal .jd-rows dd { margin: 2px 0 0; font: 600 16px var(--o-text); color: #3a3022; }
 html body #journal .jd-back:not(#_a):not(#_b) { align-self: flex-start; margin-top: 4px; font: 600 14px var(--o-text) !important; color: #6a4a2a !important; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; text-decoration: underline; cursor: pointer; }
 html body #journal #jr-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 80%; }
@@ -564,7 +564,7 @@ html body .shop .sl-pic img { max-width: 92%; max-height: 70px; object-fit: cont
 html body .shop .sl-tile.photo .sl-pic img { max-height: 72px; width: 100%; object-fit: cover; border-radius: 3px; filter: none; }
 html body .shop .sl-tile b { font: 600 14px/1.15 var(--o-text) !important; color: #efe8d2; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html body .shop .sl-tile .sl-n { position: absolute; left: 9px; top: 7px; font: 600 14px var(--o-num); font-style: normal; color: #efe8d2; }
-html body .shop .sl-tile .sl-cond { font: 600 11px var(--o-text); font-style: normal; color: #f0a090; text-transform: uppercase; letter-spacing: 0.06em; }
+html body .shop .sl-tile .sl-cond { font: 600 11px var(--o-text); font-style: normal; color: #f0a090; text-transform: none; letter-spacing: 0.06em; }
 html body .shop .sl-tile .sl-price { font: 700 18px var(--o-num); color: #efe8d2; }
 html body .shop .sl-tile.kept .sl-main { opacity: 0.55; cursor: default; }
 html body .shop .sl-tile .sl-keep:not(#_a):not(#_b) { position: absolute; right: 7px; top: 7px; padding: 2px 8px !important; margin: 0 !important; min-width: 0; border: 0 !important; border-image: none !important; border-radius: 10px !important;
@@ -601,14 +601,14 @@ html body #title .t-plate h1 b:not(#_a):not(#_b) { font-size: clamp(90px, 24vh, 
 html body #title .t-plate h1 span:not(#_a):not(#_b):not(#_c) { font-size: clamp(16px, 3.4vh, 30px) !important; letter-spacing: 0.7em !important; margin-right: -0.7em; }
 html body #title.select .t-plate { transform: translateY(-30vh) scale(0.42); }
 html body #title .t-press { position: absolute !important; bottom: 15vh; left: 0; right: 0; text-align: center; pointer-events: none; transition: opacity 0.3s; }
-html body #title .t-press span { font: 700 clamp(16px, 3vh, 24px) var(--o-title); letter-spacing: 0.32em; text-transform: uppercase; color: #efe8d2; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7); animation: tpress 2.2s ease-in-out infinite; }
+html body #title .t-press span { font: 700 clamp(16px, 3vh, 24px) var(--o-title); letter-spacing: 0.32em; text-transform: none; color: #efe8d2; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7); animation: tpress 2.2s ease-in-out infinite; }
 @keyframes tpress { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 html body #title.select .t-press { opacity: 0; }
 html body #title .t-select { position: absolute !important; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; opacity: 0; pointer-events: none; transition: opacity 0.35s 0.1s; padding-top: 12vh; }
 html body #title.select .t-select { opacity: 1; pointer-events: auto; }
-html body #title .t-choose { margin: 0; font: 700 clamp(14px, 2.4vh, 20px) var(--o-title); letter-spacing: 0.36em; text-transform: uppercase; color: rgba(239, 232, 210, 0.75); }
+html body #title .t-choose { margin: 0; font: 700 clamp(14px, 2.4vh, 20px) var(--o-title); letter-spacing: 0.36em; text-transform: none; color: rgba(239, 232, 210, 0.75); }
 html body #title .t-back:not(#_a):not(#_b) { position: absolute; left: 24px; top: 20px; padding: 8px 16px !important; border: 0 !important; border-image: none !important; background: rgba(0, 0, 0, 0.35) !important; border-radius: 20px !important;
-  font: 700 15px var(--o-title) !important; letter-spacing: 0.18em; text-transform: uppercase; color: #efe8d2 !important; box-shadow: none !important; }
+  font: 700 15px var(--o-title) !important; letter-spacing: 0.18em; text-transform: none; color: #efe8d2 !important; box-shadow: none !important; }
 html body #title .t-back::before { content: '‹ '; }
 html body #title .t-select #slots.slots:not(#_a):not(#_b) { gap: clamp(12px, 2.4vw, 28px) !important; }
 /* a diver panel: a tall stamped steel tag */
@@ -622,9 +622,9 @@ html body #title .t-select .slot.tag .info span:not(#_a):not(#_b):not(#_c) { fon
 html body #title .t-select .tg-depth { position: absolute; right: clamp(14px, 1.6vw, 22px); top: clamp(16px, 2.6vh, 24px); width: 8px; height: 46%; border-radius: 4px; background: rgba(30, 32, 26, 0.25); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35); display: flex; align-items: flex-start; overflow: hidden; }
 html body #title .t-select .tg-depth i { display: block; width: 100%; background: linear-gradient(180deg, #4a7a9a, #1a2a3a); border-radius: 4px; }
 html body #title .t-select .tg-rows { margin: auto 0 0; display: flex; gap: 16px; }
-html body #title .t-select .tg-rows dt { font: 700 11px var(--o-title); letter-spacing: 0.14em; text-transform: uppercase; color: rgba(36, 38, 32, 0.6); }
+html body #title .t-select .tg-rows dt { font: 700 11px var(--o-title); letter-spacing: 0.14em; text-transform: none; color: rgba(36, 38, 32, 0.6); }
 html body #title .t-select .tg-rows dd { margin: 0; font: 700 clamp(14px, 2.4vh, 18px) var(--o-title); color: rgba(30, 32, 26, 0.9); }
-html body #title .t-select .tg-go { font: 700 clamp(14px, 2.4vh, 18px) var(--o-title); font-style: normal; letter-spacing: 0.2em; text-transform: uppercase; text-align: center; padding: 8px 0; border-radius: 8px; background: rgba(30, 32, 26, 0.85); color: #efe8d2; }
+html body #title .t-select .tg-go { font: 700 clamp(14px, 2.4vh, 18px) var(--o-title); font-style: normal; letter-spacing: 0.2em; text-transform: none; text-align: center; padding: 8px 0; border-radius: 8px; background: rgba(30, 32, 26, 0.85); color: #efe8d2; }
 html body #title .t-select .slot.tag.empty { justify-content: center !important; align-items: center !important; }
 html body #title .t-select .slot.tag.empty .tg-n { position: absolute; left: clamp(14px, 1.6vw, 22px); top: clamp(14px, 2.4vh, 22px); }
 html body #title .t-select .tg-plus { font: 300 clamp(60px, 14vh, 110px)/1 var(--o-title); font-style: normal; color: rgba(235, 226, 210, 0.85); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
@@ -651,7 +651,7 @@ html body textarea, html body input { -webkit-user-select: text; user-select: te
 #rotate { display: none; }
 @media (orientation: portrait) and (pointer: coarse) {
   #rotate { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; background: #050b0e; color: #efe8d2; }
-  #rotate p { margin: 0; font: 700 20px "Alegreya SC", sans-serif; letter-spacing: 0.18em; text-transform: uppercase; }
+  #rotate p { margin: 0; font: 700 20px "Alegreya SC", sans-serif; letter-spacing: 0.18em; text-transform: none; }
   #rotate .rt-phone { width: 54px; height: 92px; border: 4px solid #efe8d2; border-radius: 10px; position: relative; animation: rt-turn 2.4s ease-in-out infinite; }
   #rotate .rt-phone i { position: absolute; left: 50%; bottom: 6px; width: 14px; height: 3px; margin-left: -7px; border-radius: 2px; background: #efe8d2; }
 }
@@ -754,7 +754,7 @@ html body #gains.dock.out:not(#_a) { animation: gain-to-bag 0.42s cubic-bezier(0
   border: 14px solid transparent; border-image: url("../assets/ui/deep/panel.png") 60 fill / 14px stretch; color: #efe8d2;
   opacity: 0; transform: translateX(-16px); transition: opacity 0.35s, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
 #qtag.in { opacity: 1; transform: none; }
-#qtag small { font: 600 11px var(--o-hud); letter-spacing: 0.14em; text-transform: uppercase; color: rgba(239, 232, 210, 0.7); }
+#qtag small { font: 600 11px var(--o-hud); letter-spacing: 0.14em; text-transform: none; color: rgba(239, 232, 210, 0.7); }
 #qtag b { font: 700 22px/1.05 var(--o-num, var(--o-hud)); }
 /* a quest to claim: a small cream marker on the clipboard, breathing (not a red phone badge) */
 html body #quests-btn i:not(#_a):not(#_b) { background: #e6dcc4 !important; color: #1f242d !important; border-radius: 10px !important; box-shadow: 0 0 0 2px rgba(18, 21, 26, 0.85) !important;
@@ -807,7 +807,7 @@ html body #qtag.in:not(#_a) { transform: none; }
 html body #qtag.in.go:not(#_a) { opacity: 0; transform: translateX(var(--tx, 60px)) scale(0.2); transition: opacity 0.45s ease-in, transform 0.45s cubic-bezier(0.5, 0, 0.9, 0.4); }
 html body #qtag:not(#_a) small { color: rgba(42, 33, 22, 0.65); }
 html body #qtag:not(#_a) b { color: #2a2116; }
-html body #qtag .stamp { position: absolute; right: -10px; bottom: -8px; font: 700 13px var(--o-hud); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(170, 38, 28, 0.85); border: 2px solid rgba(170, 38, 28, 0.8); border-radius: 3px; padding: 0 5px; transform: scale(1.6); opacity: 0; }
+html body #qtag .stamp { position: absolute; right: -10px; bottom: -8px; font: 700 13px var(--o-hud); letter-spacing: 0.16em; text-transform: none; color: rgba(170, 38, 28, 0.85); border: 2px solid rgba(170, 38, 28, 0.8); border-radius: 3px; padding: 0 5px; transform: scale(1.6); opacity: 0; }
 html body #qtag.in .stamp { animation: qstamp 0.25s 0.45s ease-in forwards; }
 @keyframes qstamp { to { transform: scale(1); opacity: 1; } }
 /* (5.7.0) the inventory on a phone (drawn at about 0.6 of its size): the slots' names and counts large enough to read */
@@ -847,7 +847,7 @@ html body #journal .jcell .jdep { font: 500 13px/1 "Alegreya SC", "Arial Narrow"
 html body #journal .jcell:not(#_a) > i { display: none; }
 html body #journal .jcell.on:not(#_a) { background: rgba(120, 100, 60, 0.14) !important; box-shadow: 0 0 0 2px rgba(70, 56, 30, 0.45) !important; border-radius: 40% 46% 38% 44% / 46% 40% 48% 42% !important; } /* ringed in pencil */
 /* its rarity as a small rubber stamp in the rarity's ink */
-html body #journal .jstamp { position: absolute; top: 2px; right: 0; font: 700 10px var(--o-text); letter-spacing: 0.12em; text-transform: uppercase; font-style: normal; color: var(--sc); border: 1.6px solid var(--sc); border-radius: 3px; padding: 0 4px; transform: none; opacity: 0.8; mix-blend-mode: multiply; filter: brightness(0.75) saturate(1.3); }
+html body #journal .jstamp { position: absolute; top: 2px; right: 0; font: 700 10px var(--o-text); letter-spacing: 0.12em; text-transform: none; font-style: normal; color: var(--sc); border: 1.6px solid var(--sc); border-radius: 3px; padding: 0 4px; transform: none; opacity: 0.8; mix-blend-mode: multiply; filter: brightness(0.75) saturate(1.3); }
 /* caught: a pencil tick */
 html body #journal .jtick { position: absolute; top: -2px; left: 4px; font: 700 21px/1 "Alegreya SC", "Arial Narrow", sans-serif; text-decoration: none; color: #7a3a22; transform: none; }
 /* the empty places still to fill: a dashed outline and a question mark */
@@ -926,7 +926,7 @@ html body #journal .jcell .jstamp, html body #journal .jcell .jtick { display: n
 html body #journal .jcell:not(#_a):not(#_b) > i { display: block !important; left: 20%; right: 20%; bottom: 2px; height: 2px; }
 html body #journal .jcell.on:not(#_a):not(#_b):not(#_c) { border-radius: 4px !important; box-shadow: inset 0 0 0 1.5px rgba(70, 56, 30, 0.5) !important; background: rgba(120, 100, 60, 0.1) !important; }
 html body #journal .jcell.blank:not(#_a):not(#_b) span { font: 600 22px var(--o-text) !important; }
-html body #journal .tabs button:not(#_a):not(#_b):not(#_c):not(#_d) { font: 600 14px var(--o-text) !important; letter-spacing: 0.08em !important; text-transform: uppercase !important; }
+html body #journal .tabs button:not(#_a):not(#_b):not(#_c):not(#_d) { font: 600 14px var(--o-text) !important; letter-spacing: 0.08em !important; text-transform: none !important; }
 html body #journal #journal-list .empty:not(#_a):not(#_b) { font: 500 16px/1.35 var(--o-text) !important; }
 html body #journal .jd-rows dd:not(#_a):not(#_b) { font: 600 16px var(--o-text) !important; }
 html body #journal .jd-pic:not(#_a):not(#_b) { transform: none; }
@@ -960,7 +960,7 @@ html body #rotate, html body #turn-phone { display: none !important; }
 /* (5.9.6) Quests in the book: the log on the left page, the board on the right, written larger to fill them */
 html.touch body.bookmode #quests .qs-body:not(#_a) { display: grid; grid-template-columns: 1.25fr 1fr; column-gap: 64px; align-items: start; overflow: auto; max-height: calc(min(640px, 82vh) - 130px); padding: 0 6px 0 4px; }
 html.touch body.bookmode #quests .qs-pg { min-width: 0; }
-html.touch body.bookmode #quests h3:not(#_a):not(#_b) { font: 700 15px var(--o-text) !important; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(34, 39, 49, 0.75) !important; margin: 4px 0 10px !important; border-bottom: 1px solid rgba(70, 56, 30, 0.3); padding-bottom: 6px; }
+html.touch body.bookmode #quests h3:not(#_a):not(#_b) { font: 700 15px var(--o-text) !important; letter-spacing: 0.14em; text-transform: none; color: rgba(34, 39, 49, 0.75) !important; margin: 4px 0 10px !important; border-bottom: 1px solid rgba(70, 56, 30, 0.3); padding-bottom: 6px; }
 html.touch body.bookmode #quests .qs-q:not(#_a):not(#_b) { padding: 10px 6px 12px !important; margin: 0 0 6px !important; }
 html.touch body.bookmode #quests .qs-q .qs-t b:not(#_a) { font: 600 18px/1.2 var(--o-text) !important; }
 html.touch body.bookmode #quests .qs-q .qs-t span:not(#_a), html.touch body.bookmode #quests .qs-q .qs-t small:not(#_a) { font: 500 14px/1.35 var(--o-text) !important; color: rgba(34, 39, 49, 0.7) !important; }
@@ -1023,7 +1023,7 @@ html body #inventory .trap-pop .tp-pic { flex: 0 0 44%; display: flex; align-ite
 html body #inventory .trap-pop .tp-pic img { width: 100%; height: auto; display: block; }
 html body #inventory .trap-pop .tp-txt { flex: 1; display: flex; flex-direction: column; }
 html body #inventory .trap-pop .tp-txt h4 { margin: 0; font: 600 20px 'Alegreya SC', sans-serif; color: #efe8d2; }
-html body #inventory .trap-pop .tp-kind { margin: 2px 0 8px; font: 600 11px 'Alegreya SC', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #999389; }
+html body #inventory .trap-pop .tp-kind { margin: 2px 0 8px; font: 600 11px 'Alegreya SC', sans-serif; letter-spacing: 0.12em; text-transform: none; color: #999389; }
 html body #inventory .trap-pop .tp-desc { margin: 0 0 8px; font: 500 14px/1.35 'Alegreya SC', sans-serif; color: #c7bfb2; }
 html body #inventory .trap-pop .tp-row { display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px solid rgba(255, 255, 255, 0.07); font: 500 14px 'Alegreya SC', sans-serif; color: #b7b0a3; }
 html body #inventory .trap-pop .tp-row b { font-weight: 600; color: #efe8d2; }
@@ -1050,7 +1050,7 @@ html body #catalog .cat-bezel:not(#_a) { align-self: end; margin-bottom: 35px; h
 html body #inventory .eq-stage .eq-slot.sq:not(#_a):not(#_b) { width: 84px !important; height: 104px !important; transform: none !important; display: flex !important; flex-direction: column; align-items: center; justify-content: flex-start; padding: 6px 4px 0 !important; }
 html body #inventory .eq-stage .eq-slot.sq:not(#_a):not(#_b) img { width: 74px !important; height: 62px !important; flex: none; object-fit: contain; }
 html body #inventory .eq-stage .eq-slot .slot-nm:not(#_a):not(#_b):not(#_c) { position: absolute !important; left: 2px !important; right: 2px !important; bottom: 7px !important; top: auto !important; display: block !important;
-  font: 600 13px var(--o-text, "Alegreya SC", sans-serif) !important; letter-spacing: 0.08em !important; text-transform: uppercase; color: #e7decf !important; text-align: center; white-space: nowrap; overflow: hidden; }
+  font: 600 13px var(--o-text, "Alegreya SC", sans-serif) !important; letter-spacing: 0.08em !important; text-transform: none; color: #e7decf !important; text-align: center; white-space: nowrap; overflow: hidden; }
 html body #inventory .eq-stage .eq-slot.sq.empty .slot-nm:not(#_a):not(#_b):not(#_c) { color: rgba(231, 222, 207, 0.55) !important; }
 html body #inventory .eq-stage .eq-slot .glyph, html body #inventory .eq-stage .eq-slot .key, html body #inventory .eq-stage .eq-slot.sq > span { display: none !important; }
 html body #inventory .eq-stage .eq-slot.locked .lock { position: absolute; left: 50%; top: 38%; width: 26px; height: 30px; transform: translate(-50%, -50%); opacity: 0.45; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 30'%3E%3Cpath d='M7 13V9a6 6 0 0 1 12 0v4' fill='none' stroke='%23c8c4b0' stroke-width='2.6'/%3E%3Crect x='3' y='13' width='20' height='15' rx='2' fill='%23c8c4b0'/%3E%3Ccircle cx='13' cy='19.5' r='2.2' fill='%23222'/%3E%3Crect x='12' y='20' width='2' height='5' fill='%23222'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -1144,10 +1144,10 @@ html body #inventory .inv-catch2 .worth-paint:not(#_a):not(#_b):not(#_c) { posit
 html body #catalog header h1 { display: flex; align-items: center; gap: 12px; }
 html body #catalog .smark { width: 30px; height: 30px; flex: none; color: #efe8d2; }
 html body #catalog:not(.th-dave):not(.th-station) header:not(#_a) { box-shadow: inset 0 -3px 0 rgba(239, 232, 210, 0.18), inset 0 -6px 0 rgba(0, 0, 0, 0.25); }
-html body #catalog.th-dave header h1:not(#_a):not(#_b) { font: 700 30px "Alegreya SC", sans-serif !important; letter-spacing: 0.06em; text-transform: uppercase; }
+html body #catalog.th-dave header h1:not(#_a):not(#_b) { font: 700 30px "Alegreya SC", sans-serif !important; letter-spacing: 0.06em; text-transform: none; }
 html body #catalog.th-dave .cat-card .t { flex-wrap: wrap; }
-html body #catalog.th-dave .lot { display: block; flex-basis: 100%; font: 600 11px "Alegreya SC", sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #706c64; margin-bottom: 1px; }
-html body #catalog.th-station header h1:not(#_a):not(#_b) { font: 600 20px "Alegreya SC", sans-serif !important; letter-spacing: 0.22em; text-transform: uppercase; }
+html body #catalog.th-dave .lot { display: block; flex-basis: 100%; font: 600 11px "Alegreya SC", sans-serif; letter-spacing: 0.14em; text-transform: none; color: #706c64; margin-bottom: 1px; }
+html body #catalog.th-station header h1:not(#_a):not(#_b) { font: 600 20px "Alegreya SC", sans-serif !important; letter-spacing: 0.22em; text-transform: none; }
 html body #catalog.th-station .scode { font: 500 12px "Alegreya SC", sans-serif; letter-spacing: 0.08em; color: #5e6a68; margin-left: 6px; white-space: nowrap; }
 /* (5.15.3) a fish dragged off the panel to be thrown back: it fades as if already in the water, a small worn tag under it */
 .fish-ghost.letgo { opacity: 0.55; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5)) saturate(0.7) !important; transition: opacity 0.15s; }
@@ -1212,7 +1212,7 @@ html body #title :is(.t-select, #slots) .slot.tag.last:not(#_a):not(#_b):not(#_c
 html body #title .slot.tag :is(.tg-n, .info b, .info span, dt, dd, .tg-go, .tg-plus) { color: rgba(30,32,28,0.88) !important; text-shadow: 0 1px 0 rgba(255,255,255,0.45), 0 -1px 0 rgba(0,0,0,0.2) !important; }
 html body #title .slot.tag .tg-plus { display: none !important; } /* (6.0.14) a blank tag needs no plus */
 html body #title .slot.tag .tg-depth { display: none !important; } /* (6.0.14) the record is stamped in words; no bar */
-html body #title .slot.tag .tg-go:not(#_a):not(#_b) { position: static !important; margin-top: auto; align-self: flex-start; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; font: 700 21px "Alegreya SC", sans-serif !important; letter-spacing: 0.14em; text-transform: uppercase; transform: none !important; }
+html body #title .slot.tag .tg-go:not(#_a):not(#_b) { position: static !important; margin-top: auto; align-self: flex-start; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; font: 700 21px "Alegreya SC", sans-serif !important; letter-spacing: 0.14em; text-transform: none; transform: none !important; }
 html body #title .slot.tag .tg-rows { gap: 8px !important; } html body #title .slot.tag .tg-rows :is(dt, dd) { white-space: nowrap; font-size: 19px !important; }
 
 /* (6.0.15) settings: the list fades out at its foot while there is more below, with a small chevron there; at the end
@@ -1238,7 +1238,7 @@ html body #oldcard :is(.oc-t b, .os-head b, .os-item b) { color: var(--o-cream) 
 html body #oldcard :is(.oc-t span, .oc-buy small, .os-left, .oc-t i) { color: var(--o-cream-dim) !important; font-family: var(--o-text) !important; }
 html body #oldcard .oc-top img, html body #oldcard .os-pic { background: rgba(0,0,0,0.28) !important; border-radius: 2px; box-shadow: inset 0 2px 6px rgba(0,0,0,0.5); }
 html body #oldcard .oc-sk, html body #oldcard .oc-sk b { color: #9fc0d8 !important; font-family: var(--o-text) !important; }
-html body #oldcard .r-exotic .rr { color: var(--r-exotic, #a987c6) !important; } html body #oldcard .r-legendary .rr { color: var(--r-legendary, #c8963c) !important; }
+html body #oldcard .r-exotic .rr { color: var(--r-exotic, #84a0ff) !important; } html body #oldcard .r-legendary .rr { color: var(--r-legendary, #96d4f0) !important; }
 html body #oldcard :is(.oc-buy button, .os-item button):not(#_a) { border: 12px solid transparent !important; border-image: var(--o-btn) 28 fill / 12px stretch !important; background: none !important; color: var(--o-cream) !important; font: 600 15px var(--o-text) !important; padding: 0 6px !important; min-height: 40px; box-shadow: none !important; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 html body #oldcard :is(.oc-buy button, .os-item button):disabled { opacity: 0.45; }
 html body #oldcard .gc { width: 20px; height: 20px; vertical-align: -5px; } html body #oldcard .oc-coins { color: #d8c08a !important; font: 600 15px var(--o-text) !important; }
@@ -1250,7 +1250,7 @@ html body #oldcard .os-row { display: grid; grid-template-columns: repeat(3, 1fr
 html body #oldcard .os-item { display: flex; flex-direction: column; gap: 3px; padding: 8px; border: 10px solid transparent; border-image: url("../assets/ui/deep/well.png") 30 fill / 10px stretch; }
 html body #oldcard .os-pic img { display: block; width: 100%; height: auto; }
 html body #oldcard .os-item b { font: 600 17px/1.15 var(--o-text) !important; }
-html body #oldcard .os-item .rr { font: 600 11px var(--o-text); letter-spacing: 0.14em; text-transform: uppercase; }
+html body #oldcard .os-item .rr { font: 600 11px var(--o-text); letter-spacing: 0.14em; text-transform: none; }
 html body #oldcard .os-item .oc-sk { margin: 0; font-size: 13px; }
 html body #oldcard .os-left { margin-top: auto; padding-top: 4px; font-size: 13px; display: flex; align-items: center; gap: 5px; }
 /* a thing given for: it stays, dimmed, and an hourglass counts down to whatever she lays out next */
@@ -1275,10 +1275,10 @@ html body #rates .rt-box { position: relative; width: min(320px, calc(100vw - 40
 #rates .rt-extra { margin-top: 8px; border-top: 1.5px solid rgba(230, 221, 206,0.3); }
 #rates .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: currentColor; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.3); }
 #rates .gc { width: 20px; height: 20px; margin: -4px -2px -4px -4px; }
-#rates .r-common { color: var(--r-common, #d3cbbd); } #rates .r-uncommon { color: var(--r-uncommon, #8aae7c); } #rates .r-rare { color: var(--r-rare, #6f9cc8); } #rates .r-exotic { color: var(--r-exotic, #a987c6); } #rates .r-legendary { color: var(--r-legendary, #c8963c); }
+#rates .r-common { color: var(--r-common, #babcb8); } #rates .r-uncommon { color: var(--r-uncommon, #80b070); } #rates .r-rare { color: var(--r-rare, #a987c6); } #rates .r-exotic { color: var(--r-exotic, #84a0ff); } #rates .r-legendary { color: var(--r-legendary, #96d4f0); }
 /* the gain card: larger and in the middle, on the olive plate, a word for how it came */
 html body #gains:not(.topc) .gain:not(#_a) { width: min(28vw, 240px); }
-html body #gains .g-how { font: 600 12px var(--o-text); letter-spacing: 0.14em; text-transform: uppercase; color: var(--o-cream-dim); }
+html body #gains .g-how { font: 600 12px var(--o-text); letter-spacing: 0.14em; text-transform: none; color: var(--o-cream-dim); }
 html body #gains.topc .g-how { display: none; }
 html body #oldcard .oc-buy small, html body #oldcard .oc-coins { display: inline-flex; align-items: center; gap: 5px; }
 /* (6.1.9) the messages at the top sit in the water like the tutorial's words: larger, a desaturated cream, no band of
@@ -1313,7 +1313,7 @@ html body .cx .cx-card { position: absolute; left: 50%; top: 50%; transform: tra
 html body .cx .cx-card[hidden] { display: none; }
 html body .cx .cx-card img { width: 180px; height: 110px; object-fit: contain; }
 html body .cx .cx-card h4 { margin: 4px 0 0; font: 600 20px 'Alegreya SC', sans-serif; color: #efe8d2; }
-html body .cx .cx-card .rr { margin: 0 0 6px; font: 700 11px 'Alegreya SC', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; }
+html body .cx .cx-card .rr { margin: 0 0 6px; font: 700 11px 'Alegreya SC', sans-serif; letter-spacing: 0.14em; text-transform: none; }
 html body .cx .cx-card .rr.r-common { color: #c0b8ab; } html body .cx .cx-card .rr.r-uncommon { color: #b8b1a4; } html body .cx .cx-card .rr.r-rare { color: #8cb2de; } html body .cx .cx-card .rr.r-exotic { color: #bc9cd8; } html body .cx .cx-card .rr.r-legendary { color: #d8bc7c; }
 html body .cx .cx-card p { margin: 0 0 6px; } html body .cx .cx-card .cx-have { color: #b7b0a3; }
 html body .cx .cx-card .cx-sks { text-align: left; font-size: 13px; color: #c7bfb2; } html body .cx .cx-card .cx-sks b { color: #efe8d2; }
@@ -1331,7 +1331,7 @@ html body .store-panel .st-card { position: relative; display: flex; flex-direct
 html body .store-panel .st-card.deal { box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(216, 188, 124, 0.45); }
 html body .store-panel .st-card img { width: 100%; max-width: 150px; height: 92px; object-fit: contain; }
 html body .store-panel .st-card b { font: 600 15px 'Alegreya SC', sans-serif; color: #efe8d2; line-height: 1.1; }
-html body .store-panel .st-r { font: 700 10px 'Alegreya SC', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; }
+html body .store-panel .st-r { font: 700 10px 'Alegreya SC', sans-serif; letter-spacing: 0.14em; text-transform: none; }
 html body .store-panel .st-n { font-size: 12px; color: #a6a094; }
 html body .store-panel .st-deal { position: absolute; top: 2px; left: 0; right: 0; font: 600 11px 'Alegreya SC', sans-serif; color: #d8bc7c; }
 html body .store-panel button[data-store], html body .store-panel button[data-ev], html body .store-panel .st-pets .st-card > button { margin-top: 4px; border: 12px solid transparent !important; border-image: var(--o-btn) 28 fill / 12px stretch !important; background: none !important; min-height: 44px; padding: 0 10px 2px !important; color: #ece4cc !important; font: 600 15px 'Alegreya SC', sans-serif !important; cursor: pointer; }
@@ -1343,7 +1343,7 @@ html body .store-panel .ev-day.done { opacity: 0.5; }
 html body .store-panel .ev-day img { width: 100%; height: 48px; object-fit: contain; }
 html body .store-panel .ev-day.big img { height: 64px; }
 html body .store-panel .ev-cash { font: 700 26px 'Alegreya SC', sans-serif; font-style: normal; color: #c8c1b3; height: 48px; line-height: 48px; }
-html body .store-panel .ev-n { font: 700 10px 'Alegreya SC', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #a6a094; }
+html body .store-panel .ev-n { font: 700 10px 'Alegreya SC', sans-serif; letter-spacing: 0.12em; text-transform: none; color: #a6a094; }
 html body .store-panel .ev-g { font-size: 12px; color: #e6ddce; line-height: 1.1; }
 /* (7.4.12) the day's pearls under its gift: the pearl and its count, small */
 html body .store-panel .ev-p { display: inline-flex; align-items: center; gap: 3px; font: 500 12px var(--o-num); color: #d8cfc1; }
@@ -1445,7 +1445,7 @@ html body #tut-spot.ts-lightswap .ts-dim { background: rgba(2, 7, 11, 0.18); }
 #gainfx .gx-card[hidden] { display: none; }
 #gainfx .gx-card img { width: 180px; height: 110px; object-fit: contain; }
 #gainfx .gx-card h4 { margin: 4px 0 0; font: 600 20px 'Alegreya SC', sans-serif; }
-#gainfx .gx-card .gx-r { margin: 0 0 6px; font: 700 11px 'Alegreya SC', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; }
+#gainfx .gx-card .gx-r { margin: 0 0 6px; font: 700 11px 'Alegreya SC', sans-serif; letter-spacing: 0.14em; text-transform: none; }
 #gainfx .gx-card p { margin: 0 0 6px; }
 #gainfx .gx-card .gx-sks { text-align: center; font-size: 13px; color: #c7bfb2; } #gainfx .gx-card .gx-sks div { margin: 2px 0; } #gainfx .gx-card .gx-sks b { color: #efe8d2; }
 html body #gainfx .gx-card .gx-x:not(#_a):not(#_b):not(#_c) { position: absolute; right: 0; top: 0; width: 36px !important; height: 36px !important; border: 0 !important; border-radius: 7px !important; font-size: 0 !important; cursor: pointer;
@@ -1523,13 +1523,13 @@ html body #inventory .inv-catch2 .inv-left > h4 .bag-n { font-style: normal; let
 html body .icard { display: flex; flex-direction: column; align-items: stretch; text-align: left; }
 html body .icard > img { align-self: center; margin: 0 0 8px !important; }
 html body .icard > h4 { margin: 0 !important; text-align: center; font: 600 20px/1.15 'Alegreya SC', sans-serif !important; }
-html body .icard > .ic-r { margin: 2px 0 0 !important; text-align: center !important; font: 700 11px 'Alegreya SC', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; }
+html body .icard > .ic-r { margin: 2px 0 0 !important; text-align: center !important; font: 700 11px 'Alegreya SC', sans-serif; letter-spacing: 0.14em; text-transform: none; }
 html body .icard .ic-line { margin: 10px 0 0 !important; text-align: left !important; font: 500 14px/1.35 'Alegreya SC', sans-serif; color: #e6ddce; }
 html body .icard .ic-line + .ic-line { margin-top: 4px !important; color: #b7b0a3; }
 .ic-pow { margin: 12px 0 0; padding-top: 8px; border-top: 1px solid rgba(230, 221, 206, 0.18); text-align: left; }
 .ic-pow .ic-pow-h { display: flex; align-items: baseline; gap: 8px; }
 .ic-pow .ic-pow-h b { font: 700 15px 'Alegreya SC', sans-serif; }
-.ic-pow .ic-tag { font: 600 10px 'Alegreya SC', sans-serif; font-style: normal; letter-spacing: 0.12em; text-transform: uppercase; color: #a6a094; padding: 1px 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.28); }
+.ic-pow .ic-tag { font: 600 10px 'Alegreya SC', sans-serif; font-style: normal; letter-spacing: 0.12em; text-transform: none; color: #a6a094; padding: 1px 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.28); }
 .ic-pow p { margin: 3px 0 0; font: 500 13px/1.35 'Alegreya SC', sans-serif; color: #d8cfc1; }
 .ic-sks { list-style: none; margin: 12px 0 0; padding: 0; text-align: left; }
 .ic-sks li { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; padding: 3px 0; border-top: 1px solid rgba(230, 221, 206, 0.08); cursor: pointer; font: 500 13px 'Alegreya SC', sans-serif; color: #c7bfb2; }
@@ -1577,7 +1577,7 @@ html body .cx .cx-take.tr-close:not(#_a):not(#_b):not(#_c):not(#_d) { position: 
   padding: 4px 26px 14px; color: #efe8d2; font: 500 18px/1.3 var(--o-text, "Alegreya SC", sans-serif); text-align: center; }
 #revive .rv-cause { margin: 0 0 6px; color: #c9a08e; font-size: 17px; letter-spacing: 0.04em; }
 #revive .rv-heart { display: block; width: 64px; height: 56px; margin: 0 auto 2px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); }
-#revive h4 { margin: 0 0 14px; font: 700 46px/1 var(--o-hud, "Alegreya SC", sans-serif); letter-spacing: 0.12em; text-transform: uppercase; color: #e6dcc0; }
+#revive h4 { margin: 0 0 14px; font: 700 46px/1 var(--o-hud, "Alegreya SC", sans-serif); letter-spacing: 0.12em; text-transform: none; color: #e6dcc0; }
 #revive .rv-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 12px; }
 #revive .rv-fish { width: 150px; display: grid; justify-items: center; gap: 2px; padding: 8px 6px; background: rgba(8, 12, 8, 0.32); border: 1px solid rgba(230, 220, 190, 0.12); border-radius: 4px; }
 #revive .rv-fish img { width: 120px; height: 72px; object-fit: contain; }
@@ -1585,7 +1585,7 @@ html body .cx .cx-take.tr-close:not(#_a):not(#_b):not(#_c):not(#_d) { position: 
 #revive .rv-fish span { color: #c9c0a6; font-size: 15px; }
 #revive .rv-more { align-self: center; color: #a9a088; font-size: 15px; }
 #revive .rv-haul { display: flex; align-items: baseline; justify-content: center; gap: 12px; margin: 0 0 16px; }
-#revive .rv-haul span { color: #a9a088; font-size: 16px; text-transform: uppercase; letter-spacing: 0.1em; }
+#revive .rv-haul span { color: #a9a088; font-size: 16px; text-transform: none; letter-spacing: 0.1em; }
 #revive .rv-haul b { font: 700 34px/1 var(--o-hud, "Alegreya SC", sans-serif); color: #efe8d2; }
 #revive .rv-acts { display: flex; gap: 18px; justify-content: center; align-items: stretch; }
 #revive .rv-acts button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 210px; min-height: 58px; padding: 0 18px;
@@ -1600,7 +1600,7 @@ html body .cx .cx-take.tr-close:not(#_a):not(#_b):not(#_c):not(#_d) { position: 
 /* the web build's stand-in for a rewarded ad: a quiet still card, plainly a test */
 .ad-test { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: #0b0d0c; color: #cfc6ad; font: 500 16px "Alegreya SC", sans-serif; }
 .ad-test .ad-box { display: grid; gap: 10px; text-align: center; }
-.ad-test b { font-size: 22px; letter-spacing: 0.1em; text-transform: uppercase; }
+.ad-test b { font-size: 22px; letter-spacing: 0.1em; text-transform: none; }
 .ad-test .ad-bar { display: block; width: 220px; height: 3px; background: #3b3935; position: relative; overflow: hidden; }
 .ad-test .ad-bar::after { content: ''; position: absolute; inset: 0; background: #cfc6ad; transform-origin: left; animation: ad-fill 3s linear forwards; }
 @keyframes ad-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -1615,17 +1615,17 @@ html body #tut-spot .ts-hole.light:not(#_a):not(#_b):not(#_c) { animation-name: 
 /* (6.6.0) the save cards' structure: number small at the top, the name large in the middle, three equal figures under a
    rule, Continue and Delete on one line at the foot; an empty card centred. The tag's size, metal and type are kept */
 html body #title .t-select .slot.tag.sv:not(#_a):not(#_b):not(#_c) { display: flex !important; flex-direction: column !important; align-items: stretch !important; justify-content: space-between !important; text-align: center; }
-html body #title .slot.tag.sv .sv-no { align-self: flex-start; font: 700 clamp(13px, 2.4vh, 18px)/1 var(--o-title); letter-spacing: 0.12em; text-transform: uppercase; color: rgba(38, 40, 34, 0.7); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4); }
+html body #title .slot.tag.sv .sv-no { align-self: flex-start; font: 700 clamp(13px, 2.4vh, 18px)/1 var(--o-title); letter-spacing: 0.12em; text-transform: none; color: rgba(38, 40, 34, 0.7); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4); }
 html body #title .slot.tag.sv.empty .sv-no { color: rgba(229, 220, 205, 0.7); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); }
 html body #title .slot.tag.sv .sv-head { display: grid; gap: 4px; justify-items: center; }
 html body #title .slot.tag.sv .sv-name { font: 700 clamp(26px, 6vh, 44px)/1 var(--o-title); color: rgba(30, 32, 26, 0.92); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45), 0 -1px 0 rgba(0, 0, 0, 0.2); }
-html body #title .slot.tag.sv .sv-when { font: 600 clamp(11px, 1.9vh, 14px)/1 var(--o-text); text-transform: uppercase; letter-spacing: 0.08em; color: rgba(36, 38, 32, 0.7); }
+html body #title .slot.tag.sv .sv-when { font: 600 clamp(11px, 1.9vh, 14px)/1 var(--o-text); text-transform: none; letter-spacing: 0.08em; color: rgba(36, 38, 32, 0.7); }
 html body #title .slot.tag.sv .sv-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding-top: clamp(8px, 1.6vh, 12px); border-top: 1px solid rgba(30, 32, 26, 0.35); box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.35); }
 html body #title .slot.tag.sv .sv-stats div { display: grid; gap: 3px; justify-items: center; }
-html body #title .slot.tag.sv .sv-stats dt { font: 600 clamp(10px, 1.7vh, 12px)/1 var(--o-text); text-transform: uppercase; letter-spacing: 0.1em; color: rgba(36, 38, 32, 0.65); }
+html body #title .slot.tag.sv .sv-stats dt { font: 600 clamp(10px, 1.7vh, 12px)/1 var(--o-text); text-transform: none; letter-spacing: 0.1em; color: rgba(36, 38, 32, 0.65); }
 html body #title .slot.tag.sv .sv-stats dd { margin: 0; font: 700 clamp(15px, 3vh, 22px)/1 var(--o-title); color: rgba(30, 32, 26, 0.9); }
 html body #title .slot.tag.sv .sv-foot { display: flex; align-items: center; justify-content: center; gap: 10px; }
-html body #title .slot.tag.sv .sv-go { flex: 1; display: grid; place-items: center; min-height: 38px; border: 10px solid transparent; border-image: var(--o-btn) 28 fill / 10px stretch; font: 700 clamp(15px, 2.8vh, 20px)/1 var(--o-title); font-style: normal; letter-spacing: 0.12em; text-transform: uppercase; color: var(--o-cream, #efe8d2); }
+html body #title .slot.tag.sv .sv-go { flex: 1; display: grid; place-items: center; min-height: 38px; border: 10px solid transparent; border-image: var(--o-btn) 28 fill / 10px stretch; font: 700 clamp(15px, 2.8vh, 20px)/1 var(--o-title); font-style: normal; letter-spacing: 0.12em; text-transform: none; color: var(--o-cream, #efe8d2); }
 html body #title .slot.tag.sv .sv-del:not(#_a):not(#_b):not(#_c) { position: static !important; width: auto !important; height: 38px !important; padding: 0 12px !important; opacity: 0.85; font: 600 13px/1 var(--o-text) !important; }
 html body #title .slot.tag.sv .sv-new { flex: 1; display: grid; place-items: center; align-content: center; gap: 6px; }
 html body #title .slot.tag.sv .sv-plus { font: 300 clamp(60px, 14vh, 110px)/0.8 var(--o-title); font-style: normal; color: rgba(235, 226, 210, 0.85); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 -1px 0 rgba(255, 255, 255, 0.2); }
@@ -1642,10 +1642,10 @@ html body #journal .jd-pic.jd-tank img:not(#_a):not(#_b) { max-width: 58% !impor
   border-image: url("../assets/ui/deep/panel.png") 60 fill / 26px stretch; padding: 10px 22px; color: #efe8d2; font: 500 18px/1.2 var(--o-text, "Alegreya SC", sans-serif); }
 #creator .cr-port { width: min(46vh, 420px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: inset 0 0 0 4px #20241e, inset 0 6px 18px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(230, 220, 190, 0.18); background: #0c171b; }
 #creator .cr-port canvas { width: 100%; height: 100%; display: block; }
-#creator h4 { margin: 0 0 12px; font: 700 34px/1 var(--o-hud, "Alegreya SC", sans-serif); letter-spacing: 0.08em; text-transform: uppercase; color: #e6dcc0; }
+#creator h4 { margin: 0 0 12px; font: 700 34px/1 var(--o-hud, "Alegreya SC", sans-serif); letter-spacing: 0.08em; text-transform: none; color: #e6dcc0; }
 #creator .cr-side { display: grid; gap: 10px; }
 #creator .cr-name, #creator .cr-row { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 12px; }
-#creator .cr-name span, #creator .cr-row > span { font: 600 15px/1 var(--o-text, sans-serif); text-transform: uppercase; letter-spacing: 0.1em; color: #b8ae94; }
+#creator .cr-name span, #creator .cr-row > span { font: 600 15px/1 var(--o-text, sans-serif); text-transform: none; letter-spacing: 0.1em; color: #b8ae94; }
 #creator .cr-name input { font: 600 22px/1 var(--o-hud, "Alegreya SC", sans-serif); color: #efe8d2; background: rgba(6, 10, 8, 0.5); border: 1px solid rgba(230, 220, 190, 0.2); border-radius: 4px; padding: 8px 12px; outline: none; }
 #creator .cr-name input::placeholder { color: rgba(239, 232, 210, 0.45); }
 #creator .cr-seg { display: flex; gap: 8px; }
@@ -1659,7 +1659,7 @@ html body #journal .jd-pic.jd-tank img:not(#_a):not(#_b) { max-width: 58% !impor
 #creator .cr-skins button.on { box-shadow: inset 0 -3px 5px rgba(0, 0, 0, 0.35), 0 0 0 2px rgba(10, 12, 8, 0.8), 0 0 12px 4px rgba(236, 224, 190, 0.45); }
 #creator .cr-foot { display: flex; gap: 14px; margin-top: 6px; }
 #creator .cr-foot .cr-skip { flex: 0 0 auto; min-width: 120px; opacity: 0.85; }
-#creator .cr-foot .cr-go { flex: 1; font-size: 22px; color: #f4ecd4; letter-spacing: 0.12em; text-transform: uppercase; }
+#creator .cr-foot .cr-go { flex: 1; font-size: 22px; color: #f4ecd4; letter-spacing: 0.12em; text-transform: none; }
 #creator .cr-seg button.on { color: #20252e !important; }
 
 /* (6.7.1) Dave at his box: his portrait in its first column, head and shoulders rising over the box's top edge */
@@ -1722,7 +1722,7 @@ html body #title .slot.tag.sv .hole { display: none !important; }
 html body #title .slot.tag.sv .sv-no:not(#_a) { position: absolute; top: 32.5%; left: 50%; transform: translate(-50%, -50%); align-self: auto; color: rgba(226, 217, 202, 0.85) !important; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6) !important; font-size: clamp(12px, 2.2vh, 16px); }
 html body #title .slot.tag.sv .sv-name:not(#_a) { color: #e6dcbe !important; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6) !important; -webkit-mask-image: url("../assets/ui/front/paint_wear.png"); mask-image: url("../assets/ui/front/paint_wear.png"); -webkit-mask-size: 300% 100%; mask-size: 300% 100%; }
 html body #title .slot.tag.sv :is(.sv-when, .sv-stats, .sv-stats *, .sv-foot):not(button) { color: rgba(226, 217, 202, 0.8) !important; border-color: rgba(226, 217, 202, 0.25) !important; }
-html body #title .slot.tag.sv.empty .sv-new :is(b, i) { color: rgba(226, 217, 202, 0.6) !important; letter-spacing: 0.12em; text-transform: uppercase; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6) !important; }
+html body #title .slot.tag.sv.empty .sv-new :is(b, i) { color: rgba(226, 217, 202, 0.6) !important; letter-spacing: 0.12em; text-transform: none; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6) !important; }
 html body #title :is(.t-select, #slots) .slot.tag.sv::before, html body #title :is(.t-select, #slots) .slot.tag.sv::after { content: none !important; display: none !important; } /* (7.0.0) no tag's hole on a locker door */
 /* (7.0.0) a used locker: the diver's name on the card in the brass holder (where a real locker carries it), the number
    then not shown; under it, played-when, the records and the buttons */
@@ -1745,7 +1745,7 @@ html body .shop .shop-cash:not(#_a) span { font-size: 13px !important; letter-sp
 html body .shop .shop-cash:not(#_a) b.counter { font-size: 22px !important; line-height: 1.1 !important; padding: 5px 12px 4px !important; min-width: 96px; text-align: center; }
 /* (7.0.0) Dave's box: his name painted plain above his words (no box round it), the words given room clear of him, and
    his arm along the top edge from his shoulder, behind his head */
-html body #davetalk .dt-name:not(#_a):not(#_b) { left: 184px !important; top: 14px !important; padding: 0 !important; background: none !important; box-shadow: none !important; border: 0 !important; font: 700 15px "Alegreya SC", "Arial Narrow", sans-serif !important; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(214, 204, 176, 0.75) !important; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
+html body #davetalk .dt-name:not(#_a):not(#_b) { left: 184px !important; top: 14px !important; padding: 0 !important; background: none !important; box-shadow: none !important; border: 0 !important; font: 700 15px "Alegreya SC", "Arial Narrow", sans-serif !important; letter-spacing: 0.14em; text-transform: none; color: rgba(214, 204, 176, 0.75) !important; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
 html body #davetalk .dt-line:not(#_a) { padding-left: 40px !important; }
 html body #davetalk .dt-face:not(#_a):not(#_b) { position: relative; z-index: 3; }
 html body #davetalk .dt-arm:not(#_a) { left: 96px; top: -30px; width: 170px; height: 57px; z-index: 2; }
@@ -1769,13 +1769,13 @@ html body #loading .porthole::before { content: none !important; }
 html body #loading .porthole canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 html body #loading .porthole .g-needle { transform: rotate(var(--deg, 225deg)); transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.3, 1); animation: g-tremble 0.6s ease-in-out infinite alternate; }
 @keyframes g-tremble { from { translate: 0 0; rotate: -0.6deg; } to { translate: 0 0; rotate: 0.6deg; } }
-html body #loading > span:not(#_a) { font: 600 17px "Alegreya SC", sans-serif !important; font-style: normal !important; color: #d8cfb4 !important; letter-spacing: 0.24em; text-transform: uppercase; }
+html body #loading > span:not(#_a) { font: 600 17px "Alegreya SC", sans-serif !important; font-style: normal !important; color: #d8cfb4 !important; letter-spacing: 0.24em; text-transform: none; }
 html body #loading > span::after { content: none !important; }
 /* (7.0.8) Dave's words on one painted plate (dave_art.js): the plate and its porthole with Dave in it are the picture;
    his name larger above his line, the line and the choices to the right of the porthole */
 html body #davetalk .dt-box.painted:not(#_a):not(#_b) { display: block !important; width: min(820px, 96vw) !important; aspect-ratio: 1640 / 360; padding: 0 !important; border: 0 !important; border-image: none !important; background: var(--dt-plate) center / 100% 100% no-repeat !important; box-shadow: none !important; }
 html body #davetalk .dt-box.painted .dt-face, html body #davetalk .dt-box.painted .dt-arm { display: none !important; }
-html body #davetalk .dt-box.painted .dt-name:not(#_a):not(#_b):not(#_c) { position: absolute !important; left: var(--dt-left) !important; top: 18% !important; font: 700 clamp(18px, 5vh, 24px) "Alegreya SC", sans-serif !important; letter-spacing: 0.22em !important; color: #e0d6b8 !important; text-transform: uppercase; }
+html body #davetalk .dt-box.painted .dt-name:not(#_a):not(#_b):not(#_c) { position: absolute !important; left: var(--dt-left) !important; top: 18% !important; font: 700 clamp(18px, 5vh, 24px) "Alegreya SC", sans-serif !important; letter-spacing: 0.22em !important; color: #e0d6b8 !important; text-transform: none; }
 html body #davetalk .dt-box.painted .dt-line:not(#_a):not(#_b) { position: absolute; left: var(--dt-left); right: 20%; top: 36%; padding: 0 !important; margin: 0; font: 500 clamp(15px, 4.4vh, 19px)/1.35 "Alegreya SC", sans-serif; color: #ece4cc; }
 html body #davetalk .dt-box.painted .dt-acts:not(#_a) { position: absolute; right: 4%; top: 50%; transform: translateY(-50%); margin: 0 !important; }
 /* (7.0.9) the card taller: Dave above the box, the words on the box below his head */
@@ -1820,9 +1820,9 @@ html body #davetalk .dt-box.painted .dt-line.long:not(#_a):not(#_b):not(#_c):not
 #creator .cr-name span:not(#_a) { font: 700 13px/1 "Alegreya SC", sans-serif; letter-spacing: 0.22em; color: #b8ae94; }
 #creator .cr-name input:not(#_a) { font-size: 26px; padding: 6px 12px; }
 #creator .cr-grp { display: grid; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(230, 220, 190, 0.14); }
-#creator .cr-grp h5 { margin: 0; font: 700 12px/1 "Alegreya SC", sans-serif; letter-spacing: 0.24em; text-transform: uppercase; color: #9e957c; }
+#creator .cr-grp h5 { margin: 0; font: 700 12px/1 "Alegreya SC", sans-serif; letter-spacing: 0.24em; text-transform: none; color: #9e957c; }
 #creator .cr-line { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 10px; }
-#creator .cr-line > span { font: 600 14px/1 "Alegreya SC", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #b8ae94; }
+#creator .cr-line > span { font: 600 14px/1 "Alegreya SC", sans-serif; letter-spacing: 0.08em; text-transform: none; color: #b8ae94; }
 #creator .cr-pick:not(#_a) { grid-template-columns: 44px 1fr 44px; }
 #creator .cr-pick button:not(#_a), #creator .cr-seg button:not(#_a) { min-height: 38px; }
 #creator .cr-tabs { display: flex; gap: 6px; }
@@ -1834,7 +1834,7 @@ html body #davetalk .dt-box.painted .dt-line.long:not(#_a):not(#_b):not(#_c):not
 #creator .cr-tab .cr-skins.cr-sm { padding-left: 80px; }
 #creator .cr-skins.cr-sm button:not(#_a) { width: 26px; height: 26px; }
 #creator .cr-skins:not(.cr-sm) button:not(#_a) { width: 30px; height: 30px; }
-#creator .cr-side .cr-go:not(#_a) { min-height: 46px; margin-top: 4px; border: 10px solid transparent; border-image: var(--o-btn1, var(--o-btn)) 28 fill / 10px stretch; background: none; font: 700 22px/1 "Alegreya SC", sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #20252e; }
+#creator .cr-side .cr-go:not(#_a) { min-height: 46px; margin-top: 4px; border: 10px solid transparent; border-image: var(--o-btn1, var(--o-btn)) 28 fill / 10px stretch; background: none; font: 700 22px/1 "Alegreya SC", sans-serif; letter-spacing: 0.14em; text-transform: none; color: #20252e; }
 /* (7.1.9) his words fill the box beside him, the name and line together in the middle of its height; one button
    at a time (Continue, then Shop), or Shop and Not now on a later visit */
 html body #davetalk .dt-box.painted .dt-name:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) { top: calc(var(--dt-top) + (100% - var(--dt-top)) * 0.5 - 2.1em) !important; }
@@ -2002,7 +2002,7 @@ html body #workshop .priceboard .pb-pic.hb-deep:not(#_a):not(#_b) { background: 
 html body #workshop .sold-last { display: flex; flex-direction: column; gap: 12px; }
 html body #workshop .sl-tile.sold .sl-main { cursor: default; filter: saturate(0.75) brightness(0.92); }
 html body #workshop .sold-foot { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 0 6px; }
-html body #workshop .sold-foot .sold-stamp { font: 700 15px var(--o-text); letter-spacing: 0.24em; text-transform: uppercase; color: #a84a36; border: 2px solid rgba(168, 74, 54, 0.85); border-radius: 3px; padding: 1px 10px 0 13px; transform: none; opacity: 0.9; }
+html body #workshop .sold-foot .sold-stamp { font: 700 15px var(--o-text); letter-spacing: 0.24em; text-transform: none; color: #a84a36; border: 2px solid rgba(168, 74, 54, 0.85); border-radius: 3px; padding: 1px 10px 0 13px; transform: none; opacity: 0.9; }
 html body #workshop .sold-foot b { font: 500 24px var(--o-num); color: #efe8d2; }
 /* (7.4.0, owner) the cash box wide enough for millions, its label on top at its right edge */
 html body .shop .shop-cash:not(#_a):not(#_b) { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
@@ -2064,7 +2064,7 @@ html body .store-panel .st-petshop { position: relative; }
 html body .store-panel .st-petshop .pet-have { position: absolute; top: 6px; right: 74px; /* (7.5.1, owner) level with the tabs, clear of the cards */ display: flex; align-items: center; gap: 5px; font: 600 17px 'Alegreya SC', sans-serif; color: #efe8d2; }
 html body .store-panel .st-petshop .pet-have img { width: 18px; height: 18px; }
 html body .store-panel .pet-scroll { max-height: min(62vh, 300px); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; -webkit-overflow-scrolling: touch; }
-html body .store-panel .pet-tier { display: flex; align-items: center; gap: 10px; margin: 10px 2px 6px; font: 600 16px 'Alegreya SC', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; text-align: left; }
+html body .store-panel .pet-tier { display: flex; align-items: center; gap: 10px; margin: 10px 2px 6px; font: 600 16px 'Alegreya SC', sans-serif; letter-spacing: 0.04em; text-transform: none; text-align: left; }
 html body .store-panel .pet-tier:first-child { margin-top: 0; }
 html body .store-panel .pet-tier span { display: inline-flex; align-items: center; gap: 4px; color: #d8cfc1; font-weight: 500; letter-spacing: 0; text-transform: none; }
 html body .store-panel .pet-tier span img { width: 14px; height: 14px; }
@@ -2095,7 +2095,7 @@ html body #inventory .pet-pick .pp-foot span { font: 500 14px 'Alegreya SC', san
 html body #inventory .pet-pick .pp-foot button { border: 12px solid transparent !important; border-image: var(--o-btn) 28 fill / 12px stretch !important; background: none !important; padding: 0 14px !important; min-width: 96px; font: 600 16px 'Alegreya SC', sans-serif; color: #efe8d2; }
 html body #inventory .pet-pick .pp-foot button:disabled { opacity: 0.42; }
 /* mythical: its name and its frame in the deep's red */
-html body .r-mythical .slot-nm, html body .rbadge.r-mythical { --rc: #c4503a; }
+html body .r-mythical .slot-nm, html body .rbadge.r-mythical { --rc: #cee4ff; }
 
 /* ---------- (7.4.14, owner) the pet's aquarium: its tank, the tray of what was brought up, the meter along the bottom ---------- */
 #petfeed { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(2, 6, 9, 0.62); touch-action: none; }
@@ -2107,7 +2107,7 @@ html body #petfeed .pf-x:not(#_a):not(#_b):not(#_c):not(#_d) { position: absolut
 #petfeed .pf-can, #petfeed .pf-fx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } #petfeed .pf-fx { pointer-events: none; }
 #petfeed .pf-hint { position: absolute; left: 0; right: 0; top: 8px; margin: 0; text-align: center; font: 500 14px 'Alegreya SC', sans-serif; color: rgba(236, 228, 206, 0.72); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); pointer-events: none; }
 #petfeed .pf-tray { display: flex; flex-direction: column; min-height: 0; }
-#petfeed .pf-tray h4 { margin: 0 0 6px; font: 600 13px 'Alegreya SC', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #b6afa3; text-align: center; }
+#petfeed .pf-tray h4 { margin: 0 0 6px; font: 600 13px 'Alegreya SC', sans-serif; letter-spacing: 0.08em; text-transform: none; color: #b6afa3; text-align: center; }
 #petfeed .pf-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
 #petfeed .pf-fish { display: grid; grid-template-columns: 54px 1fr; grid-template-rows: auto auto; column-gap: 6px; align-items: center; padding: 5px 6px; border: 0; border-radius: 4px; background: rgba(0, 0, 0, 0.32); box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6); text-align: left; touch-action: none; cursor: grab; }
 #petfeed .pf-fish img { grid-row: 1 / 3; width: 54px; height: 34px; object-fit: contain; pointer-events: none; }
@@ -2119,7 +2119,7 @@ html body #petfeed .pf-x:not(#_a):not(#_b):not(#_c):not(#_d) { position: absolut
 #petfeed .pf-meter { position: relative; height: 40px; }
 #petfeed .pf-bar { position: absolute; inset: 0; width: 100%; height: 100%; }
 #petfeed .pf-pts { position: absolute; left: 10px; top: -6px; font: 500 12px 'Alegreya SC', sans-serif; color: rgba(236, 228, 206, 0.7); }
-#petfeed .pf-size { display: flex; align-items: center; gap: 4px; font: 600 13px 'Alegreya SC', sans-serif; color: #b6afa3; text-transform: uppercase; letter-spacing: 0.06em; }
+#petfeed .pf-size { display: flex; align-items: center; gap: 4px; font: 600 13px 'Alegreya SC', sans-serif; color: #b6afa3; text-transform: none; letter-spacing: 0.06em; }
 #petfeed .pf-size button { width: 30px; height: 30px; border: 0; border-radius: 4px; background: #3b3935; color: #efe8d2; font: 600 20px/1 'Alegreya SC', sans-serif; box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.15), 0 1px 0 #14120c; }
 #petfeed .pf-size button:disabled { opacity: 0.35; }
 #petfeed .pf-szv { display: inline-flex; gap: 1px; font-size: 14px; letter-spacing: 0; }
@@ -2131,14 +2131,14 @@ html body #petfeed .pf-x:not(#_a):not(#_b):not(#_c):not(#_d) { position: absolut
 .pf-ghost { position: fixed; z-index: 70; width: 84px; height: 52px; object-fit: contain; transform: translate(-50%, -60%); pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6)); }
 
 /* ---------- (7.4.15, owner) mythical: the legendary's dress in the deep's red (oxblood, an ember glow) ---------- */
-#inventory, #gains, #rates, .store-panel, #gainfx, #oldcard, .cx { --r-mythical: #c4503a; }
+#inventory, #gains, #rates, .store-panel, #gainfx, #oldcard, .cx { --r-mythical: #cee4ff; }
 #inventory .r-mythical, #gains .r-mythical, .cr-item.r-mythical, #inventory .ip-col.r-mythical { --rc: var(--r-mythical); }
-#rates .r-mythical, .ch-odds .r-mythical { color: var(--r-mythical, #c4503a); }
+#rates .r-mythical, .ch-odds .r-mythical { color: var(--r-mythical, #cee4ff); }
 #catalog .r-mythical, html body #catalog .rr.r-mythical { color: #9a3a26; }
 #inventory .lk-tile.r-mythical { border-width: 2px; box-shadow: inset 0 0 0 2px rgba(0,0,0,0.6), inset 0 0 0 3px #a8432c, inset 0 0 10px rgba(0,0,0,0.5); }
 #inventory .lk-tile.r-mythical::before { content: ''; position: absolute; inset: -4px; pointer-events: none;
-  background: radial-gradient(circle, #c4503a 0 2px, transparent 2.5px) 0 0 / 8px 8px no-repeat, radial-gradient(circle, #c4503a 0 2px, transparent 2.5px) 100% 0 / 8px 8px no-repeat,
-    radial-gradient(circle, #c4503a 0 2px, transparent 2.5px) 0 100% / 8px 8px no-repeat, radial-gradient(circle, #c4503a 0 2px, transparent 2.5px) 100% 100% / 8px 8px no-repeat; }
+  background: radial-gradient(circle, #cee4ff 0 2px, transparent 2.5px) 0 0 / 8px 8px no-repeat, radial-gradient(circle, #cee4ff 0 2px, transparent 2.5px) 100% 0 / 8px 8px no-repeat,
+    radial-gradient(circle, #cee4ff 0 2px, transparent 2.5px) 0 100% / 8px 8px no-repeat, radial-gradient(circle, #cee4ff 0 2px, transparent 2.5px) 100% 100% / 8px 8px no-repeat; }
 #inventory .inv-right .lk-tile.r-mythical:not(.empty), #inventory .eq-stage .eq-slot.sq.r-mythical { background: radial-gradient(ellipse at 50% 55%, rgba(224,88,60,0.24), rgba(0,0,0,0) 70%), linear-gradient(180deg, #1c1a17, #2a2622 85%, #34302a); }
 #inventory .eq-stage .eq-slot.sq.r-mythical { box-shadow: 0 0 0 1px #2a0e08, 0 0 0 3px #a8432c, 0 0 0 4px #2a0e08, inset 0 3px 8px rgba(0,0,0,0.7), inset 0 0 14px rgba(224,88,60,0.26); }
 #inventory .eq-slot.r-mythical { border-color: #a8432c; }
@@ -2204,7 +2204,7 @@ html body #inventory .inv-split .inv-right .lk-grid:not(#_a) { flex: 1 1 0; min-
 html body #inventory .inv-split .inv-right .lk-grid::-webkit-scrollbar { display: none; }
 html body #inventory .inv-split .inv-right .lk-grid.more:not(#_a) { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 46px), rgba(0,0,0,0.25)); mask-image: linear-gradient(180deg, #000 calc(100% - 46px), rgba(0,0,0,0.25)); }
 /* (7.5.7, owner) a Blessed animal's status: legendary gold, Apex's emblem where the dot was */
-html body #inventory .sp-r.st-blessed dd:not(#_a) { color: #cf8a4a; } /* the legendary rarity's own colour */
+html body #inventory .sp-r.st-blessed dd:not(#_a) { color: #96d4f0; } /* the legendary rarity's own colour */
 html body #inventory .sp-apex { display: inline-block; width: 17px; height: 17px; margin-right: 6px; vertical-align: -3px; background: var(--apex) center / contain no-repeat; }
 /* (7.6.2, owner) the pearl pages: six tabs fit beside the pearls (the count moves to the plate's left); the shelf, coins
    and packs use the chest cards' own layout and buttons */
@@ -2222,11 +2222,11 @@ html body .store-panel .sh-rest .sh-stack img:nth-child(3) { left: 52px; transfo
 html body .store-panel .sh-rest b { color: #efe8d2; }
 html body .store-panel .st-packs .st-row:not(#_a) { grid-template-columns: repeat(2, minmax(0, 220px)); justify-content: center; }
 html body .store-panel .sh-card img:not(.st-pearl) { height: 78px; }
-html body .store-panel .sh-card small { font: 600 11px 'Alegreya SC', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
+html body .store-panel .sh-card small { font: 600 11px 'Alegreya SC', sans-serif; letter-spacing: 0.08em; text-transform: none; }
 html body .store-panel .sh-card .sh-line { font: 400 12px/1.25 'Alegreya SC', sans-serif; color: rgba(228, 219, 204, 0.72); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 2px 2px 0; }
 html body .store-panel .sh-card.sold img:not(.st-pearl) { opacity: 0.4; }
 html body .store-panel .sh-foot { display: flex; justify-content: center; margin-top: 8px; }
-html body .store-panel .co-card small, html body .store-panel .pk-card small { font: 600 11px 'Alegreya SC', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(228, 219, 204, 0.6); }
+html body .store-panel .co-card small, html body .store-panel .pk-card small { font: 600 11px 'Alegreya SC', sans-serif; letter-spacing: 0.08em; text-transform: none; color: rgba(228, 219, 204, 0.6); }
 html body .store-panel .pk-pile { position: relative; width: 150px; height: 92px; }
 html body .store-panel .pk-pile img.st-pearl:not(#_a) { position: absolute; width: 30px; height: 30px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.55)); }
 html body .store-panel .pk-card b { font-size: 18px !important; }
@@ -2241,7 +2241,7 @@ html body #inventory .sp-apex.sp-curse { background-image: var(--curse); } /* (7
 /* (7.6.7, owner) the scroll card: charges inside the card under its description; one action bar, one row, centred */
 html body #inventory .ip-col:has(.ld-box) .ip-stats:empty { display: none; }
 html body #inventory .ip-col .ld-box { margin-top: 10px; padding: 9px 10px 10px; background: rgba(0, 0, 0, 0.22); border-radius: 4px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.04); display: grid; gap: 8px; }
-html body #inventory .ip-col .ld-head { display: flex; justify-content: space-between; align-items: baseline; font: 600 12px 'Alegreya SC', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(228, 219, 204, 0.7); }
+html body #inventory .ip-col .ld-head { display: flex; justify-content: space-between; align-items: baseline; font: 600 12px 'Alegreya SC', sans-serif; letter-spacing: 0.08em; text-transform: none; color: rgba(228, 219, 204, 0.7); }
 html body #inventory .ip-col .ld-head b { font-size: 15px; letter-spacing: 0.02em; color: #e8dfd0; }
 html body #inventory .ip-col .ld-notches { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
 html body #inventory .ip-col .ld-notches i { height: 14px; border-radius: 2px; background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(20, 22, 16, 0.5)); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.05); }
@@ -2269,7 +2269,7 @@ html body #redeem { position: fixed; inset: 0; z-index: 9600; display: flex; ali
 html body #redeem[hidden] { display: none; }
 html body #redeem .rd-plate { width: min(420px, 86vw); padding: 18px 22px; color: #e6ddce; background: url("../assets/ui/deep/tile.png") 0 0 / 512px 512px; border: 30px solid transparent; border-image: url("../assets/ui/deep/panel.png") 60 fill / 30px stretch; }
 html body #redeem h3 { margin: 0 0 12px; font: 600 22px var(--o-text, sans-serif); }
-html body #redeem .rd-in { width: 100%; box-sizing: border-box; padding: 10px 12px; font: 600 20px var(--o-num, monospace); letter-spacing: 0.12em; text-transform: uppercase; color: #efe8d2; background: rgba(10, 14, 10, 0.75); border: 0; border-radius: 4px; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6); outline: none; }
+html body #redeem .rd-in { width: 100%; box-sizing: border-box; padding: 10px 12px; font: 600 20px var(--o-num, monospace); letter-spacing: 0.12em; text-transform: none; color: #efe8d2; background: rgba(10, 14, 10, 0.75); border: 0; border-radius: 4px; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6); outline: none; }
 html body #redeem .rd-msg { min-height: 20px; margin: 8px 0; font: 500 15px var(--o-text, sans-serif); color: #d8a890; }
 html body #redeem .rd-msg.ok { color: #cdc6b8; }
 html body #redeem .rd-btns { display: flex; gap: 10px; justify-content: flex-end; }
@@ -2351,7 +2351,7 @@ html body #inventory .eq-slot.myth-slot .ms-c.d { right: -9px; bottom: -9px; bor
 .lk-ghost { position: fixed; z-index: 200; width: 84px; height: auto; transform: translate(-50%, -60%) scale(1.08); pointer-events: none; opacity: 0.92; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55)); }
 /* (7.6.48, owner) the diver's figures under the locker: a recessed olive plate, eight figures in two rows */
 html body #inventory .inv-stats { flex: 0 0 auto; margin-top: 10px; padding: 8px 12px 10px; border-radius: 3px; background: rgba(12, 16, 10, 0.42); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65), inset 0 0 0 1px #0c0e0a, 0 1px 0 rgba(231, 222, 207, 0.08); }
-html body #inventory .inv-stats h5 { margin: 0 0 6px; font: 600 13px var(--o-text) !important; letter-spacing: 0.14em; text-transform: uppercase; color: var(--o-cream-dim, rgba(230, 221, 206, 0.6)); }
+html body #inventory .inv-stats h5 { margin: 0 0 6px; font: 600 13px var(--o-text) !important; letter-spacing: 0.14em; text-transform: none; color: var(--o-cream-dim, rgba(230, 221, 206, 0.6)); }
 html body #inventory .inv-stats .st-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 14px; }
 html body #inventory .st-cell { position: relative; display: flex; flex-direction: column; min-width: 0; }
 html body #inventory .st-cell span { font: 500 13px var(--o-text); color: rgba(228, 219, 204, 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2404,7 +2404,7 @@ html body #inventory .eq-pouch .eq-slot .belt-n:not(#_a):not(#_b) { top: 4px !im
 /* (7.6.53, owner) the scene behind the diver, changed by a small olive plate at the top of the stage */
 html body #inventory .eq-stage > .eq-scene:not(#_a) { position: absolute; z-index: 3; left: 108px; bottom: 10px; height: 46px; padding: 0 16px !important; min-height: 0 !important; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
   border: 8px solid transparent !important; border-image: url("../assets/ui/deep/well.png") 30 / 8px stretch !important; background: url("../assets/ui/olive/slot_deep3.png") center / 100% 100% no-repeat !important; background-clip: padding-box !important; box-shadow: none !important; overflow: hidden; }
-html body #inventory .eq-stage > .eq-scene span { position: relative; z-index: 1; font: 600 13px var(--o-text); letter-spacing: 0.06em; text-transform: uppercase; color: rgba(230, 221, 206, 0.6); }
+html body #inventory .eq-stage > .eq-scene span { position: relative; z-index: 1; font: 600 13px var(--o-text); letter-spacing: 0.06em; text-transform: none; color: rgba(230, 221, 206, 0.6); }
 html body #inventory .eq-stage > .eq-scene b { position: relative; z-index: 1; font: 700 15px var(--o-text); letter-spacing: 0.02em; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
 /* (7.6.60, owner) no rarity on the Scene button: its name in cream, It Watches alone in red */
 html body #inventory .eq-stage > .eq-scene b { color: var(--o-cream, #e6ddce); }
@@ -2439,7 +2439,7 @@ html body #store .st-tabs button.on:not(#_a):not(#_b) { color: #f6efd8; padding-
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45), 0 2px 5px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(240, 230, 200, 0.25); }
 html body #store .st-tabs button:not(#_a):not(#_b) .st-ti { width: 30px; height: 22px; flex: 0 0 auto; background: center / contain no-repeat; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.7)) saturate(0.85) brightness(0.9); }
 html body #store .st-tabs button.on:not(#_a):not(#_b) .st-ti { filter: drop-shadow(0 1px 1px rgba(0,0,0,0.7)); }
-html body #store .st-tabs button[data-tab="test"]:not(#_a):not(#_b) { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; padding: 9px 10px 6px; }
+html body #store .st-tabs button[data-tab="test"]:not(#_a):not(#_b) { font-size: 12px; letter-spacing: 0.12em; text-transform: none; padding: 9px 10px 6px; }
 /* (7.6.76, owner) the shop's close cross a little higher (it overlapped the last card's corner), and the pearl count
    centred on the cross's own line */
 html body .store-panel .st-x:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) { top: -20px; }
@@ -2533,7 +2533,7 @@ html body #storytalk canvas.tk-bg { position: absolute; inset: 0; width: 100%; h
 #storytalk .tk-wrap { position: relative; flex: none; width: min(1280px, 90vw); max-width: none; margin-bottom: 44px; /* room for the tabs hung on the plate's foot */ }
 #storytalk .tk-face { position: absolute; left: 10px; bottom: 6px; height: 300px; max-width: 360px; -webkit-mask-image: linear-gradient(#000 84%, transparent 99%); mask-image: linear-gradient(#000 84%, transparent 99%); /* (8.3.1) the foot of the bust falls away into the plate */ object-fit: contain; object-position: left bottom; pointer-events: none; filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.6)); animation: tk-in 0.3s ease-out; z-index: 1; }
 #storytalk .tk-face[hidden] { display: none; }
-html body #storytalk .tk-box > .tk-name { position: absolute; left: calc(var(--tk-face, 0px) - 48px); top: -60px; z-index: 2; display: block; margin: 0; padding: 7px 40px 8px; font-weight: 700; font-size: 22px; line-height: 27px; letter-spacing: 0.16em; text-transform: uppercase; color: #cfc7b9; background: none center / 100% 100% no-repeat; /* (8.3.3, owner's reference) the name on its own tab standing on the plate's top edge */ }
+html body #storytalk .tk-box > .tk-name { position: absolute; left: calc(var(--tk-face, 0px) - 48px); top: -60px; z-index: 2; display: block; margin: 0; padding: 7px 40px 8px; font-weight: 700; font-size: 22px; line-height: 27px; letter-spacing: 0.16em; text-transform: none; color: #cfc7b9; background: none center / 100% 100% no-repeat; /* (8.3.3, owner's reference) the name on its own tab standing on the plate's top edge */ }
 #storytalk .tk-name:empty { display: none; }
 /* (9.0.0) the name on the painted name plate, which grows with the name and keeps its ornamented ends */
 html body #storytalk .tk-box > .tk-name { padding: 1px 12px 2px; border: solid transparent; border-width: 12px 40px; border-image: url(../assets/ui/talk/name.webp) 24 88 fill / 12px 40px stretch; background: none !important; color: #d5cdbf; }
@@ -2566,7 +2566,7 @@ body.talking #stick { opacity: 0; }
 #found.out { opacity: 0; }
 #found .fd-in { position: relative; display: flex; flex-direction: column; align-items: center; animation: fd-up 0.4s ease-out; }
 html body #found canvas { position: static; inset: auto; display: block; }
-#found .fd-cap { margin-top: -8px; font-weight: 600; font-size: 22px; letter-spacing: 0.16em; text-transform: uppercase; color: #b8ae8e; text-shadow: 0 1px 4px #000; }
+#found .fd-cap { margin-top: -8px; font-weight: 600; font-size: 22px; letter-spacing: 0.16em; text-transform: none; color: #b8ae8e; text-shadow: 0 1px 4px #000; }
 #found .tk-more { position: static; display: block; margin-top: 14px; width: 13px; height: 13px; border-right: 3px solid #b8ae8e; border-bottom: 3px solid #b8ae8e; transform: rotate(45deg); animation: tk-more 1.6s ease-in-out infinite; }
 @keyframes fd-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fd-up { from { transform: translateY(20px) rotate(1.5deg); } to { transform: none; } }
@@ -2626,7 +2626,7 @@ html body #catalog .dv-sticker { display: inline-block; padding: 5px 8px; backgr
 html body #catalog .dv-count { display: inline-block; padding: 2px 5px; background: #111; color: #d9c79a; font: 600 13px "Alegreya SC", sans-serif; letter-spacing: 0.22em; border: 2px inset #6b665c; }
 /* the Station's issue stamp on its new stock: a requisition's rubber stamp in faded blue-grey ink (never red: red is danger) */
 html body #catalog.th-station .cat-card { position: relative; }
-html body #catalog.th-station .cat-card::after { content: 'Released'; position: absolute; z-index: 2; right: 10px; top: 10px; padding: 2px 7px; border: 2px solid rgba(48, 74, 96, 0.55); color: rgba(48, 74, 96, 0.6); font: 700 12px "Alegreya SC", sans-serif; letter-spacing: 0.18em; text-transform: uppercase; transform: none; pointer-events: none; mix-blend-mode: multiply; }
+html body #catalog.th-station .cat-card::after { content: 'Released'; position: absolute; z-index: 2; right: 10px; top: 10px; padding: 2px 7px; border: 2px solid rgba(48, 74, 96, 0.55); color: rgba(48, 74, 96, 0.6); font: 700 12px "Alegreya SC", sans-serif; letter-spacing: 0.18em; text-transform: none; transform: none; pointer-events: none; mix-blend-mode: multiply; }
 
 /* (9.5.1) a sub's own page: its Buy or Use in the top bar beside All submersibles, never below the fold */
 html body #workshop .yd-top .yd-act { margin-left: auto; margin-right: 12px; display: flex; align-items: center; }
@@ -2642,3 +2642,10 @@ html body .store-panel .st-packs .pk-card img.pk-pic:not(#_a) { grid-row: 1 / sp
 html body .store-panel .st-packs .pk-card b:not(#_a) { align-self: end; font-size: 22px !important; }
 html body .store-panel .st-packs .pk-card small:not(#_a) { align-self: start; }
 html body .store-panel .st-packs .pk-card button:not(#_a) { grid-column: 3; grid-row: 1 / span 2; margin: 0; min-width: 110px; }
+
+/* (9.8.0, owner; docs/STYLE_GUIDE.md section 5) the rarity colours, decided: grey, green, purple, then one blue getting
+   brighter as the power rises (blue living light is power). Names in plain colour, never a glow. The code's keys stay:
+   uncommon is called Rare, rare is called Unique */
+:root, #inventory, #gains, #rates, .store-panel, #gainfx, #oldcard, .cx, #netpick .gain { --r-common: #babcb8; --r-uncommon: #80b070; --r-rare: #a987c6; --r-exotic: #84a0ff; --r-legendary: #96d4f0; --r-mythical: #cee4ff; }
+/* (9.8.0, owner: "for all ... text in the game even titles ... the real capitals get written bigger") nothing is set in
+   all capitals: every word in its own mixed case in Alegreya SC, so its real capitals stand taller than the rest */

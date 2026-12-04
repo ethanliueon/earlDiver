@@ -155,7 +155,7 @@ export function drawPlate(hud, ctx, g, u, dt, opts) {
     const [q0, r0, q1, r1] = PLATE.xp; ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(X(q0), Y(r0), X(q1) - X(q0), Y(r1) - Y(r0)); ctx.fillStyle = '#d8ccaa'; ctx.fillRect(X(q0), Y(r0), (X(q1) - X(q0)) * clamp(g.xpF || 0, 0, 1), Y(r1) - Y(r0)); }
   // (7.37.0, owner) what ails him is shown on the health bar itself (statusFx), never as words or symbols beside it
   // ---- the name along the lower jaw, letter by letter round the porthole ----
-  { const nm = String((P && P.name) || '').toUpperCase() /* (7.6.49) no stand-in name: the diver's own or none */, [rr, a0] = PLATE.name, rad = rr * K, step = 0.135; let a = (a0 * Math.PI / 180) + step * (nm.length - 1) / 2;
+  { const nm = String((P && P.name) || '') /* (9.8.0) in its own mixed case: the first letter stands taller */ /* (7.6.49) no stand-in name: the diver's own or none */, [rr, a0] = PLATE.name, rad = rr * K, step = 0.135; let a = (a0 * Math.PI / 180) + step * (nm.length - 1) / 2;
     ctx.save(); ctx.font = `600 ${24 * K}px ${HUDF}`; ctx.fillStyle = 'rgba(226,218,196,0.9)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 1.5 * u;
     for (const ch of nm) { ctx.save(); ctx.translate(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); ctx.rotate(a - Math.PI / 2); ctx.fillText(ch, 0, 0); ctx.restore(); a -= step; }
     ctx.restore(); }

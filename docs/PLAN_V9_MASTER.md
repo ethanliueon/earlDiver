@@ -65,7 +65,7 @@ The style sheet (docs/v9_record/mine_style_*_3, tools/bake_ornament.py, tools/st
 - Coral only on the largest and the legendary corners.
 - Empty slots: a bare socket or an engraved ghost of what goes there (owner to choose).
 
-**3b. Type**: two roles, one family, few sizes (three, plus the depth figure): Alegreya SC spaced for names, titles,
+**3b. Type** (all capitals gone in 9.8.0; descriptions and dialogue in Alegreya's ordinary letters come with the kit, 3e): two roles, one family, few sizes (three, plus the depth figure): Alegreya SC spaced for names, titles,
 labels, buttons, figures; Alegreya for descriptions, dialogue, quest notes. **Nothing in all capitals** (owner, after the
 kit mock): mixed case in Alegreya SC everywhere, so real capitals are written bigger; every `text-transform: uppercase`
 and every caps literal in the code goes. Card stats: "HP +620" for health, "Efficiency +6 %" for a fin's air saving.
@@ -75,7 +75,7 @@ The Skin of the Old One is "Forgotten Armour" (owner, 9.7.0).
 (the deep blood red, about #2B0A0A to #41100E on plates); air blue; rarity colours only on items; living-light blue
 for what guides.
 
-**3d. Rarities** (decided): names in plain colour, no glow:
+**3d. Rarities** (done 9.8.0; the effects per tier are part 6): names in plain colour, no glow:
 common grey #BABCB8, rare green #80B070 (was "uncommon"), unique purple #A987C6 (was "rare"), exotic cornflower
 #84A0FF, legendary sky blue #96D4F0, mythical starlight #CEE4FF (scrolls, Hearts, giant pets). The code's keys stay;
 only the names and colours change, everywhere a rarity colour is drawn (names, kind lines, odds tables, scroll

@@ -292,7 +292,7 @@ export class Hud {
       ctx.fillStyle = 'rgba(120,220,140,0.9)'; ctx.fillRect(bx + bw * A.green[0], by, bw * (A.green[1] - A.green[0]), bh);
       ctx.fillStyle = '#f4f4ee'; ctx.fillRect(bx + bw * A.marker - 1.5 * s, by - 4 * s, 3 * s, bh + 8 * s);
       ctx.font = `${10 * s}px ${MONO}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(220,236,230,0.7)'; ctx.textBaseline = 'top';
-      ctx.fillText('GRIP', W / 2, by + bh + 8 * s);
+      ctx.fillText('Grip', W / 2, by + bh + 8 * s);
     }
     // the last photograph: a print in the corner, with the animal on it
     const pc = this.photoCard;
@@ -1021,7 +1021,7 @@ e.inSub ? [
         const k = Math.min(1, this.airTipT / 0.4, (9 - this.airTipT) / 0.6), Pl = this.plate; this.airTipK = k;
         ctx.save(); ctx.globalAlpha = k; const wx = Math.max(Pl.x0 + 280 * Pl.K, (this.menuRightX || 0) + 10 * UU), wy = Pl.bottom + 14 * UU;
         ctx.font = `700 ${24 * s}px ${HUDF}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 6 * s; ctx.fillStyle = '#efe8d2';
-        ctx.fillText('Your air', wx, wy); ctx.font = `500 ${18 * s}px ${HUDF}`; ctx.fillStyle = 'rgba(239,232,210,0.85)'; ctx.fillText('come up before it runs out', wx, wy + 28 * s);
+        ctx.fillText('Your air', wx, wy); ctx.font = `500 ${18 * s}px ${HUDF}`; ctx.fillStyle = 'rgba(239,232,210,0.85)'; ctx.fillText('Come up before it runs out', wx, wy + 28 * s);
         ctx.restore(); }
       pressNote = null; // (7.11.2, owner) the pressure stands alone, centred under the radar (depth, radar, pressure in one column)
       yy = base + 9 * 0.88 * UU - 20 * s; /* (7.10.10, owner) the radar's top always the same gap under the depth as the big button's to the small ones round it (9 of the controls' units); nothing ever moves it */
@@ -1188,12 +1188,12 @@ e.inSub ? [
     
     
     const slots = [];
-    if (e.inSub && (g.items.airTank > 0 || g.tankFit)) slots.push(['r', 'R', 'AIR TANK', g.items.airTank, '#9fd4ff', g.tankFit ? g.tankFit / 3 : 0]);
-    if (g.items.necklace > 0) slots.push(['e', 'E', 'GLOW STICK', g.items.necklace, '#86ea96', 0]);
+    if (e.inSub && (g.items.airTank > 0 || g.tankFit)) slots.push(['r', 'R', 'Air tank', g.items.airTank, '#9fd4ff', g.tankFit ? g.tankFit / 3 : 0]);
+    if (g.items.necklace > 0) slots.push(['e', 'E', 'Glow stick', g.items.necklace, '#86ea96', 0]);
     // the sub's trawl net (N): which net is in the hatch, and while it is out, how long it has been towing
     if (e.inSub) {
       const n = g.subNet, kinds = netKinds(g.items), N = n ? n.T : kinds.length ? NETS_SUB[kinds[0]] : null; // (4.11.0) every kind in the hatch
-      const state = n ? (n.phase === 'tow' ? (g.trawlTaught ? 'OUT' : 'OUT, N CLOSES') : n.phase === 'torn' ? 'TORN' : 'HAULING') : kinds.length ? kinds.map((k) => NETS_SUB[k].short).join(' + ') : 'NO NET';
+      const state = n ? (n.phase === 'tow' ? (g.trawlTaught ? 'Out' : 'Out, N closes') : n.phase === 'torn' ? 'Torn' : 'Hauling') : kinds.length ? kinds.map((k) => NETS_SUB[k].short).join(' + ') : 'No net';
       if (n || N) slots.push(['n', 'N', state, n || N ? 1 : 0, n ? '#e8b070' : kinds.includes('adv') ? '#f0c060' : '#e8b070', n && n.phase === 'tow' ? Math.min(1, n.pt / (n.T.tow || TOW_MAX)) : 0, n ? 0 : netsOf(g.items).basic]); // (the badge: two beginner nets)
     }
     this.slotHot = {}; this.itemSlots = slots;
@@ -1297,13 +1297,13 @@ e.inSub ? [
     const K = g.kill;
     if (K && K.window && !K.esc && K.t > K.window[0] && K.t < K.window[1] && g.mode === 'play' && this.killTide) { // (7.7.2, owner) nothing is written when there is nothing left to try
       const opts = [];
-      if (this.killTide) opts.push(['1', 'TIDEWARDEN']); // (5.10.8) no lamp: the Tidewarden
+      if (this.killTide) opts.push(['1', 'Tidewarden']); // (5.10.8) no lamp: the Tidewarden
       const left = 1 - (K.t - K.window[0]) / (K.window[1] - K.window[0]);
       const pulse = 0.75 + 0.25 * Math.sin(K.t * 22);
       ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = `600 ${30 * s}px ${MONO}`; ctx.fillStyle = `rgba(255,236,220,${pulse.toFixed(3)})`;
       ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 12 * s;
-      ctx.fillText(opts.length ? opts.map(([k, n]) => (n)).join('     ') : 'NOTHING LEFT TO GIVE IT', W / 2, H * 0.72); // (5.10.1) no key letters on a phone: the lamp button is lit below
+      ctx.fillText(opts.length ? opts.map(([k, n]) => (n)).join('     ') : 'Nothing left to give it', W / 2, H * 0.72); // (5.10.1) no key letters on a phone: the lamp button is lit below
       ctx.shadowBlur = 0;
       const bw = 360 * s, bx = W / 2 - bw / 2, by = H * 0.72 + 30 * s;
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(bx, by, bw, 5 * s);

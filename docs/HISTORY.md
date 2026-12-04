@@ -2009,3 +2009,17 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   canvas (the Old One's things, the paper tag's -0.03 rad, the bag's brass tag). The marked eye's iris went white-gold
   to orange to red; now hot red to blood. The lamp mixed toward orange under dread (BEAM_DREAD), so it read white at
   one depth and blue at another; it keeps one colour and dims by up to 45 % instead.
+
+## 9.8.0 Rarities, type and card figures (owner)
+- Rarities (owner, over several messages: "Common grey, Rare green, Unique ... purple"; exotic and legendary swapped;
+  mythical the brightest "starlight"): item_data.js RARITY renamed and recoloured, the code's keys kept ('uncommon' is
+  Rare, 'rare' is Unique). The old colours were dusky pigments (sage #8aae7c, slate blue #6f9cc8, greyed violet
+  #a987c6, burnt orange #cf8a4a, oxblood #c4503a); the CSS's rarity variables now live once at :root. Legendary sparks
+  went from old gold and ash to sky blue; scroll cloths followed (rare plum, exotic cornflower, legendary near-black
+  with a sky-blue band, mythical deep blue with starlight; mythical was oxblood).
+- Type (owner: "for all ... text in the game even titles ... the real capitals get written bigger"): 165 CSS rules set
+  text-transform: uppercase; all now none. Canvas words that were written in capitals (Grip, Air tank, Glow stick, the
+  trawl's state, Tidewarden, the chart's names, the area and chapter cards, the diver's name on the plate) are mixed
+  case. Painted signs and stencils in the world keep their capitals: a sign is a made thing.
+- Card figures (owner): suits show "HP +x" first; fins and suits "Efficiency +x %" for the air they save (it was
+  "Air use x0.94"); the profile's Health is HP; a helmet's line is "HP +300".

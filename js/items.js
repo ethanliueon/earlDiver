@@ -504,8 +504,8 @@ function suitHealthAll() {
 suitHealthAll();
 for (const it of Object.values(ITEMS)) {
   if (it.kind !== 'suit') continue;
-  const bits = [`Safe to ${it.press} m`, `${it.health} health`];
-  if (it.air < 1) bits.push(`air lasts ×${+(1 / it.air).toFixed(2)}`);
+  const bits = [`Safe to ${it.press} m`, `HP +${it.health}`];
+  if (it.air < 1) bits.push(`efficiency +${Math.round((1 - it.air) * 100)} %`); // (9.8.0, owner) as on the card
   if (it.bite) bits.push('turns a bite'); if (it.warm) bits.push('keeps out the cold'); if (it.quiet) bits.push('no bubbles');
   if (it.arch === 'skin' && bits.length === 1) bits.push('light and cheap');
   it.good = bits.join(', ');
@@ -561,7 +561,7 @@ for (const it of Object.values(ITEMS)) if (it.kind === 'ability' && it.rarity ==
 // (7.38.0, owner) the helmets (js/helmets.js): bought for pearls in the shop's Helmets tab, worn in the bag's helmet slot,
 // their own health added to his; never sold (as pets are not); (8.10.1) the Lamp helm, once June's, is sold too
 for (const h of HELMETS) { WORDS[h.id] = [h.line, h.desc]; } // their card line and description
-for (const h of HELMETS) ITEMS[h.id] = { id: h.id, kind: 'helmet', arch: 'helmet', rarity: h.rarity, name: h.name, line: h.line, desc: h.desc, good: `${h.health} health`, bad: '', price: 0, health: h.health, pearls: h.pearls || 0, story: !!h.story, noSell: true, sk: null };
+for (const h of HELMETS) ITEMS[h.id] = { id: h.id, kind: 'helmet', arch: 'helmet', rarity: h.rarity, name: h.name, line: h.line, desc: h.desc, good: `HP +${h.health}`, bad: '', price: 0, health: h.health, pearls: h.pearls || 0, story: !!h.story, noSell: true, sk: null };
 // (8.4.0, owner) the gun's own figures, set last: it nets nothing, reaches 18 m, waits 3 s between shots, and sells for
 // $166,666 (a sale pays three tenths of a thing's price)
 Object.assign(ITEMS.squidgun, { range: 18, time: 3, maxLen: 0, minLen: 0, success: 0, multi: 0, harm: 0, price: 555553, chest: false, sk: null, look: 0 });

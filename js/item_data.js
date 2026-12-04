@@ -11,14 +11,16 @@
 // (9.2.0, PLAN_V9) the rarity colours re-mixed as dusky pigments, never screen colours: a sage, a slate blue, a greyed
 // violet, a burnt orange (no yellow or gold), an oxblood ember; each still plainly its own on a dark board
 export const RARITY = {
-  common: { name: 'Common', col: '#c9cdc4', p: 1.0, k: 0 },
-  uncommon: { name: 'Uncommon', col: '#8aae7c', p: 1.12, k: 1 },
-  rare: { name: 'Rare', col: '#6f9cc8', p: 1.26, k: 2 },
-  exotic: { name: 'Exotic', col: '#a987c6', p: 1.42, k: 3 },
-  legendary: { name: 'Legendary', col: '#cf8a4a', p: 1.6, k: 4 },
-  // (7.4.15, owner) above legendary, scrolls only (three legendaries combined) and the giant pets: the deep's own red,
-  // oxblood with an ember glow, not the bright red of a warning
-  mythical: { name: 'Mythical', col: '#c4503a', p: 1.8, k: 5 },
+  // (9.8.0, owner: "Common grey, Rare green, Unique ... purple, Exotic ..., Legendary sky blue, Mythical deep blue", then
+  // exotic and legendary swapped and mythical made the brightest, starlight; docs/STYLE_GUIDE.md section 5) the names
+  // the player reads and their colours. The keys stay as they were: 'uncommon' is called Rare, 'rare' is called Unique.
+  // Above Unique the colour is one blue getting brighter as the power rises: blue living light is power
+  common: { name: 'Common', col: '#babcb8', p: 1.0, k: 0 },
+  uncommon: { name: 'Rare', col: '#80b070', p: 1.12, k: 1 },
+  rare: { name: 'Unique', col: '#a987c6', p: 1.26, k: 2 },
+  exotic: { name: 'Exotic', col: '#84a0ff', p: 1.42, k: 3 },
+  legendary: { name: 'Legendary', col: '#96d4f0', p: 1.6, k: 4 },
+  mythical: { name: 'Mythical', col: '#cee4ff', p: 1.8, k: 5 }, // scrolls only (three legendaries combined) and the giant pets
 };
 export const RARITIES = ['common', 'uncommon', 'rare', 'exotic', 'legendary'];
 

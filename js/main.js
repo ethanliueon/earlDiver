@@ -175,7 +175,7 @@ function airWith(P, swap) { // swap: an item instance tried on in place of what 
 function statRows(P) { if (!P) return []; const S = suitOf(P), tk = worn(P, 'tank') || {}, nt = worn(P, 'net');
   return [
     ['air', 'Air', airWith(P, null), (v) => (v >= 60 ? `${Math.floor(v / 60)} min ${String(Math.round(v % 60)).padStart(2, '0')} s` : `${Math.round(v)} s`), 1],
-    ['hp', 'Health', maxHealth(P, S), (v) => `${Math.round(v)}`, 1], // (7.11.4) base, level and suit
+    ['hp', 'HP', maxHealth(P, S), /* (9.8.0, owner) HP */ (v) => `${Math.round(v)}`, 1], // (7.11.4) base, level and suit
     ['press', 'Safe depth', S.press || 0, (v) => `${Math.round(v)} m`, 1],
     /* (7.11.4) Pressure resistance left the bag's figures for Health (six to a panel); the skill's own card says it */
     ['swim', 'Swim speed', statValue(P, 'swim') * (S.speed || 1) * (tk.speed || 1), (v) => v.toFixed(2), 1],
@@ -1185,7 +1185,7 @@ function buy(kind) {
       const mk1 = markOf(statValue(P, 'depth'));
       if (mk1 > mk0) {
         hud.toast(`New sub: ${SUBS[lv(P, 'depth')].name} · ${SUBS[lv(P, 'depth')].rated.toLocaleString()} m`, 'big');
-        if (SUB_MARKS[mk1].named && !P.subNamed) ui.askSubName(P.subName || 'EARL', (v) => { P.subName = v; P.subNamed = true; saveProfile(P); ui.renderWorkshop(); hud.toast(`${v} painted on the hull`); }, 'The first hull that is truly yours. The yard will paint its name on, and on every hull after it.');
+        if (SUB_MARKS[mk1].named && !P.subNamed) ui.askSubName(P.subName || 'Earl', (v) => { P.subName = v; P.subNamed = true; saveProfile(P); ui.renderWorkshop(); hud.toast(`${v} painted on the hull`); }, 'The first hull that is truly yours. The yard will paint its name on, and on every hull after it.');
       }
       const has = (sid) => T.stats.includes(sid);
       if (has('air')) { const was = e.o2Max; e.o2Max = airMax(P); e.o2 = Math.min(e.o2Max, e.o2 + (e.o2Max - was)); }

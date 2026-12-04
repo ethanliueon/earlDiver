@@ -41,7 +41,7 @@ It is strictly a phone game, played sideways; there is no computer version (the 
    shiny "treasure" looks. Things look painted, worn, used: matte paper, cloth-bound board, weathered steel, brass. If it
    looks like a default, it is wrong. One font: Alegreya SC, for every word, dialogue too (9.0.0, owner), never in all capitals (mixed case, so
    real capitals stand taller; owner, 9.7), its figures lining (tools/font_lining.py), served from assets/fonts.
-2. **One mood, one palette.** Olive, bronze, bone, deep water, rust. No cyan, no bright gold, nothing cheerful. Yellow and
+2. **One mood, one palette.** Olive, bronze, bone, deep water, rust. No cyan (the rarity blues and the living light are the owner's own exception), no bright gold, nothing cheerful. Yellow and
    gold read the same on a phone: avoid both unless truly earned. Colour means something: rarity colour goes on the thing
    itself (a coin's face, an item's name, its sparks), never on a state or a label. Every plain button is one worn
    grey-brown. Panels, cards and menus are the talk plate's design (9.2.0): deep blue-black boards in warm grey worn
@@ -202,8 +202,13 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **The panel kit** (9.2.0; tools/bake_deep_kit.py, assets/ui/deep): the owner's talk plate cut into a family (panel,
   board tile, sunken well, plain and "press me" buttons) under the olive kit's own names, so nothing moved. **The close
   mark** is a small forged iron cross on a dark plate (tools/bake_close.py), never the rust-red tile: red is for danger.
-  **Rarity colours are dusky pigments** (item_data.js RARITY: sage, slate blue, greyed violet, burnt orange, oxblood),
-  never screen colours or gold. **The chart is engraved** on the book's paper (chart.js plate: the sea hatched in
+  **Rarities** (9.8.0, owner; docs/STYLE_GUIDE.md section 5; item_data.js RARITY): Common grey, Rare green (the
+  'uncommon' key), Unique purple (the 'rare' key), then one blue getting brighter as the power rises: Exotic cornflower,
+  Legendary sky blue, Mythical starlight; blue living light is power, red is danger and never a rarity. Names in plain
+  colour, never a glow. Legendary sparks and slivers are sky blue (scrolls.js ember, glint), never gold or ash; scroll
+  cloths follow the tiers. **Nothing in all capitals** (9.8.0, owner): every word in mixed case in Alegreya SC, so its
+  real capitals stand taller; the world's own painted signs and stencils (a hull's name, Dave's sign, a printed form)
+  keep their capitals. **Card figures say what is good**: "HP +620" for health, "Efficiency +6 %" for air saved. **The chart is engraved** on the book's paper (chart.js plate: the sea hatched in
   blue-black ink, closer with depth, the rock cut in sepia with its relief in lines, words inked with a paper halo).
   Painted metal in canvas painters goes warm grey at the same lightness (tools/deep_metal.py). A pop-up that is plainly
   too small or crowded is enlarged in place (`zoom`), never redesigned (owner): the shop 1.32, the daily gift 1.25.

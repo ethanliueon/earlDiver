@@ -482,10 +482,10 @@ export class UI {
   askSubName(current, done, line) {
     const box = $('namebox'), inp = $('subname');
     $('namebox-line').textContent = line || 'The yard will paint it on the sub\'s hull, and on every hull after it.';
-    inp.value = (current || 'EARL').toUpperCase(); box.hidden = false;
+    inp.value = current || 'Earl'; box.hidden = false; /* (9.8.0) names kept as typed, first letter capital */
     setTimeout(() => { inp.focus(); inp.select(); }, 30);
     const finish = () => {
-      const v = inp.value.replace(/[^\p{L}\p{N} .'-]/gu, '').trim().toUpperCase().slice(0, 12) || 'EARL';
+      const v = inp.value.replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, 12).replace(/^./, (c) => c.toUpperCase()) || 'Earl';
       box.hidden = true; inp.blur(); $('name-ok').onclick = null; inp.onkeydown = null; done(v);
     };
     $('name-ok').onclick = finish;
@@ -689,7 +689,7 @@ export class UI {
         if ((P.pearls || 0) < price) { this.h.toast && this.h.toast('Not enough pearls', 'warn'); return; }
         if (!(this.h.giveItem && this.h.giveItem(s.id))) return; pay(price); s.sold = true; save(); redraw(); this.showGains([{ kind: 'item', id: s.id, how: 'Bought' }]); }); return; }
     if (b.dataset.helmetbuy) { const it = ITEMS[b.dataset.helmetbuy]; if (!it) return; // (7.38.0) a helmet, for pearls, asked first
-      this.confirm('Buy ' + it.name + '?', RARITY[it.rarity].name + ' helmet · +' + it.health + ' health · ' + num(it.pearls) + ' pearls', 'Buy', 'Keep looking', () => { if ((P.pearls || 0) < it.pearls) { this.h.toast && this.h.toast('Not enough pearls', 'warn'); return; } if (!(this.h.giveItem && this.h.giveItem(it.id))) return; pay(it.pearls); save(); redraw(); this.showGains([{ kind: 'item', id: it.id, how: 'Bought' }]); }); return; }
+      this.confirm('Buy ' + it.name + '?', RARITY[it.rarity].name + ' helmet · HP +' + it.health + ' · ' + num(it.pearls) + ' pearls', 'Buy', 'Keep looking', () => { if ((P.pearls || 0) < it.pearls) { this.h.toast && this.h.toast('Not enough pearls', 'warn'); return; } if (!(this.h.giveItem && this.h.giveItem(it.id))) return; pay(it.pearls); save(); redraw(); this.showGains([{ kind: 'item', id: it.id, how: 'Bought' }]); }); return; }
     if (b.dataset.restock) { this.confirm('Restock the shelf?', 'Three new scrolls · ' + RESTOCK_PEARLS + ' pearls', 'Restock', 'Keep these', () => { if (!pay(RESTOCK_PEARLS)) return; restock(P); save(); redraw(); }); return; }
     if (b.dataset.coins != null) { const deal = b.dataset.coins === 'deal', o = deal ? COIN_DEAL : COIN_OFFERS[+b.dataset.coins]; if (!o || (deal && dealTaken(P))) return;
       this.confirm('Cash, ' + money(o.cash, false) + '?', o.pearls + ' pearls', 'Buy', 'Not now', () => { if (!pay(o.pearls)) return; if (deal) takeDeal(P); P.cash = Math.round((P.cash + o.cash) * 100) / 100; save(); redraw(); this.showGains([{ kind: 'cash', n: o.cash, how: 'Bought' }]); }); return; }
@@ -1135,7 +1135,7 @@ export class UI {
     const chambers = tank.filter((s2) => s2.pressed && s2.chamber !== BIG_CH), oCap = tankSlots(g), pCap = pressSlots(g), oUsed = open.reduce((t, s2) => t + slotsOf(s2), 0);
     const elsewhere = floor.length ? `On the floor: ${floor.map((s2) => SPECIES_BY_ID[s2.id].name).join(', ')}, ` : '';
     const bigCap = big.some(tooBig) ? 1 : 3;
-    const subName = g.sub.imploded ? 'lost' : `${M.named ? (P.subName || 'EARL') + ', ' : ''}${M.name}`;
+    const subName = g.sub.imploded ? 'lost' : `${M.named ? (P.subName || 'Earl') + ', ' : ''}${M.name}`;
     this.catchShown = Math.max(5, pCap);
     // (5.14.1) the bag as a fixed grid of spaces, ten across: the spaces his bag has are open wells, the rest padlocked, so
     // nothing moves as he changes bags or fills it. An animal lies across as many spaces as it takes, left to right
@@ -1532,12 +1532,12 @@ export class UI {
       const fact = (a, b) => `<div class="tp-row"><span>${a}</span><b>${b}</b></div>`;
       return `<div class="item-pop trap-pop med-pop"><div class="ip-box r-${R} tp-box"><button class="ip-close" aria-label="Close">×</button>
         <div class="tp-pic"><img src="${pictureOf('supply', k, 360, 216, true)}" alt=""></div>
-        <div class="tp-txt"><h4 style="color:${RARITY[R].col}">${S.name}</h4><p class="tp-kind">${R[0].toUpperCase() + R.slice(1)} item, ${g.items[k]} carried</p><p class="tp-desc">${S.desc}</p>
+        <div class="tp-txt"><h4 style="color:${RARITY[R].col}">${S.name}</h4><p class="tp-kind">${RARITY[R].name} item, ${g.items[k]} carried</p><p class="tp-desc">${S.desc}</p>
           ${fact('Heals', M.share >= 1 ? 'Full' : M.share ? `${Math.round(M.share * 100)} %` : `${M.hp}`)}${fact('Cooldown', `${M.cd} s`)} <!-- (7.13.3, owner) two figures: what it heals and its cooldown (stopping the bleeding goes without saying) -->
           <div class="lk-acts"><button data-meduse="${k}" ${cdL > 0 ? 'disabled' : ''}>Use</button><small class="tp-note">${cdL > 0 ? `ready in ${Math.ceil(cdL)} s` : 'in the water'}</small></div></div></div></div>`; })();
     const airPop = this.airSel && nAir ? `<div class="item-pop trap-pop air-pop"><div class="ip-box r-uncommon tp-box"><button class="ip-close" aria-label="Close">×</button>
         <div class="tp-pic"><img src="${pictureOf('supply', 'airTank', 360, 216, true)}" alt=""></div>
-        <div class="tp-txt"><h4 style="color:${RARITY.uncommon.col}">Backup air tank</h4><p class="tp-kind">Uncommon item, ${nAir} aboard</p><p class="tp-desc">A steel bottle plumbed into the sub's cabin by hand. The valve hisses for a while, then the air is full.</p>
+        <div class="tp-txt"><h4 style="color:${RARITY.uncommon.col}">Backup air tank</h4><p class="tp-kind">${RARITY.uncommon.name} item, ${nAir} aboard</p><p class="tp-desc">A steel bottle plumbed into the sub's cabin by hand. The valve hisses for a while, then the air is full.</p>
           <div class="tp-row"><span>Connects in</span><b>3 s</b></div><div class="tp-row"><span>Fills</span><b>the cabin air</b></div>
           <div class="lk-acts"><button data-airuse>Use</button><small class="tp-note">in the sub</small></div></div></div></div>` : '';
     // (5.10.11) a trap's card, laid out like the gear cards: its picture large in a recess, its name, what it is, a few
@@ -1574,7 +1574,7 @@ export class UI {
     const helmetSlot = slot(['helmet', 'Helmet']).replace('class="eq-slot sq', 'class="eq-slot sq helmet'); // (7.38.0) a real slot now
     const nSpare = ['necklace', 'glowAdv'].filter((k) => (SP[k] || 0) > 0).length + trapKinds.length + Math.ceil(nGold / 10) + MEDS.length;
     const pop = this.lkSel ? this.itemPop(P, g, free) : '';
-    return `<div class="inv-sec wide eq inv-split${free ? '' : ' locked'}"><div class="inv-left"><div class="cash-plate"><span>CASH</span><b>${moneyExact(P.cash)}</b></div>`
+    return `<div class="inv-sec wide eq inv-split${free ? '' : ' locked'}"><div class="inv-left"><div class="cash-plate"><span>Cash</span><b>${moneyExact(P.cash)}</b></div>`
       + `<div class="eq-stage"><div class="eq-deep"></div>${(() => { const S = BAG_SCENES[P.bagScene] || BAG_SCENES.reef; return `<button class="eq-scene${S.red ? ' red' : ''}" data-scene title="Change the scene behind your diver"><span>Scene:</span> <b>${S.name}</b></button>`; })()}<div class="eq-col">${SLOTS.slice(0, 5).map(slot).join('')}</div><canvas class="eq-earl" width="360" height="520"></canvas><div class="eq-pouch">${beltSlot()}${petGear}</div><div class="eq-col">${helmetSlot}${SLOTS.slice(5, 7).map(slot).join('')}${SLOTS.slice(7).map(slot).join('')}</div>`
       /* (7.6.49, owner) a helmet slot at the top right, ready for helmets to come; the glow sticks (used up, not worn) moved to a pouch at his feet */
       /* (7.6.26, owner) Ability 2 at the foot of its column, level with Ability: the two scrolls on one row; the pet moved up */ + `</div>`
@@ -2094,7 +2094,7 @@ export class UI {
   chapterCard(num, name) {
     let el = document.getElementById('chaptercard');
     if (!el) { el = document.createElement('div'); el.id = 'chaptercard'; el.style.cssText = 'position:fixed;left:0;right:0;top:34%;text-align:center;pointer-events:none;z-index:9200;opacity:0;transition:opacity 0.9s ease;font-family:"Alegreya SC",sans-serif;color:#e6dcc0;text-shadow:0 2px 10px rgba(0,0,0,0.8)'; el.innerHTML = '<div class="cc-n" style="font-weight:500;font-size:15px;letter-spacing:0.5em;opacity:0.8"></div><div class="cc-t" style="font-weight:600;font-size:34px;letter-spacing:0.18em;margin-top:4px"></div>'; document.body.appendChild(el); }
-    el.querySelector('.cc-n').textContent = num; el.querySelector('.cc-t').textContent = name.toUpperCase();
+    el.querySelector('.cc-n').textContent = num; el.querySelector('.cc-t').textContent = name; /* (9.8.0) never all capitals */
     clearTimeout(this.ccT); el.style.opacity = '0'; requestAnimationFrame(() => { el.style.opacity = '1'; }); this.ccT = setTimeout(() => { el.style.opacity = '0'; }, 3200);
   }
   // (8.11.1, owner: the plaque of 8.11.0 "looks like a train ticket", and "a level up animation does not have a box around
@@ -2111,7 +2111,7 @@ export class UI {
         '<div class="ac-l" style="width:220px;height:2px;margin-top:8px;background:#cfc4a2;box-shadow:0 1px 6px rgba(0,0,0,0.6);transform:scaleX(0);opacity:0.85;transition:transform 1.3s cubic-bezier(.4,0,.2,1),opacity 0.8s ease"></div>';
       document.body.appendChild(el); }
     const k = el.querySelector('.ac-k'), n = el.querySelector('.ac-n'), l = el.querySelector('.ac-l');
-    k.textContent = String(kicker || '').toUpperCase(); n.textContent = name || '';
+    k.textContent = String(kicker || ''); n.textContent = name || '';
     for (const t of this.acT || []) clearTimeout(t); this.acT = []; const at = (ms, fn) => this.acT.push(setTimeout(fn, ms));
     el.style.display = 'flex'; for (const e of [k, n, l]) e.style.transition = 'none'; k.style.opacity = n.style.opacity = '0'; n.style.transform = 'translateY(6px)'; l.style.transform = 'scaleX(0)'; l.style.opacity = '0.85'; el.style.background = 'rgba(4,9,11,0)';
     void el.offsetWidth; k.style.transition = 'opacity 0.8s ease'; n.style.transition = 'opacity 0.9s ease,transform 1s cubic-bezier(.25,.8,.3,1)'; l.style.transition = 'transform 1.3s cubic-bezier(.4,0,.2,1),opacity 0.8s ease';
@@ -2471,7 +2471,7 @@ export class UI {
     $('shop-coins').innerHTML = P.coins ? `${COIN}${P.coins}` : '';
     {
       const M = SUB_MARKS[markOf(statValue(P, 'depth'))];
-      $('shop-sub').innerHTML = sub.imploded ? 'No submersible' : `${M.named ? `<b>${esc(P.subName || 'EARL')}</b>, ` : ''}${M.name}, rated to ${sub.rated} m, hull at ${Math.round(sub.hull * 100)}%${M.named ? '<button class="rename" data-rename="1">rename</button>' : ''}`;
+      $('shop-sub').innerHTML = sub.imploded ? 'No submersible' : `${M.named ? `<b>${esc(P.subName || 'Earl')}</b>, ` : ''}${M.name}, rated to ${sub.rated} m, hull at ${Math.round(sub.hull * 100)}%${M.named ? '<button class="rename" data-rename="1">rename</button>' : ''}`;
       const rn = $('shop-sub').querySelector('.rename');
       if (rn) rn.onclick = () => this.askSubName(P.subName, (v) => { this.h.onRename(v); this.renderWorkshop(); }, 'A fresh coat of paint, free of charge.');
     }
@@ -2777,7 +2777,7 @@ export class UI {
     for (const [k, S] of Object.entries(SUITS)) {
       // what it does, plate by plate: the pressure rating first, always
       const specs = [['rated', `${S.press} m`, 'press']];
-      if (S.air !== 1) specs.push(['air use', pct(S.air), S.air < 1 ? 'good' : 'bad']);
+      if (S.air !== 1) specs.push(['efficiency', pct(2 - S.air), S.air < 1 ? 'good' : 'bad']); /* (9.8.0, owner) the air saved, said as efficiency */
       if (S.speed !== 1) specs.push(['speed', pct(S.speed), S.speed > 1 ? 'good' : 'bad']);
       if (S.bite) specs.push(['bites', `−${S.bite} injury`, 'good']);
       if (S.quiet) specs.push(['', 'no bubbles', 'good']);

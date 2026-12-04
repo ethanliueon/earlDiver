@@ -121,7 +121,7 @@ export function subLook(P, addons) {
   return {
     mark: markOf(statValue(P, 'depth')),
     engine: lv(P, 'subSpeed'), air: lv(P, 'depth') * 5, ballast: lv(P, 'ballast'), rack: statValue(P, 'airTanks'), // (the air bottles on her hull come with each new sub)
-    name: P.subName || 'EARL',
+    name: P.subName || 'Earl',
     chambers: statValue(P, 'pressTanks'), chamberLv: lv(P, 'pressRating'), tank: lv(P, 'subTank'),
     reach: lv(P, 'armReach'), jaw: lv(P, 'armSize'), hyd: lv(P, 'armSpeed'),
     quiet: !!(addons || P.addons || {}).quiet, recall: !!(addons || P.addons || {}).recall, mast: false, // (2.9.2: no light mast)
@@ -1844,7 +1844,7 @@ export class Renderer {
         ctx.font = '500 15px "Alegreya SC", "Arial Narrow", sans-serif'; ctx.letterSpacing = '2px';
         ctx.letterSpacing = '0.5px'; ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillText(L.text, tx + 1, ty + 1); /* (7.4.0, owner) the name as written, not in capitals */
         ctx.fillStyle = L.nameCol || 'rgba(214,222,210,0.92)'; ctx.fillText(L.text, tx, ty); // (7.2.8) a species' name in its rarity's colour
-        if (L.rar) { ctx.font = '500 11px "Alegreya SC", "Arial Narrow", sans-serif'; ctx.letterSpacing = '3px'; ctx.globalAlpha = a * 0.8; ctx.fillStyle = L.col || '#9aa0a6'; ctx.fillText(L.rar.toUpperCase(), tx, ty + 15); }
+        if (L.rar) { ctx.font = '500 11px "Alegreya SC", "Arial Narrow", sans-serif'; ctx.letterSpacing = '3px'; ctx.globalAlpha = a * 0.8; ctx.fillStyle = L.col || '#9aa0a6'; ctx.fillText(L.rar.charAt(0).toUpperCase() + L.rar.slice(1), tx, ty + 15); /* (9.8.0) mixed case */ }
         ctx.letterSpacing = '0px';
       }
       ctx.restore();
