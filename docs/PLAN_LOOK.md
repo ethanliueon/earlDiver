@@ -247,6 +247,26 @@ until it says so. One thing at a time.
   Bayside, the quartermaster for the Station, Dave); whether the sites use the game's face or a plainer screen face
   (Claude: the game's, for the one-face rule, unless the mock-up reads wrong). Mock-ups of the three before anything.
 
+- **Owner: agreed** ("I like that idea a lot"): same bones, different faces, one computer frame; the Old One's
+  offerings in the cave.
+
+## The whole queue (after round eleven; one at a time, each built, tested and shown; nothing starts without a go)
+
+1. 8.12.0, the talk plate: the owner's painted parts toned, deep blue-black; Alegreya SC for every word.
+2. The Station's docking collar, painted from real photographs.
+3. The radar restyled in code (muted, the plate's metal, a little see-through).
+4. The audit: every screen looked at, inconsistencies listed with screenshots, nothing changed.
+5. The world for the dark look: overcast sky, murkier water, a muted reef (waiting on the owner's reference pictures).
+6. The dark look on every panel (mock-up on three screens first), with dusky rarity colours.
+7. The websites: same bones, different faces, one computer frame (mock-ups of the three first); the shipyard as a
+   fourth site if agreed.
+8. Old coins as the pity system (a few from every chest) and the Old One's offerings laid out in its cave.
+9. The pearl store in the dark look.
+10. The controls: the joystick and action buttons made the game's own.
+11. The owner's rewritten lines, put back by their references, whenever they come.
+Later, not planned yet: landmarks (ruins, a sunken temple), still places given motion, painted title art, music,
+multiplayer and leaderboards (parked).
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
