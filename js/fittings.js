@@ -417,6 +417,35 @@ export function dymo(ctx, text, xr, y, s = 1, { tape = '#1c1d1b', align = 'right
   ctx.restore();
   return w;
 }
+// (9.2.1, the owner's approved mock-up, docs/V9_RECORD.md section 6) the radar's rim: a wide band of dark warm-grey worn
+// metal, its outer edge a touch lighter, bone ticks round it every 15 degrees (the four quarters long, crossing the band
+// into the glass), four small dark screws on the diagonals. It takes the place the old ring stood in (outer edge
+// R + 3.2 px), so the radar's size on screen is unchanged. Made once per size and kept.
+const RIMS = new Map();
+export function radarRim(ctx, cx, cy, R, s = 1) {
+  const key = Math.round(R * 4) + ':' + Math.round(s * 100); let c = RIMS.get(key);
+  if (!c) {
+    const Ro = R + 3.2 * s, Ri = Ro - Math.max(5 * s, R * 0.13), P = Math.ceil(Ro + 6 * s), D = 2;
+    c = document.createElement('canvas'); c.width = c.height = P * 2 * D; const x = c.getContext('2d'); x.scale(D, D); x.translate(P, P);
+    let sd = 11; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    const ring = () => { x.beginPath(); x.arc(0, 0, Ro, 0, TAU); x.arc(0, 0, Ri, 0, TAU, true); };
+    x.save(); x.shadowColor = 'rgba(0,0,0,0.55)'; x.shadowBlur = 4 * s; x.shadowOffsetY = 1 * s; ring(); x.fillStyle = '#45433e'; x.fill(); x.restore();
+    x.save(); ring(); x.clip();
+    for (let i = 0; i < 70; i++) { const a = rnd() * TAU, r = Ri + rnd() * (Ro - Ri); x.fillStyle = rnd() < 0.5 ? `rgba(14,13,11,${(0.12 + rnd() * 0.18).toFixed(2)})` : `rgba(214,206,188,${(0.04 + rnd() * 0.07).toFixed(2)})`; x.fillRect(Math.cos(a) * r, Math.sin(a) * r, 0.6 + rnd() * 1.1, 0.5 + rnd() * 0.7); } // wear
+    x.restore();
+    x.lineWidth = 1.1 * s; x.strokeStyle = 'rgba(132,127,117,0.85)'; x.beginPath(); x.arc(0, 0, Ro - 0.6 * s, 0, TAU); x.stroke(); // the lighter outer edge
+    x.lineWidth = 0.8; x.strokeStyle = 'rgba(8,8,7,0.9)'; x.beginPath(); x.arc(0, 0, Ro, 0, TAU); x.stroke(); x.beginPath(); x.arc(0, 0, Ri, 0, TAU); x.stroke();
+    x.lineCap = 'butt';
+    for (let i = 0; i < 24; i++) { if (i % 6 === 3) continue; // every 15 degrees; the screws sit on the diagonals
+      const a = i / 24 * TAU, q = i % 6 === 0, ca = Math.cos(a), sa = Math.sin(a), r0 = q ? Ri - 2.4 * s : Ri + (Ro - Ri) * 0.18, r1 = Ro - (q ? 0.9 : 1.4) * s;
+      x.strokeStyle = q ? 'rgba(230,222,204,0.95)' : 'rgba(222,214,196,0.82)'; x.lineWidth = (q ? 1.7 : 1.4) * s;
+      x.beginPath(); x.moveTo(ca * r0, sa * r0); x.lineTo(ca * r1, sa * r1); x.stroke(); }
+    for (const a of [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75]) { const sx = Math.cos(a) * (Ri + Ro) / 2, sy = Math.sin(a) * (Ri + Ro) / 2, sr = 1.9 * s;
+      x.fillStyle = 'rgba(10,9,8,0.95)'; x.beginPath(); x.arc(sx, sy, sr, 0, TAU); x.fill(); x.strokeStyle = 'rgba(150,144,132,0.4)'; x.lineWidth = 0.6 * s; x.beginPath(); x.arc(sx, sy, sr, Math.PI * 0.1, Math.PI * 0.9); x.stroke(); }
+    c.P = P; RIMS.set(key, c); if (RIMS.size > 12) RIMS.delete(RIMS.keys().next().value);
+  }
+  ctx.drawImage(c, cx - c.P, cy - c.P, c.P * 2, c.P * 2);
+}
 export function brassBezel(ctx, cx, cy, R, s = 1) {
   ctx.save();
   const w = 3.2 * s, g = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);

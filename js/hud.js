@@ -5,7 +5,7 @@ import { perf as A3D_PERF, drawAs } from './a3d.js';
 import { uiUnit } from './settings.js';
 import { depthUnit } from './units.js';
 import { drawBagIcon, drawTankIcon, drawChamberIcon } from './coin_art.js';
-import { parsePrompt, dymo, brassBezel, oliveNine, HUDF } from './fittings.js';
+import { parsePrompt, dymo, radarRim, oliveNine, HUDF } from './fittings.js';
 import { drawCoin, drawTile, drawBang, coinSlots, slotClipOut } from './coins.js';
 import { drawPlate, piece } from './hud_plate.js';
 import { abilityState, whyNot, cooldownLeft, minLeft, MIN_CD, fmtLeft, withSlot } from './abilities.js';
@@ -1083,20 +1083,18 @@ e.inSub ? [
     // (5.13.0) a real sonar scope (the owner's reference): dark green glass with a faint grid behind, four range rings, a
     // bearing ring of ticks (longer each 30 degrees, longest at the quarters), and a sweep in a dim olive phosphor with a
     // bright leading edge and a long fading tail; the contacts it passes glow, then fade until it comes round again
-    { const gl = ctx.createRadialGradient(rcx - rr * 0.25, rcy - rr * 0.3, rr * 0.1, rcx, rcy, rr); gl.addColorStop(0, 'rgba(18,34,22,0.88)'); gl.addColorStop(1, 'rgba(4,10,6,0.9)');
+    // (9.2.1, the owner's approved mock-up, docs/V9_RECORD.md section 6) the same cliché scope in the new look: near-black
+    // glass a little see-through, two range rings and the cross in a dull green, no grid; its bezel (fittings.js radarRim)
+    { const gl = ctx.createRadialGradient(rcx - rr * 0.25, rcy - rr * 0.3, rr * 0.1, rcx, rcy, rr); gl.addColorStop(0, 'rgba(10,20,17,0.8)'); gl.addColorStop(1, 'rgba(3,8,8,0.86)');
       ctx.beginPath(); ctx.arc(rcx, rcy, rr, 0, TAU); ctx.fillStyle = gl; ctx.fill(); }
     ctx.clip();
-    { const PH = (a) => `rgba(160,200,120,${a})`, gs = rr / 4.5; ctx.strokeStyle = PH(0.05); ctx.lineWidth = 1;
-      for (let gx = rcx - rr; gx <= rcx + rr; gx += gs) { ctx.beginPath(); ctx.moveTo(gx, rcy - rr); ctx.lineTo(gx, rcy + rr); ctx.stroke(); }
-      for (let gy = rcy - rr; gy <= rcy + rr; gy += gs) { ctx.beginPath(); ctx.moveTo(rcx - rr, gy); ctx.lineTo(rcx + rr, gy); ctx.stroke(); }
-      ctx.strokeStyle = PH(0.2); ctx.lineWidth = 1.1 * s; for (const k of [0.25, 0.5, 0.75]) { ctx.beginPath(); ctx.arc(rcx, rcy, rr * k, 0, TAU); ctx.stroke(); }
-      ctx.strokeStyle = PH(0.12); ctx.beginPath(); ctx.moveTo(rcx - rr, rcy); ctx.lineTo(rcx + rr, rcy); ctx.moveTo(rcx, rcy - rr); ctx.lineTo(rcx, rcy + rr); ctx.stroke();
-      for (let i = 0; i < 72; i++) { const a = i / 72 * TAU, big = i % 18 === 0, mid = i % 6 === 0, L = (big ? 9 : mid ? 6 : 3) * s; ctx.strokeStyle = PH(big ? 0.55 : mid ? 0.4 : 0.22); ctx.lineWidth = (big ? 1.6 : 1) * s;
-        ctx.beginPath(); ctx.moveTo(rcx + Math.cos(a) * (rr - 2 * s), rcy + Math.sin(a) * (rr - 2 * s)); ctx.lineTo(rcx + Math.cos(a) * (rr - 2 * s - L), rcy + Math.sin(a) * (rr - 2 * s - L)); ctx.stroke(); } }
+    { const PH = (a) => `rgba(134,168,134,${a})`; ctx.lineWidth = 1.1 * s;
+      ctx.strokeStyle = PH(0.42); for (const k of [0.34, 0.67]) { ctx.beginPath(); ctx.arc(rcx, rcy, rr * k, 0, TAU); ctx.stroke(); }
+      ctx.strokeStyle = PH(0.34); ctx.beginPath(); ctx.moveTo(rcx - rr, rcy); ctx.lineTo(rcx + rr, rcy); ctx.moveTo(rcx, rcy - rr); ctx.lineTo(rcx, rcy + rr); ctx.stroke(); }
     this.sweep = (this.sweep + dt * 1.6) % TAU;
     const sg = ctx.createConicGradient ? ctx.createConicGradient(this.sweep - 1.1, rcx, rcy) : null;
-    if (sg) { sg.addColorStop(0, 'rgba(160,200,120,0)'); sg.addColorStop(0.17, 'rgba(160,200,120,0.3)'); sg.addColorStop(0.175, 'rgba(160,200,120,0)'); ctx.fillStyle = sg; ctx.fillRect(rcx - rr, rcy - rr, rr * 2, rr * 2);
-      ctx.strokeStyle = 'rgba(196,226,150,0.65)'; ctx.lineWidth = 1.6 * s; ctx.beginPath(); ctx.moveTo(rcx, rcy); ctx.lineTo(rcx + Math.cos(this.sweep) * rr, rcy + Math.sin(this.sweep) * rr); ctx.stroke(); }
+    if (sg) { sg.addColorStop(0.07, 'rgba(134,168,134,0)'); sg.addColorStop(0.17, 'rgba(150,184,148,0.34)'); sg.addColorStop(0.175, 'rgba(134,168,134,0)'); ctx.fillStyle = sg; ctx.fillRect(rcx - rr, rcy - rr, rr * 2, rr * 2);
+      ctx.strokeStyle = 'rgba(196,214,180,0.72)'; ctx.lineWidth = 1.6 * s; ctx.beginPath(); ctx.moveTo(rcx, rcy); ctx.lineTo(rcx + Math.cos(this.sweep) * rr, rcy + Math.sin(this.sweep) * rr); ctx.stroke(); }
     // (7.35.0, owner) the radar's range: 500 m, always (Echo searches its share of it)
     { const want = 500; this.radarRange = this.radarRange || 500; /* (7.35.0, owner) the radar reaches 500 m (7.7.2: 1,000); the thing's own pace is unchanged */ this.radarRange += (want - this.radarRange) * Math.min(1, dt * 2.5); }
     const RR = this.radarRange;
@@ -1174,8 +1172,8 @@ e.inSub ? [
       ctx.fillRect(sxp - q, syp - q, q * 2, q * 2);
     }
     ctx.restore();
-    ctx.fillStyle = 'rgba(216,236,230,0.8)'; ctx.beginPath(); ctx.arc(rcx, rcy, 1.6 * s, 0, TAU); ctx.fill();
-    brassBezel(ctx, rcx, rcy, rr, s);
+    ctx.fillStyle = 'rgba(226,220,204,0.8)'; ctx.beginPath(); ctx.arc(rcx, rcy, 1.6 * s, 0, TAU); ctx.fill();
+    radarRim(ctx, rcx, rcy, rr, s);
      // the carried things stack upward from here
     // ---------- the sub: a button for C (call it to you, or the autopilot home) ----------
     this.subHot = null;

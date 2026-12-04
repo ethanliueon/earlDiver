@@ -594,18 +594,38 @@ const TINT_LIP = { common: 'rgba(201,205,196,0.35)', uncommon: 'rgba(110,170,112
 // and comes back; the cut goes through (the water shows in it); the rim's dark band runs down both walls, the wall facing
 // the light (upper left) catches a hairline of it. Sized with the coin, so a bigger coin's slots are bigger and deeper.
 const SLOT_A = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
-const slotGeo = (R) => ({ h: Math.max(1.6, R * 0.04), dep: R * 0.16 });
-function slotPath(x, R, a) { const { h, dep } = slotGeo(R); x.save(); x.rotate(a); x.moveTo(R * 1.2, -h); x.lineTo(R - dep + h, -h); x.arc(R - dep + h, 0, h, -Math.PI / 2, Math.PI / 2, true); x.lineTo(R * 1.2, h); x.closePath(); x.restore(); }
-// cut: through, so the water shows (on a coin's own canvas); walls: the rim's band and lit hairline along them
+// (9.1.1, owner: "these aren't cutouts. These are literally lines... make one side slightly more slanted than the
+// other... like a fang... an actual cutout from the thing") each slot a fang cut clean through the coin: a thin, deep
+// notch whose leading wall runs nearly straight in and whose trailing wall comes in on a slant and bows, meeting it in
+// a small rounded point; its mouth's corners eased, never ruled. All four turn the same way round, as teeth on a ring.
+// In the coin's frame with the slot pointing along +x (y is round the rim).
+const slotGeo = (R) => ({ dep: R * 0.22, a0: Math.max(0.9, R * 0.026), a1: Math.max(2.2, R * 0.088) });
+function slotPath(x, R, a) {
+  const { dep, a0, a1 } = slotGeo(R), out = R * 1.25, m = R * 1.004, tip = R - dep, f = R * 0.018;
+  x.save(); x.rotate(a);
+  x.moveTo(out, -a0 - f); x.lineTo(m + f, -a0 - f);
+  x.quadraticCurveTo(m - f * 0.3, -a0 - f * 0.3, m - f, -a0);                                    // the mouth's corner, eased
+  x.quadraticCurveTo(R - dep * 0.5, -a0 * 0.55, tip + R * 0.014, -R * 0.004);                    // the leading wall, nearly straight in
+  x.quadraticCurveTo(tip - R * 0.006, R * 0.006, tip + R * 0.022, R * 0.016);                    // the point, small and round
+  x.quadraticCurveTo(R - dep * 0.52, a1 * 0.18, m - f * 1.6, a1);                                // the trailing wall: slanted, bowed in like a fang's curve
+  x.quadraticCurveTo(m - f * 0.2, a1 + f * 0.5, m + f, a1 + f * 0.6); x.lineTo(out, a1 + f * 0.6);
+  x.closePath(); x.restore();
+}
+// cut: through, so the water shows (on a coin's own canvas). The coin's own rim then folds in along the cut, as The
+// Wolf's outline does: the rim's dark band runs down both walls to the point, and its worn grey line follows inside it
+// (brighter on the wall turned to the light), so the edge reads as one continuous outline with a bite out of it, never as
+// a line drawn on top. Only the metal side is painted; the hole stays open.
 export function coinSlots(x, R, cut = true) {
-  const { h, dep } = slotGeo(R);
   if (cut) { x.save(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); for (const a of SLOT_A) slotPath(x, R, a); x.fill(); x.restore(); }
-  for (const a of SLOT_A) { x.save(); x.rotate(a); x.lineJoin = 'round';
-    x.beginPath(); x.moveTo(R * 1.02, -h - R * 0.02); x.lineTo(R - dep + h, -h - R * 0.02); x.arc(R - dep + h, 0, h + R * 0.02, -Math.PI / 2, Math.PI / 2, true); x.lineTo(R * 1.02, h + R * 0.02);
-    x.strokeStyle = '#15130f'; x.lineWidth = R * 0.04; x.stroke();                                      // the rim's dark band down both walls
-    const lit = Math.cos(a + Math.PI * 0.75) > 0.2 ? -1 : 1;                                            // the wall turned to the light
-    x.beginPath(); x.moveTo(R * 0.99, lit * (h + R * 0.045)); x.lineTo(R - dep + h * 1.2, lit * (h + R * 0.045));
-    x.strokeStyle = 'rgba(176,170,156,0.34)'; x.lineWidth = R * 0.018; x.stroke(); x.restore(); }
+  for (const a of SLOT_A) {
+    x.save(); x.beginPath(); x.arc(0, 0, R * 1.04, 0, TAU); x.clip();
+    x.beginPath(); x.rect(-R * 2, -R * 2, R * 4, R * 4); slotPath(x, R, a); x.clip('evenodd');
+    const lit = Math.max(0, Math.cos(a - Math.PI * 1.25));                                        // how far this slot's mouth faces the light (top left)
+    x.lineJoin = 'round'; x.beginPath(); slotPath(x, R, a);
+    x.strokeStyle = `rgba(176,170,156,${(0.22 + 0.22 * lit).toFixed(3)})`; x.lineWidth = R * 0.1; x.stroke(); // the rim's grey line, folded in
+    x.strokeStyle = '#15130f'; x.lineWidth = R * 0.056; x.stroke();                               // the rim's dark band, down both walls
+    x.restore();
+  }
 }
 // for a ring drawn straight onto the screen over a slotted coin (the interact button's bezel, an empty socket): what is
 // drawn inside it leaves the slots open. Call inside a save/restore; then coinSlots(ctx at the centre, R, false)
