@@ -255,6 +255,13 @@ choppy"; "I run the Station, for my sins" made no sense.)
   definitely be improved"; on VFO's items: they have many stats, ours few, "so we're definitely going to need an item
   description"; their rarity colours are unusual ("legendary, I think it's blue... very creative").
 
+- **On the style sheet** (owner_970_1, the shop mock zoomed): "it looks fine, but it can be better... overlapped look,
+  cramped look... make the display boxes slightly smaller... zoomed in the things look attached on top, and the steel
+  is too clean, detail too standardized; I want more microdetails, more curves, less geometry."
+- **Rarities rethought** (owner, to discuss): "less about colours, more about design": common greyish, unique (replaces
+  uncommon) red, exotic purple, legendary blue, mythical a deeper blue. "It's never a gradient, it's always an effect...
+  look at the VFO asset art and the particle effects: it doesn't look like particles, it looks like power."
+
 ## Index of the owner's pictures (docs/v9_record)
 
 | File | What it shows |
@@ -290,3 +297,4 @@ choppy"; "I run the Station, for my sins" made no sense.)
 | owner_vfo_17-23 | VFO: a merchant's grid and item detail, a worn item's card (Superior Mythic), quests, the town HUD |
 | mine_ornament_* | Claude's first ornament sheet, its corners up close, and a card built from it |
 | mine_style_* | Claude's style sheet (the kit's parts, type, colours) and two mocks built only from it: Margaret's Hut's shop, an item card |
+| owner_970_1 | the shop mock zoomed: corners and tabs looking stuck on, clean steel |
