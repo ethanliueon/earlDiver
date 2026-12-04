@@ -67,7 +67,7 @@ export function drawTable(ctx, S, Sy, ppm, t, P, picture, hover) {
     const X = S(sx), w = 2.4 * m, h = 1.44 * m;
     const def = ITEMS[it.id]; if (!def) return;
     const im = imgOf(def, picture);
-    if (im.complete) { ctx.save(); if (it.sold) { ctx.globalAlpha = 0.3; ctx.filter = 'saturate(0.3)'; } /* (6.1.9) given for: dim until it goes */ ctx.translate(X, ty - h * 0.42); ctx.rotate(((i * 37) % 7 - 3) * 0.02); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); }
+    if (im.complete) { ctx.save(); if (it.sold) { ctx.globalAlpha = 0.3; ctx.filter = 'saturate(0.3)'; } /* (6.1.9) given for: dim until it goes */ ctx.translate(X, ty - h * 0.42); /* (9.7.0, owner) no fixed tilt */ ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); }
     if (hover && hover.kind === 'item' && hover.i === i) { ctx.strokeStyle = 'rgba(200,225,230,0.55)'; ctx.lineWidth = Math.max(1, 0.05 * m); ctx.setLineDash([0.2 * m, 0.15 * m]); ctx.beginPath(); ctx.ellipse(X, ty - h * 0.42, w * 0.6, h * 0.62, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
   });
   if (hover && hover.kind === 'chest') { ctx.strokeStyle = 'rgba(200,225,230,0.55)'; ctx.lineWidth = Math.max(1, 0.05 * m); ctx.setLineDash([0.2 * m, 0.15 * m]); ctx.beginPath(); ctx.ellipse(S(hover.x), ty - 1.1 * m, 1.8 * m, 1.4 * m, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }

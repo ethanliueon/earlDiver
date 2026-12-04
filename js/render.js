@@ -55,7 +55,7 @@ const FLOOR_COL = [
   [0, [196, 182, 146]], [40, [178, 168, 138]], [150, [128, 122, 104]], [600, [92, 88, 80]], [3000, [70, 68, 64]],
 ];
 const BEAM_CALM = [214, 232, 255];
-const BEAM_DREAD = [255, 96, 46];
+// (9.7.0) BEAM_DREAD retired: the lamp keeps its colour and dims under dread
 const WATER_LIT = [60, 150, 180];
 // sprite cache for full-detail creatures: one swim cycle (2.09 s covers the fish tail beat twice and
 // the shark beat once) in 32 frames
@@ -1431,7 +1431,7 @@ export class Renderer {
       else ctx.translate(S(e.x), Sy(e.y));
       ctx.scale(e.facing, 1); ctx.rotate(e.angle);
       const moving = g.aboard || g.ashore ? 0 : Math.max(clamp(e.speedNow / 3, 0, 1), e.toiling ? 0.7 : 0); // (7.9.1) in the mush he swims hard (the stick held) and barely moves
-      const lampCol = e.lampOn ? rgbStr(mixRgb(BEAM_CALM, BEAM_DREAD, fx.torchShift)) : null;
+      const lampCol = e.lampOn ? rgbStr(BEAM_CALM) : null; /* (9.7.0) one colour at every depth */
       // what he is holding, and what is in his bag
       let gear = null;
       if (g.mode === 'play' && g.profile) {
@@ -4519,8 +4519,8 @@ export class Renderer {
       l.globalAlpha = 1;
     };
     const e = g.earl;
-    const beamCol = mixRgb(BEAM_CALM, BEAM_DREAD, fx.torchShift);
-    const flick = (fx.torchShift > 0.6 ? (Math.random() < 0.06 ? 0.3 : 1) : 1) * fx.lightPulse * (1 - 0.25 * (g.entDark || 0)) * ((g.entDark || 0) > 0.15 && Math.random() < 0.1 * g.entDark ? 0.45 : 1); // (5.16.0) weaker and flickering as its dark comes
+    const beamCol = BEAM_CALM; // (9.7.0, owner: the lamp was white at 1,300 m and blue at 1,900 m) one colour at every depth; dread dims it instead of turning it through white to orange
+    const flick = (1 - 0.45 * fx.torchShift) * (fx.torchShift > 0.6 ? (Math.random() < 0.06 ? 0.3 : 1) : 1) * fx.lightPulse * (1 - 0.25 * (g.entDark || 0)) * ((g.entDark || 0) > 0.15 && Math.random() < 0.1 * g.entDark ? 0.45 : 1); // (5.16.0) weaker and flickering as its dark comes
     // (7.17.8, owner: he was all but invisible; then: "a faint perfect circle round him, no diffusion") the light on the diver lies
     // along his own body (an ellipse from his head to his fins, turned with him), strongest at his shoulders, and dies away on
     // a long soft curve to nothing: never a round patch, never an edge.
@@ -4621,7 +4621,7 @@ export class Renderer {
       const ang = sxs > 0 ? sub.tilt : Math.PI - sub.tilt;
       const rt = sub.tilt * Math.sign(sxs), cr = Math.cos(rt), sr = Math.sin(rt), lp = (p) => { const px = p[0] * sxs, py = p[1]; return [sx + px * cr - py * sr, sy + px * sr + py * cr]; }; // (7.7.0, owner) turned with the hull as it is drawn (rotate, then mirror): unturned, the lamp slid about on the bow as she pitched
       const [ax, ay] = lp(subLamps.lampA), [bx, by] = lp(subLamps.lampB);
-      const lc = mixRgb([235, 238, 245], BEAM_DREAD, fx.torchShift);
+      const lc = BEAM_CALM; /* (9.7.0) the sub's lamps the same colour as his own, never shifting */
       // (7.13.3, owner) the sub's lamps as his own (7.11.3): straighter beams leaving the lamp already its width (the cone's apex
       // behind the lens, nothing lit behind it), a hot core in their first metres, soft-edged; a faint flood round them
       { const bk = 1.4 * ppm, sb = (x, y, a, rng, sp, c, al) => { const ox = x - Math.cos(a) * bk, oy = y - Math.sin(a) * bk; cone(ox, oy, a, rng + bk, sp, c, al, bk / (rng + bk)); };
@@ -4894,7 +4894,7 @@ export class Renderer {
       const ox = (this.rayCam.x - cam.x) * ppm, oy = (this.rayCam.y - cam.y) * ppm;
       ctx.drawImage(RC, ox, oy, rw * 4, rh * 4);
     }
-    const beamCol = mixRgb(BEAM_CALM, BEAM_DREAD, fx.torchShift);
+    const beamCol = BEAM_CALM; // (9.7.0) one colour
     const amb = ambientAt(g.earl.y, g.dayEff);
     const haze = clamp(1 - amb * 1.6, 0, 1);
     // faint scattered light inside the beam (soft-edged), plus the particles it catches
@@ -4947,7 +4947,7 @@ export class Renderer {
       ctx.globalAlpha = Math.min(1, a); ctx.drawImage(this.glowSprite(col, 1), x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1;
     };
     const e = g.earl;
-    const lp = fx.lightPulse;
+    const lp = fx.lightPulse * (1 - 0.45 * fx.torchShift); // (9.7.0) dread dims the haze as it dims the beam
     // (4.28) the dark is not empty: now and then, far off, a living light: a blue-green flash, a slow pulse, or a pair
     // of lights that turn and go. Nothing is explained. Only below the sunlit water, never close to him.
     {

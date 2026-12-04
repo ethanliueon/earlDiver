@@ -26,7 +26,7 @@ order), each one built, judged (part 0), shown at both sizes with its "still wro
   layout and consistency: yes. Soft painterly art from nothing: ask for references or give him prompts.
 - **In planning**: be curious and critical, ask for references, give a view and alternatives and ask which he prefers.
 
-## Part 1. Clear fixes (9.7.0)
+## Part 1. Clear fixes (done in 9.7.0)
 
 1. The profile (anglerfish plate) stays on screen over small cards; the mark's eye becomes part of it, shown and
    hidden with it. Only full-screen rooms put the HUD away.
@@ -34,11 +34,11 @@ order), each one built, judged (part 0), shown at both sizes with its "still wro
 3. No fixed tilts anywhere (stamps, stickers, the Old One's things, tags); only real motion tilts.
 4. The marked eye red, not orange.
 5. The lamp one colour at every depth; marked, the beam dims instead of passing through white.
-6. **Weather** (owner): only the story's bad moments turn it, used rarely; no overcast after a death or while marked;
+6. (done 9.7.0) **Weather** (owner): only the story's bad moments turn it, used rarely; no overcast after a death or while marked;
    a change waits at least 30 s and turns while the sky cannot be seen (below about 10 m, or in a death's dark); at the
    surface it turns slowly.
 
-## Part 2. The dialogue
+## Part 2. The dialogue (done in 9.7.0: draft docs/DIALOGUE_DRAFT.md, waiting for the owner's own rewrite)
 
 1. Rewrite docs/ORIGINS_VOICE.md: real spoken sentences, coherent and natural above all; each person's character felt
    lightly, never in every sentence (Dave may be abrasive). The 8.3 rules that made every plate one clipped statement
@@ -69,7 +69,7 @@ The style sheet (docs/v9_record/mine_style_*_3, tools/bake_ornament.py, tools/st
 labels, buttons, figures; Alegreya for descriptions, dialogue, quest notes. **Nothing in all capitals** (owner, after the
 kit mock): mixed case in Alegreya SC everywhere, so real capitals are written bigger; every `text-transform: uppercase`
 and every caps literal in the code goes. Card stats: "HP +620" for health, "Efficiency +6 %" for a fin's air saving.
-**To decide**: a shorter name for the Skin of the Old One (too long for a slot; the owner offered "Forgotten Armor").
+The Skin of the Old One is "Forgotten Armour" (owner, 9.7.0).
 
 **3c. Colour meanings**: blue living light is power (bioluminescence, auras, runes); red is danger, blood and the action
 (the deep blood red, about #2B0A0A to #41100E on plates); air blue; rarity colours only on items; living-light blue

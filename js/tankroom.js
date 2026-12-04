@@ -1084,7 +1084,7 @@ export class TankRoom {
     ctx.restore();
     ctx.strokeStyle = 'rgba(160,210,170,0.6)'; ctx.lineWidth = 2; ctx.stroke(bag);
     ctx.fillStyle = '#6a5a3a'; ctx.fillRect(-12, -3, 24, 6); // the drawstring
-    brassTag(ctx, 13, 1, `${n}/${bagSlots(g)}`, 0.25 + Math.sin(this.t * 1.3) * 0.04); // (3.5.0) how full it is, on a brass tag
+    brassTag(ctx, 13, 1, `${n}/${bagSlots(g)}`, Math.sin(this.t * 1.3) * 0.04) /* (9.7.0) swinging a little, never set at a slant */; // (3.5.0) how full it is, on a brass tag
     ctx.restore();
   }
 

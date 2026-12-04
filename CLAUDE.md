@@ -39,8 +39,8 @@ It is strictly a phone game, played sideways; there is no computer version (the 
 1. **Made by hand, never generated.** Nothing may look AI-made, coded, app-like or clip-art. Rejected before: gradients
    and plain rectangles standing in for objects, handwriting fonts, generic symbols on things, lines where bubbles belong,
    shiny "treasure" looks. Things look painted, worn, used: matte paper, cloth-bound board, weathered steel, brass. If it
-   looks like a default, it is wrong. One font: Alegreya SC, for every word, dialogue too (9.0.0, owner), its figures
-   lining (tools/font_lining.py), served from assets/fonts.
+   looks like a default, it is wrong. One font: Alegreya SC, for every word, dialogue too (9.0.0, owner), never in all capitals (mixed case, so
+   real capitals stand taller; owner, 9.7), its figures lining (tools/font_lining.py), served from assets/fonts.
 2. **One mood, one palette.** Olive, bronze, bone, deep water, rust. No cyan, no bright gold, nothing cheerful. Yellow and
    gold read the same on a phone: avoid both unless truly earned. Colour means something: rarity colour goes on the thing
    itself (a coin's face, an item's name, its sparks), never on a state or a label. Every plain button is one worn
@@ -172,6 +172,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   banner sits centred in the gap between plate and depth and wraps rather than run under either (7.10.4). The left menu
   column starts folded and sits only just clear of the Dynamic Island (7.34.1). Lines about a thing are said beside it in
   the scene (main.js `say`), no line to their owner.
+- **The HUD and cards** (9.7.0, owner): a small card (the Old One's thing, the daily gift, a trap) never puts the
+  HUD away: the profile plate stays, and the mark's eye is part of it, shown and hidden with it (never left alone over a
+  card). Only rooms (bag, journal, shops, tank room, chart, settings) put it away (ui.anyOpen 'cards'). Banners
+  (messages.js) wait out of sight, their clock stopped, while a room or card is open. The marked eye is red, a hot red
+  at the pupil to a dark blood rim, never orange or gold (hud.js eyePicture).
+- **No fixed tilts** (9.7.0, owner: a fixed tilt "is super AI generated"): no stamp, tag, sticker, card, photo or
+  plate is set at a slant; only real motion turns a thing (a tag swinging on its string, the slot's jiggle, a note's
+  entrance). Rotations that draw a shape (an arrow's 45 degrees) are not tilts.
 - **Controls**: the stick grows where the left thumb lands, anywhere on the left half but the plate and the menu column,
   and waits under the portrait (7.34.1). A finger on the right half turns the lamp relative to his body, by how far it
   moves, never snapping (7.34.1). The action arc bottom right: the big button is only the net or the camera (greyed
@@ -212,7 +220,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 ### The diver, light and water
 - He is drawn as a 1.6-1.7 m diver (util.js EARL_SIZE 1.4); animals a little larger than life (render.js fishDrawLen).
   The view is 19-22 m across in the water, 32 m in the sub (7.11.2).
-- **The lamp**: a straight beam from the lens, a hot core, soft edges, 21 m; seen by how dark the water is (almost nothing
+- **The lamp**: one colour at every depth (9.7.0, owner: it was white at 1,300 m and blue at 1,900 m; dread turned it
+  through white to orange): dread and the mark dim it instead (render.js BEAM_CALM, the sub's lamps too); a straight beam from the lens, a hot core, soft edges, 21 m; seen by how dark the water is (almost nothing
   by day, full in the dark); no light is drawn round him; with the lamp off his outline just shows and a faint red marker
   point on his helmet below 60 m, kept very faint on purpose (7.24.0, 7.17.9). **The eye adjusts** to the brightest thing
   in view over about four seconds (7.14.0). The water by depth as real seawater (green gone by 100 m, nearly dark by
@@ -225,12 +234,13 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   lit olive-gold from behind near the surface (owner's kelp references). Kelp shapes unchanged (owner). **The far kelp's
   sway** (9.6.2, owner: "some parts of disconnection") is drawn in strips 2 screen px tall that meet on whole pixels,
   one smooth bend up the stand, so a stalk never breaks into steps (it was 48 strips each slid its own way).
-- **Weather by story** (9.4.0, owner: "weather systems for dramatic irony depending on the quest"; main.js weatherWant):
-  never random, always fading over about half a minute. Fair in the calm; overcast (~0.45) for four minutes after a death
-  and while marked; a storm building over the story's bad moments (main steps o_thursday, o_ohno, o_bottom, o_ambush,
-  o_cage, o_oldone, o_buoy), overcast while it clears. g.storm darkens the sky's deck, raises the sea and dims the day a
-  little. **Its skies are baked** (9.4.1; tools/bake_skies.py, assets/sky/deck_overcast.png, deck_storm.png): a grey
-  overcast ceiling with lit tops replaces the fair clouds as the weather turns, then a low, dark storm deck; the sky's
+- **Weather by story** (9.4.0; 9.7.0, owner: "dying won't overcast. It's mainly for the quest parts... used rarely";
+  main.js weatherWant): never random. Only the story's bad moments bring a storm (STORM_STEPS: Ossie's death, the
+  ambush, the cage, the fleet; clearing at the radio); nothing after a death or while marked. A new weather waits until
+  it has been wanted for 30 s, then turns quickly while the sky cannot be seen (under 10 m, or in a death's dark) and
+  only very slowly in sight of it (g.wx). g.storm darkens the sky's deck, raises the sea and dims the day a little.
+  **Its skies are baked** (9.4.1; tools/bake_skies.py, assets/sky/deck_overcast.png, deck_storm.png): a grey overcast
+  ceiling with lit tops replaces the fair clouds as the weather turns, then a low, dark storm deck; the sky's
   colour greys with them and the day dims (dayEff x (1 - 0.38 storm)), so the sea agrees with the sky.
 - **Marine snow** (render.js drawSnow): dust, tiny flakes and rare living drifters, each moving its own way, by depth
   (none above 120 m, densest 300-1,000 m); parted by the diver and the sub (7.17.9).
@@ -336,8 +346,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **The thing** (entity.js): roams, notices, marks, stalks, hunts; red water; the jaws. Nothing stops it once it strikes.
   Revive (pearls, 100-500 by the haul) or Rebirth. Rare omens from a diver's third dive (a radar ghost, a far call).
 - **Health** (health.js, docs/PLAN_HEALTH.md): 100 + 10 a level + the suit's. **Every suit its own health** (items.js
-  suitHealthAll, 7.35.0): bands common 20-100, uncommon 80-250, rare 200-500, exotic 400-800, legendary 950-1,030 (Skin
-  of the Old One 1,030); within a band, a skin least and a hardsuit most, a bite adds, better air gives less. Damage was
+  suitHealthAll, 7.35.0): bands common 20-100, uncommon 80-250, rare 200-500, exotic 400-800, legendary 950-1,030 (Forgotten
+  Armour 1,030; it was "Skin of the Old One", too long for a slot, 9.7.0 owner); within a band, a skin least and a hardsuit most, a bite adds, better air gives less. Damage was
   not re-tuned to it (a mid-game diver is two to three times harder to kill than before 7.35.0: ask the owner before
   changing). Medicine from the bag (bandage, field kit, surgeon's case), each with a cooldown and carry limit.
 - **The radar is 500 m** (7.35.0); the thing's red dot always shows on it.
@@ -393,7 +403,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 ### The story: Origins (8.2.0; docs/ORIGINS_SCRIPT.md, docs/ORIGINS_VOICE.md)
 - **"Origins"** replaces "Margaret's Lost Friend" after the tutorial: 37 steps, one at a time, two endings, about
   17-20 hours with the grind between. The words are js/story.js (STORY, SCENES, PEOPLE), written to the voice rules in
-  docs/ORIGINS_VOICE.md (dry, plain sentences, figures for money and depths, no jargon, a
+  docs/ORIGINS_VOICE.md (real spoken sentences, coherent first, figures for money and depths, no jargon, a
   ten-year-old can follow it; "he died", never "taken"). The world's own names: the Hunters, the Academy, the
   Listeners, the Station crew, wakelings, the hearstone.
 - **The diver answers** in the story, shortly: one or two replies on the talk plate's own buttons ("...", "*say
@@ -497,14 +507,18 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **Story pictures are seen through the water** (8.3.1; origins.js sea): each underwater picture gets the reef's depth
   veil (render.js veilFor), a little thicker, kept per depth band; their lamps are at 85 %. Nothing in the story is drawn
   at full contrast at depth.
-- **Every line is somebody's own** (8.3.2, owner; docs/ORIGINS_VOICE.md "Who talks how"): each person punctuates and
-  talks their own way and changes over the story (Kade warm and loud until he is not, Finn eager then frightened,
-  Margaret short and dry, Pryce flustered, Dave loud, Ossie cheerful). Exclamation marks are allowed where that person
-  would shout. A line is judged one at a time, read aloud; never rewritten by a script or a rule applied to all.
-  **A line is spoken, not listed** (8.3.6, owner): most lines are plain sentences of mixed length, each person with
-  their own habit (Margaret full stops, Pryce a fussy semicolon, Dave shouts, Ossie trails off). A line with a turn in
-  it is two plates (two beats by one speaker): the plate is the pause. "..." is kept for a dozen moments in the whole
-  story; commas are not a cure for short sentences. Think how often a player meets a mark before using it again.
+- **People talk in real sentences, coherence first** (9.7.0, owner: "you don't talk in sentences... Disregard all
+  lines... relook at every single line and think about coherency"; docs/ORIGINS_VOICE.md): every line follows from the
+  one before; whole sentences of mixed length joined as speech joins them; each person's way of talking felt now and
+  then, never in every sentence (Dave may be abrasive). A plate is at most two rows of type on the smaller phone; a
+  longer thought is two plates by the same speaker (lab/talkfit.cjs measures every line on the real plate). The draft
+  for the owner's own rewrite is docs/DIALOGUE_DRAFT.md, written from story.js by tools/dialogue_script.mjs (run it
+  after changing a line). (The 8.3 rules, one clipped statement a plate, are in docs/HISTORY.md.)
+- **Lines arrive word by word** (9.7.0, owner: "like how a natural person would say it... a bit faster", never letter
+  by letter at one speed; ui.js wordsIn): each word fades in, about four to five words a second, a long word a little
+  longer, pauses after commas, longer after full stops, longest after "..."; each person at their own pace (story.js
+  PACE: Finn and Dave quick, Kade unhurried, the Old One slow). One tap shows the rest, the next goes on. Dave's door
+  talk too. Written things (Dave's note) appear whole.
 - **People who wait have something to do** (8.3.2, owner; origins.js ROUND, roundStep): Finn works round the bell
   (always outside its frame), Margaret at her pots and slate, Pryce along the deck's glass; a few metres at most, hands
   busy at the working spots (earl_draw.js takes `gear.armPose`). When he comes within 6.5 m they come back to their

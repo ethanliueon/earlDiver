@@ -38,7 +38,7 @@ import { suitOf, kit, worn } from './economy.js';
 import { DAVE_FINDS, DAVE_RATE } from './dave.js';
 import { STATION_COLLAR } from './station_draw.js';
 import { oldStock, overTable, leftOf, nearLure } from './oldone.js';
-import { STORY_IDS, storyOf, storyPlace, giverPlace, PEOPLE, WHO, IDLE, val, setPlacer, SCENES as SCENES_T } from './story.js'; // (8.2.0) Origins
+import { STORY_IDS, storyOf, storyPlace, giverPlace, PEOPLE, WHO, IDLE, val, setPlacer, SCENES as SCENES_T, PACE } from './story.js'; // (8.2.0) Origins
 import { placer, placesOf, originsTick, originsAfter, nearPerson, gunTap, storyHulls, JUNE_X, wave as originsWave } from './origins.js'; setPlacer(placer);
 import { CHESTS } from './chests.js';
 import { giveRolled, wornInst, putOn2, equipScroll, slotKey, bagSlotOf, fixMythSlot, SLOT_HOOK, SLOT_KEYS } from './items.js';
@@ -103,6 +103,7 @@ renderer.touch = hud.touch = true; document.documentElement.classList.add('touch
 // (3.4.0) everything the game says goes to one message line, top centre, over the sea and every room and panel
 const messages = new Messages();
 hud.onShow = (text, kind) => messages.show(text, kind);
+messages.held = () => !!(ui && ui.anyOpen && ui.anyOpen('cabin davetalk')); // (9.7.0) banners wait while a room or card is open
 // the steady line: how the air is, while a panel is open and it is getting short
 function airOver(g) {
   let el = document.getElementById('overair');
@@ -2431,18 +2432,15 @@ function revive(kind) {
   g.rebirthT = 3; g.wake = { t: 0, eaten: false, plain: true }; ui.closeAll && ui.closeAll(); audio.ready && audio.drop && audio.drop();
 }
 // (9.3.1) what the weather wants now (0 fair, ~0.45 overcast, 1 storm): see the update's weather note
-const STORM_STEPS = { o_thursday: 0.7, o_ohno: 1, o_bottom: 0.6, o_ambush: 1, o_ask: 0.5, o_ask2: 0.5, o_cage: 1, o_oldone: 0.8, o_buoy: 1, o_radio: 0.45 };
+const STORM_STEPS = { o_ohno: 1, o_ambush: 1, o_cage: 1, o_buoy: 1, o_radio: 0.4 }; /* (9.7.0, owner: "mainly for the quest parts... used rarely") only Ossie's death, the ambush, the fleet and the cage, clearing at the radio */
 function weatherWant() {
   if (g.weatherTest != null) return g.weatherTest; // tests hold a weather
   let w = 0; const st = profile ? QUEST_MAIN[questsOf(profile).main] : null;
   if (st && STORM_STEPS[st.id] != null) w = STORM_STEPS[st.id];
-  if (profile && profile.lastDeathAt && Date.now() - profile.lastDeathAt < 4 * 60000) w = Math.max(w, 0.45 * (1 - (Date.now() - profile.lastDeathAt) / (4 * 60000)) + 0.1);
-  if (g.entity && g.entity.marked) w = Math.max(w, 0.45);
-  return w;
+  return w; /* (9.7.0, owner: "dying won't overcast") no weather after a death or while marked */
 }
 function die(cause, kind = 'normal', declined = false) {
   if (g.mode !== 'play' || g.noDeath) return;
-  if (profile) profile.lastDeathAt = Date.now(); // (9.3.1) the sky stays overcast for a while after
   if (g.fightGuard && kind !== 'story' && kind !== 'quit') { g.fightGuard(cause); return; } /* (8.5.0, owner) inside one of the story's squid fights a death is the scene's to deal with (origins.js fight): never billed, never a card of its own */
   if (kind !== 'story' && kind !== 'quit' && profile && profile.story && profile.story.inCage > 0) { profile.story.inCage = 0; profile.story.caged = true; cause = 'Eaten'; kind = 'story'; declined = true; } /* (8.3.2) in Kade's cage the thing taking him IS the story's end: it was billed as an ordinary death (hospital, lost things, a revive offer) when it came before the script's nine seconds */
   g.storyDied = true; if (profile && profile.story) profile.story.stepDeaths = (profile.story.stepDeaths || 0) + 1; // (8.2.0) Victor Kade asks how many times
@@ -2621,7 +2619,7 @@ function converse(beats, done) {
     else if (i >= B.length) acts = [['Go on', next]];
     const id = WHO[who] || who, W = PEOPLE[id] || { name: '' };
     { const at = id !== 'y' && g.world ? giverPlace(g.world, id) : null; g.talkWho = { id, name: W.name, at: at ? { x: at.x, y: at.y - 1.6 } : null }; } /* (8.3.0) their name is written over them in the water while they talk */
-    ui.storyTalk({ who: W.name, dave: id === 'dave', portrait: PORTRAIT[id] ? `assets/people/${PORTRAIT[id]}${/b/.test(face || '') || (id === 'finn' && !story.lipTalk) ? '_b' : ''}.png` /* (8.3.3, owner: people change) Finn grins until the lip at 1,000 m and is frightened after; Kade and Margaret change on their marked lines */ : null, lines, danger: /r/.test(face || '') || (face === 'b' && id === 'kade') /* (8.9.2) 'rb': a threat said with the second face (Ellis, ashamed) */, end: acts.length === 1 ? acts[0] : null, choice: acts.length > 1 ? acts : null });
+    ui.storyTalk({ who: W.name, dave: id === 'dave', pace: PACE[who] || 1 /* (9.7.0) */, portrait: PORTRAIT[id] ? `assets/people/${PORTRAIT[id]}${/b/.test(face || '') || (id === 'finn' && !story.lipTalk) ? '_b' : ''}.png` /* (8.3.3, owner: people change) Finn grins until the lip at 1,000 m and is frightened after; Kade and Margaret change on their marked lines */ : null, lines, danger: /r/.test(face || '') || (face === 'b' && id === 'kade') /* (8.9.2) 'rb': a threat said with the second face (Ellis, ashamed) */, end: acts.length === 1 ? acts[0] : null, choice: acts.length > 1 ? acts : null });
   };
   next();
 }
@@ -3674,10 +3672,17 @@ function update(dt) {
   // only a faint, uneasy swell at the surface when it is near; the sky is left alone
   // (9.3.1, owner: "weather systems for dramatic irony depending on the quest... if someone dies, you go up to the surface,
   // it's more overcast"; docs/V9_RECORD.md section 8) the weather is chosen by what is happening, never at random, and
-  // always fades in and out over half a minute: fair in the calm; overcast (about 0.45) for a few minutes after a death
-  // and while the thing has marked him; a storm (1) building over the story's bad moments (Ossie's last dive and its
-  // morning after, the ambush, the fleet and the cage), clearing after. g.storm drives the sky's cloud deck and the sea
-  g.storm = lerp(g.storm || 0, weatherWant(), clamp(dt / 25, 0, 1));
+  // fades in and out: fair in the calm; a storm (1) over the story's few bad moments (Ossie's last dive, the ambush, the
+  // fleet and the cage), clearing at the radio. g.storm drives the sky's cloud deck and the sea
+  { // (9.7.0, owner: "wait until a player goes in the water or dies... half a minute minimum") a new weather is held
+    // back until it has been wanted for 30 s, then turns quickly while the sky cannot be seen (under 10 m, or in a
+    // death's dark) and only very slowly in sight of it, so the sky is never watched changing its mind
+    const want = weatherWant(), W = g.wx || (g.wx = { held: want, pend: null, t: 0 });
+    if (g.weatherTest != null) W.held = want;
+    else if (Math.abs(want - W.held) > 0.005) { if (W.pend !== want) { W.pend = want; W.t = 0; } W.t += dt; if (W.t >= 30) { W.held = want; W.pend = null; } } else W.pend = null;
+    const vy = e.inSub && g.sub ? g.sub.y : e.y, unseen = g.mode === 'dying' || g.fading || (!g.aboard && vy > 10);
+    g.storm = lerp(g.storm || 0, W.held, clamp(g.weatherTest != null ? dt / 25 : unseen ? dt / 5 : dt / 240, 0, 1));
+  }
   g.waveBoost = lerp(g.waveBoost, near * 0.18 + g.storm * 0.28, dt * 0.5);
   g.dayEff = g.day.light * (1 - 0.38 * g.storm);
   if (!e.inSub && e.y > 200 && (e.prevLampY ?? 0) <= 200 && !e.lampAuto) { e.lampAuto = true; }
@@ -3927,7 +3932,7 @@ function frame(now) {
   { const off = !!((g.kill && (g.kill.inSub || g.kill.esc)) || g.mode === 'dying'), dim = !!(g.kill && !off); if (document.body.classList.contains('hud-off') !== off) document.body.classList.toggle('hud-off', off); if (document.body.classList.contains('hud-dim') !== dim) document.body.classList.toggle('hud-dim', dim); } // (5.10.10) in its jaws the journal stays, dimmed
   { const tk = window.__hudTutKey || null; if (tk !== g.lastTutKey) { g.lastTutKey = tk; g.tutPressedKey = null; } // (5.8.1) each step's spotlight once, until its button is pressed; not for sprint (pressed while swimming)
     hud.spotWanted = !g.tutFocus /* (7.6.82) the first fish's moment keeps its own dark round the fish: the button only glows */ && !!(profile && (profile.tut === 'on' || !!g.lesson) /* (6.6.2) and the lessons */ && tk && tk !== 'sprint' && tk !== g.tutPressedKey); g.tutFreeze = !!(hud.spotOn && hud.spotWanted && !hud.panel); }
-  hud.panel = !!(ui.anyOpen && ui.anyOpen('cabin davetalk')); /* (7.0.13) Dave's words sit at the foot of the scene: the HUD stays round them */ // (5.6.8) the cabin keeps the controls: it is the same game
+  hud.panel = !!(ui.anyOpen && ui.anyOpen('cabin davetalk cards')); /* (9.7.0) small cards keep the HUD: only rooms put it away */ /* (7.0.13) Dave's words sit at the foot of the scene: the HUD stays round them */ // (5.6.8) the cabin keeps the controls: it is the same game
   { const cab = !!(ui.cabinOpen && ui.cabinOpen()); if (cab !== hud.inCabin) { hud.inCabin = cab; document.documentElement.classList.toggle('in-cabin', cab); } }
   if (hud.inCabin && pressed.has(' ') && ui.cabin.near && ui.cabin.near() === 'door') { pressed.delete(' '); ui.cabin.use(); }
   /* (7.4.26, owner) the hand button in the cabin (the door picture at the door): it uses what he stands at. Nothing took it before, so in the tutorial's "Out on deck" a tap at the door did nothing */

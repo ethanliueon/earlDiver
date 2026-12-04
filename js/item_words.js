@@ -222,7 +222,7 @@ export const WORDS = {
   broodpouch: ['Holds a very large catch', 'A pouch modelled on the brood pouch of a male seahorse, which carries the young until they hatch, but the size of a sack. It holds far more than any made bag.'],
   stomach: ['Holds the most of all', 'The stomach of a large deep-sea animal, cured and fitted with a drawstring. Its origin is unknown. It holds more than any other bag.'],
   eelpurse: ['Holds a lot, and no drag', 'A purse of dark, very old eel skin. It holds a great deal, and adds no drag when full.'],
-  oldskin: ['The deepest suit', 'A skin shed in the cave in the west wall. It is rated deeper than any other suit, keeps out the cold, turns bites, and makes the air last much longer.'],
+  oldskin: ['The deepest suit', 'A hardsuit made from a skin shed in the cave in the west wall; who made it is not known. It is rated deeper than any other suit, keeps out the cold, turns bites, and makes the air last much longer.'],
   abyssalhide: ['Deep, silent, and air lasts', 'A soft black hide from the trench floor. It is rated far deeper than any made suit, releases no bubbles, and makes the air last twice as long.'],
   hagmantle: ['Deep, and air lasts', 'A mantle of hagfish skin that never fully dries. It is rated far deeper than any made suit and makes the air last nearly twice as long.'],
   barreleye: ['The best camera', 'A lens shaped like the head of a barreleye fish, whose head is a transparent dome with its green, tube-shaped eyes inside, looking upward. It sees in the dark with no flash and takes the most valuable photographs of any camera.'],

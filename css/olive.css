@@ -802,14 +802,14 @@ html body #msgs .msg-danger .msg-t { animation: msg-shake 0.5s cubic-bezier(.36,
 @keyframes msg-shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(3px); } 30%, 50%, 70% { transform: translateX(-5px); } 40%, 60% { transform: translateX(5px); } }
 @keyframes msg-flicker { 0%, 100% { opacity: 1; } 46% { opacity: 1; } 48% { opacity: 0.45; } 50% { opacity: 0.95; } 52% { opacity: 0.6; } 54% { opacity: 1; } }
 /* (5.7.0) the quest's tag: a slip of damp paper, ink, a red rubber stamp across it; drawn back into the journal's coin */
-html body #qtag:not(#_a) { border: 0; border-image: none; background: #ddd1ae; color: #2a2116; padding: 6px 14px 7px; border-radius: 2px; box-shadow: 0 3px 10px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(60,40,20,0.35); transform: translateX(16px) rotate(-2deg); }
-html body #qtag.in:not(#_a) { transform: rotate(-2deg); }
+html body #qtag:not(#_a) { border: 0; border-image: none; background: #ddd1ae; color: #2a2116; padding: 6px 14px 7px; border-radius: 2px; box-shadow: 0 3px 10px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(60,40,20,0.35); transform: translateX(16px); }
+html body #qtag.in:not(#_a) { transform: none; }
 html body #qtag.in.go:not(#_a) { opacity: 0; transform: translateX(var(--tx, 60px)) scale(0.2); transition: opacity 0.45s ease-in, transform 0.45s cubic-bezier(0.5, 0, 0.9, 0.4); }
 html body #qtag:not(#_a) small { color: rgba(42, 33, 22, 0.65); }
 html body #qtag:not(#_a) b { color: #2a2116; }
-html body #qtag .stamp { position: absolute; right: -10px; bottom: -8px; font: 700 13px var(--o-hud); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(170, 38, 28, 0.85); border: 2px solid rgba(170, 38, 28, 0.8); border-radius: 3px; padding: 0 5px; transform: rotate(-14deg) scale(1.6); opacity: 0; }
+html body #qtag .stamp { position: absolute; right: -10px; bottom: -8px; font: 700 13px var(--o-hud); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(170, 38, 28, 0.85); border: 2px solid rgba(170, 38, 28, 0.8); border-radius: 3px; padding: 0 5px; transform: scale(1.6); opacity: 0; }
 html body #qtag.in .stamp { animation: qstamp 0.25s 0.45s ease-in forwards; }
-@keyframes qstamp { to { transform: rotate(-14deg) scale(1); opacity: 1; } }
+@keyframes qstamp { to { transform: scale(1); opacity: 1; } }
 /* (5.7.0) the inventory on a phone (drawn at about 0.6 of its size): the slots' names and counts large enough to read */
 html.touch body #inventory .eq-stage .eq-slot .slot-nm:not(#_a):not(#_b) { font: 600 15px var(--o-text) !important; letter-spacing: 0.08em !important; color: #efe8d2 !important; bottom: -24px; }
 html.touch body #inventory .eq-stage .eq-slot.sq:not(#_a) { transform: scale(1.18); }
@@ -837,7 +837,7 @@ html body #journal .page.left::before, html body #journal .page.right::before { 
 html body #journal .page.left::before { content: '14'; left: 18px; }
 html body #journal .page.right::before { content: '15'; right: 18px; }
 /* headings and the count: the heading printed, the count pencilled in beside it */
-html body #journal #journal-count:not(#_a) { font: 500 17px "Alegreya SC", "Arial Narrow", sans-serif !important; color: rgba(60, 50, 34, 0.75) !important; transform: rotate(-1.5deg); display: inline-block; }
+html body #journal #journal-count:not(#_a) { font: 500 17px "Alegreya SC", "Arial Narrow", sans-serif !important; color: rgba(60, 50, 34, 0.75) !important; transform: none; display: inline-block; }
 /* each animal: sketched in (its colours faded and warmed into the paper), its name and depth in handwriting, a little askew */
 html body #journal .jgrid:not(#_a) { gap: 14px 10px; }
 html body #journal .jcell:not(#_a) { background: none !important; transform: rotate(var(--rot, 0deg)); padding: 8px 4px 6px !important; overflow: visible; }
@@ -847,18 +847,18 @@ html body #journal .jcell .jdep { font: 500 13px/1 "Alegreya SC", "Arial Narrow"
 html body #journal .jcell:not(#_a) > i { display: none; }
 html body #journal .jcell.on:not(#_a) { background: rgba(120, 100, 60, 0.14) !important; box-shadow: 0 0 0 2px rgba(70, 56, 30, 0.45) !important; border-radius: 40% 46% 38% 44% / 46% 40% 48% 42% !important; } /* ringed in pencil */
 /* its rarity as a small rubber stamp in the rarity's ink */
-html body #journal .jstamp { position: absolute; top: 2px; right: 0; font: 700 10px var(--o-text); letter-spacing: 0.12em; text-transform: uppercase; font-style: normal; color: var(--sc); border: 1.6px solid var(--sc); border-radius: 3px; padding: 0 4px; transform: rotate(-12deg); opacity: 0.8; mix-blend-mode: multiply; filter: brightness(0.75) saturate(1.3); }
+html body #journal .jstamp { position: absolute; top: 2px; right: 0; font: 700 10px var(--o-text); letter-spacing: 0.12em; text-transform: uppercase; font-style: normal; color: var(--sc); border: 1.6px solid var(--sc); border-radius: 3px; padding: 0 4px; transform: none; opacity: 0.8; mix-blend-mode: multiply; filter: brightness(0.75) saturate(1.3); }
 /* caught: a pencil tick */
-html body #journal .jtick { position: absolute; top: -2px; left: 4px; font: 700 21px/1 "Alegreya SC", "Arial Narrow", sans-serif; text-decoration: none; color: #7a3a22; transform: rotate(-8deg); }
+html body #journal .jtick { position: absolute; top: -2px; left: 4px; font: 700 21px/1 "Alegreya SC", "Arial Narrow", sans-serif; text-decoration: none; color: #7a3a22; transform: none; }
 /* the empty places still to fill: a dashed outline and a question mark */
 html body #journal .jcell.blank:not(#_a) { display: flex; align-items: center; justify-content: center; min-height: 92px; border: 1.6px dashed rgba(90, 70, 40, 0.3) !important; border-radius: 6px !important; transform: none; }
 html body #journal .jcell.blank span { font: 600 27px "Alegreya SC", "Arial Narrow", sans-serif; color: rgba(90, 70, 40, 0.32); }
 html body #journal #journal-list .empty:not(#_a) { font: 500 18px/1.25 "Alegreya SC", "Arial Narrow", sans-serif !important; color: rgba(60, 50, 34, 0.75) !important; }
 /* an animal's page: its picture pinned in with two strips of tape, the facts written in */
-html body #journal .jd-pic:not(#_a) { position: relative; background: #f2ebd6 !important; padding: 10px; border-radius: 1px !important; transform: rotate(-1.2deg); box-shadow: 0 2px 6px rgba(60, 40, 10, 0.3); margin: 8px 10px 4px; }
+html body #journal .jd-pic:not(#_a) { position: relative; background: #f2ebd6 !important; padding: 10px; border-radius: 1px !important; transform: none; box-shadow: 0 2px 6px rgba(60, 40, 10, 0.3); margin: 8px 10px 4px; }
 html body #journal .jd-pic::before, html body #journal .jd-pic::after { content: ''; position: absolute; top: -9px; width: 64px; height: 20px; background: rgba(230, 220, 180, 0.72); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
-html body #journal .jd-pic::before { left: 14px; transform: rotate(-8deg); }
-html body #journal .jd-pic::after { right: 14px; transform: rotate(7deg); }
+html body #journal .jd-pic::before { left: 14px; transform: none; }
+html body #journal .jd-pic::after { right: 14px; transform: none; }
 html body #journal .jd-rows div:not(#_a) { background: none !important; border-bottom: 1px solid rgba(70, 58, 38, 0.25); border-radius: 0 !important; }
 html body #journal .jd-rows dd:not(#_a) { font: 600 17px "Alegreya SC", "Arial Narrow", sans-serif !important; color: #222731 !important; }
 /* the notes page: ruled paper and a pen */
@@ -938,11 +938,11 @@ html.touch body:has(#journal:not([hidden])) #booktabs:not(#_a):not(#_b), html.to
 html.touch body:has(#journal:not([hidden])) #booktabs:not(#_a) button:not(#_b), html.touch body.bookmode #booktabs:not(#_a) button:not(#_b) { all: unset; cursor: pointer; display: block; box-sizing: border-box; width: 104px; height: 44px; padding: 0 0 0 28px; line-height: 44px; background: url("../assets/ui/book/tab.png") left center / 100% 100% no-repeat !important; color: #ecdcb8 !important; font: 600 14px var(--o-text) !important; letter-spacing: 0.04em; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.7); box-shadow: none !important; border: 0 !important; border-image: none !important; transform: none !important; }
 html.touch body:has(#journal:not([hidden])) #booktabs:not(#_a) button.on:not(#_b), html.touch body.bookmode #booktabs:not(#_a) button.on:not(#_b) { background-image: url("../assets/ui/book/tab_on.png") !important; color: #3a2a16 !important; text-shadow: none; width: 112px; }
 /* Quests and the Chart as pages of the same book: a shell (the cover, two pages) behind them, their panels set into it */
-#bookshell { position: fixed; z-index: 39; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-0.6deg); width: min(1040px, 92vw); height: min(640px, 82vh); display: grid; grid-template-columns: 1.25fr 1fr; gap: 0; padding: 12px 13px 13px; border-radius: 5px 9px 9px 5px; background: #2a313d; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), inset 0 0 0 2px rgba(0, 0, 0, 0.4); }
+#bookshell { position: fixed; z-index: 39; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(1040px, 92vw); height: min(640px, 82vh); display: grid; grid-template-columns: 1.25fr 1fr; gap: 0; padding: 12px 13px 13px; border-radius: 5px 9px 9px 5px; background: #2a313d; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), inset 0 0 0 2px rgba(0, 0, 0, 0.4); }
 #bookshell[hidden] { display: none; }
 #bookshell .bs-page { box-shadow: inset 0 0 30px rgba(110, 76, 30, 0.25); }
 html.touch body.bookmode #quests:not(#_a), html.touch body.bookmode #chart:not(#_a) { background: none !important; }
-html.touch body.bookmode #quests .qs-panel:not(#_a):not(#_b), html.touch body.bookmode #chart .ch-panel:not(#_a):not(#_b) { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-0.6deg); width: calc(min(1040px, 92vw) - 60px) !important; height: calc(min(640px, 82vh) - 50px) !important; max-height: none !important; border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; color: #222731 !important; }
+html.touch body.bookmode #quests .qs-panel:not(#_a):not(#_b), html.touch body.bookmode #chart .ch-panel:not(#_a):not(#_b) { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(min(1040px, 92vw) - 60px) !important; height: calc(min(640px, 82vh) - 50px) !important; max-height: none !important; border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; color: #222731 !important; }
 html.touch body.bookmode #quests .qs-panel :is(h2, h3, h4, b, span, small, p, div):not(button):not(button *) { color: #222731 !important; text-shadow: none !important; }
 html.touch body.bookmode #quests .qs-plate:not(#_a), html.touch body.bookmode #chart .ch-plate:not(#_a) { background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important; }
 html.touch body.bookmode #quests .qs-q:not(#_a):not(#_b) { background: rgba(120, 96, 60, 0.08) !important; border: 0 !important; border-image: none !important; border-bottom: 1px solid rgba(70, 56, 30, 0.25) !important; box-shadow: none !important; }
@@ -1711,7 +1711,7 @@ html body #title .t-plate h1:not(#_a):not(#_b) { position: relative; align-items
   background: url("../assets/ui/front/title_plate.png") center / 100% 100% no-repeat; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55)); text-shadow: none !important; }
 html body #title .t-plate h1 b:not(#_a) { color: #e6dcbe; -webkit-mask-image: url("../assets/ui/front/paint_wear.png"); mask-image: url("../assets/ui/front/paint_wear.png"); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; letter-spacing: 0.03em; }
 html body #title .t-plate h1 span:not(#_a):not(#_b):not(#_c) { color: rgba(22, 24, 18, 0.78) !important; text-shadow: 0 1px 0 rgba(227, 218, 203, 0.22), 0 -1px 0 rgba(0, 0, 0, 0.35) !important; letter-spacing: 0.5em !important; }
-html body #title .t-plate h1::before { content: ''; position: absolute; left: clamp(18px, 2.4vw, 32px); top: 50%; width: clamp(44px, 5.4vw, 72px); height: clamp(32px, 3.9vw, 52px); transform: translateY(-62%) rotate(-6deg);
+html body #title .t-plate h1::before { content: ''; position: absolute; left: clamp(18px, 2.4vw, 32px); top: 50%; width: clamp(44px, 5.4vw, 72px); height: clamp(32px, 3.9vw, 52px); transform: translateY(-62%);
   background: url("../assets/ui/front/hatchetfish.svg") center / contain no-repeat; opacity: 0.92; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
 /* (7.0.0) the save slots: numbered steel locker doors (louvres, a brass card holder, a latch). A used one carries its
    diver's name, played time and records in paint; an empty one, "New diver" stencilled faintly */
@@ -2002,7 +2002,7 @@ html body #workshop .priceboard .pb-pic.hb-deep:not(#_a):not(#_b) { background: 
 html body #workshop .sold-last { display: flex; flex-direction: column; gap: 12px; }
 html body #workshop .sl-tile.sold .sl-main { cursor: default; filter: saturate(0.75) brightness(0.92); }
 html body #workshop .sold-foot { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 0 6px; }
-html body #workshop .sold-foot .sold-stamp { font: 700 15px var(--o-text); letter-spacing: 0.24em; text-transform: uppercase; color: #a84a36; border: 2px solid rgba(168, 74, 54, 0.85); border-radius: 3px; padding: 1px 10px 0 13px; transform: rotate(-4deg); opacity: 0.9; }
+html body #workshop .sold-foot .sold-stamp { font: 700 15px var(--o-text); letter-spacing: 0.24em; text-transform: uppercase; color: #a84a36; border: 2px solid rgba(168, 74, 54, 0.85); border-radius: 3px; padding: 1px 10px 0 13px; transform: none; opacity: 0.9; }
 html body #workshop .sold-foot b { font: 500 24px var(--o-num); color: #efe8d2; }
 /* (7.4.0, owner) the cash box wide enough for millions, its label on top at its right edge */
 html body .shop .shop-cash:not(#_a):not(#_b) { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
@@ -2216,9 +2216,9 @@ html body .store-panel button[data-shelf]:disabled, html body .store-panel butto
 html body .store-panel .st-shelf .st-row:not(#_a) { grid-template-columns: repeat(4, 1fr); }
 html body .store-panel .sh-rest .sh-stack { position: relative; width: 120px; height: 78px; }
 html body .store-panel .sh-rest .sh-stack img:not(#_a) { position: absolute; top: 4px; width: 62px; height: 70px; object-fit: contain; filter: brightness(0.32) sepia(0.4); }
-html body .store-panel .sh-rest .sh-stack img:nth-child(1) { left: 6px; transform: rotate(-12deg); }
-html body .store-panel .sh-rest .sh-stack img:nth-child(2) { left: 29px; transform: rotate(2deg); z-index: 1; }
-html body .store-panel .sh-rest .sh-stack img:nth-child(3) { left: 52px; transform: rotate(14deg); }
+html body .store-panel .sh-rest .sh-stack img:nth-child(1) { left: 6px; transform: none; }
+html body .store-panel .sh-rest .sh-stack img:nth-child(2) { left: 29px; transform: none; z-index: 1; }
+html body .store-panel .sh-rest .sh-stack img:nth-child(3) { left: 52px; transform: none; }
 html body .store-panel .sh-rest b { color: #efe8d2; }
 html body .store-panel .st-packs .st-row:not(#_a) { grid-template-columns: repeat(2, minmax(0, 220px)); justify-content: center; }
 html body .store-panel .sh-card img:not(.st-pearl) { height: 78px; }
@@ -2614,19 +2614,19 @@ html body #catalog .cat-bezel:not(#_a)::after { bottom: -18px; width: 6px; heigh
 html body #catalog .cat-glass:not(#_a) { border-radius: 6px; }
 /* the seller's face: a small print in the header's corner, a little over its foot; an empty frame when nobody is there */
 html body #catalog header { position: relative; }
-html body #catalog header .cat-face { flex: none; width: 46px; height: 54px; align-self: center; margin: -4px 2px -10px -6px; background: #1b1e22; border: 3px solid #e9e1cd; box-shadow: 0 0 0 1px rgba(0,0,0,0.6), 0 3px 6px rgba(0,0,0,0.45); transform: rotate(-2deg); overflow: hidden; position: relative; z-index: 1; }
+html body #catalog header .cat-face { flex: none; width: 46px; height: 54px; align-self: center; margin: -4px 2px -10px -6px; background: #1b1e22; border: 3px solid #e9e1cd; box-shadow: 0 0 0 1px rgba(0,0,0,0.6), 0 3px 6px rgba(0,0,0,0.45); transform: none; overflow: hidden; position: relative; z-index: 1; }
 html body #catalog header .cat-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; filter: saturate(0.85); }
 html body #catalog header .cat-face.empty { background: repeating-linear-gradient(135deg, #20242a 0 3px, #1a1d22 3px 6px); }
 html body #catalog.th-station header .cat-face { transform: none; border-color: #c9cfcc; }
-html body #catalog.th-dave header .cat-face { transform: rotate(3deg); border-color: #efe3c4; }
+html body #catalog.th-dave header .cat-face { transform: none; border-color: #efe3c4; }
 /* each site's own furniture at the foot of its side bar */
 html body #catalog .cat-nav :is(.dv-foot, .st-foot, .bs-foot) { margin-top: 18px; font: 500 11px "Alegreya SC", sans-serif; letter-spacing: 0.08em; color: var(--cmuted); line-height: 1.5; }
 html body #catalog .dv-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-html body #catalog .dv-sticker { display: inline-block; padding: 5px 8px; background: #e7d48c; color: #2b2416; font: 700 11px "Alegreya SC", sans-serif; letter-spacing: 0.06em; transform: rotate(-4deg); box-shadow: 0 2px 3px rgba(0,0,0,0.3); line-height: 1.15; }
+html body #catalog .dv-sticker { display: inline-block; padding: 5px 8px; background: #e7d48c; color: #2b2416; font: 700 11px "Alegreya SC", sans-serif; letter-spacing: 0.06em; transform: none; box-shadow: 0 2px 3px rgba(0,0,0,0.3); line-height: 1.15; }
 html body #catalog .dv-count { display: inline-block; padding: 2px 5px; background: #111; color: #d9c79a; font: 600 13px "Alegreya SC", sans-serif; letter-spacing: 0.22em; border: 2px inset #6b665c; }
 /* the Station's issue stamp on its new stock: a requisition's rubber stamp in faded blue-grey ink (never red: red is danger) */
 html body #catalog.th-station .cat-card { position: relative; }
-html body #catalog.th-station .cat-card::after { content: 'Released'; position: absolute; z-index: 2; right: 10px; top: 10px; padding: 2px 7px; border: 2px solid rgba(48, 74, 96, 0.55); color: rgba(48, 74, 96, 0.6); font: 700 12px "Alegreya SC", sans-serif; letter-spacing: 0.18em; text-transform: uppercase; transform: rotate(-9deg); pointer-events: none; mix-blend-mode: multiply; }
+html body #catalog.th-station .cat-card::after { content: 'Released'; position: absolute; z-index: 2; right: 10px; top: 10px; padding: 2px 7px; border: 2px solid rgba(48, 74, 96, 0.55); color: rgba(48, 74, 96, 0.6); font: 700 12px "Alegreya SC", sans-serif; letter-spacing: 0.18em; text-transform: uppercase; transform: none; pointer-events: none; mix-blend-mode: multiply; }
 
 /* (9.5.1) a sub's own page: its Buy or Use in the top bar beside All submersibles, never below the fold */
 html body #workshop .yd-top .yd-act { margin-left: auto; margin-right: 12px; display: flex; align-items: center; }

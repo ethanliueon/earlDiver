@@ -67,7 +67,8 @@ export function toolPic(kind, def) {
 }
 
 // (6.0.6) the thing's eye, painted once into a picture (not drawn from shapes each frame): an almond of iris lit from
-// inside like an ember (white-gold at the pupil, through orange, to a dark red rim), full of fibres and grain; the
+// inside like an ember (9.7.0, owner: "the marked eye should be red"; it read orange: now a hot red at the pupil to a
+// dark blood rim, no gold or orange), full of fibres and grain; the
 // glow spilling onto a rough dark hide in warm flecks, fading to black with no edge. The slit and the lids are laid
 // over it live (hud: marked), so it can still blink and narrow as the thing comes nearer
 let EYE_PIC = null;
@@ -86,18 +87,18 @@ export function eyePicture() {
   // the lids' heavy dark rim, blurred out a little onto the hide
   x.save(); x.filter = 'blur(5px)'; x.fillStyle = 'rgba(6,2,1,0.62)'; almond(1.12); x.fill(); x.restore();
   // (6.0.7) cracked, scaly hide round the lids, catching a little of the eye's light
-  for (let i = 0; i < 70; i++) { const an = r() * Math.PI * 2, d = ew * (1.02 + r() * 0.45), px = cx + Math.cos(an) * d, py = cy + Math.sin(an) * d * 0.62, sz = 4 + r() * 7; x.strokeStyle = `rgba(${120 + r() * 60 | 0},${40 + r() * 30 | 0},12,${(0.18 * (1 - (d - ew) / (ew * 0.5))).toFixed(3)})`; x.lineWidth = 0.9;
+  for (let i = 0; i < 70; i++) { const an = r() * Math.PI * 2, d = ew * (1.02 + r() * 0.45), px = cx + Math.cos(an) * d, py = cy + Math.sin(an) * d * 0.62, sz = 4 + r() * 7; x.strokeStyle = `rgba(${120 + r() * 60 | 0},${20 + r() * 20 | 0},14,${(0.18 * (1 - (d - ew) / (ew * 0.5))).toFixed(3)})`; x.lineWidth = 0.9;
     x.beginPath(); for (let k = 0; k < 5; k++) { const a3 = k / 5 * Math.PI * 2 + r() * 0.5, rr = sz * (0.7 + r() * 0.5); const qx = px + Math.cos(a3) * rr, qy = py + Math.sin(a3) * rr * 0.7; k ? x.lineTo(qx, qy) : x.moveTo(qx, qy); } x.closePath(); x.stroke(); }
   // two folds above the lid
-  x.strokeStyle = 'rgba(150,60,20,0.22)'; x.lineWidth = 1.6; for (const f of [1.32, 1.6]) { x.beginPath(); x.moveTo(cx - ew * 0.8, cy - eh * f * 0.55); x.quadraticCurveTo(cx - ew * 0.05, cy - eh * f * 1.02, cx + ew * 0.85, cy - eh * f * 0.62); x.stroke(); }
+  x.strokeStyle = 'rgba(150,32,20,0.22)'; x.lineWidth = 1.6; for (const f of [1.32, 1.6]) { x.beginPath(); x.moveTo(cx - ew * 0.8, cy - eh * f * 0.55); x.quadraticCurveTo(cx - ew * 0.05, cy - eh * f * 1.02, cx + ew * 0.85, cy - eh * f * 0.62); x.stroke(); }
   // the iris, lit from inside
   x.save(); almond(); x.clip();
-  { const g = x.createRadialGradient(cx + 4, cy + 2, 2, cx, cy, ew * 1.02); g.addColorStop(0, '#ffd8b0'); g.addColorStop(0.08, '#ff9a5a'); g.addColorStop(0.24, '#e8442a'); g.addColorStop(0.5, '#b81c12'); g.addColorStop(0.74, '#5e0a06'); g.addColorStop(1, '#160202'); /* (6.0.9) red, not amber: a hot pale core into blood red */ x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  { const g = x.createRadialGradient(cx + 4, cy + 2, 2, cx, cy, ew * 1.02); g.addColorStop(0, '#ffb8a6'); g.addColorStop(0.08, '#e8503c'); g.addColorStop(0.24, '#c8221a'); g.addColorStop(0.5, '#96120c'); g.addColorStop(0.74, '#4e0806'); g.addColorStop(1, '#160202'); /* (6.0.9) red, not amber: a hot pale core into blood red */ x.fillStyle = g; x.fillRect(0, 0, W, H); }
   for (let i = 0; i < 1800; i++) { const an = r() * Math.PI * 2, r0 = ew * (0.06 + r() * 0.4), r1 = r0 + ew * (0.06 + r() * 0.3), lt = r() < 0.45; // fibres running out from the pupil
-    x.strokeStyle = lt ? `rgba(255,${120 + r() * 70 | 0},${80 + r() * 50 | 0},${(0.06 + r() * 0.16).toFixed(3)})` : `rgba(${90 + r() * 60 | 0},${20 + r() * 20 | 0},4,${(0.08 + r() * 0.2).toFixed(3)})`; x.lineWidth = 0.6 + r() * 0.9;
+    x.strokeStyle = lt ? `rgba(255,${70 + r() * 40 | 0},${60 + r() * 30 | 0},${(0.06 + r() * 0.16).toFixed(3)})` : `rgba(${90 + r() * 60 | 0},${20 + r() * 20 | 0},4,${(0.08 + r() * 0.2).toFixed(3)})`; x.lineWidth = 0.6 + r() * 0.9;
     x.beginPath(); x.moveTo(cx + Math.cos(an) * r0, cy + Math.sin(an) * r0); x.lineTo(cx + Math.cos(an + (r() - 0.5) * 0.08) * r1, cy + Math.sin(an + (r() - 0.5) * 0.08) * r1); x.stroke(); }
   for (let i = 0; i < 46; i++) { const px = cx + (r() - 0.5) * ew * 1.9, py = cy + (r() - 0.5) * eh * 1.9, rr = 4 + r() * 14, dg = x.createRadialGradient(px, py, 0, px, py, rr); const dark = r() < 0.6; // (6.0.7) mottling: dark blotches and hot flecks, as in old burnt metal
-    dg.addColorStop(0, dark ? `rgba(60,6,2,${(0.25 + r() * 0.3).toFixed(3)})` : `rgba(255,${130 + r() * 60 | 0},90,${(0.18 + r() * 0.25).toFixed(3)})`); dg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = dg; x.beginPath(); x.arc(px, py, rr, 0, Math.PI * 2); x.fill(); }
+    dg.addColorStop(0, dark ? `rgba(60,6,2,${(0.25 + r() * 0.3).toFixed(3)})` : `rgba(255,${70 + r() * 40 | 0},70,${(0.18 + r() * 0.25).toFixed(3)})`); dg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = dg; x.beginPath(); x.arc(px, py, rr, 0, Math.PI * 2); x.fill(); }
   x.strokeStyle = 'rgba(50,8,2,0.55)'; for (let i = 0; i < 9; i++) { let px = cx + (r() < 0.5 ? -1 : 1) * ew * (0.55 + r() * 0.4), py = cy + (r() - 0.5) * eh * 1.4; x.lineWidth = 0.8 + r() * 0.8; x.beginPath(); x.moveTo(px, py); // thin dark cracks running in from the rim
     for (let k = 0; k < 6; k++) { px += (cx - px) * (0.12 + r() * 0.1) + (r() - 0.5) * 6; py += (r() - 0.5) * 7; x.lineTo(px, py); } x.stroke(); }
   for (let i = 0; i < 5200; i++) { const px = cx + (r() - 0.5) * ew * 2, py = cy + (r() - 0.5) * eh * 2.2; x.fillStyle = r() < 0.5 ? `rgba(255,170,130,${(r() * 0.2).toFixed(3)})` : `rgba(24,4,1,${(r() * 0.28).toFixed(3)})`; x.fillRect(px, py, 1 + r(), 1 + r()); } // heavy grain
@@ -1209,7 +1210,7 @@ e.inSub ? [
     // shine), darker and bloodshot. It watches: as the thing comes nearer the lids part wider and the slit narrows.
     // Each good deed fades it a step.
     if (!(g.entity && g.entity.marked)) this.wasMarked = false;
-    if (g.entity && g.entity.marked && !dying) {
+    if (g.entity && g.entity.marked && !dying && !this.panel && !(g.mode === 'play' && (this.calmK || 0) > 0.98)) { /* (9.7.0, owner) the eye is part of the profile: shown and hidden with the plate, never left alone over a card */
       const calm = 0 /* (5.16.0) no calm meter */, near = clamp(1 - (g.entity.dist ?? 2000) / 900, 0, 1);
       const a = 1 - calm * 0.6;
       // (6.0.6) one eye, the painted picture (eyePicture), with its slit and lids laid on live: quiet and dim while the
@@ -1233,7 +1234,7 @@ e.inSub ? [
       const almond = () => { ctx.beginPath(); ctx.moveTo(-E.ew, E.eh * 0.25); ctx.bezierCurveTo(-E.ew * 0.55, -E.eh * 1.15, E.ew * 0.3, -E.eh * 1.2, E.ew, -E.eh * 0.5); ctx.bezierCurveTo(E.ew * 0.45, E.eh * 0.85, -E.ew * 0.45, E.eh * 1.05, -E.ew, E.eh * 0.25); ctx.closePath(); };
       almond(); ctx.clip();
       const sw = E.eh * (0.5 - 0.3 * near) * (1 + 0.06 * Math.sin(g.time * 0.7)), px = 2 + Math.sin(g.time * 0.23) * 4;
-      { const hg = ctx.createRadialGradient(px, 0, 0, px, 0, E.eh * 0.9); hg.addColorStop(0, 'rgba(255,180,140,0.5)'); hg.addColorStop(1, 'rgba(255,120,80,0)'); ctx.fillStyle = hg; ctx.fillRect(px - E.eh, -E.eh, E.eh * 2, E.eh * 2); } // the hottest gold round the pupil // the slit, with a faint dark-red edge where it meets the glow
+      { const hg = ctx.createRadialGradient(px, 0, 0, px, 0, E.eh * 0.9); hg.addColorStop(0, 'rgba(255,150,128,0.5)'); hg.addColorStop(1, 'rgba(230,60,44,0)'); ctx.fillStyle = hg; ctx.fillRect(px - E.eh, -E.eh, E.eh * 2, E.eh * 2); } // the hottest gold round the pupil // the slit, with a faint dark-red edge where it meets the glow
       ctx.shadowColor = 'rgba(90,10,2,0.9)'; ctx.shadowBlur = 6; ctx.fillStyle = '#040100'; ctx.beginPath(); ctx.moveTo(px, -E.eh * 1.25); ctx.quadraticCurveTo(px + sw, 0, px, E.eh * 1.25); ctx.quadraticCurveTo(px - sw, 0, px, -E.eh * 1.25); ctx.fill(); ctx.shadowBlur = 0;
       if (open < 0.999) { const k = 1 - open; ctx.fillStyle = '#060201'; // (7.0.13) the lids close as lids do: each edge a curve following the eye, meeting in a slanted line
         const up = -E.eh * 1.25 + E.eh * 1.3 * k, lo = E.eh * 1.1 - E.eh * 1.05 * k, tilt = -E.eh * 0.35;

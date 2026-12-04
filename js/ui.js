@@ -309,6 +309,21 @@ function rewardHtml(m) {
 }
 // (7.6.55, owner) the diver on the bag's stand: his middle, his length and where his feet meet the floor, as shares of the stand's height
 const EQ_MID = 0.35, EQ_LEN = 0.614, EQ_FEET = 0.885; // (measured: his head sits 0.43 of his length above his middle, his fins 0.87 below)
+// (9.7.0, owner: "make them appear word by word as a natural person would say it... a bit faster... not letter after
+// letter at the same speed") a spoken line arrives a word at a time, each word fading in: about four to five words a
+// second, a long word a little longer, a short pause after a comma, a longer one after a full stop, longest after "...".
+// pace: that person's own speed (story.js PACE, 1 = ordinary). Returns { done() shown whole?, all() show the rest, stop() }
+function wordsIn(p, line, pace = 1) {
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  p.innerHTML = String(line).split(/(\s+)/).map((t) => (/^\s*$/.test(t) ? (t ? ' ' : '') : `<span class="ch">${esc(t)}</span>`)).join('');
+  const W = [...p.querySelectorAll('.ch')]; let i = 0, tm = 0;
+  const gap = (w) => { const n = w.replace(/[^\p{L}\p{N}$]/gu, '').length; let t = Math.min(0.4, Math.max(0.15, 0.115 + 0.018 * n));
+    if (/(\.\.\.|…)["')]*$/.test(w)) t += 0.5; else if (/[.!?]["')]*$/.test(w)) t += 0.32; else if (/[,;:]["')]*$/.test(w)) t += 0.15; else if (/[—–]$/.test(w)) t += 0.22;
+    return t * pace * 1000; };
+  const step = () => { if (i >= W.length) return; const w = W[i++]; w.classList.add('on'); if (i < W.length) tm = setTimeout(step, gap(w.textContent)); };
+  tm = setTimeout(step, 60);
+  return { done: () => i >= W.length, all: () => { clearTimeout(tm); W.forEach((w) => w.classList.add('on')); i = W.length; }, stop: () => clearTimeout(tm) };
+}
 export class UI {
   constructor(h) {
     this.h = h;
@@ -906,7 +921,7 @@ export class UI {
     $('quests').querySelector('.qs-body').innerHTML = html;
     if (!$('quests').hidden) { clearTimeout(this.qSeenT); this.qSeenT = setTimeout(() => { for (const q of S.board) q.fresh = false; }, 4000); } // (seen: no longer new)
   }
-  anyOpen(except) { const ex = String(except || ''); if (ex.includes('cabin') && except !== 'cabin') except = 'cabin'; return (!ex.includes('davetalk') && this.daveTalkOpen()) /* (6.5.4) Dave's box; (7.0.13) not a panel for the HUD: it stays */ || !$('store').hidden || !$('events').hidden || (this.chart && this.chart.isOpen()) || this.stationsOpen() || this.oldCardOpen() || !$('chest').hidden || !$('quests').hidden || (except !== 'cabin' && !$('cabin').hidden) || !$('catalog').hidden || !$('journal').hidden || !$('workshop').hidden || !$('cave').hidden || !$('tankroom').hidden || !$('trapset').hidden || !$('gallery').hidden || !$('dave').hidden || !$('settings').hidden || !$('inventory').hidden; }
+  anyOpen(except) { const ex = String(except || ''), cards = ex.includes('cards') /* (9.7.0, owner: the profile never disappears for a card) small cards over the world do not count as rooms for the HUD */; if (ex.includes('cabin') && except !== 'cabin') except = 'cabin'; return (!ex.includes('davetalk') && this.daveTalkOpen()) /* (6.5.4) Dave's box; (7.0.13) not a panel for the HUD: it stays */ || !$('store').hidden || (!cards && !$('events').hidden) || (this.chart && this.chart.isOpen()) || this.stationsOpen() || (!cards && this.oldCardOpen()) || !$('chest').hidden || !$('quests').hidden || (except !== 'cabin' && !$('cabin').hidden) || !$('catalog').hidden || !$('journal').hidden || !$('workshop').hidden || !$('cave').hidden || !$('tankroom').hidden || (!cards && !$('trapset').hidden) || !$('gallery').hidden || !$('dave').hidden || !$('settings').hidden || !$('inventory').hidden; }
   closeAll() { for (const id of ['store', 'events']) { const el = $(id); if (el) el.hidden = true; } /* (6.4.0) */ if (this.catalogOpen && this.catalogOpen()) this.toggleCatalog(false); if (this.inventoryOpen && this.inventoryOpen()) this.toggleInventory(false); this.chart && this.chart.toggle(false); // (5.10.1) the shops and the bag too (a death, the thing's arrival)
     this.toggleQuests(false); this.toggleDave(false); this.toggleJournal(false); this.toggleWorkshop(false); this.toggleCave(false); this.toggleTank(false); this.toggleGallery(false); this.closeTrapSet(); }
   // the tank room, inside the sub: every place an animal can be kept, and what is in it
@@ -1984,22 +1999,21 @@ export class UI {
     let el = document.getElementById('davetalk');
     if (!el) { el = document.createElement('section'); el.id = 'davetalk'; el.hidden = true; el.innerHTML = '<div class="dt-box"><b class="dt-name">Dave</b><p class="dt-line"></p><div class="dt-acts"><button class="dt-cont">Continue ›</button><button class="dt-shop">Shop</button><button class="dt-leave">Not now</button></div></div>'; document.body.appendChild(el);
       { const bx = el.querySelector('.dt-box'), im = new Image(); im.onload = () => { const P = daveTalkPlate(1640, 700, im); bx.classList.add('painted'); bx.style.setProperty('--dt-plate', `url(${P.url})`); bx.style.setProperty('--dt-left', (P.textLeft * 100).toFixed(1) + '%'); bx.style.setProperty('--dt-top', (P.top * 100).toFixed(1) + '%'); }; im.src = davePortrait(); } // (7.0.10) the old Dave, baked into the card with the box
-      el.querySelector('.dt-shop').addEventListener('click', () => { el.hidden = true; clearInterval(this.dtT); clearTimeout(this.dtN); this.toggleDave(true); });
-      el.querySelector('.dt-leave').addEventListener('click', () => { el.hidden = true; clearInterval(this.dtT); clearTimeout(this.dtN); });
-      el.addEventListener('click', (ev) => { if (ev.target === el) { el.hidden = true; clearInterval(this.dtT); } }); }
+      el.querySelector('.dt-shop').addEventListener('click', () => { el.hidden = true; clearTimeout(this.dtT); clearTimeout(this.dtN); this.toggleDave(true); });
+      el.querySelector('.dt-leave').addEventListener('click', () => { el.hidden = true; clearTimeout(this.dtT); clearTimeout(this.dtN); });
+      el.addEventListener('click', (ev) => { if (ev.target === el) { el.hidden = true; clearTimeout(this.dtT); } }); }
     // (7.1.9) the first meeting in two parts: the first with Continue (or on by itself after a few seconds), the last
     // with Shop; every later visit one short line with Shop and Not now. Shop works at once, even mid-typing
     let g0 = this.dave.greeting(); const first = g0.endsWith('#first'); if (first) g0 = g0.slice(0, -6);
     const parts = g0.split('|'), p = el.querySelector('.dt-line'); el.hidden = false; p.classList.remove('long');
     const cont = el.querySelector('.dt-cont'), shop = el.querySelector('.dt-shop'), leave = el.querySelector('.dt-leave');
-    let k = 0, i = 0, line = parts[0]; clearInterval(this.dtT); clearTimeout(this.dtN);
+    let k = 0, line = parts[0]; clearTimeout(this.dtT); clearTimeout(this.dtN);
     const buttons = () => { const last = k >= parts.length - 1; cont.hidden = last; shop.hidden = !last; leave.hidden = first || !last; };
-    // (7.2.0) each letter fades in after the one before (a span per letter), never popping in
-    const lay = () => { p.innerHTML = line.split('').map((c) => `<span class="ch">${c === ' ' ? ' ' : c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(''); return p.querySelectorAll('.ch'); };
-    const shown = () => i >= line.length;
-    const type = () => { clearInterval(this.dtT); i = 0; p.style.opacity = 1; buttons(); const L = lay(); this.dtT = setInterval(() => { for (let n = 0; n < 2 && i < L.length; n++) L[i++].classList.add('on'); if (i >= L.length) { clearInterval(this.dtT); if (k < parts.length - 1) this.dtN = setTimeout(next, 4000); } }, 30); };
+    let say = null; /* (9.7.0) word by word, at Dave's own quick pace (story.js PACE.d) */
+    const shown = () => !say || say.done();
+    const type = () => { if (say) say.stop(); p.style.opacity = 1; buttons(); say = wordsIn(p, line, 0.88); this.dtSay = say; const wait = () => { if (!say.done()) { this.dtT = setTimeout(wait, 120); return; } if (k < parts.length - 1) this.dtN = setTimeout(next, 4000); }; clearTimeout(this.dtT); wait(); };
     const next = () => { clearTimeout(this.dtN); if (k >= parts.length - 1) return; k++; line = parts[k]; p.style.transition = 'opacity 0.25s'; p.style.opacity = 0; setTimeout(type, 260); };
-    this.dtNext = () => { if (!shown()) { clearInterval(this.dtT); p.querySelectorAll('.ch').forEach((c) => c.classList.add('on')); i = line.length; if (k < parts.length - 1) this.dtN = setTimeout(next, 4000); } else next(); };
+    this.dtNext = () => { if (!shown()) { say.all(); } else next(); };
     type();
     el.querySelector('.dt-box').onclick = (ev) => { if (ev.target.closest('button')) return; this.dtNext(); };
   }
@@ -2020,8 +2034,8 @@ export class UI {
     const seat = () => { bx.style.setProperty('--tk-face', face.hidden ? '0px' : Math.round(face.offsetWidth - 6) + 'px'); }; // the line starts at the bust's own edge, whoever it is
     if (o.portrait) { if (face.getAttribute('src') !== o.portrait) { face.hidden = true; seat(); face.onload = () => { face.hidden = false; seat(); requestAnimationFrame(dress); }; face.setAttribute('src', o.portrait); } else { face.hidden = false; seat(); } } else { face.hidden = true; face.removeAttribute('src'); seat(); } /* a speaker with no painting (the crab, Ossie) has the box alone, never the last speaker's face */
     el.querySelector('.tk-name').textContent = o.who || '';
-    const lines = o.lines.slice(); let k = 0, i = 0, line = lines[0]; clearInterval(this.stT); clearTimeout(this.stN); el.hidden = false; seat(); /* (8.3.3) measured again now it is shown: the same speaker's next plate measured a hidden bust as nothing wide and wrote over it */ document.body.classList.add('talking');
-    const close = () => { el.hidden = true; document.body.classList.remove('talking'); clearInterval(this.stT); clearTimeout(this.stN); };
+    const lines = o.lines.slice(); let k = 0, line = lines[0]; if (this.stSay) this.stSay.stop(); clearTimeout(this.stN); el.hidden = false; seat(); /* (8.3.3) measured again now it is shown: the same speaker's next plate measured a hidden bust as nothing wide and wrote over it */ document.body.classList.add('talking');
+    const close = () => { el.hidden = true; document.body.classList.remove('talking'); if (this.stSay) this.stSay.stop(); clearTimeout(this.stN); };
     const acts = o.choice || (o.end ? [o.end] : [['Leave', () => {}]]), plain = acts.length === 1 && /^(Go on|Leave|Continue)\b/.test(acts[0][0]); // nothing of his to say: the tap is enough
     A.textContent = acts[0][0]; A.onclick = () => { close(); acts[0][1](); };
     B.hidden = true; if (acts[1]) { B.textContent = acts[1][0]; B.onclick = () => { close(); acts[1][1](); }; }
@@ -2029,11 +2043,11 @@ export class UI {
     [A, B, C].forEach((b, n) => { b.dataset.red = acts[n] && acts[n][2] ? '1' : ''; const t = (acts[n] || [''])[0]; b.style.fontSize = t.length > 30 ? '20px' : t.length > 22 ? '23px' : ''; }); /* (8.3.3, owner) the replies keep their places: three slots on the plate's foot, filled from the right, each the same size whatever it says */
     const buttons = () => { const last = k >= lines.length - 1, show = last && !plain; row.classList.toggle('on', show); A.hidden = !show; B.hidden = !show || !acts[1]; C.hidden = !show || !acts[2]; more.hidden = show; requestAnimationFrame(dress); };
     const dress = () => { bx.classList.toggle('danger', !!o.danger); }; /* (9.0.0) the plate, its name plate and its replies are the owner's painted parts (css #storytalk); a threat is said on the danger board */
-    const lay = () => { p.innerHTML = line.split('').map((c) => `<span class="ch">${c === ' ' ? ' ' : c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(''); return p.querySelectorAll('.ch'); };
-    const type = () => { clearInterval(this.stT); i = 0; p.style.opacity = 1; buttons(); const L = lay(); this.stT = setInterval(() => { for (let n = 0; n < 2 && i < L.length; n++) L[i++].classList.add('on'); if (i >= L.length) clearInterval(this.stT); }, 22); };
+    let say = null; /* (9.7.0) the line arriving word by word, at the speaker's own pace */
+    const type = () => { if (say) say.stop(); p.style.opacity = 1; buttons(); say = wordsIn(p, line, o.pace || 1); this.stSay = say; };
     const next = () => { if (k >= lines.length - 1) { if (plain) A.onclick(); return; } k++; line = lines[k]; fading = true; p.style.transition = 'opacity 0.25s'; p.style.opacity = 0; clearTimeout(this.stN); this.stN = setTimeout(() => { fading = false; type(); }, 260); }; /* (8.3.8) the page's turn is this plate's own timer, dropped when the plate closes: two quick taps let an old plate's page land on the next speaker's plate and hide the replies, and the talk could not go on */
     let fading = false;
-    const tap = () => { if (fading) return; if (i < line.length) { clearInterval(this.stT); p.querySelectorAll('.ch').forEach((c) => c.classList.add('on')); i = line.length; } else next(); };
+    const tap = () => { if (fading) return; if (say && !say.done()) say.all(); else next(); }; /* one tap shows the rest of the line, the next goes on */
     cont.onclick = tap; el.onclick = (ev) => { if (ev.target.closest('button')) return; tap(); }; /* anywhere on the screen, not only on the box */
     type();
   }

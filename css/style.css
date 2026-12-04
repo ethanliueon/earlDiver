@@ -55,7 +55,7 @@ button { font: inherit; cursor: pointer; }
 
 /* ---------- journal ---------- */
 .book {
-  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-0.6deg);
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: min(1040px, 92vw); height: min(640px, 82vh); display: grid; grid-template-columns: 1.25fr 1fr;
   background: #c8b98f; padding: 14px; border-radius: 4px;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), inset 0 0 60px rgba(90, 60, 20, 0.35);
@@ -183,13 +183,13 @@ button.link:hover { color: #f7eedd; }
   background:
     radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.35), transparent 60%),
     linear-gradient(180deg, #ece4cf, #e2d8bf);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55); transform: rotate(1.6deg); position: relative;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55); transform: none; position: relative;
   /* a torn bottom edge */
   -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 8px repeat-x;
   mask: linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 8px repeat-x;
   animation: slip-in 0.35s ease-out;
 }
-@keyframes slip-in { from { transform: translateY(-14px) rotate(1.6deg); opacity: 0; } }
+@keyframes slip-in { from { transform: translateY(-14px); opacity: 0; } }
 .slip-head { text-align: center; letter-spacing: 0.12em; border-bottom: 1px dashed rgba(43, 38, 32, 0.45); padding-bottom: 8px; margin-bottom: 8px; font-weight: 500; }
 .slip-head small { letter-spacing: 0.04em; font-weight: 400; color: rgba(43, 38, 32, 0.6); }
 .slip-line, .slip-total { display: flex; justify-content: space-between; gap: 10px; }
@@ -199,10 +199,10 @@ button.link:hover { color: #f7eedd; }
 @keyframes type-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .slip-stamp {
   position: absolute; left: 18px; bottom: 12px; padding: 2px 10px; border: 2px solid rgba(160, 40, 30, 0.75); color: rgba(160, 40, 30, 0.75);
-  font: 600 18px var(--mono); letter-spacing: 0.2em; transform: rotate(-14deg); opacity: 0;
+  font: 600 18px var(--mono); letter-spacing: 0.2em; transform: none; opacity: 0;
 }
 .slip.done .slip-stamp { animation: stamp 0.25s ease-out forwards; }
-@keyframes stamp { from { opacity: 0; transform: rotate(-14deg) scale(1.8); } to { opacity: 1; transform: rotate(-14deg) scale(1); } }
+@keyframes stamp { from { opacity: 0; transform: scale(1.8); } to { opacity: 1; transform: scale(1); } }
 @media (max-width: 900px) { .shop { flex-direction: column; align-items: center; } .slip { width: min(320px, 90vw); } }
 .shop-note { font-size: 12px; color: var(--muted); margin: -4px 0 14px; }
 .card.with-img { grid-template-columns: 96px 1fr auto; }
@@ -884,7 +884,7 @@ button.disp:hover { background: rgba(203, 195, 181, 0.12) !important; }
   transition: transform 0.12s ease, filter 0.12s;
 }
 .shop button[data-act]:not(.primary):not(.warn) span { color: #3a2c14; opacity: 0.85; }
-.shop button[data-act]:not(.primary):not(.warn):hover:not(:disabled) { transform: rotate(-1.5deg) translateY(-1px); filter: brightness(1.04); }
+.shop button[data-act]:not(.primary):not(.warn):hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); }
 .shop button[data-act]:not(.primary):not(.warn):active:not(:disabled) { transform: rotate(0deg) translateY(1px); }
 .shop button[data-act]:not(.primary):not(.warn):disabled {
   color: rgba(60,50,30,0.55) !important; filter: grayscale(0.7) brightness(0.62);
@@ -917,7 +917,7 @@ button.disp:hover { background: rgba(203, 195, 181, 0.12) !important; }
   color: #fbfaf4 !important; text-shadow: 0 1px 0 rgba(0,0,0,0.45), 0 -1px 0 rgba(255,255,255,0.18);
   background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(0,0,0,0.12)), var(--rc, #2a2a2a) !important;
   box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25), 0 1px 1px rgba(0,0,0,0.4) !important;
-  transform: rotate(-0.8deg);
+  transform: none;
 }
 .rec-badge { --rc: #b02a1e; }
 /* --- aged brass plates --- */
@@ -1127,7 +1127,7 @@ button.disp:hover { background: rgba(203, 195, 181, 0.12) !important; }
   box-shadow: 0 18px 60px rgba(0,0,0,0.7), inset 0 0 40px rgba(0,0,0,0.5); }
 .dv-board header { display: flex; align-items: flex-start; gap: 18px; }
 .dv-title { flex: 1; }
-.dv-title h2 { margin: 0; font: 700 40px/1 "Alegreya SC", "Arial Narrow", sans-serif; letter-spacing: 0.01em; color: var(--chalk); transform: rotate(-1.5deg); text-shadow: 0 0 1px rgba(255,255,255,0.4); }
+.dv-title h2 { margin: 0; font: 700 40px/1 "Alegreya SC", "Arial Narrow", sans-serif; letter-spacing: 0.01em; color: var(--chalk); transform: none; text-shadow: 0 0 1px rgba(255,255,255,0.4); }
 .dv-title span { display: block; margin-top: 4px; font-size: 19px; color: #e8a08a; }
 .dv-cash { text-align: right; } .dv-cash small { display: block; font-size: 17px; color: var(--chalk-dim); } .dv-cash b { font: 700 26px "Alegreya SC", "Arial Narrow", sans-serif; color: #f2e6a0; }
 .dv-close { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--chalk-dim); background: none; color: var(--chalk); font: 26px/1 var(--serif); cursor: pointer; }
@@ -1538,7 +1538,7 @@ button.disp:hover { background: rgba(203, 195, 181, 0.12) !important; }
 #inventory .glint { position: absolute; left: var(--x); top: var(--y); width: 7px; height: 7px; pointer-events: none; opacity: 0; animation: lk-glint 4.2s var(--d, 0s) infinite ease-in-out;
   background: radial-gradient(circle, rgba(255,246,214,0.95) 0 1px, rgba(255,246,214,0) 2px), linear-gradient(rgba(255,240,200,0.8), rgba(255,240,200,0.8)) center / 1px 100% no-repeat, linear-gradient(rgba(255,240,200,0.8), rgba(255,240,200,0.8)) center / 100% 1px no-repeat; }
 #inventory .glint.b { width: 5px; height: 5px; animation-duration: 5.6s; }
-@keyframes lk-glint { 0%, 70%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); } 78% { opacity: 0.9; transform: scale(1) rotate(25deg); } 86% { opacity: 0; transform: scale(0.6) rotate(45deg); } }
+@keyframes lk-glint { 0%, 70%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); } 78% { opacity: 0.9; transform: scale(1); } 86% { opacity: 0; transform: scale(0.6) rotate(45deg); } }
 #inventory .lk-head h4 { font: 13px var(--stencil); letter-spacing: 0.24em; color: var(--paint); text-shadow: 0 -1px 0 rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.06); }
 #inventory .lk-head span { font: 13px var(--mono); color: var(--paint-dim); }
 #inventory .eq-note { font-size: 14px; }
@@ -1595,7 +1595,7 @@ button.disp:hover { background: rgba(203, 195, 181, 0.12) !important; }
   box-shadow: 0 1px 0 rgba(255,255,240,0.12), inset 0 0 0 1px #2a1e08, inset 0 6px 10px rgba(0,0,0,0.7), inset 0 0 0 3px #a8873e, inset 0 0 18px rgba(242,196,96,0.22), 0 0 12px rgba(242,196,96,0.12); }
 /* labels as dymo tape: black, raised white letters */
 #inventory .eq-stage .eq-slot .slot-nm, #inventory .eq-stage .eq-slot.sq.empty .slot-nm { padding: 2px 7px 1px; border-radius: 1px; font: 600 9px var(--mono); letter-spacing: 0.14em; color: #faf1e0;
-  background: linear-gradient(180deg, #2a2a2a, #111); box-shadow: 0 1px 2px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12); text-shadow: 0 1px 0 rgba(0,0,0,0.9), 0 -0.5px 0 rgba(255,255,255,0.3); transform: translateX(-50%) rotate(-0.6deg); }
+  background: linear-gradient(180deg, #2a2a2a, #111); box-shadow: 0 1px 2px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12); text-shadow: 0 1px 0 rgba(0,0,0,0.9), 0 -0.5px 0 rgba(255,255,255,0.3); transform: translateX(-50%); }
 #inventory .lk-head h4, #inventory .inv-catch h4 { display: inline-block; padding: 3px 10px 2px; border-radius: 1px; font: 600 11px var(--mono); letter-spacing: 0.2em; color: #faf1e0;
   background: linear-gradient(180deg, #2a2a2a, #111); box-shadow: 0 1px 2px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12); text-shadow: 0 1px 0 rgba(0,0,0,0.9); }
 #inventory .inv-catch h4 i, #inventory .lk-head small { color: #beb7aa; }
@@ -1646,7 +1646,7 @@ button.disp:hover { background: rgba(203, 195, 181, 0.12) !important; }
 #inventory .air-rig img { width: 100%; max-height: 92px; object-fit: contain; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5)); }
 #inventory .air-dial { width: 96px; height: 96px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.55)); }
 #inventory .air-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-#inventory .air-txt .tape { padding: 2px 7px 1px; font: 600 9px var(--mono); letter-spacing: 0.14em; color: #faf1e0; background: linear-gradient(180deg, #2a2a2a, #111); box-shadow: 0 1px 2px rgba(0,0,0,0.6); transform: rotate(-0.6deg); }
+#inventory .air-txt .tape { padding: 2px 7px 1px; font: 600 9px var(--mono); letter-spacing: 0.14em; color: #faf1e0; background: linear-gradient(180deg, #2a2a2a, #111); box-shadow: 0 1px 2px rgba(0,0,0,0.6); transform: none; }
 #inventory .air-txt b { font: 400 26px var(--serif); color: var(--paint); line-height: 1; }
 #inventory .air-txt i { font: italic 13px var(--serif); color: var(--paint-dim); }
 #inventory .air-rig.warn .air-txt b { color: #e0866a; }
@@ -1792,7 +1792,7 @@ body:has(#inventory.small:not([hidden])) #overflash .of-line:not(:last-child) { 
 /* section titles on dymo tape */
 #quests .qs-body h3, #settings .set-group h4, #workshop .sell-col h4 {
   display: inline-block; padding: 3px 10px 2px; border-radius: 1px; font: 600 10px "Alegreya SC", monospace; letter-spacing: 0.2em; text-transform: uppercase; color: #faf1e0 !important;
-  background: linear-gradient(180deg, #2a2a2a, #111); box-shadow: 0 1px 2px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12); text-shadow: 0 1px 0 rgba(0,0,0,0.9); transform: rotate(-0.4deg); }
+  background: linear-gradient(180deg, #2a2a2a, #111); box-shadow: 0 1px 2px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12); text-shadow: 0 1px 0 rgba(0,0,0,0.9); transform: none; }
 /* rows as pressed-steel cubbies */
 #quests .qs-q, #settings .set-row, #workshop .sell-row .sell-item {
   background: radial-gradient(ellipse at 50% 30%, rgba(90, 86, 80,0.18), rgba(0,0,0,0) 70%), linear-gradient(180deg, #1b1f27, #242a34 85%, #2b333f) !important;
@@ -1819,7 +1819,7 @@ body:has(#inventory.small:not([hidden])) #overflash .of-line:not(:last-child) { 
 #inventory .inv-catch2 .fc[data-b] { cursor: grab; touch-action: none; }
 #inventory .inv-catch2 canvas { touch-action: none; }
 #inventory .drop-on { outline: 2px solid rgba(240,212,138,0.9); outline-offset: 3px; box-shadow: 0 0 16px rgba(240,212,138,0.45); border-radius: 6px; }
-.fish-ghost { position: fixed; z-index: 100; width: 120px; height: 72px; transform: translate(-50%, -50%) rotate(-4deg); pointer-events: none; filter: drop-shadow(0 6px 6px rgba(0,0,0,0.6)); }
+.fish-ghost { position: fixed; z-index: 100; width: 120px; height: 72px; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 6px 6px rgba(0,0,0,0.6)); }
 /* an animal's card: as a piece of gear's, its picture always the same size at the top left */
 #inventory .fp-box { width: min(560px, calc(100% - 32px)); box-shadow: 0 0 0 1px #0c0e0b, 0 0 0 3px #524f4a, 0 0 0 4px #1a1d18, inset 0 0 0 2px var(--rc), 0 18px 40px rgba(0,0,0,0.55); }
 #inventory .fp-top { display: flex; gap: 16px; align-items: flex-start; }
@@ -1930,7 +1930,7 @@ body:has(#inventory.small:not([hidden])) #overflash .of-line:not(:last-child) { 
 .tr-close { right: 18px; } .tr-help-btn { right: 64px; }
 /* the help: a page of the manual, pinned up */
 .tr-help { top: 66px; padding: 16px 20px 10px; border-radius: 2px; background: linear-gradient(180deg, #ece2c6, #dccfa8); color: #20252e; font: 15px/1.45 var(--serif);
-  box-shadow: 0 1px 0 #b8a878, 0 10px 24px rgba(0,0,0,0.5); transform: rotate(-0.6deg); }
+  box-shadow: 0 1px 0 #b8a878, 0 10px 24px rgba(0,0,0,0.5); transform: none; }
 /* (3.6.0) in the sub's rooms the beacon is part of the room (drawn there); only its alarm tags show over it */
 body:has(#tankroom:not([hidden])) #beacon canvas { visibility: hidden; }
 
@@ -1993,7 +1993,7 @@ body:has(#tankroom:not([hidden])) #beacon canvas { visibility: hidden; }
 
 /* ---- the specimen record: an index card ---- */
 #inventory .fish-pop { background: rgba(4,8,10,0.6); }
-#inventory .sr-card { position: relative; width: min(600px, calc(100% - 40px)); padding: 16px 26px 20px 30px; color: #262a32; transform: rotate(-0.5deg);
+#inventory .sr-card { position: relative; width: min(600px, calc(100% - 40px)); padding: 16px 26px 20px 30px; color: #262a32; transform: none;
   background: var(--grain), repeating-linear-gradient(180deg, transparent 0 25px, rgba(70,110,170,0.22) 25px 26px) 0 92px / 100% calc(100% - 92px) no-repeat,
     linear-gradient(180deg, transparent 0 82px, rgba(196,60,50,0.55) 82px 84px, transparent 84px), linear-gradient(180deg, #f1e9d2, #e6dbbd);
   box-shadow: 0 1px 0 #c8b88c, 0 2px 0 #b9a77a, 0 18px 40px rgba(0,0,0,0.6); border-radius: 2px; }
@@ -2002,10 +2002,10 @@ body:has(#tankroom:not([hidden])) #beacon canvas { visibility: hidden; }
 #inventory .sr-head { display: flex; justify-content: space-between; font: 600 9px var(--mono); letter-spacing: 0.16em; color: rgba(38,46,60,0.7); }
 #inventory .sr-top { display: flex; gap: 20px; align-items: flex-start; margin-top: 12px; min-height: 120px; }
 /* the photograph: a print with a white border, clipped on, a little askew */
-#inventory .sr-photo { position: relative; flex: none; width: 196px; height: 124px; padding: 6px 6px 8px; background: #fff5e4; transform: rotate(-2deg) translateY(-4px);
+#inventory .sr-photo { position: relative; flex: none; width: 196px; height: 124px; padding: 6px 6px 8px; background: #fff5e4; transform: translateY(-4px);
   box-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 6px 10px rgba(0,0,0,0.18); }
 #inventory .sr-photo img { display: block; width: 100%; height: 100%; object-fit: contain; background: radial-gradient(ellipse at 50% 40%, #2e5560, #10232a); filter: saturate(0.9) contrast(1.05); }
-#inventory .sr-clip { position: absolute; left: 22px; top: -14px; width: 16px; height: 44px; transform: rotate(4deg);
+#inventory .sr-clip { position: absolute; left: 22px; top: -14px; width: 16px; height: 44px; transform: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 44'%3E%3Cpath d='M5 40 V8 a3 3 0 0 1 6 0 V34 a5 5 0 0 1 -10 0 V6 a7 7 0 0 1 14 0 V36' fill='none' stroke='%238a8f94' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
   filter: drop-shadow(0 1px 1px rgba(0,0,0,0.4)); }
 #inventory .sr-id { min-width: 0; padding-top: 2px; }
@@ -2026,7 +2026,7 @@ body:has(#tankroom:not([hidden])) #beacon canvas { visibility: hidden; }
 #inventory .sr-remark { height: auto; margin-top: 2px; }
 #inventory .sr-remark b { white-space: normal; font-size: 12px; line-height: 1.5; }
 /* the stamp: double-bordered, inked unevenly, at an angle */
-#inventory .sr-stamp { position: absolute; right: 30px; top: 98px; padding: 5px 12px 4px; font: 19px var(--stencil); font-style: normal; letter-spacing: 0.14em; transform: rotate(-9deg);
+#inventory .sr-stamp { position: absolute; right: 30px; top: 98px; padding: 5px 12px 4px; font: 19px var(--stencil); font-style: normal; letter-spacing: 0.14em; transform: none;
   border: 2.5px solid currentColor; outline: 1px solid currentColor; outline-offset: 2px; opacity: 0.78; mix-blend-mode: multiply;
   -webkit-mask: var(--speckle); mask: var(--speckle); pointer-events: none; }
 #inventory .sr-stamp.st-live { color: #2a4f9a; } #inventory .sr-stamp.st-weak { color: #7a4a8a; }
@@ -2468,7 +2468,7 @@ body:has(#tankroom:not([hidden])) #tut-spot .ts-line { top: 96px; }
    dotted leaders, a rubber stamp; nameplates in brass; refits as hanging brass tags on a steel board */
 #workshop .yd-sheet { position: relative; padding: 10px 14px 12px; border-radius: 2px; color: #212730;
   background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(0,0,0,0.04)), repeating-linear-gradient(0deg, rgba(120,100,60,0.05) 0 1px, transparent 1px 22px), #e7dec3;
-  box-shadow: 0 1px 0 rgba(255,255,255,0.4) inset, 0 6px 14px rgba(0,0,0,0.45); font: 13px "Alegreya SC", monospace; transform: rotate(-0.4deg); }
+  box-shadow: 0 1px 0 rgba(255,255,255,0.4) inset, 0 6px 14px rgba(0,0,0,0.45); font: 13px "Alegreya SC", monospace; transform: none; }
 #workshop .yd-card .yd-sheet { transform: none; padding: 8px 10px 10px; font-size: 11.5px; }
 #workshop .ys-head { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1.5px solid rgba(33, 39, 48,0.6); font-size: 10px; letter-spacing: 0.08em; color: rgba(33, 39, 48,0.7); }
 #workshop .yd-card .ys-head span:first-child { display: none; }
@@ -2478,7 +2478,7 @@ body:has(#tankroom:not([hidden])) #tut-spot .ts-line { top: 96px; }
 #workshop .ys-row b { font-weight: 600; color: #171b21; white-space: nowrap; }
 #workshop .ys-row em { font-style: normal; margin-left: 5px; font-size: 0.9em; }
 #workshop .ys-row em.up { color: #2f7a2a; } #workshop .ys-row em.down { color: #a8402a; }
-#workshop .ys-stamp { position: absolute; right: 12px; bottom: 10px; padding: 2px 8px; border: 2px solid rgba(46,110,40,0.7); border-radius: 3px; color: rgba(46,110,40,0.75); font: 700 13px var(--stencil, "Alegreya SC"); letter-spacing: 0.12em; transform: rotate(-8deg); pointer-events: none; }
+#workshop .ys-stamp { position: absolute; right: 12px; bottom: 10px; padding: 2px 8px; border: 2px solid rgba(46,110,40,0.7); border-radius: 3px; color: rgba(46,110,40,0.75); font: 700 13px var(--stencil, "Alegreya SC"); letter-spacing: 0.12em; transform: none; pointer-events: none; }
 #workshop .yd-card .ys-stamp { font-size: 10px; bottom: 8px; right: 8px; }
 #workshop .yd-info h3 small, #workshop .yd-card h4 small { display: block; font: 600 11px "Alegreya SC", monospace; letter-spacing: 0.12em; color: rgba(232,212,154,0.7); margin-bottom: 2px; }
 #workshop .yd-card { background: linear-gradient(180deg, #29303b, #1d211c); box-shadow: 0 0 0 1px #0c0e0a, 0 0 0 3px #413f3a, 0 0 0 4px #0c0e0a, 0 8px 18px rgba(0,0,0,0.4); border-radius: 4px; padding: 12px; }
@@ -2487,7 +2487,7 @@ body:has(#tankroom:not([hidden])) #tut-spot .ts-line { top: 96px; }
 #workshop .yd-refit::before, #workshop .yd-refit::after { content: ''; position: absolute; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #958f85, #272e39); }
 #workshop .yd-refit::before { left: 7px; } #workshop .yd-refit::after { right: 7px; }
 #workshop .yd-refit.have { opacity: 0.85; }
-#workshop .yd-tag.yours { color: #2e6e28; background: transparent; border: 2px solid rgba(46,110,40,0.75); transform: rotate(-6deg); font-weight: 700; }
+#workshop .yd-tag.yours { color: #2e6e28; background: transparent; border: 2px solid rgba(46,110,40,0.75); transform: none; font-weight: 700; }
 #workshop .yd-sheet:has(.ys-stamp) { padding-bottom: 38px; }
 #workshop .yd-card .yd-sheet:has(.ys-stamp) { padding-bottom: 32px; }
 #workshop .yd-card .ys-head { display: none; }
@@ -2547,37 +2547,37 @@ body:has(#tankroom:not([hidden])) #tut-spot .ts-line { top: 96px; }
 #workshop .yd-plaque:hover { filter: brightness(1.06); }
 #workshop .yd-plaque:active { transform: translateY(2px); filter: brightness(0.94); }
 #workshop .yd-plaque i { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff2c8, #6e5020 70%); box-shadow: inset 0 0 0 1px rgba(40,26,6,0.6); }
-#workshop .yd-plaque i::after { content: ''; position: absolute; left: 1px; right: 1px; top: 3px; height: 1px; background: rgba(40,26,6,0.7); transform: rotate(35deg); }
+#workshop .yd-plaque i::after { content: ''; position: absolute; left: 1px; right: 1px; top: 3px; height: 1px; background: rgba(40,26,6,0.7); transform: none; }
 #workshop .yd-plaque i:nth-child(1) { left: 14px; top: 9px; } #workshop .yd-plaque i:nth-child(2) { right: 14px; top: 9px; } #workshop .yd-plaque i:nth-child(3) { left: 14px; bottom: 9px; } #workshop .yd-plaque i:nth-child(4) { right: 14px; bottom: 9px; }
 /* folder tabs */
-#workshop .yd-tab { padding: 8px 18px 7px; border: 0; border-radius: 9px 9px 0 0; cursor: pointer; font: 500 15px var(--serif); color: #20252e; background: linear-gradient(180deg, #d8cba6, #b9aa82); box-shadow: 0 -1px 0 rgba(255,255,255,0.3) inset, 0 3px 0 #8d7f5a, 0 6px 12px rgba(0,0,0,0.35); transform: rotate(-1deg); }
-#workshop .yd-tab:hover { filter: brightness(1.05); transform: rotate(-1deg) translateY(-1px); }
+#workshop .yd-tab { padding: 8px 18px 7px; border: 0; border-radius: 9px 9px 0 0; cursor: pointer; font: 500 15px var(--serif); color: #20252e; background: linear-gradient(180deg, #d8cba6, #b9aa82); box-shadow: 0 -1px 0 rgba(255,255,255,0.3) inset, 0 3px 0 #8d7f5a, 0 6px 12px rgba(0,0,0,0.35); transform: none; }
+#workshop .yd-tab:hover { filter: brightness(1.05); transform: translateY(-1px); }
 /* pinned photographs, their sheets tucked under */
 #workshop .yd-grid { gap: 26px 22px; padding-top: 8px; }
 #workshop .yd-card, #workshop .yd-card.cur { position: relative; background: none; box-shadow: none; padding: 0; gap: 0; }
-#workshop .yd-card:nth-child(odd) { transform: rotate(-1.1deg); } #workshop .yd-card:nth-child(even) { transform: rotate(0.9deg); }
+#workshop .yd-card:nth-child(odd) { transform: none; } #workshop .yd-card:nth-child(even) { transform: none; }
 #workshop .yd-card[data-yd]:hover { transform: rotate(0deg) translateY(-3px); }
 #workshop .yd-photo { padding: 8px 8px 22px; background: #f2e8d8; box-shadow: 0 6px 14px rgba(0,0,0,0.5); }
 #workshop .yd-photo .yd-pic { border-radius: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.3); }
 #workshop .yd-card h4 { position: relative; margin: -16px 8px 0; padding: 0 2px; font-size: 15px; color: #20252e; z-index: 1; }
 #workshop .yd-card h4 small { color: rgba(32, 37, 46,0.6); display: inline; margin-right: 6px; }
 #workshop .yd-card .yd-where { color: rgba(90,60,20,0.85); }
-#workshop .yd-card .yd-sheet { margin: 10px 10px 0; transform: rotate(1.2deg); z-index: 0; }
+#workshop .yd-card .yd-sheet { margin: 10px 10px 0; transform: none; z-index: 0; }
 #workshop .yd-card.cur .yd-photo { box-shadow: 0 0 0 3px rgba(185,240,154,0.55), 0 6px 14px rgba(0,0,0,0.5); }
 #workshop .yd-pin { position: absolute; top: -9px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; z-index: 2; background: radial-gradient(circle at 35% 30%, #ff9a8a, #c0302a 55%, #6a1410); box-shadow: 0 3px 4px rgba(0,0,0,0.55); }
 #workshop .yd-foot { padding: 8px 10px 0; }
 /* catalogue cards with a bulldog clip, the price tag on a string */
 #workshop .yd-refits { gap: 24px 18px; padding-top: 10px; }
 #workshop .yd-refit { position: relative; padding: 18px 18px 14px 16px; border-radius: 2px; color: #20252e; background: linear-gradient(180deg, transparent 0 30px, rgba(200,70,60,0.35) 30px 31px, transparent 31px), repeating-linear-gradient(0deg, rgba(60,90,140,0.14) 0 1px, transparent 1px 19px), #ece4cf; box-shadow: 0 5px 12px rgba(0,0,0,0.45); }
-#workshop .yd-refit:nth-child(odd) { transform: rotate(-0.6deg); } #workshop .yd-refit:nth-child(even) { transform: rotate(0.5deg); }
+#workshop .yd-refit:nth-child(odd) { transform: none; } #workshop .yd-refit:nth-child(even) { transform: none; }
 #workshop .yd-refit::before, #workshop .yd-refit::after { content: none; }
 #workshop .yd-refit b { color: #171b21; font-size: 17px; }
 #workshop .yd-refit p { color: rgba(32, 37, 46,0.78); }
 #workshop .yd-clip { position: absolute; top: -10px; left: 50%; width: 46px; height: 18px; margin-left: -23px; border-radius: 3px 3px 6px 6px; background: linear-gradient(180deg, #4a4f52, #22272a); box-shadow: 0 2px 3px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.25); }
 #workshop .yd-clip::before { content: ''; position: absolute; left: 8px; right: 8px; top: -9px; height: 10px; border: 2px solid #8a9296; border-bottom: 0; border-radius: 8px 8px 0 0; }
-#workshop .yd-string { position: absolute; right: 74px; top: 12px; width: 26px; height: 22px; border-top: 1.5px solid rgba(80,60,30,0.7); border-right: 1.5px solid rgba(80,60,30,0.7); border-radius: 0 12px 0 0; transform: rotate(8deg); pointer-events: none; }
-#workshop .yd-hang { transform: rotate(-6deg); }
-#workshop .yd-fitted { flex: none; padding: 3px 10px; border: 2.5px solid rgba(46,110,40,0.75); border-radius: 3px; color: rgba(46,110,40,0.8); font: 700 14px var(--stencil, 'Allerta Stencil', sans-serif); letter-spacing: 0.12em; transform: rotate(-10deg); }
+#workshop .yd-string { position: absolute; right: 74px; top: 12px; width: 26px; height: 22px; border-top: 1.5px solid rgba(80,60,30,0.7); border-right: 1.5px solid rgba(80,60,30,0.7); border-radius: 0 12px 0 0; transform: none; pointer-events: none; }
+#workshop .yd-hang { transform: none; }
+#workshop .yd-fitted { flex: none; padding: 3px 10px; border: 2.5px solid rgba(46,110,40,0.75); border-radius: 3px; color: rgba(46,110,40,0.8); font: 700 14px var(--stencil, 'Allerta Stencil', sans-serif); letter-spacing: 0.12em; transform: none; }
 #workshop .yd-refits + .shop-note { color: rgba(214,228,240,0.65); }
 #workshop.refit-full .yd-info h3 { color: #f7eedd; text-shadow: 0 2px 6px rgba(0,0,0,0.5); }
 #workshop.refit-full .yd-hull { color: rgba(214,228,240,0.8); }
@@ -2628,8 +2628,8 @@ body:has(#tankroom:not([hidden])) #tut-spot .ts-line { top: 96px; }
     linear-gradient(180deg, #989288, #2f7a3e 55%, #1d5229) !important;
   clip-path: polygon(13px 0, 100% 0, 100% 100%, 13px 100%, 0 50%); border-radius: 0 6px 6px 0 !important;
   box-shadow: inset 0 0 0 2px rgba(10,30,14,0.55), inset 0 2px 0 rgba(220,255,210,0.4) !important; transition: transform .1s, filter .12s; }
-.pay-tag::after { content: ''; position: absolute; left: 4px; top: 50%; width: 22px; height: 30px; margin-top: -32px; border: 1.5px solid rgba(220,210,170,0.75); border-radius: 50% 50% 0 0; border-bottom: 0; transform: rotate(-35deg); pointer-events: none; }
-.pay-tag:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px) rotate(-1.5deg); }
+.pay-tag::after { content: ''; position: absolute; left: 4px; top: 50%; width: 22px; height: 30px; margin-top: -32px; border: 1.5px solid rgba(220,210,170,0.75); border-radius: 50% 50% 0 0; border-bottom: 0; transform: none; pointer-events: none; }
+.pay-tag:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
 .pay-tag:active:not(:disabled) { transform: translateY(1px); filter: brightness(0.95); }
 .pay-tag:disabled { cursor: default; color: rgba(244, 235, 218,0.6) !important; filter: grayscale(0.75) brightness(0.62); }
 .shop button[data-act="buy"]:not(.primary):not(.warn):not(.pay-tag) span { font-size: 15px !important; font-weight: 700; opacity: 1 !important; }
@@ -2690,7 +2690,7 @@ body:has(#tankroom:not([hidden])) #tut-spot .ts-line { top: 96px; }
 #workshop .yd-photo { padding: 8px 8px 34px; }
 #workshop .yd-card h4 { margin: -30px 10px 0; line-height: 1.25; min-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #workshop .yd-card .yd-sheet { margin-top: 14px; }
-#workshop .ys-stamp { transform: rotate(-3deg); }
+#workshop .ys-stamp { transform: none; }
 /* (4.15.11) the board fills the screen evenly, top and bottom; All submersibles without pins or tilted photographs:
    each sub's picture in a plain brass-edged frame, its name under it, its sheet under that, lower down the board */
 #workshop.refit-full .shop-main { display: flex; flex-direction: column; }

@@ -128,7 +128,7 @@ export function paperTag(ctx, x, y, w, h, { title = 'BAYSIDE MARINE SUPPLY', for
     ctx.strokeStyle = 'rgba(196,182,140,0.9)'; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.quadraticCurveTo((from.x + x) / 2 + 4, (from.y + y) / 2 + 6, x + Math.sin(sway) * 14, y + 14); ctx.stroke();
   }
-  ctx.save(); ctx.translate(x, y); ctx.rotate(sway - 0.03);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(sway); // (9.7.0) only its swing on the string, no fixed tilt
   const tag = new Path2D(); const cc = 18;
   tag.moveTo(-w / 2 + cc, 0); tag.lineTo(w / 2 - cc, 0); tag.lineTo(w / 2, cc); tag.lineTo(w / 2, h); tag.lineTo(-w / 2, h); tag.lineTo(-w / 2, cc); tag.closePath();
   ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5; ctx.fillStyle = '#cdb98a'; ctx.fill(tag); ctx.restore();
@@ -282,7 +282,7 @@ export function toggleSwitch(ctx, x, y, up, { top = 'DAY', bottom = 'DIM', title
   return { x, y, w: W, h: H };
 }
 // a small stamped brass tag on a ring: how full the bag is
-export function brassTag(ctx, x, y, text, rot = 0.2) {
+export function brassTag(ctx, x, y, text, rot = 0) { // (9.7.0) hangs straight: no fixed tilt
   ctx.save(); ctx.translate(x, y);
   ctx.strokeStyle = '#8e887f'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, TAU); ctx.stroke();
   ctx.rotate(rot); ctx.translate(0, 4);

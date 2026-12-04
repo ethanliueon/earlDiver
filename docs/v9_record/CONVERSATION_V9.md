@@ -3908,3 +3908,25 @@ Sure, go ahead
 
 It’s good except I’d say you should on the let side write HP + x instead of health +. For suits, als the name for the legendary skin of the old one is too long. Perhaps rename it to something like “forgotten armor” or something. Also for fins instead of saying Air  -  6% if u mean air use reduction aka efficiency I’d say efficiency + 6%. Also for all non caps text in the game even titles use capitals ur the real capitals get written bigger yk what I mean?
 
+### Claude · 2026-12-04 20:23
+
+I've redone both mock pictures (above) with all four of your points in them.
+
+1. **HP +620**: agreed. "HP" is shorter, reads at a glance, and the "+" shows it adds to your own health. The card now has HP +620 on the left and Rated 2,400 m on the right.
+
+2. **Efficiency +6 %**: you read it right. On a fin, "Air −6 %" means you use 6 % less air, but it looks like you're losing something. "Efficiency +6 %" says it's good, which is better.
+
+3. **Capitals**: I read this as "nothing in all capitals". Every name, title, tab and button is now in normal mixed case in Alegreya SC, so the real capitals stand taller ("Oarfish Crest", "Margaret's Hut", "Compare", "Buy $4,050,000", "Exotic suit"). Descriptions stay in the plain book type you said was good. It's now a rule in the style guide and the plan, so it goes through the whole game in the type step. If you meant the descriptions should be in small capitals too, tell me.
+
+4. **Skin of the Old One**: yes, it's too long; it gets cut off in a shop slot. I'd keep "Old One" in the name, though. It's the game's top suit and it ties to the Old One's cave and coins, and a generic name throws that away. "Armor" also doesn't fit what it is, a hardsuit made of its skin.
+   - **Old One's Hide** (14 letters, keeps the link): my pick.
+   - **The Old Hide**: shorter and more mysterious.
+   - **Forgotten Armor**: your idea. It fits, but nothing ties it to the Old One.
+   - **Shed Skin**: the Old One shed it and someone made it into a suit.
+
+Which one do you prefer? Meanwhile I'm going back to the dialogue draft.
+
+### Owner · 2026-12-04 20:24
+
+Forgotten armor is good. Go ahead with everything else. Try hard. Be critical. Repeat
+

@@ -57,6 +57,9 @@ export class Messages {
   pulse(el) { if (!el) return; el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
   clear() { if (this.cur) this.cur.hold = 0; for (const m of [...this.small]) this.dropSmall(m); }
   update(dt) {
+    // (9.7.0, owner: a banner ran over a page's title) while a room or card is open the line waits, out of sight, its
+    // clock stopped; it comes back where it was when the room closes
+    { const held = !!(this.held && this.held()); if (held !== this.wasHeld) { this.wasHeld = held; this.el.style.transition = 'opacity 0.25s'; this.el.style.opacity = held ? '0' : ''; } if (held) return; }
     if (this.cur) { this.cur.t += dt; if (this.cur.t >= this.cur.hold) { this.leave(this.cur); this.cur = null; } }
     if (!this.cur && this.queue && this.queue.length) {
       const now = performance.now(); this.queue = this.queue.filter((q) => now - q.at < 4500);

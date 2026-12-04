@@ -1976,3 +1976,36 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   2 screen px tall, meet on whole pixels (overlapping strips would double the see-through parts into lines), and the
   bend runs smoothly once up the whole stand; only the strips on screen are drawn.
 
+
+## 9.7.0 The dialogue, again (owner)
+- Owner: "you don't talk in sentences. You're talking periods, you're talking structures... Characters need their
+  personality, but don't overdo them... Disregard all lines... relook at every single line and think about coherency.
+  That's the most important thing." Every line in js/story.js (STORY, SCENES, IDLE) and Dave's door lines were written
+  again as people talk: whole sentences that follow from the line before, personality now and then. What happens,
+  every choice and flag is unchanged. Fixed on the way: Dave said "give it here" after the first fight and then "you've
+  still got my gun" before the second (the game takes the gun back between fights): now he hands it over again; Finn's
+  helmets line now says whose helmets they are; the Listener's "she" is named as the radio; June's "You're one of
+  them" (read as the Station's people) is "You're one, aren't you?".
+- The rules replaced (ORIGINS_VOICE.md 8.3.2-8.3.6): one clipped statement a plate; "a turn in a line is a second
+  plate"; "..." rationed to a dozen; "no neat closing lines"; each person punctuating their own way as a rule. They made
+  everybody talk like a telegram. CLAUDE.md's "Every line is somebody's own" and "A line is spoken, not listed" are
+  replaced by "People talk in real sentences, coherence first".
+- Owner: "make them appear word by word as a natural person would say it... a bit faster", not "letter after letter...
+  at the same speed". ui.js wordsIn replaces the letter-by-letter typing on the talk plate and at Dave's door.
+- Six lines took three rows of type on a 667-wide phone and stretched the plate; each is two plates now.
+- The kit mock (owner): "HP +620", not "Health 620"; a fin's lower air use is "Efficiency +6 %", not "Air -6 %";
+  nothing in all capitals, mixed case in Alegreya SC so the real capitals stand taller. "Skin of the Old One" is
+  "Forgotten Armour" (owner: too long; spelt like the game's "Shark armour").
+- Weather (owner: "I feel like dying won't overcast. It's mainly for the quest parts. It should be used rarely";
+  earlier "wait until a player goes in the water or dies... half a minute minimum"): no overcast after a death (it was
+  four minutes) or while marked (it was 0.45); the storm steps cut from ten to five (o_thursday, o_bottom, o_ask,
+  o_ask2 and o_oldone dropped); a new weather waits 30 s and turns while the sky is out of sight (it turned over about
+  25 s wherever he was).
+- The clear fixes of the v9 plan, part 1 (owner, in the v9 review): the profile stayed off screen when the Old One's
+  card opened while the marked eye stayed on ("the profile disappearing when a card opens... make the mark part of the
+  profile"): small cards now keep the HUD, and the eye goes with the plate. Banners waited for nothing and ran over a
+  page's title: they wait while a room or card is open. Fixed tilts removed from 54 CSS rules (the shipyard's cards and
+  stamps, the journal's photos and tape, the websites' stickers, the quest tag, the book's -0.6 degrees) and from the
+  canvas (the Old One's things, the paper tag's -0.03 rad, the bag's brass tag). The marked eye's iris went white-gold
+  to orange to red; now hot red to blood. The lamp mixed toward orange under dread (BEAM_DREAD), so it read white at
+  one depth and blue at another; it keeps one colour and dims by up to 45 % instead.

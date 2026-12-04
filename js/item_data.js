@@ -382,8 +382,8 @@ export const LEGENDARIES = [
     line: 'Better not to ask what it came out of. It holds more than it should.' },
   { id: 'eelpurse', kind: 'bag', arch: 'light', name: 'Eel-skin Purse', glow: '#b4bc8c',
     line: 'Supple, dark and very old. Full, it weighs nothing at all.' },
-  { id: 'oldskin', kind: 'suit', arch: 'hard', name: 'Skin of the Old One', glow: '#d8a868',
-    line: 'Shed in the cave in the west wall. The pressure of the deep slides off it like water.' },
+  { id: 'oldskin', kind: 'suit', arch: 'hard', name: 'Forgotten Armour', glow: '#d8a868', /* (9.7.0, owner) was "Skin of the Old One": too long for a slot */
+    line: 'Made from a skin shed in the cave in the west wall, by somebody nobody remembers. The pressure of the deep slides off it like water.' },
   { id: 'abyssalhide', kind: 'suit', arch: 'rebreather', name: 'Abyssal Hide', glow: '#8a9ca0',
     line: 'Black as the bottom of the trench, and soft as velvet. It breathes with you.' },
   { id: 'hagmantle', kind: 'suit', arch: 'skin', name: 'Hagfish Mantle', glow: '#d8c8a0',

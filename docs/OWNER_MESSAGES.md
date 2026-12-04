@@ -4190,3 +4190,6 @@ Sure, go ahead
 **20:22** [2 pictures]  
 It’s good except I’d say you should on the let side write HP + x instead of health +. For suits, als the name for the legendary skin of the old one is too long. Perhaps rename it to something like “forgotten armor” or something. Also for fins instead of saying Air  -  6% if u mean air use reduction aka efficiency I’d say efficiency + 6%. Also for all non caps text in the game even titles use capitals ur the real capitals get written bigger yk what I mean?
 
+**20:24**  
+Forgotten armor is good. Go ahead with everything else. Try hard. Be critical. Repeat
+

@@ -12,21 +12,21 @@ export const DAVE_FINDS = ['pearl', 'sapphire', 'bone', 'glass', 'nodule'];
 export const DAVE_RATE = 1.25; // what he pays, against the Margaret's price
 
 // (7.1.8) his first hello in two parts, each shown on its own (a '|' between them)
-const FIRST = "Well, would you look at that. Nobody comes down this far.|I'm Dave. This is my place, and that's my shop. Have a look, mind the drips.";
+const FIRST = "Well, would you look at that. Nobody ever comes down this far.|I'm Dave. This is my place, and that's my shop. Have a look round, and mind the drips.";
 // (6.5.4) a later visit: a short word first, in the box at his door
 // (7.1.9) every later visit, one short line, picked at random; Shop or Not now
-export const HELLO = ["Oh, it's you again. Come to look at the shop?", "Still breathing. Good. Shop's open.", "Back again? Have a look, I've got new junk.", "You again. Mind the drips, shop's this way."];
-const LINES = [
+export const HELLO = ["Oh, it's you again. Come to look at the shop?", "Still breathing, then? Good. The shop's open.", "Back again? Have a look; I've got new junk in.", "You again! Mind the drips. The shop's this way."];
+const LINES = [ // (9.7.0) said again as whole sentences (docs/ORIGINS_VOICE.md)
   'Mind the hatch, it sticks when the cold gets into it.',
-  "Coffee's terrible. Pressure's fine, though.",
-  'Bring me pearls. I pay better than that boat of yours.',
-  "Saw a light out west, down along the wall. Wasn't me. Wasn't anyone I know.",
-  "Fixed the heater again. Third time this week.",
-  "Every bit of this came down on a rope. Every bit.",
+  "The coffee's terrible down here. The pressure's fine, though.",
+  "Bring me pearls. I pay better than that boat of yours does.",
+  "I saw a light out west, down along the wall. It wasn't me, and it wasn't anybody I know.",
+  "I've fixed the heater again. That's the third time this week.",
+  "Every bit of this place came down on a rope. Every single bit.",
   "You want the pro net. Trust me, you want the pro net.",
-  "Sapphires, now. The deep doesn't like it when you take those. Bring 'em here anyway.",
-  "Quiet down here. That's the point.",
-  "Don't go past the plain without a good hull. I've heard things down there.",
+  "Sapphires, now. The deep doesn't like it when you take those. Bring them here anyway.",
+  "It's quiet down here. That's the whole point.",
+  "Don't go out past the plain without a good hull. I've heard things down there.",
 ];
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
