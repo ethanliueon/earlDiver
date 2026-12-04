@@ -1866,3 +1866,17 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   is 62 px, the pins a third larger, home's pin carries the Margaret's name, and the station's floor label goes once its
   pin names it.
 
+## 9.0.0: the talk plate is the owner's painting; Alegreya SC is the one face
+- A long conversation after 8.11.2 on why the game "lacks a soul" (docs/PLAN_LOOK.md, docs/PLAN_V9.md): the painted world
+  beside coded panels, default shapes, gradients, a neutral app font. Version 9 changes the look and never the layout
+  (owner: "the structure is right").
+- The face: seven candidates were set into every screen (IM Fell, Almendra, Metamorphous, Grenze, Texturina, Alegreya SC);
+  the owner liked IM Fell but not its old-style figures and big apostrophes, and chose Alegreya SC, for every word,
+  dialogue included (Vampire's Fall: Origins sets its dialogue plain; the owner's call). Alegreya SC's own figures are
+  old-style too and a canvas cannot ask for lining ones, so the font files were changed: tools/font_lining.py points
+  every digit at the font's lining figure. Served from assets/fonts (no network).
+- The talk plate: the owner's image tool painted six designs; he chose a rough worn edge with kelp-root corners (first
+  thought thorny and gothic by Claude, then seen at full size as the sea's own), then a parts sheet. Claude cut it and
+  laid it on the real plate; then toned it (owner: more see-through, less texture in the middle, the paint "too shiny and
+  sharp"), in deep blue-black (chosen over slate green and neutral black). The code-painted plate and tabs are gone.
+

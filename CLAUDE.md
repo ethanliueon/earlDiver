@@ -38,7 +38,8 @@ It is strictly a phone game, played sideways; there is no computer version (the 
 1. **Made by hand, never generated.** Nothing may look AI-made, coded, app-like or clip-art. Rejected before: gradients
    and plain rectangles standing in for objects, handwriting fonts, generic symbols on things, lines where bubbles belong,
    shiny "treasure" looks. Things look painted, worn, used: matte paper, cloth-bound board, weathered steel, brass. If it
-   looks like a default, it is wrong. One font: Barlow Semi Condensed.
+   looks like a default, it is wrong. One font: Alegreya SC, for every word, dialogue too (9.0.0, owner), its figures
+   lining (tools/font_lining.py), served from assets/fonts.
 2. **One mood, one palette.** Olive, bronze, bone, deep water, rust. No cyan, no bright gold, nothing cheerful. Yellow and
    gold read the same on a phone: avoid both unless truly earned. Colour means something: rarity colour goes on the thing
    itself (a coin's face, an item's name, its sparks), never on a state or a label. Every plain button is one worn
@@ -412,12 +413,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   helmet; hung at the Station's collar for Kade. Kept modest on purpose. Side jobs, when there are any, are to use
   something of the world too (a diver's slate was the owner's lean), never a sign or a float.
 - **The story has its own panels, never the menu's olive plate** (8.3.0-8.3.1, owner; reference Vampire's Fall): a talk
-  is a dark see-through plate across the foot of the screen (8.9.2, owner: thinner and its tabs greyer and a little
-  see-through, so they sit with the quiet painted faces; the danger plate keeps its blood shade), painted to its size (ui.js talkFrame: dry-brushed board, one
-  bone line laid by hand whose weight swells and thins and is worn through in a few long stretches, corners cut by eye
-  and chipped; no ornament). The name in its top-left corner in bone (never gold), the line across its width, replies as
-  worn tabs with cut ends (talkTab; never a rectangle), the speaker's bust at its left end with the text starting at the
-  bust's own edge and its foot falling away into the plate. A tap anywhere goes on; tabs show only when he has something
+  is a plate across the foot of the screen, **the owner's own painted plate** (9.0.0; his sheet tools/ui_src/talk_parts.webp,
+  cut and toned by tools/bake_talk.py into assets/ui/talk): a worn warm-grey metal frame with kelp-root corners, the
+  board deep blue-black and a little see-through, its texture quiet in the middle; the name on its painted name plate
+  standing on the top edge, which grows with the name; replies on the painted reply plates hung on the foot (danger: the
+  oxblood plate; pressed: the sunk one); the "more" mark the forged arrowhead. A threat is said on the oxblood board
+  (`danger`). (It was painted in code before, ui.js talkFrame and talkTab, now gone: "random parts lit up".) The speaker's
+  bust stands at its left end with the text starting at the bust's own edge and its foot falling away into the plate.
+  A tap anywhere goes on; replies show only when he has something
   to say or choose. **No name is written over a speaker in the water** (8.10.0, owner: it "looks a bit weird, and too
   high above her head"; the plate's name tab says who speaks, and the speaker turns to him); the stick, the action buttons and the bag's count fade away while it is open (`body.talking`). The screen is laid out
   700 px high on every phone (index.html), so sizes are chosen for that.

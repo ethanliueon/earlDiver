@@ -61,9 +61,9 @@ export function bargePictureProc(night = false, ppm = BARGE.PPM) {
     x.strokeStyle = 'rgba(30,22,12,0.35)'; x.lineWidth = 0.012; for (let j = 0; j < 3; j++) { x.beginPath(); x.moveTo(bL, py + 0.05 + j * 0.08 + rnd() * 0.02); x.bezierCurveTo(bL + 1, py + 0.04 + j * 0.08, bL + 2, py + 0.08 + j * 0.08, bR, py + 0.06 + j * 0.08); x.stroke(); } } // grain
   x.strokeStyle = '#2c2216'; x.lineWidth = 0.05; x.strokeRect(bL, bT, bR - bL, bB - bT);
   x.fillStyle = '#1e1810'; for (const [nx, ny] of [[bL + 0.12, bT + 0.12], [bR - 0.12, bT + 0.12], [bL + 0.12, bB - 0.12], [bR - 0.12, bB - 0.12]]) { x.beginPath(); x.arc(nx, ny, 0.035, 0, Math.PI * 2); x.fill(); } // nail heads
-  x.save(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 0.46px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; if ('letterSpacing' in x) x.letterSpacing = '0.06px';
+  x.save(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 0.46px "Alegreya SC", "Arial Narrow", sans-serif'; if ('letterSpacing' in x) x.letterSpacing = '0.06px';
   x.fillStyle = 'rgba(0,0,0,0.35)'; x.fillText('SHIPYARD', (bL + bR) / 2 + 0.02, bT + 0.36 + 0.02); x.fillStyle = '#e6dcc0'; x.fillText('SHIPYARD', (bL + bR) / 2, bT + 0.36);
-  x.font = '500 0.2px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; if ('letterSpacing' in x) x.letterSpacing = '0.02px'; x.fillStyle = '#d4c8a6'; x.fillText('SUBS  ·  REFITS  ·  HULL WORK', (bL + bR) / 2, bT + 0.72); x.restore();
+  x.font = '500 0.2px "Alegreya SC", "Arial Narrow", sans-serif'; if ('letterSpacing' in x) x.letterSpacing = '0.02px'; x.fillStyle = '#d4c8a6'; x.fillText('SUBS  ·  REFITS  ·  HULL WORK', (bL + bR) / 2, bT + 0.72); x.restore();
   x.fillStyle = 'rgba(240,230,200,0.08)'; x.fillRect(bL + 0.6, bT + 0.15, 0.5, 0.6); // a worn, sun-bleached patch
   // a stack of hull plates toward her bow, each a little askew, edges lit
   for (let i = 0; i < 5; i++) { const py = D - 0.1 - i * 0.12, px = L0 + 1.0 + (i % 2) * 0.12; x.fillStyle = ['#5c6253', '#646a5a', '#575c4e', '#6a7060', '#5e6455'][i]; x.fillRect(px, py - 0.1, 2.6, 0.1); x.fillStyle = 'rgba(220,220,200,0.25)'; x.fillRect(px, py - 0.1, 2.6, 0.018); }

@@ -3987,7 +3987,7 @@ for (const ev0 of ['pointerdown', 'actdown']) window.addEventListener(ev0, () =>
     if (nv && cur && nv !== cur && !document.getElementById('updbar')) { const b = document.createElement('button'); b.id = 'updbar'; b.textContent = `Version ${nv} is out: tap to load it`; b.addEventListener('click', () => { location.replace(location.pathname + '?v=' + encodeURIComponent(nv)); }); document.body.appendChild(b); } } catch (e) { /* offline */ } };
   setTimeout(check, 4000); setInterval(check, 10 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
   // (5.7.5) the fonts loaded up front, so no text appears in a stand-in face and then changes
-  if (document.fonts && document.fonts.load) for (const f of ['400 16px "Barlow Semi Condensed"', '500 16px "Barlow Semi Condensed"', '600 16px "Barlow Semi Condensed"', '700 16px "Barlow Semi Condensed"']) document.fonts.load(f).catch(() => {}); }
+  if (document.fonts && document.fonts.load) for (const f of ['400 16px "Alegreya SC"', '500 16px "Alegreya SC"', '600 16px "Alegreya SC"', '700 16px "Alegreya SC"']) document.fonts.load(f).catch(() => {}); }
 // (5.6.8) the settings coin (top right, on a phone): the pause menu, wherever he is (the cabin too), never closing it
 window.addEventListener('actdown', (ev) => {
   if (ev.key !== 'settings') return; ev.stopImmediatePropagation();

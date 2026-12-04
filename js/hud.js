@@ -63,9 +63,9 @@ function ghostScroll() {
   GHOST_SCROLL = { dark: tint('rgba(0,0,0,0.9)'), lit: tint('rgba(214,206,178,0.55)'), S }; return GHOST_SCROLL;
 }
 const TUT_POINT = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: 'assets/ui/icons/tut-point.png' }) : null;
-const MONO = '"Barlow Semi Condensed", "Arial Narrow", sans-serif';
-const HUDT = '"Barlow Semi Condensed", "Arial Narrow", sans-serif'; // (4.28) the instruments' figures
-const GAME = '"Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif'; // (4.27) the HUD face
+const MONO = '"Alegreya SC", "Arial Narrow", sans-serif';
+const HUDT = '"Alegreya SC", "Arial Narrow", sans-serif'; // (4.28) the instruments' figures
+const GAME = '"Alegreya SC", "Arial Narrow", system-ui, sans-serif'; // (4.27) the HUD face
 
 const NETS_SUB_HUD = (g, k) => { const it = g.items && g.items.nets; return it ? (it[k] || 0) : null; }; // (6.5.1) how many of one kind of trawl net are in the hatch
 const dwOf = (ctx) => ctx.measureText('0').width; // (5.9.6) one figure's width

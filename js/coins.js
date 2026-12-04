@@ -709,5 +709,5 @@ export function drawTile(ctx, cx, cy, h, kind, state = 'on', badge = false) {
 }
 // (7.5.0, owner) the one red "!" badge: its diameter half the tile's width, as the journal's (olive.css #quests-btn i)
 export function drawBang(ctx, bx, by, br) { ctx.save(); ctx.globalAlpha = 1; ctx.fillStyle = '#c8402e'; ctx.strokeStyle = '#181a14'; ctx.lineWidth = br * 0.2; ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#fff6ea'; ctx.font = `700 ${br * 1.3}px "Barlow Semi Condensed", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', bx, by + br * 0.06); ctx.restore(); }
+  ctx.fillStyle = '#fff6ea'; ctx.font = `700 ${br * 1.3}px "Alegreya SC", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', bx, by + br * 0.06); ctx.restore(); }
 export function tileURL(kind, px = 112) { const c = document.createElement('canvas'); c.width = c.height = px; drawTile(c.getContext('2d'), px / 2, px / 2, px * 0.4, kind); return c.toDataURL('image/png'); }

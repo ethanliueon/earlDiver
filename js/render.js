@@ -1022,7 +1022,7 @@ export class Renderer {
       // "it got away"): a brass key-cap, or a mouse with its left button lit, and the words
       const tp0 = guide.prompt, tp = tp0 && typeof tp0 === 'object' ? { text: tp0.text, col: tp0.col } : tp0; // (5.3) on a phone no key or mouse: the buttons are the way
       if (tp && typeof tp === 'object' && cx > -60 && cx < this.W + 60 && cy > -60 && cy < this.H + 60) {
-        ctx.save(); ctx.font = '500 18px "Barlow Semi Condensed", "Arial Narrow", sans-serif';
+        ctx.save(); ctx.font = '500 18px "Alegreya SC", "Arial Narrow", sans-serif';
         const iw = tp.mouse ? 24 : tp.key ? (tp.key.length > 1 ? 58 : 26) + 9 : 0, total = iw + ctx.measureText(tp.text).width;
         // on the side away from Earl, so it never sits on him; the other side if it would leave the screen
         const leftSide = S(g.earl.x) > cx; let x0 = leftSide ? cx - r - 14 - total : cx + r + 14;
@@ -1048,7 +1048,7 @@ export class Renderer {
         // (5.5.5) a smaller chevron in the tutorial's cream with its dark olive edge, not a white paper plane
         ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-8, -12); ctx.lineTo(-3, 0); ctx.lineTo(-8, 12); ctx.closePath();
         ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(18,22,12,0.75)'; ctx.lineWidth = 4; ctx.stroke(); ctx.fillStyle = 'rgba(230,222,196,0.9)'; ctx.fill(); ctx.restore();
-        ctx.save(); ctx.font = '600 12px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(230,222,196,0.85)'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4;
+        ctx.save(); ctx.font = '600 12px "Alegreya SC", "Arial Narrow", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(230,222,196,0.85)'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4;
         ctx.fillText(`${Math.round(d)} m`, ax - Math.cos(a2) * 34, ay - Math.sin(a2) * 34 + 4); ctx.restore();
       }
     }
@@ -1060,7 +1060,7 @@ export class Renderer {
         const ax = clamp(cx, 40, W2 - 40), ay = clamp(cy, 64, H2 - 64), a2 = Math.atan2(cy - H2 / 2, cx - W2 / 2);
         ctx.save(); ctx.translate(ax, ay); ctx.rotate(a2); ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 5; ctx.fillStyle = 'rgba(200,228,236,0.8)';
         ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(-8, -11); ctx.lineTo(-3, 0); ctx.lineTo(-8, 11); ctx.closePath(); ctx.fill(); ctx.restore();
-        ctx.save(); ctx.font = '600 12px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(200,228,236,0.85)'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4;
+        ctx.save(); ctx.font = '600 12px "Alegreya SC", "Arial Narrow", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(200,228,236,0.85)'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4;
         ctx.fillText(`Pet ${Math.round(Math.hypot(pc.x - g.earl.x, pc.y - g.earl.y))} m`, ax - Math.cos(a2) * 32, ay - Math.sin(a2) * 32 + 4); ctx.restore();
       }
     }
@@ -1737,7 +1737,7 @@ export class Renderer {
     }
     // the trap buoys' labels: what is in each and how long its bait has left
     if (this.trapLabels && this.trapLabels.length) {
-      ctx.font = `${Math.max(11, ppm * 0.28).toFixed(0)}px "Barlow Semi Condensed", "Arial Narrow", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.font = `${Math.max(11, ppm * 0.28).toFixed(0)}px "Alegreya SC", "Arial Narrow", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       for (const [lx, ly, txt] of this.trapLabels) { ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillText(txt, lx + 1, ly + 1); ctx.fillStyle = txt.endsWith('!') ? '#ffb070' : 'rgba(235,240,230,0.9)'; ctx.fillText(txt, lx, ly); }
     }
     ctx.restore();
@@ -1815,7 +1815,7 @@ export class Renderer {
     if (g.missLabels && g.missLabels.length) {
       const dtM = Math.min(0.1, Math.max(0, g.time - (this.missT ?? g.time))); this.missT = g.time;
       g.missLabels = g.missLabels.filter((L) => (L.t += dtM) < 1.4);
-      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.font = '700 19px "Barlow Semi Condensed", "Arial Narrow", sans-serif';
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.font = '700 19px "Alegreya SC", "Arial Narrow", sans-serif';
       for (const L of g.missLabels) { if (L.c && !L.c.dead) { L.x = L.c.x; L.y = L.c.y; } const a = Math.min(1, L.t / 0.12) * Math.min(1, (1.4 - L.t) / 0.5), x = S(L.x), y = Sy(L.y) - Math.max(26, ppm * 0.7) - L.t * 22;
         ctx.globalAlpha = a; ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText('Missed', x + 1, y + 1); ctx.fillStyle = '#f4b8a0'; ctx.fillText('Missed', x, y); }
       ctx.restore();
@@ -1833,17 +1833,17 @@ export class Renderer {
         const a = Math.min(1, L.t / 0.7) * Math.min(1, (4.2 - L.t) / 1.1), ax = S(L.x), ay = Sy(L.y), rise = L.t * 5;
         let side = S(g.earl.x) > ax ? -1 : 1;
         // (5.6.7) the name is turned to the side it fits on, so it never runs off the screen
-        ctx.font = '500 15px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; ctx.letterSpacing = '2px';
+        ctx.font = '500 15px "Alegreya SC", "Arial Narrow", sans-serif'; ctx.letterSpacing = '2px';
         const tw = Math.max(ctx.measureText(L.text).width, L.rar ? L.rar.length * 9.2 : 0) + 8; /* (6.5.7) the wider of its two lines (the guardian jellyfish's second line ran off the screen) */
         // (7.1.0) the name and rarity alone, centred over the animal: no line drawn to it
         side = 0; const tx = Math.min(this.W - tw / 2 - 8, Math.max(tw / 2 + 8, ax)), ty = Math.min(Math.max(70, ay - Math.max(18, ppm * ((L.c && L.c.len) || 0.4) * 0.32 + 12) - rise * 0.4) /* (7.4.0, owner) just above its back, rising only a little */, (side > 0 ? tx : tx - tw) < this.W * 0.3 ? this.H * 0.55 : Infinity); // above it, clear of words beside it; (5.6.9) on a phone, never down in the stick's corner
         if (tx < -200 || tx > this.W + 200) continue;
         ctx.globalAlpha = a * 0.9;
         ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-        ctx.font = '500 15px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; ctx.letterSpacing = '2px';
+        ctx.font = '500 15px "Alegreya SC", "Arial Narrow", sans-serif'; ctx.letterSpacing = '2px';
         ctx.letterSpacing = '0.5px'; ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillText(L.text, tx + 1, ty + 1); /* (7.4.0, owner) the name as written, not in capitals */
         ctx.fillStyle = L.nameCol || 'rgba(214,222,210,0.92)'; ctx.fillText(L.text, tx, ty); // (7.2.8) a species' name in its rarity's colour
-        if (L.rar) { ctx.font = '500 11px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; ctx.letterSpacing = '3px'; ctx.globalAlpha = a * 0.8; ctx.fillStyle = L.col || '#9aa0a6'; ctx.fillText(L.rar.toUpperCase(), tx, ty + 15); }
+        if (L.rar) { ctx.font = '500 11px "Alegreya SC", "Arial Narrow", sans-serif'; ctx.letterSpacing = '3px'; ctx.globalAlpha = a * 0.8; ctx.fillStyle = L.col || '#9aa0a6'; ctx.fillText(L.rar.toUpperCase(), tx, ty + 15); }
         ctx.letterSpacing = '0px';
       }
       ctx.restore();
@@ -3756,7 +3756,7 @@ export class Renderer {
     }
     // the marks over the people (main.js storyTick sets g.storyMarks): a bone "!" or "?", easing in and out slowly
     for (const mk of g.storyMarks || []) { if (!inView(mk.x, mk.y, 10)) continue; const k = 0.75 + 0.25 * Math.sin(t * 1.6), fs = Math.max(14, ppm * 1.3);
-      ctx.save(); ctx.font = `700 ${fs.toFixed(0)}px "Barlow Semi Condensed", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.save(); ctx.font = `700 ${fs.toFixed(0)}px "Alegreya SC", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillText(mk.k, S(mk.x) + 1.5, Sy(mk.y) + 2); ctx.fillStyle = `rgba(232,222,196,${k.toFixed(3)})`; ctx.fillText(mk.k, S(mk.x), Sy(mk.y)); ctx.restore(); }
   }
   drawDeepPlaces(g, ctx, S, Sy, ppm, t, inView) {
@@ -3881,8 +3881,8 @@ export class Renderer {
       ctx.fillStyle = '#6e4e2c'; ctx.beginPath(); ctx.moveTo(sx0, sy0 + m * 0.05); ctx.lineTo(sx0 + sw, sy0 - m * 0.08); ctx.lineTo(sx0 + sw, sy0 + sh - m * 0.04); ctx.lineTo(sx0, sy0 + sh); ctx.fill();
       if (m > 5) {
         ctx.fillStyle = '#e2d4b0'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.font = `700 ${Math.round(m * 0.56)}px "Barlow Semi Condensed", sans-serif`; ctx.fillText("DAVE'S HAUL", sx0 + sw / 2, sy0 + sh * 0.42); // (6.7.2) the game's own type, hand-painted cream
-        ctx.fillStyle = '#b8503c'; ctx.font = `700 ${Math.round(m * 0.3)}px "Barlow Semi Condensed", sans-serif`; ctx.fillText('OPEN', sx0 + sw / 2, sy0 + sh * 0.84);
+        ctx.font = `700 ${Math.round(m * 0.56)}px "Alegreya SC", sans-serif`; ctx.fillText("DAVE'S HAUL", sx0 + sw / 2, sy0 + sh * 0.42); // (6.7.2) the game's own type, hand-painted cream
+        ctx.fillStyle = '#b8503c'; ctx.font = `700 ${Math.round(m * 0.3)}px "Alegreya SC", sans-serif`; ctx.fillText('OPEN', sx0 + sw / 2, sy0 + sh * 0.84);
         ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
       }
       // the junk: a net strung from the mast to a post, glass floats, crates, a drum, an anchor, a tyre
@@ -4196,8 +4196,8 @@ export class Renderer {
     ctx.fillStyle = 'rgba(30,22,12,0.7)'; for (const sx of [-0.42, 0.42]) for (const sy of [-0.22, 0.22]) { ctx.beginPath(); ctx.arc(sx * bw, sy * bh, Math.max(0.8, 0.025 * ppm), 0, TAU); ctx.fill(); } // nail heads
     if (o.reflect) { ctx.strokeStyle = 'rgba(232,226,196,0.85)'; ctx.lineWidth = Math.max(1, 0.05 * ppm); ctx.strokeRect(-bw / 2 + 0.06 * ppm, -bh / 2 + 0.06 * ppm, bw - 0.12 * ppm, bh - 0.12 * ppm); }
     ctx.fillStyle = 'rgba(236,226,200,0.92)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = `700 ${Math.max(6, bh * 0.3)}px 'Barlow Semi Condensed', sans-serif`; ctx.fillText(words[0], 0, -bh * 0.2);
-    ctx.font = `600 ${Math.max(5, bh * 0.26)}px 'Barlow Semi Condensed', sans-serif`; ctx.fillText(words[1], 0, bh * 0.22);
+    ctx.font = `700 ${Math.max(6, bh * 0.3)}px 'Alegreya SC', sans-serif`; ctx.fillText(words[0], 0, -bh * 0.2);
+    ctx.font = `600 ${Math.max(5, bh * 0.26)}px 'Alegreya SC', sans-serif`; ctx.fillText(words[1], 0, bh * 0.22);
     ctx.restore();
     if (o.lantern) { const hx = px + lean * (base - top) + 0.12 * ppm, hy = top + 0.12 * ppm, sw = Math.sin(t * 0.9) * 0.06, u = ppm / 40; // the lantern on its hook, swaying a little
       ctx.save(); ctx.translate(hx, hy); ctx.rotate(sw); ctx.strokeStyle = '#2a2420'; ctx.lineWidth = Math.max(1, 1.2 * u); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 5 * u); ctx.stroke();

@@ -35,8 +35,8 @@ export function gaugeFace(px) {
   // the ticks: every 20 m small, every 100 m longer, every 200 m with its figure
   for (let i = 0; i <= 50; i++) { const a = A0 + SWEEP * (i / 50), big = i % 5 === 0, lg = i % 10 === 0, r0 = fr * (lg ? 0.74 : big ? 0.77 : 0.8), r1 = fr * 0.88;
     x.strokeStyle = 'rgba(34,28,18,0.85)'; x.lineWidth = Math.max(0.8, fr * (lg ? 0.022 : big ? 0.016 : 0.009)); x.beginPath(); x.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); x.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); x.stroke();
-    if (lg) { const n = i * 20; x.font = `600 ${Math.round(fr * (n >= 1000 ? 0.12 : 0.14))}px "Barlow Semi Condensed", sans-serif`; x.fillStyle = 'rgba(34,28,18,0.88)'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n ? String(n) : '0', Math.cos(a) * fr * 0.57, Math.sin(a) * fr * 0.57); } }
-  x.font = `600 ${Math.round(fr * 0.1)}px "Barlow Semi Condensed", sans-serif`; x.fillStyle = 'rgba(52,42,24,0.75)'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(0, fr * 0.42); x.fillText('M E T R E S', 0, 0); x.restore();
+    if (lg) { const n = i * 20; x.font = `600 ${Math.round(fr * (n >= 1000 ? 0.12 : 0.14))}px "Alegreya SC", sans-serif`; x.fillStyle = 'rgba(34,28,18,0.88)'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n ? String(n) : '0', Math.cos(a) * fr * 0.57, Math.sin(a) * fr * 0.57); } }
+  x.font = `600 ${Math.round(fr * 0.1)}px "Alegreya SC", sans-serif`; x.fillStyle = 'rgba(52,42,24,0.75)'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(0, fr * 0.42); x.fillText('M E T R E S', 0, 0); x.restore();
   // the face's edge, sunk in the bezel
   x.strokeStyle = 'rgba(20,14,6,0.7)'; x.lineWidth = fr * 0.03; x.beginPath(); x.arc(0, 0, fr, 0, TAU); x.stroke();
   return c;

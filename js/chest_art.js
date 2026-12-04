@@ -33,7 +33,7 @@ function edges(x, fw, fh, a = 0.35, w = 0.05) { // corners darkened and rubbed, 
 function blotch(x, u, v, rw, rh, col, r, n = 7) { x.fillStyle = col; for (let i = 0; i < n; i++) { x.beginPath(); x.ellipse(u + (r() - 0.5) * rw, v + (r() - 0.5) * rh, rw * (0.15 + r() * 0.3), rh * (0.15 + r() * 0.3), r() * 3, 0, TAU); x.fill(); } }
 function rustStreak(x, u, v, len, r) { const g = x.createLinearGradient(0, v, 0, v + len); g.addColorStop(0, 'rgba(120,64,28,0.55)'); g.addColorStop(1, 'rgba(120,64,28,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(u - 0.006, v); x.quadraticCurveTo(u + (r() - 0.5) * 0.01, v + len * 0.6, u, v + len); x.quadraticCurveTo(u + 0.004, v + len * 0.5, u + 0.006, v); x.fill(); }
 function stencil(x, txt, u, v, size, col, r, rot = 0) { // stencilled, worn through in places
-  x.save(); x.translate(u, v); x.rotate(rot); x.font = `700 ${size}px "Barlow Semi Condensed", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(txt, 0, 0);
+  x.save(); x.translate(u, v); x.rotate(rot); x.font = `700 ${size}px "Alegreya SC", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(txt, 0, 0);
   x.globalCompositeOperation = 'destination-out'; const w = x.measureText(txt).width; for (let i = 0; i < 14; i++) { x.fillStyle = `rgba(0,0,0,${0.25 + r() * 0.4})`; x.beginPath(); x.arc((r() - 0.5) * w, (r() - 0.5) * size, size * (0.03 + r() * 0.07), 0, TAU); x.fill(); }
   x.restore();
 }

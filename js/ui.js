@@ -251,49 +251,7 @@ function paintNote(x, W, H, text) {
     g = x.createRadialGradient(-1, -1, 0, 0, 0, 4); g.addColorStop(0, '#b4b0a2'); g.addColorStop(1, '#5c5a52'); x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, 3.6, 3, 0, 0, 7); x.fill(); x.strokeStyle = '#26241f'; x.lineWidth = 0.9; x.beginPath(); x.moveTo(-2.4, -1); x.lineTo(2.4, 1); x.stroke(); x.restore(); }
   x.restore(); x.restore();
 }
-// (8.3.1, owner: "painted, big frame, uneven line weight, worn corners"; no ornament) the talk box's own plate, painted
-// to its size: dark water-stained board you can see the sea through, dragged with a dry brush, and one bone line round it
-// laid by hand: its weight swells and thins, it breaks where the paint has worn, the corners are cut by eye (no two the
-// same) and chipped. An inner hairline survives only in stretches.
-function talkFrame(cv, w, h, danger) { /* (8.3.3, owner) danger: somebody threatening him; the bone line turns rust-red and the board a shade of blood, the words stay bone */
-  const LN = danger ? '172,58,44' : '196,188,160';
-  const d = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(h * d); const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
-  let sd = 4177; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, nz = (t, f, p) => Math.sin(t * f + p) * 0.6 + Math.sin(t * f * 2.7 + p * 1.7) * 0.4;
-  const c = [13 + r() * 6, 11 + r() * 7, 12 + r() * 8, 14 + r() * 5], m = 5; /* the four cut corners */
-  const P = [[m + c[0], m], [w - m - c[1], m], [w - m, m + c[1] * 0.9], [w - m, h - m - c[2]], [w - m - c[2] * 1.1, h - m], [m + c[3], h - m], [m, h - m - c[3] * 0.85], [m, m + c[0] * 1.1]];
-  const body = (g) => { x.beginPath(); P.forEach(([a, b], i) => { const cx = w / 2, cy = h / 2, aa = a + Math.sign(cx - a) * -g, bb = b + Math.sign(cy - b) * -g; i ? x.lineTo(aa, bb) : x.moveTo(aa, bb); }); x.closePath(); };
-  body(3); x.fillStyle = danger ? 'rgba(34,9,9,0.74)' : 'rgba(11,14,15,0.64)'; x.fill(); /* (8.9.2, owner: the painted faces are quiet, and a heavy black board fights them) thinner, so the water shows through it */
-  x.save(); body(3); x.clip();
-  let g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(60,70,62,0.1)'); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.3)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
-  for (let i = 0; i < 70; i++) { const yy = r() * h, x0 = r() * w, len = 60 + r() * 380; x.strokeStyle = r() < 0.55 ? `rgba(150,150,128,${(0.012 + r() * 0.022).toFixed(3)})` : `rgba(0,0,0,${(0.05 + r() * 0.08).toFixed(3)})`; x.lineWidth = 1 + r() * 5; x.beginPath(); x.moveTo(x0, yy); x.quadraticCurveTo(x0 + len / 2, yy + (r() - 0.5) * 5, x0 + len, yy + (r() - 0.5) * 3); x.stroke(); } /* the dry brush */
-  for (let i = 0; i < 9; i++) { const cx = r() * w, cy = r() < 0.5 ? r() * 16 : h - r() * 16, rr = 20 + r() * 60; g = x.createRadialGradient(cx, cy, 0, cx, cy, rr); g.addColorStop(0, 'rgba(96,74,48,0.10)'); g.addColorStop(1, 'rgba(96,74,48,0)'); x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); } /* a little rust come through at the edges */
-  x.restore();
-  // the line, laid in short touches along the outline
-  const line = (inset, base, swing, al, gapAt) => { let tt = 0; x.lineCap = 'butt'; for (let i = 0; i < P.length; i++) { const A = P[i], B = P[(i + 1) % P.length], cx = w / 2, cy = h / 2, ax = A[0] + Math.sign(cx - A[0]) * inset, ay = A[1] + Math.sign(cy - A[1]) * inset, bx = B[0] + Math.sign(cx - B[0]) * inset, by = B[1] + Math.sign(cy - B[1]) * inset, len = Math.hypot(bx - ax, by - ay), n = Math.max(2, Math.round(len / 7)), nx = -(by - ay) / len, ny = (bx - ax) / len;
-      for (let q = 0; q < n; q++) { tt += 7; const k0 = q / n, k1 = (q + 1.9) / n, wob = nz(tt, 0.013, 1.3) * 0.7, wear = nz(tt, gapAt, 4.1); if (wear > 0.9) continue; /* worn through, in a few long stretches: short gaps read as stitching */
-        x.strokeStyle = `rgba(${LN},${(al * 0.6 * (0.8 + 0.2 * nz(tt, 0.012, 2.2)) * (1 - 0.6 * Math.max(0, (wear - 0.55) / 0.35))).toFixed(3)})`; x.lineWidth = Math.max(0.5, base + swing * nz(tt, 0.009, 0.4)); /* touches overlap, so the alpha is per touch; the weight swells and thins slowly */
-        x.beginPath(); x.moveTo(ax + (bx - ax) * k0 + nx * wob, ay + (by - ay) * k0 + ny * wob); x.lineTo(ax + (bx - ax) * Math.min(1, k1) + nx * wob, ay + (by - ay) * Math.min(1, k1) + ny * wob); x.stroke(); } } };
-  line(0, 2.2, 1.3, 0.5, 0.0041); line(7, 0.9, 0.3, 0.16, 0.0023);
-  // the corners: a heavier dab where the brush turned, and a chip or two knocked out of the paint
-  x.globalCompositeOperation = 'source-over'; for (const [a, b] of P) if (r() < 0.75) { x.fillStyle = `rgba(${LN},${(0.18 + r() * 0.2).toFixed(2)})`; x.beginPath(); x.ellipse(a, b, 1.6 + r() * 1.6, 1 + r(), r() * 3, 0, 7); x.fill(); }
-  x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 14; i++) { const [a, b] = P[(r() * P.length) | 0], cx = a + (r() - 0.5) * 30, cy = b + (r() - 0.5) * 22; x.fillStyle = `rgba(0,0,0,${(0.5 + r() * 0.5).toFixed(2)})`; x.beginPath(); x.moveTo(cx, cy); for (let q = 0; q < 5; q++) x.lineTo(cx + (r() - 0.5) * 7, cy + (r() - 0.5) * 5); x.closePath(); x.fill(); }
-  x.globalCompositeOperation = 'source-over';
-}
-// (8.3.1) a reply is a worn tab, not a rectangle: a strip of the buttons' grey-brown with its two ends cut to a blunt point
-// by hand, brushed along its length, its top edge catching a little light, its paint thin at the ends
-const TABS = new Map();
-function talkTab(w, h, kind) { /* kind: '' a reply, 'red' a reply that cannot be taken back, 'name' the speaker's name tab standing on the plate's top edge */ const key = w + 'x' + h + (kind || ''), C3 = kind === 'red' ? ['#5a2c29', '#462220', '#2f1716'] : kind === 'name' ? ['#23272a', '#191c1d', '#101213'] : kind === 'namered' ? ['#2e1616', '#221010', '#150a0a'] : ['#57534b', '#45423c', '#32302c'] /* (8.9.2, owner) a shade greyer, to sit with the faces */; if (TABS.has(key)) return TABS.get(key); const d = 2, cv = document.createElement('canvas'); cv.width = w * d; cv.height = h * d; const x = cv.getContext('2d'); x.scale(d, d);
-  let sd = 911 + w; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, e = h * 0.36, P = [[e + r() * 3, 2], [w - e - r() * 3, 2 + r()], [w - 2, h / 2 + (r() - 0.5) * 3], [w - e - r() * 3, h - 3], [e + r() * 3, h - 3 + r()], [2, h / 2 + (r() - 0.5) * 3]];
-  const path = () => { x.beginPath(); P.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); };
-  x.save(); x.shadowColor = 'rgba(0,0,0,0.6)'; x.shadowBlur = 6; x.shadowOffsetY = 3; path(); x.fillStyle = C3[1]; x.fill(); x.restore();
-  x.save(); path(); x.clip(); let g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, C3[0]); g.addColorStop(0.5, C3[1]); g.addColorStop(1, C3[2]); x.fillStyle = g; x.fillRect(0, 0, w, h);
-  for (let i = 0; i < 60; i++) { const yy = r() * h, x0 = r() * w - 30, len = 30 + r() * 160; x.strokeStyle = r() < 0.5 ? `rgba(226,214,186,${(0.02 + r() * 0.05).toFixed(3)})` : `rgba(14,12,8,${(0.05 + r() * 0.1).toFixed(3)})`; x.lineWidth = 0.6 + r() * 2.4; x.beginPath(); x.moveTo(x0, yy); x.lineTo(x0 + len, yy + (r() - 0.5) * 2); x.stroke(); }
-  for (const sx of [0, w]) { g = x.createRadialGradient(sx, h / 2, 0, sx, h / 2, e * 2.2); g.addColorStop(0, 'rgba(20,17,12,0.5)'); g.addColorStop(1, 'rgba(20,17,12,0)'); x.fillStyle = g; x.fillRect(sx - e * 2.2, 0, e * 4.4, h); } /* thin and dark at the cut ends */
-  x.restore();
-  x.strokeStyle = 'rgba(236,224,196,0.26)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(P[5][0] + 3, P[5][1] - 2); x.lineTo(P[0][0], P[0][1] + 1); x.lineTo(P[1][0], P[1][1] + 1); x.lineTo(P[2][0] - 3, P[2][1] - 2); x.stroke();
-  x.strokeStyle = 'rgba(10,9,6,0.7)'; x.lineWidth = 1; path(); x.stroke();
-  x.globalCompositeOperation = 'destination-out'; x.fillStyle = `rgba(0,0,0,${kind === 'name' || kind === 'namered' ? 0.2 : 0.16})`; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; /* (8.9.2, owner) the tabs a little see-through, like the plate they hang on */
-  const u = cv.toDataURL(); TABS.set(key, u); return u; }
+// (9.0.0) the talk plate and its tabs, once painted here, are the owner's painted parts now (tools/bake_talk.py, css #storytalk)
 function davePortrait() {
   if (davePic) return davePic;
   // (7.0.0) redrawn as one figure, after the owner's references: the neck runs down into a thick roll-neck sweater whose
@@ -833,7 +791,7 @@ export class UI {
     const x = cv.getContext('2d'), W = cv.width, H = cv.height, A0 = 2215, Wd = 4994, D = 5200, X = (m) => ((m - A0) / (Wd - A0)) * W, Y = (y) => (y / D) * (H - 14) + 4; /* (7.8.0) the first sea, from its west wall */
     x.fillStyle = '#0d2230'; x.fillRect(0, 0, W, H);
     x.fillStyle = '#4a4234'; x.beginPath(); x.moveTo(0, H); for (let m = A0; m <= Wd; m += 10) x.lineTo(X(m), Y(Math.max(0, Math.min(D, g.world.floorAt(m))))); x.lineTo(W, H); x.closePath(); x.fill();
-    x.font = '600 13px "Barlow Semi Condensed", "Arial Narrow", sans-serif';
+    x.font = '600 13px "Alegreya SC", "Arial Narrow", sans-serif';
     const e = g.earl.inSub ? g.sub : g.earl; let best = null, bd = Infinity;
     if (bed) {
       // (4.8.2) bottom animals: the seabed itself lit where it lies within their depths
@@ -1511,7 +1469,7 @@ export class UI {
       c.clearRect(0, 0, cw, ch); const x0 = cw * 0.08, x1 = cw * 0.92, cy = ch / 2, r = Math.min(ch * 0.36, 26);
       c.setLineDash([6, 5]); c.strokeStyle = 'rgba(200,196,176,0.28)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x0 + r, cy - r); c.lineTo(x1 - r, cy - r); c.arc(x1 - r, cy, r, -Math.PI / 2, Math.PI / 2); c.lineTo(x0 + r, cy + r); c.arc(x0 + r, cy, r, Math.PI / 2, Math.PI * 1.5); c.stroke(); c.setLineDash([]);
       const lx = cw / 2 - 52, ly = cy; c.fillStyle = 'rgba(200,196,176,0.35)'; c.strokeStyle = 'rgba(200,196,176,0.35)'; c.lineWidth = 3; c.beginPath(); c.arc(lx, ly - 4, 6, Math.PI, 0); c.stroke(); c.fillRect(lx - 9, ly - 4, 18, 14);
-      c.font = '600 14px "Barlow Semi Condensed", sans-serif'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(220,214,190,0.55)'; c.fillText('Not fitted', lx + 18, ly + 2); }
+      c.font = '600 14px "Alegreya SC", sans-serif'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(220,214,190,0.55)'; c.fillText('Not fitted', lx + 18, ly + 2); }
     this.tankRoom.drag = null;
   }
   // ---------- the locker (2.8.0): Earl and his eight slots; everything he owns in rarity frames ----------
@@ -1679,7 +1637,7 @@ export class UI {
       <circle cx="50" cy="50" r="48" fill="#6e5a38"/><circle cx="50" cy="50" r="44" fill="#2a2418"/><circle cx="50" cy="50" r="41" fill="url(#ad-face)"/>
       <path d="M 25 75 A 35 35 0 0 1 21 66" stroke="#a83a2a" stroke-width="5" fill="none"/>
       ${Array.from({ length: 11 }, (_, i) => { const a2 = (-225 + i * 27) * Math.PI / 180; return `<line x1="${50 + 30 * Math.cos(a2)}" y1="${50 + 30 * Math.sin(a2)}" x2="${50 + 36 * Math.cos(a2)}" y2="${50 + 36 * Math.sin(a2)}" stroke="#2a2418" stroke-width="${i % 5 ? 1.2 : 2}"/>`; }).join('')}
-      <text x="50" y="70" text-anchor="middle" font-size="8" font-family=""Barlow Semi Condensed", "Arial Narrow", sans-serif" fill="#4a3c24">AIR</text>
+      <text x="50" y="70" text-anchor="middle" font-size="8" font-family=""Alegreya SC", "Arial Narrow", sans-serif" fill="#4a3c24">AIR</text>
       <g transform="rotate(${ang} 50 50)"><path d="M50 50 L50 17" stroke="#1c1a16" stroke-width="2.2" stroke-linecap="round"/></g><circle cx="50" cy="50" r="4" fill="#8a7448"/></svg>`;
     return `<div class="air-rig${warn ? ' warn' : ''}"><img src="${pictureOf(it.kind, it, 320, 120, true)}" alt="">${dial}<div class="air-txt"><span class="tape">${it.name.toUpperCase()}</span><b>${Math.round(now)} s</b><i>${Math.round(now) >= max ? 'of air, full' : `of ${max} s`}</i></div></div>`;
   }
@@ -1946,7 +1904,7 @@ export class UI {
       const dg = x.createLinearGradient(0, wy, 0, wy + wh); dg.addColorStop(0, '#0d0f0b'); dg.addColorStop(0.22, '#24281f'); dg.addColorStop(0.5, '#2f3428'); dg.addColorStop(0.78, '#24281f'); dg.addColorStop(1, '#0d0f0b');
       x.fillStyle = dg; x.fillRect(dx + 1.5, wy, dw - 3, wh);
       let seed = (i + 1) * 9301 + v * 49297; for (let k = 0; k < 70; k++) { seed = (seed * 9301 + 49297) % 233280; const px = dx + 2 + (seed / 233280) * (dw - 4); seed = (seed * 9301 + 49297) % 233280; const py = wy + (seed / 233280) * wh; x.fillStyle = `rgba(${k % 2 ? '255,245,220' : '0,0,0'},0.06)`; x.fillRect(px, py, 1.2, 1.2); }
-      x.font = `600 ${Math.round(wh * 0.66)}px "Barlow Semi Condensed", "Arial Narrow", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.font = `600 ${Math.round(wh * 0.66)}px "Alegreya SC", "Arial Narrow", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
       x.fillStyle = 'rgba(0,0,0,0.55)'; x.fillText(s[i], dx + dw / 2 + 1, wy + wh / 2 + 3);
       x.fillStyle = i < n - String(Math.round(v)).length ? 'rgba(214,204,178,0.45)' : '#ddd3b8'; x.fillText(s[i], dx + dw / 2, wy + wh / 2 + 2); }
     const gl = x.createLinearGradient(0, wy, 0, wy + wh); gl.addColorStop(0, 'rgba(255,250,235,0.10)'); gl.addColorStop(0.18, 'rgba(255,250,235,0)'); x.fillStyle = gl; x.fillRect(wx, wy, ww, wh); // the glass
@@ -1963,7 +1921,7 @@ export class UI {
     x.fillStyle = 'rgba(0,0,0,0.6)'; x.fillRect(L - 10, y1, Rr - L + 20, 2); x.fillStyle = 'rgba(230,226,205,0.25)'; x.fillRect(L - 10, y0, Rr - L + 20, 1);
     // ticks: a long one at each number, short ones between; numbers stamped below in the game's lettering
     const step = [5, 10, 25, 50, 100, 250, 500].find((q) => hi / q <= 8) || 500, minor = step / 5;
-    x.font = '600 22px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'top';
+    x.font = '600 22px "Alegreya SC", "Arial Narrow", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'top';
     for (let d = 0; d <= hi + 1e-6; d += minor) { const px = Math.round(pos(d)) + 0.5, big = Math.abs(d / step - Math.round(d / step)) < 1e-6;
       x.strokeStyle = 'rgba(16,14,10,0.85)'; x.lineWidth = big ? 2.5 : 1.4; x.beginPath(); x.moveTo(px, y0 + 3); x.lineTo(px, y0 + (big ? 20 : 11)); x.stroke();
       x.strokeStyle = 'rgba(235,230,210,0.22)'; x.lineWidth = 1; x.beginPath(); x.moveTo(px + 1.5, y0 + 3); x.lineTo(px + 1.5, y0 + (big ? 20 : 11)); x.stroke();
@@ -2069,7 +2027,7 @@ export class UI {
     C.hidden = true; if (acts[2]) { C.textContent = acts[2][0]; C.onclick = () => { close(); acts[2][1](); }; }
     [A, B, C].forEach((b, n) => { b.dataset.red = acts[n] && acts[n][2] ? '1' : ''; const t = (acts[n] || [''])[0]; b.style.fontSize = t.length > 30 ? '20px' : t.length > 22 ? '23px' : ''; }); /* (8.3.3, owner) the replies keep their places: three slots on the plate's foot, filled from the right, each the same size whatever it says */
     const buttons = () => { const last = k >= lines.length - 1, show = last && !plain; row.classList.toggle('on', show); A.hidden = !show; B.hidden = !show || !acts[1]; C.hidden = !show || !acts[2]; more.hidden = show; requestAnimationFrame(dress); };
-    const dress = () => { const w = bx.offsetWidth, h = bx.offsetHeight; if (!w) return; const key = w + 'x' + h + (o.danger ? 'r' : ''); if (this.tkWH !== key) { this.tkWH = key; talkFrame(el.querySelector('.tk-bg'), w, h, !!o.danger); } for (const b of [A, B, C]) if (!b.hidden && b.offsetWidth) b.style.backgroundImage = `url(${talkTab(b.offsetWidth, b.offsetHeight, b.dataset.red ? 'red' : '')})`; if (nameEl.offsetWidth) nameEl.style.backgroundImage = `url(${talkTab(nameEl.offsetWidth, nameEl.offsetHeight, o.danger ? 'namered' : 'name')})`; }; /* (8.3.1) the plate and the tabs are painted to their size */
+    const dress = () => { bx.classList.toggle('danger', !!o.danger); }; /* (9.0.0) the plate, its name plate and its replies are the owner's painted parts (css #storytalk); a threat is said on the danger board */
     const lay = () => { p.innerHTML = line.split('').map((c) => `<span class="ch">${c === ' ' ? ' ' : c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(''); return p.querySelectorAll('.ch'); };
     const type = () => { clearInterval(this.stT); i = 0; p.style.opacity = 1; buttons(); const L = lay(); this.stT = setInterval(() => { for (let n = 0; n < 2 && i < L.length; n++) L[i++].classList.add('on'); if (i >= L.length) clearInterval(this.stT); }, 22); };
     const next = () => { if (k >= lines.length - 1) { if (plain) A.onclick(); return; } k++; line = lines[k]; fading = true; p.style.transition = 'opacity 0.25s'; p.style.opacity = 0; clearTimeout(this.stN); this.stN = setTimeout(() => { fading = false; type(); }, 260); }; /* (8.3.8) the page's turn is this plate's own timer, dropped when the plate closes: two quick taps let an old plate's page land on the next speaker's plate and hide the replies, and the talk could not go on */
@@ -2095,7 +2053,7 @@ export class UI {
   levelUp(W, done) {
     let el = document.getElementById('levelup');
     if (!el) { el = document.createElement('div'); el.id = 'levelup';
-      el.style.cssText = 'position:fixed;inset:0;z-index:9300;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(4,9,11,0);transition:background 0.6s ease;font-family:"Barlow Semi Condensed",sans-serif;color:#e6dcc0;text-shadow:0 2px 12px rgba(0,0,0,0.85);touch-action:none;-webkit-user-select:none;user-select:none';
+      el.style.cssText = 'position:fixed;inset:0;z-index:9300;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(4,9,11,0);transition:background 0.6s ease;font-family:"Alegreya SC",sans-serif;color:#e6dcc0;text-shadow:0 2px 12px rgba(0,0,0,0.85);touch-action:none;-webkit-user-select:none;user-select:none';
       el.innerHTML = '<div class="lu-k" style="font-weight:500;font-size:14px;letter-spacing:0.5em;opacity:0;transition:opacity 0.6s ease">LEVEL</div>' +
         '<div class="lu-box" style="position:relative;height:84px;width:220px;overflow:hidden;margin-top:2px"><div class="lu-a" style="position:absolute;left:0;right:0;top:0;text-align:center;font-weight:600;font-size:72px;line-height:84px;transition:transform 0.7s cubic-bezier(.3,.9,.3,1),opacity 0.5s ease"></div><div class="lu-b" style="position:absolute;left:0;right:0;top:0;text-align:center;font-weight:600;font-size:72px;line-height:84px;transform:translateY(-84px);opacity:0;transition:transform 0.7s cubic-bezier(.3,.9,.3,1),opacity 0.5s ease"></div></div>' +
         '<div class="lu-bar" style="width:200px;height:4px;margin-top:6px;background:rgba(230,220,192,0.16);opacity:0;transition:opacity 0.6s ease"><div class="lu-fill" style="height:100%;width:0;background:#cfc4a2;transition:width 0.9s cubic-bezier(.4,0,.2,1)"></div></div>' +
@@ -2120,7 +2078,7 @@ export class UI {
   // easing in and out (no box); the world goes on under it and nothing waits for it
   chapterCard(num, name) {
     let el = document.getElementById('chaptercard');
-    if (!el) { el = document.createElement('div'); el.id = 'chaptercard'; el.style.cssText = 'position:fixed;left:0;right:0;top:34%;text-align:center;pointer-events:none;z-index:9200;opacity:0;transition:opacity 0.9s ease;font-family:"Barlow Semi Condensed",sans-serif;color:#e6dcc0;text-shadow:0 2px 10px rgba(0,0,0,0.8)'; el.innerHTML = '<div class="cc-n" style="font-weight:500;font-size:15px;letter-spacing:0.5em;opacity:0.8"></div><div class="cc-t" style="font-weight:600;font-size:34px;letter-spacing:0.18em;margin-top:4px"></div>'; document.body.appendChild(el); }
+    if (!el) { el = document.createElement('div'); el.id = 'chaptercard'; el.style.cssText = 'position:fixed;left:0;right:0;top:34%;text-align:center;pointer-events:none;z-index:9200;opacity:0;transition:opacity 0.9s ease;font-family:"Alegreya SC",sans-serif;color:#e6dcc0;text-shadow:0 2px 10px rgba(0,0,0,0.8)'; el.innerHTML = '<div class="cc-n" style="font-weight:500;font-size:15px;letter-spacing:0.5em;opacity:0.8"></div><div class="cc-t" style="font-weight:600;font-size:34px;letter-spacing:0.18em;margin-top:4px"></div>'; document.body.appendChild(el); }
     el.querySelector('.cc-n').textContent = num; el.querySelector('.cc-t').textContent = name.toUpperCase();
     clearTimeout(this.ccT); el.style.opacity = '0'; requestAnimationFrame(() => { el.style.opacity = '1'; }); this.ccT = setTimeout(() => { el.style.opacity = '0'; }, 3200);
   }
@@ -2132,7 +2090,7 @@ export class UI {
   areaCard(name, kicker = 'New area') {
     let el = document.getElementById('areacard');
     if (!el) { el = document.createElement('div'); el.id = 'areacard';
-      el.style.cssText = 'position:fixed;inset:0;z-index:9250;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding-top:19vh;box-sizing:border-box;background:rgba(4,9,11,0);transition:background 1s ease;font-family:"Barlow Semi Condensed",sans-serif;color:#e6dcc0;text-shadow:0 2px 12px rgba(0,0,0,0.85)';
+      el.style.cssText = 'position:fixed;inset:0;z-index:9250;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding-top:19vh;box-sizing:border-box;background:rgba(4,9,11,0);transition:background 1s ease;font-family:"Alegreya SC",sans-serif;color:#e6dcc0;text-shadow:0 2px 12px rgba(0,0,0,0.85)';
       el.innerHTML = '<div class="ac-k" style="font-weight:500;font-size:14px;letter-spacing:0.5em;text-indent:0.5em;opacity:0;transition:opacity 0.8s ease"></div>' +
         '<div class="ac-n" style="margin-top:2px;font-weight:600;font-size:46px;line-height:54px;letter-spacing:0.02em;white-space:nowrap;opacity:0;transform:translateY(6px);transition:opacity 0.9s ease,transform 1s cubic-bezier(.25,.8,.3,1)"></div>' +
         '<div class="ac-l" style="width:220px;height:2px;margin-top:8px;background:#cfc4a2;box-shadow:0 1px 6px rgba(0,0,0,0.6);transform:scaleX(0);opacity:0.85;transition:transform 1.3s cubic-bezier(.4,0,.2,1),opacity 0.8s ease"></div>';

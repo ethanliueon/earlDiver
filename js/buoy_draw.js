@@ -4,7 +4,7 @@
 // lit like the rest of the sea's things: the can is shaded across, the plate catches light along its top edge.
 import { TAU } from './util.js';
 
-const FONT = '"Barlow Semi Condensed", "Arial Narrow", sans-serif';
+const FONT = '"Alegreya SC", "Arial Narrow", sans-serif';
 
 export function drawSailBuoy(ctx, S, Sy, ppm, t, pt, surfY, floorY, yView1, night) {
   const m = ppm, x = pt.x, wy = surfY(x) * 0.9, tilt = Math.atan2(surfY(x + 0.8) - surfY(x - 0.8), 1.6) * 0.8 + Math.sin(t * 0.9 + x) * 0.05;

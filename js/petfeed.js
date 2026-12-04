@@ -81,8 +81,8 @@ export function openPetFeed(ctx) {
     const fx = at(shown); if (fx > pad) { bx.strokeStyle = '#c8a8b0'; bx.lineWidth = 5; bx.beginPath(); bx.moveTo(pad, y); bx.lineTo(fx, y); bx.stroke(); bx.strokeStyle = 'rgba(255,240,240,0.35)'; bx.lineWidth = 1.4; bx.beginPath(); bx.moveTo(pad, y - 1.2); bx.lineTo(fx, y - 1.2); bx.stroke(); }
     STEPS.forEach((v, i) => { if (!i) return; const nx2 = pad + segW * i, on = shown >= v;
       bx.fillStyle = on ? '#2a2418' : '#14160f'; bx.beginPath(); bx.arc(nx2, y, 9, 0, TAU); bx.fill(); bx.lineWidth = 1.4; bx.strokeStyle = on ? '#c8a860' : 'rgba(230,222,198,0.25)'; bx.stroke();
-      bx.font = '600 11px "Barlow Semi Condensed", sans-serif'; bx.textAlign = 'center'; bx.textBaseline = 'middle'; bx.fillStyle = on ? '#f0d488' : 'rgba(230,222,198,0.35)'; bx.fillText('★', nx2, y + 0.5);
-      bx.font = '500 10px "Barlow Semi Condensed", sans-serif'; bx.fillStyle = 'rgba(230,222,198,0.55)'; bx.fillText(String(v), nx2, y + 17); });
+      bx.font = '600 11px "Alegreya SC", sans-serif'; bx.textAlign = 'center'; bx.textBaseline = 'middle'; bx.fillStyle = on ? '#f0d488' : 'rgba(230,222,198,0.35)'; bx.fillText('★', nx2, y + 0.5);
+      bx.font = '500 10px "Alegreya SC", sans-serif'; bx.fillStyle = 'rgba(230,222,198,0.55)'; bx.fillText(String(v), nx2, y + 17); });
   }
   // the water: deep at the bottom, a little light from above, sand, two stems of weed, a few motes (painted, not boxed)
   function drawTank(t) {
@@ -146,8 +146,8 @@ export function openPetFeed(ctx) {
     gx.save(); gx.globalAlpha = dark; gx.translate(w / 2, h * 0.46);
     const gl = gx.createRadialGradient(0, 0, 0, 0, 0, base * sc * 0.9); gl.addColorStop(0, 'rgba(232,220,180,0.22)'); gl.addColorStop(1, 'rgba(232,220,180,0)'); gx.fillStyle = gl; gx.fillRect(-w, -h, w * 2, h * 2);
     gx.scale(-1, 1); const L = base * sc; gx.translate(-(B.x0 + B.w / 2) * L, -(B.y0 + B.h / 2) * L); try { drawAs(gx, sp, L, t * 1.5, 0.6, 0); } catch (e) { /* skip */ } gx.restore();
-    gx.save(); gx.globalAlpha = clamp((k - 0.45) / 0.1, 0, 1) * dark; gx.textAlign = 'center'; gx.fillStyle = '#efe8d2'; gx.font = '600 30px "Barlow Semi Condensed", sans-serif'; gx.fillText(`Level ${G.to}`, w / 2, h * 0.84);
-    gx.font = '600 24px "Barlow Semi Condensed", sans-serif'; for (let i = 0; i < MAX_LEVEL; i++) { gx.fillStyle = i < G.to ? '#f0d488' : 'rgba(230,222,198,0.22)'; gx.fillText('★', w / 2 + (i - (MAX_LEVEL - 1) / 2) * 26, h * 0.84 + 30); } gx.restore();
+    gx.save(); gx.globalAlpha = clamp((k - 0.45) / 0.1, 0, 1) * dark; gx.textAlign = 'center'; gx.fillStyle = '#efe8d2'; gx.font = '600 30px "Alegreya SC", sans-serif'; gx.fillText(`Level ${G.to}`, w / 2, h * 0.84);
+    gx.font = '600 24px "Alegreya SC", sans-serif'; for (let i = 0; i < MAX_LEVEL; i++) { gx.fillStyle = i < G.to ? '#f0d488' : 'rgba(230,222,198,0.22)'; gx.fillText('★', w / 2 + (i - (MAX_LEVEL - 1) / 2) * 26, h * 0.84 + 30); } gx.restore();
     if (G.t >= T) { growFx = null; grow.hidden = true; foot(); }
   }
   function frame(now) {

@@ -133,7 +133,7 @@ export class Chart {
     const wg = x.createLinearGradient(0, top, 0, H); wg.addColorStop(0, '#1d5670'); wg.addColorStop(0.06, '#123a50'); wg.addColorStop(0.3, '#0b2434'); wg.addColorStop(1, '#050f17');
     x.fillStyle = '#1a2a30'; x.fillRect(0, 0, W, top); x.fillStyle = wg; x.fillRect(0, top, W, H - top);
     // the zones: a faint line at each, named at the left
-    x.font = '600 13px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; x.textBaseline = 'alphabetic';
+    x.font = '600 13px "Alegreya SC", "Arial Narrow", sans-serif'; x.textBaseline = 'alphabetic';
     for (const [d, name] of ZONES) {
       if (d) { x.strokeStyle = 'rgba(160,200,210,0.13)'; x.setLineDash([3, 5]); x.beginPath(); x.moveTo(0, Y(d)); x.lineTo(W, Y(d)); x.stroke(); x.setLineDash([]); }
       x.fillStyle = 'rgba(190,220,226,0.42)'; x.fillText(`${name.toUpperCase()}${d ? '  ' + d.toLocaleString() + ' m' : ''}`, 14, Y(d) + 14);
@@ -158,14 +158,14 @@ export class Chart {
       const F = (m) => this.floorAt(m), pick = (a, b, better) => { let bx = a; for (let m = a; m <= b; m += 10) if (better(F(m), F(bx))) bx = m; return bx; };
       this.landmarks = [[4750, 'kelp forest'], [pick(mapX(2400), mapX(3900), (u, v) => u < v) + 60, 'seamount'], [mapX(3620), 'abyssal plain'], [pick(mapX(100), mapX(2150), (u, v) => u > v), 'trench']]; /* (7.8.2) in the shortened sea */
     }
-    x.save(); x.font = '600 12px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; x.textAlign = 'center'; x.letterSpacing = '1.5px';
+    x.save(); x.font = '600 12px "Alegreya SC", "Arial Narrow", sans-serif'; x.textAlign = 'center'; x.letterSpacing = '1.5px';
     for (const [mx, nm] of this.landmarks) { x.fillStyle = 'rgba(236,228,200,0.5)'; x.fillText(nm.toUpperCase(), Math.max(60, Math.min(W - 60, X(mx))), Math.min(H - 8, Y(this.floorAt(mx)) + 22)); }
     x.restore();
     // (8.11.1, owner: "just a normal placeholder, like a location icon") the travel points found: a location pin inked in
     // the chart's own hand, like the story's compass: a rust head drawn to a point, a bone ring with the hole through it,
     // a dark ink edge, half in shade, its faint shadow on the water, the place's name small above. Home's pin stands on
     // the Margaret's mast, so the boat is still seen.
-    if (this.h.sailFound) { const F = this.h.sailFound(); x.save(); x.font = '600 11px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; x.textAlign = 'center';
+    if (this.h.sailFound) { const F = this.h.sailFound(); x.save(); x.font = '600 11px "Alegreya SC", "Arial Narrow", sans-serif'; x.textAlign = 'center';
       for (const s of TRAVEL) { if (!F[s.id]) continue; travelPin(x, X(s.x), Y(0) - (s.id === 'home' ? 12 : 0), s.id === 'home' ? 'the Margaret' : s.name); }
       x.restore(); }
     // (8.7.0, owner's picture: a ring, four long points through it, four short between, a boss at the centre) where the main
@@ -200,7 +200,7 @@ export class Chart {
     x.shadowColor = 'rgba(0,0,0,0.7)'; x.shadowBlur = 4;
     x.fillStyle = col; x.beginPath(); x.moveTo(px, py); x.bezierCurveTo(px - 3, py - 5, px - 7, py - 8, px - 7, py - 12); x.arc(px, py - 12, 7, Math.PI, 0); x.bezierCurveTo(px + 7, py - 8, px + 3, py - 5, px, py); x.fill();
     x.shadowBlur = 0; x.fillStyle = 'rgba(20,16,8,0.75)'; x.beginPath(); x.arc(px, py - 12, 2.6, 0, Math.PI * 2); x.fill();
-    if (name) { x.font = '500 13px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; x.fillStyle = '#ece6d2'; x.shadowColor = '#000'; x.shadowBlur = 4; x.fillText(name, px + 10, py - 8); }
+    if (name) { x.font = '500 13px "Alegreya SC", "Arial Narrow", sans-serif'; x.fillStyle = '#ece6d2'; x.shadowColor = '#000'; x.shadowBlur = 4; x.fillText(name, px + 10, py - 8); }
     x.restore();
   }
 }

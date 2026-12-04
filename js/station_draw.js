@@ -14,7 +14,7 @@ export const STATION_COLLAR = { dx: 10.2, dy: -31.9 }; // the docking collar, ea
 
 const L = -24, R = 24, T = -(STATION_TOP + 11), B = 1.5; // the painted area, metres from the foot
 const hash = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
-const FONT = '"Barlow Semi Condensed", "Arial Narrow", sans-serif';
+const FONT = '"Alegreya SC", "Arial Narrow", sans-serif';
 let cache = null;
 
 function paint(ctx, X, Y, m) {

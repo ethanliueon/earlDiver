@@ -213,7 +213,7 @@ export class Cabin {
     ctx.fillStyle = '#0a0705'; ctx.fillRect(dx - sgW / 2 + 2 * k, sgY + 3 * k, sgW, sgH);
     ctx.fillStyle = '#1e6a3a'; ctx.beginPath(); ctx.roundRect(dx - sgW / 2, sgY, sgW, sgH, 4 * k); ctx.fill();
     ctx.strokeStyle = '#e6d8b8'; ctx.lineWidth = 1.6 * k; ctx.beginPath(); ctx.roundRect(dx - sgW / 2 + 3 * k, sgY + 3 * k, sgW - 6 * k, sgH - 6 * k, 3 * k); ctx.stroke();
-    ctx.fillStyle = '#f2e6c8'; ctx.font = `700 ${14 * k}px "Barlow Semi Condensed", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('\u2190 DECK', dx, sgY + sgH / 2 + 1); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#f2e6c8'; ctx.font = `700 ${14 * k}px "Alegreya SC", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('\u2190 DECK', dx, sgY + sgH / 2 + 1); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     this.doorSign = [dx, sgY + sgH / 2];
     // ---------- oilskins and a sou'wester on a hook by the door ----------
     const ox = X(0.165), oy = ceil + RH * 0.24;

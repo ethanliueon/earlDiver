@@ -59,7 +59,7 @@
    ===================================================================================================== */
 :root {
   --o-cream: #e6dec4; --o-cream-dim: rgba(230, 222, 196, 0.62); --o-cream-faint: rgba(230, 222, 196, 0.6); --o-ink: #26241a;
-  --o-text: "Barlow Semi Condensed", "Arial Narrow", sans-serif; --o-num: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+  --o-text: "Alegreya SC", "Arial Narrow", sans-serif; --o-num: "Alegreya SC", "Arial Narrow", sans-serif;
   --o-btn: url("../assets/ui/olive/btn-olive.png"); --o-btn-down: url("../assets/ui/olive/btn-olive-down.png");
   --o-btn1: url("../assets/ui/olive/btn-cream.png"); --o-btn1-down: url("../assets/ui/olive/btn-cream-down.png");
 }
@@ -314,7 +314,7 @@ html body #workshop button.sell-these[disabled]:not(#_a):not(#_b) { border-image
 html body #workshop button.sell-these[disabled]:not(#_a):not(#_b) span { color: var(--o-cream-dim) !important; }
 
 /* ---------- (4.27) the HUD face and the left-hand group ---------- */
-:root { --o-hud: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif; }
+:root { --o-hud: "Alegreya SC", "Arial Narrow", system-ui, sans-serif; }
 /* the quest board, the journal and the chart: three painted pictures stacked at the left, under the cash; the quest's
    next step beside the first */
 html body #quests-hud { display: grid !important; grid-template-columns: 62px auto; grid-auto-rows: 62px; column-gap: 10px; row-gap: 4px; align-items: center; top: 78px; }
@@ -348,7 +348,7 @@ body:has(#settings:not([hidden])) #quests-hud, body:has(#chart:not([hidden])) #q
 
 /* ================= (4.28) one family: Barlow. Condensed for names on panels, Semi Condensed for everything else,
    figures in the same face (tabular). No italics, no small capitals anywhere in the interface. ================= */
-:root { --o-text: "Barlow Semi Condensed", "Arial Narrow", sans-serif; --o-num: "Barlow Semi Condensed", "Arial Narrow", sans-serif; --o-title: "Barlow Semi Condensed", "Arial Narrow", sans-serif; /* (5.7.0) one family: the titles its heaviest weight */
+:root { --o-text: "Alegreya SC", "Arial Narrow", sans-serif; --o-num: "Alegreya SC", "Arial Narrow", sans-serif; --o-title: "Alegreya SC", "Arial Narrow", sans-serif; /* (5.7.0) one family: the titles its heaviest weight */
   --serif: var(--o-text); --mono: var(--o-text); --stencil: var(--o-text); --game: var(--o-text); --game-sc: var(--o-text); }
 html body { font-variant-numeric: tabular-nums; }
 html body *:not(.dv-root *):not(#dave *) { font-style: normal !important; font-variant-caps: normal !important; }
@@ -651,7 +651,7 @@ html body textarea, html body input { -webkit-user-select: text; user-select: te
 #rotate { display: none; }
 @media (orientation: portrait) and (pointer: coarse) {
   #rotate { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; background: #050b0e; color: #efe8d2; }
-  #rotate p { margin: 0; font: 700 20px "Barlow Semi Condensed", sans-serif; letter-spacing: 0.18em; text-transform: uppercase; }
+  #rotate p { margin: 0; font: 700 20px "Alegreya SC", sans-serif; letter-spacing: 0.18em; text-transform: uppercase; }
   #rotate .rt-phone { width: 54px; height: 92px; border: 4px solid #efe8d2; border-radius: 10px; position: relative; animation: rt-turn 2.4s ease-in-out infinite; }
   #rotate .rt-phone i { position: absolute; left: 50%; bottom: 6px; width: 14px; height: 3px; margin-left: -7px; border-radius: 2px; background: #efe8d2; }
 }
@@ -826,45 +826,45 @@ html body #journal .page:not(#_a) {
 html body #journal .page.left:not(#_a) { box-shadow: inset -40px 0 34px -24px rgba(70, 45, 10, 0.55), inset 0 0 46px rgba(110, 76, 30, 0.26) !important; }
 html body #journal .page.right:not(#_a) { box-shadow: inset 40px 0 34px -24px rgba(70, 45, 10, 0.5), inset 0 0 46px rgba(110, 76, 30, 0.26) !important; }
 /* page numbers, in pencil */
-html body #journal .page.left::before, html body #journal .page.right::before { position: absolute; bottom: 10px; font: 500 13px "Barlow Semi Condensed", "Arial Narrow", sans-serif; color: rgba(70, 58, 38, 0.5); pointer-events: none; }
+html body #journal .page.left::before, html body #journal .page.right::before { position: absolute; bottom: 10px; font: 500 13px "Alegreya SC", "Arial Narrow", sans-serif; color: rgba(70, 58, 38, 0.5); pointer-events: none; }
 html body #journal .page.left::before { content: '14'; left: 18px; }
 html body #journal .page.right::before { content: '15'; right: 18px; }
 /* headings and the count: the heading printed, the count pencilled in beside it */
-html body #journal #journal-count:not(#_a) { font: 500 17px "Barlow Semi Condensed", "Arial Narrow", sans-serif !important; color: rgba(60, 50, 34, 0.75) !important; transform: rotate(-1.5deg); display: inline-block; }
+html body #journal #journal-count:not(#_a) { font: 500 17px "Alegreya SC", "Arial Narrow", sans-serif !important; color: rgba(60, 50, 34, 0.75) !important; transform: rotate(-1.5deg); display: inline-block; }
 /* each animal: sketched in (its colours faded and warmed into the paper), its name and depth in handwriting, a little askew */
 html body #journal .jgrid:not(#_a) { gap: 14px 10px; }
 html body #journal .jcell:not(#_a) { background: none !important; transform: rotate(var(--rot, 0deg)); padding: 8px 4px 6px !important; overflow: visible; }
 html body #journal .jcell:not(#_a) img { filter: sepia(0.6) saturate(0.75) contrast(1.08) brightness(0.98); }
-html body #journal .jcell:not(#_a) b { font: 600 16px/1 "Barlow Semi Condensed", "Arial Narrow", sans-serif !important; color: #2e2618 !important; }
-html body #journal .jcell .jdep { font: 500 13px/1 "Barlow Semi Condensed", "Arial Narrow", sans-serif !important; color: rgba(60, 50, 34, 0.7) !important; }
+html body #journal .jcell:not(#_a) b { font: 600 16px/1 "Alegreya SC", "Arial Narrow", sans-serif !important; color: #2e2618 !important; }
+html body #journal .jcell .jdep { font: 500 13px/1 "Alegreya SC", "Arial Narrow", sans-serif !important; color: rgba(60, 50, 34, 0.7) !important; }
 html body #journal .jcell:not(#_a) > i { display: none; }
 html body #journal .jcell.on:not(#_a) { background: rgba(120, 100, 60, 0.14) !important; box-shadow: 0 0 0 2px rgba(70, 56, 30, 0.45) !important; border-radius: 40% 46% 38% 44% / 46% 40% 48% 42% !important; } /* ringed in pencil */
 /* its rarity as a small rubber stamp in the rarity's ink */
 html body #journal .jstamp { position: absolute; top: 2px; right: 0; font: 700 10px var(--o-text); letter-spacing: 0.12em; text-transform: uppercase; font-style: normal; color: var(--sc); border: 1.6px solid var(--sc); border-radius: 3px; padding: 0 4px; transform: rotate(-12deg); opacity: 0.8; mix-blend-mode: multiply; filter: brightness(0.75) saturate(1.3); }
 /* caught: a pencil tick */
-html body #journal .jtick { position: absolute; top: -2px; left: 4px; font: 700 21px/1 "Barlow Semi Condensed", "Arial Narrow", sans-serif; text-decoration: none; color: #7a3a22; transform: rotate(-8deg); }
+html body #journal .jtick { position: absolute; top: -2px; left: 4px; font: 700 21px/1 "Alegreya SC", "Arial Narrow", sans-serif; text-decoration: none; color: #7a3a22; transform: rotate(-8deg); }
 /* the empty places still to fill: a dashed outline and a question mark */
 html body #journal .jcell.blank:not(#_a) { display: flex; align-items: center; justify-content: center; min-height: 92px; border: 1.6px dashed rgba(90, 70, 40, 0.3) !important; border-radius: 6px !important; transform: none; }
-html body #journal .jcell.blank span { font: 600 27px "Barlow Semi Condensed", "Arial Narrow", sans-serif; color: rgba(90, 70, 40, 0.32); }
-html body #journal #journal-list .empty:not(#_a) { font: 500 18px/1.25 "Barlow Semi Condensed", "Arial Narrow", sans-serif !important; color: rgba(60, 50, 34, 0.75) !important; }
+html body #journal .jcell.blank span { font: 600 27px "Alegreya SC", "Arial Narrow", sans-serif; color: rgba(90, 70, 40, 0.32); }
+html body #journal #journal-list .empty:not(#_a) { font: 500 18px/1.25 "Alegreya SC", "Arial Narrow", sans-serif !important; color: rgba(60, 50, 34, 0.75) !important; }
 /* an animal's page: its picture pinned in with two strips of tape, the facts written in */
 html body #journal .jd-pic:not(#_a) { position: relative; background: #f2ebd6 !important; padding: 10px; border-radius: 1px !important; transform: rotate(-1.2deg); box-shadow: 0 2px 6px rgba(60, 40, 10, 0.3); margin: 8px 10px 4px; }
 html body #journal .jd-pic::before, html body #journal .jd-pic::after { content: ''; position: absolute; top: -9px; width: 64px; height: 20px; background: rgba(230, 220, 180, 0.72); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
 html body #journal .jd-pic::before { left: 14px; transform: rotate(-8deg); }
 html body #journal .jd-pic::after { right: 14px; transform: rotate(7deg); }
 html body #journal .jd-rows div:not(#_a) { background: none !important; border-bottom: 1px solid rgba(70, 58, 38, 0.25); border-radius: 0 !important; }
-html body #journal .jd-rows dd:not(#_a) { font: 600 17px "Barlow Semi Condensed", "Arial Narrow", sans-serif !important; color: #2e2618 !important; }
+html body #journal .jd-rows dd:not(#_a) { font: 600 17px "Alegreya SC", "Arial Narrow", sans-serif !important; color: #2e2618 !important; }
 /* the notes page: ruled paper and a pen */
-html body #journal #notes:not(#_a) { background: repeating-linear-gradient(180deg, transparent 0 29px, rgba(70, 100, 140, 0.28) 29px 30px) !important; background-attachment: local !important; line-height: 30px !important; font: 500 18px/30px "Barlow Semi Condensed", "Arial Narrow", sans-serif !important; color: #23324a !important; border: 0 !important; box-shadow: none !important; padding: 2px 4px !important; }
+html body #journal #notes:not(#_a) { background: repeating-linear-gradient(180deg, transparent 0 29px, rgba(70, 100, 140, 0.28) 29px 30px) !important; background-attachment: local !important; line-height: 30px !important; font: 500 18px/30px "Alegreya SC", "Arial Narrow", sans-serif !important; color: #23324a !important; border: 0 !important; box-shadow: none !important; padding: 2px 4px !important; }
 html body #journal #notes::placeholder { color: rgba(35, 50, 74, 0.4); }
-html body #journal #journal-notes .small:not(#_a) { font: 500 14px "Barlow Semi Condensed", "Arial Narrow", sans-serif !important; color: rgba(60, 50, 34, 0.55) !important; }
+html body #journal #journal-notes .small:not(#_a) { font: 500 14px "Alegreya SC", "Arial Narrow", sans-serif !important; color: rgba(60, 50, 34, 0.55) !important; }
 /* the tabs: paper tabs standing up from the book's top edge when the journal is open */
 body:has(#journal:not([hidden])) #booktabs:not(#_a) { top: calc(50vh - min(320px, 41vh) - 30px); gap: 4px; }
 body:has(#journal:not([hidden])) #booktabs:not(#_a) button { background: linear-gradient(180deg, #ddd0aa, #cfc096) !important; color: #3a2e1c !important; border: 0 !important; border-radius: 7px 7px 0 0 !important; box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 250, 230, 0.6) !important; padding: 6px 18px 12px !important; font: 600 15px var(--o-text) !important; }
 body:has(#journal:not([hidden])) #booktabs:not(#_a) button.on { background: linear-gradient(180deg, #ece3c8, #e2d6b4) !important; box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.35), inset 0 3px 0 #9a3a28 !important; padding-bottom: 16px !important; transform: translateY(-3px); }
 body:has(#journal:not([hidden])) #booktabs:not(#_a) button { border-image: none !important; }
 /* Found / All: two words in pencil, the one in use underlined */
-html body #journal .tabs button:not(#_a):not(#_b):not(#_c) { background: none !important; color: rgba(60, 50, 34, 0.6) !important; font: 600 18px "Barlow Semi Condensed", "Arial Narrow", sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; padding: 0 6px 2px !important; box-shadow: none !important; border: 0 !important; }
+html body #journal .tabs button:not(#_a):not(#_b):not(#_c) { background: none !important; color: rgba(60, 50, 34, 0.6) !important; font: 600 18px "Alegreya SC", "Arial Narrow", sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; padding: 0 6px 2px !important; box-shadow: none !important; border: 0 !important; }
 html body #journal .tabs button.on:not(#_a):not(#_b):not(#_c) { color: #2e2618 !important; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; padding-bottom: 2px !important; }
 html body #journal .page.left:not(#_a):not(#_b) { background-image: radial-gradient(circle at 58% 92%, rgba(110, 80, 40, 0.05) 0 30px, rgba(110, 80, 40, 0.12) 31px, rgba(110, 80, 40, 0) 34px), radial-gradient(ellipse 150px 95px at 80% 20%, rgba(140, 100, 50, 0.12), rgba(140, 100, 50, 0) 70%), radial-gradient(ellipse 190px 120px at 16% 84%, rgba(120, 90, 40, 0.10), rgba(120, 90, 40, 0) 70%), repeating-linear-gradient(0deg, rgba(80, 110, 120, 0.11) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(80, 110, 120, 0.07) 0 1px, transparent 1px 24px), linear-gradient(180deg, #ece3c8, #e0d3b0) !important; } /* a mug's ring on the left page only */
 html body #journal .jcell:not(#_a):not(#_b) { border: 0 !important; outline: 0 !important; box-shadow: none; }
@@ -896,7 +896,7 @@ html.touch body #tut-spot .ts-hole.light:not(#_a) { animation-name: ts-glow-l; }
 html.touch body #tut-spot .ts-arrow.down:not(#_a) { border-left-width: 13px; border-right-width: 13px; border-top-width: 20px; }
 html.touch body #tut-spot .ts-arrow.up:not(#_a) { border-left-width: 13px; border-right-width: 13px; border-bottom-width: 20px; }
 /* (5.7.5) a newer version is out: a small plate at the top centre, tap to load it */
-#updbar { all: unset; position: fixed; z-index: 9900; left: 50%; top: 8px; transform: translateX(-50%); padding: 6px 16px; border-radius: 4px; background: rgba(30, 36, 28, 0.94); box-shadow: 0 0 0 1px rgba(230, 222, 196, 0.5), 0 4px 14px rgba(0, 0, 0, 0.5); color: #efe8d2; font: 600 15px "Barlow Semi Condensed", sans-serif; cursor: pointer; }
+#updbar { all: unset; position: fixed; z-index: 9900; left: 50%; top: 8px; transform: translateX(-50%); padding: 6px 16px; border-radius: 4px; background: rgba(30, 36, 28, 0.94); box-shadow: 0 0 0 1px rgba(230, 222, 196, 0.5), 0 4px 14px rgba(0, 0, 0, 0.5); color: #efe8d2; font: 600 15px "Alegreya SC", sans-serif; cursor: pointer; }
 /* (5.9.0) five slots down the left of Earl (the Ability slot under the bag) */
 #inventory .eq-stage .eq-col:not(#_a):not(#_b) { grid-template-rows: none; grid-auto-rows: auto; }
 html.touch body #inventory .eq-stage .eq-col:not(#_a):not(#_b) { row-gap: 26px !important; }
@@ -998,13 +998,13 @@ html body #inventory .pd-film { position: relative; padding: 14px 10px; backgrou
   background-size: 100% 5px, 100% 5px; background-position: 0 4px, 0 calc(100% - 4px); background-repeat: no-repeat; }
 html body #inventory .pd-film .pd-frame { width: 186px; aspect-ratio: 3 / 2; overflow: hidden; box-shadow: 0 0 0 1px #000; }
 html body #inventory .pd-film .pd-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
-html body #inventory .pd-film .pd-no { position: absolute; right: 12px; bottom: -1px; font: 600 9px 'Barlow Semi Condensed', sans-serif; font-style: normal; letter-spacing: 0.1em; color: #a2793a; }
+html body #inventory .pd-film .pd-no { position: absolute; right: 12px; bottom: -1px; font: 600 9px 'Alegreya SC', sans-serif; font-style: normal; letter-spacing: 0.1em; color: #a2793a; }
 html body #inventory .pd-txt { width: 100%; text-align: center; }
-html body #inventory .pd-txt h4 { margin: 0 0 4px; font: 600 19px 'Barlow Semi Condensed', sans-serif; color: #efe8d2; }
+html body #inventory .pd-txt h4 { margin: 0 0 4px; font: 600 19px 'Alegreya SC', sans-serif; color: #efe8d2; }
 html body #inventory .pd-txt .ph-stars { position: static; justify-content: center; gap: 4px; margin: 0 0 4px; }
 html body #inventory .pd-txt .ph-stars .st { width: 24px; height: 24px; }
-html body #inventory .pd-txt .pd-grade { margin: 0 0 8px; font: 500 14px 'Barlow Semi Condensed', sans-serif; color: var(--o-cream-dim, #c8c0a8); }
-html body #inventory .pd-txt .pd-row { display: flex; justify-content: space-between; padding: 4px 2px; border-top: 1px solid rgba(255, 255, 255, 0.07); font: 500 14px 'Barlow Semi Condensed', sans-serif; color: #c8c0a8; }
+html body #inventory .pd-txt .pd-grade { margin: 0 0 8px; font: 500 14px 'Alegreya SC', sans-serif; color: var(--o-cream-dim, #c8c0a8); }
+html body #inventory .pd-txt .pd-row { display: flex; justify-content: space-between; padding: 4px 2px; border-top: 1px solid rgba(255, 255, 255, 0.07); font: 500 14px 'Alegreya SC', sans-serif; color: #c8c0a8; }
 html body #inventory .pd-txt .pd-row b { font-weight: 600; color: #efe8d2; }
 /* the roll's own frames: stars stamped larger, and a film edge round each frame */
 html body #inventory .inv-catch2 .ph-cell[data-ph] { box-shadow: 0 0 0 2px #15120d, 0 0 0 3px rgba(0, 0, 0, 0.6); }
@@ -1015,13 +1015,13 @@ html body #inventory .trap-pop .tp-box { width: min(560px, calc(100% - 32px)); d
 html body #inventory .trap-pop .tp-pic { flex: 0 0 44%; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.32); border-radius: 3px; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.05); }
 html body #inventory .trap-pop .tp-pic img { width: 100%; height: auto; display: block; }
 html body #inventory .trap-pop .tp-txt { flex: 1; display: flex; flex-direction: column; }
-html body #inventory .trap-pop .tp-txt h4 { margin: 0; font: 600 20px 'Barlow Semi Condensed', sans-serif; color: #efe8d2; }
-html body #inventory .trap-pop .tp-kind { margin: 2px 0 8px; font: 600 11px 'Barlow Semi Condensed', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #9a947e; }
-html body #inventory .trap-pop .tp-desc { margin: 0 0 8px; font: 500 14px/1.35 'Barlow Semi Condensed', sans-serif; color: #c8c0a8; }
-html body #inventory .trap-pop .tp-row { display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px solid rgba(255, 255, 255, 0.07); font: 500 14px 'Barlow Semi Condensed', sans-serif; color: #b8b09a; }
+html body #inventory .trap-pop .tp-txt h4 { margin: 0; font: 600 20px 'Alegreya SC', sans-serif; color: #efe8d2; }
+html body #inventory .trap-pop .tp-kind { margin: 2px 0 8px; font: 600 11px 'Alegreya SC', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #9a947e; }
+html body #inventory .trap-pop .tp-desc { margin: 0 0 8px; font: 500 14px/1.35 'Alegreya SC', sans-serif; color: #c8c0a8; }
+html body #inventory .trap-pop .tp-row { display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px solid rgba(255, 255, 255, 0.07); font: 500 14px 'Alegreya SC', sans-serif; color: #b8b09a; }
 html body #inventory .trap-pop .tp-row b { font-weight: 600; color: #efe8d2; }
 html body #inventory .trap-pop .lk-acts { margin-top: auto; padding-top: 10px; display: flex; align-items: center; justify-content: flex-start; gap: 10px; flex-direction: row-reverse; }
-html body #inventory .trap-pop .tp-note { font: 500 12px 'Barlow Semi Condensed', sans-serif; color: #8a846e; }
+html body #inventory .trap-pop .tp-note { font: 500 12px 'Alegreya SC', sans-serif; color: #8a846e; }
 
 /* ---------- (5.11.2) the shops: the rarity is the small word already on each card and page, in its rarity's ink (the
    stamps on the photographs are gone: they read as made-up props). The money is out of the website (the supplier
@@ -1033,7 +1033,7 @@ html body #catalog .rr.r-common { color: #66665e; } html body #catalog .rr.r-unc
 html body #catalog .rr.r-exotic { color: #66387e; } html body #catalog .rr.r-legendary { color: #85601c; }
 html body :is(#catalog, #cave-chrome) .cat-wallet { position: absolute; left: calc(12px + env(safe-area-inset-left, 0px)); top: 12px; z-index: 2; display: flex; align-items: center; gap: 6px; pointer-events: none; zoom: var(--fk, 1); }
 html body :is(#catalog, #cave-chrome) .cat-wallet canvas { position: static; inset: auto; width: 48px; height: 38px; display: block; }
-html body :is(#catalog, #cave-chrome) .cat-wallet b { font: 700 21px "Barlow Semi Condensed", "Arial Narrow", sans-serif; color: #efe8d2; text-shadow: 0 0 4px rgba(0, 0, 0, 0.85); margin-top: 1px; }
+html body :is(#catalog, #cave-chrome) .cat-wallet b { font: 700 21px "Alegreya SC", "Arial Narrow", sans-serif; color: #efe8d2; text-shadow: 0 0 4px rgba(0, 0, 0, 0.85); margin-top: 1px; }
 /* the monitor's top edge clears the money (the HUD's size: 12 + 38 points and a little air), its bottom where it was */
 html body #catalog .cat-bezel:not(#_a) { align-self: end; margin-bottom: 35px; height: min(680px, calc(100vh - 35px - 58px * var(--fk, 1))) !important; }
 
@@ -1043,7 +1043,7 @@ html body #catalog .cat-bezel:not(#_a) { align-self: end; margin-bottom: 35px; h
 html body #inventory .eq-stage .eq-slot.sq:not(#_a):not(#_b) { width: 84px !important; height: 104px !important; transform: none !important; display: flex !important; flex-direction: column; align-items: center; justify-content: flex-start; padding: 6px 4px 0 !important; }
 html body #inventory .eq-stage .eq-slot.sq:not(#_a):not(#_b) img { width: 74px !important; height: 62px !important; flex: none; object-fit: contain; }
 html body #inventory .eq-stage .eq-slot .slot-nm:not(#_a):not(#_b):not(#_c) { position: absolute !important; left: 2px !important; right: 2px !important; bottom: 7px !important; top: auto !important; display: block !important;
-  font: 600 13px var(--o-text, "Barlow Semi Condensed", sans-serif) !important; letter-spacing: 0.08em !important; text-transform: uppercase; color: #e6dfca !important; text-align: center; white-space: nowrap; overflow: hidden; }
+  font: 600 13px var(--o-text, "Alegreya SC", sans-serif) !important; letter-spacing: 0.08em !important; text-transform: uppercase; color: #e6dfca !important; text-align: center; white-space: nowrap; overflow: hidden; }
 html body #inventory .eq-stage .eq-slot.sq.empty .slot-nm:not(#_a):not(#_b):not(#_c) { color: rgba(230, 223, 202, 0.55) !important; }
 html body #inventory .eq-stage .eq-slot .glyph, html body #inventory .eq-stage .eq-slot .key, html body #inventory .eq-stage .eq-slot.sq > span { display: none !important; }
 html body #inventory .eq-stage .eq-slot.locked .lock { position: absolute; left: 50%; top: 38%; width: 26px; height: 30px; transform: translate(-50%, -50%); opacity: 0.45; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 30'%3E%3Cpath d='M7 13V9a6 6 0 0 1 12 0v4' fill='none' stroke='%23c8c4b0' stroke-width='2.6'/%3E%3Crect x='3' y='13' width='20' height='15' rx='2' fill='%23c8c4b0'/%3E%3Ccircle cx='13' cy='19.5' r='2.2' fill='%23222'/%3E%3Crect x='12' y='20' width='2' height='5' fill='%23222'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -1056,7 +1056,7 @@ html body #inventory .eq-stage .eq-col:not(#_a):not(#_b):not(#_c) { align-self: 
 html body :is(#inventory, #catalog) .boost { color: #7fae6a !important; font-weight: 600; }
 html body :is(#inventory, #catalog) .boost small { font-size: 0.85em; opacity: 0.85; font-weight: 500; }
 html body #inventory .ip-stats { display: grid; gap: 2px; margin: 6px 0 8px; }
-html body #inventory .ip-st { display: flex; justify-content: space-between; gap: 12px; font: 500 14px "Barlow Semi Condensed", sans-serif; color: rgba(230, 223, 202, 0.7); }
+html body #inventory .ip-st { display: flex; justify-content: space-between; gap: 12px; font: 500 14px "Alegreya SC", sans-serif; color: rgba(230, 223, 202, 0.7); }
 html body #inventory .ip-st b { color: #efe8d2; font-weight: 600; }
 
 /* (5.13.0) the shop's pages fade out at the foot when there is more below, and leave room to bring the last row fully up:
@@ -1070,7 +1070,7 @@ html body #inventory .inv-catch2 h4 i.over { color: #f05448 !important; font-sty
   background: radial-gradient(ellipse 85% 80% at 50% 50%, rgba(140, 10, 6, 0) 68%, rgba(150, 12, 8, calc(var(--la, 0.5) * 0.55)) 90%, rgba(110, 4, 2, var(--la, 0.5)) 100%);
   box-shadow: inset 0 0 50px 6px rgba(160, 14, 8, 0.5); }
 /* the sub's air messages over a panel: the HUD's danger red, no gold, no diamond */
-html body #overair:not(#_a) { --mc: #f05448; color: #f05448 !important; font: 600 18px/1.2 "Barlow Semi Condensed", sans-serif !important; }
+html body #overair:not(#_a) { --mc: #f05448; color: #f05448 !important; font: 600 18px/1.2 "Alegreya SC", sans-serif !important; }
 html body #overair:not(#_a)::before { display: none !important; }
 
 /* ---------- (5.14.1) the Catch page, fixed in place ---------- */
@@ -1137,15 +1137,15 @@ html body #inventory .inv-catch2 .worth-paint:not(#_a):not(#_b):not(#_c) { posit
 html body #catalog header h1 { display: flex; align-items: center; gap: 12px; }
 html body #catalog .smark { width: 30px; height: 30px; flex: none; color: #efe8d2; }
 html body #catalog:not(.th-dave):not(.th-station) header:not(#_a) { box-shadow: inset 0 -3px 0 rgba(239, 232, 210, 0.18), inset 0 -6px 0 rgba(0, 0, 0, 0.25); }
-html body #catalog.th-dave header h1:not(#_a):not(#_b) { font: 700 30px "Barlow Semi Condensed", sans-serif !important; letter-spacing: 0.06em; text-transform: uppercase; }
+html body #catalog.th-dave header h1:not(#_a):not(#_b) { font: 700 30px "Alegreya SC", sans-serif !important; letter-spacing: 0.06em; text-transform: uppercase; }
 html body #catalog.th-dave .cat-card .t { flex-wrap: wrap; }
-html body #catalog.th-dave .lot { display: block; flex-basis: 100%; font: 600 11px "Barlow Semi Condensed", sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #6a704e; margin-bottom: 1px; }
-html body #catalog.th-station header h1:not(#_a):not(#_b) { font: 600 20px "Barlow Semi Condensed", sans-serif !important; letter-spacing: 0.22em; text-transform: uppercase; }
-html body #catalog.th-station .scode { font: 500 12px "Barlow Semi Condensed", sans-serif; letter-spacing: 0.08em; color: #5e6a68; margin-left: 6px; white-space: nowrap; }
+html body #catalog.th-dave .lot { display: block; flex-basis: 100%; font: 600 11px "Alegreya SC", sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #6a704e; margin-bottom: 1px; }
+html body #catalog.th-station header h1:not(#_a):not(#_b) { font: 600 20px "Alegreya SC", sans-serif !important; letter-spacing: 0.22em; text-transform: uppercase; }
+html body #catalog.th-station .scode { font: 500 12px "Alegreya SC", sans-serif; letter-spacing: 0.08em; color: #5e6a68; margin-left: 6px; white-space: nowrap; }
 /* (5.15.3) a fish dragged off the panel to be thrown back: it fades as if already in the water, a small worn tag under it */
 .fish-ghost.letgo { opacity: 0.55; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5)) saturate(0.7) !important; transition: opacity 0.15s; }
 .ghost-tag { position: fixed; z-index: 101; transform: translateX(-50%); pointer-events: none; padding: 3px 10px 4px; border-radius: 3px;
-  background: #3a3529; color: #e6dcc0; font: 600 13px "Barlow Semi Condensed", sans-serif; letter-spacing: 0.04em; box-shadow: 0 0 0 1px rgba(16,14,10,0.9), 0 3px 6px rgba(0,0,0,0.45); }
+  background: #3a3529; color: #e6dcc0; font: 600 13px "Alegreya SC", sans-serif; letter-spacing: 0.04em; box-shadow: 0 0 0 1px rgba(16,14,10,0.9), 0 3px 6px rgba(0,0,0,0.45); }
 .ghost-tag[hidden] { display: none; }
 /* (5.15.5) the shop screens' close: a worn rust-red plate at the top right of the screen, level with the money (the
    site's own Log off closes it too). Its X is two painted strokes, not a glyph */
@@ -1155,12 +1155,12 @@ html body :is(#catalog, #cave-chrome) .cat-x::before, html body :is(#catalog, #c
 html body :is(#catalog, #cave-chrome) .cat-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
 html body :is(#catalog, #cave-chrome) .cat-x:active { transform: translateY(1px); filter: brightness(0.92); }
 /* (5.15.6) on a phone the journal's badge is the same red "!" as the bag's, on the coin's rim */
-html.touch body #quests-btn i.bang:not(#_a):not(#_b) { background: #c8402e !important; color: #fff6ea !important; border-radius: 50% !important; box-shadow: 0 0 0 2px #181a14 !important; font: 700 13px/18px "Barlow Semi Condensed", sans-serif !important; padding: 0 !important; text-align: center; }
+html.touch body #quests-btn i.bang:not(#_a):not(#_b) { background: #c8402e !important; color: #fff6ea !important; border-radius: 50% !important; box-shadow: 0 0 0 2px #181a14 !important; font: 700 13px/18px "Alegreya SC", sans-serif !important; padding: 0 !important; text-align: center; }
 /* (8.11.1) the chart's own "!" for a travel point just found: the same red badge, on the chart's rim */
-html body #hud-chart i { position: absolute; top: -2px; right: -4px; width: 20px; height: 20px; border-radius: 50%; background: #c8402e; color: #fff6ea; box-shadow: 0 0 0 2px #181a14; font: 700 13px/20px "Barlow Semi Condensed", sans-serif; font-style: normal; text-align: center; pointer-events: none; }
+html body #hud-chart i { position: absolute; top: -2px; right: -4px; width: 20px; height: 20px; border-radius: 50%; background: #c8402e; color: #fff6ea; box-shadow: 0 0 0 2px #181a14; font: 700 13px/20px "Alegreya SC", sans-serif; font-style: normal; text-align: center; pointer-events: none; }
 html body #hud-chart i[hidden] { display: none; }
 /* (5.15.7) Button size: its current choice in a small worn plate where the other rows have their switch */
-html body #settings .set-row .set-pick { flex: none; min-width: 78px; padding: 6px 12px; border-radius: 4px; background: #3a3628; color: #efe6cc; font: 700 15px "Barlow Semi Condensed", sans-serif; text-align: center; box-shadow: inset 0 1px 0 rgba(255,240,210,0.15), 0 0 0 1px rgba(14,12,8,0.85); }
+html body #settings .set-row .set-pick { flex: none; min-width: 78px; padding: 6px 12px; border-radius: 4px; background: #3a3628; color: #efe6cc; font: 700 15px "Alegreya SC", sans-serif; text-align: center; box-shadow: inset 0 1px 0 rgba(255,240,210,0.15), 0 0 0 1px rgba(14,12,8,0.85); }
 /* (5.15.7) on a phone only the journal's picture takes a tap: its button's empty margin no longer covers the menu's tab above it */
 html.touch body #quests-hud, html.touch body #quests-btn { pointer-events: none !important; }
 html.touch body #quests-btn img { pointer-events: auto !important; }
@@ -1169,7 +1169,7 @@ html body canvas#hud { transition: filter 1.4s ease; }
 /* (6.0.5) no colour filter on the HUD with the Lighthouse: it turned a faint edge shade red */
 @keyframes lhPulse { 0% { filter: saturate(1) brightness(1); } 35% { filter: saturate(1.9) brightness(1.16); } 100% { filter: saturate(1.45) brightness(1.04); } }
 /* (5.16.0) a legendary power's state on its card: "ready", or a small hourglass and the time left */
-html body .lk-sk .pw-st { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font: 600 13px "Barlow Semi Condensed", sans-serif; font-style: normal; color: #d8ccaa; }
+html body .lk-sk .pw-st { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font: 600 13px "Alegreya SC", sans-serif; font-style: normal; color: #d8ccaa; }
 html body .lk-sk .pw-st img { width: 15px; height: 15px; }
 html body .lk-sk .pw-st.pw-ready { color: #9ab884; }
 /* (5.16.0) Blessed (caught with Apex): its bronze sunburst at the card's top left */
@@ -1182,7 +1182,7 @@ html.waking #stick, html.waking #quests-hud, html.waking #journal-btn { visibili
    (ui.js caveSlab), its words cut into it and pale as bone; the wallet and the close as on every shop screen */
 html body #cave .shop-main:not(#_a):not(#_b) { background: #1a1612 var(--slab) center / cover no-repeat !important; border: 0 !important; border-radius: 14px 22px 16px 26px !important; box-shadow: 0 10px 30px rgba(0,0,0,0.7), inset 0 0 0 1px rgba(200,186,150,0.12) !important; color: #d8ccaa !important; padding: 22px 26px 18px !important; }
 html body #cave .shop-main header { border: 0 !important; background: none !important; }
-html body #cave .nameplate h2 { color: #e2d6b4 !important; font: 700 30px "Barlow Semi Condensed", sans-serif !important; letter-spacing: 0.06em; text-shadow: 0 -1px 0 rgba(0,0,0,0.9), 0 1px 0 rgba(255,240,210,0.18) !important; }
+html body #cave .nameplate h2 { color: #e2d6b4 !important; font: 700 30px "Alegreya SC", sans-serif !important; letter-spacing: 0.06em; text-shadow: 0 -1px 0 rgba(0,0,0,0.9), 0 1px 0 rgba(255,240,210,0.18) !important; }
 html body #cave .shop-sub, html body #cave .shop-note { color: rgba(216,204,170,0.75) !important; text-shadow: 0 -1px 0 rgba(0,0,0,0.8); }
 html body #cave #cave-close { display: none !important; }
 html body #cave .shop-cash span, html body #cave #cave-cash { display: none !important; }
@@ -1205,7 +1205,7 @@ html body #title :is(.t-select, #slots) .slot.tag.last:not(#_a):not(#_b):not(#_c
 html body #title .slot.tag :is(.tg-n, .info b, .info span, dt, dd, .tg-go, .tg-plus) { color: rgba(30,32,28,0.88) !important; text-shadow: 0 1px 0 rgba(255,255,255,0.45), 0 -1px 0 rgba(0,0,0,0.2) !important; }
 html body #title .slot.tag .tg-plus { display: none !important; } /* (6.0.14) a blank tag needs no plus */
 html body #title .slot.tag .tg-depth { display: none !important; } /* (6.0.14) the record is stamped in words; no bar */
-html body #title .slot.tag .tg-go:not(#_a):not(#_b) { position: static !important; margin-top: auto; align-self: flex-start; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; font: 700 21px "Barlow Semi Condensed", sans-serif !important; letter-spacing: 0.14em; text-transform: uppercase; transform: none !important; }
+html body #title .slot.tag .tg-go:not(#_a):not(#_b) { position: static !important; margin-top: auto; align-self: flex-start; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; font: 700 21px "Alegreya SC", sans-serif !important; letter-spacing: 0.14em; text-transform: uppercase; transform: none !important; }
 html body #title .slot.tag .tg-rows { gap: 8px !important; } html body #title .slot.tag .tg-rows :is(dt, dd) { white-space: nowrap; font-size: 19px !important; }
 
 /* (6.0.15) settings: the list fades out at its foot while there is more below, with a small chevron there; at the end
@@ -1255,7 +1255,7 @@ html body #chest .cr-coin { display: flex; align-items: center; gap: 10px; margi
 html body #chest.done .cr-coin { opacity: 1; }
 html body #chest .cr-coin .cr-ci { position: relative; width: 40px; height: 40px; flex: none; } html body #chest .cr-coin img { width: 40px; height: 40px; }
 /* "i Rates" beside a chest's price: a small ring with an i, and the word */
-html body .rates-i { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px; margin: 2px 0; background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important; font: 500 14px var(--o-text, "Barlow Semi Condensed"), sans-serif !important; color: inherit !important; opacity: 0.85; cursor: pointer; min-height: 0 !important; }
+html body .rates-i { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px; margin: 2px 0; background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important; font: 500 14px var(--o-text, "Alegreya SC"), sans-serif !important; color: inherit !important; opacity: 0.85; cursor: pointer; min-height: 0 !important; }
 html body .rates-i i { display: inline-grid; place-items: center; width: 17px; height: 17px; border: 1.5px solid currentColor; border-radius: 50%; font: italic 700 12px Georgia, serif; }
 /* the rates: a table on the olive plate */
 #rates { position: fixed; inset: 0; z-index: 9600; display: grid; place-items: center; background: rgba(4,6,8,0.45); }
@@ -1278,7 +1278,7 @@ html body #oldcard .oc-buy small, html body #oldcard .oc-coins { display: inline
    shadow behind them and no rule under them, only a faint soft edge; danger a muted rust, steady (no shake, no flicker) */
 html body #msgs .msg::before { display: none !important; }
 html body #msgs .msg-rule { display: none !important; }
-html body #msgs .msg .msg-t:not(#_a) { font: 600 26px/1.2 var(--o-hud, "Barlow Semi Condensed"), sans-serif !important; color: #dcd2b8 !important; opacity: 0.9; text-shadow: 0 0 10px rgba(0,0,0,0.32), 0 1px 2px rgba(0,0,0,0.25) !important; letter-spacing: 0.015em !important; }
+html body #msgs .msg .msg-t:not(#_a) { font: 600 26px/1.2 var(--o-hud, "Alegreya SC"), sans-serif !important; color: #dcd2b8 !important; opacity: 0.9; text-shadow: 0 0 10px rgba(0,0,0,0.32), 0 1px 2px rgba(0,0,0,0.25) !important; letter-spacing: 0.015em !important; }
 html body #msgs .msg-danger .msg-t:not(#_a) { color: #e0473a !important; animation: none !important; } /* (7.0.2) every critical warning one red, as the hull bar and the air line are */
 html body #msgs .msg-big .msg-t:not(#_a) { font-size: 30px !important; }
 html body #msgs .msg-small:not(#_a) { color: #dcd2b8 !important; text-shadow: 0 0 8px rgba(0,0,0,0.3) !important; opacity: 0.8; }
@@ -1288,7 +1288,7 @@ html body .cr-box:not(#_a) { background: url("../assets/ui/olive/tile.png") 0 0 
   border-image: url("../assets/ui/olive/panel.png") 60 fill / 30px stretch !important; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65) !important; border-radius: 0 !important; padding: 4px 10px 6px !important; }
 html body .cr-item:not(#_a) { margin-top: 6px !important; }
 html body .cr-acts button:not(#_a) { border: 12px solid transparent !important; border-radius: 0 !important; border-image: var(--o-btn) 28 fill / 12px stretch !important;
-  background: none !important; box-shadow: none !important; min-height: 44px; padding: 0 12px 2px !important; color: var(--o-cream, #ece4cc) !important; font: 600 15px 'Barlow Semi Condensed', sans-serif !important; }
+  background: none !important; box-shadow: none !important; min-height: 44px; padding: 0 12px 2px !important; color: var(--o-cream, #ece4cc) !important; font: 600 15px 'Alegreya SC', sans-serif !important; }
 /* (6.4.0) opening a chest: the screen dimmed, the chest in the middle (drawn on the canvas), the finds as their pictures
    over it, a find's card on the olive plate, Take at the bottom right */
 html body .chest-reveal.cx { display: block !important; background: rgba(4, 7, 7, 0.82) !important; }
@@ -1297,37 +1297,37 @@ html body .cx .cx-cv { position: absolute; inset: 0; width: 100%; height: 100%; 
 html body .cx .cx-finds { position: absolute; inset: 0; pointer-events: none; }
 html body .cx .cx-find { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; padding: 0; cursor: pointer; opacity: 0; }
 html body .cx .cx-find img { width: 96px; height: 66px; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7)); border-radius: 50%; padding: 6px; background: radial-gradient(closest-side, var(--rg, rgba(200, 196, 180, 0.32)), rgba(0, 0, 0, 0)); }
-html body .cx .cx-find span { font: 600 13px 'Barlow Semi Condensed', sans-serif; color: #efe8d2; text-shadow: 0 1px 3px #000; max-width: 120px; text-align: center; line-height: 1.1; }
+html body .cx .cx-find span { font: 600 13px 'Alegreya SC', sans-serif; color: #efe8d2; text-shadow: 0 1px 3px #000; max-width: 120px; text-align: center; line-height: 1.1; }
 html body .cx .cx-find.r-uncommon { --rg: rgba(150, 200, 150, 0.32); } html body .cx .cx-find.r-rare { --rg: rgba(140, 178, 224, 0.34); }
 html body .cx .cx-find.r-exotic { --rg: rgba(196, 156, 224, 0.36); } html body .cx .cx-find.r-legendary { --rg: rgba(232, 202, 128, 0.42); }
-html body .cx .cx-take:not(#_a) { position: absolute; right: 24px; bottom: 18px; border: 12px solid transparent !important; border-image: var(--o-btn) 28 fill / 12px stretch !important; background: none !important; min-height: 44px; padding: 0 22px 2px !important; color: #ece4cc !important; font: 600 16px 'Barlow Semi Condensed', sans-serif !important; }
+html body .cx .cx-take:not(#_a) { position: absolute; right: 24px; bottom: 18px; border: 12px solid transparent !important; border-image: var(--o-btn) 28 fill / 12px stretch !important; background: none !important; min-height: 44px; padding: 0 22px 2px !important; color: #ece4cc !important; font: 600 16px 'Alegreya SC', sans-serif !important; }
 html body .cx .cx-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(360px, 84vw); max-height: 88%; overflow-y: auto; text-align: center; color: #e6dec6;
-  background: url("../assets/ui/olive/tile.png") 0 0 / 512px 512px; border: 30px solid transparent; border-image: url("../assets/ui/olive/panel.png") 60 fill / 30px stretch; padding: 2px 8px 6px; font: 500 14px 'Barlow Semi Condensed', sans-serif; }
+  background: url("../assets/ui/olive/tile.png") 0 0 / 512px 512px; border: 30px solid transparent; border-image: url("../assets/ui/olive/panel.png") 60 fill / 30px stretch; padding: 2px 8px 6px; font: 500 14px 'Alegreya SC', sans-serif; }
 html body .cx .cx-card[hidden] { display: none; }
 html body .cx .cx-card img { width: 180px; height: 110px; object-fit: contain; }
-html body .cx .cx-card h4 { margin: 4px 0 0; font: 600 20px 'Barlow Semi Condensed', sans-serif; color: #efe8d2; }
-html body .cx .cx-card .rr { margin: 0 0 6px; font: 700 11px 'Barlow Semi Condensed', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; }
+html body .cx .cx-card h4 { margin: 4px 0 0; font: 600 20px 'Alegreya SC', sans-serif; color: #efe8d2; }
+html body .cx .cx-card .rr { margin: 0 0 6px; font: 700 11px 'Alegreya SC', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; }
 html body .cx .cx-card .rr.r-common { color: #b8bab0; } html body .cx .cx-card .rr.r-uncommon { color: #8cc08c; } html body .cx .cx-card .rr.r-rare { color: #8cb2de; } html body .cx .cx-card .rr.r-exotic { color: #bc9cd8; } html body .cx .cx-card .rr.r-legendary { color: #d8bc7c; }
 html body .cx .cx-card p { margin: 0 0 6px; } html body .cx .cx-card .cx-have { color: #b8b09a; }
 html body .cx .cx-card .cx-sks { text-align: left; font-size: 13px; color: #c8c0a8; } html body .cx .cx-card .cx-sks b { color: #efe8d2; }
-html body .cx .cx-card .cx-cardx { position: absolute; right: -14px; top: -14px; width: 32px; height: 32px; border: 0; background: none; color: #e6dec6; font: 600 22px 'Barlow Semi Condensed', sans-serif; cursor: pointer; }
+html body .cx .cx-card .cx-cardx { position: absolute; right: -14px; top: -14px; width: 32px; height: 32px; border: 0; background: none; color: #e6dec6; font: 600 22px 'Alegreya SC', sans-serif; cursor: pointer; }
 html body .cx .cx-card .cx-acts { display: flex; justify-content: center; margin-top: 6px; }
-html body .cx .cx-card .cx-acts button { border: 12px solid transparent !important; border-image: var(--o-btn) 28 fill / 12px stretch !important; background: none !important; min-height: 44px; padding: 0 14px 2px !important; color: #ece4cc !important; font: 600 15px 'Barlow Semi Condensed', sans-serif !important; }
+html body .cx .cx-card .cx-acts button { border: 12px solid transparent !important; border-image: var(--o-btn) 28 fill / 12px stretch !important; background: none !important; min-height: 44px; padding: 0 14px 2px !important; color: #ece4cc !important; font: 600 15px 'Alegreya SC', sans-serif !important; }
 /* (6.4.0) the Shop and Events: on the olive plate as every panel, the close cross top right; chests as cards in a row */
 html body .store-panel { position: fixed; inset: 0; z-index: 58; display: grid; place-items: center; background: rgba(4, 7, 7, 0.6); }
 html body .store-panel[hidden] { display: none; }
-html body .store-panel .st-plate { position: relative; width: min(760px, 92vw); max-height: 92vh; overflow: visible; color: #e6dec6; background: url("../assets/ui/olive/tile.png") 0 0 / 512px 512px; border: 30px solid transparent; border-image: url("../assets/ui/olive/panel.png") 60 fill / 30px stretch; padding: 0 6px 4px; font: 500 14px 'Barlow Semi Condensed', sans-serif; }
-html body .store-panel h2 { margin: -10px 0 8px; font: 600 22px/36px 'Barlow Semi Condensed', sans-serif; color: #efe8d2; }
-html body .store-panel .st-x { position: absolute; right: -16px; top: -18px; width: 40px; height: 40px; border: 0; background: none; color: #e6dec6; font: 600 26px 'Barlow Semi Condensed', sans-serif; cursor: pointer; }
+html body .store-panel .st-plate { position: relative; width: min(760px, 92vw); max-height: 92vh; overflow: visible; color: #e6dec6; background: url("../assets/ui/olive/tile.png") 0 0 / 512px 512px; border: 30px solid transparent; border-image: url("../assets/ui/olive/panel.png") 60 fill / 30px stretch; padding: 0 6px 4px; font: 500 14px 'Alegreya SC', sans-serif; }
+html body .store-panel h2 { margin: -10px 0 8px; font: 600 22px/36px 'Alegreya SC', sans-serif; color: #efe8d2; }
+html body .store-panel .st-x { position: absolute; right: -16px; top: -18px; width: 40px; height: 40px; border: 0; background: none; color: #e6dec6; font: 600 26px 'Alegreya SC', sans-serif; cursor: pointer; }
 html body .store-panel .st-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 html body .store-panel .st-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px 8px; background: rgba(0, 0, 0, 0.28); border-radius: 3px; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.05); text-align: center; }
 html body .store-panel .st-card.deal { box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(216, 188, 124, 0.45); }
 html body .store-panel .st-card img { width: 100%; max-width: 150px; height: 92px; object-fit: contain; }
-html body .store-panel .st-card b { font: 600 15px 'Barlow Semi Condensed', sans-serif; color: #efe8d2; line-height: 1.1; }
-html body .store-panel .st-r { font: 700 10px 'Barlow Semi Condensed', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; }
+html body .store-panel .st-card b { font: 600 15px 'Alegreya SC', sans-serif; color: #efe8d2; line-height: 1.1; }
+html body .store-panel .st-r { font: 700 10px 'Alegreya SC', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; }
 html body .store-panel .st-n { font-size: 12px; color: #a8a08a; }
-html body .store-panel .st-deal { position: absolute; top: 2px; left: 0; right: 0; font: 600 11px 'Barlow Semi Condensed', sans-serif; color: #d8bc7c; }
-html body .store-panel button[data-store], html body .store-panel button[data-ev], html body .store-panel .st-pets .st-card > button { margin-top: 4px; border: 12px solid transparent !important; border-image: var(--o-btn) 28 fill / 12px stretch !important; background: none !important; min-height: 44px; padding: 0 10px 2px !important; color: #ece4cc !important; font: 600 15px 'Barlow Semi Condensed', sans-serif !important; cursor: pointer; }
+html body .store-panel .st-deal { position: absolute; top: 2px; left: 0; right: 0; font: 600 11px 'Alegreya SC', sans-serif; color: #d8bc7c; }
+html body .store-panel button[data-store], html body .store-panel button[data-ev], html body .store-panel .st-pets .st-card > button { margin-top: 4px; border: 12px solid transparent !important; border-image: var(--o-btn) 28 fill / 12px stretch !important; background: none !important; min-height: 44px; padding: 0 10px 2px !important; color: #ece4cc !important; font: 600 15px 'Alegreya SC', sans-serif !important; cursor: pointer; }
 html body .store-panel button:disabled { opacity: 0.45; cursor: default; }
 html body .store-panel .ev-row { display: grid; grid-template-columns: repeat(6, 1fr) 1.4fr; gap: 6px; }
 html body .store-panel .ev-day { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; background: rgba(0, 0, 0, 0.28); border-radius: 3px; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6); text-align: center; }
@@ -1335,8 +1335,8 @@ html body .store-panel .ev-day.now { box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0
 html body .store-panel .ev-day.done { opacity: 0.5; }
 html body .store-panel .ev-day img { width: 100%; height: 48px; object-fit: contain; }
 html body .store-panel .ev-day.big img { height: 64px; }
-html body .store-panel .ev-cash { font: 700 26px 'Barlow Semi Condensed', sans-serif; font-style: normal; color: #b8c89a; height: 48px; line-height: 48px; }
-html body .store-panel .ev-n { font: 700 10px 'Barlow Semi Condensed', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #a8a08a; }
+html body .store-panel .ev-cash { font: 700 26px 'Alegreya SC', sans-serif; font-style: normal; color: #b8c89a; height: 48px; line-height: 48px; }
+html body .store-panel .ev-n { font: 700 10px 'Alegreya SC', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #a8a08a; }
 html body .store-panel .ev-g { font-size: 12px; color: #e6dec6; line-height: 1.1; }
 /* (7.4.12) the day's pearls under its gift: the pearl and its count, small */
 html body .store-panel .ev-p { display: inline-flex; align-items: center; gap: 3px; font: 500 12px var(--o-num); color: #d8d0b8; }
@@ -1379,7 +1379,7 @@ html body #title .slot.tag .tg-foot { margin-top: auto; display: flex; align-ite
 html body #title .slot.tag .tg-foot .tg-go:not(#_a):not(#_b) { margin-top: 0; }
 html body #title .slot.tag .tg-del:not(#_a):not(#_b):not(#_c), html.touch body #title .slot.tag .tg-del:not(#_a):not(#_b):not(#_c), html.touch body #title #slots.jiggle .slot.tag.held .tg-del:not(#_a):not(#_b):not(#_c) {
   position: static !important; opacity: 1 !important; pointer-events: auto !important; width: auto !important; height: auto !important; min-width: 0 !important; top: auto !important; right: auto !important;
-  padding: 5px 10px !important; border: 0 !important; border-image: none !important; border-radius: 6px !important; font: 600 13px 'Barlow Semi Condensed', sans-serif !important; letter-spacing: 0.06em !important; text-transform: none !important;
+  padding: 5px 10px !important; border: 0 !important; border-image: none !important; border-radius: 6px !important; font: 600 13px 'Alegreya SC', sans-serif !important; letter-spacing: 0.06em !important; text-transform: none !important;
   color: #e6dec6 !important; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5) !important; background: linear-gradient(#625a4c, #4a4338) !important; box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.16), 0 0 0 1px rgba(20, 16, 10, 0.75), 0 2px 3px rgba(0, 0, 0, 0.35) !important; }
 html body #title .slot.tag .tg-del:active { transform: translateY(1px); }
 /* (6.5.0) the quests' left page: the log at the top, the refresh (its line and its button) at the page's foot, bottom left */
@@ -1425,20 +1425,20 @@ html body #tut-spot.ts-lightswap .ts-dim { background: rgba(2, 7, 11, 0.18); }
 @keyframes gx-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 #gainfx .gx-light { position: absolute; left: 50%; top: 32%; width: 130%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--rc) 42%, transparent), transparent); opacity: 0.75; pointer-events: none; }
 #gainfx .gx-it.r-common .gx-light, #gainfx .gx-it.r-cash .gx-light { background: radial-gradient(closest-side, rgba(220, 212, 190, 0.22), transparent); }
-#gainfx .gx-it b { position: relative; z-index: 1; font: 600 19px/1.15 'Barlow Semi Condensed', sans-serif; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.7); text-align: center; }
+#gainfx .gx-it b { position: relative; z-index: 1; font: 600 19px/1.15 'Alegreya SC', sans-serif; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.7); text-align: center; }
 #gainfx .gx-it.r-cash b { color: #efe8d2 !important; }
-#gainfx .gx-it small { position: relative; z-index: 1; font: 600 15px 'Barlow Semi Condensed', sans-serif; color: #e6dec6; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95); }
+#gainfx .gx-it small { position: relative; z-index: 1; font: 600 15px 'Alegreya SC', sans-serif; color: #e6dec6; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95); }
 #gainfx .gx-sparks { position: absolute; left: 50%; top: 32%; width: 0; height: 0; pointer-events: none; z-index: 2; }
 #gainfx .gx-sparks b { position: absolute; left: 0; top: 0; width: 3px; height: 3px; border-radius: 50%; background: #f4e2b0; box-shadow: 0 0 6px 2px rgba(232, 196, 120, 0.7); opacity: 0; animation: gx-spark 2.4s linear infinite; }
 #gainfx .gx-sparks b:nth-child(1) { --sx: -70px; --sy: -40px; animation-delay: 0.7s; } #gainfx .gx-sparks b:nth-child(2) { --sx: 60px; --sy: -55px; animation-delay: 1.1s; }
 #gainfx .gx-sparks b:nth-child(3) { --sx: -40px; --sy: 30px; animation-delay: 1.5s; } #gainfx .gx-sparks b:nth-child(4) { --sx: 75px; --sy: 20px; animation-delay: 1.9s; }
 #gainfx .gx-sparks b:nth-child(5) { --sx: 10px; --sy: -70px; animation-delay: 2.3s; } #gainfx .gx-sparks b:nth-child(6) { --sx: -80px; --sy: -5px; animation-delay: 2.7s; }
 @keyframes gx-spark { 0% { opacity: 0; transform: translate(0, 0) scale(0.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(0.2); } }
-#gainfx .gx-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(360px, 84vw); max-height: 88%; overflow-y: auto; text-align: center; color: #e6dec6; padding: 12px 14px 14px; border: 22px solid transparent; border-image: url("../assets/ui/olive/panel.png") 60 fill / 22px stretch; font: 500 14px 'Barlow Semi Condensed', sans-serif; }
+#gainfx .gx-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(360px, 84vw); max-height: 88%; overflow-y: auto; text-align: center; color: #e6dec6; padding: 12px 14px 14px; border: 22px solid transparent; border-image: url("../assets/ui/olive/panel.png") 60 fill / 22px stretch; font: 500 14px 'Alegreya SC', sans-serif; }
 #gainfx .gx-card[hidden] { display: none; }
 #gainfx .gx-card img { width: 180px; height: 110px; object-fit: contain; }
-#gainfx .gx-card h4 { margin: 4px 0 0; font: 600 20px 'Barlow Semi Condensed', sans-serif; }
-#gainfx .gx-card .gx-r { margin: 0 0 6px; font: 700 11px 'Barlow Semi Condensed', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; }
+#gainfx .gx-card h4 { margin: 4px 0 0; font: 600 20px 'Alegreya SC', sans-serif; }
+#gainfx .gx-card .gx-r { margin: 0 0 6px; font: 700 11px 'Alegreya SC', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; }
 #gainfx .gx-card p { margin: 0 0 6px; }
 #gainfx .gx-card .gx-sks { text-align: center; font-size: 13px; color: #c8c0a8; } #gainfx .gx-card .gx-sks div { margin: 2px 0; } #gainfx .gx-card .gx-sks b { color: #efe8d2; }
 html body #gainfx .gx-card .gx-x:not(#_a):not(#_b):not(#_c) { position: absolute; right: 0; top: 0; width: 36px !important; height: 36px !important; border: 0 !important; border-radius: 7px !important; font-size: 0 !important; cursor: pointer;
@@ -1454,7 +1454,7 @@ html body .store-panel .ev-claim:not(:disabled) { animation: ev-claim 2.4s ease-
 @keyframes ev-claim { 0%, 100% { filter: brightness(1); transform: scale(1); } 50% { filter: brightness(1.14); transform: scale(1.03); } }
 html body .store-panel .ev-claim:disabled { filter: grayscale(0.7) brightness(0.7); cursor: default; }
 html body .store-panel .ev-foot { align-items: center; gap: 12px; }
-html body .store-panel .ev-wait:not(#_a) { padding: 0; font: 600 15px 'Barlow Semi Condensed', sans-serif; color: #c8c0a8; font-variant-numeric: tabular-nums; }
+html body .store-panel .ev-wait:not(#_a) { padding: 0; font: 600 15px 'Alegreya SC', sans-serif; color: #c8c0a8; font-variant-numeric: tabular-nums; }
 /* (6.5.0) the journal's animal in a small painted tank of its own water (journal_tank.js), not on a taped-in white photo */
 html body #journal .jd-pic.jd-tank:not(#_a):not(#_b) { background-color: #10181c !important; background-position: center !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; padding: 7% 7% 12% !important; transform: none !important; border-radius: 2px !important; box-shadow: 0 3px 8px rgba(40, 28, 10, 0.45) !important; aspect-ratio: 480 / 260; height: auto !important; }
 html body #journal .jd-pic.jd-tank::before, html body #journal .jd-pic.jd-tank::after { display: none !important; }
@@ -1489,12 +1489,12 @@ html body #inventory .inv-catch2 .inv-right.sub-away .sub-lock:not(#_a) { positi
   box-shadow: 0 0 0 1.5px rgba(230, 222, 196, 0.25), 0 4px 10px rgba(0, 0, 0, 0.5); }
 html body #inventory .inv-catch2 .tw-slot { position: relative; z-index: 4; display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
 html body #inventory .inv-catch2 .tw-slot h4 { margin: 0 6px 0 0 !important; white-space: nowrap; }
-html body #inventory .inv-catch2 .tw-opt { display: flex; align-items: center; gap: 6px; padding: 3px 8px 3px 4px; border: 0; border-radius: 5px; cursor: pointer; background: rgba(4, 8, 6, 0.55); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.5); color: #e6dec6; font: 600 13px 'Barlow Semi Condensed', sans-serif; }
+html body #inventory .inv-catch2 .tw-opt { display: flex; align-items: center; gap: 6px; padding: 3px 8px 3px 4px; border: 0; border-radius: 5px; cursor: pointer; background: rgba(4, 8, 6, 0.55); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.5); color: #e6dec6; font: 600 13px 'Alegreya SC', sans-serif; }
 html body #inventory .inv-catch2 .tw-opt img { width: 46px; height: 28px; object-fit: contain; }
 html body #inventory .inv-catch2 .tw-opt i { font-style: normal; color: #c8c0a8; }
 html body #inventory .inv-catch2 .tw-opt.on { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 0 1.5px rgba(236, 228, 204, 0.75); }
 html body #inventory .inv-catch2 .tw-opt.none { opacity: 0.5; }
-html body #inventory .inv-catch2 .tw-none { font: 500 13px 'Barlow Semi Condensed', sans-serif; color: #a8a08a; }
+html body #inventory .inv-catch2 .tw-none { font: 500 13px 'Alegreya SC', sans-serif; color: #a8a08a; }
 /* (6.5.1) item cards: the picture, name and rarity centred; what it is and its skills left-aligned, a skill to a line */
 html body #gainfx .gx-card p:not(.gx-r):not(#_a), html body .cx .cx-card p:not(.rr):not(.cx-have):not(#_a) { text-align: left; }
 html body #gainfx .gx-card .gx-sks:not(#_a), html body .cx .cx-card .cx-sks:not(#_a):not(#_b) { text-align: left; }
@@ -1515,17 +1515,17 @@ html body #inventory .inv-catch2 .inv-left > h4 .bag-n { font-style: normal; let
    meaning unfolding under a line on a tap */
 html body .icard { display: flex; flex-direction: column; align-items: stretch; text-align: left; }
 html body .icard > img { align-self: center; margin: 0 0 8px !important; }
-html body .icard > h4 { margin: 0 !important; text-align: center; font: 600 20px/1.15 'Barlow Semi Condensed', sans-serif !important; }
-html body .icard > .ic-r { margin: 2px 0 0 !important; text-align: center !important; font: 700 11px 'Barlow Semi Condensed', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; }
-html body .icard .ic-line { margin: 10px 0 0 !important; text-align: left !important; font: 500 14px/1.35 'Barlow Semi Condensed', sans-serif; color: #e6dec6; }
+html body .icard > h4 { margin: 0 !important; text-align: center; font: 600 20px/1.15 'Alegreya SC', sans-serif !important; }
+html body .icard > .ic-r { margin: 2px 0 0 !important; text-align: center !important; font: 700 11px 'Alegreya SC', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; }
+html body .icard .ic-line { margin: 10px 0 0 !important; text-align: left !important; font: 500 14px/1.35 'Alegreya SC', sans-serif; color: #e6dec6; }
 html body .icard .ic-line + .ic-line { margin-top: 4px !important; color: #b8b09a; }
 .ic-pow { margin: 12px 0 0; padding-top: 8px; border-top: 1px solid rgba(230, 222, 196, 0.18); text-align: left; }
 .ic-pow .ic-pow-h { display: flex; align-items: baseline; gap: 8px; }
-.ic-pow .ic-pow-h b { font: 700 15px 'Barlow Semi Condensed', sans-serif; }
-.ic-pow .ic-tag { font: 600 10px 'Barlow Semi Condensed', sans-serif; font-style: normal; letter-spacing: 0.12em; text-transform: uppercase; color: #a8a08a; padding: 1px 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.28); }
-.ic-pow p { margin: 3px 0 0; font: 500 13px/1.35 'Barlow Semi Condensed', sans-serif; color: #d8d0b8; }
+.ic-pow .ic-pow-h b { font: 700 15px 'Alegreya SC', sans-serif; }
+.ic-pow .ic-tag { font: 600 10px 'Alegreya SC', sans-serif; font-style: normal; letter-spacing: 0.12em; text-transform: uppercase; color: #a8a08a; padding: 1px 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.28); }
+.ic-pow p { margin: 3px 0 0; font: 500 13px/1.35 'Alegreya SC', sans-serif; color: #d8d0b8; }
 .ic-sks { list-style: none; margin: 12px 0 0; padding: 0; text-align: left; }
-.ic-sks li { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; padding: 3px 0; border-top: 1px solid rgba(230, 222, 196, 0.08); cursor: pointer; font: 500 13px 'Barlow Semi Condensed', sans-serif; color: #c8c0a8; }
+.ic-sks li { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; padding: 3px 0; border-top: 1px solid rgba(230, 222, 196, 0.08); cursor: pointer; font: 500 13px 'Alegreya SC', sans-serif; color: #c8c0a8; }
 .ic-sks li:first-child { border-top: 0; }
 .ic-sks li b { font-weight: 700; white-space: nowrap; }
 .ic-sks li em { grid-column: 1 / -1; display: none; font-style: normal; font-size: 12px; color: #a8a08a; padding: 2px 0 1px; }
@@ -1537,12 +1537,12 @@ html body .icard .ic-line + .ic-line { margin-top: 4px !important; color: #b8b09
    small plate at its corner, his words typed out, and the two choices in the plain worn buttons. Earl never speaks */
 #davetalk { position: fixed; inset: 0; z-index: 9300; display: flex; align-items: flex-end; justify-content: center; padding: 0 16px 18px; background: linear-gradient(180deg, rgba(4, 6, 6, 0) 45%, rgba(4, 6, 6, 0.45)); }
 #davetalk[hidden] { display: none; }
-#davetalk .dt-box { position: relative; width: min(620px, 92vw); padding: 16px 18px 12px; border: 22px solid transparent; border-image: url("../assets/ui/olive/panel.png") 60 fill / 22px stretch; color: #e6dec6; font: 500 17px/1.4 'Barlow Semi Condensed', sans-serif; animation: dt-in 0.25s ease-out; }
+#davetalk .dt-box { position: relative; width: min(620px, 92vw); padding: 16px 18px 12px; border: 22px solid transparent; border-image: url("../assets/ui/olive/panel.png") 60 fill / 22px stretch; color: #e6dec6; font: 500 17px/1.4 'Alegreya SC', sans-serif; animation: dt-in 0.25s ease-out; }
 @keyframes dt-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-#davetalk .dt-name { position: absolute; top: -30px; left: -6px; padding: 3px 12px; border-radius: 3px; background: rgba(20, 22, 16, 0.92); box-shadow: 0 0 0 1px rgba(230, 222, 196, 0.25); font: 700 14px 'Barlow Semi Condensed', sans-serif; letter-spacing: 0.08em; color: #efe8d2; }
+#davetalk .dt-name { position: absolute; top: -30px; left: -6px; padding: 3px 12px; border-radius: 3px; background: rgba(20, 22, 16, 0.92); box-shadow: 0 0 0 1px rgba(230, 222, 196, 0.25); font: 700 14px 'Alegreya SC', sans-serif; letter-spacing: 0.08em; color: #efe8d2; }
 #davetalk .dt-line { margin: 0; min-height: 2.8em; }
 #davetalk .dt-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
-html body #davetalk .dt-acts button { min-width: 92px; padding: 7px 16px; border: 0; border-radius: 4px; cursor: pointer; font: 600 15px 'Barlow Semi Condensed', sans-serif; color: #ece4cc; background: linear-gradient(#5e574a, #46413a); box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.16), 0 0 0 1px rgba(16, 14, 10, 0.8), 0 2px 3px rgba(0, 0, 0, 0.4); }
+html body #davetalk .dt-acts button { min-width: 92px; padding: 7px 16px; border: 0; border-radius: 4px; cursor: pointer; font: 600 15px 'Alegreya SC', sans-serif; color: #ece4cc; background: linear-gradient(#5e574a, #46413a); box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.16), 0 0 0 1px rgba(16, 14, 10, 0.8), 0 2px 3px rgba(0, 0, 0, 0.4); }
 html body #davetalk .dt-acts button:active { transform: translateY(1px); }
 /* (6.5.4) the box wider, the choices in a column at its right beside his words (no empty strip under the text) */
 html body #davetalk .dt-box { width: min(820px, 94vw) !important; display: grid; grid-template-columns: 1fr auto; column-gap: 18px; align-items: center; padding: 12px 16px 12px 18px !important; }
@@ -1567,31 +1567,31 @@ html body .cx .cx-take.tr-close:not(#_a):not(#_b):not(#_c):not(#_d) { position: 
 #revive { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(2, 3, 3, 0.72); }
 #revive[hidden] { display: none; }
 #revive .rv-box { position: relative; width: min(760px, 84vw); box-sizing: border-box; border: 26px solid transparent; border-image: url("../assets/ui/olive/panel.png") 60 fill / 26px stretch;
-  padding: 4px 26px 14px; color: #efe8d2; font: 500 18px/1.3 var(--o-text, "Barlow Semi Condensed", sans-serif); text-align: center; }
+  padding: 4px 26px 14px; color: #efe8d2; font: 500 18px/1.3 var(--o-text, "Alegreya SC", sans-serif); text-align: center; }
 #revive .rv-cause { margin: 0 0 6px; color: #c9a08e; font-size: 17px; letter-spacing: 0.04em; }
 #revive .rv-heart { display: block; width: 64px; height: 56px; margin: 0 auto 2px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); }
-#revive h4 { margin: 0 0 14px; font: 700 46px/1 var(--o-hud, "Barlow Semi Condensed", sans-serif); letter-spacing: 0.12em; text-transform: uppercase; color: #e6dcc0; }
+#revive h4 { margin: 0 0 14px; font: 700 46px/1 var(--o-hud, "Alegreya SC", sans-serif); letter-spacing: 0.12em; text-transform: uppercase; color: #e6dcc0; }
 #revive .rv-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 12px; }
 #revive .rv-fish { width: 150px; display: grid; justify-items: center; gap: 2px; padding: 8px 6px; background: rgba(8, 12, 8, 0.32); border: 1px solid rgba(230, 220, 190, 0.12); border-radius: 4px; }
 #revive .rv-fish img { width: 120px; height: 72px; object-fit: contain; }
-#revive .rv-fish b { font: 600 16px/1.15 var(--o-hud, "Barlow Semi Condensed", sans-serif); }
+#revive .rv-fish b { font: 600 16px/1.15 var(--o-hud, "Alegreya SC", sans-serif); }
 #revive .rv-fish span { color: #c9c0a6; font-size: 15px; }
 #revive .rv-more { align-self: center; color: #a9a088; font-size: 15px; }
 #revive .rv-haul { display: flex; align-items: baseline; justify-content: center; gap: 12px; margin: 0 0 16px; }
 #revive .rv-haul span { color: #a9a088; font-size: 16px; text-transform: uppercase; letter-spacing: 0.1em; }
-#revive .rv-haul b { font: 700 34px/1 var(--o-hud, "Barlow Semi Condensed", sans-serif); color: #efe8d2; }
+#revive .rv-haul b { font: 700 34px/1 var(--o-hud, "Alegreya SC", sans-serif); color: #efe8d2; }
 #revive .rv-acts { display: flex; gap: 18px; justify-content: center; align-items: stretch; }
 #revive .rv-acts button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 210px; min-height: 58px; padding: 0 18px;
-  border: 12px solid transparent; border-image: var(--o-btn) 28 fill / 12px stretch; background: none; color: #efe8d2; font: 600 21px/1 var(--o-hud, "Barlow Semi Condensed", sans-serif); cursor: pointer; }
+  border: 12px solid transparent; border-image: var(--o-btn) 28 fill / 12px stretch; background: none; color: #efe8d2; font: 600 21px/1 var(--o-hud, "Alegreya SC", sans-serif); cursor: pointer; }
 #revive .rv-acts .rv-go { flex-direction: row; gap: 10px; font-size: 23px; }
 #revive .rv-acts .rv-no { color: #c8beaa; font-size: 19px; opacity: 0.9; }
-#revive .rv-acts .rv-no small { font: 500 13px/1 var(--o-text, "Barlow Semi Condensed", sans-serif); color: #a99f88; }
+#revive .rv-acts .rv-no small { font: 500 13px/1 var(--o-text, "Alegreya SC", sans-serif); color: #a99f88; }
 #revive .rv-acts button:active { border-image-source: var(--o-btn-down, var(--o-btn)); transform: translateY(1px); }
 #revive .rv-ic { width: 22px; height: 22px; display: inline-block; opacity: 0.9; background: no-repeat center / contain; }
 #revive .rv-ic.ad { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='2' y='4' width='16' height='12' rx='2' fill='none' stroke='%23e8dcc0' stroke-width='1.8'/%3E%3Cpath d='M8 7.5v5l4.5-2.5z' fill='%23e8dcc0'/%3E%3C/svg%3E"); }
 #revive.wait .rv-acts { opacity: 0.5; pointer-events: none; }
 /* the web build's stand-in for a rewarded ad: a quiet still card, plainly a test */
-.ad-test { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: #0b0d0c; color: #cfc6ad; font: 500 16px "Barlow Semi Condensed", sans-serif; }
+.ad-test { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: #0b0d0c; color: #cfc6ad; font: 500 16px "Alegreya SC", sans-serif; }
 .ad-test .ad-box { display: grid; gap: 10px; text-align: center; }
 .ad-test b { font-size: 22px; letter-spacing: 0.1em; text-transform: uppercase; }
 .ad-test .ad-bar { display: block; width: 220px; height: 3px; background: #3a3a2e; position: relative; overflow: hidden; }
@@ -1632,14 +1632,14 @@ html body #journal .jd-pic.jd-tank img:not(#_a):not(#_b) { max-width: 58% !impor
 #creator { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(2, 4, 4, 0.7); }
 #creator[hidden] { display: none; }
 #creator .cr-box { display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: center; width: min(1180px, 92vw); box-sizing: border-box; border: 26px solid transparent;
-  border-image: url("../assets/ui/olive/panel.png") 60 fill / 26px stretch; padding: 10px 22px; color: #efe8d2; font: 500 18px/1.2 var(--o-text, "Barlow Semi Condensed", sans-serif); }
+  border-image: url("../assets/ui/olive/panel.png") 60 fill / 26px stretch; padding: 10px 22px; color: #efe8d2; font: 500 18px/1.2 var(--o-text, "Alegreya SC", sans-serif); }
 #creator .cr-port { width: min(46vh, 420px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: inset 0 0 0 4px #20241e, inset 0 6px 18px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(230, 220, 190, 0.18); background: #0c171b; }
 #creator .cr-port canvas { width: 100%; height: 100%; display: block; }
-#creator h4 { margin: 0 0 12px; font: 700 34px/1 var(--o-hud, "Barlow Semi Condensed", sans-serif); letter-spacing: 0.08em; text-transform: uppercase; color: #e6dcc0; }
+#creator h4 { margin: 0 0 12px; font: 700 34px/1 var(--o-hud, "Alegreya SC", sans-serif); letter-spacing: 0.08em; text-transform: uppercase; color: #e6dcc0; }
 #creator .cr-side { display: grid; gap: 10px; }
 #creator .cr-name, #creator .cr-row { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 12px; }
 #creator .cr-name span, #creator .cr-row > span { font: 600 15px/1 var(--o-text, sans-serif); text-transform: uppercase; letter-spacing: 0.1em; color: #b8ae94; }
-#creator .cr-name input { font: 600 22px/1 var(--o-hud, "Barlow Semi Condensed", sans-serif); color: #efe8d2; background: rgba(6, 10, 8, 0.5); border: 1px solid rgba(230, 220, 190, 0.2); border-radius: 4px; padding: 8px 12px; outline: none; }
+#creator .cr-name input { font: 600 22px/1 var(--o-hud, "Alegreya SC", sans-serif); color: #efe8d2; background: rgba(6, 10, 8, 0.5); border: 1px solid rgba(230, 220, 190, 0.2); border-radius: 4px; padding: 8px 12px; outline: none; }
 #creator .cr-name input::placeholder { color: rgba(239, 232, 210, 0.45); }
 #creator .cr-seg { display: flex; gap: 8px; }
 #creator .cr-seg button, #creator .cr-pick button, #creator .cr-foot button { min-height: 44px; border: 10px solid transparent; border-image: var(--o-btn) 28 fill / 10px stretch; background: none; color: #d8ceb6; font: 600 18px/1 var(--o-hud, sans-serif); cursor: pointer; padding: 0 12px; }
@@ -1669,33 +1669,33 @@ html body #journal .jcell img:not(#_a) { filter: drop-shadow(0 1px 1px rgba(40, 
 #sailing { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 45%, #1a2119 0%, #0c100c 70%); opacity: 0; transition: opacity 0.35s ease; pointer-events: auto; }
 #sailing[hidden] { display: none; }
 #sailing.on { opacity: 1; } #sailing.off { opacity: 0; }
-#sailing .sl-in { display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: "Barlow Semi Condensed", "Arial Narrow", sans-serif; }
+#sailing .sl-in { display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: "Alegreya SC", "Arial Narrow", sans-serif; }
 #sailing small { font-weight: 600; font-size: 13px; letter-spacing: 3px; color: rgba(206,196,166,0.6); }
 #sailing b { font-weight: 600; font-size: 30px; color: #e2d8bc; letter-spacing: 0.5px; }
 #sailing i { display: block; width: 180px; height: 2px; margin-top: 10px; background: rgba(206,196,166,0.15); overflow: hidden; }
 #sailing i s { display: block; height: 100%; width: 0; background: rgba(206,196,166,0.6); transition: width 1.4s linear 0.25s; }
 #sailing.on i s { width: 100%; }
-#chart .ce-why { margin-top: 6px; font: 500 12px "Barlow Semi Condensed", "Arial Narrow", sans-serif; color: rgba(214,206,182,0.7); }
+#chart .ce-why { margin-top: 6px; font: 500 12px "Alegreya SC", "Arial Narrow", sans-serif; color: rgba(214,206,182,0.7); }
 #chart .ce-btns button:disabled { filter: grayscale(1) brightness(0.7); cursor: default; }
 /* (6.9.0) a Log step's reward: the item itself, its name in its rarity's ink; money as on the board */
 html body #quests .qs-pay .qs-gift { display: flex; flex-direction: column; align-items: center; gap: 1px; }
 html body #quests .qs-pay .qs-gift img { width: 74px; height: 44px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(40, 28, 10, 0.35)); }
-html body #quests .qs-pay .qs-gift em { font: 600 13px "Barlow Semi Condensed", "Arial Narrow", sans-serif; font-style: normal; white-space: nowrap; }
+html body #quests .qs-pay .qs-gift em { font: 600 13px "Alegreya SC", "Arial Narrow", sans-serif; font-style: normal; white-space: nowrap; }
 /* (6.9.0) the shop's Test tab (web build only): plain olive-steel rows */
 html body #store .st-tabs { display: flex; gap: 6px; justify-content: center; margin: 0 0 10px; }
-html body #store .st-tabs button { font: 600 16px "Barlow Semi Condensed", "Arial Narrow", sans-serif; padding: 5px 18px; border-radius: 4px; border: 1px solid rgba(214,206,182,0.25); background: rgba(40,42,34,0.8); color: rgba(226,218,196,0.7); }
+html body #store .st-tabs button { font: 600 16px "Alegreya SC", "Arial Narrow", sans-serif; padding: 5px 18px; border-radius: 4px; border: 1px solid rgba(214,206,182,0.25); background: rgba(40,42,34,0.8); color: rgba(226,218,196,0.7); }
 html body #store .st-tabs button.on { background: rgba(92,90,70,0.9); color: #eee6cc; }
 html body #store .tt-rows { display: flex; flex-direction: column; gap: 8px; max-height: 62vh; overflow-y: auto; padding: 0 4px; }
 html body #store .tt-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-html body #store .tt-row b { width: 78px; font: 600 14px "Barlow Semi Condensed", "Arial Narrow", sans-serif; color: rgba(226,218,196,0.75); }
-html body #store .tt-row button, html body #store .tt-row select { font: 500 13px "Barlow Semi Condensed", "Arial Narrow", sans-serif; padding: 4px 9px; border-radius: 3px; border: 1px solid rgba(214,206,182,0.22); background: rgba(66,64,52,0.9); color: #e6dec4; }
+html body #store .tt-row b { width: 78px; font: 600 14px "Alegreya SC", "Arial Narrow", sans-serif; color: rgba(226,218,196,0.75); }
+html body #store .tt-row button, html body #store .tt-row select { font: 500 13px "Alegreya SC", "Arial Narrow", sans-serif; padding: 4px 9px; border-radius: 3px; border: 1px solid rgba(214,206,182,0.22); background: rgba(66,64,52,0.9); color: #e6dec4; }
 html body #store .tt-row select { max-width: 260px; }
 /* (6.9.1) the chart's marker and buoy plates: worn buttons sized for the small plate */
 html body #chart .ce-btns button:not(#_a) { min-height: 38px; font-size: 15px !important; }
 html body #chart .ch-chip .ch-go { color: var(--o-cream-dim, #c9c0a4) !important; }
 /* (6.9.1) a newly met animal in the journal: a small New tag on top, a red game badge, quiet */
 html body #journal .jcell { position: relative; }
-html body #journal .jcell .jnew:not(#_a):not(#_b) { display: inline-block; width: auto; height: auto; z-index: 2; position: absolute; top: 2px; right: 4px; left: auto; bottom: auto; opacity: 1; padding: 1px 6px 2px; border-radius: 3px; font: 700 11px/1.1 "Barlow Semi Condensed", "Arial Narrow", sans-serif; font-style: normal; letter-spacing: 0.04em; color: #f2ead6; background: #9a3a28; box-shadow: 0 1px 2px rgba(40, 20, 10, 0.45); transform: rotate(var(--rot, 0deg)); }
+html body #journal .jcell .jnew:not(#_a):not(#_b) { display: inline-block; width: auto; height: auto; z-index: 2; position: absolute; top: 2px; right: 4px; left: auto; bottom: auto; opacity: 1; padding: 1px 6px 2px; border-radius: 3px; font: 700 11px/1.1 "Alegreya SC", "Arial Narrow", sans-serif; font-style: normal; letter-spacing: 0.04em; color: #f2ead6; background: #9a3a28; box-shadow: 0 1px 2px rgba(40, 20, 10, 0.45); transform: rotate(var(--rot, 0deg)); }
 /* (6.9.4) one close cross on screen at a time: while an item's card is open over the inventory, the panel's own cross waits */
 html body #inventory:has(.item-pop) .inv-close:not(#_a):not(#_b):not(#_c) { visibility: hidden !important; }
 /* (7.0.0) the name as a game's, not a website's: painted in worn bone on a riveted, weathered steel plate (its paint
@@ -1738,7 +1738,7 @@ html body .shop .shop-cash:not(#_a) span { font-size: 13px !important; letter-sp
 html body .shop .shop-cash:not(#_a) b.counter { font-size: 22px !important; line-height: 1.1 !important; padding: 5px 12px 4px !important; min-width: 96px; text-align: center; }
 /* (7.0.0) Dave's box: his name painted plain above his words (no box round it), the words given room clear of him, and
    his arm along the top edge from his shoulder, behind his head */
-html body #davetalk .dt-name:not(#_a):not(#_b) { left: 184px !important; top: 14px !important; padding: 0 !important; background: none !important; box-shadow: none !important; border: 0 !important; font: 700 15px "Barlow Semi Condensed", "Arial Narrow", sans-serif !important; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(214, 204, 176, 0.75) !important; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
+html body #davetalk .dt-name:not(#_a):not(#_b) { left: 184px !important; top: 14px !important; padding: 0 !important; background: none !important; box-shadow: none !important; border: 0 !important; font: 700 15px "Alegreya SC", "Arial Narrow", sans-serif !important; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(214, 204, 176, 0.75) !important; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
 html body #davetalk .dt-line:not(#_a) { padding-left: 40px !important; }
 html body #davetalk .dt-face:not(#_a):not(#_b) { position: relative; z-index: 3; }
 html body #davetalk .dt-arm:not(#_a) { left: 96px; top: -30px; width: 170px; height: 57px; z-index: 2; }
@@ -1762,14 +1762,14 @@ html body #loading .porthole::before { content: none !important; }
 html body #loading .porthole canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 html body #loading .porthole .g-needle { transform: rotate(var(--deg, 225deg)); transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.3, 1); animation: g-tremble 0.6s ease-in-out infinite alternate; }
 @keyframes g-tremble { from { translate: 0 0; rotate: -0.6deg; } to { translate: 0 0; rotate: 0.6deg; } }
-html body #loading > span:not(#_a) { font: 600 17px "Barlow Semi Condensed", sans-serif !important; font-style: normal !important; color: #d8cfb4 !important; letter-spacing: 0.24em; text-transform: uppercase; }
+html body #loading > span:not(#_a) { font: 600 17px "Alegreya SC", sans-serif !important; font-style: normal !important; color: #d8cfb4 !important; letter-spacing: 0.24em; text-transform: uppercase; }
 html body #loading > span::after { content: none !important; }
 /* (7.0.8) Dave's words on one painted plate (dave_art.js): the plate and its porthole with Dave in it are the picture;
    his name larger above his line, the line and the choices to the right of the porthole */
 html body #davetalk .dt-box.painted:not(#_a):not(#_b) { display: block !important; width: min(820px, 96vw) !important; aspect-ratio: 1640 / 360; padding: 0 !important; border: 0 !important; border-image: none !important; background: var(--dt-plate) center / 100% 100% no-repeat !important; box-shadow: none !important; }
 html body #davetalk .dt-box.painted .dt-face, html body #davetalk .dt-box.painted .dt-arm { display: none !important; }
-html body #davetalk .dt-box.painted .dt-name:not(#_a):not(#_b):not(#_c) { position: absolute !important; left: var(--dt-left) !important; top: 18% !important; font: 700 clamp(18px, 5vh, 24px) "Barlow Semi Condensed", sans-serif !important; letter-spacing: 0.22em !important; color: #e0d6b8 !important; text-transform: uppercase; }
-html body #davetalk .dt-box.painted .dt-line:not(#_a):not(#_b) { position: absolute; left: var(--dt-left); right: 20%; top: 36%; padding: 0 !important; margin: 0; font: 500 clamp(15px, 4.4vh, 19px)/1.35 "Barlow Semi Condensed", sans-serif; color: #ece4cc; }
+html body #davetalk .dt-box.painted .dt-name:not(#_a):not(#_b):not(#_c) { position: absolute !important; left: var(--dt-left) !important; top: 18% !important; font: 700 clamp(18px, 5vh, 24px) "Alegreya SC", sans-serif !important; letter-spacing: 0.22em !important; color: #e0d6b8 !important; text-transform: uppercase; }
+html body #davetalk .dt-box.painted .dt-line:not(#_a):not(#_b) { position: absolute; left: var(--dt-left); right: 20%; top: 36%; padding: 0 !important; margin: 0; font: 500 clamp(15px, 4.4vh, 19px)/1.35 "Alegreya SC", sans-serif; color: #ece4cc; }
 html body #davetalk .dt-box.painted .dt-acts:not(#_a) { position: absolute; right: 4%; top: 50%; transform: translateY(-50%); margin: 0 !important; }
 /* (7.0.9) the card taller: Dave above the box, the words on the box below his head */
 html body #davetalk .dt-box.painted:not(#_a):not(#_b):not(#_c) { aspect-ratio: 1640 / 600; width: min(760px, 94vw) !important; }
@@ -1786,7 +1786,7 @@ html body #davetalk .dt-box.painted .dt-name:not(#_a):not(#_b):not(#_c):not(#_d)
 html body #davetalk .dt-box.painted .dt-line:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) { top: calc(var(--dt-top) + 12%); font-size: clamp(12px, 3.5vh, 15px); line-height: 1.25; right: 22%; }
 html body #davetalk .dt-box.painted .dt-acts button:not(#_a):not(#_b) { min-width: 0 !important; padding: 5px 12px !important; font-size: 13px !important; }
 /* (7.1.0) one New tag across the game: the journal's small red badge, Barlow in bone (the locker and the board too) */
-html body :is(#inventory .lk-tile i.new, #quests .qs-new):not(#_a):not(#_b) { background: #9a3a28 !important; color: #f2ead6 !important; box-shadow: 0 1px 2px rgba(40, 20, 10, 0.45) !important; font: 700 10px/1.2 "Barlow Semi Condensed", "Arial Narrow", sans-serif !important; letter-spacing: 0.04em !important; text-transform: none !important; padding: 1px 5px 1px !important; border-radius: 3px !important; font-style: normal !important; }
+html body :is(#inventory .lk-tile i.new, #quests .qs-new):not(#_a):not(#_b) { background: #9a3a28 !important; color: #f2ead6 !important; box-shadow: 0 1px 2px rgba(40, 20, 10, 0.45) !important; font: 700 10px/1.2 "Alegreya SC", "Arial Narrow", sans-serif !important; letter-spacing: 0.04em !important; text-transform: none !important; padding: 1px 5px 1px !important; border-radius: 3px !important; font-style: normal !important; }
 /* (7.1.0) the tutorial's pointer is an arrow, not a bare triangle: a shaft and a head, bone with a dark edge, pointing down
    its line (tutspot.js turns it toward what to press) */
 html body #tut-spot .ts-arrow.aim:not(#_a):not(#_b) { width: 26px !important; height: 44px !important; border: 0 !important;
@@ -1810,16 +1810,16 @@ html body #davetalk .dt-box.painted .dt-line.long:not(#_a):not(#_b):not(#_c):not
 #creator .cr-side:not(#_a) { position: relative; gap: 8px; align-content: center; padding: 4px 0; }
 #creator .cr-side .cr-skip:not(#_a) { position: absolute; top: -6px; right: 0; min-height: 34px; padding: 0 12px !important; font-size: 14px !important; border: 8px solid transparent; border-image: var(--o-btn) 28 fill / 8px stretch; background: none; color: #d8ceb6; opacity: 0.85; }
 #creator .cr-name:not(#_a) { display: grid; grid-template-columns: 1fr; gap: 4px; margin-right: 96px; }
-#creator .cr-name span:not(#_a) { font: 700 13px/1 "Barlow Semi Condensed", sans-serif; letter-spacing: 0.22em; color: #b8ae94; }
+#creator .cr-name span:not(#_a) { font: 700 13px/1 "Alegreya SC", sans-serif; letter-spacing: 0.22em; color: #b8ae94; }
 #creator .cr-name input:not(#_a) { font-size: 26px; padding: 6px 12px; }
 #creator .cr-grp { display: grid; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(230, 220, 190, 0.14); }
-#creator .cr-grp h5 { margin: 0; font: 700 12px/1 "Barlow Semi Condensed", sans-serif; letter-spacing: 0.24em; text-transform: uppercase; color: #9e957c; }
+#creator .cr-grp h5 { margin: 0; font: 700 12px/1 "Alegreya SC", sans-serif; letter-spacing: 0.24em; text-transform: uppercase; color: #9e957c; }
 #creator .cr-line { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 10px; }
-#creator .cr-line > span { font: 600 14px/1 "Barlow Semi Condensed", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #b8ae94; }
+#creator .cr-line > span { font: 600 14px/1 "Alegreya SC", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #b8ae94; }
 #creator .cr-pick:not(#_a) { grid-template-columns: 44px 1fr 44px; }
 #creator .cr-pick button:not(#_a), #creator .cr-seg button:not(#_a) { min-height: 38px; }
 #creator .cr-tabs { display: flex; gap: 6px; }
-#creator .cr-tabs button { flex: 1; min-height: 32px; border: 8px solid transparent; border-image: var(--o-btn) 28 fill / 8px stretch; background: none; color: #b8ae94; font: 600 15px/1 "Barlow Semi Condensed", sans-serif; opacity: 0.75; }
+#creator .cr-tabs button { flex: 1; min-height: 32px; border: 8px solid transparent; border-image: var(--o-btn) 28 fill / 8px stretch; background: none; color: #b8ae94; font: 600 15px/1 "Alegreya SC", sans-serif; opacity: 0.75; }
 #creator .cr-tabs button.on { opacity: 1; color: #f4ecd4; border-image-source: var(--o-btn1, var(--o-btn)); color: #2a241a; }
 #creator .cr-tabs button[hidden] { display: none; }
 #creator .cr-tab { display: grid; gap: 8px; min-height: 76px; align-content: start; }
@@ -1827,7 +1827,7 @@ html body #davetalk .dt-box.painted .dt-line.long:not(#_a):not(#_b):not(#_c):not
 #creator .cr-tab .cr-skins.cr-sm { padding-left: 80px; }
 #creator .cr-skins.cr-sm button:not(#_a) { width: 26px; height: 26px; }
 #creator .cr-skins:not(.cr-sm) button:not(#_a) { width: 30px; height: 30px; }
-#creator .cr-side .cr-go:not(#_a) { min-height: 46px; margin-top: 4px; border: 10px solid transparent; border-image: var(--o-btn1, var(--o-btn)) 28 fill / 10px stretch; background: none; font: 700 22px/1 "Barlow Semi Condensed", sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #2a241a; }
+#creator .cr-side .cr-go:not(#_a) { min-height: 46px; margin-top: 4px; border: 10px solid transparent; border-image: var(--o-btn1, var(--o-btn)) 28 fill / 10px stretch; background: none; font: 700 22px/1 "Alegreya SC", sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #2a241a; }
 /* (7.1.9) his words fill the box beside him, the name and line together in the middle of its height; one button
    at a time (Continue, then Shop), or Shop and Not now on a later visit */
 html body #davetalk .dt-box.painted .dt-name:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) { top: calc(var(--dt-top) + (100% - var(--dt-top)) * 0.5 - 2.1em) !important; }
@@ -1850,7 +1850,7 @@ html.touch body:has(#msgs .msg.in) #tut-spot .ts-line:not(#_a):not(#_b):not(#_c)
 html body #title .t-plate h1 span:not(#_a):not(#_b):not(#_c):not(#_d) { margin-top: calc(min(86vw, 820px) * -0.035) !important; } /* (7.4.0, owner) a little lower again: it sat too close */
 
 /* (7.2.8) the name plate: the name stamped in, "Enter name" when empty, a pencil at its end; the game's own keyboard */
-#creator .cr-field { position: relative; display: flex; align-items: center; min-height: 40px; padding: 0 44px 0 12px; background: rgba(12, 16, 12, 0.55); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(230, 220, 190, 0.12); border-radius: 3px; cursor: text; font: 600 26px/1 "Barlow Semi Condensed", sans-serif; color: #e8dfc4; letter-spacing: 0.02em; }
+#creator .cr-field { position: relative; display: flex; align-items: center; min-height: 40px; padding: 0 44px 0 12px; background: rgba(12, 16, 12, 0.55); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(230, 220, 190, 0.12); border-radius: 3px; cursor: text; font: 600 26px/1 "Alegreya SC", sans-serif; color: #e8dfc4; letter-spacing: 0.02em; }
 #creator .cr-field.typing { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(230, 220, 190, 0.35); }
 #creator .cr-field .cr-ph { display: none; font-style: normal; color: rgba(214, 206, 180, 0.38); }
 #creator .cr-field.empty .cr-ph { display: inline; }
@@ -1870,7 +1870,7 @@ html body #title .t-plate h1 span:not(#_a):not(#_b):not(#_c):not(#_d) { margin-t
 #creator .cr-kb[hidden] { display: none; }
 @keyframes cr-kb-in { from { transform: translate(-50%, 100%); } to { transform: translate(-50%, 0); } }
 #creator .cr-kb .kr { display: flex; justify-content: center; gap: 5px; }
-#creator .cr-kb button { flex: 0 1 62px; min-width: 0; height: clamp(36px, 10.5vh, 44px); padding: 0; border: 7px solid transparent; border-image: var(--o-btn) 28 fill / 7px stretch; background: none; color: #e6dcc0; font: 600 20px/1 "Barlow Semi Condensed", sans-serif; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; }
+#creator .cr-kb button { flex: 0 1 62px; min-width: 0; height: clamp(36px, 10.5vh, 44px); padding: 0; border: 7px solid transparent; border-image: var(--o-btn) 28 fill / 7px stretch; background: none; color: #e6dcc0; font: 600 20px/1 "Alegreya SC", sans-serif; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; }
 #creator .cr-kb button svg { width: 20px; height: 20px; }
 #creator .cr-kb button.wide { flex-basis: 92px; font-size: 16px; letter-spacing: 0.04em; }
 #creator .cr-kb button.space { flex: 0 1 360px; font-size: 15px; letter-spacing: 0.2em; color: #b8ae94; }
@@ -1878,7 +1878,7 @@ html body #title .t-plate h1 span:not(#_a):not(#_b):not(#_c):not(#_d) { margin-t
 #creator .cr-kb button.caps { box-shadow: inset 0 -3px 0 rgba(42, 36, 26, 0.6); }
 #creator .cr-kb button.down { border-image-source: var(--o-btn-down, var(--o-btn)); transform: translateY(1px); filter: brightness(1.15); }
 #creator .cr-kb .gap { flex: 0 1 62px; }
-#creator .cr-name .cr-field .cr-txt span:not(#_a):not(#_b) { font: 600 26px/1 "Barlow Semi Condensed", sans-serif; letter-spacing: 0.02em; text-transform: none; color: #e8dfc4; }
+#creator .cr-name .cr-field .cr-txt span:not(#_a):not(#_b) { font: 600 26px/1 "Alegreya SC", sans-serif; letter-spacing: 0.02em; text-transform: none; color: #e8dfc4; }
 /* (7.2.8) a panel's close cross is always on top of the panel's own contents: the bag's body lay over its cross on a
    phone, so a tap on the cross landed on the body and the bag would not close */
 html body .set-close:not(#_a), html body .inv-close:not(#_a) { z-index: 20 !important; }
@@ -1927,7 +1927,7 @@ html body #ts-slider::-moz-range-thumb { width: 20px; height: 20px; border: 0; b
 html body #trapset .ts-read { background: none !important; box-shadow: none !important; padding: 0 !important; min-width: 0 !important; display: flex; flex-direction: column; align-items: center; }
 html body #trapset .ts-read canvas { position: static !important; inset: auto !important; width: 118px !important; height: 55px !important; display: block; z-index: auto !important; opacity: 1 !important; pointer-events: none; }
 html body #trapset .ts-read span { color: rgba(214, 204, 178, 0.55) !important; text-shadow: none !important; margin-top: 3px; }
-html body #trapset .ts-info { font: 13px var(--o-text, "Barlow Semi Condensed"), sans-serif !important; color: rgba(214, 204, 178, 0.7) !important; text-align: center; }
+html body #trapset .ts-info { font: 13px var(--o-text, "Alegreya SC"), sans-serif !important; color: rgba(214, 204, 178, 0.7) !important; text-align: center; }
 /* (7.3.0, owner) a pop-up's name is centred over it, not set at the top left like a web page's; the close cross stays
    in the top right corner */
 html body #trapset header { position: relative; }
@@ -2020,20 +2020,20 @@ html body #inventory .item-pop:not(#_a):not(#_b) { z-index: 80 !important; }
 /* (7.4.0, owner) the pet picker's words larger and set out like the other cards: the title on the close cross's line,
    the rule under it, the animals' names and sizes readable */
 html body #inventory .pet-pick .ip-box:not(#_a):not(#_b) { max-width: 600px; padding: 20px 24px 22px !important; }
-html body #inventory .pet-pick .ip-box h4:not(#_a):not(#_b) { font: 600 22px/1.1 'Barlow Semi Condensed', sans-serif !important; color: #efe8d2 !important; margin: 2px 44px 6px 0 !important; letter-spacing: 0.01em; text-transform: none !important; }
-html body #inventory .pet-pick .pp-note:not(#_a):not(#_b) { font: 500 15px 'Barlow Semi Condensed', sans-serif !important; opacity: 0.72; margin: 0 0 14px !important; }
+html body #inventory .pet-pick .ip-box h4:not(#_a):not(#_b) { font: 600 22px/1.1 'Alegreya SC', sans-serif !important; color: #efe8d2 !important; margin: 2px 44px 6px 0 !important; letter-spacing: 0.01em; text-transform: none !important; }
+html body #inventory .pet-pick .pp-note:not(#_a):not(#_b) { font: 500 15px 'Alegreya SC', sans-serif !important; opacity: 0.72; margin: 0 0 14px !important; }
 html body #inventory .pet-pick .pp-grid:not(#_a) { gap: 10px; }
 html body #inventory .pet-pick .pp-fish:not(#_a) { padding: 10px 8px 8px; gap: 4px; }
 html body #inventory .pet-pick .pp-fish img:not(#_a) { height: 62px; }
-html body #inventory .pet-pick .pp-fish b:not(#_a) { font: 600 16px/1.15 'Barlow Semi Condensed', sans-serif; text-align: center; }
-html body #inventory .pet-pick .pp-fish small:not(#_a) { font: 500 14px 'Barlow Semi Condensed', sans-serif; }
-html body #inventory .pet-pick .pp-none:not(#_a) { font: 500 16px 'Barlow Semi Condensed', sans-serif; opacity: 0.75; grid-column: 1 / -1; text-align: center; padding: 18px 0; }
+html body #inventory .pet-pick .pp-fish b:not(#_a) { font: 600 16px/1.15 'Alegreya SC', sans-serif; text-align: center; }
+html body #inventory .pet-pick .pp-fish small:not(#_a) { font: 500 14px 'Alegreya SC', sans-serif; }
+html body #inventory .pet-pick .pp-none:not(#_a) { font: 500 16px 'Alegreya SC', sans-serif; opacity: 0.75; grid-column: 1 / -1; text-align: center; padding: 18px 0; }
 
 /* (7.4.1, owner) every pop-up's close cross a little bigger (36 to 42 pt): easier to hit on a phone */
 html body :is(:is(#settings, #inventory) .set-close, #journal-close, #workshop-close, #cave-close, #trapset-close, .ip-close, .oc-close, .qp-close, .qs-close, .ch-close, .rt-x, .st-x, .cx-cardx, .dv-close):not(#_a):not(#_b):not(#_c):not(#_d) { width: 42px !important; height: 42px !important; }
 /* the chest's odds on its locker card: a row a rarity, its chance at the right, in the card's own lettering */
 html body #inventory .ch-odds { margin: 10px 0 2px; display: grid; gap: 3px; }
-html body #inventory .ch-odds div { display: flex; justify-content: space-between; align-items: center; font: 500 15px 'Barlow Semi Condensed', sans-serif; color: rgba(230, 223, 202, 0.78); padding: 2px 0; border-bottom: 1px solid rgba(239, 232, 214, 0.06); }
+html body #inventory .ch-odds div { display: flex; justify-content: space-between; align-items: center; font: 500 15px 'Alegreya SC', sans-serif; color: rgba(230, 223, 202, 0.78); padding: 2px 0; border-bottom: 1px solid rgba(239, 232, 214, 0.06); }
 html body #inventory .ch-odds div:last-child { border-bottom: 0; }
 html body #inventory .ch-odds b { font-weight: 600; color: #efe8d2; }
 html body #inventory .ch-odds .gc { width: 16px; height: 16px; vertical-align: -3px; margin-right: 5px; }
@@ -2054,10 +2054,10 @@ html body #inventory .ip-col.more.at-end:not(#_a):not(#_b)::after { opacity: 0; 
 
 /* ---------- (7.4.14, owner) pets: the shop by tier, a locked kind a dark outline; the pets he owns ---------- */
 html body .store-panel .st-petshop { position: relative; }
-html body .store-panel .st-petshop .pet-have { position: absolute; top: 6px; right: 74px; /* (7.5.1, owner) level with the tabs, clear of the cards */ display: flex; align-items: center; gap: 5px; font: 600 17px 'Barlow Semi Condensed', sans-serif; color: #efe8d2; }
+html body .store-panel .st-petshop .pet-have { position: absolute; top: 6px; right: 74px; /* (7.5.1, owner) level with the tabs, clear of the cards */ display: flex; align-items: center; gap: 5px; font: 600 17px 'Alegreya SC', sans-serif; color: #efe8d2; }
 html body .store-panel .st-petshop .pet-have img { width: 18px; height: 18px; }
 html body .store-panel .pet-scroll { max-height: min(62vh, 300px); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; -webkit-overflow-scrolling: touch; }
-html body .store-panel .pet-tier { display: flex; align-items: center; gap: 10px; margin: 10px 2px 6px; font: 600 16px 'Barlow Semi Condensed', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; text-align: left; }
+html body .store-panel .pet-tier { display: flex; align-items: center; gap: 10px; margin: 10px 2px 6px; font: 600 16px 'Alegreya SC', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; text-align: left; }
 html body .store-panel .pet-tier:first-child { margin-top: 0; }
 html body .store-panel .pet-tier span { display: inline-flex; align-items: center; gap: 4px; color: #d8d0b8; font-weight: 500; letter-spacing: 0; text-transform: none; }
 html body .store-panel .pet-tier span img { width: 14px; height: 14px; }
@@ -2073,19 +2073,19 @@ html body .pet-stars i { font-style: normal; color: rgba(230, 222, 198, 0.22); }
 html body .pet-stars i.on { color: #e8c878; text-shadow: 0 0 4px rgba(232, 200, 120, 0.45); }
 /* the pet slot's "!": the same red badge as the journal's, on the slot's corner */
 html body #inventory .eq-slot.petg { position: relative; }
-html body #inventory .eq-slot.petg .badge-x { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: #c8402e; color: #fff6ea; font: 700 13px/20px 'Barlow Semi Condensed', sans-serif; font-style: normal; text-align: center; box-shadow: 0 0 0 2px #181a14; z-index: 2; pointer-events: none; }
+html body #inventory .eq-slot.petg .badge-x { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: #c8402e; color: #fff6ea; font: 700 13px/20px 'Alegreya SC', sans-serif; font-style: normal; text-align: center; box-shadow: 0 0 0 2px #181a14; z-index: 2; pointer-events: none; }
 html body #inventory .pet-pick .pp-grid:not(#_a) { grid-template-columns: repeat(4, 1fr); max-height: min(46vh, 250px); }
 html body #inventory .pet-pick .pp-pet { position: relative; display: grid; justify-items: center; gap: 3px; padding: 9px 6px 8px; border-radius: 4px; background: rgba(0, 0, 0, 0.32); border: 0; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6); color: #e6dfca; cursor: pointer; }
 html body #inventory .pet-pick .pp-pet img { width: 100%; height: 56px; object-fit: contain; }
-html body #inventory .pet-pick .pp-pet b { font: 600 15px/1.1 'Barlow Semi Condensed', sans-serif; text-align: center; }
-html body #inventory .pet-pick .pp-pet small { display: inline-flex; align-items: center; gap: 3px; font: 500 13px 'Barlow Semi Condensed', sans-serif; opacity: 0.75; }
+html body #inventory .pet-pick .pp-pet b { font: 600 15px/1.1 'Alegreya SC', sans-serif; text-align: center; }
+html body #inventory .pet-pick .pp-pet small { display: inline-flex; align-items: center; gap: 3px; font: 500 13px 'Alegreya SC', sans-serif; opacity: 0.75; }
 html body #inventory .pet-pick .pp-pet small img { width: 12px; height: 12px; }
 html body #inventory .pet-pick .pp-pet.out { background: rgba(60, 70, 40, 0.45); }
 html body #inventory .pet-pick .pp-pet.out img { filter: drop-shadow(0 0 6px rgba(232, 220, 180, 0.35)); }
-html body #inventory .pet-pick .pp-tick { position: absolute; top: 4px; right: 7px; font: 700 16px 'Barlow Semi Condensed', sans-serif; font-style: normal; color: #b8d48a; }
+html body #inventory .pet-pick .pp-tick { position: absolute; top: 4px; right: 7px; font: 700 16px 'Alegreya SC', sans-serif; font-style: normal; color: #b8d48a; }
 html body #inventory .pet-pick .pp-foot { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin-top: 12px; }
-html body #inventory .pet-pick .pp-foot span { font: 500 14px 'Barlow Semi Condensed', sans-serif; opacity: 0.7; }
-html body #inventory .pet-pick .pp-foot button { border: 12px solid transparent !important; border-image: var(--o-btn) 28 fill / 12px stretch !important; background: none !important; padding: 0 14px !important; min-width: 96px; font: 600 16px 'Barlow Semi Condensed', sans-serif; color: #efe8d2; }
+html body #inventory .pet-pick .pp-foot span { font: 500 14px 'Alegreya SC', sans-serif; opacity: 0.7; }
+html body #inventory .pet-pick .pp-foot button { border: 12px solid transparent !important; border-image: var(--o-btn) 28 fill / 12px stretch !important; background: none !important; padding: 0 14px !important; min-width: 96px; font: 600 16px 'Alegreya SC', sans-serif; color: #efe8d2; }
 html body #inventory .pet-pick .pp-foot button:disabled { opacity: 0.42; }
 /* mythical: its name and its frame in the deep's red */
 html body .r-mythical .slot-nm, html body .rbadge.r-mythical { --rc: #e0583c; }
@@ -2093,31 +2093,31 @@ html body .r-mythical .slot-nm, html body .rbadge.r-mythical { --rc: #e0583c; }
 /* ---------- (7.4.14, owner) the pet's aquarium: its tank, the tray of what was brought up, the meter along the bottom ---------- */
 #petfeed { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(2, 6, 9, 0.62); touch-action: none; }
 #petfeed .pf-plate { position: relative; width: min(96vw, 860px); height: min(94vh, 380px); display: grid; grid-template-rows: auto 1fr auto; gap: 6px; padding: 0 4px 0; color: #e6dec6; background: url("../assets/ui/olive/tile.png") 0 0 / 512px 512px; border: 22px solid transparent; border-image: url("../assets/ui/olive/panel.png") 60 fill / 22px stretch; box-sizing: border-box; }
-#petfeed h2 { margin: 0; text-align: center; font: 600 22px 'Barlow Semi Condensed', sans-serif; color: #efe8d2; letter-spacing: 0.01em; }
+#petfeed h2 { margin: 0; text-align: center; font: 600 22px 'Alegreya SC', sans-serif; color: #efe8d2; letter-spacing: 0.01em; }
 html body #petfeed .pf-x:not(#_a):not(#_b):not(#_c):not(#_d) { position: absolute; right: -8px; top: -12px; z-index: 3; }
 #petfeed .pf-body { display: grid; grid-template-columns: 1fr 150px; gap: 10px; min-height: 0; }
 #petfeed .pf-tank { position: relative; min-height: 0; border-radius: 6px; overflow: hidden; box-shadow: inset 0 0 0 3px #1a1c12, inset 0 0 0 5px rgba(200, 190, 150, 0.12), 0 2px 6px rgba(0, 0, 0, 0.5); }
 #petfeed .pf-can, #petfeed .pf-fx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } #petfeed .pf-fx { pointer-events: none; }
-#petfeed .pf-hint { position: absolute; left: 0; right: 0; top: 8px; margin: 0; text-align: center; font: 500 14px 'Barlow Semi Condensed', sans-serif; color: rgba(236, 228, 206, 0.72); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); pointer-events: none; }
+#petfeed .pf-hint { position: absolute; left: 0; right: 0; top: 8px; margin: 0; text-align: center; font: 500 14px 'Alegreya SC', sans-serif; color: rgba(236, 228, 206, 0.72); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); pointer-events: none; }
 #petfeed .pf-tray { display: flex; flex-direction: column; min-height: 0; }
-#petfeed .pf-tray h4 { margin: 0 0 6px; font: 600 13px 'Barlow Semi Condensed', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #b8b094; text-align: center; }
+#petfeed .pf-tray h4 { margin: 0 0 6px; font: 600 13px 'Alegreya SC', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #b8b094; text-align: center; }
 #petfeed .pf-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
 #petfeed .pf-fish { display: grid; grid-template-columns: 54px 1fr; grid-template-rows: auto auto; column-gap: 6px; align-items: center; padding: 5px 6px; border: 0; border-radius: 4px; background: rgba(0, 0, 0, 0.32); box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6); text-align: left; touch-action: none; cursor: grab; }
 #petfeed .pf-fish img { grid-row: 1 / 3; width: 54px; height: 34px; object-fit: contain; pointer-events: none; }
-#petfeed .pf-fish b { font: 600 13px/1.05 'Barlow Semi Condensed', sans-serif; }
-#petfeed .pf-fish small { font: 600 12px 'Barlow Semi Condensed', sans-serif; color: #d8a8b4; }
+#petfeed .pf-fish b { font: 600 13px/1.05 'Alegreya SC', sans-serif; }
+#petfeed .pf-fish small { font: 600 12px 'Alegreya SC', sans-serif; color: #d8a8b4; }
 #petfeed .pf-fish.off { opacity: 0.4; cursor: default; }
-#petfeed .pf-none { font: 500 13px 'Barlow Semi Condensed', sans-serif; color: rgba(230, 222, 198, 0.5); text-align: center; }
+#petfeed .pf-none { font: 500 13px 'Alegreya SC', sans-serif; color: rgba(230, 222, 198, 0.5); text-align: center; }
 #petfeed .pf-foot { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 14px; }
 #petfeed .pf-meter { position: relative; height: 40px; }
 #petfeed .pf-bar { position: absolute; inset: 0; width: 100%; height: 100%; }
-#petfeed .pf-pts { position: absolute; left: 10px; top: -6px; font: 500 12px 'Barlow Semi Condensed', sans-serif; color: rgba(236, 228, 206, 0.7); }
-#petfeed .pf-size { display: flex; align-items: center; gap: 4px; font: 600 13px 'Barlow Semi Condensed', sans-serif; color: #b8b094; text-transform: uppercase; letter-spacing: 0.06em; }
-#petfeed .pf-size button { width: 30px; height: 30px; border: 0; border-radius: 4px; background: #3c3a2a; color: #efe8d2; font: 600 20px/1 'Barlow Semi Condensed', sans-serif; box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.15), 0 1px 0 #14120c; }
+#petfeed .pf-pts { position: absolute; left: 10px; top: -6px; font: 500 12px 'Alegreya SC', sans-serif; color: rgba(236, 228, 206, 0.7); }
+#petfeed .pf-size { display: flex; align-items: center; gap: 4px; font: 600 13px 'Alegreya SC', sans-serif; color: #b8b094; text-transform: uppercase; letter-spacing: 0.06em; }
+#petfeed .pf-size button { width: 30px; height: 30px; border: 0; border-radius: 4px; background: #3c3a2a; color: #efe8d2; font: 600 20px/1 'Alegreya SC', sans-serif; box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.15), 0 1px 0 #14120c; }
 #petfeed .pf-size button:disabled { opacity: 0.35; }
 #petfeed .pf-szv { display: inline-flex; gap: 1px; font-size: 14px; letter-spacing: 0; }
 #petfeed .pf-szv i { font-style: normal; color: rgba(230, 222, 198, 0.2); } #petfeed .pf-szv i.can { color: rgba(232, 200, 120, 0.45); } #petfeed .pf-szv i.on { color: #e8c878; }
-#petfeed .pf-top { display: inline-flex; align-items: center; gap: 4px; border: 12px solid transparent; border-image: var(--o-btn) 28 fill / 12px stretch; background: none; padding: 0 10px; font: 600 15px 'Barlow Semi Condensed', sans-serif; color: #efe8d2; white-space: nowrap; }
+#petfeed .pf-top { display: inline-flex; align-items: center; gap: 4px; border: 12px solid transparent; border-image: var(--o-btn) 28 fill / 12px stretch; background: none; padding: 0 10px; font: 600 15px 'Alegreya SC', sans-serif; color: #efe8d2; white-space: nowrap; }
 #petfeed .pf-top img { width: 15px; height: 15px; }
 #petfeed .pf-top:disabled { opacity: 0.42; }
 #petfeed .pf-grow { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none; }
@@ -2147,9 +2147,9 @@ html body .store-panel .st-card.r-mythical, html body #inventory .pet-pick .pp-p
 #gainfx .gx-embers b:nth-child(9) { --sx: -80px; --sy: -10px; animation-delay: 1.3s; } #gainfx .gx-embers b:nth-child(10) { --sx: 85px; --sy: -20px; animation-delay: 1.7s; }
 /* (7.4.16) the pet shop's two kinds: Pets and Exclusive, a pair of small plates under the tabs */
 html body .store-panel .pet-cats { display: flex; justify-content: center; gap: 6px; margin: 4px 0 6px; }
-html body .store-panel .pet-cats button { border: 0; border-radius: 3px; padding: 4px 14px; background: rgba(0, 0, 0, 0.28); color: #b8b094; font: 600 14px 'Barlow Semi Condensed', sans-serif; letter-spacing: 0.04em; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6); }
+html body .store-panel .pet-cats button { border: 0; border-radius: 3px; padding: 4px 14px; background: rgba(0, 0, 0, 0.28); color: #b8b094; font: 600 14px 'Alegreya SC', sans-serif; letter-spacing: 0.04em; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6); }
 html body .store-panel .pet-cats button.on { color: #efe8d2; background: rgba(60, 66, 44, 0.7); box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.12), 0 1px 0 rgba(0, 0, 0, 0.5); }
-html body .store-panel .pet-note { margin: 0 2px 4px; font: 500 14px 'Barlow Semi Condensed', sans-serif; color: rgba(230, 222, 198, 0.7); text-align: left; }
+html body .store-panel .pet-note { margin: 0 2px 4px; font: 500 14px 'Alegreya SC', sans-serif; color: rgba(230, 222, 198, 0.7); text-align: left; }
 html body .store-panel .st-pets .pet-card .pet-tierline { display: inline-flex; align-items: center; gap: 3px; text-transform: none; letter-spacing: 0; font-size: 13px !important; }
 html body .store-panel .st-pets .pet-card .pet-tierline img { width: 12px; height: 12px; }
 /* (7.4.24, owner) a mythical find's embers: slivers of ash, not dots */
@@ -2159,7 +2159,7 @@ html body .store-panel .st-pets .pet-card .pet-tierline img { width: 12px; heigh
 html body .store-panel .st-plate.st-shopplate:not(#_a) { height: 318px; max-height: 92vh; box-sizing: border-box; display: flex; flex-direction: column; }
 html body .store-panel .st-shopplate > .st-row, html body .store-panel .st-shopplate > .pet-scroll:not(#_a), html body .store-panel .st-shopplate > .tt-rows:not(#_a) { flex: 1 1 auto; min-height: 0; max-height: none; }
 html body .store-panel .st-shopplate > .st-tabs { flex: 0 0 auto; }
-html body .store-panel .st-shopplate .pet-have:not(#_a) { position: absolute; top: 6px; right: 74px; /* (7.5.1, owner) level with the tabs, clear of the cards */ display: flex; align-items: center; gap: 5px; font: 600 17px 'Barlow Semi Condensed', sans-serif; color: #efe8d2; }
+html body .store-panel .st-shopplate .pet-have:not(#_a) { position: absolute; top: 6px; right: 74px; /* (7.5.1, owner) level with the tabs, clear of the cards */ display: flex; align-items: center; gap: 5px; font: 600 17px 'Alegreya SC', sans-serif; color: #efe8d2; }
 html body .store-panel .st-shopplate .pet-have img { width: 18px; height: 18px; }
 html body .store-panel .st-shopplate .pet-scroll .pet-tier:first-child { margin-top: 0; }
 /* (7.4.26, owner) no rubber stamps on a sale (the SOLD and PAID stamps read as clip art): the receipt ends as a till's does,
@@ -2204,7 +2204,7 @@ html body #inventory .sp-apex { display: inline-block; width: 17px; height: 17px
 html body #store .st-tabs:not(#_a) { gap: 4px; }
 html body #store .st-tabs button:not(#_a) { padding: 5px 11px; font-size: 15px; }
 html body .store-panel .st-shopplate .pet-have:not(#_a):not(#_b) { left: 26px; right: auto; }
-html body .store-panel button[data-shelf], html body .store-panel button[data-coins], html body .store-panel button[data-pack], html body .store-panel button.sh-restock { margin-top: 4px; border: 12px solid transparent !important; border-image: var(--o-btn) 28 fill / 12px stretch !important; background: none !important; min-height: 44px; padding: 0 10px 2px !important; color: #ece4cc !important; font: 600 15px 'Barlow Semi Condensed', sans-serif !important; cursor: pointer; }
+html body .store-panel button[data-shelf], html body .store-panel button[data-coins], html body .store-panel button[data-pack], html body .store-panel button.sh-restock { margin-top: 4px; border: 12px solid transparent !important; border-image: var(--o-btn) 28 fill / 12px stretch !important; background: none !important; min-height: 44px; padding: 0 10px 2px !important; color: #ece4cc !important; font: 600 15px 'Alegreya SC', sans-serif !important; cursor: pointer; }
 html body .store-panel button[data-shelf]:disabled, html body .store-panel button[data-coins]:disabled, html body .store-panel button.sh-restock:disabled { opacity: 0.5; }
 html body .store-panel .st-shelf .st-row:not(#_a) { grid-template-columns: repeat(4, 1fr); }
 html body .store-panel .sh-rest .sh-stack { position: relative; width: 120px; height: 78px; }
@@ -2215,16 +2215,16 @@ html body .store-panel .sh-rest .sh-stack img:nth-child(3) { left: 52px; transfo
 html body .store-panel .sh-rest b { color: #efe8d2; }
 html body .store-panel .st-packs .st-row:not(#_a) { grid-template-columns: repeat(2, minmax(0, 220px)); justify-content: center; }
 html body .store-panel .sh-card img:not(.st-pearl) { height: 78px; }
-html body .store-panel .sh-card small { font: 600 11px 'Barlow Semi Condensed', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
-html body .store-panel .sh-card .sh-line { font: 400 12px/1.25 'Barlow Semi Condensed', sans-serif; color: rgba(226, 220, 200, 0.72); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 2px 2px 0; }
+html body .store-panel .sh-card small { font: 600 11px 'Alegreya SC', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
+html body .store-panel .sh-card .sh-line { font: 400 12px/1.25 'Alegreya SC', sans-serif; color: rgba(226, 220, 200, 0.72); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 2px 2px 0; }
 html body .store-panel .sh-card.sold img:not(.st-pearl) { opacity: 0.4; }
 html body .store-panel .sh-foot { display: flex; justify-content: center; margin-top: 8px; }
-html body .store-panel .co-card small, html body .store-panel .pk-card small { font: 600 11px 'Barlow Semi Condensed', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(226, 220, 200, 0.6); }
+html body .store-panel .co-card small, html body .store-panel .pk-card small { font: 600 11px 'Alegreya SC', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(226, 220, 200, 0.6); }
 html body .store-panel .pk-pile { position: relative; width: 150px; height: 92px; }
 html body .store-panel .pk-pile img.st-pearl:not(#_a) { position: absolute; width: 30px; height: 30px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.55)); }
 html body .store-panel .pk-card b { font-size: 18px !important; }
 /* (7.6.3, owner) a scroll's charges on its card: the count, a notch for each (lit bone when loaded), then Load / Load full */
-html body #inventory .lk-acts .ld-row { flex-basis: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 8px; font: 600 13px 'Barlow Semi Condensed', sans-serif; color: rgba(226, 220, 200, 0.75); margin-bottom: 2px; }
+html body #inventory .lk-acts .ld-row { flex-basis: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 8px; font: 600 13px 'Alegreya SC', sans-serif; color: rgba(226, 220, 200, 0.75); margin-bottom: 2px; }
 html body #inventory .lk-acts .ld-notches { display: inline-flex; gap: 3px; }
 html body #inventory .lk-acts .ld-notches i { width: 5px; height: 12px; border-radius: 2px; background: rgba(0, 0, 0, 0.45); box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6); }
 html body #inventory .lk-acts .ld-notches i.on { background: linear-gradient(180deg, #efe6c8, #b8a880); box-shadow: 0 0 4px rgba(236, 224, 190, 0.35); }
@@ -2234,13 +2234,13 @@ html body #inventory .sp-apex.sp-curse { background-image: var(--curse); } /* (7
 /* (7.6.7, owner) the scroll card: charges inside the card under its description; one action bar, one row, centred */
 html body #inventory .ip-col:has(.ld-box) .ip-stats:empty { display: none; }
 html body #inventory .ip-col .ld-box { margin-top: 10px; padding: 9px 10px 10px; background: rgba(0, 0, 0, 0.22); border-radius: 4px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.04); display: grid; gap: 8px; }
-html body #inventory .ip-col .ld-head { display: flex; justify-content: space-between; align-items: baseline; font: 600 12px 'Barlow Semi Condensed', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(226, 220, 200, 0.7); }
+html body #inventory .ip-col .ld-head { display: flex; justify-content: space-between; align-items: baseline; font: 600 12px 'Alegreya SC', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(226, 220, 200, 0.7); }
 html body #inventory .ip-col .ld-head b { font-size: 15px; letter-spacing: 0.02em; color: #e8e0c8; }
 html body #inventory .ip-col .ld-notches { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
 html body #inventory .ip-col .ld-notches i { height: 14px; border-radius: 2px; background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(20, 22, 16, 0.5)); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.05); }
 html body #inventory .ip-col .ld-notches i.on { background: linear-gradient(180deg, #f2e8c8, #c8b484 55%, #8e7c54); box-shadow: inset 0 -1px 1px rgba(60, 44, 20, 0.6), 0 0 5px rgba(236, 224, 190, 0.35); }
 html body #inventory .ip-col .ld-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-html body #inventory .ip-col .ld-btns button { font: 600 13px 'Barlow Semi Condensed', sans-serif; padding: 6px 4px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+html body #inventory .ip-col .ld-btns button { font: 600 13px 'Alegreya SC', sans-serif; padding: 6px 4px; display: flex; align-items: center; justify-content: center; gap: 4px; }
 html body #inventory .ip-col .ld-btns button.ld-off { opacity: 0.5; filter: saturate(0.4); }
 html body #inventory .ip-col .ld-pad { display: inline-block; width: 11px; height: 13px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 30'%3E%3Cpath d='M7 13V9a6 6 0 0 1 12 0v4' fill='none' stroke='%23c8c4b0' stroke-width='2.6'/%3E%3Crect x='3' y='13' width='20' height='15' rx='2' fill='%23c8c4b0'/%3E%3Ccircle cx='13' cy='19.5' r='2.2' fill='%23222'/%3E%3Crect x='12' y='20' width='2' height='5' fill='%23222'/%3E%3C/svg%3E") center / contain no-repeat; opacity: 0.9; }
 html body #inventory .item-pop .lk-acts { display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 10px; }
@@ -2288,7 +2288,7 @@ html body #workshop #shop-body { overflow-x: hidden !important; touch-action: pa
 html body #workshop .yd-refit { box-sizing: border-box; max-width: 100%; }
 html body #workshop .yd-refits { grid-template-columns: repeat(3, minmax(0, 1fr)); } @media (max-width: 1000px) { html body #workshop .yd-refits { grid-template-columns: minmax(0, 1fr); } }
 /* (7.6.30) the wait for the next charge, quiet beside the count */
-html body #inventory .ip-col .ld-head .ld-next { margin-left: auto; margin-right: 10px; font: 500 12px 'Barlow Semi Condensed', sans-serif; letter-spacing: 0.02em; text-transform: none; color: rgba(226, 220, 200, 0.55); }
+html body #inventory .ip-col .ld-head .ld-next { margin-left: auto; margin-right: 10px; font: 500 12px 'Alegreya SC', sans-serif; letter-spacing: 0.02em; text-transform: none; color: rgba(226, 220, 200, 0.55); }
 /* (7.6.38, owner) the Quests page's Log / Achievements tabs, and an achievement's five stars */
 html body #quests .qs-sw { display: flex; gap: 6px; margin: 0 0 10px; }
 html body #quests .qs-sw button { position: relative; border: 0; border-radius: 3px; padding: 5px 14px; background: rgba(60, 48, 30, 0.12); color: #6a5a40; font: 600 15px var(--o-text, sans-serif); letter-spacing: 0.03em; }
@@ -2414,8 +2414,8 @@ html body #inventory .scene-pick .sc-card.on:not(#_a) { box-shadow: inset 0 2px 
 html body #inventory .scene-pick .sc-card.locked img { filter: saturate(0.6) brightness(0.8); }
 html body #inventory .item-pop.scene-pick:not(#_a):not(#_b) { z-index: 80 !important; }
 html body #inventory .scene-pick .ip-box:not(#_a):not(#_b) { padding: 20px 24px 22px !important; }
-html body #inventory .scene-pick .ip-box h4:not(#_a):not(#_b) { font: 600 22px/1.1 'Barlow Semi Condensed', sans-serif !important; color: #efe8d2 !important; margin: 2px 44px 6px 0 !important; }
-html body #inventory .scene-pick .pp-note:not(#_a):not(#_b) { display: flex; align-items: center; gap: 4px; font: 500 15px 'Barlow Semi Condensed', sans-serif !important; opacity: 0.72; margin: 0 0 14px !important; }
+html body #inventory .scene-pick .ip-box h4:not(#_a):not(#_b) { font: 600 22px/1.1 'Alegreya SC', sans-serif !important; color: #efe8d2 !important; margin: 2px 44px 6px 0 !important; }
+html body #inventory .scene-pick .pp-note:not(#_a):not(#_b) { display: flex; align-items: center; gap: 4px; font: 500 15px 'Alegreya SC', sans-serif !important; opacity: 0.72; margin: 0 0 14px !important; }
 html body #inventory .scene-pick .pp-note .st-pearl { width: 16px; height: 16px; }
 
 /* (7.6.74, owner; 7.6.75 hung from the top) the shop's tabs come down from the top edge of the pop-up, bolted to it at
@@ -2423,7 +2423,7 @@ html body #inventory .scene-pick .pp-note .st-pearl { width: 16px; height: 16px;
    plate darkened a little, pressed in); the open one hangs lower, lighter, its name in bone */
 html body #store .st-tabs:not(#_a):not(#_b) { gap: 4px; align-items: flex-start; margin: -24px 0 12px; padding: 0 6px; border: 0; box-shadow: none; position: relative; z-index: 2; }
 html body #store .st-tabs button:not(#_a):not(#_b) { position: relative; display: flex; align-items: center; gap: 6px; padding: 9px 13px 6px 9px; margin: 0; border: 0; border-radius: 0 0 9px 9px;
-  background: rgba(0, 0, 0, 0.28); color: #cfc7ad; font: 600 15px "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+  background: rgba(0, 0, 0, 0.28); color: #cfc7ad; font: 600 15px "Alegreya SC", "Arial Narrow", sans-serif;
   box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.05); filter: none; transform: none; transition: padding 0.12s, background 0.12s; }
 html body #store .st-tabs button:not(#_a):not(#_b)::before, html body #store .st-tabs button:not(#_a):not(#_b)::after { content: ''; position: absolute; top: 3px; width: 4px; height: 4px; border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #c9c0a2, #4a4634 70%); box-shadow: 0 1px 0 rgba(0,0,0,0.6); }
@@ -2468,8 +2468,8 @@ html body #title .t-gear:not(#_a):not(#_b):not(#_c) { right: 44px !important; to
 /* (7.7.2, owner) a revive with too few pearls: a small card over it, No thanks / Get more; the pearl shop opens above the revive */
 #revive .rv-short { position: absolute; inset: -26px; display: grid; place-items: center; background: rgba(2, 3, 3, 0.6); z-index: 3; }
 #revive .rv-sbox { width: min(420px, 80vw); box-sizing: border-box; border: 22px solid transparent; border-image: url("../assets/ui/olive/panel.png") 60 fill / 22px stretch; text-align: center; color: #e6dcc0; }
-#revive .rv-sbox h5 { margin: 0 0 8px; font: 600 22px var(--o-text, "Barlow Semi Condensed", sans-serif); color: #efe6cc; }
-#revive .rv-sbox p { margin: 0 0 14px; font: 500 16px var(--o-text, "Barlow Semi Condensed", sans-serif); color: #cfc5ab; }
+#revive .rv-sbox h5 { margin: 0 0 8px; font: 600 22px var(--o-text, "Alegreya SC", sans-serif); color: #efe6cc; }
+#revive .rv-sbox p { margin: 0 0 14px; font: 500 16px var(--o-text, "Alegreya SC", sans-serif); color: #cfc5ab; }
 #revive .rv-sbox p .rv-pearl { width: 16px; height: 16px; vertical-align: -3px; margin: 0 2px; }
 #revive .rv-sacts { display: flex; gap: 12px; justify-content: center; }
 #revive .rv-sacts button { min-width: 130px; }
@@ -2482,10 +2482,10 @@ html body .store-panel .pk-card img.pk-pic { width: 200px; height: 130px; object
 html body #pause .pf-head { display: flex; align-items: center; gap: 16px; margin: 4px auto 14px; max-width: 380px; text-align: left; }
 html body #pause .pf-face { position: static !important; width: 96px; height: 96px; flex: none; } /* (every canvas is fixed by default: the game's layers) */
 html body #pause .pf-info { flex: 1; display: flex; flex-direction: column; gap: 5px; }
-html body #pause .pf-rank { font: 600 18px var(--o-text, "Barlow Semi Condensed"); color: var(--o-cream, #ece4cc); }
+html body #pause .pf-rank { font: 600 18px var(--o-text, "Alegreya SC"); color: var(--o-cream, #ece4cc); }
 html body #pause .pf-xp { height: 5px; background: rgba(0, 0, 0, 0.55); }
 html body #pause .pf-xp i { display: block; height: 100%; background: #d8ccaa; }
-html body #pause .pf-xpn { font: 500 14px var(--o-text, "Barlow Semi Condensed"); color: var(--o-cream-dim, rgba(230,222,196,0.7)); }
+html body #pause .pf-xpn { font: 500 14px var(--o-text, "Alegreya SC"); color: var(--o-cream-dim, rgba(230,222,196,0.7)); }
 html body #pause .pf-edit:not(#_a):not(#_b) { min-height: 40px; font-size: 16px !important; margin-top: 2px; align-self: flex-start; padding: 0 18px; }
 html body #creator .cr-name span em { font-style: normal; opacity: 0.7; margin-left: 6px; }
 /* (7.10.1, owner) the banner and the tutorial's line stay in the gap between the anglerfish plate and the depth, centred on
@@ -2511,26 +2511,42 @@ html body #inventory .inv-stats h5 { text-align: center; }
    corners, the speaker's name in its top-left corner, the line across its whole width, replies as buttons under the line.
    The speaker's painted bust stands at its left end, proud of its top; the text starts at the bust's own edge (ui.js sets
    --tk-face). While it is open the stick and the action buttons fade away (they do nothing then). */
-#storytalk { position: fixed; inset: 0; z-index: 9300; display: flex; align-items: flex-end; justify-content: center; padding: 0 24px 18px; background: linear-gradient(180deg, rgba(4, 6, 6, 0) 52%, rgba(4, 6, 6, 0.5)); font-family: 'Barlow Semi Condensed', sans-serif; -webkit-user-select: none; user-select: none; }
+#storytalk { position: fixed; inset: 0; z-index: 9300; display: flex; align-items: flex-end; justify-content: center; padding: 0 24px 18px; background: linear-gradient(180deg, rgba(4, 6, 6, 0) 52%, rgba(4, 6, 6, 0.5)); font-family: 'Alegreya SC', sans-serif; -webkit-user-select: none; user-select: none; }
 #storytalk[hidden] { display: none; }
 #storytalk .tk-box { position: relative; box-sizing: border-box; width: 100%; min-height: 172px; padding: 34px 50px 46px calc(var(--tk-face, 0px) + 42px); /* (8.3.3) one height for every line, so the plate and its tabs never move */ animation: tk-in 0.3s ease-out; }
+/* (9.0.0, owner) the plate is the owner's own painted plate (tools/bake_talk.py -> assets/ui/talk): its worn grey metal frame
+   with the kelp-root corners, the board deep blue-black and a little see-through. Its corners keep their size and its
+   edges stretch along with it; the places of everything on it are the old ones (owner: "the structure is right") */
+html body #storytalk .tk-box { border: solid transparent; border-width: 33px 70px 42px 70px; border-image: url(../assets/ui/talk/box.webp) 68 146 86 146 fill / 33px 70px 42px 70px stretch; padding: 1px 0 4px calc(var(--tk-face, 0px) - 28px); }
+html body #storytalk .tk-box.danger { border-image-source: url(../assets/ui/talk/box_danger.webp); }
+html body #storytalk canvas.tk-bg { display: none; }
 html body #storytalk canvas.tk-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
 #storytalk .tk-box > :not(canvas):not(.tk-more) { position: relative; z-index: 1; }
 #storytalk .tk-box > .tk-more { z-index: 1; }
-#storytalk .tk-wrap { position: relative; flex: none; width: min(1280px, 90vw); max-width: none; margin-bottom: 26px; /* room for the tabs hung on the plate's foot */ }
+#storytalk .tk-wrap { position: relative; flex: none; width: min(1280px, 90vw); max-width: none; margin-bottom: 44px; /* room for the tabs hung on the plate's foot */ }
 #storytalk .tk-face { position: absolute; left: 10px; bottom: 6px; height: 300px; max-width: 360px; -webkit-mask-image: linear-gradient(#000 84%, transparent 99%); mask-image: linear-gradient(#000 84%, transparent 99%); /* (8.3.1) the foot of the bust falls away into the plate */ object-fit: contain; object-position: left bottom; pointer-events: none; filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.6)); animation: tk-in 0.3s ease-out; z-index: 1; }
 #storytalk .tk-face[hidden] { display: none; }
-html body #storytalk .tk-box > .tk-name { position: absolute; left: calc(var(--tk-face, 0px) + 22px); top: -27px; z-index: 2; display: block; margin: 0; padding: 7px 40px 8px; font-weight: 700; font-size: 22px; line-height: 27px; letter-spacing: 0.16em; text-transform: uppercase; color: #cfc8b0; background: none center / 100% 100% no-repeat; /* (8.3.3, owner's reference) the name on its own tab standing on the plate's top edge */ }
+html body #storytalk .tk-box > .tk-name { position: absolute; left: calc(var(--tk-face, 0px) - 48px); top: -60px; z-index: 2; display: block; margin: 0; padding: 7px 40px 8px; font-weight: 700; font-size: 22px; line-height: 27px; letter-spacing: 0.16em; text-transform: uppercase; color: #cfc8b0; background: none center / 100% 100% no-repeat; /* (8.3.3, owner's reference) the name on its own tab standing on the plate's top edge */ }
 #storytalk .tk-name:empty { display: none; }
+/* (9.0.0) the name on the painted name plate, which grows with the name and keeps its ornamented ends */
+html body #storytalk .tk-box > .tk-name { padding: 1px 12px 2px; border: solid transparent; border-width: 12px 40px; border-image: url(../assets/ui/talk/name.webp) 24 88 fill / 12px 40px stretch; background: none !important; color: #d6ceb4; }
+html body #storytalk .tk-box.danger > .tk-name { border-image-source: url(../assets/ui/talk/name_danger.webp); }
 #storytalk .tk-line { margin: 0; min-height: 2.5em; font-weight: 500; font-size: 29px; line-height: 1.35; color: #e6dec6; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.7); }
 #storytalk .tk-line .ch { opacity: 0; transition: opacity 0.22s ease-out; }
 #storytalk .tk-line .ch.on { opacity: 1; }
 #storytalk .tk-more { position: absolute; right: 30px; bottom: 24px; width: 14px; height: 14px; border-right: 2px solid #b8ae8e; border-bottom: 2px solid #b8ae8e; transform: rotate(-45deg); opacity: 0; animation: tk-more 1.6s ease-in-out infinite; }
 #storytalk .tk-more[hidden] { display: none; }
-html body #storytalk .tk-box > .tk-acts { position: absolute; right: 44px; bottom: -31px; z-index: 2; display: flex; flex-direction: row; justify-content: flex-end; gap: 12px; margin: 0; /* (8.3.3, owner) fixed slots hung on the plate's foot, filled from the right: one reply, two or three, each is always in the same place */ }
+/* (9.0.0) the "more" mark is the painted forged arrowhead */
+html body #storytalk .tk-box > .tk-more { right: -40px; bottom: -18px; width: 26px; height: 26px; border: 0; transform: none; background: url(../assets/ui/talk/arrow.webp) center / contain no-repeat; }
+html body #storytalk .tk-box > .tk-acts { position: absolute; right: 6px; bottom: -79px; /* (9.0.0) the old place, hung 6 px lower so the frame's foot shows above them */ z-index: 2; display: flex; flex-direction: row; justify-content: flex-end; gap: 12px; margin: 0; /* (8.3.3, owner) fixed slots hung on the plate's foot, filled from the right: one reply, two or three, each is always in the same place */ }
 #storytalk .tk-acts:not(.on) { display: none; }
-html body #storytalk .tk-acts button { width: 318px; min-width: 0; max-width: none; height: 62px; min-height: 0; padding: 0 34px 2px; overflow: hidden; border: 0; border-radius: 0; cursor: pointer; white-space: normal; line-height: 1.15; font: 600 26px 'Barlow Semi Condensed', sans-serif; color: #ece4cc; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); background: none center / 100% 100% no-repeat; box-shadow: none; transition: transform 0.08s, filter 0.12s; }
+html body #storytalk .tk-acts button { width: 318px; min-width: 0; max-width: none; height: 62px; min-height: 0; padding: 0 34px 2px; overflow: hidden; border: 0; border-radius: 0; cursor: pointer; white-space: normal; line-height: 1.15; font: 600 26px 'Alegreya SC', sans-serif; color: #ece4cc; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); background: none center / 100% 100% no-repeat; box-shadow: none; transition: transform 0.08s, filter 0.12s; }
 html body #storytalk .tk-acts button[hidden] { display: none; }
+/* (9.0.0) the replies are the painted reply plates: normal, danger (a reply that cannot be taken back), pressed */
+html body #storytalk .tk-acts button { padding: 0 6px 2px; border: solid transparent; border-width: 16px 46px; border-image: url(../assets/ui/talk/btn.webp) 36 104 fill / 16px 46px stretch; background: none !important; }
+html body #storytalk .tk-acts button[data-red="1"] { border-image-source: url(../assets/ui/talk/btn_red.webp); color: #f0dccb; }
+html body #storytalk .tk-acts button:active { border-image-source: url(../assets/ui/talk/btn_down.webp); filter: none; }
+html body #storytalk .tk-acts button[data-red="1"]:active { border-image-source: url(../assets/ui/talk/btn_red.webp); filter: brightness(0.85); }
 html body #storytalk .tk-acts button:active { transform: translateY(1px) scale(0.98); filter: brightness(1.18); }
 @keyframes tk-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes tk-more { 0%, 100% { opacity: 0.25; margin-right: 0; } 50% { opacity: 0.9; margin-right: -7px; } }
@@ -2538,7 +2554,7 @@ html body #storytalk .tk-acts button:active { transform: translateY(1px) scale(0
 body.talking #stick { opacity: 0; }
 
 /* (8.3.0) a thing found in the story, shown as itself over the water (ui.js found) */
-#found { position: fixed; inset: 0; z-index: 9300; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(4, 6, 6, 0.18), rgba(4, 6, 6, 0.55)); font-family: 'Barlow Semi Condensed', sans-serif; animation: fd-in 0.35s ease-out; transition: opacity 0.25s; }
+#found { position: fixed; inset: 0; z-index: 9300; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(4, 6, 6, 0.18), rgba(4, 6, 6, 0.55)); font-family: 'Alegreya SC', sans-serif; animation: fd-in 0.35s ease-out; transition: opacity 0.25s; }
 #found[hidden] { display: none; }
 #found.out { opacity: 0; }
 #found .fd-in { position: relative; display: flex; flex-direction: column; align-items: center; animation: fd-up 0.4s ease-out; }

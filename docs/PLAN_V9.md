@@ -11,6 +11,11 @@ warm grey worn metal, bone words), gradients are replaced by painted, solid-look
 No mock-ups of the dark pass: it is the talk plate's design applied in place. The tank room is kept as it is laid out:
 each thing in it made more solid and real-looking, its gradients removed, its colours moved to the new palette.
 
+Refined by the owner when he gave the go: not one mechanical pass but real design work, screen by screen, with many
+passes and harsh self-critique. "Don't follow me blindly": where a screen is plainly too small, crowded or generic (the
+shop's pop-up, for one), make the least invasive change that fixes it (a bigger panel, more room), never a
+redesign; most of what is there is good enough.
+
 ## The design, for every step
 
 - **Palette**: warm grey worn metal (the talk plate's frame), deep blue-black boards (the talk plate's board), bone for

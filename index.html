@@ -78,11 +78,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Hatchetfish — Deep Sea Survival</title>
   <meta name="description" content="A 2D ocean diving and survival horror game. Dive, explore, and stay out of reach of what is in the water.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=block" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=8.11.2">
-  <link rel="stylesheet" href="css/olive.css?v=8.11.2">
+  <link rel="preload" href="assets/fonts/alegreya-sc-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/alegreya-sc-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css?v=9.0.0">
+  <link rel="stylesheet" href="css/style.css?v=9.0.0">
+  <link rel="stylesheet" href="css/olive.css?v=9.0.0">
   <style>
     /* (4.17.2) the loading screen, poster-style: the painting left alone (only a slow push-in), and over it, at the
        lower left, flat type in the sunset's own orange and a warm off-white: a stamped helmet mark, the title, a
@@ -152,20 +152,20 @@
     @keyframes ld-bub { 0% { opacity: 0; transform: translate(0, 0) scale(0.6); } 10% { opacity: 1; } 80% { opacity: 0.7; } 100% { opacity: 0; transform: translate(6px, -9vh) scale(1.2); } }
     @keyframes ld-snow { from { transform: translateY(0); } to { transform: translateY(var(--t)); } }
     @media (prefers-reduced-motion: reduce) { .ld * { animation: none !important; } }
-    /* (4.28) one family (Barlow Condensed) for the name; the bar is a descent: a line with a tick every tenth, a cream
+    /* (4.28) one family (Alegreya SC) for the name; the bar is a descent: a line with a tick every tenth, a cream
        fill, and the reading in metres going down (loading to 100% is the dive to 1,000 m); the tip upright */
     .ld { --ink: #efe8d6; }
     .ld .ld-title { gap: 0.32em; }
-    .ld .ld-title b { font: 700 clamp(52px, 8.6vw, 140px)/0.8 /* (6.8.2) a longer name: Hatchetfish */ "Barlow Semi Condensed", "Arial Narrow", sans-serif; letter-spacing: 0.01em; color: var(--ink); text-shadow: 0 2px 24px rgba(0,0,0,0.45); }
-    .ld .ld-title span { padding-left: 0.18em; font: 600 clamp(14px, 1.9vw, 28px) "Barlow Semi Condensed", "Arial Narrow", sans-serif; letter-spacing: 0.55em; color: rgba(239,232,214,0.72); }
+    .ld .ld-title b { font: 700 clamp(52px, 8.6vw, 140px)/0.8 /* (6.8.2) a longer name: Hatchetfish */ "Alegreya SC", "Arial Narrow", sans-serif; letter-spacing: 0.01em; color: var(--ink); text-shadow: 0 2px 24px rgba(0,0,0,0.45); }
+    .ld .ld-title span { padding-left: 0.18em; font: 600 clamp(14px, 1.9vw, 28px) "Alegreya SC", "Arial Narrow", sans-serif; letter-spacing: 0.55em; color: rgba(239,232,214,0.72); }
     .ld .ld-load { gap: 14px; align-items: flex-end; }
-    .ld .ld-step { position: static; width: auto; height: auto; overflow: visible; clip: auto; font: 600 12px "Barlow Semi Condensed", "Arial Narrow", sans-serif; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(239,232,214,0.55); white-space: nowrap; }
+    .ld .ld-step { position: static; width: auto; height: auto; overflow: visible; clip: auto; font: 600 12px "Alegreya SC", "Arial Narrow", sans-serif; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(239,232,214,0.55); white-space: nowrap; }
     .ld .ld-bar { width: clamp(150px, 16vw, 260px); height: 12px; border-radius: 0; background: none; overflow: visible; border-bottom: 1px solid rgba(239,232,214,0.28);
       background-image: repeating-linear-gradient(90deg, rgba(239,232,214,0.35) 0 1px, transparent 1px 10%); background-size: 100% 6px; background-repeat: no-repeat; background-position: 0 100%; }
     .ld .ld-fill { top: auto; bottom: -1px; height: 3px; background: var(--ink); box-shadow: 0 0 8px rgba(239,232,214,0.45); }
     .ld .ld-fill::after { content: ''; position: absolute; right: -3px; bottom: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 10px rgba(239,232,214,0.7); }
-    .ld .ld-pct { min-width: 4.6em; font: 600 20px/1 "Barlow Semi Condensed", "Arial Narrow", sans-serif; letter-spacing: 0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
-    .ld .ld-tip { font: 500 16px/1.4 "Barlow Semi Condensed", "Arial Narrow", sans-serif; font-style: normal; color: rgba(239,232,214,0.7); }
+    .ld .ld-pct { min-width: 4.6em; font: 600 20px/1 "Alegreya SC", "Arial Narrow", sans-serif; letter-spacing: 0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .ld .ld-tip { font: 500 16px/1.4 "Alegreya SC", "Arial Narrow", sans-serif; font-style: normal; color: rgba(239,232,214,0.7); }
     .ld .ld-load { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 14px; row-gap: 6px; align-items: end; }
     .ld .ld-step { grid-column: 1 / 3; grid-row: 1; text-align: left; }
     .ld .ld-bar { grid-column: 1; grid-row: 2; } .ld .ld-pct { grid-column: 2; grid-row: 2; }
@@ -176,7 +176,7 @@
        bar's end; what is loading above its left end, the tip centred under it. The name rises clear of it. */
     .ld .ld-title { bottom: calc(max(14vh, 64px) + 54px); }
     .ld .ld-load { left: 50%; right: auto; bottom: max(9vh, 44px); transform: translateX(-50%); width: min(62vw, 780px); display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 40px; row-gap: 8px; align-items: center; }
-    .ld .ld-step { grid-column: 1 / 3; grid-row: 1; text-align: left; font: 600 12px "Barlow Semi Condensed", "Arial Narrow", sans-serif; letter-spacing: 0.24em; color: rgba(239,232,214,0.62); }
+    .ld .ld-step { grid-column: 1 / 3; grid-row: 1; text-align: left; font: 600 12px "Alegreya SC", "Arial Narrow", sans-serif; letter-spacing: 0.24em; color: rgba(239,232,214,0.62); }
     .ld .ld-bar { grid-column: 1; grid-row: 2; width: auto; height: 12px; margin: 0; border-radius: 7px; overflow: visible; border: 0;
       background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(214,196,150,0.28) calc(10% - 1px) 10%), linear-gradient(180deg, #0b0f0d, #1c211c 60%, #2a2e26);
       box-shadow: inset 0 2px 3px rgba(0,0,0,0.75), 0 0 0 1px rgba(170,146,92,0.55), 0 0 0 2px rgba(20,18,12,0.7), 0 1px 0 2px rgba(214,196,150,0.12); }
@@ -185,7 +185,7 @@
     .ld .ld-fill::after { content: ''; position: absolute; right: -34px; top: 50%; bottom: auto; width: 62px; height: 44px; margin-top: -23px; border-radius: 0; box-shadow: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6));
       background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 70'><defs><linearGradient id='b' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%235c6662'/><stop offset='.22' stop-color='%23a9b1aa'/><stop offset='.5' stop-color='%23dcdccf'/><stop offset='.8' stop-color='%23aeb0a2'/><stop offset='1' stop-color='%236e7168'/></linearGradient><linearGradient id='t' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='%23a7ab9f' stop-opacity='.35'/><stop offset='1' stop-color='%23c9cbbd' stop-opacity='.85'/></linearGradient></defs><path d='M3 19 L17 30 L3 42 L8 30 Z' fill='url(%23t)' stroke='%23434840' stroke-width='.8'/><path d='M49 15 L55 5 L62 13 Z' fill='%23a4aa9e' stroke='%23434840' stroke-width='.8'/><path d='M15 28 C25 24 40 14 62 12 C76 11 88 16 95 26 C97 30 96 33 92 35 C88 45 80 58 66 64 C56 66 46 60 38 50 C30 42 22 36 15 32 Z' fill='url(%23b)' stroke='%2330342e' stroke-width='1.2'/><path d='M70 16 C74 30 72 46 64 60' fill='none' stroke='%23596058' stroke-width='.9' opacity='.6'/><path d='M20 30 C40 24 60 20 90 24' fill='none' stroke='%23f2efe0' stroke-width='1' opacity='.45'/><circle cx='83' cy='23' r='6.5' fill='%23c9c3a6'/><circle cx='83.5' cy='23.5' r='5' fill='%2316191a'/><circle cx='81.6' cy='21.6' r='1.5' fill='%23f2eee0' opacity='.9'/><circle cx='88' cy='41' r='1.6' fill='%23e2cf96' opacity='.85'/><circle cx='84' cy='47' r='1.6' fill='%23e2cf96' opacity='.85'/><circle cx='79' cy='52' r='1.6' fill='%23e2cf96' opacity='.85'/><circle cx='73' cy='57' r='1.6' fill='%23e2cf96' opacity='.85'/><circle cx='67' cy='60' r='1.6' fill='%23e2cf96' opacity='.85'/><circle cx='61' cy='60' r='1.6' fill='%23e2cf96' opacity='.85'/><circle cx='55' cy='57' r='1.6' fill='%23e2cf96' opacity='.85'/><circle cx='49' cy='54' r='1.6' fill='%23e2cf96' opacity='.85'/><circle cx='43' cy='50' r='1.6' fill='%23e2cf96' opacity='.85'/></svg>") center / contain no-repeat; animation: ld-fish 1.8s ease-in-out infinite; }
     @keyframes ld-fish { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-2px) rotate(2deg); } }
-    .ld .ld-pct { grid-column: 2; grid-row: 2; min-width: 4.4em; padding: 5px 12px 4px; text-align: center; border-radius: 4px; font: 700 20px/1 "Barlow Semi Condensed", "Arial Narrow", sans-serif; color: #efe8d6;
+    .ld .ld-pct { grid-column: 2; grid-row: 2; min-width: 4.4em; padding: 5px 12px 4px; text-align: center; border-radius: 4px; font: 700 20px/1 "Alegreya SC", "Arial Narrow", sans-serif; color: #efe8d6;
       background: linear-gradient(180deg, #2c302a, #171a16); box-shadow: inset 0 1px 0 rgba(214,196,150,0.25), 0 0 0 1px rgba(170,146,92,0.45), 0 2px 6px rgba(0,0,0,0.5); }
     .ld .ld-tip { left: 50%; right: auto; bottom: max(3vh, 12px); transform: translateX(-50%); text-align: center; width: max-content; max-width: min(62vw, 780px); font-size: 14px; }
     @media (max-height: 560px) { .ld .ld-title { bottom: 112px; } .ld .ld-load { bottom: 42px; } .ld .ld-tip { bottom: 12px; font-size: 12px; } }
@@ -198,18 +198,18 @@
        its length as the game loads (as if the diver's lamp ran along it), the hatchetfish at the lit front, the depth
        written after it in the water's own dim cream, no box */
     html body .ld .ld-load { left: 50% !important; right: auto !important; bottom: max(13vh, 52px) !important; transform: translateX(-50%) !important; width: min(80vw, 820px) !important; display: block !important; }
-    html body .ld .ld-step { position: static !important; display: block; width: auto !important; height: auto !important; clip: auto !important; overflow: visible !important; text-align: center; font: 600 12px "Barlow Semi Condensed", sans-serif !important; letter-spacing: 0.3em !important; text-transform: uppercase; color: rgba(200,206,190,0.55) !important; margin: 0 0 6px; }
+    html body .ld .ld-step { position: static !important; display: block; width: auto !important; height: auto !important; clip: auto !important; overflow: visible !important; text-align: center; font: 600 12px "Alegreya SC", sans-serif !important; letter-spacing: 0.3em !important; text-transform: uppercase; color: rgba(200,206,190,0.55) !important; margin: 0 0 6px; }
     html body .ld .ld-bar { position: relative !important; width: 100% !important; height: 22px !important; aspect-ratio: auto; margin: 0 !important; background: url("assets/loading/ld_bar.png") left center / auto 100% repeat-x !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; overflow: visible !important; opacity: 0.85; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
     html body .ld .ld-fill { position: absolute !important; left: 0 !important; top: 0 !important; bottom: auto !important; height: 100% !important; max-width: 100% !important; border-radius: 0 !important; background: url("assets/loading/ld_fill.png") left center / auto 100% repeat-x !important; box-shadow: none !important; opacity: 0.8; -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); filter: drop-shadow(0 0 6px rgba(230,200,140,0.25)); }
     html body .ld .ld-load::after { content: none; }
-    html body .ld .ld-pct { position: absolute !important; left: 100% !important; right: auto !important; top: auto !important; bottom: 0 !important; line-height: 22px !important; transform: translateX(12px); width: auto !important; height: auto !important; min-width: 0 !important; display: block !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; font: 600 clamp(12px, 3.4vh, 15px) "Barlow Semi Condensed", sans-serif !important; letter-spacing: 0.06em !important; color: rgba(214,212,190,0.7) !important; text-shadow: 0 1px 4px rgba(0,0,0,0.6); white-space: nowrap; }
-    html body .ld .ld-tip { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; bottom: max(4vh, 12px) !important; max-width: min(70vw, 640px) !important; text-align: center !important; font: 500 14px "Barlow Semi Condensed", sans-serif !important; font-style: normal !important; color: rgba(232,226,206,0.7) !important; }
+    html body .ld .ld-pct { position: absolute !important; left: 100% !important; right: auto !important; top: auto !important; bottom: 0 !important; line-height: 22px !important; transform: translateX(12px); width: auto !important; height: auto !important; min-width: 0 !important; display: block !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; font: 600 clamp(12px, 3.4vh, 15px) "Alegreya SC", sans-serif !important; letter-spacing: 0.06em !important; color: rgba(214,212,190,0.7) !important; text-shadow: 0 1px 4px rgba(0,0,0,0.6); white-space: nowrap; }
+    html body .ld .ld-tip { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; bottom: max(4vh, 12px) !important; max-width: min(70vw, 640px) !important; text-align: center !important; font: 500 14px "Alegreya SC", sans-serif !important; font-style: normal !important; color: rgba(232,226,206,0.7) !important; }
     /* (7.0.15) the bar as one made object: a short, sturdy bronze depth gauge, its bone fill rising in the channel, the
        hatchetfish at the fill's front, the depth beside it */
     html body .ld .ld-load:not(#_a) { width: min(46vw, 440px) !important; bottom: max(14vh, 54px) !important; }
     html body .ld .ld-bar:not(#_a) { height: auto !important; aspect-ratio: 1040 / 96; background: url("assets/loading/gauge.png") center / 100% 100% no-repeat !important; opacity: 1 !important; -webkit-mask-image: none !important; mask-image: none !important; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6)); }
     html body .ld .ld-fill:not(#_a) { left: 2.12% !important; top: 22.9% !important; height: 54.2% !important; max-width: 95.76% !important; background: url("assets/loading/gauge_fill.png") left center / auto 100% no-repeat !important; border-radius: 0 !important; transition: none !important; opacity: 1 !important; -webkit-mask-image: none !important; mask-image: none !important; }
-    html body .ld .ld-pct:not(#_a) { line-height: normal !important; top: 50% !important; bottom: auto !important; transform: translate(14px, -50%) !important; font: 700 17px "Barlow Semi Condensed", sans-serif !important; color: rgba(232,224,200,0.85) !important; }
+    html body .ld .ld-pct:not(#_a) { line-height: normal !important; top: 50% !important; bottom: auto !important; transform: translate(14px, -50%) !important; font: 700 17px "Alegreya SC", sans-serif !important; color: rgba(232,224,200,0.85) !important; }
     /* (7.1.7) the bar is part of the sea: a long wavy ripple of deep water, thick in the middle and tapering, filling with
        pale sunlit water from the left (clipped, so the ripple keeps its shape); the painted hatchetfish swims at the front;
        the depth after it in dim bone; no gold anywhere. The version in the bottom right corner */
@@ -224,7 +224,7 @@
        one small line along the bottom, clear of the bar */
     html body .ld .ld-title > span { margin-top: calc(-0.025 * min(86vw, 900px)); position: relative; left: calc(-0.05 * min(86vw, 900px)); } /* (7.6.35, owner) further below the name, centred under the word (not the word and the fish) */
     html body .ld .ld-tip:not(#_a) { bottom: max(2.4vh, 8px) !important; max-width: 74vw !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px !important; }
-    html body .ld .ld-ver { position: absolute; right: max(3vw, 18px); bottom: max(3vh, 10px); font: 600 12px "Barlow Semi Condensed", sans-serif; letter-spacing: 0.08em; color: rgba(214,222,210,0.45); }
+    html body .ld .ld-ver { position: absolute; right: max(3vw, 18px); bottom: max(3vh, 10px); font: 600 12px "Alegreya SC", sans-serif; letter-spacing: 0.08em; color: rgba(214,222,210,0.45); }
     html body .ld .ld-shade { background: linear-gradient(0deg, rgba(3,8,11,0.82) 0%, rgba(3,8,11,0.3) 30%, rgba(3,8,11,0) 50%), linear-gradient(180deg, rgba(3,8,11,0.35) 0%, rgba(3,8,11,0) 28%) !important; }
 </style>
 </head>
@@ -428,120 +428,120 @@
   <!-- stamp:start (tools/stamp.py) -->
   <script type="importmap">
   { "imports": {
-    "./js/a3d.js": "./js/a3d.js?v=8.11.2",
-    "./js/a3d_gl.js": "./js/a3d_gl.js?v=8.11.2",
-    "./js/a3d_paint.js": "./js/a3d_paint.js?v=8.11.2",
-    "./js/abilities.js": "./js/abilities.js?v=8.11.2",
-    "./js/achievements.js": "./js/achievements.js?v=8.11.2",
-    "./js/alarm.js": "./js/alarm.js?v=8.11.2",
-    "./js/aquarium.js": "./js/aquarium.js?v=8.11.2",
-    "./js/arm.js": "./js/arm.js?v=8.11.2",
-    "./js/audio.js": "./js/audio.js?v=8.11.2",
-    "./js/autopilot.js": "./js/autopilot.js?v=8.11.2",
-    "./js/bag_scenes.js": "./js/bag_scenes.js?v=8.11.2",
-    "./js/barge_draw.js": "./js/barge_draw.js?v=8.11.2",
-    "./js/biolight.js": "./js/biolight.js?v=8.11.2",
-    "./js/buoy_draw.js": "./js/buoy_draw.js?v=8.11.2",
-    "./js/cabin.js": "./js/cabin.js?v=8.11.2",
-    "./js/capture.js": "./js/capture.js?v=8.11.2",
-    "./js/catalog.js": "./js/catalog.js?v=8.11.2",
-    "./js/chart.js": "./js/chart.js?v=8.11.2",
-    "./js/chest_art.js": "./js/chest_art.js?v=8.11.2",
-    "./js/chests.js": "./js/chests.js?v=8.11.2",
-    "./js/cliff.js": "./js/cliff.js?v=8.11.2",
-    "./js/clouds.js": "./js/clouds.js?v=8.11.2",
-    "./js/codes.js": "./js/codes.js?v=8.11.2",
-    "./js/coin_art.js": "./js/coin_art.js?v=8.11.2",
-    "./js/coins.js": "./js/coins.js?v=8.11.2",
-    "./js/creatures_draw.js": "./js/creatures_draw.js?v=8.11.2",
-    "./js/dave.js": "./js/dave.js?v=8.11.2",
-    "./js/dave_art.js": "./js/dave_art.js?v=8.11.2",
-    "./js/designs.js": "./js/designs.js?v=8.11.2",
-    "./js/earl_draw.js": "./js/earl_draw.js?v=8.11.2",
-    "./js/economy.js": "./js/economy.js?v=8.11.2",
-    "./js/entity.js": "./js/entity.js?v=8.11.2",
-    "./js/face_draw.js": "./js/face_draw.js?v=8.11.2",
-    "./js/fatfinger.js": "./js/fatfinger.js?v=8.11.2",
-    "./js/fauna.js": "./js/fauna.js?v=8.11.2",
-    "./js/fittings.js": "./js/fittings.js?v=8.11.2",
-    "./js/floorlife.js": "./js/floorlife.js?v=8.11.2",
-    "./js/gallery.js": "./js/gallery.js?v=8.11.2",
-    "./js/gauge_art.js": "./js/gauge_art.js?v=8.11.2",
-    "./js/gear_art.js": "./js/gear_art.js?v=8.11.2",
-    "./js/glyphs.js": "./js/glyphs.js?v=8.11.2",
-    "./js/health.js": "./js/health.js?v=8.11.2",
-    "./js/helmets.js": "./js/helmets.js?v=8.11.2",
-    "./js/hud.js": "./js/hud.js?v=8.11.2",
-    "./js/hud_plate.js": "./js/hud_plate.js?v=8.11.2",
-    "./js/hunters.js": "./js/hunters.js?v=8.11.2",
-    "./js/icefloes.js": "./js/icefloes.js?v=8.11.2",
-    "./js/input.js": "./js/input.js?v=8.11.2",
-    "./js/item_art.js": "./js/item_art.js?v=8.11.2",
-    "./js/item_data.js": "./js/item_data.js?v=8.11.2",
-    "./js/item_words.js": "./js/item_words.js?v=8.11.2",
-    "./js/itemcard.js": "./js/itemcard.js?v=8.11.2",
-    "./js/items.js": "./js/items.js?v=8.11.2",
-    "./js/journal_tank.js": "./js/journal_tank.js?v=8.11.2",
-    "./js/keeper_art.js": "./js/keeper_art.js?v=8.11.2",
-    "./js/kit_art.js": "./js/kit_art.js?v=8.11.2",
-    "./js/legendfx.js": "./js/legendfx.js?v=8.11.2",
-    "./js/levels.js": "./js/levels.js?v=8.11.2",
-    "./js/main.js": "./js/main.js?v=8.11.2",
-    "./js/mapx.js": "./js/mapx.js?v=8.11.2",
-    "./js/messages.js": "./js/messages.js?v=8.11.2",
-    "./js/monster_draw.js": "./js/monster_draw.js?v=8.11.2",
-    "./js/oldone.js": "./js/oldone.js?v=8.11.2",
-    "./js/origins.js": "./js/origins.js?v=8.11.2",
-    "./js/origins_art.js": "./js/origins_art.js?v=8.11.2",
-    "./js/pearl_art.js": "./js/pearl_art.js?v=8.11.2",
-    "./js/petfeed.js": "./js/petfeed.js?v=8.11.2",
-    "./js/pets.js": "./js/pets.js?v=8.11.2",
-    "./js/petshop.js": "./js/petshop.js?v=8.11.2",
-    "./js/player.js": "./js/player.js?v=8.11.2",
-    "./js/purchases.js": "./js/purchases.js?v=8.11.2",
-    "./js/quests.js": "./js/quests.js?v=8.11.2",
-    "./js/radio_art.js": "./js/radio_art.js?v=8.11.2",
-    "./js/reef.js": "./js/reef.js?v=8.11.2",
-    "./js/render.js": "./js/render.js?v=8.11.2",
-    "./js/reveal.js": "./js/reveal.js?v=8.11.2",
-    "./js/routes.js": "./js/routes.js?v=8.11.2",
-    "./js/scenery_draw.js": "./js/scenery_draw.js?v=8.11.2",
-    "./js/scrolls.js": "./js/scrolls.js?v=8.11.2",
-    "./js/settings.js": "./js/settings.js?v=8.11.2",
-    "./js/shelf.js": "./js/shelf.js?v=8.11.2",
-    "./js/showcase.js": "./js/showcase.js?v=8.11.2",
-    "./js/sleeper_draw.js": "./js/sleeper_draw.js?v=8.11.2",
-    "./js/slush.js": "./js/slush.js?v=8.11.2",
-    "./js/species.js": "./js/species.js?v=8.11.2",
-    "./js/species_looks.js": "./js/species_looks.js?v=8.11.2",
-    "./js/specimens.js": "./js/specimens.js?v=8.11.2",
-    "./js/squidgun.js": "./js/squidgun.js?v=8.11.2",
-    "./js/squids.js": "./js/squids.js?v=8.11.2",
-    "./js/station_draw.js": "./js/station_draw.js?v=8.11.2",
-    "./js/store.js": "./js/store.js?v=8.11.2",
-    "./js/story.js": "./js/story.js?v=8.11.2",
-    "./js/suit_art.js": "./js/suit_art.js?v=8.11.2",
-    "./js/survey.js": "./js/survey.js?v=8.11.2",
-    "./js/tankroom.js": "./js/tankroom.js?v=8.11.2",
-    "./js/temper.js": "./js/temper.js?v=8.11.2",
-    "./js/textures.js": "./js/textures.js?v=8.11.2",
-    "./js/title_art.js": "./js/title_art.js?v=8.11.2",
-    "./js/tools_draw.js": "./js/tools_draw.js?v=8.11.2",
-    "./js/touch.js": "./js/touch.js?v=8.11.2",
-    "./js/trail.js": "./js/trail.js?v=8.11.2",
-    "./js/traps.js": "./js/traps.js?v=8.11.2",
-    "./js/travel.js": "./js/travel.js?v=8.11.2",
-    "./js/tutspot.js": "./js/tutspot.js?v=8.11.2",
-    "./js/ui.js": "./js/ui.js?v=8.11.2",
-    "./js/undocumented_draw.js": "./js/undocumented_draw.js?v=8.11.2",
-    "./js/units.js": "./js/units.js?v=8.11.2",
-    "./js/util.js": "./js/util.js?v=8.11.2",
-    "./js/version.js": "./js/version.js?v=8.11.2",
-    "./js/westline.js": "./js/westline.js?v=8.11.2",
-    "./js/world.js": "./js/world.js?v=8.11.2",
-    "./data/species_about.js": "./data/species_about.js?v=8.11.2",
-    "./data/species_data.js": "./data/species_data.js?v=8.11.2",
-    "./data/species_more.js": "./data/species_more.js?v=8.11.2"
+    "./js/a3d.js": "./js/a3d.js?v=9.0.0",
+    "./js/a3d_gl.js": "./js/a3d_gl.js?v=9.0.0",
+    "./js/a3d_paint.js": "./js/a3d_paint.js?v=9.0.0",
+    "./js/abilities.js": "./js/abilities.js?v=9.0.0",
+    "./js/achievements.js": "./js/achievements.js?v=9.0.0",
+    "./js/alarm.js": "./js/alarm.js?v=9.0.0",
+    "./js/aquarium.js": "./js/aquarium.js?v=9.0.0",
+    "./js/arm.js": "./js/arm.js?v=9.0.0",
+    "./js/audio.js": "./js/audio.js?v=9.0.0",
+    "./js/autopilot.js": "./js/autopilot.js?v=9.0.0",
+    "./js/bag_scenes.js": "./js/bag_scenes.js?v=9.0.0",
+    "./js/barge_draw.js": "./js/barge_draw.js?v=9.0.0",
+    "./js/biolight.js": "./js/biolight.js?v=9.0.0",
+    "./js/buoy_draw.js": "./js/buoy_draw.js?v=9.0.0",
+    "./js/cabin.js": "./js/cabin.js?v=9.0.0",
+    "./js/capture.js": "./js/capture.js?v=9.0.0",
+    "./js/catalog.js": "./js/catalog.js?v=9.0.0",
+    "./js/chart.js": "./js/chart.js?v=9.0.0",
+    "./js/chest_art.js": "./js/chest_art.js?v=9.0.0",
+    "./js/chests.js": "./js/chests.js?v=9.0.0",
+    "./js/cliff.js": "./js/cliff.js?v=9.0.0",
+    "./js/clouds.js": "./js/clouds.js?v=9.0.0",
+    "./js/codes.js": "./js/codes.js?v=9.0.0",
+    "./js/coin_art.js": "./js/coin_art.js?v=9.0.0",
+    "./js/coins.js": "./js/coins.js?v=9.0.0",
+    "./js/creatures_draw.js": "./js/creatures_draw.js?v=9.0.0",
+    "./js/dave.js": "./js/dave.js?v=9.0.0",
+    "./js/dave_art.js": "./js/dave_art.js?v=9.0.0",
+    "./js/designs.js": "./js/designs.js?v=9.0.0",
+    "./js/earl_draw.js": "./js/earl_draw.js?v=9.0.0",
+    "./js/economy.js": "./js/economy.js?v=9.0.0",
+    "./js/entity.js": "./js/entity.js?v=9.0.0",
+    "./js/face_draw.js": "./js/face_draw.js?v=9.0.0",
+    "./js/fatfinger.js": "./js/fatfinger.js?v=9.0.0",
+    "./js/fauna.js": "./js/fauna.js?v=9.0.0",
+    "./js/fittings.js": "./js/fittings.js?v=9.0.0",
+    "./js/floorlife.js": "./js/floorlife.js?v=9.0.0",
+    "./js/gallery.js": "./js/gallery.js?v=9.0.0",
+    "./js/gauge_art.js": "./js/gauge_art.js?v=9.0.0",
+    "./js/gear_art.js": "./js/gear_art.js?v=9.0.0",
+    "./js/glyphs.js": "./js/glyphs.js?v=9.0.0",
+    "./js/health.js": "./js/health.js?v=9.0.0",
+    "./js/helmets.js": "./js/helmets.js?v=9.0.0",
+    "./js/hud.js": "./js/hud.js?v=9.0.0",
+    "./js/hud_plate.js": "./js/hud_plate.js?v=9.0.0",
+    "./js/hunters.js": "./js/hunters.js?v=9.0.0",
+    "./js/icefloes.js": "./js/icefloes.js?v=9.0.0",
+    "./js/input.js": "./js/input.js?v=9.0.0",
+    "./js/item_art.js": "./js/item_art.js?v=9.0.0",
+    "./js/item_data.js": "./js/item_data.js?v=9.0.0",
+    "./js/item_words.js": "./js/item_words.js?v=9.0.0",
+    "./js/itemcard.js": "./js/itemcard.js?v=9.0.0",
+    "./js/items.js": "./js/items.js?v=9.0.0",
+    "./js/journal_tank.js": "./js/journal_tank.js?v=9.0.0",
+    "./js/keeper_art.js": "./js/keeper_art.js?v=9.0.0",
+    "./js/kit_art.js": "./js/kit_art.js?v=9.0.0",
+    "./js/legendfx.js": "./js/legendfx.js?v=9.0.0",
+    "./js/levels.js": "./js/levels.js?v=9.0.0",
+    "./js/main.js": "./js/main.js?v=9.0.0",
+    "./js/mapx.js": "./js/mapx.js?v=9.0.0",
+    "./js/messages.js": "./js/messages.js?v=9.0.0",
+    "./js/monster_draw.js": "./js/monster_draw.js?v=9.0.0",
+    "./js/oldone.js": "./js/oldone.js?v=9.0.0",
+    "./js/origins.js": "./js/origins.js?v=9.0.0",
+    "./js/origins_art.js": "./js/origins_art.js?v=9.0.0",
+    "./js/pearl_art.js": "./js/pearl_art.js?v=9.0.0",
+    "./js/petfeed.js": "./js/petfeed.js?v=9.0.0",
+    "./js/pets.js": "./js/pets.js?v=9.0.0",
+    "./js/petshop.js": "./js/petshop.js?v=9.0.0",
+    "./js/player.js": "./js/player.js?v=9.0.0",
+    "./js/purchases.js": "./js/purchases.js?v=9.0.0",
+    "./js/quests.js": "./js/quests.js?v=9.0.0",
+    "./js/radio_art.js": "./js/radio_art.js?v=9.0.0",
+    "./js/reef.js": "./js/reef.js?v=9.0.0",
+    "./js/render.js": "./js/render.js?v=9.0.0",
+    "./js/reveal.js": "./js/reveal.js?v=9.0.0",
+    "./js/routes.js": "./js/routes.js?v=9.0.0",
+    "./js/scenery_draw.js": "./js/scenery_draw.js?v=9.0.0",
+    "./js/scrolls.js": "./js/scrolls.js?v=9.0.0",
+    "./js/settings.js": "./js/settings.js?v=9.0.0",
+    "./js/shelf.js": "./js/shelf.js?v=9.0.0",
+    "./js/showcase.js": "./js/showcase.js?v=9.0.0",
+    "./js/sleeper_draw.js": "./js/sleeper_draw.js?v=9.0.0",
+    "./js/slush.js": "./js/slush.js?v=9.0.0",
+    "./js/species.js": "./js/species.js?v=9.0.0",
+    "./js/species_looks.js": "./js/species_looks.js?v=9.0.0",
+    "./js/specimens.js": "./js/specimens.js?v=9.0.0",
+    "./js/squidgun.js": "./js/squidgun.js?v=9.0.0",
+    "./js/squids.js": "./js/squids.js?v=9.0.0",
+    "./js/station_draw.js": "./js/station_draw.js?v=9.0.0",
+    "./js/store.js": "./js/store.js?v=9.0.0",
+    "./js/story.js": "./js/story.js?v=9.0.0",
+    "./js/suit_art.js": "./js/suit_art.js?v=9.0.0",
+    "./js/survey.js": "./js/survey.js?v=9.0.0",
+    "./js/tankroom.js": "./js/tankroom.js?v=9.0.0",
+    "./js/temper.js": "./js/temper.js?v=9.0.0",
+    "./js/textures.js": "./js/textures.js?v=9.0.0",
+    "./js/title_art.js": "./js/title_art.js?v=9.0.0",
+    "./js/tools_draw.js": "./js/tools_draw.js?v=9.0.0",
+    "./js/touch.js": "./js/touch.js?v=9.0.0",
+    "./js/trail.js": "./js/trail.js?v=9.0.0",
+    "./js/traps.js": "./js/traps.js?v=9.0.0",
+    "./js/travel.js": "./js/travel.js?v=9.0.0",
+    "./js/tutspot.js": "./js/tutspot.js?v=9.0.0",
+    "./js/ui.js": "./js/ui.js?v=9.0.0",
+    "./js/undocumented_draw.js": "./js/undocumented_draw.js?v=9.0.0",
+    "./js/units.js": "./js/units.js?v=9.0.0",
+    "./js/util.js": "./js/util.js?v=9.0.0",
+    "./js/version.js": "./js/version.js?v=9.0.0",
+    "./js/westline.js": "./js/westline.js?v=9.0.0",
+    "./js/world.js": "./js/world.js?v=9.0.0",
+    "./data/species_about.js": "./data/species_about.js?v=9.0.0",
+    "./data/species_data.js": "./data/species_data.js?v=9.0.0",
+    "./data/species_more.js": "./data/species_more.js?v=9.0.0"
   } }
   </script>
   <script type="module">if (!window.__shell) import("./js/main.js");</script>

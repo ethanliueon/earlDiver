@@ -123,7 +123,7 @@ export const BAG_SCENES = {
         y.strokeStyle = 'rgba(0,0,0,0.4)'; y.lineWidth = 1; for (let k = 1; k < 9; k++) { const px = -L * 0.5 + k * L * 0.1; y.beginPath(); y.moveTo(px, -H * 0.85); y.lineTo(px, 0); y.stroke(); } // plates
         for (let k = 0; k < 6; k++) { const px = -L * 0.38 + k * L * 0.12, py = -H * 0.62; y.fillStyle = 'rgba(8, 12, 12, 0.95)'; y.beginPath(); y.arc(px, py, 5, 0, TAU); y.fill(); y.strokeStyle = 'rgba(140, 110, 70, 0.5)'; y.lineWidth = 1.4; y.stroke(); } // portholes
         for (let k = 0; k < 16; k++) { y.fillStyle = `rgba(${120 + rnd() * 40}, ${60 + rnd() * 20}, 36, ${0.2 + rnd() * 0.3})`; y.fillRect(-L * 0.5 + rnd() * L * 0.9, -H * 0.9 + rnd() * H * 0.8, 1.5 + rnd() * 2, 6 + rnd() * 18); } // rust runs
-        y.fillStyle = 'rgba(200, 190, 170, 0.35)'; y.font = 'bold 15px "Barlow Semi Condensed", sans-serif'; y.fillText('ORMOND', L * 0.14, -H * 0.78); // a name, mostly gone
+        y.fillStyle = 'rgba(200, 190, 170, 0.35)'; y.font = 'bold 15px "Alegreya SC", sans-serif'; y.fillText('ORMOND', L * 0.14, -H * 0.78); // a name, mostly gone
         y.strokeStyle = 'rgba(70, 60, 48, 0.9)'; y.lineWidth = 4; y.beginPath(); y.moveTo(-L * 0.1, -H * 0.9); y.lineTo(-L * 0.04, -H * 2.1); y.stroke(); // the mast, leaning
         y.lineWidth = 2; y.beginPath(); y.moveTo(-L * 0.18, -H * 1.75); y.lineTo(L * 0.06, -H * 1.85); y.stroke();
         y.strokeStyle = 'rgba(110, 100, 80, 0.4)'; y.lineWidth = 0.8; y.beginPath(); y.moveTo(-L * 0.06, -H * 2.0); y.quadraticCurveTo(L * 0.1, -H * 1.4, L * 0.3, -H * 0.95); y.stroke(); // a stay, still hanging

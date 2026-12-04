@@ -60,7 +60,7 @@ const shade3 = (c) => [mix(c, '#fff', 0.14), c, mix(c, '#000', 0.5)];
 // the expedition's name: engraved on a small brass plate held by two screws (the old eras), or stencilled in worn paint
 function eraMark(x, E, cx, cy, size, rot = 0, on = '#444') {
   if (!E || !E.label) return;
-  x.save(); x.translate(cx, cy); x.rotate(rot); x.font = `600 ${size}px "Barlow Semi Condensed", "Arial Narrow", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.save(); x.translate(cx, cy); x.rotate(rot); x.font = `600 ${size}px "Alegreya SC", "Arial Narrow", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
   const tw = x.measureText(E.label).width;
   if (E.era === 'postwar') { // stencilled: letters a little spaced, paint worn at the edges (worn on its own layer, so only the paint chips)
     const light = hex(on).reduce((a, v) => a + v, 0) < 360, cw = Math.ceil(tw * 1.4 + size * 2), ch = Math.ceil(size * 2), L2 = document.createElement('canvas'); L2.width = cw; L2.height = ch;
@@ -131,7 +131,7 @@ function oneFin(x, S, C, k, far) {
   x.strokeStyle = mix(C.body, '#000', 0.3); x.lineWidth = 16; x.lineCap = 'round'; x.beginPath(); x.moveTo(70, -r0 + 6); x.bezierCurveTo(-10, -r0 + 10, -10, r0 - 10, 70, r0 - 6); x.stroke(); // the heel strap
   x.strokeStyle = rgba('#ffffff', 0.12); x.lineWidth = 4; x.beginPath(); x.moveTo(66, -r0 + 2); x.bezierCurveTo(-6, -r0 + 6, -6, 0, 0, 10); x.stroke();
   x.fillStyle = lin(x, 64, -r0 - 6, 92, -r0 + 22, [[0, metal[0]], [1, metal[1]]]); x.beginPath(); x.roundRect(62, -r0 - 6, 34, 26, 5); x.fill(); x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = 2; x.stroke(); // the buckle
-  if (!far && C.E && C.E.label) { x.save(); blade(); x.clip(); x.font = '600 34px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; if (x.letterSpacing !== undefined) x.letterSpacing = '3px';
+  if (!far && C.E && C.E.label) { x.save(); blade(); x.clip(); x.font = '600 34px "Alegreya SC", "Arial Narrow", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; if (x.letterSpacing !== undefined) x.letterSpacing = '3px';
     x.fillStyle = 'rgba(0,0,0,0.35)'; x.fillText(C.E.label, rootX + L * 0.5, 2); x.fillStyle = 'rgba(255,255,255,0.13)'; x.fillText(C.E.label, rootX + L * 0.5, 0); x.restore(); } // (5.15.4) the name moulded into the rubber
   if (far) { x.save(); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(10,12,14,0.32)'; x.fillRect(-100, -300, 1400, 600); x.restore(); }
 }

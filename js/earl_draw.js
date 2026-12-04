@@ -1002,7 +1002,7 @@ export function drawBoat(ctx, Lp, t, sub, mirrored = false, opts = {}) {
   ctx.strokeStyle = '#d8d4c8'; ctx.lineWidth = 0.8 * u;
   ctx.beginPath(); ctx.moveTo(-56 * u, -16 * u); ctx.quadraticCurveTo(-20 * u, -10.5 * u, 20 * u, -10.5 * u); ctx.lineTo(46 * u, -11.5 * u); ctx.stroke();
   // name on the bow, hawse pipe and anchor
-  ctx.fillStyle = 'rgba(36,32,26,0.78)'; ctx.font = `700 ${3.4 * u}px "Barlow Semi Condensed", "Arial Narrow", sans-serif`; if ('letterSpacing' in ctx) ctx.letterSpacing = `${0.35 * u}px`; // (4.28) painted on in the game's own letters
+  ctx.fillStyle = 'rgba(36,32,26,0.78)'; ctx.font = `700 ${3.4 * u}px "Alegreya SC", "Arial Narrow", sans-serif`; if ('letterSpacing' in ctx) ctx.letterSpacing = `${0.35 * u}px`; // (4.28) painted on in the game's own letters
   if (mirrored) { const tw = ctx.measureText('MARGARET').width; ctx.save(); ctx.translate(-47 * u + tw / 2, 0); ctx.scale(-1, 1); ctx.fillText('MARGARET', -tw / 2, -7.5 * u); ctx.restore(); } else ctx.fillText('MARGARET', -47 * u, -7.5 * u);
   ctx.fillStyle = '#2a2624'; ctx.beginPath(); ctx.ellipse(-50 * u, -11.5 * u, 1 * u, 0.8 * u, 0, 0, TAU); ctx.fill();
   ctx.strokeStyle = '#3a3630'; ctx.lineWidth = 0.6 * u; ctx.beginPath(); ctx.moveTo(-50 * u, -11 * u); ctx.lineTo(-50.5 * u, -6 * u); ctx.stroke();
@@ -1031,7 +1031,7 @@ export function drawBoat(ctx, Lp, t, sub, mirrored = false, opts = {}) {
     ctx.fillStyle = '#2c2416'; ctx.beginPath(); ctx.roundRect(px - pw / 2 - 0.15 * u, py - ph / 2 - 0.15 * u, pw + 0.3 * u, ph + 0.3 * u, 0.35 * u); ctx.fill();
     ctx.fillStyle = bg2; ctx.beginPath(); ctx.roundRect(px - pw / 2, py - ph / 2, pw, ph, 0.3 * u); ctx.fill(); // the brass plate
     ctx.save(); ctx.translate(px, py + 0.05 * u); if (mirrored) ctx.scale(-1, 1);
-    ctx.font = `700 ${1.7 * u}px "Barlow Semi Condensed", "Arial Narrow", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if ('letterSpacing' in ctx) ctx.letterSpacing = `${0.22 * u}px`;
+    ctx.font = `700 ${1.7 * u}px "Alegreya SC", "Arial Narrow", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if ('letterSpacing' in ctx) ctx.letterSpacing = `${0.22 * u}px`;
     ctx.fillStyle = 'rgba(255,236,190,0.35)'; ctx.fillText('SELL', 0, 0.08 * u); ctx.fillStyle = '#3a2a12'; ctx.fillText('SELL', 0, 0); // engraved
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'; ctx.restore();
   }
