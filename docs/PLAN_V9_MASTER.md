@@ -1,0 +1,168 @@
+# Version 9: the master plan (everything agreed with the owner, and what comes next)
+
+The one plan to follow. It gathers every decision from the version 9 conversation (in full: docs/v9_record/
+CONVERSATION_V9.md; every owner message: docs/OWNER_MESSAGES.md; refresh both with tools/save_conversation.py), so it
+survives any compression. Where an older plan (docs/PLAN_9_7.md, docs/V9_RECORD.md) disagrees, this file wins; where
+this file and a later owner message disagree, the message wins and this file is corrected.
+
+Nothing below is built until the owner says go. Once he does, the steps run in order without stopping (standing
+order), each one built, judged (part 0), shown at both sizes with its "still wrong" list, and pushed.
+
+---
+
+## Part 0. How everything is made and judged
+
+- **The vision** (owner): "it doesn't look bad, it needs more cohesion": one game, not several stacked. "Always adding
+  microdetails and improving the consistency." Mystery lives in the detail. Keep the structure and placement; change how
+  things are made. Never "take the colour out". The look is gathered in docs/STYLE_GUIDE.md: read it before drawing.
+- **Judging** (owner: "really compare and contrast... bring that out to me"): before beside after, in its real place with
+  its neighbours (HUD, boat, buoy, banner), at 844 x 390 and 667 x 375, zoomed in as well as at a distance; size against
+  its neighbours; then the checklist: overlaps; parts of a drawing showing (skids, margins, rectangles); floating;
+  fixed tilts; rings or boxes round things; anything plainer than its neighbours or made another way (a gradient
+  beside a baked solid); colours the owner did not name; words that talk. A written "still wrong" list goes with every
+  set of screenshots.
+- **Mock first** for anything new to the eye; the owner chooses from pictures, not words.
+- **What Claude does and does not do well**: hard objects modelled and baked, cutting and fitting the owner's pictures,
+  layout and consistency: yes. Soft painterly art from nothing: ask for references or give him prompts.
+- **In planning**: be curious and critical, ask for references, give a view and alternatives and ask which he prefers.
+
+## Part 1. Clear fixes (9.7.0)
+
+1. The profile (anglerfish plate) stays on screen over small cards; the mark's eye becomes part of it, shown and
+   hidden with it. Only full-screen rooms put the HUD away.
+2. Banners wait while a panel is open (never over a page's title).
+3. No fixed tilts anywhere (stamps, stickers, the Old One's things, tags); only real motion tilts.
+4. The marked eye red, not orange.
+5. The lamp one colour at every depth; marked, the beam dims instead of passing through white.
+6. **Weather** (owner): only the story's bad moments turn it, used rarely; no overcast after a death or while marked;
+   a change waits at least 30 s and turns while the sky cannot be seen (below about 10 m, or in a death's dark); at the
+   surface it turns slowly.
+
+## Part 2. The dialogue
+
+1. Rewrite docs/ORIGINS_VOICE.md: real spoken sentences, coherent and natural above all; each person's character felt
+   lightly, never in every sentence (Dave may be abrasive). The 8.3 rules that made every plate one clipped statement
+   go.
+2. "Disregard all lines": re-look at every line in the game (the story, the tutorial, people's lines in the world) for
+   coherency first, then voice; longer talks where thin; story content unchanged. A strong draft; the owner then does
+   his own rewrite and asks for a new version.
+3. **Lines appear word by word**: each word fading in quickly, about 4 to 5 words a second, long words a little longer;
+   pauses at commas, longer at full stops, longer at "..." and dashes; one tap shows the rest, the next goes on; each
+   person at a slightly different pace; only spoken lines (written things appear whole).
+4. Long dialogue, descriptions and notes in Alegreya's ordinary letters; names, titles, labels and figures stay in
+   Alegreya SC (part 3).
+
+## Part 3. The style sheet and the kit (into the whole game)
+
+The style sheet (docs/v9_record/mine_style_*_3, tools/bake_ornament.py, tools/style_sheet_mock.py) is the source.
+
+**3a. Finish the sheet** (shown to the owner before it is used):
+- Frames: each panel's whole frame baked as one piece at its own size (done): a forged, worn strip; small scroll
+  corners; small scrolls, barnacle pairs and root tufts along every side at uneven places; rope at uneven places;
+  pits, scratches, salt and rust runs. Owner: "too cramped, smaller corner ornaments, more of them" (done).
+- Still to bring to the frame's level: the tabs and buttons (curved shoulders, wear, no clean edges), the money box,
+  the empty slot, the close mark, the item well, the divider ends. Nothing stuck on top; more curves, less geometry.
+- Coral only on the largest and the legendary corners.
+- Empty slots: a bare socket or an engraved ghost of what goes there (owner to choose).
+
+**3b. Type**: two roles, one family, few sizes (three, plus the depth figure): Alegreya SC spaced for names, titles,
+labels, buttons, figures; Alegreya for descriptions, dialogue, quest notes.
+
+**3c. Colour meanings**: blue living light is power (bioluminescence, auras, runes); red is danger, blood and the action
+(the deep blood red, about #2B0A0A to #41100E on plates); air blue; rarity colours only on items; living-light blue
+for what guides.
+
+**3d. Rarities** (decided): names in plain colour, no glow:
+common grey #BABCB8, rare green #80B070 (was "uncommon"), unique purple #A987C6 (was "rare"), exotic cornflower
+#84A0FF, legendary sky blue #96D4F0, mythical starlight #CEE4FF (scrolls, Hearts, giant pets). The code's keys stay;
+only the names and colours change, everywhere a rarity colour is drawn (names, kind lines, odds tables, scroll
+backgrounds, coin faces, sparks). On the journal's paper the top tiers in a deeper ink of their blue.
+
+**3e. Apply the kit to every screen**, layouts kept: bag and locker, the item card (in VFO's order: name, kind line
+"Legendary fins", picture, key figures on the divider, a hanging Compare tab, the description, skills, the red Buy or
+Equip), quest log, settings, pause, daily gift and events, chest reveal, confirm questions, notices, death, revive and
+Rebirth, character creator, aquarium, the Sell door, the pearl store, loading, title. Quiet flat deep blue-black
+boards, detail on the edges, room to breathe.
+
+**3f. The HUD**: the layout stays (The Wolf: the drop-down menu stays; owner). The menu's tiles and other plain circles
+and squares get detail and their own character in the kit's language (not generic app icons). The owner's paintings
+(anglerfish plate, talk plate) are kept; only their small parts come into line (the plate's "+" studs, the banknote
+icon, the figures' type). The radar and the action buttons keep their shapes; their rims take the kit's metal.
+
+**3g. Parchment** (the world in the UI, as VFO's bloody quest note): water-damaged parchment for quest notes and found
+notes. The owner designs it (prompts given in the conversation).
+
+## Part 4. Shops and selling
+
+1. **Shops are places, not people** (owner): Margaret's Hut (at her hut under the boat), Finn's Station (the landing),
+   Dave's Haul. Opened at the place (the interact button at its door: Trade). One shop screen in the kit (mock:
+   mine_style_shop_3): the keeper's portrait in the corner as on the talk plate, the shop's name on its tab, category
+   tabs ("For you" first), a grid of three in dark wells (names over the better items only, price bottom-right), the
+   detail panel with the red Buy, a Sell tab, the money box. Each place its own touch of material, never stickers or
+   tilts. After the bad ending Margaret's Hut still trades, her frame empty; Finn's Station the same after he is gone.
+2. The websites and the terminal casing go; the cabin's computer is decoration; the tutorial's buying lesson moves to
+   Margaret's Hut.
+3. Gear is sold only in a shop; the bag only throws away (a bin); "are you sure?" only for exotic and above, selling
+   or throwing away. Fish are still sold at the Sell door.
+4. **The shipyard**: no sub in the water (9.5.1's sub on the winch line is reverted); tapping the barge opens its sub
+   page (version 8's layout), restyled in the kit; Buy or Use in its top bar; older subs taken out again.
+5. To decide: bought things go to the bag, else the locker (proposed); a thrown-away thing gone or seen sinking.
+
+## Part 5. Places
+
+1. **The Old One's things**: a real stone display (modelled, baked), a textured cave floor (rubble, bone, silt); each
+   thing resting on the stone by its real foot with a contact shadow, no tilt; near one, its name above and "Buy" with
+   the coin price below (greyed if short); the interact button buys; a tap on the thing opens its card; no ring.
+2. **The tank room and chamber room** (owner: "really put some detail and effort"; structure and placement unchanged):
+   the catch bags and the trawl net's bag as solid, lit, baked objects; the tank's water murky, lit by the room's lamp
+   (no sunbeams); the chambers as baked steel pressure vessels (bolted caps, viewports, gauges, valve wheels); the
+   walls' detail (welds, stencils, cable runs) and a few quiet mysteries (cables from the chambers into the wall); no
+   gradients; the porthole's olive rim, the navy "?" button and the bright green catch net brought into line.
+
+## Part 6. Rarity effects and the redesign of every exotic and legendary item
+
+Owner: "for now the best items are legendary"; "the runes need to look part of the item, not just on top"; "no,
+legendaries and exotics all by hand".
+
+1. **Effects by tier** (clip: docs/v9_record/mine_rarity_effects.mp4, before the remap):
+   - common and rare: no special look;
+   - unique: the oily shimmer crossing the item;
+   - exotic: runes lit, light running along their strokes, pinpricks on the edges;
+   - legendary: the strongest look: light leaking from within, the runes alive, sky-blue slivers rising, with the
+     unique's moving light patterns, all in sky blue. Light leaks from seams and cracks, never a clean ring round the
+     item (nothing boxed);
+   - mythical (scrolls, Hearts, pets): its look is decided later.
+   - Sparks are thin tapered slivers, specks of light sharp pinpricks; they cling to the item and follow its shape, so
+     they read as power, not particles. Effects follow the item's own shape; never a gradient.
+2. **The runes**: one alphabet for the whole game (owner to draw a set, or Claude proposes 6 to 10 marks for him to
+   choose; suggested as the Listeners' marks). Cut into the material: a groove with a dark inner wall and one lit edge,
+   bending with the surface, worn, partly filled with grime, placed where a maker would cut them (a fin's spine, a
+   suit's chest plate or collar, a tank's shoulder band, a net's hoop); lit only from inside the groove.
+3. **Every exotic and legendary item repainted by hand, one at a time**: about 115 exotic and 23 legendary (cameras,
+   suits, tanks, nets, fins, bags, helmets). Each painter given its runes in its own picture (and the unique shimmer is
+   an effect over the existing pictures). Checked on a sheet per batch, zoomed in.
+4. The effects baked in advance as short loops or masks per item (made in advance, every time).
+
+## Part 7. Still open, smaller (from the record)
+
+- The sea's surface with the weather (chop, rain); light shafts through the kelp canopy; baked distance pictures per
+  water.
+- Mysteries placed in the world: Claude proposes 15 to 20 for the owner to strike and add to (sealed hatch, a tally
+  scratched by somebody before, names on the hoard's helmets, a second sealed collar on Station 7...).
+- Pressure shown as a small baked gauge under the radar, or the figure alone (bone, red when it costs air): to decide.
+- Talk replies: grey with red for the one that cannot be taken back, or all red: to decide.
+- The joystick: invisible until a thumb lands (proposed), or as now: to decide.
+
+## Order
+
+1. Part 1 (clear fixes and the weather).
+2. Part 3a (finish the sheet; shown), then 3b, 3c, 3d (type, colour, rarities into the game).
+3. Part 4 (shops: Margaret's Hut mock shown first; then all three, selling, the shipyard).
+4. Part 3e and 3f (the kit on every screen; the HUD's small parts).
+5. Part 5 (the Old One's things; the two rooms).
+6. Part 2 (the dialogue: voice rules, every line, word by word).
+7. Part 6 (the runes' alphabet chosen; then every exotic and legendary item by hand, batch by batch).
+8. Part 7 as decisions arrive.
+
+The owner may reorder; ask him whether the dialogue (part 2) should come earlier, since he is waiting on its draft for
+his own rewrite.

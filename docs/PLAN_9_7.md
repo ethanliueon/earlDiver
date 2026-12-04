@@ -1,5 +1,7 @@
 # Plan for 9.7: the review after 9.6.2
 
+**Superseded by docs/PLAN_V9_MASTER.md** (kept as the reasoning behind it).
+
 Written after the owner's review of 9.6.0-9.6.2 (his pictures: docs/v9_record/owner_962_1-6). **Nothing here is built
 until the owner says go.** Each item has what he said, the cause found in the code, the proposal, what is still his to
 decide, and how it will be checked. The last section is how every change in this version is judged before it is shown.

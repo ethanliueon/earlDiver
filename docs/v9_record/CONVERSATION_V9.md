@@ -1,8 +1,7 @@
 # The version 9 conversation (the owner and Claude, in order)
 
 From the "soul" conversation that began version 9 to now: every owner message and every answer Claude gave him (the
-working steps between are left out). The decisions are summarised in docs/V9_RECORD.md and docs/STYLE_GUIDE.md;
-this is the full text behind them.
+working steps between are left out). The plan is docs/PLAN_V9_MASTER.md; the summary docs/V9_RECORD.md.
 
 ### Owner · 2026-12-03 20:04
 
@@ -3227,4 +3226,298 @@ Is anything missing or wrong in that list? If it's right, next I'll redo the fra
 ### Owner · 2026-12-04 15:45
 
 sure go ahead remake the style sheet. but id also like you to rereed our conversations so far to save it somewhere so it survives compression
+
+### Claude · 2026-12-04 15:53
+
+The conversation is saved in three places, so it survives compression:
+- `docs/OWNER_MESSAGES.md`: all 1,084 of your messages since the start, word for word and in order.
+- `docs/v9_record/CONVERSATION_V9.md`: the whole version 9 conversation, your messages and my answers.
+- `docs/V9_RECORD.md` and `docs/STYLE_GUIDE.md`: the summaries.
+
+CLAUDE.md points to all of them.
+
+The style sheet is remade, and this pass includes your "too cramped" note. The four pictures are the shop, a close-up of a panel, the item card and the sheet; they're still mock-ups and nothing in the game has changed.
+
+**What changed:**
+- **One baked piece per frame.** Each panel's whole frame is now made as a single surface at that panel's size. The roots, barnacles and rope grow on the strip instead of being pasted over it, which was the "attached on top" look.
+- **A worn, forged strip.** The strip has a cut line along its face and edges that wander slightly. It's pitted, scratched and salt-crusted in its creases, with rust running down from the rope and barnacles.
+- **Curves instead of geometry.** The square corner boss is gone. The corners curl into small wrought-iron scrolls, and the divider ends in scrolls too.
+- **Smaller ornaments, and more of them.** The corner scrolls and root tufts are smaller. Along every side, at uneven gaps, there are small scroll pairs, barnacle pairs and root tufts. The rope sits at irregular places with its own slant each time.
+- **More room.** The item wells are smaller with wider gaps, and the panels sit further apart.
+- **New rarity colours** throughout: rare green, unique red, legendary sky blue, mythical deep blue.
+
+**Still wrong:**
+- The tabs and buttons are still straight-edged plates with clean edges. They're now the plainest things on screen next to the frame, and they need the same treatment (curved shoulders, wear).
+- The Oarfish Crest still shows the old round speck sparks. Those get replaced by the new rarity effect.
+- The empty slot and the money box are still plain boxes.
+- The figures on the cards are placeholders.
+
+Next I'd bring the tabs and buttons up to the frame's level, then make the six-tier effect clip on one pair of fins. Or tell me what still feels off in these.
+
+### Owner · 2026-12-04 17:18
+
+how about instead; remove the unique's red - make it purple. make exotic sky blue. make legendary deeper blye. and make mythical scrolls deep blue with sky blue and intense particles
+
+### Claude · 2026-12-04 17:19
+
+I like this version better than the last one, for three reasons:
+- **Red leaves the rarities entirely.** Red now means only danger, blood and the action. No item name looks like a warning, and none sits red-on-red beside a Buy plate.
+- **The ladder follows the power rule.** It climbs grey, green, purple, then into blue. The top three tiers are all living light, getting deeper and stronger, so "blue is power" is literally the top of the ladder.
+- **Mythical as deep blue with intense sky-blue particles** tops the ladder naturally: the deepest colour carrying the brightest light. It also fits that mythicals are scrolls, Hearts and the giant pets, the strongest magic in the game.
+
+One problem, which I measured rather than guessed (the attached image shows each name on the game's board):
+- **Deep blue is hard to read on our deep blue-black board.**
+  - A deep legendary name comes out at 2.4:1.
+  - A deep mythical name is 1.4:1, almost invisible.
+  - Comfortable reading needs about 4.5:1. Grey, green, purple and sky blue are all fine (6 to 10:1).
+- **The fix, which keeps your colours:** the item and its effect use the true deep blue. The name's text uses a lifted version of the same blue: 5.1:1 for legendary and 3.4:1 for mythical (the image shows both).
+  - Mythical names can also carry a faint sky-blue edge-light from their own particles. That brings them up to readable without a box or outline round them.
+  - On the item itself, the deep blue stays deep.
+
+The six tiers, with the look each would have:
+
+| Tier | Colour | Effect on the item |
+|---|---|---|
+| Common | grey | none |
+| Rare | green | a faint sea-glass sheen |
+| Unique | purple | an oily violet shimmer crossing it |
+| Exotic | sky blue | living-light pinpricks along its edges |
+| Legendary | deeper blue | runes cut into it, lit deep blue, the light running along their strokes |
+| Mythical | deep blue | the runes alive: deep blue light from within with intense sky-blue particles, slivers and pinpricks rising and running along it (power, not a spray) |
+
+Two questions:
+1. **Lifted blue for the names** of legendary and mythical, with the true deep blue kept on the item and its effect: is that right?
+2. **"Intense particles" on mythical:** within the game's rule that a spark is a thin tapered sliver and a speck of light a sharp pinprick (never a soft blob), I'd make them dense, fast and bright, rising from the item. Is that the strength you mean, or something even louder?
+
+Once you answer, I'll update the rarity colours in the style sheet and make the six-tier clip on one pair of fins.
+
+### Owner · 2026-12-04 17:24 [1 pictures]
+
+i really dont think these look different enough. also lifted for text should really happen. if it looks to dark maybe we should use a different color?
+
+### Claude · 2026-12-04 17:25
+
+You're right, the blues blur together. A deep blue is close to our board's own colour, so the darker a tier gets, the less it shows. "Lifted for text" will happen. I tried three ways to separate them, and measured each on the board (attached):
+
+- **A: three blues spread far apart.** The legendary name is readable (4.6:1), but the mythical deep blue is still too dark (2.2:1) even with light round it. It fails.
+- **B: the blues pushed to their ends.**
+  - Exotic turquoise-blue, legendary periwinkle (blue leaning violet), mythical a bright white-blue name glowing with deep blue light.
+  - All three are clearly different and all read well (11.3, 4.6, 15.8:1).
+  - The deep blue stays in mythical's light and on the item itself; only the name is bright.
+  - It fits "the deepest power shines brightest".
+- **C: mythical the same blue as legendary, with light round it.** Readable, but the two look too alike. It fails your test.
+
+**My pick is B, with one change:** the exotic in B is too close to cyan, which the game avoids. I'd use A's paler sky blue for exotic instead. That makes the ladder:
+- grey, green, purple;
+- sky blue (light);
+- periwinkle (strong);
+- mythical as a bright starlight name glowing deep blue, with the intense sky-blue particles on the item.
+
+**If you'd rather mythical had a hue of its own instead of light,** the options outside the blues are limited:
+- red and gold are out;
+- purple is taken;
+- green is taken.
+
+I think B is the cleanest. Which do you want: B with the paler exotic, B exactly as shown, or something else?
+
+### Owner · 2026-12-04 17:37 [2 pictures]
+
+i'd use this mythic color and effect for the legendary, id use this exotic color, and for mythic i guess we can use red? or what do you recommend
+
+### Claude · 2026-12-04 17:38
+
+Exotic sky blue and legendary as the bright white-blue name glowing deep blue are both in the attached image. Together they read clearly as two different tiers.
+
+**For mythical, I recommend red, done as red living light (option a in the image).** The name is a pale, near-white red, wrapped in a deep red glow.
+
+**Why red works here,** even though I argued against red rarities before:
+- **It's real.** A few deep-sea dragonfish make red light, which almost nothing else down there can see. It's the rarest light in the ocean. That fits "real behaviour first, fantasy on top" exactly.
+- **It means something.** Blue is the power you earn from the deep. Red is the thing's colour: the red water, its mark. Mythical items (the Hearts, the giant pets, three legendaries fused into one) would carry the thing's own kind of light. That's forbidden power, which suits the top tier and adds the mystery you asked for.
+- **It no longer clashes with the buttons.** My worry was red names next to red Buy plates. A glowing, pale-red name looks nothing like a dark blood-red plate (compare it with the Buy plate in the image). It also sits much better than the plain crimson in option b, which is the weakest of the three: it reads like a warning, and at 4.9:1 it's only just readable.
+- **It's a return, not a change.** Mythical was already the deep's own red, "oxblood with an ember glow", by your call back in 7.4.15.
+
+**The alternative:** nacre, pearly white with a faint shimmer (option c). It ties to pearls, but it sits too close to the legendary's white-blue and would blur the top two tiers again.
+
+**The ladder with this:**
+
+| Tier | Colour | Effect |
+|---|---|---|
+| Common | grey | none |
+| Rare | green | a faint sheen |
+| Unique | purple | an oily shimmer |
+| Exotic | sky blue | living-light pinpricks along its edges |
+| Legendary | white-blue glowing deep blue | runes lit and alive |
+| Mythical | pale red glowing deep red | red living light from within, intense red pinpricks and slivers rising |
+
+Should mythical be **a**? If yes, I'll put the full ladder into the style sheet and make the six-tier clip on one pair of fins.
+
+### Owner · 2026-12-04 17:38 [1 pictures]
+
+i like this. thoughts?
+
+### Claude · 2026-12-04 17:38
+
+I like it too, and I've saved it as decided in `docs/STYLE_GUIDE.md` with the exact colours.
+
+**Why it works:**
+- **Every step is clearly different.** Grey, green and purple are distinct hues. Exotic and legendary are both blue, but one is a plain colour and the other glows, so they don't blur.
+- **It climbs in two stages.** The first four are plain colours. The top two give off light. A player learns without being told that a glowing name means power.
+- **Every name reads well** on the board: about 6 to 16 times the needed contrast, no tier is hard to see.
+- **It carries the story:** blue is the deep's power, red is the thing's. A mythical item looks a little dangerous to own, which is right.
+
+**Four things to watch when it goes into the game:**
+1. **Glow at small sizes.** In the shop grid the names are small, and a glow that's right on a big title turns to fuzz there. The glow should be thinner on small text and fuller on cards and titles. I'll check it zoomed in at both phone sizes.
+2. **Light backgrounds.** The glow only works on dark boards. The journal is light paper, so on paper the legendary and mythical names need the deep colour itself (dark blue and dark red ink) instead of a glow. Same tier, drawn in ink.
+3. **The names shift.** Today's "uncommon" becomes "rare" and today's "rare" becomes "unique". Inside the code the tiers keep their old keys, so nothing breaks. Only the words and colours players see change: the card's kind line, the drop odds tables ("Rare 9 %") and the scroll shop.
+4. **Everything drawn in a rarity colour follows.** Coin faces, scroll backgrounds and sparks all change with it. Legendary's old burnt-orange sparks become blue light, and mythical keeps red but turns it into red living light.
+
+**Next**, once you say go:
+1. Put this ladder into the style sheet mock.
+2. Make the six-tier clip on one pair of fins, so you can see the effects moving before anything goes into the game.
+
+### Owner · 2026-12-04 17:40 [1 pictures]
+
+it might not even need to glow. it does look fuzzy, maybe just that color is ok? thoughts?
+
+### Claude · 2026-12-04 17:40
+
+I agree, drop the glow on the names. You're right that it's fuzzy, and it breaks "nothing boxed": a halo round text is a soft outline. The glow belongs on the item itself, where the power lives (runes lit blue, red light from within), not on the words.
+
+But **the same colours without glow don't work** (row 1 in the image). With the glow gone, legendary is almost white and mythical is pale pink. Next to grey common and the bone-white text, they look like ordinary words and lose their rank. The glow was the only thing carrying the colour.
+
+So the colour has to do the work by itself:
+- **Row 2, my pick:**
+  - legendary a clear cornflower blue, readable (7.7:1);
+  - mythical a strong coral red (5.9:1).
+- **Row 3:** a little lighter, so it reads slightly better on a phone in daylight (8.5 and 7.4:1), but the colours are a bit softer.
+
+In both, every tier is clearly its own colour at card size and at the small shop-grid size (the right-hand column).
+
+**One thing about the red:** a strong red name sits closer to "danger" than the glowing pale version did. I think it's still fine:
+- it's only ever on mythical items, which are rare enough to stay special;
+- the item's red living light tells you why it's red.
+
+**So:**
+- **Names:** plain colour, no glow. Row 2 or row 3?
+- **Items:** keep the effects (exotic pinpricks, legendary runes in blue light, mythical red light from within).
+
+### Owner · 2026-12-04 17:41 [1 pictures]
+
+i like this, but i want exotic and legendary color to switch places, and possibly make the red a bit darker and VFO red style?
+
+### Claude · 2026-12-04 17:41
+
+I swapped them: exotic is now cornflower blue and legendary sky blue (attached).
+
+**My view on the swap:** it works. Sky blue is lighter and brighter, so legendary is now the most luminous blue, which suits a higher tier. The two blues still read clearly apart.
+
+**The red:** I measured Vampire's Fall's actual red from your merchant screenshot, the "Undead Katana" name, and tried three versions:
+- **A, their exact red:** the most like Vampire's Fall, deep and blood-like. But on our board it's hard to read (2.6:1), especially at the small shop-grid size on the right. Their board is near-black with a touch of warm red, so their red stands out more there than on our blue-black.
+- **B, the same red a little lifted:** still deep blood, more readable (3.3:1), but borderline at small size.
+- **C, lifted more:** readable (4.2:1) and still clearly the dark Vampire's Fall-style crimson, not the coral from before.
+
+I'd go with **C**. It keeps their deep blood-red feel and is the darkest one a phone screen will reliably show at the small size. If you want it darker still, B is the limit, and it'll be hard to read in the shop grid. A next to the Buy plate also looks close to the plate's own red, which is the danger-versus-rarity clash we wanted to avoid.
+
+A, B or C?
+
+### Owner · 2026-12-04 18:11 [1 pictures]
+
+then mythical should be even brighter blue sort of like this?
+
+### Claude · 2026-12-04 18:12
+
+I like where this goes. Exotic, legendary, mythical becomes cornflower, sky blue, starlight: one blue getting brighter as power rises, which fits "living light is power" perfectly. It also takes red out of the rarities again, so red means only danger and action. I've shown it in the attached image with ordinary text and a white title beside it, because that's the risk.
+
+**The risk:** mythical is so pale it starts to look white. In the image, version A ("as you showed") sits close to the plain white title "Margaret's Hut". On a card full of white words, a mythical name could pass for an ordinary label.
+
+**Version B**, a touch more blue, holds its colour better. It reads as pale blue light, not white, and it's still the brightest name (14.7:1). I'd use B.
+
+The thing that will really set mythical apart is the item itself, not the name: your earlier idea of deep blue with sky-blue light and intense particles. The name says "brightest", and the item shows the power.
+
+**The full ladder, if you agree:**
+
+| Tier | Name colour | Effect on the item |
+|---|---|---|
+| Common | grey | none |
+| Rare | green | a faint sheen |
+| Unique | purple | an oily shimmer |
+| Exotic | cornflower blue | living-light pinpricks along its edges |
+| Legendary | sky blue | runes lit, light running along them |
+| Mythical | starlight blue (B) | deep blue from within, intense sky-blue slivers and pinpricks rising |
+
+Mythical B, then? If yes, I'll lock it into the style guide, update the style sheet, and make the six-tier clip on one pair of fins.
+
+### Owner · 2026-12-04 18:12 [1 pictures]
+
+i like version b
+
+### Claude · 2026-12-04 18:16
+
+Version B is locked in. The full ladder, with names in plain colour and no glow, is saved in `docs/STYLE_GUIDE.md`.
+
+I've also made the six-tier effects clip on one pair of fins: a 4-second loop, plus a still showing three moments side by side. It's a mock-up; nothing in the game has changed.
+
+**What each tier does:**
+- **Common:** nothing.
+- **Rare:** a soft green sheen passes along the fins now and then.
+- **Unique:** an oily violet shimmer drifts across them.
+- **Exotic:** cornflower pinpricks flash along the edges, each on its own beat.
+- **Legendary:** three runes cut into the blades, with sky-blue light running along their strokes, plus pinpricks on the edges.
+- **Mythical:** deep blue light from within along the inner edges, pulsing. The runes run faster and brighter, and thin sky-blue slivers rise off the fins.
+
+**My critique:**
+- **The ladder reads.** Each tier is clearly stronger than the one before, and only the top two feel like real power, which is the point.
+- **Mythical's blue edge-light comes out as an outline round the item.** That breaks "nothing is boxed". It should be uneven and broken: light leaking out of seams and cracks in places, not a clean ring.
+- **The runes are placeholders.** Three simple marks I made up. If runes are the source of power in this game, their shapes matter, and I'd rather they came from somewhere: your own design, or a set we agree on, such as marks the Listeners would cut.
+- **Rare and unique are subtle on a dark item.** On a black fin the sheen is easy to miss. On a pale item it would show more. That's probably right for low tiers, but tell me if you want them stronger.
+- **The mythical slivers are close to "particles".** They're tapered and rising, but at this size they read as specks. They need to cling to the item and follow its shape more, so they read as power coming off it rather than something sprayed.
+
+**Two questions:**
+1. **Runes:** do you want to design the rune shapes, or should I propose a small set (say five or six marks) for you to choose from?
+2. **Next step:** keep refining the effects, or move on? We agreed to build the 9.7.0 list first (profile and eye, banners, tilts, weather, and the rest), with the kit and the rarities going into the game after.
+
+### Owner · 2026-12-04 18:21 [1 pictures]
+
+right, but its importnat to realize that for now, the best items are legenary. i like your mythical design and look, maybe use that for legendary. rare will not get a special look, unique some thing, exotic and have the current legendary thing,  legendaries can have the mythical think with the unqiue's special light patterns except in legendary color. all in all the runes need to look part of the item, not just on top. and also this would require redesigining basically all items in the game. thoughts?
+
+### Claude · 2026-12-04 18:22
+
+Your remap makes sense. The top of the ladder should be the strongest look, and today that's legendary. So:
+
+| Tier | Look |
+|---|---|
+| Common | none |
+| Rare | none |
+| Unique | the oily shimmer |
+| Exotic | runes lit, light running along them, pinpricks on the edges |
+| Legendary | the mythical look (light leaking from within, runes alive, slivers rising) plus the unique-style shimmer patterns, all in sky blue |
+| Mythical | stays for scrolls, Hearts and the giant pets, as now; its look we settle later |
+
+**Runes as part of the item:** agreed, the ones in the clip look stuck on. To look cut in, a rune has to:
+- **be carved into the material:** a groove with a dark inner wall, a lit edge on one side, and soft worn corners;
+- **bend with the surface:** curved along a fin's blade, wrapped round a tank's shoulder;
+- **sit where a maker would cut it:** along a fin's spine, on a suit's chest plate or collar, round a tank's band, on a net's hoop or handle;
+- **age like the item:** partly filled with grime, a barnacle over one end, worn faint where hands go;
+- **glow only from inside the groove**, never on top of the surface.
+
+That has to be painted into each item's picture, not laid over it afterwards.
+
+**"Redesigning basically all items":** I counted. It's less than all of them:
+- **Common and rare (~240 items):** nothing changes.
+- **Unique (~150):** the shimmer is an effect run over the existing picture, so no repainting.
+- **Exotic (~115) and legendary (~23):** these need runes painted in. That's about 140 items, the real work.
+
+**Options for that work:**
+- **(a) Legendaries by hand, exotics by a system.** I hand-place runes on all 23 legendaries, with real care, one at a time. For the ~115 exotics, I build a rule per kind of item (where runes go on any fin, any suit, any tank) that carves them into each picture, then check every one on a sheet. I'd pick this: the best items get the most care, and it's finishable.
+- **(b) Runes only on legendaries.** Exotics get the pinpricks and edge light without runes. 23 items, done quickly. Runes become the legendary's signature, which is "detail is a reward" in its purest form.
+- **(c) All ~140 by hand.** The best result, but by far the longest. Weeks of passes, not days.
+
+**Three things I need from you:**
+1. **(a), (b) or (c)?**
+2. **The rune shapes.** If runes are where power comes from, they need one consistent alphabet, not marks I invent per item. Do you want to draw a small set (6 to 10 marks), or should I propose one for you to choose from? I'd suggest they come from the Listeners, so they have a place in the world.
+3. **When.** This is a big job. Before it or after it, I'd want to build the agreed 9.7.0 list first: profile and eye, banners, tilts, weather, dialogue, shops, the Old One's things, the two rooms, and the kit going into the game. Should the item rework come after that, or take priority?
+
+### Owner · 2026-12-04 18:24
+
+no, legendaries and exotics all by hand. do you think you can keep in mind out entire conversation in a doc so  it stays after compression? before you go do anything actually, plan out everything we talked about in this plan and whats next aside from the redesigns eg also the style sheet right?
 
