@@ -1932,3 +1932,9 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   never showed: on now, both layers. The back kelp stand is drawn a little into the water and the near blades take the sun.
 - Weather: the sky's storm deck existed (g.storm) but nothing set it. main.js weatherWant chooses it from the story's
   step, a recent death and the thing's mark, crossfaded over ~25 s. The storm's swell trimmed (the Margaret rolled ~12 deg).
+
+## 9.4.1: the weather's skies
+- Overcast and storm were a dark gradient laid over the fair clouds. Now baked decks (tools/bake_skies.py, band-limited
+  spectral noise, lit by the change of density upward): first bake had one giant block (the noise's largest scale
+  dominated), the second looked like embossed foil (crisp lit rims round every hole); third softened. The sea under a
+  storm stayed bright turquoise: the day now dims more with the weather.

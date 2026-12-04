@@ -129,9 +129,19 @@ export class Clouds {
     for (const L of this.layers) tryPhoto(`assets/sky/clouds_${L.name}.png`).then((im) => { L.img = im || bake(...L.gen); });
     this.buildMs = performance.now() - t0;
   }
+  // (9.4.1) the weather's cloud decks (tools/bake_skies.py): a grey overcast ceiling and a low, dark storm deck, drawn
+  // over the fair sky's clouds with their own strength (0..1 each), by the same means as the fair layers
+  drawDecks(ctx, W, horizon, skyH, t, camX, ppm, tint, light, aOver, aStorm) {
+    if (!this.decks) { this.decks = [
+      { img: null, name: 'overcast', y0: 0.02, h: 0.78, speed: 2.0, par: 0.1, alpha: 1 },
+      { img: null, name: 'storm', y0: 0.2, h: 0.72, speed: 6.0, par: 0.18, alpha: 1 },
+    ]; for (const L of this.decks) tryPhoto(`assets/sky/deck_${L.name}.png`).then((im) => { L.img = im; }); }
+    const fair = this.layers; this.decks[0].alpha = aOver; this.decks[1].alpha = aStorm;
+    this.layers = this.decks.filter((L) => L.alpha > 0.01); try { if (this.layers.length) this.draw(ctx, W, horizon, skyH, t, camX, ppm, tint, light); } finally { this.layers = fair; }
+  }
   // Draw the clouds into the sky band above `horizon` (screen px). skyH = how tall the sky band is.
   // tint: [r,g,b] colour of the light on them (white by day, orange at sunset, dark blue at night)
-  draw(ctx, W, horizon, skyH, t, camX, ppm, tint, light) {
+  draw(ctx, W, horizon, skyH, t, camX, ppm, tint, light, fade = 1) {
     if (horizon < 4) return;
     this.build();
     const tc = this.tint;
@@ -162,7 +172,7 @@ export class Clouds {
       const phase = (((t * L.speed + camX * 32 * L.par) / refTile) % 1 + 1) % 1;
       const off = -phase * dw;
       if (!L.pat || L.patImg !== L.img) { L.pat = tctx.createPattern(L.img, 'repeat-x'); L.patImg = L.img; }
-      tctx.globalAlpha = L.alpha;
+      tctx.globalAlpha = L.alpha * fade;
       tctx.save();
       tctx.translate(off, y); tctx.scale(dw / L.img.width, dh / L.img.height);
       tctx.fillStyle = L.pat; tctx.fillRect(-off * L.img.width / dw - L.img.width, 0, (W + dw * 2) * L.img.width / dw, L.img.height);

@@ -217,7 +217,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   never random, always fading over about half a minute. Fair in the calm; overcast (~0.45) for four minutes after a death
   and while marked; a storm building over the story's bad moments (main steps o_thursday, o_ohno, o_bottom, o_ambush,
   o_cage, o_oldone, o_buoy), overcast while it clears. g.storm darkens the sky's deck, raises the sea and dims the day a
-  little. Prepared, painted skies per weather are still to come (docs/V9_RECORD.md section 8).
+  little. **Its skies are baked** (9.4.1; tools/bake_skies.py, assets/sky/deck_overcast.png, deck_storm.png): a grey
+  overcast ceiling with lit tops replaces the fair clouds as the weather turns, then a low, dark storm deck; the sky's
+  colour greys with them and the day dims (dayEff x (1 - 0.38 storm)), so the sea agrees with the sky.
 - **Marine snow** (render.js drawSnow): dust, tiny flakes and rare living drifters, each moving its own way, by depth
   (none above 120 m, densest 300-1,000 m); parted by the diver and the sub (7.17.9).
 

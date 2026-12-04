@@ -2704,19 +2704,14 @@ export class Renderer {
     }
     // clouds: generated, lit, parallax layers (see clouds.js)
     const ctint = mixRgb(mixRgb([22, 28, 44], [255, 255, 255], dayEff), [255, 176, 150], sunset * 0.8);
-    this.clouds.draw(ctx, W, horizon, this.H * 0.85, t, this.cam.x, this.cam.ppm, ctint, Math.max(0.12, dayEff));
-    // storm: a low, bruised overcast rolls over the sky, heavier toward the horizon, drifting fast
-    const storm = g.storm || 0;
-    if (storm > 0.02) {
-      const og = ctx.createLinearGradient(0, horizon - this.H, 0, horizon);
-      og.addColorStop(0, `rgba(22,22,32,${(0.75 * storm).toFixed(3)})`);
-      og.addColorStop(0.6, `rgba(44,44,56,${(0.7 * storm).toFixed(3)})`);
-      og.addColorStop(1, `rgba(58,60,66,${(0.6 * storm).toFixed(3)})`);
-      ctx.fillStyle = og; ctx.fillRect(-20, -20, W + 40, horizon + 20);
-      // ragged lower cloud edge, scudding past
-      // the cloud deck itself, re-drawn darker and closer: soft, scudding storm cloud
-      this.clouds.draw(ctx, W, horizon, this.H * 0.6, t * 4, this.cam.x * 1.6, this.cam.ppm, [70, 72, 84], 0.12 + 0.2 * storm);
-    }
+    // (9.4.1, owner's references: a grey cloud ceiling, a dark storm sea) the weather's own skies: the sky itself greys
+    // (the light, not a shape), the fair clouds give way to the baked overcast ceiling, then the low storm deck rolls in.
+    // All by g.storm, which the story moves slowly (main.js weatherWant)
+    const storm = g.storm || 0, sm = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+    const aOver = sm(0.08, 0.5, storm), aStorm = sm(0.5, 0.95, storm);
+    if (storm > 0.02) { ctx.fillStyle = `rgba(${(70 + 30 * dayEff) | 0},${(74 + 32 * dayEff) | 0},${(82 + 34 * dayEff) | 0},${(0.55 * aOver + 0.38 * aStorm).toFixed(3)})`; ctx.fillRect(-20, -20, W + 40, horizon + 20); }
+    this.clouds.draw(ctx, W, horizon, this.H * 0.85, t, this.cam.x, this.cam.ppm, ctint, Math.max(0.12, dayEff), 1 - 0.85 * aOver);
+    if (storm > 0.02) this.clouds.drawDecks(ctx, W, horizon, this.H * 0.85, t, this.cam.x, this.cam.ppm, mixRgb(ctint, [120, 122, 132], 0.5 + 0.3 * aStorm), Math.max(0.12, dayEff * (1 - 0.55 * aStorm)), aOver, aStorm);
   }
 
   // (7.4.17, owner) the coconut island: one coconut palm leaning out over the water, its trunk ringed with old leaf

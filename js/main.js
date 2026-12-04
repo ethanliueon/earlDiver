@@ -3685,7 +3685,7 @@ function update(dt) {
   // morning after, the ambush, the fleet and the cage), clearing after. g.storm drives the sky's cloud deck and the sea
   g.storm = lerp(g.storm || 0, weatherWant(), clamp(dt / 25, 0, 1));
   g.waveBoost = lerp(g.waveBoost, near * 0.18 + g.storm * 0.28, dt * 0.5);
-  g.dayEff = g.day.light * (1 - 0.22 * g.storm);
+  g.dayEff = g.day.light * (1 - 0.38 * g.storm);
   if (!e.inSub && e.y > 200 && (e.prevLampY ?? 0) <= 200 && !e.lampAuto) { e.lampAuto = true; }
   e.prevLampY = e.y;
   e.dark = Math.sqrt(g.dayEff * Math.exp(-Math.max(0, e.y) / 140)) * (1 - fx.darken) < 0.3;
