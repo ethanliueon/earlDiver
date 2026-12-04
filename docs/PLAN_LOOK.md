@@ -256,10 +256,10 @@ until it says so. One thing at a time.
 2. The Station's docking collar, painted from real photographs.
 3. The radar restyled in code (muted, the plate's metal, a little see-through).
 4. The audit: every screen looked at, inconsistencies listed with screenshots, nothing changed.
-5. The world for the dark look: overcast sky, murkier water, a muted reef (waiting on the owner's reference pictures).
+5. The sky and weather by the story (prepared skies, crossfaded), and the water's depth haze and light shafts (references received; no murk).
 6. The dark look on every panel (mock-up on three screens first), with dusky rarity colours.
-7. The websites: same bones, different faces, one computer frame (mock-ups of the three first); the shipyard as a
-   fourth site if agreed.
+7. The websites: same bones, different faces, one computer frame (mock-ups of the three first). The shipyard as a
+   place: the next sub on the yard's winch line, upgrades and switching subs at the yard.
 8. Old coins as the pity system (a few from every chest) and the Old One's offerings laid out in its cave.
 9. The pearl store in the dark look.
 10. The controls: the joystick and action buttons made the game's own.
@@ -284,6 +284,27 @@ multiplayer and leaderboards (parked).
   wide rows, the item card, the cart); its own face: an engineering catalogue, each sub as a side-elevation drawing
   with dimension lines beside its picture, figures as a spec table (depth rating, speed, battery, hold), "Book refit"
   for buy, a works-order number on the cart.
+
+## Round thirteen (owner, by voice and text): the shipyard, the panels, the sky
+
+- **The shipyard is a place, not a website** (owner): plain words (Buy, Sell), never "Book refit". Only the next sub he
+  can buy hangs at the yard on its own winch line, as his sub is tethered at the Margaret. Tapped, it shows a simple
+  card: its figures and Buy; not yet unlocked, the card says where it is unlocked; its area not reached yet, a question
+  mark over it and "To be discovered". Upgrades only at the yard: tapping the yard shows his current sub and its
+  upgrades. Subs he already owns are switched to there too.
+- **The panels are a family, not one copy** (owner's warning): the heavy frame for big panels, lighter ones for small
+  notices and questions. **Icons matter most** (owner): one style for every icon (inventory, interface), and the tank
+  room and the chamber room brought up to the new detail; the audit lists them.
+- **The water: not murky** (owner, with references: overcast beaches and skies, a grey painted sea, kelp with light
+  shafts, open blue water with a diver, a green hazy reef, a diver on a deep blue wall, a deep jellyfish). Claude: keep
+  the calm, bright shallows as the contrast to the deep; what makes the references real is haze with distance and depth,
+  light shafts from above and the colour leaving as you go down, not murk. Today's shallow water is one flat turquoise
+  close to cyan: take it toward the references' blue and green and give it depth. The reef and the fish keep their colour.
+- **Weather, by the story, not simulated** (owner: the sky has not changed since version 2). Claude: a few prepared
+  skies (fair with cumulus, overcast, storm, dusk) painted from the references and crossfaded slowly, with the sea
+  surface to match (calm, choppy, rain on the water). Chosen by what is happening: fair for the calm early days, overcast
+  after a death or when he is marked, storm for the story's bad moments (Ossie, the ambush, the fleet and the cage),
+  clearing again after. Made in advance, eased in and out, never random.
 
 ## Open questions
 
