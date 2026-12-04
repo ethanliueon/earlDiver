@@ -167,6 +167,15 @@ until it says so. One thing at a time.
   Alegreya SC everywhere: it works (scratchpad lab/talkmock.cjs, out/talk/). Painted parts and coded assembly is the
   way: better than either alone.
 
+- **Toned** (owner: more see-through, less texture in the middle, the paint "a bit too sharp... too shiny"): the
+  board at about three quarters opacity, its texture blurred toward the middle, the metal's bright glints compressed
+  and the whole softened 0.6 px (scratchpad talkkit/ tone script). Three board colours tried: slate green (as made),
+  deep blue-black, neutral black. Claude: deep blue-black sits in the water (the plate reads as a piece of the deep),
+  green fights the blue sea, black is the most Vampire's Fall: Origins. The metal stays warm grey either way.
+- **The radar is now the weak link** (owner): a glossy phosphor-green screen, the most generic thing in the corner.
+  Claude: next after the talk plate, a round bezel from the same painted family (the owner's tool), a dark glass face,
+  bone ticks, the sweep dull; the thing's red dot unchanged.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
