@@ -341,3 +341,5 @@ choppy"; "I run the Station, for my sins" made no sense.)
 | owner_980_1 | a sheet of Egyptian hieroglyphs (runes idea) |
 | owner_980_2 | the owner's generated repaint of the style sheet |
 | owner_980_3, owner_980_4 | the owner's generated ornament parts (corner, edge, coral) and water-damaged parchment, two versions |
+| owner_981_1 | the owner's generated kit, steel version (calmer than owner_980_2) |
+| owner_981_2 | the owner's generated kit, organic version (encrusted stone or driftwood, coral, shells, kelp; wavy plates) |
