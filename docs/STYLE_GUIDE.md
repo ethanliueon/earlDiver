@@ -69,3 +69,12 @@ drawing any panel, card, button, icon or effect.
 - Claude makes hard objects (metal, rope, stone), cuts and fits pictures, lays out; for soft, painterly art, prompts or
   the owner's pictures.
 - Mock first, at phone size, with close-ups; say what is still wrong before he has to.
+
+## 10. The kit's material (decided, owner: "I'd go with steel")
+- The everyday kit is the owner's steel version (docs/v9_record/owner_981_1): worn grey steel strips, tarred rope
+  lashings, barnacles at the corners, rust in the seams, a lighter frame on the dark board. Adjustments: algae only in
+  seams and round rivets (never an overall green mottle: it reads as camouflage); corners as rounded forged knuckles
+  rather than square bosses (unless the owner keeps the squares); nothing that repeats visibly along an edge.
+- The organic, coral-encrusted look (owner_981_2) is kept in reserve for the deep's own power (legendary and mythical
+  cards, the Old One, the Listeners), not decided.
+- Built from per-piece pictures the owner generates (large, on plain black), cut and fitted by Claude.
