@@ -357,6 +357,10 @@ multiplayer and leaderboards (parked).
   the small coins, wider shallow bites on the net button and the joystick), the rim following the cut; positions, sizes,
   icons and rims otherwise unchanged; the camera switch plain.
 
+- Mocked up (ctlmock/cut.html): each coin lifted from the screen as it is, its own edge cut, laid back in order; the
+  joystick's ring and the net button with four wide shallow bites at the diagonals, the smaller coins with four small
+  nicks at their sides, the camera switch plain; nothing moved, resized or redrawn.
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
