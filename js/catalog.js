@@ -121,6 +121,13 @@ export class Catalog {
     this.root.className = 'webshop th-' + this.cfg.theme;
     // (5.15.1) each shop its own business: Bayside's anchor-and-net mark; Dave's plain heavy name; the Station's spaced masthead
     const h1 = this.root.querySelector('h1'); h1.textContent = this.cfg.title; this.root.querySelector('.sub').textContent = this.cfg.sub;
+    // (9.5.0, owner: the websites keep their bones and each gets its own face; docs/V9_RECORD.md section 9) the seller's face
+    // in a small print in the header's corner: Margaret at Bayside (the cabin computer is hers), Finn at Station Stores,
+    // and once Finn is gone (story finnGone) an empty frame: the store still runs, nobody is in it; Dave his own drawing
+    { const hd = this.root.querySelector('header'); let f = hd.querySelector('.cat-face'); if (!f) { f = document.createElement('div'); f.className = 'cat-face'; hd.prepend(f); }
+      const P = this.h.getProfile(), gone = !!(P && P.story && P.story.finnGone);
+      const src = this.id === 'bayside' ? 'assets/people/margaret.png' : this.id === 'station' ? (gone ? '' : 'assets/people/tomas_b.png') : this.id === 'dave' && this.h.daveFace ? this.h.daveFace() : '';
+      f.classList.toggle('empty', !src); f.innerHTML = src ? `<img src="${src}" alt="">` : ''; }
     if (this.id === 'bayside') h1.insertAdjacentHTML('afterbegin', '<svg class="smark" viewBox="0 0 30 30" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="15" cy="5" r="2.5"/><path d="M15 7.5v18M9 11h12M5 18c1 5 5 7.5 10 7.5S24 23 25 18"/><path d="M4 18l1.5-2.5L7 18M23 18l1.5-2.5L26 18"/></g><g stroke="currentColor" stroke-width="0.8" opacity="0.7"><path d="M9 21h12M10 23h10M12 25h6M11 19l2 6M15 19v6M19 19l-2 6"/></g></svg>');
     this.go('home');
   }
@@ -166,7 +173,11 @@ export class Catalog {
     this.wallet(P.cash || 0);
     this.root.querySelector('.cat-cart').textContent = `Cart (${cart.length})`;
     const cur = this.page.includes(':') ? (this.find(this.page) || {}).cat : this.page;
-    this.nav.innerHTML = this.cats.map((c) => (c ? `<a href="#" data-go="${c[0]}" class="${c[0] === cur ? 'on' : ''}">${c[1]}</a>` : '<div class="gap"></div>')).join('');
+    this.nav.innerHTML = this.cats.map((c) => (c ? `<a href="#" data-go="${c[0]}" class="${c[0] === cur ? 'on' : ''}">${c[1]}</a>` : '<div class="gap"></div>')).join('')
+      // (9.5.0) each site's own furniture at the foot of its side bar: Dave's home-made counter and his sticker, the
+      // Station's terminal line, Bayside's hours
+      + (this.id === 'dave' ? `<div class="dv-foot"><span class="dv-sticker">Cash only<br>No refunds</span><span class="dv-count">${String(4170 + ((this.h.getProfile() || {}).daveVisits || 0)).padStart(7, '0')}</span><small>visitors</small></div>`
+        : this.id === 'station' ? '<div class="st-foot">Terminal 7-B<br>Stores, level 2</div>' : '<div class="bs-foot">Open 6 till 6<br>Harbour Road</div>');
     let html = '';
     if (this.page === 'home') {
       const wish = null; // (4.5.0) saving for something is gone

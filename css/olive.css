@@ -2605,3 +2605,25 @@ html body :is(.set-body, #shop-body, .shop)::-webkit-scrollbar-thumb, html body 
 html.touch body:has(#journal:not([hidden])) #booktabs:not(#_a) button:not(#_b):not(#_c):not(#_d):not(.on), html.touch body.bookmode #booktabs:not(#_a) button:not(#_b):not(#_c):not(#_d):not(.on) { background-image: url("../assets/ui/deep/booktab.png") !important; }
 /* (9.2.0) the daily gift a quarter larger, as the shop (its seven days were small and close) */
 html body #events .st-plate:not(#_a) { zoom: 1.25; }
+
+/* (9.5.0, docs/V9_RECORD.md section 9) every shop's site inside the same old terminal: a heavy housing of worn dark
+   steel with a recessed lip, corner screws and the lamp in its foot (tools/bake_terminal.py), in place of the three
+   cream and grey gradient bezels; the lamp a dull warm point, not a green light */
+html body #catalog .cat-bezel:not(#_a):not(#_b) { background: none !important; padding: 0 !important; border-radius: 0 !important; border: solid transparent; border-width: 22px 24px 30px 24px; border-image: url(../assets/ui/deep/terminal.png) 44 48 60 48 / 22px 24px 30px 24px stretch; box-shadow: none !important; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55)); }
+html body #catalog .cat-bezel:not(#_a)::after { bottom: -18px; width: 6px; height: 6px; background: #d9b27a; box-shadow: 0 0 5px rgba(217, 178, 122, 0.55); }
+html body #catalog .cat-glass:not(#_a) { border-radius: 6px; }
+/* the seller's face: a small print in the header's corner, a little over its foot; an empty frame when nobody is there */
+html body #catalog header { position: relative; }
+html body #catalog header .cat-face { flex: none; width: 46px; height: 54px; align-self: center; margin: -4px 2px -10px -6px; background: #1b1e22; border: 3px solid #e9e1cd; box-shadow: 0 0 0 1px rgba(0,0,0,0.6), 0 3px 6px rgba(0,0,0,0.45); transform: rotate(-2deg); overflow: hidden; position: relative; z-index: 1; }
+html body #catalog header .cat-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; filter: saturate(0.85); }
+html body #catalog header .cat-face.empty { background: repeating-linear-gradient(135deg, #20242a 0 3px, #1a1d22 3px 6px); }
+html body #catalog.th-station header .cat-face { transform: none; border-color: #c9cfcc; }
+html body #catalog.th-dave header .cat-face { transform: rotate(3deg); border-color: #efe3c4; }
+/* each site's own furniture at the foot of its side bar */
+html body #catalog .cat-nav :is(.dv-foot, .st-foot, .bs-foot) { margin-top: 18px; font: 500 11px "Alegreya SC", sans-serif; letter-spacing: 0.08em; color: var(--cmuted); line-height: 1.5; }
+html body #catalog .dv-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+html body #catalog .dv-sticker { display: inline-block; padding: 5px 8px; background: #e7d48c; color: #2b2416; font: 700 11px "Alegreya SC", sans-serif; letter-spacing: 0.06em; transform: rotate(-4deg); box-shadow: 0 2px 3px rgba(0,0,0,0.3); line-height: 1.15; }
+html body #catalog .dv-count { display: inline-block; padding: 2px 5px; background: #111; color: #d9c79a; font: 600 13px "Alegreya SC", sans-serif; letter-spacing: 0.22em; border: 2px inset #6b665c; }
+/* the Station's issue stamp on its new stock: a requisition's rubber stamp in faded blue-grey ink (never red: red is danger) */
+html body #catalog.th-station .cat-card { position: relative; }
+html body #catalog.th-station .cat-card::after { content: 'Released'; position: absolute; z-index: 2; right: 10px; top: 10px; padding: 2px 7px; border: 2px solid rgba(48, 74, 96, 0.55); color: rgba(48, 74, 96, 0.6); font: 700 12px "Alegreya SC", sans-serif; letter-spacing: 0.18em; text-transform: uppercase; transform: rotate(-9deg); pointer-events: none; mix-blend-mode: multiply; }

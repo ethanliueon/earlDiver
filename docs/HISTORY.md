@@ -1938,3 +1938,8 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   spectral noise, lit by the change of density upward): first bake had one giant block (the noise's largest scale
   dominated), the second looked like embossed foil (crisp lit rims round every hole); third softened. The sea under a
   storm stayed bright turquoise: the day now dims more with the weather.
+
+## 9.5.0: the shops' websites, one terminal, each its own face
+- The three sites sat in cream, grey and khaki gradient bezels. One baked terminal housing now (worn steel, recessed lip,
+  screws, a dull amber lamp in its foot). Faces: Margaret (owner), Finn (owner) with an empty frame after finnGone
+  (agreed: the store still sells), Dave's own drawing. The Station's stamp first sat behind the pictures (lifted).

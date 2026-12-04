@@ -356,6 +356,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   sold back for a quarter (a mythical 500); a revive 50 to 150 by what is at stake; travel 10. The coin offers (pearls
   for cash) stay fixed in cash on purpose: tempting early, poor value deep down. The shop's tabs: Chests, Scrolls (a shelf of three on 12-hour clocks), Pets, Coins, Pearls; and Test while the
   game is in testing (purchases.js `TEST_STORE = true`; **false for the App Store build**, see docs/RELEASE.md).
+- **The shops' websites** (9.5.0, owner: the websites stay, same bones, different faces; docs/V9_RECORD.md section 9):
+  every site sits in the same old terminal housing (tools/bake_terminal.py), never a page in an app; the seller's face
+  is a small print in the header's corner (Margaret at Bayside, Finn at Station Stores and an empty frame once he is
+  gone, Dave his own drawing); each site its own furniture (the Station's "Released" stamp in blue-grey ink and serials,
+  Dave's sticker and visitor counter, Bayside's hours).
 - **Traps**: wire pot, fish trap, deep trap; real time, the game open or closed; three set at a time.
 - **Pets**: only from pearls, never items, never sold; fed once a day with a live catch; levels by points.
 - **Chests**: as locker items, opened with their reveal; Siren's casket 15/80/5 (rare/exotic/legendary).
