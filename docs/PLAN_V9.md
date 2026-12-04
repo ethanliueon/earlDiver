@@ -71,6 +71,8 @@ music; a leaderboard (multiplayer parked).
 
 - Decided: the cave's animal-for-cash trade and the Reliquary tab go (owner agreed). The Reliquary is already empty:
   no chest is stocked there any more (chests.js chestsOf('oldone') finds none).
-- Station Stores' face: the Station's lead, Victor Kade ("I run the Station, for my sins.", story.js o_station).
-  To confirm with the owner.
+- Station Stores' face: **Finn** (owner), the Station's young welder on the landing, who would hand out the spare
+  kit. Once he is gone (the story's lip at 1,000 m, flag `finnGone`, about two thirds of the way through), the store
+  goes unmanned: Claude's suggestion, it still sells (requisitions run by themselves) but the face in its corner is
+  an empty frame, "No one on duty", so nobody's progress is blocked and his absence is felt. To confirm.
 - Whether the controls move earlier in the order (they are on screen all the time).
