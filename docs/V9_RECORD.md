@@ -289,6 +289,9 @@ choppy"; "I run the Station, for my sins" made no sense.)
   deep blue (option B's mythical colour and effect); mythical: owner suggests red, asks for a recommendation
   (mine_rarity_mythic: red living light, crimson, nacre).
 
+- **Rarities decided** (owner: "I like this"): common grey, rare green, unique purple, exotic sky blue, legendary a
+  white-blue name glowing deep blue, mythical a pale red name glowing deep red (red living light). docs/STYLE_GUIDE.md.
+
 ## Index of the owner's pictures (docs/v9_record)
 
 | File | What it shows |
