@@ -339,6 +339,13 @@ replies turn red too (VFO's are all red; ours are grey with red only for what ca
 
 ---
 
+## 21. Power and the rarities (owner)
+
+- Power in this game is the deep's own: bioluminescence, blue living light, magic auras and runes. Danger stays red.
+- Rarities: common grey, unique (replaces uncommon) green, rare blood red, exotic purple (as now), legendary sky blue,
+  mythical a deeper blue. Rarity is told by an effect that follows the item's own shape (VFO: "it doesn't look like
+  particles, it looks like power"), baked as short loops; never a gradient. One item in all six shown as a clip first.
+
 ## THE PLAN FOR 9.7.0 (agreed with the owner; this list wins over anything above it)
 
 Sections 1-19 above are the conversation that led here; where they disagree, this list and the latest section win.

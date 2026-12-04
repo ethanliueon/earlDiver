@@ -262,6 +262,10 @@ choppy"; "I run the Station, for my sins" made no sense.)
   uncommon) red, exotic purple, legendary blue, mythical a deeper blue. "It's never a gradient, it's always an effect...
   look at the VFO asset art and the particle effects: it doesn't look like particles, it looks like power."
 
+- **Power and rarity** (owner): "bioluminescence, blue, living light, powerful magic aura and runes should be the
+  givers of strength in this game." Rarities: common grey; unique (replaces uncommon) green; rare the same blood red;
+  exotic the current purple; legendary sky blue; mythical a deeper blue. Each shown by its effect, never a gradient.
+
 ## Index of the owner's pictures (docs/v9_record)
 
 | File | What it shows |
