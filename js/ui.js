@@ -120,7 +120,7 @@ try { document.documentElement.style.setProperty('--bless', `url(${blessedURL()}
 // (7.5.7, owner) Apex's own emblem (the net torn open by hooked teeth) in legendary gold, with a dark edge: a Blessed animal's status
 try { const m = drawTierEmblemMask('vigor', 'legendary', 96), c = document.createElement('canvas'); c.width = c.height = 96; const t = c.getContext('2d');
   const tint = (col) => { const k = document.createElement('canvas'); k.width = k.height = 96; const q = k.getContext('2d'); q.drawImage(m, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, 96, 96); return k; };
-  const dark = tint('#1a1408'), gold = tint('#f2b84a'); for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [1, 2]]) t.drawImage(dark, dx, dy); t.drawImage(gold, 0, 0);
+  const dark = tint('#1a1408'), gold = tint('#cf8a4a'); for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [1, 2]]) t.drawImage(dark, dx, dy); t.drawImage(gold, 0, 0);
   t.globalCompositeOperation = 'source-atop'; const lg = t.createLinearGradient(0, 0, 0, 96); lg.addColorStop(0, 'rgba(255,240,200,0.35)'); lg.addColorStop(0.5, 'rgba(255,240,200,0)'); lg.addColorStop(1, 'rgba(60,40,10,0.35)'); t.fillStyle = lg; t.fillRect(0, 0, 96, 96);
   document.documentElement.style.setProperty('--apex', `url(${c.toDataURL()})`); } catch (e) { /* no canvas */ }
 // (7.6.6, owner) Bloodmoon's emblem in oxblood, a dark edge: a Cursed animal's status
@@ -1093,7 +1093,7 @@ export class UI {
       // (olive) the door painted once as a picture (tools/olive_kit.py) for the layout it is always laid out at; any other
       // layout falls back to the one drawn here
       const painted = W2 === 1240 && H2 === 820 && Math.abs(split - 605) < 3;
-      panel.style.backgroundImage = painted ? (window.__fingerK ? 'url(assets/ui/olive/locker-door-m.jpg)' : 'url(assets/ui/olive/locker-door.jpg)') : `url(${lockerTexture(W2, H2, { split })})`; panel.style.backgroundSize = '100% 100%';
+      panel.style.backgroundImage = painted ? (window.__fingerK ? 'url(assets/ui/deep/locker-door-m.jpg)' : 'url(assets/ui/deep/locker-door.jpg)') : `url(${lockerTexture(W2, H2, { split })})`; panel.style.backgroundSize = '100% 100%';
     });
     body.querySelectorAll('[data-invtab]').forEach((b2) => b2.addEventListener('click', () => { this.invTab = b2.dataset.invtab; this.lkSel = null; this.fishSel = null; this.petSel = false; this.phSel = null; this.renderInventory(); }));
     if (tab === 'catch') this.catchWire(g); else this.equipWire(P, g);
@@ -1894,14 +1894,14 @@ export class UI {
   tsDrums(v) {
     const c = $('ts-drums'); if (!c) return; const x = c.getContext('2d'), W = c.width, H = c.height; x.clearRect(0, 0, W, H);
     const rr = (a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
-    let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#4c5740'); g.addColorStop(0.5, '#363f2e'); g.addColorStop(1, '#22281c'); /* (owner) the plate's own olive steel */
+    let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#56534d'); g.addColorStop(0.5, '#3e3c37'); g.addColorStop(1, '#272623'); /* (owner) the plate's own olive steel */
     rr(2, 2, W - 4, H - 4, 10); x.fillStyle = g; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(0,0,0,0.7)'; x.stroke();
     x.strokeStyle = 'rgba(200,210,180,0.16)'; x.lineWidth = 1.5; rr(5, 5, W - 10, H - 10, 8); x.stroke();
     for (const sx of [13, W - 13]) { const sg = x.createRadialGradient(sx - 2, H / 2 - 2, 1, sx, H / 2, 7); sg.addColorStop(0, '#a8916a'); sg.addColorStop(1, '#3a2e1e'); x.fillStyle = sg; x.beginPath(); x.arc(sx, H / 2, 6, 0, Math.PI * 2); x.fill(); x.strokeStyle = 'rgba(20,14,8,0.8)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(sx - 4, H / 2 - 2); x.lineTo(sx + 4, H / 2 + 2); x.stroke(); }
     const n = 4, wx = 26, ww = W - 52, wy = 16, wh = H - 32, dw = ww / n, s = String(Math.max(0, Math.round(v))).padStart(n, '0').slice(-n);
     x.fillStyle = '#0b0d09'; rr(wx - 3, wy - 3, ww + 6, wh + 6, 4); x.fill();
     for (let i = 0; i < n; i++) { const dx = wx + i * dw;
-      const dg = x.createLinearGradient(0, wy, 0, wy + wh); dg.addColorStop(0, '#0d0f0b'); dg.addColorStop(0.22, '#24281f'); dg.addColorStop(0.5, '#2f3428'); dg.addColorStop(0.78, '#24281f'); dg.addColorStop(1, '#0d0f0b');
+      const dg = x.createLinearGradient(0, wy, 0, wy + wh); dg.addColorStop(0, '#0d0f0b'); dg.addColorStop(0.22, '#282624'); dg.addColorStop(0.5, '#34322e'); dg.addColorStop(0.78, '#282624'); dg.addColorStop(1, '#0d0f0b');
       x.fillStyle = dg; x.fillRect(dx + 1.5, wy, dw - 3, wh);
       let seed = (i + 1) * 9301 + v * 49297; for (let k = 0; k < 70; k++) { seed = (seed * 9301 + 49297) % 233280; const px = dx + 2 + (seed / 233280) * (dw - 4); seed = (seed * 9301 + 49297) % 233280; const py = wy + (seed / 233280) * wh; x.fillStyle = `rgba(${k % 2 ? '255,245,220' : '0,0,0'},0.06)`; x.fillRect(px, py, 1.2, 1.2); }
       x.font = `600 ${Math.round(wh * 0.66)}px "Alegreya SC", "Arial Narrow", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';

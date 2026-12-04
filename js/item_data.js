@@ -8,15 +8,17 @@
 // Legendaries (eerie things from the deep): full objects, each with exactly one legendary skill
 // Sets: 4 Rare and 4 Exotic, 5 pieces each; any 3 worn turn on the trait
 
+// (9.2.0, PLAN_V9) the rarity colours re-mixed as dusky pigments, never screen colours: a sage, a slate blue, a greyed
+// violet, a burnt orange (no yellow or gold), an oxblood ember; each still plainly its own on a dark board
 export const RARITY = {
   common: { name: 'Common', col: '#c9cdc4', p: 1.0, k: 0 },
-  uncommon: { name: 'Uncommon', col: '#7ccf7f', p: 1.12, k: 1 },
-  rare: { name: 'Rare', col: '#5aa8f0', p: 1.26, k: 2 },
-  exotic: { name: 'Exotic', col: '#c27af0', p: 1.42, k: 3 },
-  legendary: { name: 'Legendary', col: '#f2b84a', p: 1.6, k: 4 },
+  uncommon: { name: 'Uncommon', col: '#8aae7c', p: 1.12, k: 1 },
+  rare: { name: 'Rare', col: '#6f9cc8', p: 1.26, k: 2 },
+  exotic: { name: 'Exotic', col: '#a987c6', p: 1.42, k: 3 },
+  legendary: { name: 'Legendary', col: '#cf8a4a', p: 1.6, k: 4 },
   // (7.4.15, owner) above legendary, scrolls only (three legendaries combined) and the giant pets: the deep's own red,
   // oxblood with an ember glow, not the bright red of a warning
-  mythical: { name: 'Mythical', col: '#e0583c', p: 1.8, k: 5 },
+  mythical: { name: 'Mythical', col: '#c4503a', p: 1.8, k: 5 },
 };
 export const RARITIES = ['common', 'uncommon', 'rare', 'exotic', 'legendary'];
 

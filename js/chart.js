@@ -9,6 +9,9 @@ import { TRAVEL, TRAVEL_PEARLS } from './travel.js'; // (8.11.0, owner) travel p
 const DEPTH = 5200, MAX_MARKS = 24;
 export const MARK_COLS = ['#d9cfae', '#b0603c', '#8a9a5a', '#7f97a0', '#b8924a']; // (6.9.1) the game's own palette: bone, rust, olive, sea-grey, ochre (no bright gold, cyan or lilac)
 const ZONES = [[0, 'Sunlight'], [200, 'Twilight'], [1000, 'Midnight'], [4000, 'Abyss']];
+const PAPER = '#d8cbae', INK = 'rgba(30,24,16,0.92)'; // (9.2.0) the book's paper and the chart's ink
+// a word inked on the chart: the paper laid round it first, so it reads over hatching
+function inked(x, txt, px, py, col) { x.save(); x.lineJoin = 'round'; x.strokeStyle = 'rgba(216,203,174,0.92)'; x.lineWidth = 3.4; x.strokeText(txt, px, py); x.fillStyle = col; x.fillText(txt, px, py); x.restore(); }
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export const markersOf = (P) => (P.markers = Array.isArray(P.markers) ? P.markers : []);
@@ -129,37 +132,25 @@ export class Chart {
   draw() {
     const g = this.h.getGame(), P = this.h.getProfile(); if (!g || !P || !this.floor) return;
     const x = this.cv.getContext('2d'), { W, H, X, Y, top } = this.geo, t = performance.now() / 1000;
-    // the water, lighter at the top; a strip of sky above the surface
-    const wg = x.createLinearGradient(0, top, 0, H); wg.addColorStop(0, '#1d5670'); wg.addColorStop(0.06, '#123a50'); wg.addColorStop(0.3, '#0b2434'); wg.addColorStop(1, '#050f17');
-    x.fillStyle = '#1a2a30'; x.fillRect(0, 0, W, top); x.fillStyle = wg; x.fillRect(0, top, W, H - top);
-    // the zones: a faint line at each, named at the left
-    x.font = '600 13px "Alegreya SC", "Arial Narrow", sans-serif'; x.textBaseline = 'alphabetic';
-    for (const [d, name] of ZONES) {
-      if (d) { x.strokeStyle = 'rgba(160,200,210,0.13)'; x.setLineDash([3, 5]); x.beginPath(); x.moveTo(0, Y(d)); x.lineTo(W, Y(d)); x.stroke(); x.setLineDash([]); }
-      x.fillStyle = 'rgba(190,220,226,0.42)'; x.fillText(`${name.toUpperCase()}${d ? '  ' + d.toLocaleString() + ' m' : ''}`, 14, Y(d) + 14);
-    }
-    // the deepest he has been: a dashed brass line
+    // (9.2.0) the chart is engraved on the book's own paper (chart.js plate, made once): the water hatched in blue-black
+    // ink, closer with depth; the seabed cut in sepia, its relief in lines along the top; the zones named in ink
+    x.drawImage(this.plate(), 0, 0);
+    // the deepest he has been: a dashed rust line
     const deep = Math.max(P.deepest || 0, g.earl.maxDepth || 0);
-    if (deep > 30) { x.strokeStyle = 'rgba(239,232,210,0.45)'; x.setLineDash([6, 5]); x.beginPath(); x.moveTo(0, Y(deep)); x.lineTo(W, Y(deep)); x.stroke(); x.setLineDash([]); }
-    // the seabed: rock, darker below, with a light edge along its top
-    x.beginPath(); x.moveTo(0, H); for (let i = 0; i < this.floor.length; i++) x.lineTo(X(SEA_X0 + i * 5), Y(this.floor[i])); /* (7.8.2) from the sea's west wall */ x.lineTo(W, H); x.closePath();
-    const rg = x.createLinearGradient(0, top, 0, H); rg.addColorStop(0, '#6a5a40'); rg.addColorStop(0.5, '#4a4234'); rg.addColorStop(1, '#2c2820');
-    x.fillStyle = rg; x.fill();
-    x.beginPath(); for (let i = 0; i < this.floor.length; i++) x[i ? 'lineTo' : 'moveTo'](X(SEA_X0 + i * 5), Y(this.floor[i])); x.strokeStyle = 'rgba(214,196,150,0.55)'; x.lineWidth = 1.5; x.stroke(); x.lineWidth = 1;
-    if (deep > 30) { x.fillStyle = 'rgba(239,232,210,0.85)'; x.shadowColor = '#000'; x.shadowBlur = 3; x.fillText(`deepest so far, ${Math.round(deep).toLocaleString()} m`, 200, Y(deep) - 5); x.shadowBlur = 0; }
-    // the surface
-    x.strokeStyle = 'rgba(190,226,236,0.55)'; x.beginPath(); x.moveTo(0, Y(0)); x.lineTo(W, Y(0)); x.stroke();
+    x.font = '600 13px "Alegreya SC", "Arial Narrow", sans-serif'; x.textBaseline = 'alphabetic';
+    if (deep > 30) { x.strokeStyle = 'rgba(138,58,36,0.75)'; x.lineWidth = 1.4; x.setLineDash([6, 5]); x.beginPath(); x.moveTo(0, Y(deep)); x.lineTo(W, Y(deep)); x.stroke(); x.setLineDash([]); x.lineWidth = 1;
+      inked(x, `deepest so far, ${Math.round(deep).toLocaleString()} m`, 200, Y(deep) - 5, 'rgba(110,44,26,0.95)'); }
     // places he knows: the Margaret, the station and Dave once found
-    const label = (px, py, txt, col = 'rgba(236,230,210,0.85)') => { const w2 = x.measureText(txt).width / 2; x.fillStyle = col; x.textAlign = 'center'; x.fillText(txt, Math.max(w2 + 4, Math.min(W - w2 - 4, px)), py); x.textAlign = 'left'; };
-    { const bx = X(BOAT.x), by = Y(0); x.fillStyle = '#d8d0b8'; x.beginPath(); x.moveTo(bx - 9, by - 3); x.lineTo(bx + 9, by - 3); x.lineTo(bx + 6, by + 2); x.lineTo(bx - 6, by + 2); x.closePath(); x.fill(); x.fillRect(bx - 1, by - 11, 2, 8); } /* (8.11.1) her name is on home's pin, which stands on her mast */
-    const site = (sx, txt) => { const py = Y(this.floorAt(sx)); x.fillStyle = '#e8d49a'; x.fillRect(X(sx) - 4, py - 7, 8, 7); label(X(sx), py - 11, txt); };
+    const label = (px, py, txt, col = INK) => { const w2 = x.measureText(txt).width / 2; x.textAlign = 'center'; inked(x, txt, Math.max(w2 + 4, Math.min(W - w2 - 4, px)), py, col); x.textAlign = 'left'; };
+    { const bx = X(BOAT.x), by = Y(0); x.fillStyle = INK; x.beginPath(); x.moveTo(bx - 9, by - 3); x.lineTo(bx + 9, by - 3); x.lineTo(bx + 6, by + 2); x.lineTo(bx - 6, by + 2); x.closePath(); x.fill(); x.fillRect(bx - 1, by - 11, 2, 8); } /* (8.11.1) her name is on home's pin, which stands on her mast */
+    const site = (sx, txt) => { const py = Y(this.floorAt(sx)); x.fillStyle = PAPER; x.fillRect(X(sx) - 5, py - 8, 10, 9); x.fillStyle = INK; x.fillRect(X(sx) - 4, py - 7, 8, 7); x.fillStyle = PAPER; x.fillRect(X(sx) - 2, py - 5, 4, 3); label(X(sx), py - 11, txt); };
     // (4.28) the lie of the land, named on the seabed itself: the kelp under the boat, the seamount, the plain, the trench
     if (!this.landmarks) {
       const F = (m) => this.floorAt(m), pick = (a, b, better) => { let bx = a; for (let m = a; m <= b; m += 10) if (better(F(m), F(bx))) bx = m; return bx; };
       this.landmarks = [[4750, 'kelp forest'], [pick(mapX(2400), mapX(3900), (u, v) => u < v) + 60, 'seamount'], [mapX(3620), 'abyssal plain'], [pick(mapX(100), mapX(2150), (u, v) => u > v), 'trench']]; /* (7.8.2) in the shortened sea */
     }
     x.save(); x.font = '600 12px "Alegreya SC", "Arial Narrow", sans-serif'; x.textAlign = 'center'; x.letterSpacing = '1.5px';
-    for (const [mx, nm] of this.landmarks) { x.fillStyle = 'rgba(236,228,200,0.5)'; x.fillText(nm.toUpperCase(), Math.max(60, Math.min(W - 60, X(mx))), Math.min(H - 8, Y(this.floorAt(mx)) + 22)); }
+    for (const [mx, nm] of this.landmarks) inked(x, nm.toUpperCase(), Math.max(60, Math.min(W - 60, X(mx))), Math.min(H - 8, Y(this.floorAt(mx)) + 22), 'rgba(44,32,20,0.82)');
     x.restore();
     // (8.11.1, owner: "just a normal placeholder, like a location icon") the travel points found: a location pin inked in
     // the chart's own hand, like the story's compass: a rust head drawn to a point, a bone ring with the hole through it,
@@ -180,11 +171,11 @@ export class Chart {
     if (P.daveVisits) site(DAVE.x, "Dave's");
     // the sub, when he is out of it; and him
     const e = g.earl;
-    if (!e.inSub && g.sub && !g.sub.docked) { x.fillStyle = '#9ab0b4'; x.beginPath(); x.ellipse(X(g.sub.x), Y(Math.max(0, g.sub.y)), 6, 3, 0, 0, Math.PI * 2); x.fill(); }
+    if (!e.inSub && g.sub && !g.sub.docked) { x.fillStyle = INK; x.beginPath(); x.ellipse(X(g.sub.x), Y(Math.max(0, g.sub.y)), 6, 3, 0, 0, Math.PI * 2); x.fill(); }
     const ex = X(e.x), ey = Y(Math.max(0, e.y)), pr = 4 + 5 * ((t * 0.8) % 1);
-    x.strokeStyle = `rgba(255,255,255,${(0.6 * (1 - ((t * 0.8) % 1))).toFixed(3)})`; x.beginPath(); x.arc(ex, ey, pr, 0, Math.PI * 2); x.stroke();
-    x.fillStyle = '#fff'; x.beginPath(); x.arc(ex, ey, 4, 0, Math.PI * 2); x.fill();
-    x.fillStyle = 'rgba(255,255,255,0.9)'; x.fillText('you', Math.min(W - 30, ex + 8), ey + (ey < top + 14 ? 14 : -6));
+    x.strokeStyle = `rgba(138,58,36,${(0.8 * (1 - ((t * 0.8) % 1))).toFixed(3)})`; x.lineWidth = 1.5; x.beginPath(); x.arc(ex, ey, pr, 0, Math.PI * 2); x.stroke(); x.lineWidth = 1; /* (9.2.0) him: a rust point ringed in ink, the ring going out from it */
+    x.fillStyle = PAPER; x.beginPath(); x.arc(ex, ey, 5.6, 0, Math.PI * 2); x.fill(); x.fillStyle = INK; x.beginPath(); x.arc(ex, ey, 4.6, 0, Math.PI * 2); x.fill(); x.fillStyle = '#a2472e'; x.beginPath(); x.arc(ex, ey, 3, 0, Math.PI * 2); x.fill();
+    inked(x, 'you', Math.min(W - 30, ex + 8), ey + (ey < top + 14 ? 14 : -6), INK);
     // the markers: a pin each, its name beside it; the one being followed with a ring
     const f = this.h.following();
     for (const m of markersOf(P)) this.pin(x, X(m.x), Y(m.y), m.col, m.name, m === f, m === this.sel, t);
@@ -192,15 +183,57 @@ export class Chart {
     // the reading under the pointer
     const at = this.el.querySelector('.ch-at');
     if (!at.classList.contains('warn')) at.textContent = this.hover ? (this.hover.rock ? 'rock' : `${Math.round(this.hover.y).toLocaleString()} m deep`) : `You: ${Math.round(Math.max(0, e.y)).toLocaleString()} m deep`;
-    if (this.hover && !this.hover.rock) { x.strokeStyle = 'rgba(236,230,210,0.25)'; x.beginPath(); x.moveTo(X(this.hover.x), top); x.lineTo(X(this.hover.x), H); x.moveTo(0, Y(this.hover.y)); x.lineTo(W, Y(this.hover.y)); x.stroke(); }
+    if (this.hover && !this.hover.rock) { x.strokeStyle = 'rgba(40,32,22,0.3)'; x.beginPath(); x.moveTo(X(this.hover.x), top); x.lineTo(X(this.hover.x), H); x.moveTo(0, Y(this.hover.y)); x.lineTo(W, Y(this.hover.y)); x.stroke(); }
+  }
+  // (9.2.0) the engraved plate, made once per opening (the sea's floor does not change): paper the book's own colour,
+  // the water as close hatching in blue-black ink (wider apart in the light, packed in the deep, each line wavering a
+  // little as an engraver's does), the seabed cut back to paper and hatched across in sepia, its top drawn in a firm
+  // line with the relief below it in fading lines, the zones' depths dashed and named, the surface a double rule.
+  // Everything a seeded hand: the same plate every time.
+  plate() {
+    const { W, H, X, Y, top } = this.geo, key = W + 'x' + H + ':' + this.floor.length;
+    if (this._plate && this._plateKey === key) return this._plate;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    let sd = 7; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    x.fillStyle = PAPER; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${rnd() < 0.5 ? '120,96,60' : '255,250,236'},${(0.04 + rnd() * 0.07).toFixed(3)})`; x.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 2, 1 + rnd() * 1.5); } // the paper's tooth
+    // the water: horizontal lines, apart by 6 px at the surface and 2.2 px in the abyss, darker going down
+    const y0 = Y(0); let yy = y0 + 2;
+    x.lineWidth = 0.8;
+    x.fillStyle = 'rgba(64,92,110,0.2)'; x.fillRect(0, y0, W, H - y0); // the hand-tint on the water, slate
+    while (yy < H) { const k = (yy - y0) / (H - y0), gap = 4.6 - 2.6 * Math.sqrt(k), a = 0.3 + 0.5 * Math.sqrt(k);
+      x.strokeStyle = `rgba(22,36,48,${a.toFixed(3)})`; x.beginPath(); const ph = rnd() * 6, am = 0.35 + rnd() * 0.35;
+      for (let px = 0; px <= W; px += 8) { const py = yy + Math.sin(px * 0.021 + ph) * am; if (px) x.lineTo(px, py); else x.moveTo(px, py); } x.stroke(); yy += gap; }
+    // the seabed: the paper again under it, then hatched
+    const bed = () => { x.beginPath(); x.moveTo(0, H); for (let i = 0; i < this.floor.length; i++) x.lineTo(X(SEA_X0 + i * 5), Y(this.floor[i])); x.lineTo(W, H); x.closePath(); };
+    bed(); x.fillStyle = PAPER; x.fill();
+    x.save(); bed(); x.clip();
+    x.fillStyle = 'rgba(150,116,72,0.26)'; x.fillRect(0, 0, W, H); // the hand-tint on the rock, umber
+    x.strokeStyle = 'rgba(52,38,24,0.5)'; x.lineWidth = 0.75;
+    for (let d = -H; d < W + H; d += 4.2) { x.beginPath(); x.moveTo(d, top); x.lineTo(d + (H - top) * 0.62, H); x.stroke(); } // the hatching across
+    // the relief: the floor's line repeated below itself, fainter and fainter
+    for (let r = 1; r <= 7; r++) { x.strokeStyle = `rgba(52,38,24,${(0.42 - r * 0.05).toFixed(3)})`; x.lineWidth = 0.9; x.beginPath();
+      for (let i = 0; i < this.floor.length; i++) { const px = X(SEA_X0 + i * 5), py = Y(this.floor[i]) + r * 3.4 + (rnd() - 0.5) * 0.6; if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.stroke(); }
+    x.restore();
+    x.beginPath(); for (let i = 0; i < this.floor.length; i++) x[i ? 'lineTo' : 'moveTo'](X(SEA_X0 + i * 5), Y(this.floor[i])); x.strokeStyle = 'rgba(40,28,16,0.92)'; x.lineWidth = 1.8; x.stroke(); x.lineWidth = 1;
+    // the surface: a double rule, and a little sea along it
+    x.strokeStyle = 'rgba(22,36,48,0.85)'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(0, y0); x.lineTo(W, y0); x.stroke();
+    x.lineWidth = 0.7; x.beginPath(); x.moveTo(0, y0 - 3); for (let px = 0; px <= W; px += 6) x.lineTo(px, y0 - 3 + Math.sin(px * 0.35) * 0.9); x.stroke(); x.lineWidth = 1;
+    // the zones
+    x.font = '600 13px "Alegreya SC", "Arial Narrow", sans-serif'; x.textBaseline = 'alphabetic';
+    for (const [d, name] of ZONES) {
+      if (d) { x.strokeStyle = 'rgba(30,26,20,0.38)'; x.setLineDash([3, 5]); x.beginPath(); x.moveTo(0, Y(d)); x.lineTo(W, Y(d)); x.stroke(); x.setLineDash([]); }
+      inked(x, `${name.toUpperCase()}${d ? '  ' + d.toLocaleString() + ' m' : ''}`, 14, Y(d) + 14, 'rgba(26,30,36,0.85)');
+    }
+    this._plate = c; this._plateKey = key; return c;
   }
   pin(x, px, py, col, name, followed, sel, t) {
     x.save();
     if (followed || sel) { x.strokeStyle = col; x.globalAlpha = 0.55 + 0.35 * Math.sin(t * 4); x.lineWidth = 1.5; x.beginPath(); x.arc(px, py - 9, 11, 0, Math.PI * 2); x.stroke(); x.globalAlpha = 1; }
-    x.shadowColor = 'rgba(0,0,0,0.7)'; x.shadowBlur = 4;
+    x.shadowColor = 'rgba(40,30,16,0.45)'; x.shadowBlur = 2;
     x.fillStyle = col; x.beginPath(); x.moveTo(px, py); x.bezierCurveTo(px - 3, py - 5, px - 7, py - 8, px - 7, py - 12); x.arc(px, py - 12, 7, Math.PI, 0); x.bezierCurveTo(px + 7, py - 8, px + 3, py - 5, px, py); x.fill();
     x.shadowBlur = 0; x.fillStyle = 'rgba(20,16,8,0.75)'; x.beginPath(); x.arc(px, py - 12, 2.6, 0, Math.PI * 2); x.fill();
-    if (name) { x.font = '500 13px "Alegreya SC", "Arial Narrow", sans-serif'; x.fillStyle = '#ece6d2'; x.shadowColor = '#000'; x.shadowBlur = 4; x.fillText(name, px + 10, py - 8); }
+    if (name) { x.font = '500 13px "Alegreya SC", "Arial Narrow", sans-serif'; x.shadowBlur = 0; inked(x, name, px + 10, py - 8, INK); }
     x.restore();
   }
 }
@@ -209,7 +242,7 @@ export class Chart {
 function travelPin(x, px, py, name) {
   const ink = 'rgba(30,24,16,0.92)', R = 8.6, cy = py - 18.5;
   x.save();
-  x.fillStyle = 'rgba(0,0,0,0.32)'; x.beginPath(); x.ellipse(px + 2, py + 1, 5.4, 1.9, 0, 0, Math.PI * 2); x.fill(); // its shadow on the water
+  x.fillStyle = 'rgba(40,30,16,0.3)'; x.beginPath(); x.ellipse(px + 2, py + 1, 5.4, 1.9, 0, 0, Math.PI * 2); x.fill(); // its shadow on the water
   const body = () => { x.beginPath(); x.moveTo(px, py); x.bezierCurveTo(px - R * 0.35, cy + R * 1.25, px - R * 1.02, cy + R * 0.55, px - R, cy); x.arc(px, cy, R, Math.PI, 0); x.bezierCurveTo(px + R * 1.02, cy + R * 0.55, px + R * 0.35, cy + R * 1.25, px, py); x.closePath(); };
   body(); x.fillStyle = '#a2472e'; x.fill(); x.strokeStyle = ink; x.lineWidth = 2.2; x.stroke(); x.fillStyle = '#a2472e'; x.fill();
   x.save(); body(); x.clip(); x.fillStyle = 'rgba(30,18,10,0.32)'; x.fillRect(px, cy - R - 2, R + 3, R * 3); // the side in shade, as the compass's points
@@ -217,6 +250,6 @@ function travelPin(x, px, py, name) {
   x.lineWidth = 1; body(); x.strokeStyle = ink; x.stroke();
   x.fillStyle = '#e6dcc0'; x.beginPath(); x.arc(px, cy, R * 0.5, 0, Math.PI * 2); x.fill(); x.strokeStyle = ink; x.lineWidth = 0.9; x.stroke(); // the bone ring
   x.fillStyle = ink; x.beginPath(); x.arc(px, cy, R * 0.22, 0, Math.PI * 2); x.fill(); // and the hole through it
-  if (name) { x.shadowColor = 'rgba(0,0,0,0.8)'; x.shadowBlur = 3; x.fillStyle = 'rgba(236,228,200,0.85)'; x.fillText(name, px, cy - R - 5); }
+  if (name) inked(x, name, px, cy - R - 5, INK);
   x.restore();
 }

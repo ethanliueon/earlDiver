@@ -125,10 +125,10 @@ export const rarityCls = (sp) => { const r = rarityOf(sp); return !r || r.hidden
 export const rarityCol = (sp) => { const r = rarityOf(sp); return !r || r.hidden ? '' : r.col; };
 export const RARITY = [
   { id: 'common', name: 'Common', col: '#9aa0a6', upTo: 5, spawn: 1 },
-  { id: 'uncommon', name: 'Uncommon', col: '#5fbf6a', upTo: 30, spawn: 0.4 },
-  { id: 'rare', name: 'Rare', col: '#4a8ff0', upTo: 200, spawn: 0.14 },
-  { id: 'exotic', name: 'Exotic', col: '#a35be0', upTo: 5000, spawn: 0.05 },
-  { id: 'legendary', name: 'Legendary', col: '#f0a020', upTo: Infinity, spawn: 0.012 },
+  { id: 'uncommon', name: 'Uncommon', col: '#7ea872', upTo: 30, spawn: 0.4 },
+  { id: 'rare', name: 'Rare', col: '#6491c4', upTo: 200, spawn: 0.14 },
+  { id: 'exotic', name: 'Exotic', col: '#9a78bc', upTo: 5000, spawn: 0.05 },
+  { id: 'legendary', name: 'Legendary', col: '#c98448', upTo: Infinity, spawn: 0.012 },
 ];
 // Undocumented: the game's own invented animals (no scientific record), valued like exotics, each only
 // in its own place. Not on the price ladder: species carry it explicitly (x.undoc in species_more.js).

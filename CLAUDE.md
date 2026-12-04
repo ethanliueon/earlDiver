@@ -43,7 +43,8 @@ It is strictly a phone game, played sideways; there is no computer version (the 
 2. **One mood, one palette.** Olive, bronze, bone, deep water, rust. No cyan, no bright gold, nothing cheerful. Yellow and
    gold read the same on a phone: avoid both unless truly earned. Colour means something: rarity colour goes on the thing
    itself (a coin's face, an item's name, its sparks), never on a state or a label. Every plain button is one worn
-   grey-brown. Panels, cards and menus are olive steel; the journal is the one book. Ask whether a colour says anything the
+   grey-brown. Panels, cards and menus are the talk plate's design (9.2.0): deep blue-black boards in warm grey worn
+   metal, bone words; olive and brass are retired; the journal is the one book. Ask whether a colour says anything the
    thing does not already say; if not, leave it out.
 3. **Detail is a reward.** Higher rarity = more intricate, then glow and particles at the top (legendaries give off
    sparks wherever they are shown, drawn inside each picture's own frame). Never enlarge something so it reads more
@@ -178,6 +179,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **Panels**: one close cross on screen at a time, in the panel's top right (about 40 pt in, 14 pt down on full-screen
   rooms). Item names always in their rarity's colour; every item has a card line and description (js/item_words.js),
   figures stay on its page. Rarity always names the kind of thing ("Rare suit").
+- **The panel kit** (9.2.0; tools/bake_deep_kit.py, assets/ui/deep): the owner's talk plate cut into a family (panel,
+  board tile, sunken well, plain and "press me" buttons) under the olive kit's own names, so nothing moved. **The close
+  mark** is a small forged iron cross on a dark plate (tools/bake_close.py), never the rust-red tile: red is for danger.
+  **Rarity colours are dusky pigments** (item_data.js RARITY: sage, slate blue, greyed violet, burnt orange, oxblood),
+  never screen colours or gold. **The chart is engraved** on the book's paper (chart.js plate: the sea hatched in
+  blue-black ink, closer with depth, the rock cut in sepia with its relief in lines, words inked with a paper halo).
+  Painted metal in canvas painters goes warm grey at the same lightness (tools/deep_metal.py). A pop-up that is plainly
+  too small or crowded is enlarged in place (`zoom`), never redesigned (owner): the shop 1.32, the daily gift 1.25.
 - **The tutorial** is the first steps of the main quest line, played in the running world with Earl's own glove pointing
   (tut-point.png) and the thing itself glowing in its own outline; the first fish's two moments are the one frozen
   lesson (7.6.82). It ends with the first sub trip. Skipping it marks every taught-once lesson done.

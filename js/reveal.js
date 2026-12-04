@@ -2,7 +2,7 @@
 // in it is decoded (the olive plates, the gear, the animals), then fades in over a sixth of a second. It never waits
 // more than half a second: a picture that cannot load does not keep a panel shut.
 const IDS = ['inventory', 'journal', 'quests', 'workshop', 'settings', 'store', 'events', 'confirm', 'catalog', 'cave', 'gallery', 'tankroom', 'chart', 'pause', 'dave', 'oldcard'];
-const CSS_PICS = ['assets/ui/olive/panel.png', 'assets/ui/olive/tile.png', 'assets/ui/olive/btn-olive.png', 'assets/ui/olive/btn-olive-down.png', 'assets/ui/olive/btn-cream.png', 'assets/ui/olive/btn-cream-down.png', 'assets/ui/olive/well.png', 'assets/ui/olive/pegboard.png', 'assets/ui/olive/locker-door.jpg', 'assets/ui/olive/locker-door-m.jpg', 'assets/ui/book/page_left.jpg', 'assets/ui/book/page_right.jpg', 'assets/ui/book/tab.png', 'assets/ui/book/tab_on.png'];
+const CSS_PICS = ['assets/ui/deep/panel.png', 'assets/ui/deep/tile.png', 'assets/ui/deep/btn-olive.png', 'assets/ui/deep/btn-olive-down.png', 'assets/ui/deep/btn-cream.png', 'assets/ui/deep/btn-cream-down.png', 'assets/ui/deep/well.png', 'assets/ui/deep/pegboard.png', 'assets/ui/deep/locker-door.jpg', 'assets/ui/deep/locker-door-m.jpg', 'assets/ui/book/page_left.jpg', 'assets/ui/book/page_right.jpg', 'assets/ui/book/tab.png', 'assets/ui/book/tab_on.png', 'assets/ui/deep/close.png', 'assets/ui/deep/booktab.png'];
 // the plates' own pictures, decoded once at the start (behind the loading screen) and kept, so the first panel opened
 // has them ready
 export const platesReady = Promise.all(CSS_PICS.map((src) => { const im = new Image(); im.src = src; (window.__keepPics = window.__keepPics || []).push(im); return im.decode ? im.decode().catch(() => {}) : Promise.resolve(); }));

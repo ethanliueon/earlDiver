@@ -49,13 +49,13 @@ export function depthCounter(ctx, x, y, depth, { warn = false, t = 0, label = 'D
   ctx.save(); ctx.translate(x, y);
   // the brass bezel, its screws
   const bz = ctx.createLinearGradient(0, 0, 0, H);
-  bz.addColorStop(0, '#7c8a64'); bz.addColorStop(0.45, '#4f5a42'); bz.addColorStop(1, '#2a3022'); // (olive) the bezel in painted steel, not brass
-  ctx.fillStyle = '#1a1408'; ctx.beginPath(); ctx.roundRect(-2, -1, W + 4, H + 4, 8); ctx.fill();
+  bz.addColorStop(0, '#89847b'); bz.addColorStop(0.45, '#595650'); bz.addColorStop(1, '#2f2e2a'); // (olive) the bezel in painted steel, not brass
+  ctx.fillStyle = '#151413'; ctx.beginPath(); ctx.roundRect(-2, -1, W + 4, H + 4, 8); ctx.fill();
   ctx.fillStyle = bz; ctx.beginPath(); ctx.roundRect(0, 0, W, H, 7); ctx.fill();
   ctx.strokeStyle = 'rgba(230,236,210,0.18)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(0.5, 0.5, W - 1, H - 1, 7); ctx.stroke();
   for (const [sx, sy] of [[6, 6], [W - 6, 6], [6, H - 6], [W - 6, H - 6]]) {
-    ctx.fillStyle = '#9a9c90'; ctx.beginPath(); ctx.arc(sx, sy, 2.4, 0, TAU); ctx.fill();
-    ctx.strokeStyle = '#1e2218'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(sx - 1.6, sy - 1); ctx.lineTo(sx + 1.6, sy + 1); ctx.stroke();
+    ctx.fillStyle = '#a09a8f'; ctx.beginPath(); ctx.arc(sx, sy, 2.4, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#22201e'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(sx - 1.6, sy - 1); ctx.lineTo(sx + 1.6, sy + 1); ctx.stroke();
   }
   // the window, recessed
   const wx = pad + 2, wy = pad, ww = N * dw;
@@ -69,9 +69,9 @@ export function depthCounter(ctx, x, y, depth, { warn = false, t = 0, label = 'D
     const lower = d % unit, roll = p === 0 ? snap(v - Math.floor(v)) : (lower >= unit - 1 ? snap(lower - (unit - 1)) : 0);
     const dx = wx + i * dw;
     const drum = ctx.createLinearGradient(0, wy, 0, wy + dh);
-    drum.addColorStop(0, '#6e695c'); drum.addColorStop(0.22, '#b9b19a'); drum.addColorStop(0.5, '#c9c0a6'); drum.addColorStop(0.78, '#b9b19a'); drum.addColorStop(1, '#6e695c'); // (aged ivory, not paper-white)
+    drum.addColorStop(0, '#6d6961'); drum.addColorStop(0.22, '#b9b19a'); drum.addColorStop(0.5, '#c9c0a6'); drum.addColorStop(0.78, '#b9b19a'); drum.addColorStop(1, '#6d6961'); // (aged ivory, not paper-white)
     ctx.fillStyle = drum; ctx.fillRect(dx + 1, wy, dw - 2, dh);
-    ctx.fillStyle = '#1e1a10'; ctx.font = `600 31px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#1b1a18'; ctx.font = `600 31px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const off = roll * dh;
     ctx.fillText(String(digit), dx + dw / 2, wy + dh / 2 + 1 - off);
     ctx.fillText(String((digit + 1) % 10), dx + dw / 2, wy + dh / 2 + 1 + dh - off);
@@ -264,7 +264,7 @@ export function toggleSwitch(ctx, x, y, up, { top = 'DAY', bottom = 'DIM', title
   ctx.fillStyle = '#141210'; ctx.beginPath(); ctx.arc(cx, cy + 1, 12, 0, TAU); ctx.fill();
   ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(cx, cy, 11, 0, TAU); ctx.fill();
   const tip = up ? -20 : 20;
-  ctx.strokeStyle = '#2a2418'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + tip); ctx.stroke();
+  ctx.strokeStyle = '#262422'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + tip); ctx.stroke();
   ctx.strokeStyle = hover > 0.01 ? '#f0e0b0' : '#d8c896'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + tip); ctx.stroke();
   ctx.fillStyle = '#efe2b8'; ctx.beginPath(); ctx.arc(cx, cy + tip, 4.5, 0, TAU); ctx.fill();
   // the pilot lamp
@@ -279,15 +279,15 @@ export function toggleSwitch(ctx, x, y, up, { top = 'DAY', bottom = 'DIM', title
 // a small stamped brass tag on a ring: how full the bag is
 export function brassTag(ctx, x, y, text, rot = 0.2) {
   ctx.save(); ctx.translate(x, y);
-  ctx.strokeStyle = '#8a8a7a'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = '#8e887f'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, TAU); ctx.stroke();
   ctx.rotate(rot); ctx.translate(0, 4);
   ctx.font = `600 11px ${MONO}`; const w = Math.max(30, ctx.measureText(text).width + 14), h = 18;
   const bg = ctx.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#e6dec4'); bg.addColorStop(0.6, '#d6cdb0'); bg.addColorStop(1, '#b6ac8e'); // (olive) the cream deck paint, not brass
   ctx.fillStyle = '#2a2008'; ctx.beginPath(); ctx.roundRect(-w / 2 - 1, -1, w + 2, h + 2, 4); ctx.fill();
   ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(-w / 2, 0, w, h, 3.5); ctx.fill();
-  ctx.fillStyle = '#1e1606'; ctx.beginPath(); ctx.arc(-w / 2 + 5, h / 2, 1.8, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#171615'; ctx.beginPath(); ctx.arc(-w / 2 + 5, h / 2, 1.8, 0, TAU); ctx.fill();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#26241a'; ctx.fillText(text, 3, h / 2 + 0.6);
+  ctx.fillStyle = '#252421'; ctx.fillText(text, 3, h / 2 + 0.6);
   ctx.restore();
 }
 export { ease, lerp };
@@ -308,12 +308,12 @@ export function keyCap(ctx, x, y, key, s = 1) {
   ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.beginPath(); ctx.roundRect(x, y + d, w, h, r); ctx.fill();            // its side, in shadow
   ctx.fillStyle = '#d8d0b6'; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();                        // the painted face
   ctx.fillStyle = 'rgba(255,252,236,0.35)'; ctx.fillRect(x + r, y + 1, w - 2 * r, 1.2 * s);                       // light on the top edge
-  ctx.fillStyle = 'rgba(60,56,40,0.18)'; ctx.fillRect(x + 2 * s, y + h - 4 * s, w - 4 * s, 2 * s);                // grime low on the face
+  ctx.fillStyle = 'rgba(58,56,52,0.18)'; ctx.fillRect(x + 2 * s, y + h - 4 * s, w - 4 * s, 2 * s);                // grime low on the face
   ctx.strokeStyle = 'rgba(20,18,12,0.85)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x + 0.5, y + 0.5, w - 1, h + d - 1, r); ctx.stroke();
   const word = key.length > 1 ? key.charAt(0).toUpperCase() + key.slice(1).toLowerCase() : key;
   ctx.font = `600 ${(key.length > 1 ? 12 : 14.5) * s}px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   const m = ctx.measureText(word);
-  ctx.fillStyle = '#26241a'; ctx.fillText(word, x + w / 2, y + h / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+  ctx.fillStyle = '#252421'; ctx.fillText(word, x + w / 2, y + h / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
   ctx.restore();
   return w;
 }
@@ -385,7 +385,7 @@ export function promptHtml(text) {
 // glass tube in a brass rim with its quarter ticks, the sonar's glass in a brass bezel.
 // (olive) painted parts for the HUD: the same plates as the menus (tools/olive_kit.py), nine-sliced at their 2x size
 const OLIVE = {};
-function oliveImg(n) { let im = OLIVE[n]; if (!im) { im = OLIVE[n] = new Image(); im.src = `assets/ui/olive/${n}.png`; } return im.complete && im.naturalWidth ? im : null; }
+function oliveImg(n) { let im = OLIVE[n]; if (!im) { im = OLIVE[n] = new Image(); im.src = `assets/ui/deep/${n}.png`; /* (9.2.0) the deep kit */ } return im.complete && im.naturalWidth ? im : null; }
 export function oliveNine(ctx, name, x, y, w, h, slice, dest) {
   const im = oliveImg(name); if (!im) return false;
   const W = im.naturalWidth, H = im.naturalHeight, c = Math.min(dest, w / 2, h / 2);
@@ -408,7 +408,7 @@ export function dymo(ctx, text, xr, y, s = 1, { tape = '#1c1d1b', align = 'right
   if (y < -900) { ctx.restore(); return w; }
   const x = align === 'right' ? xr - w : xr;
   const bad = /^#[4-8][0-9a-f]1/i.test(tape) || tape === '#4a1810' || tape === '#8a1a10' || tape === '#4a0c08';
-  if (!oliveNine(ctx, 'btn-olive', x, top - 2 * s, w, h + 4 * s, 28, 8 * s)) { ctx.fillStyle = '#4b5541'; ctx.beginPath(); ctx.roundRect(x, top, w, h, 3 * s); ctx.fill(); }
+  if (!oliveNine(ctx, 'btn-olive', x, top - 2 * s, w, h + 4 * s, 28, 8 * s)) { ctx.fillStyle = '#54514b'; ctx.beginPath(); ctx.roundRect(x, top, w, h, 3 * s); ctx.fill(); }
   if (bad) { ctx.fillStyle = 'rgba(150,30,18,0.65)'; ctx.beginPath(); ctx.roundRect(x + 4 * s, top + 2 * s, w - 8 * s, h - 4 * s, 2 * s); ctx.fill(); }
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
   const m = ctx.measureText(word), cy = top + h / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
@@ -420,15 +420,15 @@ export function dymo(ctx, text, xr, y, s = 1, { tape = '#1c1d1b', align = 'right
 export function brassBezel(ctx, cx, cy, R, s = 1) {
   ctx.save();
   const w = 3.2 * s, g = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
-  g.addColorStop(0, '#7c8a64'); g.addColorStop(0.5, '#4b5541'); g.addColorStop(1, '#262c20'); // (olive) painted steel, as the panels (no brass)
+  g.addColorStop(0, '#89847b'); g.addColorStop(0.5, '#54514b'); g.addColorStop(1, '#2b2a27'); // (olive) painted steel, as the panels (no brass)
   ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 5 * s;
   ctx.strokeStyle = g; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(cx, cy, R + w / 2, 0, TAU); ctx.stroke();
   ctx.shadowColor = 'transparent';
   ctx.strokeStyle = 'rgba(230,236,210,0.22)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(cx, cy, R + w - 0.6, Math.PI * 1.1, Math.PI * 1.6); ctx.stroke();
   for (const a of [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75]) { // four screws in the bezel
     const sx = cx + Math.cos(a) * (R + w / 2), sy = cy + Math.sin(a) * (R + w / 2);
-    ctx.fillStyle = '#2a3022'; ctx.beginPath(); ctx.arc(sx, sy, 1.5 * s, 0, TAU); ctx.fill();
-    ctx.strokeStyle = 'rgba(20,14,4,0.9)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(sx - 1 * s, sy - 0.6 * s); ctx.lineTo(sx + 1 * s, sy + 0.6 * s); ctx.stroke();
+    ctx.fillStyle = '#2f2e2a'; ctx.beginPath(); ctx.arc(sx, sy, 1.5 * s, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(15,15,13,0.9)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(sx - 1 * s, sy - 0.6 * s); ctx.lineTo(sx + 1 * s, sy + 0.6 * s); ctx.stroke();
   }
   ctx.restore();
 }

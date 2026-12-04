@@ -1887,3 +1887,20 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   on"; machined into the coin's own picture (cut through, the rim's band down its walls) it belongs. The joystick's
   middle smaller and slimmer, warm grey ("a bit too blue and teal"). Empty skill slots lost the engraved "?" scroll.
 
+
+## 9.2.0: the dark pass on the panels
+- The owner's go: "really go into the design... not a codable one-thing pass... free rein... settle for excellency",
+  and "the structure is right": every panel in place, only its look changed. The olive kit (olive steel plates, brass)
+  was rebuilt from the talk plate's own painting (tools/bake_deep_kit.py: panel, a seamless board from the owner's slate
+  board, well, buttons), and the stylesheets' olives moved to blue-black or warm grey at the same lightness
+  (tools/deep_recolour.py). Rule replaced in CLAUDE.md: "Panels, cards and menus are olive steel" became the talk
+  plate's design.
+- The close cross was a worn rust-red tile with a bone X (6.4.1, 5.15.5). Red now means only danger, so it is a forged
+  iron cross on a dark plate. A first try with flared round ends read as crossed bones and was redone with flat,
+  chamfered bars.
+- Owner, on the shop's chest pop-up: "way too small, make it bigger... too crowded... the least invasive change". The
+  shop a third larger in proportion (its pearl count moved clear of the tabs), the daily gift a quarter larger.
+- The chart's inside was a blue gradient sea over a flat brown gradient seabed. It is an engraving on the book's paper;
+  the side tabs went from green cloth to the book's blue-black. The Sell door's flat blue box is a sunken well; the
+  loading gauge's olive bezel, the fittings' bezels and the steel textures warm grey; brass variables retired.
+- Rarity colours were screen colours (#5aa8f0 blue, #c27af0 violet, #f2b84a gold): re-mixed as dusky pigments.
