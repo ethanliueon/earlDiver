@@ -361,6 +361,9 @@ multiplayer and leaderboards (parked).
   joystick's ring and the net button with four wide shallow bites at the diagonals, the smaller coins with four small
   nicks at their sides, the camera switch plain; nothing moved, resized or redrawn.
 
+- Owner: only the joystick takes the joystick's bites; every action button (the net included) takes the attack
+  button's small nicks. Mock-up updated (ctlmock cut_cmp2).
+
 ## Open questions
 
 - The shop: the owner's earlier idea was a website inside the game (Dave's catalogue is one). Keep it, or an RPG shop?
