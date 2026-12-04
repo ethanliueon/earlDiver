@@ -149,7 +149,7 @@ legendaries and exotics all by hand".
   water.
 - Mysteries placed in the world: Claude proposes 15 to 20 for the owner to strike and add to (sealed hatch, a tally
   scratched by somebody before, names on the hoard's helmets, a second sealed collar on Station 7...).
-- Pressure shown as a small baked gauge under the radar, or the figure alone (bone, red when it costs air): to decide.
+- Pressure: stays as it is now (owner).
 - Talk replies: grey with red for the one that cannot be taken back, or all red: to decide.
 - The joystick: invisible until a thumb lands (proposed), or as now: to decide.
 

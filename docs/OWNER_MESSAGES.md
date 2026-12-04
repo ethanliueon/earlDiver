@@ -4154,3 +4154,6 @@ right, but its importnat to realize that for now, the best items are legenary. i
 **18:24**  
 no, legendaries and exotics all by hand. do you think you can keep in mind out entire conversation in a doc so  it stays after compression? before you go do anything actually, plan out everything we talked about in this plan and whats next aside from the redesigns eg also the style sheet right?
 
+**18:36** [4 pictures]  
+no i said you should go ahead witha  dialogue so that i hav ea strong draft when i ask for it. anyways i think the runes can instea dof runes be ancient egyptian heiroglyphs? or greek letters? or nordic? idk what looks good. style sheet we should probably get ready even before these things. thoughts? pressurce gauge or number: right now is good. parchment? - ignore the rarity inconsistencies these were from earlier. thoughts?
+

@@ -3521,3 +3521,87 @@ That has to be painted into each item's picture, not laid over it afterwards.
 
 no, legendaries and exotics all by hand. do you think you can keep in mind out entire conversation in a doc so  it stays after compression? before you go do anything actually, plan out everything we talked about in this plan and whats next aside from the redesigns eg also the style sheet right?
 
+### Claude · 2026-12-04 18:26
+
+Yes. Both are done and pushed. Nothing in the game has changed.
+
+**Keeping the conversation so it survives compression:**
+- `docs/OWNER_MESSAGES.md`: all 1,094 of your messages, word for word, in order.
+- `docs/v9_record/CONVERSATION_V9.md`: the whole version 9 conversation, your messages and my answers.
+- `tools/save_conversation.py` rebuilds both from our session, so I'll re-run it after each stretch of talking and they stay current.
+
+**The plan** is `docs/PLAN_V9_MASTER.md`, now the one plan that wins over the older ones. CLAUDE.md points to it first.
+
+**What's in it:**
+- **Part 0, how things are made and judged:**
+  - the cohesion and microdetail vision;
+  - before and after side by side, in place, zoomed in;
+  - the checklist and a "still wrong" list with every set of shots;
+  - mock first.
+- **Part 1, clear fixes:**
+  - the profile and the mark's eye stay up over cards;
+  - banners wait while a panel is open;
+  - no tilts;
+  - the marked eye red;
+  - the lamp one colour;
+  - weather only for the story's bad moments, turning while you can't see the sky.
+- **Part 2, dialogue:**
+  - new voice rules;
+  - every line in the game reworked for coherence, with lighter personality;
+  - lines appearing word by word with natural pauses;
+  - Alegreya's ordinary letters for long text.
+- **Part 3, the style sheet and kit:**
+  - finish the sheet: tabs, buttons, money box, slot, close mark and well brought up to the frame's level;
+  - the two type roles and colour meanings;
+  - the final rarity names and colours everywhere;
+  - the kit applied to every screen with layouts kept;
+  - the HUD's tiles given detail, the drop-down menu kept, your paintings kept;
+  - parchment from you.
+- **Part 4, shops:**
+  - Margaret's Hut, Finn's Station, Dave's Haul as places;
+  - one shop screen;
+  - websites removed, the computer becomes furniture;
+  - selling only in shops, with a bin in the bag and confirmation for exotic and above;
+  - the shipyard back to its sub page, restyled, with the sub in the water removed.
+- **Part 5, places:**
+  - the Old One's display, floor and buying where the things lie;
+  - the tank and chamber rooms in real detail, including the bags and the trawl net.
+- **Part 6, rarity effects and the item redesign:**
+  - common and rare nothing; unique the shimmer; exotic the runes lit; legendary the strongest look in sky blue;
+  - one rune alphabet, cut into the material;
+  - **all ~115 exotic and ~23 legendary items repainted by hand**, one at a time, checked in batches.
+- **Part 7, smaller open items:**
+  - sea surface and rain, light shafts through the kelp;
+  - a list of mysteries for you to choose from;
+  - pressure gauge or number;
+  - talk reply colour;
+  - the joystick.
+
+**The order I've proposed:**
+1. Clear fixes.
+2. Finish the style sheet.
+3. Type, colour and rarities.
+4. Shops.
+5. The kit on every screen.
+6. Places.
+7. Dialogue.
+8. The item redesign.
+
+**One question:** should the dialogue come earlier? You said you're waiting on my draft before doing your own rewrite.
+
+Things still waiting on you:
+- the rune alphabet: draw it yourself, or I propose 6 to 10 marks;
+- parchment;
+- empty-slot ghosts or bare sockets;
+- pressure gauge or number;
+- talk reply colour;
+- the joystick;
+- bought items going to the bag first, then the locker;
+- a thrown-away item gone, or seen sinking.
+
+Say go when you're ready, and tell me any changes to the order.
+
+### Owner · 2026-12-04 18:36 [4 pictures]
+
+no i said you should go ahead witha  dialogue so that i hav ea strong draft when i ask for it. anyways i think the runes can instea dof runes be ancient egyptian heiroglyphs? or greek letters? or nordic? idk what looks good. style sheet we should probably get ready even before these things. thoughts? pressurce gauge or number: right now is good. parchment? - ignore the rarity inconsistencies these were from earlier. thoughts?
+
