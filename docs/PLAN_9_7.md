@@ -340,8 +340,9 @@ stopping (standing order). Nothing that waits on the owner's art is guessed.
 4. The marked eye red, not orange.
 5. The lamp one colour at every depth; marked, the beam dims instead of passing through white (s. 8).
 
-**B. Weather** (s. 11): a change waits at least 30 s and turns while the sky cannot be seen (below about 10 m, or in a
-death's dark); at the surface it turns slowly; a death brings the overcast only if it happened below 10 m.
+**B. Weather** (s. 11; owner: dying does not overcast, "it's mainly for the quest parts. It should be used rarely"):
+only the story's bad moments turn it (no overcast after a death or while marked); a change waits at least 30 s and
+turns while the sky cannot be seen (below about 10 m, or in a death's dark); at the surface it turns slowly.
 
 **C. The dialogue** (s. 19)
 6. Rewrite docs/ORIGINS_VOICE.md: real spoken sentences, coherent and natural first; each person's character felt
@@ -354,8 +355,9 @@ death's dark); at the surface it turns slowly; a death brings the overcast only 
    different, never extreme).
 
 **D. Shops and selling** (s. 17, 18)
-9. Buying from people: Margaret's hut (Trade at its door), Finn at the landing (his empty frame after), Dave at his Haul;
-   one shop screen in the kit (their bust at the left, tabs and the grid of three, the detail with the red Buy on the
+9. Buying at the people's places, not from the people (owner: "you buy from Margaret's Hut, Finn's Station, Dave's
+   Haul, not Dave himself"): opened at the place (its door); the shop's name, and its keeper's portrait in the corner as
+   on the talk plate; one shop screen in the kit (the keeper's portrait at the left, tabs and the grid of three, the detail with the red Buy on the
    right, a Sell tab). After the bad ending Margaret's hut still trades with her frame empty. The cabin's computer is
    decoration; the tutorial's buying lesson moves to her hut. Mock-up of Margaret's shop shown before building.
 10. Gear sold only in a shop; the bag only throws away (a bin); confirmation only for exotic and above, selling or
@@ -366,14 +368,21 @@ death's dark); at the surface it turns slowly; a death brings the overcast only 
 **E. Places**
 12. The Old One's things (s. 5): a real stone display, a textured cave floor; near one, its name above and Buy with the
     coin price below (greyed if short); the interact button buys; a tap on the thing opens its card; no ring.
-13. The tank room and chamber room (s. 13): the tank's water murky, lit by the room's lamp (no sunbeams); the chambers
+13. The tank room and chamber room (s. 13; owner: "really put some detail and effort into the tank room... the bags
+    need to look more 3D... the trawl net's place in the tank room needs to look better than a mesh gradient... don't
+    change the structure, the placement is right; improve the detail, the contrast, the look, the ornamentation"):
+    the catch bags and the trawl net's bag as solid, lit, baked objects; the tank's water murky, lit by the room's lamp (no sunbeams); the chambers
     as baked steel pressure vessels; the walls' detail and a few quiet mysteries (cables into the wall); no gradients.
 
 **F. The kit's groundwork** (s. 15, 16)
 14. The flat deep blue-black board; the deep blood-red action plate; the colour meanings; three type sizes; plain
     placeholder corners and frames, so the owner's ornament sheet drops into every panel at once.
 
-**Waiting on the owner** (not built until he sends or decides): the ornament sheet (kelp roots, barnacles, rope,
-coral) and the exact red; the water-damaged parchment; pressure as a gauge or the figure; empty slots with an engraved
+**The ornament and the red** (owner: "the ornamentation sheet is just for yourself... can you try to make one? If you
+want me to generate parts, you can give me prompts"): Claude makes the ornament sheet (rope, barnacles, kelp roots,
+coral) by modelling and baking, and writes prompts the owner can use if it falls short. The red is VFO's, measured
+from his screenshot (owner_vfo_1, the START plate): darker than it looks, about #2B0A0A to #41100E.
+
+**Waiting on the owner** (not built until he sends or decides): the water-damaged parchment (prompts given); the water-damaged parchment; pressure as a gauge or the figure; empty slots with an engraved
 ghost or a bare socket; talk replies grey with red for the serious one, or all red; where bought things go (bag, else
 locker: proposed); a thrown-away thing gone or seen sinking.
