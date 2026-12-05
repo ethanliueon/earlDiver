@@ -196,6 +196,18 @@ const RENAMES = {
   dv_big: 'Steel 130, refilled', dv_side: 'Deep sidemount pair', lightbag: 'Mesh pouch', x_fins_2: "Sealab II diver's fins",
 };
 for (const [id, nm] of Object.entries(RENAMES)) if (ITEMS[id]) ITEMS[id].name = nm;
+// (9.10.0, owner: "a conservative pass first, doing the definitely needed shortenings") names cut to what they say:
+// no years (the description keeps the history), no company in front of a chest item's model (a leftover of the
+// website-era shops), a set's pieces in the game's own words (tank, bag). 'Plus' alone read as nothing, so that model
+// is 'Tide'. Nothing renamed beyond that; the doubtful ones went to the owner in docs/v9_record/item_names.pdf
+for (const it of Object.values(ITEMS)) {
+  if (it.kind === 'ability') continue;
+  let n = it.name.replace(/,? 1[89]\d\d$/, '').replace(/ 1934\b/, '');
+  if (it.id.startsWith('c_')) { const m = MAKERS.find((k) => n.startsWith(k + ' ')); if (m) n = n.slice(m.length + 1).replace(/^Plus /, 'Tide '); }
+  if (it.id.startsWith('set_')) n = n.replace(/ cylinder$/, ' tank').replace(/ catch bag$/, ' bag');
+  it.name = n;
+}
+ITEMS.x_suit_0.name = 'Bathysphere woollens'; ITEMS.x_suit_14.name = 'Galathea wetsuit'; // the two still over two lines on a small phone
 export const ITEMS_OF = (kind, shop = null) => Object.values(ITEMS).filter((it) => it.kind === kind && (!shop || it.shop === shop));
 export const CHEST_POOL = Object.values(ITEMS).filter((it) => it.chest);
 

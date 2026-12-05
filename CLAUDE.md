@@ -405,6 +405,12 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   tools/ui_src/kit; his frame's four corners, bar lengths and a rope lashing from owner_984_frame). Any element with
   the class kit-panel gets the frame painted behind it at its size by js/kitframe.js (bars tiled from uneven starts,
   ropes at uneven heights; kit-leg the legendary corner with coral). Plates are CSS border-images of the pieces.
+- **Item names** (9.10.0, owner: "a conservative pass first, doing the definitely needed shortenings"; items.js, after
+  RENAMES): no years (the description keeps the history), no company before a chest item's model ("Shearwater specimen
+  bag"; the model 'Plus' is 'Tide'), a set's pieces say tank and bag. Every name fits the shop's well in two lines at
+  667 x 375 (scratchpad lab/fitnames.cjs measures them all) and no two things share a name. The doubtful ones (the chest
+  models, the sets, some shop items, the exotics) are with the owner to name: docs/v9_record/item_names.pdf. Change a
+  name by id after the build: the looks (designs.js) are found by the old names.
 - **Traps**: wire pot, fish trap, deep trap; real time, the game open or closed; three set at a time.
 - **Pets**: only from pearls, never items, never sold; fed once a day with a live catch; levels by points.
 - **Chests**: as locker items, opened with their reveal; Siren's casket 15/80/5 (rare/exotic/legendary). **Old coins are

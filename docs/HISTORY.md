@@ -2061,3 +2061,19 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   his hair is brown, so he is off it and his portrait was made again (only the outline changed).
 - "place the item names inside their box, and the commons should have names too": a name above a well read as the
   caption of the row above. Every name is inside its own well now, commons too, two lines for a long one.
+
+## 9.10.0 Item names, the conservative pass (owner)
+- The owner: shorten all names, then "it shouldn't sound so random... most of it should still be net camera etc... less
+  generic, more unique and powerful as rarity increases", then "No it shouldn't be random at all. You need to look at the
+  design of the current items, and decide if shortening it is enough or if it should be a different name... Or maybe u
+  should give me a pdf", and finally "do a conservative pass first, doing the definitely needed shortenings. Then make a
+  pdf with images and names for items u feel unsure about".
+- Done (145 names): years dropped ("Frogman's drysuit, 1944" is "Frogman's drysuit"); the website-era company dropped from
+  every chest item ("Greywhale Shearwater specimen bag" is "Shearwater specimen bag"); 'Plus' alone read as nothing and
+  is 'Tide'; set pieces say tank and bag ("Bathysphere 1934 cylinder" is "Bathysphere tank"); "Bathysphere observer's
+  woollens" is "Bathysphere woollens" and "Galathea expedition wetsuit" "Galathea wetsuit", the two still over two lines.
+  Before, 34 names ran to four lines in the shop's well on a 667 x 375 phone; now none passes two.
+- docs/v9_record/item_names.pdf: the doubtful ones with their pictures and a code each, for the owner to name: chest
+  models (M, U: one word renames up to six items), sets (S), shop items (D), exotics (E). The full list of changes is
+  at its end.
+
