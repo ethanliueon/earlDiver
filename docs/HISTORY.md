@@ -2077,3 +2077,12 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   models (M, U: one word renames up to six items), sets (S), shop items (D), exotics (E). The full list of changes is
   at its end.
 
+## 9.10.1 Four shop tabs (owner)
+- The owner: "change this to for you, gear, nets, supplies (gear includes cameras) - and for you never include
+  supplies", then, after the 9.10.0 names, "the shop tab with 4 tabs make sense". Cameras moved under Gear (after the
+  bags); For you already held only gear and nets. (9.9.1 had five tabs with Cameras its own.)
+- The buying lesson's line was written over the shop's "Margaret's Hut" plate; while a lesson's line is up the plate now
+  steps aside (its place kept) and the line stands there, unboxed.
+- tools/tests/phone.cjs puts him at the hut's door for "Swim down to Margaret's Hut" (the step lived only in a scratchpad
+  copy and was lost with a container); both sizes reach the sub trip again.
+

@@ -796,7 +796,10 @@ html.touch body #tut-spot .ts-line:not(#_a):not(#_b):not(#_c) { font-size: 25px 
 html body #gains.dock.in:not(#_a) { animation-name: gain-dock-in; }
 @keyframes gain-dock-in { from { opacity: 0; transform: translate(-100%, calc(-50% + 10px)); } to { opacity: 1; transform: translate(-100%, -50%); } }
 /* (5.6.9) the shop on a phone during the tutorial: its line in the gap above the shop's screen, centred */
-html.touch body:has(#catalog:not([hidden])) #tut-spot .ts-line:not(#_a):not(#_b):not(#_c) { left: 50% !important; top: 0 !important; transform: translateX(-50%) !important; font-size: 19px !important; max-width: 80vw; padding: 2px 14px 3px; border-left: 0; background: rgba(4, 8, 10, 0.75); border-radius: 0 0 4px 4px; white-space: nowrap; }
+/* (9.10.1) in a shop the tutorial's line was written over the shop's name plate: while a lesson's line is up, the plate
+   steps aside (its place kept) and the line stands where the plate was, as the banner stands everywhere else, unboxed */
+html.touch body:has(#tut-spot .ts-line.in) #catalog.shopplace:not([hidden]) .sp-name { visibility: hidden; }
+html.touch body:has(#catalog.shopplace:not([hidden])) #tut-spot .ts-line:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g) { top: 10px !important; font-size: 22px !important; max-width: 60vw; white-space: nowrap; }
 /* (5.7.0) danger lines (out of air, crush depth, air critical) shake as they come and flicker while they stand */
 html body #msgs .msg-danger .msg-t { animation: msg-shake 0.5s cubic-bezier(.36,.07,.19,.97) both, msg-flicker 1.7s 0.5s infinite; display: inline-block; }
 @keyframes msg-shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(3px); } 30%, 50%, 70% { transform: translateX(-5px); } 40%, 60% { transform: translateX(5px); } }

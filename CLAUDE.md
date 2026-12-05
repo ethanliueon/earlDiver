@@ -393,8 +393,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   down and the first tank holds 20 s), Finn's Station at the Station's collar, Dave's Haul through his door talk. One
   shop screen in the kit (catalog.js Catalog; css #catalog.shopplace): the keeper's portrait in its own column at the
   left, as tall as the screen and never over the stock, the back of the head falling away (9.9.1, owner: "margaret
-  overlap, empty space above every single character"; an empty column once they are gone), the shop's name on its plate, the same five tabs in every shop (9.9.1, owner: "5 max";
-  For you, Gear, Nets, Cameras, Supplies; a kind a shop does not sell shows its tab empty; Dave buys is on his Sell
+  overlap, empty space above every single character"; an empty column once they are gone), the shop's name on its plate, the same four tabs in every shop (9.10.1, owner:
+  For you, Gear with the cameras at its end, Nets, Supplies; For you never holds supplies; a kind a shop does not sell
+  shows its tab empty; while a lesson's line is up the name plate steps aside for it; Dave buys is on his Sell
   side), the stock in sunken wells (every thing's name inside its own well at the top, in its rarity's colour, two lines
   for a long one, never cut short; the price at the foot; 9.9.2, owner), the chosen thing on the right (name in its rarity, kind, picture, two key figures, description, his
   own skills when selling) with the red Buy, and Buy / Sell beside the money. **Gear is sold only in a shop's Sell tab;

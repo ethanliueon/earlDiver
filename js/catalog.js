@@ -103,8 +103,10 @@ export const MEASURES = {
 // they were (entries, h.buy).
 // (9.9.1, owner: "way too many tabs. make a fixed amount of tabs for every store... 5 max") the same five tabs in every
 // shop; a shop that sells nothing of a kind shows its tab empty. Dave's "Dave buys" is on his Sell side.
-const TABS = [['you', 'For you'], ['gear', 'Gear'], ['net', 'Nets'], ['cam', 'Cameras'], ['supply', 'Supplies']];
-const TAB_CATS = { gear: ['suit', 'fins', 'tank', 'bag'], net: ['net', 'trawl'], cam: ['cam'], supply: ['supply', 'trap'] };
+// (9.10.1, owner: "for you, gear, nets, supplies (gear includes cameras) - and for you never include supplies") four
+// tabs; cameras go under Gear, after the bags. For you holds only gear and nets (forYou below), never supplies.
+const TABS = [['you', 'For you'], ['gear', 'Gear'], ['net', 'Nets'], ['supply', 'Supplies']];
+const TAB_CATS = { gear: ['suit', 'fins', 'tank', 'bag', 'cam'], net: ['net', 'trawl'], supply: ['supply', 'trap'] };
 const SHOP_LOOK = { bayside: { name: "Margaret's Hut" }, station: { name: "Finn's Station" }, dave: { name: "Dave's Haul" } };
 const escH = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export class Catalog {
