@@ -406,12 +406,19 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   tools/ui_src/kit; his frame's four corners, bar lengths and a rope lashing from owner_984_frame). Any element with
   the class kit-panel gets the frame painted behind it at its size by js/kitframe.js (bars tiled from uneven starts,
   ropes at uneven heights; kit-leg the legendary corner with coral). Plates are CSS border-images of the pieces.
-- **Item names** (9.10.0, owner: "a conservative pass first, doing the definitely needed shortenings"; items.js, after
-  RENAMES): no years (the description keeps the history), no company before a chest item's model ("Shearwater specimen
-  bag"; the model 'Plus' is 'Tide'), a set's pieces say tank and bag. Every name fits the shop's well in two lines at
-  667 x 375 (scratchpad lab/fitnames.cjs measures them all) and no two things share a name. The doubtful ones (the chest
-  models, the sets, some shop items, the exotics) are with the owner to name: docs/v9_record/item_names.pdf. Change a
-  name by id after the build: the looks (designs.js) are found by the old names.
+- **Item names** (9.10.0-9.11.0, owner: "a conservative pass first", then "give it a go and invent those names"; items.js,
+  after RENAMES): no years (the description keeps the history), no company before a chest item's model, the kind word kept
+  (net, fins, tank...). Names grow with rarity, never at random: a Rare chest item's model is a plain working word of the
+  sea (Kelp, Brine, Reef, Surge, Tide), a Unique one's a darker word of the deep (Wreck, Murk, Gloam, Silt, Sunless...;
+  items.js MODEL_WORD), since one model's items differ in colour the word names the tier, not a look. The Unique sets are
+  named for what they do (Blue Watch, Wrack, Coralline, Lamplighter); exotics keep their real expeditions, except four
+  whose ship means nothing to a player (Mariana, Sargasso, East Indies, Sounding). Every name fits the shop's well in two
+  lines at 667 x 375 and none repeats. Change a name by id after the build, and **the painter reads `baseName`** (the
+  name before 9.10, kept on every item): an exotic's era, paint and engraved plate with its year come from it (gear_art.js
+  eraOf), and the looks in designs.js from the first name. The sheets: docs/v9_record/item_names.pdf (the doubtful list)
+  and item_names_new.pdf (old and new side by side).
+- **Margaret's hut**: he trades at its door; "the inside is off limits" (story.js, 9.11.0; her first talk had made the
+  whole hut off limits, which the shop at its door contradicted).
 - **Traps**: wire pot, fish trap, deep trap; real time, the game open or closed; three set at a time.
 - **Pets**: only from pearls, never items, never sold; fed once a day with a live catch; levels by points.
 - **Chests**: as locker items, opened with their reveal; Siren's casket 15/80/5 (rare/exotic/legendary). **Old coins are

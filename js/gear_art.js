@@ -50,9 +50,10 @@ const ERA_KEYS = [
   [/Combat|Clearance/, 'postwar', '#3a4038'], [/Shark/, 'postwar', '#7a7e7e'], [/Deep lander|Abyssal/, 'postwar', '#2a2c2c'], [/Bathythermal/, 'postwar', '#6a5a48'],
 ];
 export function eraOf(def) {
-  if (!def || RK[def.rarity] !== 3 || !def.name) return null;
-  for (const [re, era, paint] of ERA_KEYS) { const m = re.exec(def.name); if (!m) continue;
-    const yr = /\b(18|19)\d\d\b/.exec(def.name), word = m[0].replace('Standard diving dress', 'Standard').replace(/^(Gulf|Polar|Arctic|Combat|Clearance|Shark)$/, (w2) => w2);
+  const nm = def && (def.baseName || def.name); /* (9.11.0) the name before 9.10's shortening and 9.11's renames, so the plates keep their years */
+  if (!def || RK[def.rarity] !== 3 || !nm) return null;
+  for (const [re, era, paint] of ERA_KEYS) { const m = re.exec(nm); if (!m) continue;
+    const yr = /\b(18|19)\d\d\b/.exec(nm), word = m[0].replace('Standard diving dress', 'Standard').replace(/^(Gulf|Polar|Arctic|Combat|Clearance|Shark)$/, (w2) => w2);
     return { era, paint: paint || ERA_MAT[era].body, label: (word + (yr ? ' ' + yr[0] : '')).toUpperCase(), ...ERA_MAT[era] }; }
   return { era: 'postwar', paint: '#5e666a', label: '', ...ERA_MAT.postwar };
 }

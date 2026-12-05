@@ -33,7 +33,7 @@ export const STORY = [
     intro: [m("Do you mind? You're right in my light, and it's the only lamp I've got down here."), m("So you're the one who answered the notice. I'd pictured somebody a bit bigger, but you'll have to do."), y('...', "I'm the one they sent."),
       m("That gear you're wearing came out of my locker. The tank, the fins, all of it."), m("It comes to $1,000, and until I've had the money, it's still mine."), y('*say nothing*', '$1,000?'),
       m("Yes, $1,000. There are fish all over this reef, and the door at the back of my boat buys them."), m("Catch a few, sell them, bring me the money. You'll get the hang of it."),
-      m("One more thing. The hut is off limits."), y("What's in it?"), m("Nothing that's any of your business. It's off limits.")] },
+      m("One more thing. Trade at the hut's door all you like, but the inside is off limits."), y("What's in it?"), m("Nothing that's any of your business. It's off limits.")] },
   { id: 'o_1000', on: 'cash', need: 1000, back: 'margaret', pay: -1000, text: 'Pay Margaret $1,000', help: 'Catch fish, sell them at the door on her boat, and bring her the money.',
     outro: [m("Well. That's the gear paid for."), y("So we're even."), m("Not quite. That was the gear. You've had it eleven days, and there's interest on that."),
       m("Call it another $1,000."), y('$500?', '$1,000?'), m("No."),

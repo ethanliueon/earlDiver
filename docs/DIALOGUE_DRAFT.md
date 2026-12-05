@@ -23,7 +23,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Margaret**: Catch a few, sell them, bring me the money. You'll get the hang of it.
 
-**Margaret**: One more thing. The hut is off limits.
+**Margaret**: One more thing. Trade at the hut's door all you like, but the inside is off limits.
 
 - **You** (choose): "What's in it?"
 

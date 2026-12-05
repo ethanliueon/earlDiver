@@ -200,6 +200,7 @@ for (const [id, nm] of Object.entries(RENAMES)) if (ITEMS[id]) ITEMS[id].name = 
 // no years (the description keeps the history), no company in front of a chest item's model (a leftover of the
 // website-era shops), a set's pieces in the game's own words (tank, bag). 'Plus' alone read as nothing, so that model
 // is 'Tide'. Nothing renamed beyond that; the doubtful ones went to the owner in docs/v9_record/item_names.pdf
+for (const it of Object.values(ITEMS)) it.baseName = it.name; // (9.11.0) the name the painter knows: an exotic's era, paint and engraved plate (with its year) are read from it (gear_art.js eraOf)
 for (const it of Object.values(ITEMS)) {
   if (it.kind === 'ability') continue;
   let n = it.name.replace(/,? 1[89]\d\d$/, '').replace(/ 1934\b/, '');
@@ -208,6 +209,19 @@ for (const it of Object.values(ITEMS)) {
   it.name = n;
 }
 ITEMS.x_suit_0.name = 'Bathysphere woollens'; ITEMS.x_suit_14.name = 'Galathea wetsuit'; // the two still over two lines on a small phone
+// (9.11.0, owner: "do you want to try giving it a go and invent those names") the doubtful names of docs/v9_record/
+// item_names.pdf, named by rarity, never at random: a Rare chest item's model is a plain working word of the sea (Kelp,
+// Brine, Reef, Surge, Tide), a Unique one's a darker word of the deep (Wreck, Murk, Gloam, Silt, Sunless...); the kind
+// word stays (net, fins, tank...). The items of one model differ in colour, so the word names the tier, not a look.
+// The Rare sets are named in item_data.js SETS; exotics keep their real expeditions, except those whose ship's name
+// means nothing to a player, which take the place they are known for (their descriptions keep the ship)
+const MODEL_WORD = { Coastal: 'Kelp', Field: 'Brine', Sport: 'Surge', Bosun: 'Wreck', Corsair: 'Murk', Gannet: 'Pelagic', Halyard: 'Rime', Lodestar: 'Gloam', Mariner: 'Silt',
+  Meridian: 'Benthic', Petrel: 'Seep', Sentinel: 'Basalt', Shearwater: 'Shale', Sounding: 'Deepline', Spindrift: 'Blackwater', Tern: 'Cinder', Voyager: 'Vent', Wayfarer: 'Sunless' };
+for (const it of Object.values(ITEMS)) if (it.id.startsWith('c_') && it.kind !== 'ability') { const w = it.name.split(' ')[0]; if (MODEL_WORD[w]) it.name = MODEL_WORD[w] + it.name.slice(w.length); }
+const NAMED = { prohoop: "Margaret's hoop", bayfin: 'Deep-green blades', baybag: 'Padded specimen case', rebreather: "Minesweeper's suit", dv_steel: "Dave's steel 100", dv_big: "Dave's steel 130",
+  x_net_10: 'Mariana bottom net', x_bag_14: 'Mariana bottom pouch', x_net_13: 'Sargasso eel net', x_bag_2: 'Sargasso larva pouch', x_net_9: 'East Indies reef scoop', x_bag_5: 'East Indies reef basket',
+  x_net_6: 'Sounding hoop net', x_bag_11: 'Sounding haversack' };
+for (const [id, nm] of Object.entries(NAMED)) if (ITEMS[id]) ITEMS[id].name = nm;
 export const ITEMS_OF = (kind, shop = null) => Object.values(ITEMS).filter((it) => it.kind === kind && (!shop || it.shop === shop));
 export const CHEST_POOL = Object.values(ITEMS).filter((it) => it.chest);
 

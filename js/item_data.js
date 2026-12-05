@@ -76,7 +76,7 @@ export const BAYSIDE_ROWS = [
   ['finemesh', 'net', 'gentle', 'uncommon', 320, 'Fine-mesh net', 'Soft, knotless mesh on a light frame. Lighter, quicker, kinder.', 'Fish arrive almost unmarked, worth more', 'Big fish'],
   ['reefpole', 'net', 'reach', 'uncommon', 640, 'Reef pole net', 'A carbon pole and a narrow bag, for fish that live in the gaps.', 'Reaching into the reef', 'Slow to swing', ['ambush', 1]],
   ['schooner', 'net', 'school', 'uncommon', 780, 'Schooling seine', 'A short seine on a hoop, for a diver alone.', 'Two or three from a school at once', 'Rough on fish'],
-  ['prohoop', 'net', 'sure', 'rare', 2400, 'Bayside Pro hoop', 'The best net the shop sells. Ask for it by name.', 'Fewer misses, and gentle with it', '', ['performance', 1]],
+  ['prohoop', 'net', 'sure', 'rare', 2400, 'Bayside Pro hoop', 'The best net Margaret\'s Hut sells.', 'Fewer misses, and gentle with it', '', ['performance', 1]],
   // fins (10)
   ['split', 'fins', 'split', 'common', 70, 'Split fins', 'Blades split down the middle.', 'Easy cruising', 'A weaker sprint'],
   ['longfin', 'fins', 'long', 'common', 250, 'Long-blade fins', 'Long, stiff blades.', 'Faster cruising and sprint', ''],
@@ -402,13 +402,13 @@ export const LEGENDARIES = [
 
 // ---------- sets: any 3 pieces worn turn on the trait ----------
 export const SETS = {
-  harbour: { name: 'Harbour Patrol', rarity: 'rare', trait: 'Sprinting uses no more air than swimming.', archs: { suit: 'wet', fins: 'jet', tank: 'steel', bag: 'large', net: 'quick' },
+  harbour: { name: 'Blue Watch', rarity: 'rare', trait: 'Sprinting uses no more air than swimming.', archs: { suit: 'wet', fins: 'jet', tank: 'steel', bag: 'large', net: 'quick' },
     line: 'Harbour police diving gear, painted blue and white.' },
-  kelp: { name: 'Kelp Runner', rarity: 'rare', trait: 'In kelp and seagrass, fish do not notice you at all.', archs: { suit: 'skin', fins: 'split', tank: 'al', bag: 'light', net: 'reach' },
+  kelp: { name: 'Wrack', rarity: 'rare', trait: 'In kelp and seagrass, fish do not notice you at all.', archs: { suit: 'skin', fins: 'split', tank: 'al', bag: 'light', net: 'reach' },
     line: 'Mottled green and brown, made by divers who work the kelp forests.' },
-  reef: { name: 'Reef Keeper', rarity: 'rare', trait: 'Animals you catch are never harmed.', archs: { suit: 'wet', fins: 'free', tank: 'steel', bag: 'divided', net: 'gentle' },
+  reef: { name: 'Coralline', rarity: 'rare', trait: 'Animals you catch are never harmed.', archs: { suit: 'wet', fins: 'free', tank: 'steel', bag: 'divided', net: 'gentle' },
     line: 'Soft gear in coral colours, from a reef conservation team.' },
-  night: { name: 'Night Shift', rarity: 'rare', trait: '×1.5 lamp reach.', archs: { suit: 'dry', fins: 'long', tank: 'big', bag: 'large', net: 'sure' },
+  night: { name: 'Lamplighter', rarity: 'rare', trait: '×1.5 lamp reach.', archs: { suit: 'dry', fins: 'long', tank: 'big', bag: 'large', net: 'sure' },
     line: 'Black gear with reflective tape, made for diving after dark.' },
   bathysphere: { name: 'Bathysphere 1934', rarity: 'exotic', trait: 'Pressure starts to hurt 400 m deeper.', archs: { suit: 'hard', fins: 'long', tank: 'twin', bag: 'divided', net: 'reach' },
     line: 'Gear from the year two men went half a mile down in a steel ball.' },

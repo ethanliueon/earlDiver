@@ -2086,3 +2086,24 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - tools/tests/phone.cjs puts him at the hut's door for "Swim down to Margaret's Hut" (the step lived only in a scratchpad
   copy and was lost with a container); both sizes reach the sub trip again.
 
+## 9.11.0 The item names invented (owner)
+- The owner: "do you want to try giving it a go and invent those names if necessary for the items?" (after agreeing with
+  the lean in docs/v9_record/item_names.pdf).
+- The pictures were looked at first: the items of one chest model differ in colour, so a model word cannot describe a
+  look; it names the tier. Rare (green) chest models: Coastal Kelp, Field Brine, Sport Surge, Reef and Tide kept. Unique
+  (purple): Bosun Wreck, Corsair Murk, Gannet Pelagic, Halyard Rime, Lodestar Gloam, Mariner Silt, Meridian Benthic, Petrel
+  Seep, Sentinel Basalt, Shearwater Shale, Sounding Deepline, Spindrift Blackwater, Tern Cinder, Voyager Vent, Wayfarer
+  Sunless. Skill, area and legendary words were kept out (no Shoal, Trench, Abyssal...).
+- Sets: Harbour Patrol Blue Watch, Kelp Runner Wrack, Reef Keeper Coralline, Night Shift Lamplighter (for what each does);
+  the four exotic expedition sets kept.
+- Shop items: Bayside Pro (the old shop's name) went: Margaret's hoop (beside Dave's own hoop), Deep-green blades, Padded
+  specimen case; the clearance diver's rebreather suit is the Minesweeper's suit (two clearance divers' suits read as one
+  thing); Dave's steel 100 and 130 for "refilled".
+- Exotics keep their expeditions, but Vitiaz is Mariana, Dana Sargasso, Siboga East Indies and Meteor Sounding (its echo
+  sounding of the Atlantic); their descriptions still name the ship.
+- Found on the way: the painter chose an exotic's era and engraved its plate from the name at draw time, so 9.10.0's
+  shortening had taken the years off the plates and these renames would have changed looks. Every item now keeps
+  `baseName`, and gear_art.js eraOf reads it.
+- Margaret's first talk said "The hut is off limits" while her shop is at its door: now "Trade at the hut's door all you
+  like, but the inside is off limits."
+
