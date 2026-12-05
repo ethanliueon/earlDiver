@@ -3981,3 +3981,22 @@ https://rawcdn.githack.com/ethanliueon/earlDiver/8381e3e/index.html
 
 margaret overlap, enpty space above every single character.  way too many tabs. make a fixed amount of tabs for every store, missing items should just not display. if you see VFO you see their shops have like 3-4 tabs max. i guess we can have 5 max but thats it also dave is still this terrible design. are you sure we didnt decide on an improved dave design?
 
+### Claude · 2026-12-04 23:54
+
+All three are fixed in 9.9.1 (screenshots above). Both phone sizes reach the sub trip with no errors.
+
+- **Margaret overlapping, empty space above heads:** the portrait used to sit in a box that ran onto the stock's frame, and was scaled down inside it, which left room above every head. Now it has its own column at the left, nearly as tall as the screen, and never touches the stock. The back of the head and shoulder fade out on the left; the face, which looks toward the stock, is never cut.
+- **Tabs:** every shop now has the same five: For you, Gear (suits, fins, air, bags), Nets, Cameras, Supplies. If a shop doesn't sell a kind, its tab shows "None here". Dave buys moved to his Sell side as a second tab, "Your finds".
+- **Dave:** yes, we did decide on a better one. Your painted Dave from the cast was prepared in 8.9 but held back under the note "Dave keeps his own drawing until the owner says." He's now used everywhere: his shop, his talks, and his door. His door greeting now uses the same talk plate as everyone else; the old box had the old drawn figure painted into it.
+
+One more fix: the marked eye could still show alone when the plate stepped away for another reason, such as a talk. It now only appears while the plate is on screen.
+
+Still wrong: at 667 x 375 the portrait column is narrow, so Dave shows from the brow down. In the water he still wears the copper helmet and the orange suit from his old drawing. I'd leave that unless you want his diving look to match the new painting.
+
+https://raw.githack.com/ethanliueon/earlDiver/claude/fish-mobile/index.html
+https://rawcdn.githack.com/ethanliueon/earlDiver/6324ab7/index.html
+
+### Owner · 2026-12-05 00:04 [2 pictures]
+
+on dave theressom white specs i need you to make brown like surrounding hair, id like you to place the item names inside their box,and the commons should have names too. thoughts?
+

@@ -60,7 +60,7 @@ OLD={'margaret':'margaret','margaret_b':'margaret_b','finn':'tomas','finn_b':'to
 EDGE={'margaret':(9,0.55,0.5,0.6),'margaret_b':(9,0.55,0.5,0.6),'finn':(8,0.45,0.6,0.65),'finn_b':(8,0.45,0.6,0.65),'june':(9,0.45,0.6,0.6),
 'kade':(8,0.5,0.5,0.65),'kade_b':(8,0.5,0.5,0.65),'ellis':(9,0.4,0.5,0.6),'pryce':(9,0.48,0.6,0.55),'ansel':(8,0.52,0.5,0.65),
 'ossie':(8,0.55,0.5,0.6),'parker':(8,0.55,0.5,0.65),'parker_b':(8,0.55,0.5,0.65),'listener':(9,0.55,0.5,0.6)}
-PALE={'margaret','margaret_b','parker','parker_b','listener','ossie','dave','mother'}        # pale hair is not a fleck
+PALE={'margaret','margaret_b','parker','parker_b','listener','ossie','mother'}        # pale hair is not a fleck
 
 # ---- (8.10.0, owner) the colour pass: each person's own colours back, with variety inside each (colour.py) ----
 # Fable's lighting above is kept as it was; these entries replace only what drifted from the owner's pictures.

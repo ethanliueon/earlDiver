@@ -196,10 +196,10 @@ export class Catalog {
     det.innerHTML = this.detailHtml(L.find((e) => e.key === this.sel) || null);
     kitPanels(this.root);
   }
-  cellHtml(e) {
-    const named = e.rarity && e.rarity !== 'common', col = e.rarity && RARITY[e.rarity] ? RARITY[e.rarity].col : '#d8d0c0';
+  cellHtml(e) { // (9.9.2, owner: "place the item names inside their box, and the commons should have names too") every thing's name inside its own well, at the top, in its rarity's colour
+    const col = e.rarity && RARITY[e.rarity] ? RARITY[e.rarity].col : '#d8d0c0';
     const tag = e.on ? 'On you' : e.owned ? 'Owned' : e.count || (e.price ? money(e.price, false) : 'Free');
-    return `<button class="sp-cell r-${e.rarity || 'common'}${e.key === this.sel ? ' sel' : ''}${e.owned || e.on || e.full ? ' have' : ''}" data-k="${escH(e.key)}">${named ? `<span class="sp-nm" style="color:${col}">${escH(e.name)}</span>` : '<span class="sp-nm"></span>'}<span class="sp-well"><img src="${this.pic(e, 240, 150)}" alt=""><span class="sp-pr">${escH(tag)}</span></span></button>`;
+    return `<button class="sp-cell r-${e.rarity || 'common'}${e.key === this.sel ? ' sel' : ''}${e.owned || e.on || e.full ? ' have' : ''}" data-k="${escH(e.key)}"><span class="sp-well"><span class="sp-nm" style="color:${col}">${escH(e.name)}</span><img src="${this.pic(e, 240, 150)}" alt=""><span class="sp-pr">${escH(tag)}</span></span></button>`;
   }
   detailHtml(e) {
     if (!e) return '';

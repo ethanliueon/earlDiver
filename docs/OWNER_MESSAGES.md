@@ -4196,3 +4196,9 @@ Forgotten armor is good. Go ahead with everything else. Try hard. Be critical. R
 **23:43** [3 pictures]  
 margaret overlap, enpty space above every single character.  way too many tabs. make a fixed amount of tabs for every store, missing items should just not display. if you see VFO you see their shops have like 3-4 tabs max. i guess we can have 5 max but thats it also dave is still this terrible design. are you sure we didnt decide on an improved dave design?
 
+
+## 2026-12-05
+
+**00:04** [2 pictures]  
+on dave theressom white specs i need you to make brown like surrounding hair, id like you to place the item names inside their box,and the commons should have names too. thoughts?
+

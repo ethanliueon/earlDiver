@@ -2054,3 +2054,10 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   figure into its own plate).
 - The marked eye could show alone when the plate was away for another reason (a talk, a lesson): it is now drawn only
   while the plate is.
+
+## 9.9.2 (owner)
+- "on dave there's some white specks i need you to make brown like surrounding hair": the paper's pale flecks along his
+  hair, beard and shoulder. He was on the pale-haired list (tools/portraits/all.py PALE), which the fleck pass skips;
+  his hair is brown, so he is off it and his portrait was made again (only the outline changed).
+- "place the item names inside their box, and the commons should have names too": a name above a well read as the
+  caption of the row above. Every name is inside its own well now, commons too, two lines for a long one.
