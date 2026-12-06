@@ -4292,3 +4292,6 @@ but yes not fully, so you can see its eyes and face but its body is hidden insid
 
 **(after the Old One proposal)**  
 agreed (found in the deep carry hieroglyphs; made by people now do not; every legendary carries them) - the old one can be just a giant version of "the anglerfish" already in the game. thoguhts?
+
+**(after the Old One as the giant Anglerfish)**  
+sure i agree but when redrawing i need you to try very hard, be very critical, review your own work and improve etc,  a mystery for whoever notices probably,. - the old one personality is just a fish, so far no animal in the game can talk, so neither will it. however, the playe rmight say things to itself "..." "theres a giant creature here, it looks pleased" thoguhts?
