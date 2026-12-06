@@ -4321,3 +4321,6 @@ No, I'd say, in terms of the hieroglyphs, I'd say that it shouldn't be different
 [Request interrupted by user]
 
 Also, additionally, when it comes to your naming, I feel like you've gone way too far. You've kind of lost the plot here. We're not trying to make it sound super random. Like, what is canopic jar? Great net snare. Hold? Like, hold as a bag? That doesn't really work, right? It should be like a simple word, like a one word. Hold is more like a verb. I don't know what you're saying here. It needs to be understandable. It needs to be clear. Great sword, plate legs, those work well. Your carapace, the mantle, those work also very well. You need to really think about that.
+
+**(after the plain kind-word table)**  
+“Platelegs of dawn” “northern greatsword” These are the types These are the types of words that were used in Vampire fall Origins. Maybe voice chat didn't do it justice.
