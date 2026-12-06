@@ -4314,3 +4314,6 @@ What if we change our magic system for scrolls maybe to change a little bit of t
 [Request interrupted by user]
 
 I'm not sure if we should make everything related to Egypt, like in terms of the naming, like lungs of Osiris. What we have already are pretty good. The black lung, the iron lung, those work pretty well, right?
+
+**(after the skill casting proposal)**  
+No, I'd say, in terms of the hieroglyphs, I'd say that it shouldn't be different colors for the rarities. Like, common would just be a gray hieroglyph. Uncommon might be also like a gray. Rare, well, the next key, I low-key don't know. I forgot the rarities, but, you know, like, it would basically be a progression from gray to the mythical blue instead of a progression from the color of the rarities. Because the first two are kind of, like, random, like green and purple, you know.
