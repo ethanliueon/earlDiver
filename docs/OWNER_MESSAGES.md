@@ -4330,3 +4330,60 @@ Right, so these naming conventions are great. So what is complete? Like everythi
 
 **(after NEXT_VERSION.pdf)**  
 I'd actually like you to put it in a docx file. Yeah, you could put in a docx file all the questions you have for me, all the comments you have for me, everything you have for me, maybe even a story outline draft that includes everything we talked about, or something like that. Or maybe you could wait for that for the next version after I give you back the docx or the PDF. What do you think? 8 pictures of the things. I'll also include that in the docx, I guess.
+
+**(pictures sent while answering FOR_OWNER.docx, saved in docs/v9_record)** 7 nostalgic skies (owner_sky_1-7); 6 papyrus parchments, two with hieroglyph borders (owner_parchment_1-6); 6 Egyptian temples (owner_temple_1-6: Karnak's columns, Philae's gateway, Abydos's lit hall, Hatshepsut's terraces, Abu Simbel's statue hall, Kom Ombo at dusk); the drowned order's ship ideas (owner_drowned_1-3: a ghost ship in fog, a wreck in sea ice, a rusted trawler aground) with "Symbolism of the drowned order perhaps" and the Eye of Horus circled on a symbol sheet (owner_drowned_4); his kit sheet of settings pieces (owner_kit_settings: two toggles, three sliders, two check boxes, two scroll bars, a portrait frame); 16 VFO screens (owner_vfo_37-52: title, settings, online rules, rebirth difficulty, wings shop, forge, inventory, character pages, skills, quests).
+
+**@FOR_OWNER.pdf (his answers, written in red; word for word):**
+
+- 1. Where things stand: red mist as in like a pool of reddish water in the ocean, like something was just attacked. Important to distinguish gore and important to have things. We are not going to add detailed graphics of dead people or intestines spilling into the water gruesomely. However, it should look like blood in the water.
+- 1. Where things stand: agreed. Make heiroglyphs look part of the item, not pasted on top. Requires carefully repainting and redesigning.
+- 1. Where things stand: agreed.
+- 1. Where things stand: yes
+- 1. Where things stand: good
+- 1. Where things stand: agreed. Id say rare skills (idk the rarities lol) get 4-5 heiroglyps smaller through teh screen, every tier gets subtly better and more powerful. Legendaries have just 2-3 heiroglyps, mythics have just 1-2. Hybrid skills have more, pure skills have less. So hybrid mythics have 1 heiroglyph. Size of the font of teh heiroglyph/aka its size is determined by its skill tier.
+- 1. Where things stand: yes something like that is good
+- 1. Where things stand: good, except for our game gear actually doesnr actually randomly arrive. Chests are counted by their max slots, cant open a chest or buy anything if doing so might exceed inventory capacity. Idk how quest items work though.
+- 1. Where things stand: ok 2. Questions Each gives what it is about and my lean. Write under it.
+- Q1. The lost island's name: isle of ka / the lost society / sunken sand
+- Q2. The second sea, and the serpent: idk really what you mean here. Part 2’s sea is another place. Its like another planet, with alien creatures etc. we dont need to make it the story, we can make it parallel the story or change it up. Thats probably best
+- Q3. Margaret's $100,000,000: margaret was never rich. Forget that she was. Sure shes not poor, but shes just a insanely greedy person. Actual debt is $1000, then she makes up $1000 in interest etc. i say the $100,000,000 is meant to be a dry shock aspect. She genuinely thinks you owe her 100m, and doesnt really let you off the hook ever, but doesnt seem to care that you can never repay her either. Its mainly to show that shes not done with the diver’s work yet and would like more money perhaps this is to mask the fact that shes too old to earn much money doesnt really have retirement and would like support without asking anyone for help
+- Q4. The Rebirth thought: maybe the rebirth will also show heiroglyphs. Certain skills can also call heiroglyphs from the depths effects?
+- Q5. The crab: yes the crab does not speak. However you might find messages written in the sand around it, not in the process but before you arrive.
+- Q6. The world during a skill's cast: no, all skills really take 1.5s to heat up and then happen.
+- Q7. The family's hieroglyph on scrolls and buttons: no, todays emblem is fine. Its only really the skill effects. Thoughts? I also answered it earlier a bit
+- Q8. The deep's dangers: yes cold draining health without a suit, you can get hypothermia. Eing in too dark makes you get attacked by unknown things, your sub gets hit with small nicks eg 1-3% some in swamrms, some rarely, and goes away with any type of light? Eg any light, glowstick flashlight skills light counts as light and they dont come near. Towards the bottom abyssal plain you might sometimes here breathy voices speaking to you from the abyss. If you dont turn on you raleigh those voices get closer louder and you take a hit from the sub or takes 200HP and poisioned over 10 seconds for 50hp/s. If hits the sub, the sub slows down too and slowly sinks about 5s as if dragged down (unless you leave midway) and uness it alreadyhit floor obviously, and unless you turn on lights, then you would see a dark shadow shales like a snake slowly slighther away from the shadows. This needs to look hyper organic and realistic and mysterious and unseed, eg very faint black.
+- Q9. The yard's keeper: id say june from the beginning?
+- Q10. Where the tunnel goes in the story: sure, they are investigating an incident maybe
+- Q11. The man who wants $300,000: i dont think dave is greedy. Dave is one of the ‘good guys’. Margaret is greedy and stingy, dave is not greey i think
+- Q12. The door's inscription: one who repeats life is too long and not catchy or unique. Also if it was meant for u then there would be no issue going through the first time you found it? I think it should say something not related to you. Maybe it needs permission from its guardian. And its guardian is the crab, or an old guy. Either way pryce will say he doesn’t know about who that is, but leads you to talk to margaret, who says it won’t work. The only option is to go to talk to kade again to which he will not agree, but someone around him mentions another guy and hes like dont worry, ill take care of him if he mentions anything. So then you go talk to the guy, knowing you are about to risk his life, and you might get into a conversation, pushing to try and make him tell you even though he knows too that kade told him to say nothing, so he refuses and you can keep pushing, but in the end before you can get info dave arrives in his sub behind you and says that a long time ago, he already tried going into the tunnel, and wenth through. There is no permission needed, you just had to try harder - everyone just gave up thinking that they were missing something and once they had it they were able to go through not because the barrier allowed them but because it was strong enough that they felt it was impossible. So dave brings you to the wall you follow him in the sub maybe. He has a dialogue like ok, i have stuff to do or something and wishes you safe travels, to which you can try to push away the barrier and after a feww tries you succeed and you are molted through. Coming back is easy. Its a tunnel, around 2x the width of the sub, slanted downwards slightly, lit by underwater air pockets, eg not a perfect tunnel but theres like a roof situation going on where theres air and stuff. In the slightly concave hollar air pockets there are ancient looking fires burning and doesnt seem to ever go out. It casts strange shadows and highlight the archaic nature of the ancient egyptian wall designs. In this tunnel, your camera might follow you through a cross section of teh tunnel, which is kind o fwierd to design or imagine i know, we can talk about it./
+- Q13. The overflow: vfo if you close it says “drop items in red slots?” also a lot of vfo things have just a flat ok bar which is nice to have i thik. But also worth noting theres nothing in this game that should allow you to have have more items than possible in the locker.
+- Q14. Empty slots in the bag: yes engraved outline
+- Q15. The drowned order's ghosts: they have no profile on their plate. Sure that sounds good. Maybe call them a name though idk what
+- Q16. The small yes / no (leave) choices: yes its good
+- Q17. The Log when your choices change the quest: idk what you mean
+- Q18. Old coins: sure, dont try to redesign this youd likely fail. Just borrow the games loading bar hatchetfish design or something also whats a royal name ring.
+- Q19. The main branch: to be honest i never need to use main so i dont care. Maybe thats a reason to work on main anyway? Eg always work on main anyway since im gonna be testing anyway and not realy playing for myself? 3. My comments
+- 3. My comments: sure
+- 3. My comments: yes
+- 3. My comments: idk what you mean by wings, definitely not though if you mean name. Fins are not wings. Wings are arm related fins are feet
+- 3. My comments: discussed earlier
+- 3. My comments: yes, though some quests spawn the item or fish in a wide area and points the player to go look for it in teh general area. Finding it will automatically pause, zoom in etc zoom back show dialogue etc.
+- 3. My comments: idk what you mean
+- 3. My comments: idk what you mean
+- Picture 1. Two or three skies you would call nostalgic #: ill provide : ill provide these in chat The surface's daylight and the sky mock-ups.
+- Picture 5. A portrait, only if the yard or the $300,000 man is a new f: probably not right?
+- Picture 8. Concept pictures for temple wardens, if you want them: temple wardens? 5. Story outline (a draft) The whole story as it stands, with what we decided woven in. NEW marks what is new; a red Q number marks a choice still waiting on your answer above. The existing scenes are unchanged in substance; their lines get the second pass.
+- Part 1, Origins. Act 1: the reef: no, VFO opens in narration but it does it with background scenes, we cant do that without it being obviously ai. VFO has a cutscene in the
+- Part 1, Origins. Act 1: the reef: idk what we should do
+- Act 2: Ossie: 19 years not important. Make it seem like its hers and its very important its good enough
+- Act 2: Ossie: something was down tehre?? Ok. “something was waiting for him” or “there was a creature” is much better
+- Act 2: Ossie: so you mean margaret only then finds out you are wakeling? Makes sense
+- Act 2: Ossie: the log is just an item, it should not be openable i think.
+- Act 3: the Station: then how does kade know you are wakeling before margaret? Maybe that didnt make sense
+- Act 3: the Station: sure
+- Act 3: the Station:  makes no sense, the line at lest
+- Q5.: I’ve seen these signs before, in the Academy.” is enough probably
+- Act 5: the word: just call it a hearstone
+- Act 5: the word: is this margaret? Or what. If its at the bottom of the ocena in a separate place whos doing this? And how can kade hear?
+- Ending: the radio: i know what im asking you is a line that doesnt make sense
+- Part 2, The Hunt for Kade: the opening (new; see Q10): no, the tunnel part happens towards the middle of the tsory. It is part of western expansion 2. thoughts?
