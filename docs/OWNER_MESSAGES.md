@@ -4202,3 +4202,74 @@ margaret overlap, enpty space above every single character.  way too many tabs. 
 **00:04** [2 pictures]  
 on dave theressom white specs i need you to make brown like surrounding hair, id like you to place the item names inside their box,and the commons should have names too. thoughts?
 
+**Between 00:04 and 03:36** (from the conversation's summary, word for word; their times were lost with a container)  
+change this to for you, gear, nets, supplies (gear includes cameras) - and for you never include supplies i agree with most of this, except that maybe instead of accepting longer names maybe we should shorten all names in the game. thoughts?
+
+dont do , plan
+
+its not about rules, its about actually changing the names of the second thing, eg net can be a different name, fins can be called something else, we already do this with unique names like gulpers throat or sillwater seine or something. thgouhts? and make it sound coherent. a lot of these items were made when the game was kind of websiety and cozy with comany sounding names. no, thsi is now slightly more fantasy, related to the deep sea, abyss, blue, ocean, etc
+
+It shouldn’t sound so random. I’d say most of it should still be net camera etc. And make it sound less generic more unique and powerful as rarity increases. Thoughts?
+
+No it shouldn’t be random at all. You need to look at the design of the current items, and decide if shortening it is encough or if it should be a different name. Thoughts? Or maybe u should give me a pdf and I’ll go through it and name it muself
+
+I’d say you do a conservative pass first, doing the definetly need shortenings. Then make a pdf with images and names for items u feel unsure about
+
+**03:36**  
+yes i agree with all thes enames. tes the shop tab with 4 tabs make sense. thoughts? what else to do yet
+
+**13:55**  
+is this rewrite of the dialogue from your improved draft? also do you want to try giving it a go and invent those names if necessary for the items?
+
+**20:59**  
+please provide a docx file for the dialogue draft. and includ ein the beginning any naming issues you had or questions for me left to answer. this will be the everything q&a doc. ask away for everything you want to point out to me, be sure, or comment on
+
+**23:18**  
+@"/root/.claude/uploads/b41c1f7e-0b97-5070-b71a-d1c24bdba339/744be57d-QA_AND_DIALOGUE.pdf"
+
+**23:18**  
+[Request interrupted by user]
+
+
+## 2026-12-06
+
+**02:52**  
+@"/root/.claude/uploads/b41c1f7e-0b97-5070-b71a-d1c24bdba339/a7033e40-QA_AND_DIALOGUE_1.pdf" oh sorry that wasnt finished, also the wirter is me
+
+**His answers in docs/v9_record/QA_answers_owner.pdf** (written in red into the Q&A document; "the writer is me"), word for word:
+
+- Q1. The new names as a whole: all of these names are too simple, it should instead be tied to the games lore in some way, not just random dictonatary words. Id like to hear your suggestions
+- Q2. Bikini Atoll survey fins: definitely not bikini, read answer above
+- Q3. The rest of the exotics: shouldnt be nased on real world. This is a fantasy/paralel world game. Id ,make it related to lore. Eg in vampires fall origins they name things “bloodmoon axe, greatsword of lightning etc”. Maybe we can make our items x of x?
+- Q4. Skill and scroll names: the are fine i think
+- Q5. Helmets and legendaries: i think these are good? Crabs helmet can remain exotic.
+- Q6. The diver is always "he", but the diver can be a woman: yes you should
+- Q7. Margaret refers to a line she never said: first of all what is “ill leave your depths up on the slate” if you mean debt, this makes no sense. Most of this needs my changes.
+- Q8. She says the real word aloud in a hut she knows is bugged: whisper probably, well q9 i decided on spelling
+- Q9. "It's a spelling mistake, more or less": its a spelled word. She shows you a piece of paper “*she takes out a piece of brown cloth*” “open it? *yes* *no (leave)* - this is good too, because we should add more pointless options in the game like this, VFO has a lot of it. Makes the player feel like they have choices. If they say no, exits and next time this convo happens again when tehya re ready - not for everything ofc.
+- Q10. The $100,000,000 joke: its not a dry joke. Its literally her being honest, your parents did owe her 100m and she used to be super rich or something thats why she had the boat but your parents never paid her back. But she lets you off because she cant bring herself to force a kid to pay it or expect you to
+- Q11. Days of the week in a game without days: there should be no dates at all
+- Q12. Animals and a radio called "she": squids and animals can be refereed to she or he yes
+- Q13. Margaret in the cage: "that window's got lower": this joke makes no sense. What wer eyou trying to say?
+- Q14. Two "six years": this is too specific no one talks like that hasnt been below 10m in siz years. This could be alright if it provides some nuance to the story or something. Or otherwise its junk. Say “a long time” or “it feels like forever since…” “ i dont even remember the last time I went… “
+- Q15. Repeated plates on the second path: yes way better
+- Q16. Your own rewrite: no, id still need to take a look but so far these answers i made probably constitutes a small improvement and careful rewrite for you.
+- Q17. Talk replies: colour: red = danger.
+- Q18. The joystick: sure
+- Q19. Empty slots in the bag: yes i agree
+- Q20. Where bought things go, and what throwing away looks like: bag and locker? Idk what you mean. Everything should go somewhere, if not enough space then cant buy or say overencumbered, player cant move and world paused until inventory is rearranged, and is stuck in inventory page - i can should you an example of vfo ovencumbered if you ask
+- Q21. The runes for exotic and legendary items: since this game is ocean themed - atlantis, lost treasures, deep sea, i feel it should be greek letters?
+- Q22. Mythical look: you can make me some reference images on your thoughts and we improve from there
+- Q23. The shipyard's seller: ship yard can be maybe ossie at the shipyard but since he dies early i feel it wouldnt really matter? Thoughts? Who else?
+- Q24. Subs' rarities: subs shouldnt have rarity i feel, they are not an item.
+- Q25. A confirm for the Old One's legendary: yes
+- Q26. The surface's daylight: probably it should be look slightly more ‘nostalgic’. Meaning yes, more greyer, but it should still be blue sky, just the sky looks a bit more settled, a different effect perhaps. We can talk about it.
+- Q27. Parchment for notes: ill build it. I thought i sent u many chat gpt files or stysheets some of them contain a parchment paper on the corner or something similar. Try to look for it
+- Q28. Damage and health: earned power is fine and expected. Though, id make deeper creatures mor dangerous. There should be predators below a certain depth? Or theres more ways, even fantasy ways that you might lose hp down there
+- Q29. Pearls for a level above 10: yes 10
+- D. Agreed for later: which first?: not a named animal, an animal that may spawn in a specific part of the world. Save for later yes. Drowned order’s jobs are part of the main quest, eg on your way to a main quest they intercept you or something and ask you to come to them to which you can shift your main quest to that, eg in this game theres only on main quest no random side quests, but the main quest constantly changes depending the decisions you make although like how the secret order always fails to do what they want or succeed at something obvious, fate is already written.
+- E. Mysteries in the world: wee need to design new assets, fable quality, for sunken things, sunken greek structures, temples, yes details in the evrinnment, piles of bones, blood pools etc
+- Q30. The main branch is far behind: why is main branch always behind? Why not just always push to main?
+- Q31. Test tools lost with the container: this would be good, keep it in mind
+- Q32. Release: its far from release, donr worry
+- Q33. What next: next is planning
