@@ -4327,3 +4327,6 @@ Also, additionally, when it comes to your naming, I feel like you've gone way to
 
 **(after the naming pattern)**  
 Right, so these naming conventions are great. So what is complete? Like everything you plan to do in the next version. Yeah, like everything you plan to do in the next version, everything you have for me, like a PDF of my work, everything, right?
+
+**(after NEXT_VERSION.pdf)**  
+I'd actually like you to put it in a docx file. Yeah, you could put in a docx file all the questions you have for me, all the comments you have for me, everything you have for me, maybe even a story outline draft that includes everything we talked about, or something like that. Or maybe you could wait for that for the next version after I give you back the docx or the PDF. What do you think? 8 pictures of the things. I'll also include that in the docx, I guess.
