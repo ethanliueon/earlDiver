@@ -4279,3 +4279,6 @@ archaic greek for sure, linear a too,make references with my ideas too - lore sh
 
 **(after the workbook)**  
 i like egyptian
+
+**(after the Egyptian question)**  
+no, one ancient language and lore. id say egyptian? sunken pyramids? academy with heirogyphs? btw as claude are you able to write in ancient egyptian?
