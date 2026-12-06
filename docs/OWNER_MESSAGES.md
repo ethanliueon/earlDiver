@@ -4289,3 +4289,6 @@ but not all exotics, some exotics and all legendaries is what i say carires heir
 [Request interrupted by user]
 
 but yes not fully, so you can see its eyes and face but its body is hidden inside rock
+
+**(after the Old One proposal)**  
+agreed (found in the deep carry hieroglyphs; made by people now do not; every legendary carries them) - the old one can be just a giant version of "the anglerfish" already in the game. thoguhts?
