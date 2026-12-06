@@ -169,3 +169,49 @@ legendaries and exotics all by hand".
 
 The owner may reorder; ask him whether the dialogue (part 2) should come earlier, since he is waiting on its draft for
 his own rewrite.
+
+## Part 8. Decided 5-6 December 2026 (the Q&A, the workbook and the talk after; docs/OWNER_MESSAGES.md has every word)
+
+**Done:** 9.10.0 names shortened (years, companies); 9.10.1 four shop tabs, the lesson line clear of the shop plate,
+the phone test walks to the hut; 9.11.0 first invented names and the painter's `baseName`; Margaret's hut line; docs:
+QA_AND_DIALOGUE.docx, WORKBOOK.pdf (lore draft, four carved rune plates), the owner's answers and VFO screenshots.
+
+**Decided:**
+- **Lore: ancient Egypt, one language.** Sunken temples, corridors, a pyramid in the dark, all silted stone, never gold.
+  Hieroglyphs are the one script. The old tale *The Shipwrecked Sailor* (the Island of the Ka that sank under the waves)
+  is the root; the sea is "the Great Green", a wakeling "one who repeats life". The Academy studies the hieroglyphs.
+  No gore: red mist where something fed. (Halia, archaic Greek and Linear A are dropped.)
+- **Hieroglyphs on items:** things found in the deep (chests, the Old One's stone, the temples) carry them; things made
+  by people now (the shops) do not; every legendary does.
+- **The Old One** is a giant of the game's own Anglerfish legend, redrawn at its size with great care (references,
+  harsh self-review); only its face and eyes show, its body in the rock. It is just a fish: it does not talk in words.
+  It speaks in hieroglyphs that the diver understands (a wakeling's gift). The caught Anglerfish are its kind, never said.
+- **The talk plate tells the story** (owner, after VFO): speech; narration in the second person; the diver's thoughts;
+  red rarely, for danger. Replies may be actions and thoughts; more small choices (yes / no (leave)). Never the diver in
+  the third person. Every line written from what the player can see and knows ("a huge creature hidden in the dark").
+- **Dialogue fixes:** he or she by the creator; no dates or oddly exact figures; "Attacked?"; the window joke gone; the
+  word written (misspelled) on brown cloth, opened by choice; Margaret's lines about the debt rewritten (it is honest,
+  not a joke; she may not know the diver).
+- **Names:** VFO's pattern, a plain thing plus one word of character: common worn (Old Fins), rare quality or material
+  (Fine Drysuit), unique a person or place (Hunter's Net, Western Twin Tank), exotic something of the deep (Drowned
+  Carapace, Sunken Lens), legendary "of" a short word or its own name (Mantle of Dawn; Black Lung, Iron Lung kept).
+  Plain nouns; Carapace, Mantle, Armour, Lungs only at the top. Egyptian names only rarely (Eye of Ra).
+- **Skills cast:** a tap shakes the button, the screen darkens softly, one or two hieroglyphs of the family pulse in the
+  middle and break into the burst, then the skill works; longer and richer by tier. The sign's colour climbs from grey
+  through bone and pale steel blue to sky blue and starlight, never the rarity colours. One sign per family.
+- **Part 2 opens with a tunnel:** Kade's guards hold the water past the Station ("Nobody goes past us. Not until we
+  know what's out there."); Margaret sends him to Dave, who asks $300,000 or an errand for placed quest items; the
+  tunnel's mouth is closed by a mesh of blue living light with hieroglyphs; Pryce reads them (from a photograph); a
+  corridor of waking lights. The main way is taken back later in the one main quest.
+- Settled small: replies grey, red for danger; the joystick hidden until a thumb lands; subs have no rarity; the Old One's
+  stone asks first for exotic and up; 10 pearls a level past 10; skill names, helmets kept; the crab's house exotic;
+  animals may be he or she; earned power stays but the deep grows more dangerous; release is far off.
+
+**Next version (9.12), needs nothing more:** he or she in every line; no dates or exact years; "Attacked?"; the window
+joke gone; the Old One's confirm; the joystick hidden until touched; the locker's "no room" card and the overflow slots
+(VFO); the test benches rebuilt in the repository.
+
+**After it, in order:** the talk plate's kinds (a mock first); the lore sheet final; the dialogue's second pass; the name
+list (a sheet to strike, then in); the skill cast (a clip first) and the family signs; the Old One redrawn; the
+hieroglyph repaint; temples, corridors, the pyramid and red mist; the deep's dangers; the kit on every screen and the HUD's
+small parts (Part 3e-f); the tunnel (part 2). Waiting on the owner: see docs/NEXT_VERSION.pdf.

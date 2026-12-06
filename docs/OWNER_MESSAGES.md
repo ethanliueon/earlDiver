@@ -4324,3 +4324,6 @@ Also, additionally, when it comes to your naming, I feel like you've gone way to
 
 **(after the plain kind-word table)**  
 “Platelegs of dawn” “northern greatsword” These are the types These are the types of words that were used in Vampire fall Origins. Maybe voice chat didn't do it justice.
+
+**(after the naming pattern)**  
+Right, so these naming conventions are great. So what is complete? Like everything you plan to do in the next version. Yeah, like everything you plan to do in the next version, everything you have for me, like a PDF of my work, everything, right?
