@@ -4317,3 +4317,7 @@ I'm not sure if we should make everything related to Egypt, like in terms of the
 
 **(after the skill casting proposal)**  
 No, I'd say, in terms of the hieroglyphs, I'd say that it shouldn't be different colors for the rarities. Like, common would just be a gray hieroglyph. Uncommon might be also like a gray. Rare, well, the next key, I low-key don't know. I forgot the rarities, but, you know, like, it would basically be a progression from gray to the mythical blue instead of a progression from the color of the rarities. Because the first two are kind of, like, random, like green and purple, you know.
+
+[Request interrupted by user]
+
+Also, additionally, when it comes to your naming, I feel like you've gone way too far. You've kind of lost the plot here. We're not trying to make it sound super random. Like, what is canopic jar? Great net snare. Hold? Like, hold as a bag? That doesn't really work, right? It should be like a simple word, like a one word. Hold is more like a verb. I don't know what you're saying here. It needs to be understandable. It needs to be clear. Great sword, plate legs, those work well. Your carapace, the mantle, those work also very well. You need to really think about that.
