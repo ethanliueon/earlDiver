@@ -215,3 +215,41 @@ joke gone; the Old One's confirm; the joystick hidden until touched; the locker'
 list (a sheet to strike, then in); the skill cast (a clip first) and the family signs; the Old One redrawn; the
 hieroglyph repaint; temples, corridors, the pyramid and red mist; the deep's dangers; the kit on every screen and the HUD's
 small parts (Part 3e-f); the tunnel (part 2). Waiting on the owner: see docs/NEXT_VERSION.pdf.
+
+## Part 9. The owner's answers to FOR_OWNER.docx (6 December 2026; docs/v9_record/FOR_OWNER_answers.pdf)
+- **Red mist** is blood in the water where something was just attacked: a reddish cloud, never gore or bodies.
+- **Hieroglyphs on items** are cut into them, part of the thing, never pasted on: every one repainted by hand.
+- **Skill cast:** every skill takes 1.5 s to heat up, the world running; then it happens. The hieroglyphs are in the
+  effect only (today's emblems stay on scrolls and buttons). Lower tiers show more, smaller signs across the screen
+  (rare 4-5), higher tiers fewer and larger (legendary 2-3, mythical 1-2); hybrids more, pures fewer; each tier subtly
+  better. Rebirth shows hieroglyphs too; some skills may call signs up out of the depths.
+- **Margaret was never rich**: greedy and stingy. The real debt is $1,000, the rest she makes up. She genuinely thinks
+  you owe her $100,000,000 (a dry shock), never lets it go and never expects it paid: she is old, has nothing put by,
+  and wants support without asking for help. The log is just an item (not opened); its years do not matter, only
+  that it matters to her. She learns the diver is a wakeling after Ossie.
+- **The crab does not speak**; messages are found written in the sand round it before you arrive.
+- **The deep's dangers:** cold drains health without a suit rated for it (hypothermia). Too long in the dark draws
+  unseen small things that nick the sub (1-3 %, some in swarms, some alone) and the diver; any light (glow stick, lamp,
+  a skill's light) keeps them off. On the abyssal plain, breathy voices from the dark: with no light they come closer
+  and louder, then strike (a hit and poison on the diver; on the sub a hit, a slowing and five seconds dragged down,
+  unless he leaves or it is on the floor); with light, a faint black serpent-like shadow slides away. Hyper-organic,
+  barely seen.
+- **June keeps the shipyard from the start.** **Dave is a good guy, not greedy; Margaret is the greedy one.**
+- **The tunnel is in the middle of the story, part of Western Expansion 2** (not part 2's opening). Kade's guards close
+  the water "investigating an incident". The door's barrier is never locked: everyone gave up because it felt
+  impossible. The chain (owner): Pryce reads that it needs its guardian's leave (he does not know who); Margaret says
+  it will not work; Kade refuses, somebody near him names an old man, Kade will "take care of him if he talks"; you
+  press the old man (knowing it may cost his life); he refuses; Dave arrives in his sub: he went through long ago, you
+  just push harder; you follow his sub to the wall, he leaves, and after a few tries you push through. Coming back is
+  easy. The tunnel: about twice the sub's width, sloping gently down, lit by air pockets in the roof where ancient fires
+  burn and never go out, their shadows across the Egyptian walls; the camera follows through it.
+- **Part 2's sea** is another place altogether (alien creatures); not the Field of Reeds.
+- **Names:** fins are never Wings (wings are arms). The island: "Isle of Ka", "the lost society", "sunken sand".
+- **Small:** the empty slot is an engraved outline; the yes / no (leave) choices look like other replies; the drowned
+  order speak with no portrait on their plate, and need a name; old coins borrow the loading bar's hatchetfish; quest
+  items may be spread over an area with a pointer, and finding one pauses, zooms in, talks and zooms out; nothing may
+  ever exceed the locker: chests count their most contents, and buying or opening is refused with a flat OK card when
+  it could overflow; the owner does not use main (work so main is always current); opening narration over painted
+  scenes would look AI-made (open question).
+- **Pictures:** skies owner_sky_1-7, parchments owner_parchment_1-6, temples owner_temple_1-6, the drowned order
+  owner_drowned_1-4 (Eye of Horus), settings pieces owner_kit_settings, VFO screens owner_vfo_37-52.
