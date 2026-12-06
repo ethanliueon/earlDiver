@@ -4273,3 +4273,6 @@ please provide a docx file for the dialogue draft. and includ ein the beginning 
 - Q31. Test tools lost with the container: this would be good, keep it in mind
 - Q32. Release: its far from release, donr worry
 - Q33. What next: next is planning
+
+**(after the workbook was asked for)** [10 pictures: Vampire's Fall, saved as docs/v9_record/owner_vfo_27 to owner_vfo_36: the Blood Moon event, the chest shop on pedestals, a chest opening, the offers, the village, a shop refusing "Not enough space in inventory!", a victory card with Pick up, "Carrying too many items! Enter inventory and drop something.", the inventory with overflow slots ("Items in these slots will be dropped when closing inventory")]  
+archaic greek for sure, linear a too,make references with my ideas too - lore sheet would be nice - regarding margaret idk. maybe she doesnt know her? i just thought maybe it would make more sense than a joke in any case thsoe lines need improving as for the VFO encumbered i gave you a rundown of my vfo gameplay - boens and blood pools yes, but not really it can really be just red mist in the water, sure make anotehr pdf of all teh work for me, all the image asstes you need from me, more questions to ask etc. thoguhts?
