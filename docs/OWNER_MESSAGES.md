@@ -4282,3 +4282,10 @@ i like egyptian
 
 **(after the Egyptian question)**  
 no, one ancient language and lore. id say egyptian? sunken pyramids? academy with heirogyphs? btw as claude are you able to write in ancient egyptian?
+
+**(after the Egyptian lore proposal)**  
+but not all exotics, some exotics and all legendaries is what i say carires heirogphys. also the old one should be drawn. it should just be a massive anglerfish. thoguhts?
+
+[Request interrupted by user]
+
+but yes not fully, so you can see its eyes and face but its body is hidden inside rock
