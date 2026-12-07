@@ -4463,3 +4463,6 @@ I'm seeing horizontal lines in the water.
 
 **(on the enhanced picture of the water)**  
 Oh, additionally, if we look at your image, right, this makes it very clear that there's a lot of like textures in here that's just boxes and like weird rectangles. So do you know what the cause of that is? Like it's a way the water is rendered.
+
+**(after 9.13.8, the light map's fix)**  
+Really? So is there not a way to both increase the resolution and reduce the lag? Eg rendering it in a different way instead of just a website javascript
