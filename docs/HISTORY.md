@@ -2198,3 +2198,15 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 ## 9.12.10 The hull under the water
 - The Margaret's hull below the waterline is veiled in the shallow water's colour, thickening with depth (render.js after
   the boat): it was as bright as in the air, so the boat looked pasted on the sea.
+
+## 9.13.0 Item names in Vampire's Fall's pattern
+- Every item renamed (js/item_names.js): a plain thing plus one word of character whose kind says the rarity (owner:
+  "Platelegs of dawn", "northern greatsword"; the pattern he called "great"). It replaces 9.11's model words (Kelp,
+  Brine... Wreck, Murk, Sunless) and named list, and 9.10's expedition names on the exotics. Why: names should be
+  understood at a glance and grow with rarity, never random or learned (the owner struck Canopic Jar, Snare, Hold).
+- The previous names were: see docs/v9_record/item_names_v9.pdf, which shows each beside its new name.
+- Three names changed after looking at the pictures: Steel Pole Net (a wooden pole) to Weighted Pole Net, Iron Tank (a
+  steel cylinder) to Thick Tank, Bent Pole Net (a straight pole) to Worn Pole Net.
+- The shop's ground is see-through (0.88), so the HUD's depth figure and radar showed faintly behind its close cross:
+  the HUD is now hidden while a shop is open.
+- tools/tests/namefit.cjs measures every name in the shop's real well.

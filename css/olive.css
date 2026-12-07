@@ -2756,3 +2756,6 @@ html body #storytalk.v2 .tk-acts button:not(#_a) { flex: 0 1 300px; width: auto;
 #opening .op-lines .ch { opacity: 0; transition: opacity 0.3s ease-out; }
 #opening .op-lines .ch.on { opacity: 1; }
 
+/* (9.13.0) a shop is a room: the HUD is put away under it, not left showing through its see-through ground (the depth
+   figure and the radar's rim were faint behind the close cross) */
+html body:has(#catalog.shopplace:not([hidden])) #hud { visibility: hidden !important; }

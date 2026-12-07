@@ -411,17 +411,19 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   tools/ui_src/kit; his frame's four corners, bar lengths and a rope lashing from owner_984_frame). Any element with
   the class kit-panel gets the frame painted behind it at its size by js/kitframe.js (bars tiled from uneven starts,
   ropes at uneven heights; kit-leg the legendary corner with coral). Plates are CSS border-images of the pieces.
-- **Item names** (9.10.0-9.11.0, owner: "a conservative pass first", then "give it a go and invent those names"; items.js,
-  after RENAMES): no years (the description keeps the history), no company before a chest item's model, the kind word kept
-  (net, fins, tank...). Names grow with rarity, never at random: a Rare chest item's model is a plain working word of the
-  sea (Kelp, Brine, Reef, Surge, Tide), a Unique one's a darker word of the deep (Wreck, Murk, Gloam, Silt, Sunless...;
-  items.js MODEL_WORD), since one model's items differ in colour the word names the tier, not a look. The Unique sets are
-  named for what they do (Blue Watch, Wrack, Coralline, Lamplighter); exotics keep their real expeditions, except four
-  whose ship means nothing to a player (Mariana, Sargasso, East Indies, Sounding). Every name fits the shop's well in two
-  lines at 667 x 375 and none repeats. Change a name by id after the build, and **the painter reads `baseName`** (the
-  name before 9.10, kept on every item): an exotic's era, paint and engraved plate with its year come from it (gear_art.js
-  eraOf), and the looks in designs.js from the first name. The sheets: docs/v9_record/item_names.pdf (the doubtful list)
-  and item_names_new.pdf (old and new side by side).
+- **Item names** (9.13.0, owner: "Platelegs of dawn", "northern greatsword": Vampire's Fall's pattern; js/item_names.js,
+  applied by id after the build): a plain thing a player knows at once plus one word of character, and the kind of word
+  says the rarity: common worn or plain (Old Fins, Rusty Tank), Rare a quality or material (Fine Drysuit, Waxed Bag),
+  Unique a person or a place of this world (Hunter's Net, Western Satchel, Dave's Hoop), exotic something of the deep
+  (Drowned Carapace, Hadal Lens), legendary "of" a short word or its own name (Mantle of Dusk, Eye of Ra; the Black Lung,
+  Iron Lung, Forgotten Armour kept). Things stay plain nouns (Net, Scoop, Fins, Blades, Tank, Side Tanks, Satchel,
+  Pouch, Lens); Carapace, Lungs, Mantle, Armour only at the top; never Wings for fins, jargon (seine) or history (canopic
+  jar); a chest model's word names its tier (MODEL_V9), an exotic's word its expedition (Phantom the frogmen, Hadal the
+  Trieste...), the exotic sets Drowned, Sunken, Pale, Silent. A material in a name must match the picture (a "Steel" net
+  had a wooden pole). Every name fits the shop's well in two lines at 667 x 375 and none repeats
+  (`node tools/tests/namefit.cjs 667 375`). **The painter reads `baseName`** (the name before 9.10): an exotic's era,
+  paint and plate come from it (gear_art.js eraOf), the looks in designs.js from the first name. The owner's sheet:
+  docs/v9_record/item_names_v9.pdf (tools/workbook/name_sheet.cjs). A shop is a room: the HUD is hidden under it.
 - **Margaret's hut**: he trades at its door; "the inside is off limits" (story.js, 9.11.0; her first talk had made the
   whole hut off limits, which the shop at its door contradicted).
 - **Traps**: wire pot, fish trap, deep trap; real time, the game open or closed; three set at a time.
