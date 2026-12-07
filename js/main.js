@@ -45,6 +45,7 @@ import { giveRolled, wornInst, putOn2, equipScroll, slotKey, bagSlotOf, fixMythS
 // (7.6.71) when two skill slots trade scrolls, their running states trade too
 SLOT_HOOK.trade = (m, n) => { if (!g) return; const a = m === 1 ? 'abil' : 'abil' + m, b = 'abil' + n; [g[a], g[b]] = [g[b] || null, g[a] || null]; if (!g.abil) g.abil = { activeT: 0, maxT: 0, def: null, charges: null, fx: 0 }; };
 import { abilityOf, abilityState, whyNot, ALL_ABILITIES, cooldownLeft, minLeft, MIN_CD, skipCost, fmtLeft, MYTH, ECHO, echoHears, NEXT_TIER, maxLoad, chargePrice, growCharges, withSlot, slotNow } from './abilities.js';
+import { CAST_T, castSigns } from './skillcast.js'; // (9.13.1)
 import { startLegendFx } from './legendfx.js';
 import { SKILLS, RARITY, skillCol } from './item_data.js';
 import { pictureOf, hourglassURL } from './catalog.js';
@@ -2571,6 +2572,9 @@ function useAbility() {
       P.pearls -= n; if (sl > 1) P['abilReadyAt' + sl] = Date.now(); else P.abilReadyAt = Date.now(); saveProfile(P); /* (7.6.71) the button it was asked from */ audio.ready && audio.uiSoft && audio.uiSoft(); hud.toast(`${A.name} ready`); });
     return; }
   if (why) { hud.toast(why, 'note'); return; }
+  // (9.13.1, owner) every skill heats up for 1.5 s, the world running, then fires (js/skillcast.js); the aimed ones
+  // (Dash, Siphon, Cast) keep their aim as their wind-up. Pressed again while heating, nothing
+  if (!g.castFire && !A.dash && !A.siphon && !A.cast) { if (!g.casting) { g.casting = { t0: g.time, signs: castSigns(A), tier: A.tier, slot: slotNow() }; audio.ready && audio.uiSoft && audio.uiSoft(); } return; }
   // (7.6.3, owner) a loaded charge: fires at once, no wait and no question (running, it starts over)
   // (7.6.26, owner) the charge itself is spent where the cooldown would start (coolAfter): with charges, no cooldown at all
   const S0 = abilityState(g); g.prevReadyAt = 0; if (A.loaded > 0 && (cooldownLeft(profile) > 0 || S0.activeT > 0) && !(A.charges && S0.charges > 0) && !g.dashAim) { g.prevReadyAt = profile.abilReadyAt || 0; profile.abilReadyAt = 0; S0.activeT = 0; S0.charges = 0; }
@@ -2993,6 +2997,8 @@ function update(dt) {
     // (5.7.1) the sub's leave button: always works (the tutorial's own leave step, if it is the one asked)
     // (5.9.0) the ability: fired from the arc's button (key 'ability'), run each frame
     if (pressed.has('ability')) { pressed.delete('ability'); useAbility(); }
+    if (g.casting) { const c = g.casting; if (g.kill || g.prisoner || g.wake) g.casting = null; else if (g.time - c.t0 >= CAST_T) { g.casting = null; g.castBreak = { ...c, at: g.time }; g.castFire = true; try { if (c.slot > 1) withSlot(g, profile, kitOf(profile), c.slot, useAbility); else useAbility(); } finally { g.castFire = false; } } } // (9.13.1) the cast's end: the skill itself
+    if (g.castBreak && g.time - g.castBreak.at > 1.6) g.castBreak = null;
     for (const n of [2, 3]) if (pressed.has('ability' + n)) { pressed.delete('ability' + n); if (kitOf(profile).on['ability' + n]) withSlot(g, profile, kitOf(profile), n, useAbility); } // (7.6.71, owner) each skill slot its own button (the swap chip is gone)
     if (pressed.has('slotempty')) { pressed.delete('slotempty'); if (!(ui.inventoryOpen && ui.inventoryOpen())) ui.toggleInventory && ui.toggleInventory(); } // (7.6.71, owner) an empty skill button opens the bag
     tickAbility(dt);

@@ -371,6 +371,13 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   legendary and mythical; Tidewarden and Warden Heart 1). A charge starts no cooldown: the button shows only the 15 s wait
   every skill has. Charges grow back only out of the dive (surface, aboard, game closed), each taking the cooldown times
   one more than it holds. With none left, the cooldown runs and gives one use back; it can be skipped for pearls.
+- **Every skill heats up for 1.5 s first** (9.13.1, owner; js/skillcast.js): the world runs, the button shakes, the
+  screen darkens softly and the family's hieroglyphs come up in a row across the upper middle, pulsing, then break into
+  thin slivers as the skill's burst goes off. Unique 5 signs, Exotic 4, Legendary 3, Mythical 2 (larger each tier), a
+  pure family one fewer; the family's own sign in the middle of a row centred as a whole. Their colour climbs from stone
+  to light, never the rarity colours: Unique bone, Exotic pale steel blue, Legendary sky blue, Mythical starlight. The
+  aimed skills (Dash, Siphon, Cast) keep their aim as their wind-up. The emblems on scrolls and buttons are unchanged.
+  Rebirth shows the ankh and the scarab in the black before the eyes open. Clip: docs/v9_record/clip_skill_cast.mp4.
 - **Every skill opens with a burst** of bent water (a Heart's pulls in first and ripples the radar); its light holds and
   fades over 1.5 s; nothing abrupt. Hearts throw the thing 200 m when it is on the radar; the Warden Heart works anywhere,
   washes the mark off and sends the thing 1,500 m away; Bloodmoon (test only) brings it to 750 m. Echo's reach is half the

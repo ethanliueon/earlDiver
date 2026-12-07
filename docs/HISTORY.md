@@ -2210,3 +2210,12 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - The shop's ground is see-through (0.88), so the HUD's depth figure and radar showed faintly behind its close cross:
   the HUD is now hidden while a shop is open.
 - tools/tests/namefit.cjs measures every name in the shop's real well.
+
+## 9.13.1 The skill cast
+- Every skill now takes 1.5 s to heat up (owner: "all skills really take 1.5s to heat up and then happen"), the world
+  running: the button shakes, the screen darkens, hieroglyphs of the family pulse and break into the skill's burst
+  (js/skillcast.js). Counts by tier with a pure family one fewer (the owner's note read as: tier sets the count). The
+  first try drew the signs as thin outlines, which read as clip-art icons; they are now a heavy stroke in a soft halo
+  of the tier's colour with a bright core, and the row is centred as a whole (two mythical signs sat lopsided).
+- Rebirth shows the ankh (life) and the scarab (coming into being) in the black of the wake (owner: "maybe the
+  rebirth will also show heiroglyphs").

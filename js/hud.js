@@ -1,6 +1,7 @@
 // (7.36.1) The HUD, drawn on its own canvas over the scene (the dread filters never touch it): the anglerfish plate
 // (hud_plate.js), the depth, radar and pressure column, the left menu's tiles, the action arc and its skill buttons,
 // prompts and the marked eye. Drawn by main.js each frame; presses on its buttons come back through touch.js and input.js.
+import { drawCast, drawRebirthSigns } from './skillcast.js'; // (9.13.1)
 import { perf as A3D_PERF, drawAs } from './a3d.js';
 import { uiUnit } from './settings.js';
 import { depthUnit } from './units.js';
@@ -490,6 +491,7 @@ e.inSub ? [
     const btn = (a, x, y, r) => {
       if (g.prisoner && !a.prisoned) a = { ...a, on: false, lit: false, badge: false, n: 0, why: '', prisoned: true }; /* (8.9.5, owner: "action wheel locked... all skills locked") in the cage every button keeps its place and is greyed */
       if (a.slotN > 1 && a.abil && !a.inN) return withSlot(g, P, null, a.slotN, () => { const s1 = AB, s2 = ABS; AB = this['abilDef' + a.slotN]; ABS = abilityState(g); try { return btn({ ...a, inN: true }, x, y, r); } finally { AB = s1; ABS = s2; } });
+      if (a.abil && g.casting && (a.slotN || 1) === g.casting.slot) { const ct = g.time - g.casting.t0, k = Math.min(1, ct / 0.3) * (0.6 + 0.4 * Math.min(1, ct / 1.5)); x += Math.sin(ct * 57) * r * 0.045 * k; y += Math.cos(ct * 43) * r * 0.03 * k; } // (9.13.1, owner) heating, the skill's button shakes, harder toward the end
       if (a.empty) { // (7.6.71, owner) an empty skill slot: a bare socket sunk into the panel (dark, its lip lit from above), nothing on it
         // (9.2.1) shaped by the coins' own outline, made once (coins.js shapedPiece): a dark sunk floor, the rim's band and a bone
         // lining running into every notch, its inner shadow under the top rim; nothing on it
@@ -839,11 +841,13 @@ e.inSub ? [
     // the money and pearls further left, filling the empty strips at the screen's edges, still clear of the rounded corners
     const sf0 = this.safe || { l: 0, r: 0, t: 0, b: 0 }, sf = { l: sf0.l * 0.6, r: sf0.r * 0.6, t: sf0.t, b: sf0.b }; this.safeL = sf.l; this.safeT = sf.t; this.safeRestL = sf0.l - sf.l; /* (7.34.1, owner) the column at mid-height on the left moved in by the rest of the margin: only just clear of the Dynamic Island */
     this.ctx.clearRect(0, 0, this.c.width, this.c.height);
+    if (g && (g.casting || g.castBreak)) drawCast(this.ctx, this.c.width, this.c.height, g.casting, g.castBreak, g.time); // (9.13.1) a skill's cast, under the HUD
     this.ctx.save(); this.ctx.translate(sf.l, sf.t);
     try { this.drawIn(g, dt, this.c.width - sf.l - sf.r, this.c.height - sf.t - sf.b); } finally { this.ctx.restore(); }
     this.bannerGap(sf);
     this.pressureFx(g, dt, sf);
     if (g && g.wake) this.wakeFx(g);
+    if (g && g.wake && !g.wake.plain) drawRebirthSigns(this.ctx, this.c.width, this.c.height, g.wake.t); // (9.13.1, owner) Rebirth shows hieroglyphs
     this.drawDeath(g);
   }
   // (7.10.1, owner) the banner and the tutorial's line keep to the gap between the plate (top left) and the depth (top
