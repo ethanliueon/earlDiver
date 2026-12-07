@@ -2173,3 +2173,9 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 ## 9.12.7 Quotation marks for the word itself (owner: "use quotes in the text where it makes sense eg “hatchetfih”")
 - The reply “Hatchetfih.”, the word on Margaret's cloth (“HATCHETFIH”, corrected “HATCHETFISH”) and her "It's “hatchetfish”."
 
+## 9.12.8 No dark ring round the portraits (owner: "a dark outline around some of these characters")
+- Measured: the outer 3 px of Ellis's portrait were 38 % as bright as just inside (the cut from his dark ground and the
+  edge pass's darkening), June, Dave, the Hunter about 53 %, Kade 67 %; and the bust's drop shadow thickened it on dark
+  hair. tools/portraits/rim_lift.py lifts the rim toward the inside's colour (wide enough to reach thin loose strands);
+  the bust's shadow is gone. Hair strands and their thin alpha are kept.
+

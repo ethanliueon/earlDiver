@@ -4429,3 +4429,6 @@ I'd say we don't make different teams now, so we do make different teams, but li
 
 **(markup: the "Hatchetfih." reply circled)**  
 You can use quotes in the text where it makes sense eg “hatchetfih”
+
+**(markup: Ellis's head circled)**  
+I also see a dark outline around some of these characters please fix them too

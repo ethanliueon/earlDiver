@@ -656,7 +656,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   `edge`, EDGE per person): every strand stays; the rim is brought down to what lies just inside it, darkened, greyed
   and thinned, except on the side turned to the light (a face's front). (8.10.0, owner: the darkening was "a bit too
   intense", a dark fringe on the plate) it darkens about half as much and thins more: transparency before darkness. Pictures get 8 px of clear margin each side.
-  Judge a portrait whole, never on a sheet that crops it.
+  Judge a portrait whole, never on a sheet that crops it. **No dark ring** (9.12.8, owner: "a dark outline around some of
+  these characters"): tools/portraits/rim_lift.py, run after all.py, lifts any rim pixel darker than the colour just
+  inside it (Ellis's rim was 38 % as bright as his hair); the bust casts no drop shadow on the plate.
 - **Ellis's two faces are one pair** the owner sent on a dark ground (8.9.5; cast4/ellis_a, ellis_b): the paper
   Ellis was a different man from his second face.
 - **Second faces** for Ellis (ashamed), June (told Finn is dead) and Pryce (after the glass) are the owner's pictures
