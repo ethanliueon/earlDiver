@@ -480,7 +480,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   The Old One is never a shop: its lure opens no list of wares (the 6.1.8 shop card is gone).
 
 ### Performance
-- Phones always run lite mode (no rim light, no film grain, a lower-resolution light map); Battery saver caps at 30 fps.
+- Phones always run lite mode (no rim light, no film grain); Battery saver caps at 30 fps. **The light map is half the
+  canvas's resolution on phones too, stretched with careful smoothing** (9.13.8, owner: "horizontal lines in the water",
+  "boxes and weird rectangles": at a quarter it was 142 x 80, each pixel a box about 9 screen pixels wide, its 8-bit
+  steps stepped lines across the water). The world canvas itself is about 0.85 of the CSS size.
   Image caches are bounded. Nothing behind a panel is drawn at a lower rate; paused, the still world is held. The owner
   has said lag is not the concern for now (7.27.0); `?fps` shows where a frame's time goes.
 

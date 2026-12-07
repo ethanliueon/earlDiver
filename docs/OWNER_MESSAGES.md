@@ -4457,3 +4457,9 @@ I feel like maybe the radar's rim is a bit too bright compared to the other part
 
 **(after the radar rim mock-up)**  
 Yeah, your mock-ups work well.
+
+**(markup of the 15 m shot, a diagonal band of water circled)**  
+I'm seeing horizontal lines in the water.
+
+**(on the enhanced picture of the water)**  
+Oh, additionally, if we look at your image, right, this makes it very clear that there's a lot of like textures in here that's just boxes and like weird rectangles. So do you know what the cause of that is? Like it's a way the water is rendered.

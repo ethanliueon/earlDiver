@@ -1689,7 +1689,7 @@ export class Renderer {
       if (n > 90) { const keep = [], small = []; for (const p of glowPts) (p[3] > ppm * 0.9 ? keep : small).push(p); const step = small.length / Math.max(1, 90 - keep.length); glowPts.length = 0; glowPts.push(...keep); for (let i = 0; i < small.length && glowPts.length < 90; i += Math.max(1, step)) glowPts.push(small[Math.floor(i)]); } }
     if (!(this.skip && this.skip.light)) { this.buildLightmap(g, S, Sy, ppm, head, subLamps, glowPts, horizon, surfY);
     ctx.globalCompositeOperation = 'multiply';
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = this.phone ? 'low' : 'high'; // (5.3.2) 'high' scaling is very slow in Safari
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; // (9.13.8) careful scaling on phones too: it is one picture stretched twice (5.3.2 found 'high' slow in Safari for big pictures)
     ctx.drawImage(this.lc, 0, 0, W, H);
     { const lc = this.lc, m = 32; ctx.drawImage(lc, 0, 0, 1, lc.height, -m, 0, m, H); ctx.drawImage(lc, lc.width - 1, 0, 1, lc.height, W, 0, m, H); ctx.drawImage(lc, 0, 0, lc.width, 1, -m, -m, W + 2 * m, m); ctx.drawImage(lc, 0, lc.height - 1, lc.width, 1, -m, H, W + 2 * m, m); } } // (7.9.1) the scene sways a few pixels with the water: the light's edge carried out past the screen's, so no unlit strip shows at an edge
     ctx.imageSmoothingQuality = 'low'; // (only the light needs the careful scaling; everything else uses the fast kind)
@@ -4439,7 +4439,7 @@ export class Renderer {
   buildLightmap(g, S, Sy, ppm, head, subLamps, glowPts, horizon, surfY) {
     // (5.3) the light is soft by nature: half the screen's resolution, and a quarter in lite mode (it is stretched
     // with smoothing over the picture, so it reads the same, at a quarter of the fill)
-    { const div = this.lite ? 4 : 2, lw = Math.ceil(this.W / div), lh = Math.ceil(this.H / div); if (this.lc.width !== lw || this.lc.height !== lh) { this.lc.width = lw; this.lc.height = lh; } }
+    { const div = 2 /* (9.13.8, owner: "horizontal lines in the water", "boxes and weird rectangles") a quarter was 142 x 80 on a phone: each of its pixels was a box about 9 screen pixels wide, and its 8-bit steps showed as stepped lines across the water's light; half, on phones too */, lw = Math.ceil(this.W / div), lh = Math.ceil(this.H / div); if (this.lc.width !== lw || this.lc.height !== lh) { this.lc.width = lw; this.lc.height = lh; } }
     const l = this.lctx, LW = this.lc.width, LH = this.lc.height;
     const k = LW / this.W;
     const cam = this.cam, fx = g.fx;

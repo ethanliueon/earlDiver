@@ -2260,3 +2260,9 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   and light edge made it the brightest control, and it never dimmed with depth as the buttons do. Ticks now greyer bone
   at about half strength, band and edge darker, the rim dimmed with depth (1 - 0.28 by 820 m). The glass, rings, sweep
   and the thing's dot unchanged.
+
+## 9.13.8 The water's lines and boxes
+- Owner: "horizontal lines in the water"; then, on the enhanced picture, "boxes and weird rectangles". Cause: phones ran
+  the light map at a quarter of the world canvas (142 x 80 on a 667 x 375 phone), stretched with fast smoothing: each of
+  its pixels became a box about 9 screen pixels wide, and the light's 8-bit steps became stepped diagonal lines. Now half
+  on every phone (four times the pixels) and stretched with careful smoothing; the enhanced picture's noise fell 60 %.
