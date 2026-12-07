@@ -4399,3 +4399,6 @@ yes, makes sense. what do you mean 300k to maraget? sure sunken sand is the area
 
 **(after the $300,000 explanation)**  
 yes this good (Margaret charges $300,000 or her errand; Dave tells you for free at the end) - pressing the old man, no cost. should pure skill show one hieroglyph lessyes. drowned order no, just call it drowned order
+
+**(after the list of what is left)**  
+(on the old man, Sunken Sand and the opening) sunken sand is just the name of the temple sunken in the water. high effort design is needed from you for asset design etc. old man near kade? cant it just be the "wise old man" from my character sheet or is everyone used>

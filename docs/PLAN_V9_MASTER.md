@@ -266,3 +266,6 @@ small parts (Part 3e-f); the tunnel (part 2). Waiting on the owner: see docs/NEX
   reading, Kade's refusal, pressing the old man (no cost to him later); Dave arrives and tells it for free: "No
   permission needed. You just push harder." A pure skill shows one hieroglyph fewer than a hybrid of its tier. The
   drowned order is just "the drowned order".
+- (7 December) **Sunken Sand is the name of the temple** sunk in the water (not an area); its design is high-effort
+  work of Claude's (modelled, lit, baked). The old man near Kade: the owner asks for the "wise old man" of his cast
+  sheet, who is already the old Listener (listener.png, assets/people/keeper.png).
