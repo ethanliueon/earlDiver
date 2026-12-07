@@ -12,6 +12,8 @@ docs/HISTORY.md (8.3.2, 8.3.6).
   "a huge creature hidden in the dark", never "something huge in the rock".
 - No dates, days of the week or months, and no oddly exact figures ("six years", "a 19 mm spanner"): "a long time",
   "tomorrow", "I don't even remember the last time".
+- Quotation marks (“ ”) round a word that is said or written as itself: “Hatchetfih.”, “HATCHETFISH” on the cloth
+  (owner, 9.12.7). Ordinary speech needs none: the plate already says who speaks.
 - The diver is "{he}", "{him}", "{his}" in a line (and {He}...): the game fills in the creator's choice.
 
 ## 1. Coherence first

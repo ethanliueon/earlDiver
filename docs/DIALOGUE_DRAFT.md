@@ -847,7 +847,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 - **You** (choose; the second leaves, and the talk plays again next visit): "*Open it*" / "*Leave it*"
 
-*(narration)* Written on it in charcoal, in her hand: HATCHETFIH.
+*(narration)* Written on it in charcoal, in her hand: “HATCHETFIH”.
 
 **Margaret**: Show that to the creature in the cave, and to nobody else.
 
@@ -885,7 +885,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Margaret**: I spelled it wrong. I'd never had to write it down before.
 
-*(narration)* She crosses out the end of the word and writes it again: HATCHETFISH.
+*(narration)* She crosses out the end of the word and writes it again: “HATCHETFISH”.
 
 **Margaret**: Go on. And keep looking behind you.
 
@@ -923,7 +923,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Margaret**: There's only the one word. Give me that cloth.
 
-*(narration)* She reads it, and crosses out the end of the word: HATCHETFISH.
+*(narration)* She reads it, and crosses out the end of the word: “HATCHETFISH”.
 
 **Margaret**: I spelled it wrong. Go on. And don't dawdle.
 
@@ -943,7 +943,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Margaret**: I spelled it wrong. I'd never had to write it down before.
 
-*(narration)* She crosses out the end of the word and writes it again: HATCHETFISH.
+*(narration)* She crosses out the end of the word and writes it again: “HATCHETFISH”.
 
 **Margaret**: Go on, then.
 
@@ -1187,7 +1187,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Ellis** *(threat)*: I'm told to say there's a hard way as well. I wouldn't go that way, if I were you.
 
-- **You** (choose, remembered): "Hatchetfih." (red) / "No."
+- **You** (choose, remembered): "“Hatchetfih.”" (red) / "No."
 
 ## stoneSay
 
@@ -1299,7 +1299,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Margaret**: Yes, well.
 
-**Margaret**: It's hatchetfish. There.
+**Margaret**: It's “hatchetfish”. There.
 
 **Margaret**: You'd have got it out of somebody in the end. I'd as soon it was me.
 

@@ -173,12 +173,12 @@ export const STORY = [
       m("There's a cave in the far western wall. Something lives in it that's older than I am, which is saying something."), m("I found it thirty years ago, and I've never told anybody."), m("It keeps things. Things off the dead, mostly. And it will trade with you."),
       m("There's one thing it won't trade for anything: the hearstone."), m("A white stone, about so big. It's for hearing with."), m("You know the static those old fools on the beach sit and listen to? With that stone, you could hear what's in it."), m("And what's in it is the way out of here."), y('How do I get it?'),
       m("You show it a word. Just one. It took me years to work it out."), m("I'm not saying it out loud. Not out here."),
-      N("She takes a piece of brown cloth out of her coat and holds it out to you."), ['y?', '*Open it*', '*Leave it*'], N("Written on it in charcoal, in her hand: HATCHETFIH."),
+      N("She takes a piece of brown cloth out of her coat and holds it out to you."), ['y?', '*Open it*', '*Leave it*'], N("Written on it in charcoal, in her hand: “HATCHETFIH”."),
       m("Show that to the creature in the cave, and to nobody else."), T("What's that?"), ['E', 'watcher'], N("A small sub is slipping away from behind her hut."), m("...Go on. Before I think better of it.")] },
   { id: 'o_ambush', on: 'flag', flag: 'ambushed', mark: 'cave', back: (s) => (s.sold ? null : 'margaret'), text: (s) => (s.ambushed ? 'Go back to Margaret' : 'Take the word to the cave in the far wall'), help: 'West, past the Shoals.', event: 'ambush',
     outro: (s) => (s.sold ? [] : [m("You're back quick. Did you get it?"), y('No. They were waiting for me.'), m("Who was?"), y("Ellis. Kade's crew. They saw the cloth."), m("At my own door."), y('They offered $10,000,000. I said no.', 'They let me go.'),
         m("They let you go."), m("That's worse."), m("Give me that cloth."), N("She reads it and goes quiet."), m("I spelled it wrong. I'd never had to write it down before."),
-        N("She crosses out the end of the word and writes it again: HATCHETFISH."), m("Go on. And keep looking behind you.")]) },
+        N("She crosses out the end of the word and writes it again: “HATCHETFISH”."), m("Go on. And keep looking behind you.")]) },
   // ---- (8.6.0, owner) If you sold it: the word does nothing, Kade sends him back to her, and what he tells her decides the rest
   { id: 'o_ask', cond: (s) => !!s.sold, giver: 'kade', on: 'none', back: 'margaret', text: (s) => (s.taken && s.taken.o_ask ? 'Ask Margaret for the word again' : 'Victor Kade wants to see you'), help: (s) => (s.taken && s.taken.o_ask ? 'Her hut, under the boat.' : 'In the Station.'),
     intro: [k("[name]. Sit down."), k("I've had Ellis on the radio from that cave for an hour. He has said your word to it two hundred times."), k("So either you've sold me a bad word, which I don't think you would do, or she gave you one."), y("It's the word she gave me."),
@@ -187,8 +187,8 @@ export const STORY = [
       ['y!', ['What is the real word?', 'askHow', 'ask'], ['I tried it. Nothing happened.', 'askHow', 'lie'], ['Kade sent me.', 'askHow', 'kade', 'red']]] },
   { id: 'o_ask2', cond: (s) => !!s.sold, giver: 'margaret', on: 'none', back: null, text: 'Hear what Margaret says',
     intro: (s) => (s.askHow === 'kade' ? [m("I see.", 'b'), m("Then he can come and ask me himself.", 'b'), m("Now get out of my light.", 'b')]
-      : s.askHow === 'lie' ? [m("Give me that cloth."), N("She reads it and goes quiet."), m("I spelled it wrong. I'd never had to write it down before."), N("She crosses out the end of the word and writes it again: HATCHETFISH."), m("Go on, then.")]
-        : [m("There's only the one word. Give me that cloth."), N("She reads it, and crosses out the end of the word: HATCHETFISH."), m("I spelled it wrong. Go on. And don't dawdle.")]) },
+      : s.askHow === 'lie' ? [m("Give me that cloth."), N("She reads it and goes quiet."), m("I spelled it wrong. I'd never had to write it down before."), N("She crosses out the end of the word and writes it again: “HATCHETFISH”."), m("Go on, then.")]
+        : [m("There's only the one word. Give me that cloth."), N("She reads it, and crosses out the end of the word: “HATCHETFISH”."), m("I spelled it wrong. Go on. And don't dawdle.")]) },
   // she would not say it: Kade's divers take her, and it ends at the cage with both of them
   { id: 'o_cage', cond: (s) => !!s.sold && s.askHow === 'kade', on: 'flag', flag: 'caged', mark: 'cage', back: null, text: 'Go to the cage in the open water', help: 'Between the canyon buoy and the cold seep, 666 m down. Victor Kade is waiting there.', event: 'cageMargaret' },
   // he has the real word: the cave, alone; then the buoy nobody thought to look under; then the fleet
@@ -227,7 +227,7 @@ export const SCENES = {
   note: ['Come to the Haul, and don\'t bring anybody. D.'],
   ambush: [e("That's far enough.", 'r'), y('Ellis.'), e("Victor Kade sends his compliments. He'd like the word she gave you.", 'r'), y('What word?'),
     e("The one she showed you on a bit of cloth, at her door. One of ours was watching.", 'r'),
-    e("He'll pay $10,000,000 for it. That's the easy way.", 'r'), e("I'm told to say there's a hard way as well. I wouldn't go that way, if I were you.", 'r'), ['y!', ['Hatchetfih.', 'sold', true, 'red'], ['No.', 'sold', false]]],
+    e("He'll pay $10,000,000 for it. That's the easy way.", 'r'), e("I'm told to say there's a hard way as well. I wouldn't go that way, if I were you.", 'r'), ['y!', ['“Hatchetfih.”', 'sold', true, 'red'], ['No.', 'sold', false]]],
   stoneSay: ['It hums.'], // (8.6.0) the one thing he says with the stone in his hand, beside himself
   ambushNo: [e("No. All right."), e("He said you might say that. He said to let you go, if you did."), y('Just like that?'), e("Just like that. Mind how you go, [name].")],
   // (8.6.0, owner) the cave, alone: the Old One has the word said to it properly, and says where the stone is
@@ -245,7 +245,7 @@ export const SCENES = {
     k("I am going through. You can stay here and think about that.", 'b'), q("Nothing personal.", 'b')],
   // the cage with Margaret in it (he told her who sent him)
   cage: [k("Margaret. You know why we're here. And you know I'd much rather not be."), m("Victor Kade. You've come a long way down to see an old woman."), k("One word. Ellis opens the door, and you're home by dark."),
-    m("And you. You're a disappointment, you know. I thought you were the one.", 'b'), m("I chalked your depths up on my slate.", 'b'), y('...', "I'm sorry."), m("Yes, well."), m("It's hatchetfish. There."), m("You'd have got it out of somebody in the end. I'd as soon it was me."), k("Thank you, Margaret."),
+    m("And you. You're a disappointment, you know. I thought you were the one.", 'b'), m("I chalked your depths up on my slate.", 'b'), y('...', "I'm sorry."), m("Yes, well."), m("It's “hatchetfish”. There."), m("You'd have got it out of somebody in the end. I'd as soon it was me."), k("Thank you, Margaret."),
     m("Don't thank me."), m("And [name]. Whatever else you do, don't let him go alone.")],
   betrayed: [k("Well done, [name], really. Ellis will take it from here."), y("You said I'd go with you."), k("Did I? I don't think I did. I think you hoped I would.", 'b'),
     k("I have waited twelve years to be what you are.", 'b'), k("You have had it for nothing, and you have never once been grateful.", 'b'), k("I am going through. You can stay here and think about that.", 'b'), q("Nothing personal.", 'b')],

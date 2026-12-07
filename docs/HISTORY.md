@@ -2170,3 +2170,6 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   dark row), never on the board. The oxblood board, the danger name tab and the red reply plate are retired.
 - The VFO-shaped mock (box_thin, tab) stays in the repository behind #storytalk.v2, unused.
 
+## 9.12.7 Quotation marks for the word itself (owner: "use quotes in the text where it makes sense eg “hatchetfih”")
+- The reply “Hatchetfih.”, the word on Margaret's cloth (“HATCHETFIH”, corrected “HATCHETFISH”) and her "It's “hatchetfish”."
+
