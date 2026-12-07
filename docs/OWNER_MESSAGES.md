@@ -4451,3 +4451,6 @@ The clouds look way too close and too boxy rounded and glossy. I prefer the real
 
 **(markup of the far kelp after 9.12.9's change)**  
 The kelp changes now look very blocky and rectangular. They don't sway or live with the water some of them don't even have leaves and also this looks very rectangukar
+
+**(after the 9.13.6 report; markup of the radar at 600 m, circled)**  
+I feel like maybe the radar's rim is a bit too bright compared to the other parts. It might look a bit too, like, popping out. What do you think?
