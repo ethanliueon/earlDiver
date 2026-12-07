@@ -2179,3 +2179,18 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   hair. tools/portraits/rim_lift.py lifts the rim toward the inside's colour (wide enough to reach thin loose strands);
   the bust's shadow is gone. Hair strands and their thin alpha are kept.
 
+## 9.12.9 The opening; the sky and the far kelp (owner's markups)
+- A new game opens on black with three lines ("A notice on a harbour wall: diver wanted, gear provided. / Nobody else
+  answered it. / The boat is called the Margaret."), word by word, a tap to hurry; the black lifts while the view comes
+  down out of the sky onto the boat; then the tutorial's welcome (ui.js opening, main.js OPENING).
+- The sky (owner: "Sky needs fixing"): his realistic cloud picture kept (the soft band, assets/sky/clouds_mid.png) and
+  drawn large and low so it fills the sky (owner: "use the realistic sky clouds png but make it fill the sky"). A baked
+  cumulus of my own was tried and rejected ("too close, too boxy rounded and glossy. I prefer the realistic background
+  clouds"). The day sky a faded teal-blue overhead and warm cream at the horizon (his nostalgic skies).
+- The far kelp (owner: "slightly too thick, too transparent, too similar"): the original stand kept (every node a blade,
+  curved stalks: a sparser rewrite read as "blocky and rectangular", bare stalks); stalks a little thinner, the haze less,
+  each plant its own height, curve and shade, the tallest stopping under the surface.
+- The surface's bright line no longer runs across the Margaret's hull. Narration added where a scene opens (the barge,
+  the landing, the Station, the Academy, Dave with the gun, June at her door, the Haul, the radio, Pryce after Finn).
+- Seen and not yet fixed: the Margaret's hull below the waterline is as bright as above it (no water over it).
+

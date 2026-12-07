@@ -2019,6 +2019,17 @@ export class UI {
   // lines typed in letter by letter, Continue between them; the last line carries the step's own word ("Take the job") or,
   // once, a choice of two. o: { who, portrait (a data URL), lines: [...], end: [label, fn] | null, choice: [[label, fn],
   // [label, fn]] | null }. The world goes on behind it, as with Dave
+  // (9.12.9, owner: VFO opens on a cutscene's words; painted scenes would look generated) a new game opens on black: three
+  // short lines in the second person, word by word, a tap to hurry them; then the black lifts slowly (main.js moves the
+  // view down from the sky to the boat meanwhile) and done() is called. Never over anything else
+  opening(lines, done) {
+    let el = document.getElementById('opening'); if (!el) { el = document.createElement('section'); el.id = 'opening'; el.innerHTML = '<div class="op-lines"></div>'; document.body.appendChild(el); }
+    const box = el.querySelector('.op-lines'); box.innerHTML = ''; el.hidden = false; el.classList.remove('lift'); let k = 0, say = null, t = null, ended = false;
+    const finish = () => { if (ended) return; ended = true; clearTimeout(t); el.onclick = null; el.classList.add('lift'); setTimeout(() => { el.hidden = true; }, 2600); done && done(); };
+    const next = () => { if (k >= lines.length) { t = setTimeout(finish, 1400); return; } const p = document.createElement('p'); box.appendChild(p); say = wordsIn(p, lines[k++], 1.15); const wait = () => (say.done() ? (t = setTimeout(next, 900)) : (t = setTimeout(wait, 120))); t = setTimeout(wait, 200); };
+    el.onclick = () => { if (say && !say.done()) say.all(); else if (k >= lines.length) finish(); else { clearTimeout(t); next(); } };
+    t = setTimeout(next, 700);
+  }
   storyTalk(o) {
     // (8.3.0, owner; his reference Vampire's Fall: Origins) the in-game talk box (css/olive.css #storytalk): never the menu's
     // olive plate. The bust is the person's own painting, stood at the box's left end; the line starts at its edge.

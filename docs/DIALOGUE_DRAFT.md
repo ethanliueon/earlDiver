@@ -145,6 +145,8 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 *When he takes it:*
 
+*(narration)* A rusty barge rides at anchor over the Shoals. A man in a cardigan watches you from the rail.
+
 **Ossie**: If she's sent you about the mooring, I've paid the mooring! I paid it ages ago!
 
 - **You** (choose): "She wants her log back."
@@ -273,6 +275,8 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 *When he brings it back:*
 
+*(narration)* A young man is welding on the landing under the Station. He drops his torch when he sees you.
+
 **Finn**: You're real? Oh, thank God! Say something, anything. I haven't had anybody to talk to in weeks!
 
 - **You** (choose): "Weeks?" / "..."
@@ -294,6 +298,8 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 ## Bring back the lamp from the north slope (o_lamp)
 
 *When he takes it:*
+
+*(narration)* Inside the Station it is warm and dry, and it smells of coffee. A man in black stands at the big window.
 
 **Victor Kade**: [name]! There you are. Come in, come in. Mind the floor, it's always wet.
 
@@ -467,6 +473,8 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 *When he takes it:*
 
+*(narration)* Squid hang in the water around the Academy's glass domes, dozens of them, perfectly still.
+
 **Pryce**: Don't shine that at them, please! They find it rude.
 
 - **You** (choose): "They find it rude?"
@@ -575,6 +583,8 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 *When he takes it:*
 
+*(narration)* Dave is waiting outside his airlock with something long wrapped in oilcloth.
+
 **Dave**: Right! I'm going to show you something, and I want you to act impressed.
 
 **Dave**: The Squid Gun 2000! Built it myself. I built the first 1,999 as well, but they didn't work.
@@ -679,6 +689,8 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 *When he brings it back:*
 
+*(narration)* June opens the blue door before you knock. She looks at your face, and holds on to the frame.
+
 **June**: Is it Finn?
 
 - **You** (choose): "He died." / "Kade sent him down alone."
@@ -697,6 +709,8 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 *When he takes it:*
 
+*(narration)* Pryce hasn't slept. Behind him the squid have come right up against the glass.
+
 **Pryce**: I heard about the boy. I'm sorry.
 
 **Pryce**: Victor Kade is a menace. I've said so for years, in writing.
@@ -708,6 +722,8 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 ## Go to Dave's Haul (o_haul)
 
 *When he brings it back:*
+
+*(narration)* The Haul is full of wet, frightened people in lab coats. Some of them are still holding their notebooks.
 
 - **You** (choose): "What happened to the Academy?"
 
@@ -748,6 +764,8 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 ## Break the pack at the mouth of the trench (o_bigone)
 
 *When he takes it:*
+
+**You** *(thinking)*: Every Hunter at the Haul is checking a gun.
 
 **Dave**: They're holding the mouth of the trench now. They've never done that before.
 
@@ -951,6 +969,8 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 *When he brings it back:*
 
+*(narration)* The old Listener sits in his tent with the radio's back off. It is making a sound you have heard before, at 700 m.
+
 **The old Listener**: Somebody's been through. About an hour back.
 
 **The old Listener**: The radio went quiet... and then she started up like this. She's never sounded like this, not in my lifetime.
@@ -1006,6 +1026,8 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 **Margaret**: Well, go on, then. I'll leave your depths up on the slate.
 
 *When he brings it back, if Margaret was taken:*
+
+*(narration)* The old Listener sits in his tent with the radio's back off. It is making a sound you have heard before, at 700 m.
 
 **The old Listener**: Somebody's been through. About an hour back.
 

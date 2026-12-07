@@ -123,7 +123,7 @@ export class Clouds {
     // (wide, tiling sideways, transparent sky)
     this.layers = [
       { img: null, gen: [1600, 240, 'cirrus', 11], name: 'high', y0: 0.3, h: 0.28, speed: 1.2, par: 0.05, alpha: 0.75 },
-      { img: null, gen: [2000, 500, 'cumulus', 23], name: 'mid', y0: 0.46, h: 0.5, speed: 3.0, par: 0.12, alpha: 1 },
+      { img: null, gen: [2000, 500, 'cumulus', 23], name: 'mid', y0: 0.34, h: 0.85, speed: 3.0, par: 0.12, alpha: 1 }, // (9.12.9, owner: "use the realistic sky clouds png but make it fill the sky") the realistic layer drawn large and low, so it fills the sky down to the horizon haze (its foot is clipped at the sea)
       { img: null, gen: [1024, 120, 'haze', 37], name: 'low', y0: 0.86, h: 0.16, speed: 5.0, par: 0.25, alpha: 0.6 },
     ];
     for (const L of this.layers) tryPhoto(`assets/sky/clouds_${L.name}.png`).then((im) => { L.img = im || bake(...L.gen); });

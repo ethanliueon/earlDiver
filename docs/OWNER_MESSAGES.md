@@ -4432,3 +4432,22 @@ You can use quotes in the text where it makes sense eg “hatchetfih”
 
 **(markup: Ellis's head circled)**  
 I also see a dark outline around some of these characters please fix them too
+
+**(markup of the opening sequence: the sky circled in the last two frames)**  
+Sky needs fixing. When analyzing your pictures never just analyze the thing you need. Take a step back literally and try to check for inconsistencies too
+
+**(markup: the clouds and the far kelp circled)**  
+Goods [clouds] sit too flatly and a bit too similar and texture less. Kelp slightly too thick and too parents [transparent] and too similar no variety
+
+**(markup of the opening's sky)**  
+Maybe just use the realistic sky clouds png but make it fill the sky
+
+[Request interrupted by user]
+
+Actually idk which is better. I think if u try harder at the clouds, we can get it working
+
+**(markup of the new cumulus over the boat)**  
+The clouds look way too close and too boxy rounded and glossy. I prefer the realistic background clouds
+
+**(markup of the far kelp after 9.12.9's change)**  
+The kelp changes now look very blocky and rectangular. They don't sway or live with the water some of them don't even have leaves and also this looks very rectangukar

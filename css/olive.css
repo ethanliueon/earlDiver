@@ -2747,3 +2747,12 @@ html body #storytalk.v2 .tk-wrap:not(#_a) { margin-bottom: 14px; }
 /* (9.13 mock) the replies keep to the right of the bust: they share the room between it and the plate's right corner */
 html body #storytalk.v2 .tk-box > .tk-acts:not(#_a) { left: calc(var(--tk-face, 0px) - 40px); }
 html body #storytalk.v2 .tk-acts button:not(#_a) { flex: 0 1 300px; width: auto; min-width: 0; }
+/* (9.12.9, owner) the opening: black over everything, three lines in the middle in bone, then the black lifts slowly */
+#opening { position: fixed; inset: 0; z-index: 200; background: #030507; display: flex; align-items: center; justify-content: center; transition: opacity 2.4s ease-in-out; }
+#opening[hidden] { display: none; }
+#opening.lift { opacity: 0; pointer-events: none; }
+#opening .op-lines { max-width: min(760px, 80vw); text-align: center; }
+#opening .op-lines p { margin: 0 0 0.7em; font: 500 27px/1.4 'Alegreya SC', serif; color: #d9d0bd; letter-spacing: 0.02em; }
+#opening .op-lines .ch { opacity: 0; transition: opacity 0.3s ease-out; }
+#opening .op-lines .ch.on { opacity: 1; }
+

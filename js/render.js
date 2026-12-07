@@ -1589,7 +1589,7 @@ export class Renderer {
       ctx.strokeStyle = `rgba(220,245,255,${(0.25 + 0.35 * dayEff).toFixed(3)})`; ctx.lineWidth = Math.max(1, ppm * 0.06);
       ctx.beginPath();
       let on = false; // (7.4.17) broken where land stands above the water (the island): the line only on water
-      for (let sx = -10; sx <= W + 20; sx += 12) { const wx = cam.x + (sx - W / 2) / ppm, y = surfY(wx); if (g.world.floorAt(wx) < y + 0.15) { on = false; continue; } if (on) ctx.lineTo(sx, Sy(y) + 1); else ctx.moveTo(sx, Sy(y) + 1); on = true; }
+      for (let sx = -10; sx <= W + 20; sx += 12) { const wx = cam.x + (sx - W / 2) / ppm, y = surfY(wx); if (g.world.floorAt(wx) < y + 0.15 || Math.abs(wx - BOAT.x) < 7.3) { on = false; continue; } /* (9.12.9) nor across the Margaret's hull: it read as a white line through the boat */ if (on) ctx.lineTo(sx, Sy(y) + 1); else ctx.moveTo(sx, Sy(y) + 1); on = true; }
       ctx.stroke();
     }
 
@@ -2643,7 +2643,7 @@ export class Renderer {
     // A real sky is several colours deep. At sunset: deep indigo overhead, through violet and
     // dusky rose, to salmon and gold, with a pale glow right on the horizon.
     const NIGHT = [[4, 7, 16], [6, 11, 24], [8, 15, 30], [11, 20, 36], [16, 26, 42]];
-    const DAY = [[56, 108, 168], [84, 136, 188], [118, 164, 204], [156, 192, 216], [190, 212, 224]];
+    const DAY = [[80, 122, 164], [104, 144, 182], [136, 168, 196], [176, 192, 204], [214, 210, 198]]; // (9.12.9, owner's nostalgic skies) a faded teal-blue overhead, warm cream at the horizon
     const DUSK = [[34, 40, 86], [96, 72, 128], [196, 112, 122], [240, 152, 104], [252, 204, 150]];
     const stops = [0, 0.38, 0.66, 0.86, 1];
     const sg = ctx.createLinearGradient(0, horizon - this.H, 0, horizon);
@@ -3410,7 +3410,7 @@ export class Renderer {
   bakeKelpBackdrop(world) {
     const PX = 22, X0 = EAST + 760, X1 = EAST + 935, DEP = 46; // pixels per metre, world span, depth span
     const layers = [];
-    for (const [k, f, seed, tint] of [[0, 0.55, 11, 0.28], [1, 0.75, 29, 0.5]]) {
+    for (const [k, f, seed, tint] of [[0, 0.55, 11, 0.4], [1, 0.75, 29, 0.66]]) { // (9.12.9, owner: too transparent) less of the water's colour
       const c = document.createElement('canvas');
       c.width = Math.ceil((X1 - X0) * PX); c.height = Math.ceil(DEP * PX);
       const ctx = c.getContext('2d');
@@ -3436,29 +3436,33 @@ export class Renderer {
         const edge = Math.min(x, c.width - x) / (c.width * 0.22);
         if (edge < 1 && rnd() > edge * 0.85 + 0.1) continue;
         const wx = X0 + x / PX, base = Math.max(5, world.floorAt(wx) - 4 - k * 5) * 0.9 * PX;
-        const h = base * (0.75 + rnd() * 0.25);
-        const lean = (rnd() - 0.5) * 0.25;
+        // (9.12.9, owner: "kelp slightly too thick, too transparent, too similar") each plant its own height, curve and
+        // shade; the stalk a little thinner; every node keeps its blade (owner: bare stalks read as rectangles)
+        const h = base * (0.48 + rnd() * 0.45); /* the tallest stop a little under the surface */
+        const lean = (rnd() - 0.5) * 0.32, bend = 8 + rnd() * 14, ph = rnd() * 6;
+        const shade = 0.82 + rnd() * 0.34, warm = rnd();
+        const pc = (r, g2, b, a = 1) => col(r * shade + warm * 12, g2 * shade, b * shade * (1 - warm * 0.3), a);
         const pts = [];
-        for (let i = 0; i <= 24; i++) { const u = i / 24; pts.push([x + Math.sin(u * 3 + x) * 12 * u + lean * h * u, base - h * u]); }
+        for (let i = 0; i <= 24; i++) { const u = i / 24; pts.push([x + Math.sin(u * 3 + ph) * bend * u + lean * h * u, base - h * u]); }
         const sg = ctx.createLinearGradient(0, base - h, 0, base);
-        sg.addColorStop(0, col(120, 104, 44)); sg.addColorStop(1, col(52, 42, 20));
-        ctx.strokeStyle = sg; ctx.lineWidth = 3 + rnd() * 2; ctx.lineCap = 'round';
+        sg.addColorStop(0, pc(120, 104, 44)); sg.addColorStop(1, pc(52, 42, 20));
+        ctx.strokeStyle = sg; ctx.lineWidth = 2.2 + rnd() * 1.4; ctx.lineCap = 'round';
         ctx.beginPath(); pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.stroke();
         // blades: leaf shapes with a midrib, lighter toward the top where the light is
         for (let i = 2; i <= 24; i++) {
           const [px, py] = pts[i], u = i / 24, side = i % 2 ? 1 : -1;
           const a = -Math.PI / 2 + side * (0.6 + rnd() * 0.4);
-          const L = PX * (1.0 + rnd() * 0.5), wd = PX * 0.22;
+          const L = PX * (0.8 + rnd() * 0.8), wd = PX * (0.17 + rnd() * 0.08);
           ctx.save(); ctx.translate(px, py); ctx.rotate(a);
           const bg = ctx.createLinearGradient(0, -wd, 0, wd);
-          bg.addColorStop(0, col(140 + 40 * u, 118 + 30 * u, 48, 0.92)); bg.addColorStop(1, col(84, 70, 28, 0.92));
+          bg.addColorStop(0, pc(140 + 40 * u, 118 + 30 * u, 48, 0.95)); bg.addColorStop(1, pc(84, 70, 28, 0.95));
           ctx.fillStyle = bg;
           ctx.beginPath(); ctx.moveTo(0, 0);
           ctx.bezierCurveTo(L * 0.3, -wd * 1.2, L * 0.75, -wd * 0.8, L, (rnd() - 0.5) * wd);
           ctx.bezierCurveTo(L * 0.75, wd * 0.8, L * 0.3, wd * 1.1, 0, 0); ctx.fill();
-          ctx.strokeStyle = col(70, 58, 24, 0.6); ctx.lineWidth = 1;
+          ctx.strokeStyle = pc(70, 58, 24, 0.6); ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(2, 0); ctx.lineTo(L * 0.85, 0); ctx.stroke();
-          ctx.fillStyle = col(150, 128, 56); ctx.beginPath(); ctx.arc(1, 0, wd * 0.4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = pc(150, 128, 56); ctx.beginPath(); ctx.arc(1, 0, wd * 0.4, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
       }

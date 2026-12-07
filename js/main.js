@@ -1396,6 +1396,8 @@ function lessons() {
   if (n && n.phase === 'tow' && n.got && n.got.length) g.questHint = 'n'; // something in the net: it can be closed
   if (sub.o2Max && sub.o2 / sub.o2Max < 0.3 && (g.items.airTank || 0) > 0 && !g.tankFit) { g.questHint = g.questHint || 'r'; g.airCallout = true; }
 }
+// (9.12.9) the opening's three lines: who you are and why you are here, in the game's plain second person
+const OPENING = ['A notice on a harbour wall: diver wanted, gear provided.', 'Nobody else answered it.', 'The boat is called the Margaret.'];
 function tutorWelcome() {
   const P = profile; if (!P || P.tut) return;
   ui.confirmModal = true; // (5.5) answered with Start or Skip only (a tap beside it no longer dismisses it undecided), the game held still meanwhile
@@ -1677,7 +1679,9 @@ function startRun() {
   canvas.focus();
   if (fresh && !profile.tut) { // (4.2.0) a new game: the welcome, and the choice to skip. (7.6.67, owner) one second after the game is actually on the screen (the title and loading gone)
     const shown = () => { const ids = ['title', 'loading', 'slots', 'creator']; return g && g.mode === 'play' && ids.every((id) => { const el = document.getElementById(id); if (!el || el.hidden) return true; const cs = getComputedStyle(el); return cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05; }); };
-    const wait = () => (shown() ? setTimeout(tutorWelcome, 1000) : setTimeout(wait, 100)); setTimeout(wait, 100); }
+    // (9.12.9, owner) the opening first: black, three lines, then the view comes down out of the sky onto the Margaret
+    const open = () => { const B = boatDock(); g.camPan = { x: B - 4, y: -26, wide: 1.25 }; ui.opening(OPENING, () => { setTimeout(() => { g.camPan = null; }, 300); setTimeout(tutorWelcome, 3400); }); };
+    const wait = () => (shown() ? setTimeout(open, 300) : setTimeout(wait, 100)); setTimeout(wait, 100); }
 }
 
 // ---------------- input ----------------
