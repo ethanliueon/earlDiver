@@ -257,3 +257,7 @@ small parts (Part 3e-f); the tunnel (part 2). Waiting on the owner: see docs/NEX
   wardens. Margaret never invites him in, and there is no listening line into her hut: after she shows the word,
   "What's that?", and the view pulls back in time to see a man in a small sub slipping away. "You've died on my reef"
   goes (proposal in the conversation: she learns what he is when he comes back after Ossie).
+- (7 December) The wakeling timeline agreed: Margaret learns it when he comes back after Ossie ("I saw you go down after
+  him. You didn't come up." ... "Don't you ever do that again. Who'd pay me?"), Kade from the same dive on his scope,
+  the diver from June. The area past the tunnel is **Sunken Sand**. The voices hit for a flat 200 and 50 a second for
+  10 s (owner: flat, not a share).

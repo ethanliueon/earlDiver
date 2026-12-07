@@ -4393,3 +4393,6 @@ I'd actually like you to put it in a docx file. Yeah, you could put in a docx fi
 
 **(after the reply to FOR_OWNER)**  
 q17, yes - q18 yes, bags - brown cloth - i dont think margaret should invite you in. listening line is dumb. maybe you can have the meeting than afterwards, "whats that?" cam zooms out in time to see a guy in a sub driving off. margaret saying "youve died on my reef" is kind of bad, should be "you're back..." or "I saw you go down. Don't do that again, it's dangerous!" or something depending on whether or not she knew you were a wakeling in the beginning which to this point im still not super understand. temple wardens yes gone
+
+**(after the wakeling timeline)**  
+yes, makes sense. what do you mean 300k to maraget? sure sunken sand is the area past the tunnel. voices hitting for a share of health = no, flat 700 good
