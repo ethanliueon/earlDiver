@@ -110,7 +110,7 @@ export function chestOddsHtml(key) {
   return `<div class="ch-odds"><div><span>Items</span><b>${C.n}</b></div>${C.atLeast ? `<div><span>At least</span><b style="color:${RARITY[C.atLeast].col}">1 ${RARITY[C.atLeast].name}</b></div>` : ''}${rows}${C.coin ? `<div><span><img class="gc" src="${coinPic()}" alt="">Old coins</span><b>${coinsOf(C)}</b></div>` : ''}</div>`;
 }
 let COINPIC = null;
-function coinPic() { if (COINPIC) return COINPIC; const c = document.createElement('canvas'); c.width = c.height = 48; import('./catalog.js').then((m) => { const x = c.getContext('2d'); m.drawGoldCoins(x, 48, 48, 1); COINPIC = c.toDataURL(); }); return c.toDataURL(); }
+function coinPic() { if (COINPIC) return COINPIC; const c = document.createElement('canvas'); c.width = c.height = 48; import('./catalog.js').then((m) => { const im = new Image(); im.onload = im.onerror = () => { const x = c.getContext('2d'); m.drawGoldCoins(x, 48, 48, 1); COINPIC = c.toDataURL(); }; im.src = 'assets/ui/coin/old_face.png'; /* (9.13.3) drawn once the coin's face has come */ }); return c.toDataURL(); }
 if (typeof document !== 'undefined') setTimeout(coinPic, 0);
 // one listener for every shop: a tap on "Rates" opens the table over everything; a tap outside it, or the cross, closes it
 if (typeof document !== 'undefined') document.addEventListener('click', (ev) => {

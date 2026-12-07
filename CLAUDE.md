@@ -198,6 +198,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   Places and sizes never moved (owner: "the structure is right"). **Tapping an animal observes it**: any
   animal on the screen that can be seen (in daylight, in a lamp's light, or by its own light when near), at any depth (8.0.0). Every tappable thing has the same press
   (sinks, brightens, a soft ring from the fingertip, a short vibration). One red "!" everywhere (coins.js `drawBang`).
+- **Settings' switches are the owner's** (9.13.3; tools/bake_settings_kit.py cuts his sheet owner_kit_settings into
+  assets/ui/kit/set_*.png: the switch on and off, the two check boxes, the slider's track empty and full): on, the
+  knob right and its red light lit; off, the knob left; the two cross over softly.
+- **The Log** (9.13.3, after VFO's quest page; ui.js logList): in the journal's Quests, the Log tab is a list on the left
+  page (the main step first, then the board; the chosen row a little darker on the paper, never boxed; a red dot when
+  ready) and the chosen one's note on the right page, on the owner's papyrus (assets/ui/note/parchment.webp, cleaned of
+  its cut's fringe, laid as a border-image so the torn edges keep their size): its title, words, progress, time,
+  reward and Claim. The refresh stays under the list. Every room (shop, book, bag, settings, chart) hides the HUD.
 - **Panels**: one close cross on screen at a time, in the panel's top right (about 40 pt in, 14 pt down on full-screen
   rooms). Item names always in their rarity's colour; every item has a card line and description (js/item_words.js),
   figures stay on its page. Rarity always names the kind of thing ("Rare suit"). An empty bag slot shows an engraved
@@ -450,6 +458,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   chest, three to six in a legendary), spent on **the Old One's things laid on its stone table** in its cave, each
   observed where it lies (a tap or the hand over it: its card, its time, its price, 3 coins an exotic, 10 a legendary);
   exotic and up ask first (9.12.0, owner).
+  **An old coin's face** (9.13.3, owner: "borrow the loading bar's hatchetfish"; tools/bake_coin_relief.py,
+  assets/ui/coin/old_face.png): a cartouche with its tie bar struck into the coin and the loading screen's hatchetfish
+  in low relief inside it (its eye a ring, the belly's lights a row of dots), laid as light and shade on the coin's
+  own metal; the coin itself is unchanged (owner: "dont try to redesign this").
   The Old One is never a shop: its lure opens no list of wares (the 6.1.8 shop card is gone).
 
 ### Performance

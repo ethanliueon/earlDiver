@@ -2758,4 +2758,31 @@ html body #storytalk.v2 .tk-acts button:not(#_a) { flex: 0 1 300px; width: auto;
 
 /* (9.13.0) a shop is a room: the HUD is put away under it, not left showing through its see-through ground (the depth
    figure and the radar's rim were faint behind the close cross) */
-html body:has(#catalog.shopplace:not([hidden])) #hud { visibility: hidden !important; }
+html body:has(:is(#catalog.shopplace, #quests, #journal, #inventory, #settings, #chart):not([hidden])) #hud { visibility: hidden !important; } /* (9.13.3) every room, not only the shop: the book's tabs lay over the radar */
+/* (9.13.3, after VFO's quest page) the Log: a list on the left page, the chosen one's note on the right page on the
+   owner's papyrus. A chosen row shows by itself, a little darker on the paper with its words in full ink, never boxed */
+html.touch body #quests .qs-list:not(#_a) { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 8px; }
+html.touch body #quests .qs-li:not(#_a):not(#_b) { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 9px 10px; min-height: 40px; font: 500 15px/1.2 'Alegreya SC', serif; color: rgba(46,36,22,0.72); background: transparent !important; background-image: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important; border-bottom: 1px solid rgba(70,56,30,0.2) !important; cursor: pointer; transition: background .25s, color .25s; }
+html.touch body #quests .qs-li b { flex: 1; font-weight: 600; }
+html.touch body #quests .qs-li span { font-size: 13px; color: rgba(46,36,22,0.7); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+html.touch body #quests .qs-li span .qs-cash-ic { width: 22px; height: auto; }
+html.touch body #quests .qs-li.on:not(#_a):not(#_b) { background: rgba(110,84,44,0.16) !important; color: #2a2014; }
+html.touch body #quests .qs-li.claimed:not(#_a):not(#_b) { opacity: 0.5; }
+html.touch body #quests .qs-li .qs-dot { position: static; flex: none; }
+html.touch body #quests .qs-pg.r.note:not(#_a) { display: flex; align-items: flex-start; justify-content: center; padding-top: 6%; }
+html.touch body #quests .qs-note { box-sizing: border-box; width: 92%; min-height: 72%; padding: 30px 30px 26px; border: 34px solid transparent; border-image: url(../assets/ui/note/parchment.webp) 70 fill / 34px / 0 stretch; color: #2c2216; font: 500 15px/1.35 'Alegreya SC', serif; display: flex; flex-direction: column; gap: 8px; filter: drop-shadow(0 3px 5px rgba(40,28,12,0.35)); }
+html.touch body #quests .qs-note { padding: 4px 6px; min-height: 0; }
+html.touch body #quests .qs-note h4 { margin: 0; font: 600 12px/1 'Alegreya SC', serif; letter-spacing: 0.14em; color: rgba(60,44,24,0.7); }
+html.touch body #quests .qs-note .qn-t { font: 700 19px/1.2 'Alegreya SC', serif; color: #2a1e10; }
+html.touch body #quests .qs-note p { margin: 0; font-size: 15px; color: #3a2c1a; }
+html.touch body #quests .qs-note .qn-time { font-size: 13px; color: rgba(60,44,24,0.75); }
+html.touch body #quests .qs-note .qn-pay { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+html.touch body #quests .qs-note > button { align-self: flex-end; }
+html.touch body #quests .qs-li:not(#_a):not(#_b), html.touch body #quests .qs-li:not(#_a) :is(b, span) { color: rgba(46,36,22,0.78) !important; text-shadow: none !important; -webkit-text-stroke: 0 !important; }
+html.touch body #quests .qs-li.on:not(#_a):not(#_b), html.touch body #quests .qs-li.on:not(#_a) b { color: #241a0e !important; }
+/* (9.13.3, owner: his settings pieces, tools/bake_settings_kit.py) the switch is his painted steel switch: off, the
+   knob to the left; on, the knob to the right and its red light lit. The two pictures cross over softly */
+html body #settings .set-row b.sw:not(#_a):not(#_b):not(#_c) { position: relative; width: 88px; height: 32px; flex: none; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: url(../assets/ui/kit/set_sw_off.png) center / contain no-repeat !important; }
+html body #settings .set-row b.sw:not(#_a)::after { content: ''; position: absolute; inset: 0; background: url(../assets/ui/kit/set_sw_on.png) center / contain no-repeat; opacity: 0; transition: opacity .22s ease; }
+html body #settings .set-row b.sw.on:not(#_a)::after { opacity: 1; }
+html body #settings .set-row b.sw:not(#_a) i { display: none !important; }

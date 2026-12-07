@@ -232,7 +232,7 @@ export function pictureOf(kind, v, w, h, plain = false) {
       const pool = ctx.createRadialGradient(w * 0.32, h * 0.12, 2, w * 0.42, h * 0.38, w * 0.78); pool.addColorStop(0, 'rgba(248,250,246,0.75)'); pool.addColorStop(0.55, 'rgba(220,228,228,0.2)'); pool.addColorStop(1, 'rgba(120,136,144,0.35)'); ctx.fillStyle = pool; ctx.fillRect(0, 0, w, h);
       const fl = ctx.createLinearGradient(0, h * 0.62, 0, h); fl.addColorStop(0, 'rgba(90,104,112,0)'); fl.addColorStop(1, 'rgba(90,104,112,0.32)'); ctx.fillStyle = fl; ctx.fillRect(0, h * 0.62, w, h * 0.38);
       let sd = 7; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); for (let i = 0; i < w * h / 70; i++) { ctx.fillStyle = `rgba(${rnd() < 0.5 ? '40,48,52' : '255,255,250'},${(rnd() * 0.05).toFixed(3)})`; ctx.fillRect(rnd() * w, rnd() * h, 1, 1); } }
-    if (kind === 'gold') { drawGoldCoins(ctx, w, h, v | 0); const url = c.toDataURL(); PICS.set(key, url); return url; } // (6.1.0)
+    if (kind === 'gold') { drawGoldCoins(ctx, w, h, v | 0); const url = c.toDataURL(); if (OLD_FACE && OLD_FACE.complete) PICS.set(key, url); return url; } /* (9.13.3) kept only once the face has come */ // (6.1.0)
     if (kind === 'helmet' || (v && typeof v === 'object' && v.kind === 'helmet')) { drawHelmetPicture(ctx, v && v.id ? v.id : v, w, h, 1.2) /* (7.38.0) as large in its frame as the other gear */; const url = c.toDataURL(); PICS.set(key, url); return url; } // (7.38.0)
     if (kind === 'chest') { drawChest(ctx, (v && v.look) || 'crate', w, h, 0); const url = c.toDataURL(); PICS.set(key, url); return url; } // (6.4.0) a chest in the locker
     if (v && typeof v === 'object' && v.kind === 'ability') { drawScroll3(ctx, w / 2, h / 2, Math.min(w, h) * 0.98, v.fam, v.tier, v.sat == null ? 1 : v.sat); const url = c.toDataURL(); PICS.set(key, url); return url; } // (5.9.0) an ability's scroll
@@ -272,6 +272,7 @@ export function pictureOf(kind, v, w, h, plain = false) {
 
 // (6.1.0) old gold coins: worn, hand-struck, the gold gone dull and dark in the hollows; n > 1 shows a small stack
 // with one leaning on it. The face carries the old one's spiral, rubbed nearly smooth on the high places.
+const OLD_FACE = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: 'assets/ui/coin/old_face.png' }) : null; // (9.13.3)
 export function drawGoldCoins(ctx, w, h, n = 1) {
   const R = Math.min(w, h) * 0.3, cx = w / 2, cy = h / 2;
   let sd = 31; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
@@ -296,13 +297,15 @@ export function drawGoldCoins(ctx, w, h, n = 1) {
     ctx.strokeStyle = 'rgba(58,38,10,0.75)'; ctx.lineWidth = r * 0.07; ctx.beginPath(); ctx.arc(0, 0, r * 0.84, 0, TAU); ctx.stroke();
     ctx.strokeStyle = 'rgba(230,206,150,0.35)'; ctx.lineWidth = r * 0.03; ctx.beginPath(); ctx.arc(-r * 0.01, -r * 0.01, r * 0.9, Math.PI * 1.05, Math.PI * 1.75); ctx.stroke();
     for (let i = 0; i < 26; i++) { if (rnd() < 0.25) continue; const a = (i / 26) * TAU; ctx.fillStyle = 'rgba(70,46,12,0.55)'; ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.74, Math.sin(a) * r * 0.74, r * 0.03, 0, TAU); ctx.fill(); }
-    // the old one's spiral, struck shallow and rubbed smooth on the top
-    ctx.lineCap = 'round';
+    // (9.13.3, owner) the loading screen's hatchetfish in a cartouche, struck into the face (tools/bake_coin_relief.py:
+    // light and shade laid on this metal); the old spiral until the picture has come
+    if (OLD_FACE && OLD_FACE.complete && OLD_FACE.naturalWidth) ctx.drawImage(OLD_FACE, -r * 0.8, -r * 0.8, r * 1.6, r * 1.6);
+    else { ctx.lineCap = 'round';
     for (const [col, dx, lw] of [['rgba(62,40,10,0.8)', r * 0.025, r * 0.075], ['rgba(226,200,140,0.45)', -r * 0.02, r * 0.03]]) {
       ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
       for (let t = 0; t <= 1; t += 0.02) { const a = t * TAU * 2.3 + 0.6, rr = r * (0.06 + 0.5 * t); const px = Math.cos(a) * rr + dx, py = Math.sin(a) * rr + dx; ctx[t ? 'lineTo' : 'moveTo'](px, py); }
       ctx.stroke();
-    }
+    } }
     // wear: scratches, dark grime in the hollows, a nick out of the edge
     for (let i = 0; i < 18; i++) { const a = rnd() * TAU, d = rnd() * r * 0.8, l = r * (0.08 + rnd() * 0.25), b = rnd() * TAU; ctx.strokeStyle = rnd() < 0.5 ? 'rgba(240,220,170,0.22)' : 'rgba(50,32,8,0.3)'; ctx.lineWidth = Math.max(0.6, r * 0.012); ctx.beginPath(); ctx.moveTo(Math.cos(a) * d, Math.sin(a) * d); ctx.lineTo(Math.cos(a) * d + Math.cos(b) * l, Math.sin(a) * d + Math.sin(b) * l); ctx.stroke(); }
     const gr = ctx.createRadialGradient(r * 0.3, r * 0.4, r * 0.2, 0, 0, r * 1.05); gr.addColorStop(0, 'rgba(40,30,10,0)'); gr.addColorStop(1, 'rgba(46,34,10,0.45)'); ctx.fillStyle = gr; ctx.fillRect(-r, -r, r * 2, r * 2);

@@ -2227,3 +2227,14 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - A first "So cold." beside him broke "Earl never speaks"; the cold shows only as frost on the health bar.
 - The serpent's shadow took three tries: drawn on the dark side it was never seen; then in additive blending it added
   nothing; then a solid black ribbon read as drawn. Now it is faint, its outline uneven, sliding away along the beam.
+
+## 9.13.3 The old coin's face, the Log as a quest page
+- The old coin carries the loading screen's hatchetfish in a cartouche (owner, Q18), struck in relief rather than pasted
+  on: the first bake was sandpapery (the painting's scales), the second a blob (no eye); the third adds the eye as a
+  ring and the belly's lights (found in the picture's own bright spots, only along the belly: the flank's scale
+  highlights had come up as pimples).
+- The Log became VFO's quest page inside the journal: a list and a papyrus note. Global button styles painted the rows
+  as navy plates with white embossed words; the rows are forced back to the book's ink.
+- The HUD's depth and radar showed under the book's tabs at 667 x 375: every room now hides the HUD (9.13.0 did the
+  shop only).
+- Settings: the switches are the owner's painted steel switches (his kit sheet), replacing the plain round-knob web switches.

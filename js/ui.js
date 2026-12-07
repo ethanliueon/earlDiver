@@ -754,6 +754,7 @@ export class UI {
         const a = ev.target.closest('[data-q]'); if (!a || a.disabled) return;
         const [act, arg] = a.dataset.q.split('|');
         if (act === 'info') { this.questInfo(arg); return; } // (4.8.1)
+        if (act === 'sel') { this.qSel = arg; this.renderQuests(); return; } // (9.13.3) the Log's list: the chosen one's note
         if (act === 'tab') { this.qTab = arg; this.h.audio && this.h.audio.click && this.h.audio.click(); } // (7.6.38)
         else if (act === 'ach') this.h.onAchClaim && this.h.onAchClaim(arg);
         else if (act === 'claim') this.h.onQuestClaim(arg); else if (act === 'refresh') this.h.onQuestRefresh(arg === 'paid');
@@ -869,6 +870,24 @@ export class UI {
     if (f) x.drawImage(f, fx, fy);
     return (this.achPics[a.id] = c.toDataURL());
   }
+  // (9.13.3) the Log's entries: the main step (a story step: who to speak to and where, never a Claim) and the board's
+  // quests, each with what its note shows
+  logList(P, S, m, bar, nbar) {
+    const L = [], hm = (ms) => { const totM = Math.ceil(ms / 60000), h = Math.floor(totM / 60), mi = totM % 60; return h ? `${h} h ${mi} min` : `${mi} min`; };
+    if (m) { const ok = S.mainProg >= m.need;
+      // (7.37.0) a story step: whom it was taken from or is handed back to, never a Claim button (it is handed to a person)
+      const sto = STORY_IDS.has(m.id), taken = sto && storyOf(P).taken[m.id], who = (k) => (PEOPLE[k] || {}).name || '';
+      const WHERE = { margaret: 'At her hut on the reef, under the boat.', ossie: 'On his barge, out on the Shoals.', kade: 'Station 7, on the seamount.', finn: "On the Station's landing.", pryce: 'The Academy: glass domes on the shelf under the Shoals, about 170 m.', dave: "Dave's Haul, about 1,200 m.", crab: 'A ledge on the seamount, about 900 m.', june: 'The house with the blue door, on the island.', listener: "The oldest tent on the island's shore." };
+      const st8 = sto ? storyOf(P) : null, back8 = sto && typeof m.back === 'function' ? m.back(st8) : m.back; // (8.2.0) Origins: one thing to do, and who it goes back to
+      const t0 = sto && !taken ? `Speak to ${who(m.giver)}` : m.text, h0 = sto && !taken ? (WHERE[m.giver] || '') : (ok && back8 ? (WHERE[back8] || m.help) : m.help);
+      L.push({ key: 'main', main: true, head: sto ? 'Origins' : 'Log', title: t0, text: h0, ready: ok && !sto, side: '', prog: m.need > 1 && (!sto || taken) ? bar(Math.min(S.mainProg, m.need), m.need) : '', pay: sto ? (ok && back8 ? `<span class="qs-back">Back to ${who(back8)}</span>` : '') : rewardHtml(m), claim: !sto && ok ? '<button data-q="claim|main">Claim</button>' : '' });
+    }
+    if (!tutorialOn(P)) for (const q of S.board) { const ok = q.prog >= q.n, left = questLeft(q);
+      L.push({ key: q.key, head: 'The board', title: q.text + (q.fresh ? ' <i class="qs-new">New</i>' : ''), ready: ok && !q.claimed, claimed: q.claimed, side: q.claimed ? 'paid' : `${cashIc()}${money(q.pay, false)}`,
+        timer: q.claimed ? `Done. A new quest in ${hm(left)}` : ok ? 'Done' : `${hm(left)} left`, prog: q.n > 1 && !q.claimed ? nbar(q.prog, q.n, q.kind === 'sell' ? money(q.prog, false) + ' / ' + money(q.n, false) : q.prog + ' / ' + q.n) : '',
+        pay: q.claimed ? '<span class="qs-paid">Paid</span>' : `<span class="qs-amt">${cashIc()}${money(q.pay, false)}</span>`, claim: ok && !q.claimed ? `<button data-q="claim|${q.key}">Claim</button>` : '' }); }
+    return L;
+  }
   renderQuests() {
     const P = this.h.getProfile(); if (!P || this.qFreeze) return;
     if (this.boardWait && Date.now() < this.boardWait) { // the new board is being posted
@@ -893,15 +912,18 @@ export class UI {
           <span class="ach-stars">${stars}</span>
           <span class="ach-goal">${done ? 'Every star earned' : a.goal(mark)}</span>
           ${nbar(Math.min(v, mark), mark, `${f(Math.min(v, mark))} / ${f(mark)} ${a.unit}`)}${ready ? `<button data-q="ach|${a.id}">Claim</button>` : ''}</div>`; }
-    } else if (m) {
-      const ok = S.mainProg >= m.need;
-      // (7.37.0) a story step: whom it was taken from or is handed back to, never a Claim button (it is handed to a person)
-      const sto = STORY_IDS.has(m.id), taken = sto && storyOf(P).taken[m.id], who = (k) => (PEOPLE[k] || {}).name || '';
-      const WHERE = { margaret: 'At her hut on the reef, under the boat.', ossie: 'On his barge, out on the Shoals.', kade: 'Station 7, on the seamount.', finn: "On the Station's landing.", pryce: 'The Academy: glass domes on the shelf under the Shoals, about 170 m.', dave: "Dave's Haul, about 1,200 m.", crab: 'A ledge on the seamount, about 900 m.', june: 'The house with the blue door, on the island.', listener: "The oldest tent on the island's shore." };
-      const st8 = sto ? storyOf(P) : null, back8 = sto && typeof m.back === 'function' ? m.back(st8) : m.back; // (8.2.0) Origins: one thing to do, and who it goes back to
-      const t0 = sto && !taken ? `Speak to ${who(m.giver)}` : m.text, h0 = sto && !taken ? (WHERE[m.giver] || '') : (ok && back8 ? (WHERE[back8] || m.help) : m.help);
-      html += `<h3>${sto ? 'Origins' : 'Log'}</h3><div class="qs-q main${ok ? ' ready' : ''}"><div class="qs-t"><b>${t0}</b><span>${h0}</span>${m.need > 1 && (!sto || taken) ? bar(Math.min(S.mainProg, m.need), m.need) : ''}</div>
-        <div class="qs-pay">${sto ? (ok && back8 ? `<span class="qs-back">Back to ${who(back8)}</span>` : '') : rewardHtml(m) + (ok ? `<button data-q="claim|main">Claim</button>` : '')}</div></div>`;
+    } else { // (9.13.3, after VFO's quest page) the Log: a list of what there is to do on the left page, the chosen one's
+      // note on the right page, on the owner's papyrus (assets/ui/note/parchment.webp). The main step first, then the board
+      const L = this.logList(P, S, m, bar, nbar); let sel = L.find((e) => e.key === this.qSel) || L[0]; this.qSel = sel ? sel.key : null;
+      html += '<div class="qs-list">' + L.map((e) => `<button class="qs-li${e === sel ? ' on' : ''}${e.ready ? ' ready' : ''}${e.claimed ? ' claimed' : ''}${e.main ? ' main' : ''}" data-q="sel|${e.key}"><b>${e.title}</b>${e.ready ? '<i class="qs-dot"></i>' : ''}<span>${e.side}</span></button>`).join('') + '</div>';
+      const footAt = html.length;
+      const wait = boardIn(P), price = refreshPrice(P), clock = (ms) => { const t = Math.ceil(ms / 1000), h = Math.floor(t / 3600), mm = Math.floor((t % 3600) / 60), sc = t % 60; return `${h}:${String(mm).padStart(2, '0')}:${String(sc).padStart(2, '0')}`; };
+      if (!tutorialOn(P)) html += `<div class="qs-foot">${wait > 0 ? `<span class="qs-wait">Free refresh in <b class="qs-clock">${clock(wait)}</b></span><button class="qs-buy" data-q="refresh|paid" ${P.cash < price ? 'disabled' : ''}>New quests now, ${money(price, false)}</button>` : '<span class="qs-wait">A free refresh is ready</span><button class="qs-buy" data-q="refresh|free">New quests (free)</button>'}</div>`;
+      void footAt;
+      html += `</div><div class="qs-pg r note">${sel ? `<div class="qs-note"><h4>${sel.head}</h4><b class="qn-t">${sel.title}</b>${sel.text ? `<p>${sel.text}</p>` : ''}${sel.prog || ''}${sel.timer ? `<small class="qn-time">${sel.timer}</small>` : ''}<div class="qn-pay">${sel.pay || ''}</div>${sel.claim || ''}</div>` : '<p class="qs-locked">Nothing to do</p>'}</div>`;
+      $('quests').querySelector('.qs-body').innerHTML = html;
+      if (!$('quests').hidden) { clearTimeout(this.qSeenT); this.qSeenT = setTimeout(() => { for (const q of S.board) q.fresh = false; }, 4000); }
+      return;
     }
     const footAt = qt === 'ach' ? -1 : html.length; html += `</div><div class="qs-pg r"><h3>The board</h3>`;
     // (4.3.0) during the tutorial the board waits, so one step at a time is all there is to claim
