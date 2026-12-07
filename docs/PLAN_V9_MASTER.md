@@ -276,3 +276,8 @@ The owner chose to move the light onto the graphics chip and set up the app wrap
 what done means: docs/PLAN_GPU_LIGHT.md. Pass B continues after it (Sunken Sand, the tunnel chain, the kit on every
 screen, the sky and mythical mock-ups, the hieroglyph repaint). Done in Pass B so far: June at the yard (9.13.5), the
 Old One in its rock (9.13.6). Since then: the radar's rim toned down (9.13.7), the light map at half size (9.13.8).
+
+## Part 11. The tunnel chain and Sunken Sand (8 December 2026)
+The owner chose: the tunnel chain between "Hold the Haul" and the trench's mouth; Sunken Sand at the tunnel's far end,
+a temple cut into the seamount's west wall at the mouth (about 1,550 m). The whole plan and its build order:
+docs/PLAN_TUNNEL.md.

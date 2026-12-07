@@ -4475,3 +4475,8 @@ Should we do this step, like putting it onto WebGL for Fable when it resets tomo
 
 **(after the offer to write the plan first)**  
 Good idea. The conversation is very long. Write the full plan in the repository and everything, including all the images and assets that I provided and everything. I'm pretty sure you already did. But yeah, when you're ready, go ahead with everything. Not everything. Go ahead with the wrapping, making the lighting, on the GPU.
+
+**(after 9.14.1)**  
+how about pass b
+
+**(his two choices, 8 December)** The tunnel chain: "Before the trench (Recommended)". Sunken Sand: "At the tunnel's far end (Recommended)".
