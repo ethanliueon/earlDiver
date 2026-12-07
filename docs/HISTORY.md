@@ -2154,3 +2154,13 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - A reply over 22 letters was cut short (one line was all a reply plate held): over 26 letters it takes two tight
   lines inside a slightly thinner rim, smaller type from 17.
 
+## 9.12.5 The talk plate in VFO's shape language: a mock (owner: "too many rectangles")
+- From his VFO dialogue screens (owner_vfo_7-9): one silhouette, a thin rim with the ornament in the corners, a name tab
+  and reply tabs that are trapezoids growing out of the plate's edges, colour in the words. tools/bake_talk_thin.py cuts
+  them from his own plate: box_thin (the grey band turned to board, the kelp roots kept only in the corners), tab (the
+  name, its board flowing over the plate's rim), tab_raised and tab_down (replies standing on the bottom rim inside the
+  plate). In css behind #storytalk.v2, side-blue / side-red for the name's colour (owner: "it's mainly the color of the
+  text itself"). Not live until he says.
+- Fixed: three replies on a small phone cut a medium one short (it wraps now); with no name set, "[name]" at a sentence's
+  start read "diver" in lower case.
+

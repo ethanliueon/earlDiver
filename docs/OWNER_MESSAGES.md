@@ -4420,3 +4420,6 @@ the replies should really be red or blue though. maybe they are either red or bl
 
 **(after the plate before/after)**  
 also the name text box and perhaps the reply box also should be solid otherwise you can see the borders beneath.
+
+**(after the VFO dialogue reading)**  
+Yeah, that's what I feel. In fact, we don't even need like different colors of the text box. It's mainly the color of the text itself. Sure, make a mock-up of what you

@@ -2622,7 +2622,7 @@ function storyNow() { const P = profile; if (!P || g.mode !== 'play') return nul
 const PRON = { m: { he: 'he', him: 'him', his: 'his' }, f: { he: 'she', him: 'her', his: 'her' } };
 const withPron = (t) => { const P = PRON[(profile && profile.look && profile.look.sex) === 'f' ? 'f' : 'm'];
   return t.replace(/\{(he|him|his|He|Him|His)\}/g, (_, w) => { const v = P[w.toLowerCase()]; return w[0] === w[0].toUpperCase() ? v[0].toUpperCase() + v.slice(1) : v; }); };
-const withName = (t0) => { const t = withPron(t0); const n = (profile && profile.name) || ''; return n ? t.replace(/\[name\]/g, n) : t.replace(/\[name\]\. /g, '').replace(/, \[name\]([,.?])/g, '$1').replace(/\[name\]\? /g, '').replace(/\[name\], /g, '').replace(/\[name\]/g, 'diver'); };
+const withName = (t0) => { const t = withPron(t0); const n = (profile && profile.name) || ''; return n ? t.replace(/\[name\]/g, n) : t.replace(/\[name\]\. /g, '').replace(/, \[name\]([,.?])/g, '$1').replace(/\[name\]\? /g, '').replace(/\[name\], /g, '').replace(/\[name\]/g, 'diver').replace(/(^|[.!?]\s+)diver/g, (m0, a) => a + 'Diver'); }; /* (9.12.5) at a sentence's start, capitalised */
 // a talk: its beats played on the plate. Lines by one person are boxes turned with Continue; the diver's replies are the
 // plate's own buttons (one or two); a reply that matters is remembered on the story
 // (9.12.2, owner) moments in the world inside a talk. 'watcher': the view pulls back from Margaret's door in time to see a
