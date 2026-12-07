@@ -2149,3 +2149,8 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   the middle (blur 16, 92 %), the frame's metal untouched. The plate casts a soft shadow, so its edge sits on the water
   (it looked cut out). The "harsh cutoff" in the owner's picture was partly my sheet of stacked crops.
 
+## 9.12.4 The name tab and replies solid (owner: "you can see the borders beneath")
+- The name tab and the reply plates were baked 85-92 % opaque, so the plate's frame showed through them: now solid.
+- A reply over 22 letters was cut short (one line was all a reply plate held): over 26 letters it takes two tight
+  lines inside a slightly thinner rim, smaller type from 17.
+

@@ -2553,6 +2553,8 @@ html body #storytalk .tk-box > .tk-acts { position: absolute; right: 6px; bottom
 #storytalk .tk-acts:not(.on) { display: none; }
 html body #storytalk .tk-acts button { width: 318px; min-width: 0; max-width: none; height: 62px; min-height: 0; padding: 0 34px 2px; overflow: hidden; border: 0; border-radius: 0; cursor: pointer; white-space: normal; line-height: 1.15; font: 600 26px 'Alegreya SC', sans-serif; color: #ece4cc; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); background: none center / 100% 100% no-repeat; box-shadow: none; transition: transform 0.08s, filter 0.12s; }
 html body #storytalk .tk-acts button[hidden] { display: none; }
+/* (9.12.4) a long reply: two tight lines inside a slightly thinner rim (one line was all the button held, so the rest was hidden) */
+html body #storytalk .tk-acts button.two:not(#_a) { border-width: 11px 46px; line-height: 1.02; }
 /* (9.0.0) the replies are the painted reply plates: normal, danger (a reply that cannot be taken back), pressed */
 html body #storytalk .tk-acts button { padding: 0 6px 2px; border: solid transparent; border-width: 16px 46px; border-image: url(../assets/ui/talk/btn.webp) 36 104 fill / 16px 46px stretch; background: none !important; }
 html body #storytalk .tk-acts button[data-red="1"] { border-image-source: url(../assets/ui/talk/btn_red.webp); color: #f0dccb; }

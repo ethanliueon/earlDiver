@@ -13,8 +13,8 @@ def piece(x0, y0, x1, y1): return a[y0:y1, x0:x1].copy()
 # the plate: its top edge is hidden under the name plate in the sheet, so that stretch is laid again from the clear edge to its right
 box = piece(32, 176, 1505, 532); src = box[0:40, 1070:1300].copy(); x = 417
 while x < 1059: w = min(230, 1059 - x); box[0:40, x:x + w] = src[:, :w]; x += w
-PARTS = {'box': (box, 42, 0.94), 'name': (piece(452, 71, 1087, 179), 16, 0.85), 'btn': (piece(33, 721, 506, 894), 22, 0.88),
-         'btn_red': (piece(532, 721, 1004, 894), 22, 0.88), 'btn_down': (piece(1030, 721, 1502, 894), 22, 0.92)}
+PARTS = {'box': (box, 42, 0.94), 'name': (piece(452, 71, 1087, 179), 16, 1.0), 'btn': (piece(33, 721, 506, 894), 22, 1.0),
+         'btn_red': (piece(532, 721, 1004, 894), 22, 1.0), 'btn_down': (piece(1030, 721, 1502, 894), 22, 1.0)}  # (9.12.4, owner) the name tab and replies solid: the plate's frame showed through them
 BLUE = (0.80, 0.95, 1.16)        # the board's cast: deep blue-black
 BLOOD = (1.30, 0.80, 0.78)       # the danger board: oxblood
 def tone(arr, inner, a_in, cast, keep_hue=False, calm=0.65, blur=7):
@@ -36,6 +36,6 @@ for n, (arr, inner, a_in) in PARTS.items():
     kw = dict(calm=0.92, blur=16) if n == 'box' else {}
     tone(arr, inner, a_in, BLUE, keep_hue=(n == 'btn_red'), **kw).save(OUT + n + '.webp', quality=90, method=6)
 tone(box, 42, 0.94, BLOOD, calm=0.92, blur=16).save(OUT + 'box_danger.webp', quality=90, method=6)
-tone(PARTS['name'][0], 16, 0.88, BLOOD).save(OUT + 'name_danger.webp', quality=90, method=6)
+tone(PARTS['name'][0], 16, 1.0, BLOOD).save(OUT + 'name_danger.webp', quality=90, method=6)
 Image.fromarray(piece(1409, 595, 1494, 682)).filter(ImageFilter.GaussianBlur(0.4)).save(OUT + 'arrow.webp', quality=92, method=6)
 print('baked', sorted(PARTS) + ['box_danger', 'name_danger', 'arrow'])

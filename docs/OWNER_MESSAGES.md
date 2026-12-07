@@ -4417,3 +4417,6 @@ no, red is still kade and the academy or whaetever, but their reply boxes can be
 
 **(after the talk-plate kinds sheet)**  
 the replies should really be red or blue though. maybe they are either red or blue, but the text color is what describes danger? also if you look at the borders it looks obviously harsh cutoff. the blue looks a bit too hollow perhaps, and you can still see too much texture towards the middle of the text box?
+
+**(after the plate before/after)**  
+also the name text box and perhaps the reply box also should be solid otherwise you can see the borders beneath.
