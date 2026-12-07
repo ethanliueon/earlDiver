@@ -788,4 +788,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - Ambient on iOS (follows the silent switch, never "now playing"). No breathing or noise from Earl.
 
 ## Before release
-docs/RELEASE.md: remove the test shop, connect real purchases, new redeem codes.
+docs/RELEASE.md: remove the test shop, connect real purchases, new redeem codes. **The app wrapper is set up** (9.14.1;
+app/, Capacitor 9.1.1, iOS and Android, landscape only, the game's icons; tools/app/build_www.sh copies the game in;
+RELEASE.md has the build steps: a Mac with Xcode for iOS, the Android SDK for Android, Node 24). The game is tested
+as always by its link; the wrapper only packs the same files.

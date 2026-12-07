@@ -11,6 +11,27 @@ Things that must be done before the game is packaged for the stores. Written dow
   same product ids in App Store Connect and the Play Console, and set the real prices there.
 - **Rewarded ads**, if used: the same bridge (AdMob) answers `adReady` / `showAd`.
 
+## The app wrapper (set up in 9.14.1; docs/PLAN_GPU_LIGHT.md part two)
+The store apps are this same web game inside Capacitor (app/). On iPhone the shell runs the same Safari engine and
+WebGL, so whatever runs on the githack link runs the same in the app. Nothing about how the game is tested changes.
+- **What is in the repository:** app/package.json (Capacitor 9.1.1: core, CLI, iOS, Android), app/capacitor.config.json
+  (app id `com.hatchetfish.deepsea`, name Hatchetfish, dark background, no scrolling; change the id before the first
+  upload if you want another), app/ios and app/android (the native projects, landscape only, iPhone status bar hidden,
+  full screen). tools/app/build_www.sh copies the game (index.html, manifest, css, js, assets) into app/www; app/www,
+  node_modules and the projects' own copies of the game are rebuilt every time and never committed.
+- **To build** (needs Node 24 or newer):
+  1. `cd app && npm install`
+  2. `npm run ios` (copies the game, syncs, opens Xcode; needs a Mac with Xcode and an Apple developer account: set the
+     team under Signing, then run on a phone or Archive for TestFlight), or `npm run android` (opens Android Studio;
+     needs the Android SDK).
+  3. After any change to the game: `npm run sync`, then build again.
+- **Icons**: the game's own (assets/app/icon-1024.png for iOS; the Android sizes, round and adaptive from it and
+  icon-maskable.png, on the game's dark ground). **Not yet done, for release:** the launch screen (Capacitor's default
+  still), the native store bridge for purchases (above), and the app is about 80 MB of game files (most of it
+  assets/; worth a look at unused pictures before upload).
+- The Capacitor tools refuse Node older than 24. Where only an older Node is installed:
+  `npx -y -p node@24 -- node node_modules/@capacitor/cli/bin/capacitor sync`.
+
 ## Before or after release
 - **New redeem codes.** `js/codes.js` holds the codes. Today only WELCOME (10 pearls) is there, as a test. Before (or after)
   release: think up the real codes and what they give. Codes written in the game's code can be read by anyone who unpacks

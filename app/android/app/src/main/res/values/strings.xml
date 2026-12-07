@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hatchetfish</string>
+    <string name="title_activity_main">Hatchetfish</string>
+    <string name="package_name">com.hatchetfish.deepsea</string>
+    <string name="custom_url_scheme">com.hatchetfish.deepsea</string>
+</resources>

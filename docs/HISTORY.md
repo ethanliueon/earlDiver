@@ -2275,3 +2275,8 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - First run drew black: the output texture was still bound while gathering into it (a feedback loop WebGL refuses).
 - The speed cannot be measured here (WebGL runs in software on this machine, where the GPU light is slower), so the
   phone chooses: it times both in turns in its first seconds and keeps the GPU light unless it is >10 % slower.
+
+## 9.14.1 The app wrapper
+- app/: Capacitor 9.1.1 with the iOS and Android projects, landscape only, the game's icons, the game copied in by
+  tools/app/build_www.sh (docs/PLAN_GPU_LIGHT.md part two; docs/RELEASE.md has the steps). The CLI needs Node 24, run
+  here through npx node@24. Not built here: iOS needs a Mac with Xcode, Android the Android SDK.

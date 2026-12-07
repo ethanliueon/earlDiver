@@ -1,0 +1,20 @@
+{
+  "name": "hatchetfish-app",
+  "private": true,
+  "version": "9.14.1",
+  "description": "Hatchetfish - Deep Sea Survival, wrapped for the App Store and Google Play with Capacitor (docs/PLAN_GPU_LIGHT.md part two, docs/RELEASE.md)",
+  "scripts": {
+    "www": "bash ../tools/app/build_www.sh",
+    "sync": "bash ../tools/app/build_www.sh && npx cap sync",
+    "ios": "bash ../tools/app/build_www.sh && npx cap sync ios && npx cap open ios",
+    "android": "bash ../tools/app/build_www.sh && npx cap sync android && npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.1.1",
+    "@capacitor/core": "9.1.1",
+    "@capacitor/ios": "9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.1"
+  }
+}

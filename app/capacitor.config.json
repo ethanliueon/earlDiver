@@ -1,0 +1,8 @@
+{
+  "appId": "com.hatchetfish.deepsea",
+  "appName": "Hatchetfish",
+  "webDir": "www",
+  "backgroundColor": "#05080c",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#05080c", "limitsNavigationsToAppBoundDomains": false },
+  "android": { "backgroundColor": "#05080c", "allowMixedContent": false, "captureInput": true }
+}
