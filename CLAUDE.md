@@ -126,8 +126,8 @@ It is strictly a phone game, played sideways; there is no computer version (the 
 ## Every change
 
 - Bump `js/version.js` (last number for small changes, middle for features) and README line 3, run
-  `python3 tools/stamp.py`, test, commit, push to `claude/fish-mobile`. Merge into `main` (fast-forward) only when he says
-  a version is good.
+  `python3 tools/stamp.py`, test, commit, push to `claude/fish-mobile`, and fast-forward `main` to it every version
+  (owner, 9.12: he never uses main, so it is simply kept current).
 - Give both links: https://raw.githack.com/ethanliueon/earlDiver/claude/fish-mobile/index.html and the pinned
   `https://rawcdn.githack.com/ethanliueon/earlDiver/<commit>/index.html`.
 - Add a short note to the "Current state" section below (what changed and the rule it sets), and keep it current: when a
@@ -145,7 +145,9 @@ It is strictly a phone game, played sideways; there is no computer version (the 
 - Tests load `?noshell`. Put the diver anywhere with `window.__earl.stage(depth, { sub, lamp })` (deepest gear, lessons
   done): never screenshot an under-geared diver. The shop's Test tab gives cash, pearls, items, skills and "Deep test".
 - **Don't break anything:** after a change, `node tools/tests/phone.cjs 844 390 <out>` and `667 375` must print "reached
-  the sub trip" and "errors: []". Near the tutorial or the HUD, also the tutorial checklist: the spotlight's dark covers
+  the sub trip" and "errors: []" (serve the game at localhost:8765 first: `python3 -m http.server 8765`). After any
+  line of the story changes, `node tools/tests/talkfit.cjs 667 375` measures every line on the real talk plate: none
+  over two rows (9.12.0; the scratchpad's benches were lost with a container, so tests live in tools/tests). Near the tutorial or the HUD, also the tutorial checklist: the spotlight's dark covers
   the whole screen, edge to edge, easing in softly round its target; no bright gold; the highlighted thing stays readable;
   the action arc keeps its four places; every panel answers real taps inside the turned frame; words about a thing are
   written beside it in the scene, the banner keeps quests, warnings and the tutorial's line.
@@ -181,7 +183,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   plate is set at a slant; only real motion turns a thing (a tag swinging on its string, the slot's jiggle, a note's
   entrance). Rotations that draw a shape (an arrow's 45 degrees) are not tilts.
 - **Controls**: the stick grows where the left thumb lands, anywhere on the left half but the plate and the menu column,
-  and waits under the portrait (7.34.1). A finger on the right half turns the lamp relative to his body, by how far it
+  and is hidden until the thumb lands, fading away after it lifts (9.12.0, owner). A finger on the right half turns the lamp relative to his body, by how far it
   moves, never snapping (7.34.1). The action arc bottom right: the big button is only the net or the camera (greyed
   aboard), the interact button (a brass porthole ring) does everything else and changes with where he is; three skill
   buttons; the lamp coin above, and the glow switch beside it when worn gear glows. **Their shapes** (9.1.0-9.2.1, owner; reference
@@ -198,7 +200,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   (sinks, brightens, a soft ring from the fingertip, a short vibration). One red "!" everywhere (coins.js `drawBang`).
 - **Panels**: one close cross on screen at a time, in the panel's top right (about 40 pt in, 14 pt down on full-screen
   rooms). Item names always in their rarity's colour; every item has a card line and description (js/item_words.js),
-  figures stay on its page. Rarity always names the kind of thing ("Rare suit").
+  figures stay on its page. Rarity always names the kind of thing ("Rare suit"). An empty bag slot shows an engraved
+  outline of a starter piece of its kind, cut into the plate (9.12.0, owner). **Nothing can overfill the locker**
+  (9.12.0, owner): buying, opening a chest (counted at its most contents) or taking from the Old One is refused first
+  with a flat card, "No room in the locker" and one OK (main.js noRoom), never a passing toast.
 - **The panel kit** (9.2.0; tools/bake_deep_kit.py, assets/ui/deep): the owner's talk plate cut into a family (panel,
   board tile, sunken well, plain and "press me" buttons) under the olive kit's own names, so nothing moved. **The close
   mark** is a small forged iron cross on a dark plate (tools/bake_close.py), never the rust-red tile: red is for danger.
@@ -424,7 +429,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **Chests**: as locker items, opened with their reveal; Siren's casket 15/80/5 (rare/exotic/legendary). **Old coins are
   the pity system** (9.6.0, owner): every chest gives a few (chests.js coinsOf: one in a crate, one or two in an exotic
   chest, three to six in a legendary), spent on **the Old One's things laid on its stone table** in its cave, each
-  observed where it lies (a tap or the hand over it: its card, its time, its price, 3 coins an exotic, 10 a legendary).
+  observed where it lies (a tap or the hand over it: its card, its time, its price, 3 coins an exotic, 10 a legendary);
+  exotic and up ask first (9.12.0, owner).
   The Old One is never a shop: its lure opens no list of wares (the 6.1.8 shop card is gone).
 
 ### Performance

@@ -719,7 +719,8 @@ html body #stick .st-base:not(#_a) { border: 3px solid #3b3935; background: rgba
   box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.6), inset 0 0 0 5px rgba(120, 116, 107, 0.16), 0 2px 0 rgba(0, 0, 0, 0.35); }
 html body #stick .st-knob:not(#_a) { border: 2px solid #1c1c16; background: #3e3b37;
   box-shadow: inset 0 0 0 calc(var(--r, 50px) * 0.1) #4b4944, inset 0 0 0 calc(var(--r, 50px) * 0.12) rgba(0, 0, 0, 0.6), inset 0 0 0 calc(var(--r, 50px) * 0.45) #0a1214, 0 3px 4px rgba(0, 0, 0, 0.5); }
-html body #stick:not(.on) .st-base:not(#_a), html body #stick:not(.on) .st-knob:not(#_a) { opacity: 0.55; }
+/* (9.12.0, owner) the stick is hidden until the left thumb lands, and fades away after it lifts */
+html body #stick:not(.on) .st-base:not(#_a), html body #stick:not(.on) .st-knob:not(#_a) { opacity: 0; transition: opacity 0.45s ease-out; }
 html body #stick.sprint .st-base:not(#_a) { border-color: #d8ccaa; }
 /* (9.0.0, owner; reference The Wolf's joystick) the stick: a dark see-through disc in a ring of the talk plate's worn
    warm grey, four wide shallow bites at its diagonals, the ring following them round; the knob smaller and slimmer, a
@@ -2707,3 +2708,8 @@ html body #catalog.shopplace .sp-x:not(#_a)::before, html body #catalog.shopplac
 #catalog.shopplace .sp-tab.solo { flex: 0 0 auto; padding: 0 18px 2px; }
 /* (9.9.0) the bag's bin: Throw away, the kit's plain grey button (selling is a shop's) */
 html body #inventory .lk-acts button.bin:not(#_a) { color: #b4aa98; }
+/* (9.12.0, owner) an empty slot's engraved outline: the starter piece's own shape pressed into the plate, dark inside, a
+   lit lower lip and a shadowed upper one, faint; never a picture of the thing itself */
+#inventory .eq-slot.empty img.ghost { position: absolute; left: 12%; right: 12%; top: 16%; bottom: 26%; width: 76%; height: 58%; object-fit: contain; pointer-events: none;
+  filter: grayscale(1) brightness(0.2) contrast(1.3) drop-shadow(0 1.5px 0 rgba(214, 204, 186, 0.42)) drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.9)); opacity: 0.85; }
+

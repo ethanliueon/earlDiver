@@ -2107,3 +2107,17 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - Margaret's first talk said "The hut is off limits" while her shop is at its door: now "Trade at the hut's door all you
   like, but the inside is off limits."
 
+## 9.12.0 The agreed fixes (owner, the Q&A and FOR_OWNER answers)
+- The diver is "he" or "she" by the creator in every line about him or her ({he} {him} {his} in story.js, main.js
+  withPron); the Hunters and Dave called a woman diver "he".
+- No dates in the dialogue (Thursday, Tuesday, March, April, the spring, eleven days, nineteen years, six years, the 19
+  mm spanner): "tomorrow", "for ages", "a while back". Margaret's log is "worth more to me than this boat".
+- After Ossie Margaret learns what the diver is from what she saw ("I saw you go down after him. You didn't come up."
+  ... "Don't you ever do that again. Who'd pay me?"), replacing "You've died on my reef"; on the path where he followed
+  Ossie she answers "Attacked?"; the cage's window joke is "You've come a long way down to see an old woman."
+- The Old One's stone asks first for exotic and up. Nothing can overfill the locker: every "Locker full" toast is now a
+  flat card with one OK, given before anything is bought, opened or taken.
+- The joystick is hidden until the thumb lands. Empty bag slots show an engraved outline of a starter piece.
+- tools/tests/talkfit.cjs measures every story line on the real plate (the scratchpad's benches were lost with a
+  container); main is fast-forwarded every version (owner: he never uses it).
+

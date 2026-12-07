@@ -37,7 +37,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 - **You** (choose): "So we're even."
 
-**Margaret**: Not quite. That was the gear. You've had it eleven days, and there's interest on that.
+**Margaret**: Not quite. That was the gear. You've had it a good while now, and there's interest on that.
 
 **Margaret**: Call it another $1,000.
 
@@ -65,7 +65,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Margaret**: You don't stop, do you.
 
-**Margaret**: Fine. You see the near leg on the hut? It's been rotten since the spring, and the whole thing sits crooked on it.
+**Margaret**: Fine. You see the near leg on the hut? It's been rotten for ages, and the whole thing sits crooked on it.
 
 **Margaret**: There's a length of timber jammed in the kelp down the slope. I'll mark it for you.
 
@@ -97,7 +97,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 - **You** (choose): "Mouth to the current." / "..."
 
-**Margaret**: I'll know by Thursday if you're lying to me.
+**Margaret**: I'll know if you're lying to me. I always do.
 
 **Margaret**: All right. $500.
 
@@ -123,11 +123,13 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Margaret**: If you're after work, I've got some. It pays what it pays.
 
-**Margaret**: I've kept a log for nineteen years. Every dive I've made on this reef, how deep I went and what I saw.
+**Margaret**: I keep a log, and it's worth more to me than this boat.
+
+**Margaret**: Every dive I've made on this reef is in it, how deep I went and what I saw.
 
 **Margaret**: Ossie's got it.
 
-**Margaret**: He borrowed it in the spring to settle some argument about how deep the bank goes, and I haven't seen it since.
+**Margaret**: He borrowed it to settle some argument about how deep the bank goes, and I never got it back.
 
 **Margaret**: I'd like it back before he starts propping a door open with it.
 
@@ -141,13 +143,13 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 *When he takes it:*
 
-**Ossie**: If she's sent you about the mooring, I've paid the mooring! I paid it in March!
+**Ossie**: If she's sent you about the mooring, I've paid the mooring! I paid it ages ago!
 
 - **You** (choose): "She wants her log back."
 
 **Ossie**: Her log. Ah. Yes. Well, the thing is, I haven't quite finished with it.
 
-**Ossie**: Tell you what, though. My 19 mm spanner went over the side on Tuesday.
+**Ossie**: Tell you what, though. My good spanner went over the side.
 
 **Ossie**: It's caught on the anchor chain, right under us. I can see it from up here when the sun's right!
 
@@ -161,7 +163,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Ossie**: That's her! Look at that, not a mark on her.
 
-**Ossie**: Right. I'll bring the log over myself, on Thursday. You tell her that from me!
+**Ossie**: Right. I'll bring the log over myself, tomorrow. You tell her that from me!
 
 **Ossie**: I'd like to see the look on her face.
 
@@ -169,9 +171,9 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 *When he brings it back:*
 
-- **You** (choose): "He says Thursday."
+- **You** (choose): "He says tomorrow."
 
-**Margaret**: He's been saying Thursday since April.
+**Margaret**: He's been saying tomorrow for months.
 
 **Margaret**: We'll see, won't we.
 
@@ -179,7 +181,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 *When he takes it:*
 
-**Margaret**: He said Thursday. Thursday was two days ago.
+**Margaret**: He said tomorrow. That was days ago.
 
 **Margaret**: Go over there and get my log. And if he starts on about the mooring, just turn round and leave.
 
@@ -187,7 +189,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 *When he takes it:*
 
-**Ossie**: I know, I know. Thursday.
+**Ossie**: I know, I know. Tomorrow.
 
 **Ossie**: I was going to row it over, honestly I was. And then I thought, what do I even say to her? So I didn't.
 
@@ -201,13 +203,13 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Margaret**: Where's my log?
 
-- **You** (choose): "He went in after it. He didn't come up." / "Something was down there."
+- **You** (choose): "He went in after it. He didn't come up." / "There was a creature down there."
 
 **Margaret**: Ossie doesn't go in the water.
 
 - **You** (choose): "He went in."
 
-**Margaret**: He hasn't been in the water in six years. He wouldn't put his hand in to rinse a cup.
+**Margaret**: He hasn't been in the water for years. He wouldn't put his hand in to rinse a cup.
 
 **Margaret**: He heard something once, out past the bank. He came up and sold his gear that same week.
 
@@ -215,11 +217,15 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Margaret**: He never said, and I never asked. That was how we did things.
 
-**Margaret**: You've died on my reef, haven't you? More than once.
+**Margaret**: I've seen you go under out there and not come up. More than once.
 
-- **You** (choose): "*say nothing*" / "I woke up on the boat."
+**Margaret**: And every time, there you are on my deck the next morning.
 
-**Margaret**: Yes. You would have.
+- **You** (choose): "*say nothing*" / "I don't know how."
+
+**Margaret**: ...And here you are.
+
+**Margaret**: Don't you ever do that again. Who'd pay me?
 
 **Margaret**: There's a word for what you are. I'm not going to be the one who tells you it.
 
@@ -233,11 +239,11 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 - **You** (choose): "We were attacked. He died." / "Something came. I don't know what."
 
-**Margaret**: Ossie doesn't go in the water.
+**Margaret**: Attacked? Ossie doesn't go in the water.
 
 - **You** (choose): "He went in."
 
-**Margaret**: He hasn't been in the water in six years. He wouldn't put his hand in to rinse a cup.
+**Margaret**: He hasn't been in the water for years. He wouldn't put his hand in to rinse a cup.
 
 **Margaret**: He heard something once, out past the bank. He came up and sold his gear that same week.
 
@@ -245,11 +251,13 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Margaret**: He never said, and I never asked. That was how we did things.
 
-**Margaret**: You've died on my reef, haven't you? More than once.
+**Margaret**: I saw you go down after him. You didn't come up.
 
-- **You** (choose): "*say nothing*" / "I woke up on the boat."
+- **You** (choose): "*say nothing*" / "I don't know how."
 
-**Margaret**: Yes. You would have.
+**Margaret**: ...And here you are.
+
+**Margaret**: Don't you ever do that again. Who'd pay me?
 
 **Margaret**: There's a word for what you are. I'm not going to be the one who tells you it.
 
@@ -261,9 +269,9 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 *When he brings it back:*
 
-**Finn**: You're real? Oh, thank God! Say something, anything. I haven't had anybody to talk to in three weeks!
+**Finn**: You're real? Oh, thank God! Say something, anything. I haven't had anybody to talk to in weeks!
 
-- **You** (choose): "Three weeks?" / "..."
+- **You** (choose): "Weeks?" / "..."
 
 **Finn**: I'm Victor Kade's diver. I sit out here until he wants something fetched.
 
@@ -307,7 +315,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Victor Kade**: I'd like to give you some work, [name].
 
-**Victor Kade**: One of my divers went down the north slope last year, to 300 m. He never came back.
+**Victor Kade**: One of my divers went down the north slope a while back, to 300 m. He never came back.
 
 **Victor Kade**: His lamp's still burning down there. I can see it on the scope, and I'd very much like it fetched.
 
@@ -399,7 +407,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **June**: It hurts, every time. And I've got a mother who needs her dinner.
 
-**June**: I wanted to be somebody who could just get on with a Tuesday.
+**June**: I wanted to be somebody who could just get on with an ordinary day.
 
 **June**: Tell Finn thank you. And tell him to be careful round that man. He won't listen, but tell him anyway.
 
@@ -431,7 +439,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Victor Kade**: [name], good! I've another job, if you're willing. A little further down this time.
 
-**Victor Kade**: One of my divers went off the east face three years ago, at 700 m. She was carrying a recorder.
+**Victor Kade**: One of my divers went off the east face a few years ago, at 700 m. She was carrying a recorder.
 
 **Victor Kade**: I'd very much like to hear what's on it.
 
@@ -597,7 +605,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 - **You** (choose): "I counted thirty-one."
 
-**Pryce**: Thirty-one? There were sixty of them in the spring.
+**Pryce**: Thirty-one? There used to be sixty of them.
 
 **Pryce**: They know, you understand. They know somebody is taking them.
 
@@ -983,7 +991,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 - **You** (choose): "Come with me."
 
-**June**: I can't. I've got my mother, and I haven't been below 10 m in six years.
+**June**: I can't. I've got my mother, and I don't even remember the last time I went below 10 m.
 
 **June**: I'd be dead before the bottom. And I'd keep on being dead, all the way down.
 
@@ -1039,7 +1047,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 - **You** (choose): "Come with me."
 
-**June**: I can't. I've got my mother, and I haven't been below 10 m in six years.
+**June**: I can't. I've got my mother, and I don't even remember the last time I went below 10 m.
 
 **June**: I'd be dead before the bottom. And I'd keep on being dead, all the way down.
 
@@ -1065,9 +1073,9 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 ## ridgeLost
 
-**Sid (Hunter)**: He's down!
+**Sid (Hunter)**: {He}'s down!
 
-**Sid (Hunter)**: Leave him, they've gone. Dave'll want to hear about this.
+**Sid (Hunter)**: Leave {him}, they've gone. Dave'll want to hear about this.
 
 ## haulWon
 
@@ -1079,11 +1087,11 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 ## haulLost
 
-**Dave**: Where is he? Where's the new one?
+**Dave**: Where is {he}? Where's the new one?
 
-**Sid (Hunter)**: Under. They had him.
+**Sid (Hunter)**: Under. They had {him}.
 
-**Dave**: He'll turn up. His sort always does.
+**Dave**: {He}'ll turn up. {His} sort always does.
 
 ## mouthWon
 
@@ -1095,11 +1103,11 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 ## mouthLost
 
-**Ansel (Academy)**: He went down with her. Should we go after him?
+**Ansel (Academy)**: {He} went down with her. Should we go after {him}?
 
 **Sid (Hunter)**: No. Count your own.
 
-**Dave**: He'll be knocking on my door by morning. You watch.
+**Dave**: {He}'ll be knocking on my door by morning. You watch.
 
 ## ossieDrop
 
@@ -1115,7 +1123,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 - **You** (choose): "It's the squid's feed."
 
-**Dave**: It's the squid's feed, he says! Listen. I'm Dave, these are my lads, and we're the Hunters.
+**Dave**: It's the squid's feed, {he} says! Listen. I'm Dave, these are my lads, and we're the Hunters.
 
 **Dave**: You'll have heard of us, and none of it good.
 
@@ -1275,7 +1283,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Victor Kade**: Margaret. You know why we're here. And you know I'd much rather not be.
 
-**Margaret**: Victor Kade. Either you've got taller or that window's got lower.
+**Margaret**: Victor Kade. You've come a long way down to see an old woman.
 
 **Victor Kade**: One word. Ellis opens the door, and you're home by dark.
 

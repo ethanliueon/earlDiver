@@ -7,6 +7,13 @@ important thing." The 8.3 rules (one clipped statement a plate, a turn in a line
 rationed per scene, no neat closing lines) made everybody sound like a telegram; they are gone. The old wording is in
 docs/HISTORY.md (8.3.2, 8.3.6).
 
+## 0. Clarity first (owner, 9.12)
+- Write every line from what the player can see and already knows, then reread it as somebody who knows nothing else:
+  "a huge creature hidden in the dark", never "something huge in the rock".
+- No dates, days of the week or months, and no oddly exact figures ("six years", "a 19 mm spanner"): "a long time",
+  "tomorrow", "I don't even remember the last time".
+- The diver is "{he}", "{him}", "{his}" in a line (and {He}...): the game fills in the creator's choice.
+
 ## 1. Coherence first
 - Every line follows from the one before it. Somebody answers what was just said, or says why they changed the subject.
   A player who reads only the talk, never the Log, must know who this is, what they want, why, and where to go.

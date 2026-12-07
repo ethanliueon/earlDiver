@@ -300,7 +300,7 @@ const ui = new UI({
     if (!its.length) return false;
     const total = its.reduce((a, it) => a + it.price, 0);
     if (!guardBuy.ok && needsConfirm(total)) return guardBuy(total, () => ui.h.onCheckout(keys));
-    if (lockerFree(P) < its.length) { hud.toast('Locker full', 'warn'); return false; }
+    if (lockerFree(P) < its.length) { noRoom(); return false; }
     if (!spend(P, total)) return false;
     for (const it of its) { const q = giveItem(P, it.id); if (q) q.paid = true; if (P.wish === it.id) P.wish = null; }
     questEvent(P, 'bought'); // (4.3.0) the Log's 'buy' step counts a real purchase, nothing else
@@ -342,7 +342,7 @@ const ui = new UI({
     const P = profile; if (!P || !isTestStore()) return;
     if (act === 'pearls') { P.pearls = (P.pearls || 0) + (+arg); saveProfile(P); hud.toast(`+${arg} pearls (test)`); return; }
     if (act === 'cash') { const n = +arg; P.cash = Math.round((P.cash + n) * 100) / 100; P.lifetime = Math.round((P.lifetime + n) * 100) / 100; hud.toast(`+${money(n)} (test)`); }
-    else if (act === 'chest') { const q = giveItem(P, 'chest_' + arg); if (q) ui.showGains([{ kind: 'item', id: 'chest_' + arg, how: 'Test' }]); else hud.toast('Locker full', 'warn'); }
+    else if (act === 'chest') { const q = giveItem(P, 'chest_' + arg); if (q) ui.showGains([{ kind: 'item', id: 'chest_' + arg, how: 'Test' }]); else noRoom(); }
     else if (act === 'abil' && arg === 'full') { /* (7.6.83, owner) every skill, each with every charge it can hold, every cooldown ready */ let n = 0; for (const id of ALL_ABILITIES) if (ITEMS[id] && !ownsItem(P, id)) { kitOf(P).items.push(mkItem(id)); n++; } /* past the locker's 60 on purpose: the test wants every one */
       for (const q of P.kit.items) { const A = abilityOf(q.id); if (A) { q.load = maxLoad(A); q.loadAt = Date.now(); } } P.abilReadyAt = P.abilReadyAt2 = P.abilReadyAt3 = 0; saveProfile(P); hud.toast(`Every skill, charges full (${n} new, test)`); }
     else if (act === 'depth2') { /* (7.9.5, owner) straight to the second sea's gate: the coconut island, the log signed, the best legendary of every kind on, every skill with full charges, three on */
@@ -360,7 +360,7 @@ const ui = new UI({
       hud.toast('Coconut island: log signed, legendary kit (test)'); }
     else if (act === 'deep') { /* (7.18.14, owner) the test's own way down: tutorial finished, the best sub, him aboard at this depth, lamps on */ if (g.mode !== 'play') { hud.toast('Start a dive first', 'warn'); return; } const r = stageAt(+arg, { sub: true }); if (renderer.cam) { renderer.cam.x = g.earl.x; renderer.cam.y = g.earl.y; } hud.toast(`${arg} m in the best sub (test)`); void r; }
     else if (act === 'abil') { if (arg === 'ready') { P.abilReadyAt = 0; hud.toast('Ability ready (test)'); } else { let n = 0; for (const id of ALL_ABILITIES) if (ITEMS[id] && !ownsItem(P, id) && giveItem(P, id)) n++; hud.toast(`${n} abilities into the locker (test)`); } }
-    else if (act === 'item' && ITEMS[arg]) { const q = giveItem(P, arg); if (q) ui.showGains([{ kind: 'item', id: arg, how: 'Test' }]); else hud.toast('Locker full', 'warn'); }
+    else if (act === 'item' && ITEMS[arg]) { const q = giveItem(P, arg); if (q) ui.showGains([{ kind: 'item', id: arg, how: 'Test' }]); else noRoom(); }
     else if (act === 'reset') {
       if (arg === 'lessons') { P.lessonTrawl = P.lessonChamber = P.lessonAir = undefined; hud.toast('Lessons reset (test)'); }
       else if (arg === 'tutorial') { P.tut = undefined; const S = questsOf(P); S.main = 0; S.mainProg = 0; S.seen = {}; hud.toast('Tutorial reset: start a new dive (test)'); }
@@ -470,7 +470,7 @@ const ui = new UI({
   getProfile: () => profile,
   onSaveProfile: () => saveProfile(profile),
   atSurface: () => atSurface(), // (7.6.3)
-  giveItem: (id) => { if (lockerFree(profile) < 1) { hud.toast('Locker full', 'warn'); return null; } const q = giveItem(profile, id); if (q) saveProfile(profile); return q; }, // (7.6.2) a scroll from the shelf
+  giveItem: (id) => { if (lockerFree(profile) < 1) { noRoom(); return null; } const q = giveItem(profile, id); if (q) saveProfile(profile); return q; }, // (7.6.2) a scroll from the shelf
   canChangeGear: () => !!(g && g.mode === 'play' && !g.kill), // (6.0.0) gear changes anywhere (it changes what he can do, never what he has); never in its jaws
   // (5.6.9) the belt: on (from the locker, as many as fit) or off (all of it into the locker)
   onBelt: (k, on) => { const P = profile; if (!P || !g) return; P.spare = P.spare || {};
@@ -641,11 +641,11 @@ function costOf(kind) {
 function claimGift() {
   const P = profile; if (!P) return false; const st = calState(P); if (!st.ready) return false;
   const r = calWeek(P)[st.day], gains = []; // (7.4.12) the gift and its pearls shown together
-  if (r.k === 'chest') { if (lockerFree(P) <= 0) { hud.toast('Locker full', 'warn'); return false; } giveItem(P, 'chest_' + r.v); gains.push({ kind: 'item', id: 'chest_' + r.v }); }
+  if (r.k === 'chest') { if (lockerFree(P) <= 0) { noRoom(); return false; } giveItem(P, 'chest_' + r.v); gains.push({ kind: 'item', id: 'chest_' + r.v }); }
   else if (r.k === 'cash') { P.cash = Math.round(((P.cash || 0) + r.v) * 100) / 100; gains.push({ kind: 'cash', n: r.v }); } // (6.5.0) a gift's cash floats like the rest
   else if (r.k === 'glow') { P.spare = P.spare || {}; const gk = r.adv ? 'glowAdv' : 'necklace'; P.spare[gk] = (P.spare[gk] || 0) + r.v; gains.push({ kind: 'supply', id: gk, n: r.v }); }
   else if (r.k === 'trap') { convertOldTraps(P); if ((P.traps[r.v] || 0) >= TRAPS[r.v].max) { P.cash += TRAPS[r.v].price; hud.toast(`${TRAPS[r.v].name} already owned: ${money(TRAPS[r.v].price, false)} instead`, 'note'); } else { P.traps[r.v] = (P.traps[r.v] || 0) + 1; gains.push({ kind: 'trap', id: r.v }); } } // (6.5.1) the first week's fish trap; (7.3.0) one of each: its price if he has it
-  else if (r.k === 'coin') { if (lockerFree(P) <= 0 && (P.gold || 0) % 10 === 0) { hud.toast('Locker full', 'warn'); return false; } P.gold = (P.gold || 0) + r.v; gains.push({ kind: 'coin', n: r.v }); }
+  else if (r.k === 'coin') { if (lockerFree(P) <= 0 && (P.gold || 0) % 10 === 0) { noRoom(); return false; } P.gold = (P.gold || 0) + r.v; gains.push({ kind: 'coin', n: r.v }); }
   { const n = giftPearls(st.day); P.pearls = (P.pearls || 0) + n; gains.push({ kind: 'pearl', n }); ui.showGains(gains, true); } // (7.4.12, owner) the day's pearls
   calClaimed(P); saveProfile(P); audio.ready && audio.sale(); return true;
 }
@@ -706,12 +706,17 @@ function depthPearls() {
 // (7.4.14) a pet he owns out with him: its size and its glow come from petshop.js (pets.js updatePet)
 function petOut(id) { const P = profile; P.pet = { id, since: Date.now() }; P.petStay = false; g.petStayAt = null; if (g.petC) { const F = g.fauna; if (F && F.list.includes(g.petC)) F.list.splice(F.list.indexOf(g.petC), 1); g.petC = null; } saveProfile(P); say(`${SPECIES_BY_ID[id].name} will follow you`, 'pet'); }
 function openPetFeed() { const P = profile; if (!P || !P.pet) return false; return petFeedOpen({ g, P, ui, hud, audio, save: () => saveProfile(P), onGrow: () => { if (g.petC) { const F = g.fauna; if (F.list.includes(g.petC)) F.list.splice(F.list.indexOf(g.petC), 1); g.petC = null; } } }); }
-function oldBuy(what) { // (6.1.1) paid in gold coins only; the thing is replaced at once by another
+// (9.12.0, owner: "nothing in this game should allow you to have more items than possible in the locker"; VFO's flat OK)
+// buying, opening or taking is refused before the locker could overflow: one card, one OK, never a passing toast
+function noRoom(need = 1) { ui.confirm('No room in the locker', need > 1 ? `Make room for ${need} things first.` : 'Make room first.', 'OK', '', () => {}); }
+function oldBuy(what, sure = false) { // (6.1.1) paid in gold coins only; the thing is replaced at once by another
   const P = profile, st = oldStock(P), it = st.items[+what.slice(5)];
   if (!it || it.sold) return false;
   if ((P.gold || 0) < it.cost) { hud.toast(`${it.cost} old coins needed`, 'warn'); return false; }
+  { const D = ITEMS[it.id], R = D && RARITY[D.rarity]; /* (9.12.0, owner) the stone asks first for exotic and up, as the shops do */
+    if (!sure && R && R.k >= 3) { ui.confirm(`Take ${D.name}?`, `${rarKind(R.name, D.kind)} · ${it.cost} old coins`, `Take, ${it.cost} coins`, 'Leave it', () => oldBuy(what, true)); return false; } }
+  if (lockerFree(P) <= 0) { noRoom(); return false; }
   P.gold -= it.cost; // the coins' own stacks free their room first
-  if (lockerFree(P) <= 0) { P.gold += it.cost; hud.toast('Locker full', 'warn'); return false; }
   giveRolled(P, it); it.sold = true; oldStock(P); saveProfile(P); audio.ready && audio.sale();
   ui.showGains([{ kind: 'item', id: it.id, how: 'From the old one' }]); // (6.1.9) in her shop the dimmed thing and its hourglass say it
   return true;
@@ -1088,7 +1093,7 @@ function buy(kind) {
   if (kind.startsWith('chest:')) {
     // (6.4.0) a chest bought: into the locker as a thing of its own, to be opened from the bag
     const key = kind.slice(6), C = CHESTS[key];
-    if (C && lockerFree(P) <= 0) hud.toast('Locker full', 'warn');
+    if (C && lockerFree(P) <= 0) noRoom();
     else if (C && spend(P, C.price)) { const q = giveItem(P, 'chest_' + key); if (q) { q.paid = true; ok = true; questEvent(P, 'bought'); saveProfile(P); audio.ready && audio.sale(); ui.showGains([{ kind: 'item', id: 'chest_' + key, how: 'Bought' }]); } }
     return ok;
   }
@@ -1096,7 +1101,7 @@ function buy(kind) {
     // (6.4.0) a chest opened from the bag: only with room for all it can give (its own space comes free)
     const u = kind.slice(5), K = kitOf(P), q = K.items.find((x) => x.u === u), it = q && ITEMS[q.id], C = it && CHESTS[it.chestKey];
     if (!C) return false;
-    if (lockerFree(P) < C.n) { hud.toast(`Locker full: needs ${C.n + 1} spaces`, 'warn'); return false; } // (6.5.8) room for every find and a coin (the chest's own space comes free)
+    if (lockerFree(P) < C.n) { noRoom(C.n); return false; } // (6.5.8) room for every find and a coin (the chest's own space comes free)
     K.items = K.items.filter((x) => x.u !== u);
     const roll = rollChestAll(it.chestKey), finds = [];
     for (const def of roll.items) { const g2 = giveItem(P, def.id); if (g2) finds.push({ q: g2, def }); }
@@ -1107,7 +1112,7 @@ function buy(kind) {
   if (kind.startsWith('item:')) {
     // (2.8.0) bought: into the locker, put on by hand in the inventory (B). Not if the locker is full.
     const it = ITEMS[kind.slice(5)];
-    if (it && lockerFree(P) <= 0) hud.toast('Locker full', 'warn');
+    if (it && lockerFree(P) <= 0) noRoom();
     else if (it && spend(P, it.price)) {
       const q = giveItem(P, it.id); if (q) q.paid = true; ok = true; questEvent(P, 'bought'); // (4.3.0)
       ui.showGains([{ kind: 'item', id: it.id, how: 'Bought' }]); tipEquip();
@@ -1137,7 +1142,7 @@ function buy(kind) {
     if (r !== 'ok') return false; ok = true;
   } else if (kind.startsWith('off:')) {
     const r = takeOff(P, kind.slice(4)); // (3.0.31) back into the locker (a starter goes back on for the five that need one)
-    if (r === 'full') hud.toast('Locker full', 'warn');
+    if (r === 'full') noRoom();
     else if (r) { applyKit(e, P); ok = true; }
   } else if (kind.startsWith('on:')) {
     // (2.8.0) on:<uid> puts on a thing from the locker
@@ -2613,7 +2618,11 @@ function useAbility() {
 // person: it plays what they have for him (a job to take, or a job to hand back) and says whether it played anything.
 const PORTRAIT = { sid: 'hunter', ansel: 'student', margaret: 'margaret', kade: 'kade', ellis: 'ellis', june: 'june', finn: 'tomas', pryce: 'pryce', listener: 'keeper', ossie: 'ossie', crab: 'crab', parker: 'parker' /* (8.9.0) */ } /* (8.9.2) ellis_b, june_b and pryce_b are copies of the first face until the owner's pictures come (docs/CAST_PROMPTS.md) */; /* (8.3.1) the rougher cast (tools/finish_people.py); Ossie and the crab have theirs now */
 function storyNow() { const P = profile; if (!P || g.mode !== 'play') return null; const S = questsOf(P), m = QUEST_MAIN[S.main]; return m && STORY_IDS.has(m.id) ? { P, S, m, story: storyOf(P) } : null; }
-const withName = (t) => { const n = (profile && profile.name) || ''; return n ? t.replace(/\[name\]/g, n) : t.replace(/\[name\]\. /g, '').replace(/, \[name\]([,.?])/g, '$1').replace(/\[name\]\? /g, '').replace(/\[name\], /g, '').replace(/\[name\]/g, 'diver'); };
+// (9.12.0, owner: a woman diver was called "he") {he} {him} {his} and their capitals take the creator's choice
+const PRON = { m: { he: 'he', him: 'him', his: 'his' }, f: { he: 'she', him: 'her', his: 'her' } };
+const withPron = (t) => { const P = PRON[(profile && profile.look && profile.look.sex) === 'f' ? 'f' : 'm'];
+  return t.replace(/\{(he|him|his|He|Him|His)\}/g, (_, w) => { const v = P[w.toLowerCase()]; return w[0] === w[0].toUpperCase() ? v[0].toUpperCase() + v.slice(1) : v; }); };
+const withName = (t0) => { const t = withPron(t0); const n = (profile && profile.name) || ''; return n ? t.replace(/\[name\]/g, n) : t.replace(/\[name\]\. /g, '').replace(/, \[name\]([,.?])/g, '$1').replace(/\[name\]\? /g, '').replace(/\[name\], /g, '').replace(/\[name\]/g, 'diver'); };
 // a talk: its beats played on the plate. Lines by one person are boxes turned with Continue; the diver's replies are the
 // plate's own buttons (one or two); a reply that matters is remembered on the story
 function converse(beats, done) {
