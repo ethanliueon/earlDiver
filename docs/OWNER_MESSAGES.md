@@ -4472,3 +4472,6 @@ Okay, so obviously the final version of the game will be on a second wrapper. I'
 
 **(after the wrapper answer)**  
 Should we do this step, like putting it onto WebGL for Fable when it resets tomorrow, or do you think you're able to do it?
+
+**(after the offer to write the plan first)**  
+Good idea. The conversation is very long. Write the full plan in the repository and everything, including all the images and assets that I provided and everything. I'm pretty sure you already did. But yeah, when you're ready, go ahead with everything. Not everything. Go ahead with the wrapping, making the lighting, on the GPU.

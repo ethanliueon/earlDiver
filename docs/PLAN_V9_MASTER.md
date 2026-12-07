@@ -269,3 +269,10 @@ small parts (Part 3e-f); the tunnel (part 2). Waiting on the owner: see docs/NEX
 - (7 December) **Sunken Sand is the name of the temple** sunk in the water (not an area); its design is high-effort
   work of Claude's (modelled, lit, baked). The old man near Kade: the owner asks for the "wise old man" of his cast
   sheet, who is already the old Listener (listener.png, assets/people/keeper.png).
+
+## Part 10. The light on the graphics chip and the app wrapper (7 December 2026)
+The owner chose to move the light onto the graphics chip and set up the app wrapper before the rest of Pass B
+("Go ahead with the wrapping, making the lighting, on the GPU"). The whole plan, with its design, steps, comparisons and
+what done means: docs/PLAN_GPU_LIGHT.md. Pass B continues after it (Sunken Sand, the tunnel chain, the kit on every
+screen, the sky and mythical mock-ups, the hieroglyph repaint). Done in Pass B so far: June at the yard (9.13.5), the
+Old One in its rock (9.13.6). Since then: the radar's rim toned down (9.13.7), the light map at half size (9.13.8).
