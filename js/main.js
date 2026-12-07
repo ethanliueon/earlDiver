@@ -46,6 +46,7 @@ import { giveRolled, wornInst, putOn2, equipScroll, slotKey, bagSlotOf, fixMythS
 SLOT_HOOK.trade = (m, n) => { if (!g) return; const a = m === 1 ? 'abil' : 'abil' + m, b = 'abil' + n; [g[a], g[b]] = [g[b] || null, g[a] || null]; if (!g.abil) g.abil = { activeT: 0, maxT: 0, def: null, charges: null, fx: 0 }; };
 import { abilityOf, abilityState, whyNot, ALL_ABILITIES, cooldownLeft, minLeft, MIN_CD, skipCost, fmtLeft, MYTH, ECHO, echoHears, NEXT_TIER, maxLoad, chargePrice, growCharges, withSlot, slotNow } from './abilities.js';
 import { CAST_T, castSigns } from './skillcast.js'; // (9.13.1)
+import { dangerTick, isLit } from './deepdanger.js'; // (9.13.2)
 import { startLegendFx } from './legendfx.js';
 import { SKILLS, RARITY, skillCol } from './item_data.js';
 import { pictureOf, hourglassURL } from './catalog.js';
@@ -3419,6 +3420,11 @@ function update(dt) {
     // (7.9.13, owner) health: bleeding, the stun, recovery after 30 s unhurt, full on deck (health.js); how badly hurt (0-4)
     // is read from it for the effects written against the old injury points (slower, hungrier for air, the blood trail)
     touchHazards(); // (7.9.15)
+    { const sw = suitOf(profile); /* (9.13.2, owner) the deep's dangers: cold, the small things in the dark, the voices (js/deepdanger.js) */
+      dangerTick(g, dt, { lit: isLit(g), warm: !!sw.warm, warmK: e.warmK, quiet: g.mode !== 'play' || !!g.aboard || !!g.kill || !!g.storyScene || !!g.fight || !!g.prisoner || !!g.frozen || !!g.lesson || !!(profile && profile.tut === 'on') || document.body.classList.contains('talking') || g.rebirthT > 0,
+        maxHp: () => (g.health ? g.health.max : 100), hurt: (sp, hp, pois) => hurt(1, sp, sp.id, pois ? { hp, pois } : { hp }), coldDeath: () => { g.lastHurtBy = { id: 'cold', name: 'the cold' }; },
+        nickSub: (f) => { const sub = g.sub; if (g.subGuardT > 0) return; g.subHit = true; sub.hull = Math.max(0, sub.hull - f); g.fx.shake = Math.max(g.fx.shake, 1 + f * 20); },
+        say: (t) => say(t, 'earl') }); }
     { const v = e.impactV || 0; e.impactV = 0; if (v > 2 && (e.boostNow || 1) > 1.2 && !e.inSub && !g.aboard && !(profile && profile.tut === 'on')) hurt(1, { id: 'rock', name: 'rock' }, 'rock', { hp: Math.round(Math.min(30, 5 + (v - 2) * 4)) }); } // (7.9.15, owner) slamming into rock under a boost (a sprint, a dash, a speed skill): 5-30 by how fast; ordinary swimming, whatever the fins, never hurts
     g.lvl = (profile && profile.level) || 1; g.xpF = g.lvl >= MAX_LEVEL ? 1 : Math.min(1, ((profile && profile.xp) || 0) / xpNeed(g.lvl)); // (7.9.14) how far to the next level
     { const wasBleed = g.health && g.health.bleedT > 0, H = tickHealth(g, dt, maxHealth(profile, suitOf(profile)) * (g.hpMul || 1), !!g.aboard); if (g.hpPending) { H.hp = Math.min(H.max, H.hp + H.max * g.hpPending); g.hpPending = 0; } /* (7.11.4) a skill's health back at once */

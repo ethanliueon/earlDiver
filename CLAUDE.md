@@ -360,6 +360,16 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   Armour 1,030; it was "Skin of the Old One", too long for a slot, 9.7.0 owner); within a band, a skin least and a hardsuit most, a bite adds, better air gives less. Damage was
   not re-tuned to it (a mid-game diver is two to three times harder to kill than before 7.35.0: ask the owner before
   changing). Medicine from the bag (bandage, field kit, surgeon's case), each with a cooldown and carry limit.
+- **The deep fights back in the dark too** (9.13.2, owner; js/deepdanger.js; the lamp cuts both ways): **cold**, below
+  200 m in a suit without `warm`, takes 0.25 % of his health a second at 200 m to 0.9 % at 1,000 m (less with warmth),
+  shown as frost on the health bar (hud_plate.js statusFx), besides the air it already cost; **the small things in the
+  dark**: below 250 m, after 20 s with no light near (lamp, sub lights, a glow stick within 10 m, a skill's light, a
+  Heart, glowing gear), a nick every 5-10 s, sometimes a swarm of 3-4 a second apart: 1-3 % of his health or of the
+  hull; never drawn, only dark slivers passing; **the voices**: below 3,000 m (sub country), after 12 s unlit, words
+  written dim in the dark coming closer over 10 s; light, and a faint black serpent's shadow slides away along the
+  beam; none, and it strikes: 200 and a poison of 50/s for 10 s, or 12 % of the hull and the sub dragged down for 5 s.
+  Then 2-4 minutes' quiet. None of it in the story's scenes, a talk, the tutorial or aboard. Earl says nothing about it.
+  A dark shape drawn after the beam's haze needs normal blending set (the haze leaves the canvas adding light).
 - **The radar is 500 m** (7.35.0); the thing's red dot always shows on it.
 
 ### Skills (abilities.js, docs/PLAN_SKILLS.md)

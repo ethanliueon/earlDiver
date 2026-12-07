@@ -2219,3 +2219,11 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   of the tier's colour with a bright core, and the row is centred as a whole (two mythical signs sat lopsided).
 - Rebirth shows the ankh (life) and the scarab (coming into being) in the black of the wake (owner: "maybe the
   rebirth will also show heiroglyphs").
+
+## 9.13.2 The deep's dangers
+- Cold, the small things in the dark and the abyssal voices (owner's answers to FOR_OWNER Q8; js/deepdanger.js). The
+  owner's 700 for the voices is flat, as he chose ("flat 700 good"), though a diver has 200-1,500 health.
+- The voices strike the sub in practice: no suit goes below about 1,300 m.
+- A first "So cold." beside him broke "Earl never speaks"; the cold shows only as frost on the health bar.
+- The serpent's shadow took three tries: drawn on the dark side it was never seen; then in additive blending it added
+  nothing; then a solid black ribbon read as drawn. Now it is faint, its outline uneven, sliding away along the beam.

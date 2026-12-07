@@ -2,6 +2,7 @@
 // Light model: the scene is drawn in "true" colour, then multiplied by a lightmap
 // (ambient that fades with depth and loses red, plus lamps and bioluminescence),
 // then additive glows are layered on top.
+import { drawDark } from './deepdanger.js'; // (9.13.2)
 import { eyePicture } from './hud.js';
 import { bioPattern, bioLevels, bioStartle, startleAt } from './biolight.js'; // (7.9.18)
 import { drawOrigins } from './origins.js'; // (8.2.0)
@@ -5018,6 +5019,7 @@ export class Renderer {
         motes(bx, by, bA, 17 * ppm, 0.3, beamCol, 0.6 * haze * lp * vis); glare(bx, by, beamCol, (0.35 + (1 - vis) * 0.5) * lp, 0.3); }
       if (this.netLamp && g.subNet) { const [nx, ny, na, nl] = this.netLamp; coneHaze(nx, ny, na, nl, 0.4, beamCol, 0.06 * haze * lp); motes(nx, ny, na, nl, 0.42, beamCol, 0.6 * haze * lp); glare(nx, ny, beamCol, 0.45 * lp); }
     }
+    drawDark(ctx, g, S, Sy, ppm); // (9.13.2) the deep's unseen things: darts, the serpent's shadow, the voices' words
     for (const lt of g.world.lanterns) {
       const x = S(lt.x), y = Sy(lt.y);
       if (x < -200 || x > this.W + 200 || y < -200 || y > this.H + 200) continue;

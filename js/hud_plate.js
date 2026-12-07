@@ -186,6 +186,14 @@ function statusFx(ctx, g, H, x0, y0, x1, y1, f, u) {
     const grow = Math.min(1, ph / 0.55), fall = Math.max(0, (ph - 0.55) / 0.45), dy = y1 + fall * fall * 7 * u, rr = (0.7 + 0.8 * grow) * u, a = 0.85 * (1 - fall);
     ctx.fillStyle = `rgba(96,16,12,${a.toFixed(3)})`; ctx.beginPath(); ctx.moveTo(dx, dy - rr * (1.6 + fall * 1.5)); ctx.quadraticCurveTo(dx + rr, dy - rr * 0.2, dx, dy + rr); ctx.quadraticCurveTo(dx - rr, dy - rr * 0.2, dx, dy - rr * (1.6 + fall * 1.5)); ctx.fill(); }
   if (H.stunT > 0) { const bx = x0 + ((t * 0.5) % 1.4 - 0.2) * w; const gr = ctx.createLinearGradient(bx - w * 0.15, 0, bx + w * 0.15, 0); gr.addColorStop(0, 'rgba(20,20,18,0)'); gr.addColorStop(0.5, 'rgba(20,20,18,0.35)'); gr.addColorStop(1, 'rgba(20,20,18,0)'); ctx.fillStyle = gr; ctx.fillRect(x0, y0, fw, h); } // a dull band crossing it
+  // (9.13.2, owner: hypothermia) cold: the fill frosts over from both ends, a pale grey-blue bloom and fine rime
+  // needles growing across it, more the deeper and colder (g.dark.cold 0-1), slow and still
+  if (g.dark && g.dark.cold > 0) { const ck = 0.35 + 0.65 * g.dark.cold; ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, fw, h); ctx.clip();
+    for (const side of [0, 1]) { const ex = side ? x0 + fw : x0, gr = ctx.createLinearGradient(ex, 0, ex + (side ? -1 : 1) * w * 0.35 * ck, 0); gr.addColorStop(0, `rgba(196,210,220,${(0.45 * ck).toFixed(3)})`); gr.addColorStop(1, 'rgba(196,210,220,0)'); ctx.fillStyle = gr; ctx.fillRect(x0, y0, fw, h); }
+    ctx.strokeStyle = `rgba(226,234,240,${(0.6 * ck).toFixed(3)})`; ctx.lineWidth = Math.max(0.5, 0.35 * u); ctx.lineCap = 'round';
+    for (let i = 0; i < 14; i++) { const side = i % 2, reach = w * 0.32 * ck * (0.4 + 0.6 * hash(i + 40)), nx = side ? x0 + fw - hash(i + 41) * reach : x0 + hash(i + 41) * reach, ny = y0 + h * hash(i + 42), L = (1.2 + 2 * hash(i + 43)) * u * ck, an = hash(i + 44) * Math.PI;
+      ctx.beginPath(); ctx.moveTo(nx - Math.cos(an) * L, ny - Math.sin(an) * L); ctx.lineTo(nx + Math.cos(an) * L, ny + Math.sin(an) * L); ctx.stroke(); }
+    ctx.restore(); }
   if (g.dragged) { ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, fw, h); ctx.clip(); ctx.strokeStyle = 'rgba(16,12,10,0.4)'; ctx.lineWidth = Math.max(1, 0.7 * u);
     for (let i = 0; i < 7; i++) { const sx = x0 + (((hash(i) - t * 0.18) % 1) + 1) % 1 * w, len = (4 + hash(i + 3) * 6) * u; ctx.beginPath(); ctx.moveTo(sx, y0 + h * (0.3 + 0.4 * hash(i + 7))); ctx.lineTo(sx + len, y0 + h * (0.3 + 0.4 * hash(i + 7))); ctx.stroke(); } ctx.restore(); } // streaks pulled along it
   ctx.restore();
