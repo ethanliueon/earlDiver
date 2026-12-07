@@ -2625,17 +2625,29 @@ const withPron = (t) => { const P = PRON[(profile && profile.look && profile.loo
 const withName = (t0) => { const t = withPron(t0); const n = (profile && profile.name) || ''; return n ? t.replace(/\[name\]/g, n) : t.replace(/\[name\]\. /g, '').replace(/, \[name\]([,.?])/g, '$1').replace(/\[name\]\? /g, '').replace(/\[name\], /g, '').replace(/\[name\]/g, 'diver'); };
 // a talk: its beats played on the plate. Lines by one person are boxes turned with Continue; the diver's replies are the
 // plate's own buttons (one or two); a reply that matters is remembered on the story
+// (9.12.2, owner) moments in the world inside a talk. 'watcher': the view pulls back from Margaret's door in time to see a
+// small sub slipping away from behind her hut (somebody saw her show the cloth). Returns how long the talk waits
+function storyBeat(name) {
+  if (name === 'watcher' && g.world) { const H = placer(g.world, 'hut'); if (!H) return 0;
+    g.watcher = { x: H.x + 4, y: H.y - 3.4, t0: g.time }; g.camPan = { x: H.x + 7, y: H.y - 3.5, wide: 1.45 };
+    setTimeout(() => { g.camPan = null; }, 4600); setTimeout(() => { g.watcher = null; }, 7500); return 4200; }
+  return 0;
+}
 function converse(beats, done) {
   const story = storyOf(profile), B = (beats || []).slice(); let i = 0;
   const next = () => {
     if (i >= B.length) { done && done(); return; }
+    if (B[i][0] === 'E') { const ms = storyBeat(B[i][1]); i++; setTimeout(next, ms || 0); return; } /* (9.12.2) a moment in the world between plates */
     let who = null, lines = [];
     // (9.12.1) 'N' narration, 'T' the diver's thought, 'G' the Old One in hieroglyphs: ['G', what he understands, the signs]
     const faceOf = (bt) => (bt[0] === 'G' ? '' : bt[2] || ''); const glyphs = [];
-    let face = ''; while (i < B.length && B[i][0] !== 'y' && B[i][0] !== 'y!' && (who === null || (B[i][0] === who && faceOf(B[i]) === face))) { who = B[i][0]; face = faceOf(B[i]); lines.push(withName(B[i][1])); glyphs.push(B[i][0] === 'G' ? B[i][2] || '' : ''); i++; } /* (8.3.3) a change of face starts a new plate */
-    if (who === null) { who = (B.slice(i + 1).find((b) => b[0] !== 'y' && b[0] !== 'y!') || [])[0] || 'y'; lines = ['...']; }
+    let face = ''; while (i < B.length && B[i][0] !== 'y' && B[i][0] !== 'y!' && B[i][0] !== 'y?' && B[i][0] !== 'E' && (who === null || (B[i][0] === who && faceOf(B[i]) === face))) { who = B[i][0]; face = faceOf(B[i]); lines.push(withName(B[i][1])); glyphs.push(B[i][0] === 'G' ? B[i][2] || '' : ''); i++; } /* (8.3.3) a change of face starts a new plate */
+    if (who === null) { who = (B.slice(i + 1).find((b) => b[0] !== 'y' && b[0] !== 'y!' && b[0] !== 'y?' && b[0] !== 'E') || [])[0] || 'y'; lines = ['...']; }
     let acts = [['Go on', next]];
-    if (i < B.length && (B[i][0] === 'y' || B[i][0] === 'y!')) { const r = B[i]; i++; acts = r[0] === 'y' ? r.slice(1, 4).map((t) => [withName(t), next]) : r.slice(1, 4).map(([t, flag, v, red]) => [withName(t), () => { story[flag] = v; next(); }, red === 'red']); } /* (8.3.3) up to three replies; one that cannot be taken back is marked red */
+    // (9.12.2, owner: "pointless options... makes the player feel like they have choices") 'y?': the second reply
+    // leaves; the talk ends there, unfinished, and plays again from the start on the next visit
+    if (i < B.length && B[i][0] === 'y?') { const r = B[i]; i++; acts = [[withName(r[1]), next], [withName(r[2]), () => { g.talkWho = null; }]]; }
+    else if (i < B.length && (B[i][0] === 'y' || B[i][0] === 'y!')) { const r = B[i]; i++; acts = r[0] === 'y' ? r.slice(1, 4).map((t) => [withName(t), next]) : r.slice(1, 4).map(([t, flag, v, red]) => [withName(t), () => { story[flag] = v; next(); }, red === 'red']); } /* (8.3.3) up to three replies; one that cannot be taken back is marked red */
     else if (i >= B.length) acts = [['Go on', next]];
     const kind = who === 'N' ? 'narrate' : who === 'T' ? 'think' : who === 'G' ? 'glyph' : null;
     const id = who === 'G' ? 'oldone' : who === 'N' || who === 'T' ? 'y' : WHO[who] || who, W = who === 'T' ? { name: (profile && profile.name) || 'You' } : who === 'N' ? { name: '' } : PEOPLE[id] || { name: '' };

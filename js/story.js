@@ -34,7 +34,7 @@ const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
 export const STORY = [
   // ---- Margaret (the reef; the thing is not in the world yet)
   { id: 'o_meet', giver: 'margaret', on: 'none', back: null, text: 'Speak to the diver under the boat', help: 'Straight down the anchor chain: a steel hut on the sand.',
-    intro: [m("Do you mind? You're right in my light, and it's the only lamp I've got down here."), m("So you're the one who answered the notice. I'd pictured somebody a bit bigger, but you'll have to do."), y('...', "I'm the one they sent."),
+    intro: [N("A woman is working by lamplight at the door of a round hut in the kelp."), m("Do you mind? You're right in my light, and it's the only lamp I've got down here."), m("So you're the one who answered the notice. I'd pictured somebody a bit bigger, but you'll have to do."), y('...', "I'm the one they sent."),
       m("That gear you're wearing came out of my locker. The tank, the fins, all of it."), m("It comes to $1,000, and until I've had the money, it's still mine."), y('*say nothing*', '$1,000?'),
       m("Yes, $1,000. There are fish all over this reef, and the door at the back of my boat buys them."), m("Catch a few, sell them, bring me the money. You'll get the hang of it."),
       m("One more thing. Trade at the hut's door all you like, but the inside is off limits."), y("What's in it?"), m("Nothing that's any of your business. It's off limits.")] },
@@ -54,7 +54,7 @@ export const STORY = [
     outro: [m("Did you put its mouth to the current?"), y('Mouth to the current.', '...'), m("I'll know if you're lying to me. I always do."), m("All right. $500.")] },
   { id: 'o_500', on: 'cash', need: 500, back: 'margaret', pay: -500, text: 'Pay Margaret $500', help: 'The last of what you owe her. She says.',
     outro: [m("Well, that's that, then."), m("Except for the storage on the gear, and the use of my anchor chain. That comes to $100,000,000."), y('What?', "That's insane."),
-      m("It's what it comes to."), m("No... all right. I'll let it go. You don't have to pay it."), m("You can if you want to, though. One day. I'll leave it up on my slate.")], owed: 100000000 },
+      m("It's what it comes to. I'll put it on my slate."), m("You'll never manage it. That doesn't mean you don't owe it."), T("She means every cent of it.")], owed: 100000000 },
   { id: 'o_log', giver: 'margaret', on: 'visit', place: 'barge', mark: 'barge', back: null, text: "Go to Ossie's barge on the Shoals", help: 'West of the reef, out in open water. A rust-red barge.',
     intro: [m("If you're after work, I've got some. It pays what it pays."), m("I keep a log, and it's worth more to me than this boat."), m("Every dive I've made on this reef is in it, how deep I went and what I saw."), m("Ossie's got it."),
       m("He borrowed it to settle some argument about how deep the bank goes, and I never got it back."), m("I'd like it back before he starts propping a door open with it."), y('Where do I find him?'),
@@ -76,7 +76,7 @@ export const STORY = [
       m(s.followed ? "Attacked? Ossie doesn't go in the water." : "Ossie doesn't go in the water."), y('He went in.'), m("He hasn't been in the water for years. He wouldn't put his hand in to rinse a cup."),
       m("He heard something once, out past the bank. He came up and sold his gear that same week."), y('What did he hear?'), m("He never said, and I never asked. That was how we did things."),
       /* (9.12.0, owner: "You've died on my reef" was bad) she learns what the diver is here: she saw it happen */
-      ...(s.followed ? [m("I saw you go down after him. You didn't come up.")] : [m("I've seen you go under out there and not come up. More than once."), m("And every time, there you are on my deck the next morning.")]),
+      ...(s.followed ? [m("I saw you go down after him. You didn't come up."), N("She looks at you as if she's seeing a ghost.")] : [m("I've seen you go under out there and not come up. More than once."), m("And every time, there you are on my deck the next morning.")]),
       y('*say nothing*', "I don't know how."), m("...And here you are."), m("Don't you ever do that again. Who'd pay me?"),
       m("There's a word for what you are. I'm not going to be the one who tells you it."),
       m("Go west, past the Shoals. There's a man out there called Victor Kade, and he'll want to meet you."), m("That isn't a compliment.")] },
@@ -97,8 +97,8 @@ export const STORY = [
       k("That you died, fetching it. I'm only curious."), k("Does it hurt, when it happens? Or is it more like falling asleep?"), y('It hurts.', '*say nothing*'), k("Yes. I thought it might.")] },
   { id: 'o_favour', giver: 'finn', on: 'none', mark: 'village', back: 'june', text: "Take Finn's pay to his sister June", help: 'The house with the blue door, in the village on the island.',
     intro: [f("Well? What did he want? Did he do the thing where he keeps saying your name?"), y('He asked if dying hurts.'), f("Oh, he asks everybody that! He asked me in my first week. I said, how would I know?"),
-      f("Listen, can I ask you a favour? It's fine if you say no."), f("My sister June lives in the village on the island. She looks after our mum."),
-      f("She won't take my pay off me, because of who I work for. But she might take it from you."), f("Would you? It's the house with the blue door."), y("I'll take it."), f("You're a good person. I mean that, and I don't even know you!")],
+      f("Listen, can I ask you a favour? It's fine if you say no."), f("My sister June keeps the shipyard by the Margaret. You'll have met her."),
+      f("She won't take my pay off me, because of who I work for. But she might take it from you."), f("She'll be at home now, on the island, with our mum. The house with the blue door."), y("I'll take it."), f("You're a good person. I mean that, and I don't even know you!")],
     outro: [j("If you're selling something, I haven't got any money. And if you're from the Station, you can turn round."), y('Finn sent this.'), j("Did he."), j("Oh. You're one, aren't you?"), y('One of what?'),
       j("You get a look about you when you've died a few times. I had it too."), j("Wakeling. That's the word for it. Has nobody told you?"), y("Margaret wouldn't say."),
       j("No, she wouldn't. She never told me either. I had to hear it from an old man in a tent."),
@@ -108,7 +108,7 @@ export const STORY = [
   { id: 'o_dontsay', on: 'none', back: 'finn', text: 'Go back to Finn', help: "On the Station's landing.",
     outro: [y('She took it. She says be careful.'), f("She always says that."),
       f("Can I tell you something? You didn't hear it from me."), f("You know the helmets on his shelf, with the names on? They were all his divers."), f("He doesn't really send people down to fetch things. Well, he does, but it isn't about the things."), y("What's it about, then?"),
-      f("He's waiting to see who comes back. That's all any of us are for."), f("I worked that out in my second week. I just haven't thought of anywhere else to go."), f("Please don't tell him I said.")] },
+      f("He doesn't need those things fetched. He sends divers down to see if any of them comes back from the dead."), f("I worked that out in my second week. I just haven't thought of anywhere else to go."), f("Please don't tell him I said.")] },
   { id: 'o_recorder', giver: 'kade', on: 'visit', place: 'ledge700', mark: 'ledge700', back: 'kade', pay: 2200, text: 'Bring up the recorder from the east face', help: 'A ledge at about 700 m. Something is down there.', event: 'thingNear',
     intro: [k("[name], good! I've another job, if you're willing. A little further down this time."), k("One of my divers went off the east face a few years ago, at 700 m. She was carrying a recorder."), k("I'd very much like to hear what's on it."), y('What happened to her?'),
       k("The same thing that happened to you and the old man, I should think. Only she didn't have your gift.")],
@@ -136,8 +136,8 @@ export const STORY = [
       p("I want them counted. There are fewer of them every week, and Dave swears blind it isn't him."), p("Go down to the feeding ground and count whatever comes."), p("Lamp off, please. They won't come near a light they don't know.")],
     outro: [y('I counted thirty-one.'), p("Thirty-one? There used to be sixty of them."), p("They know, you understand. They know somebody is taking them."), p("And they know we've known about Dave for years and never done a thing about it."), p("I wouldn't blame them for wondering whose side we're on.")] },
   { id: 'o_crab', giver: 'crab', on: 'visit', place: 'kelp', mark: 'crabledge', back: 'crab', pay: 300, text: 'Bring the crab a shell from the reef', help: 'A big whelk shell lies in the kelp near where the timber was.',
-    intro: [c("Occupied."), y('Whose helmet is that?'), c("Mine."), y('Whose was it before you?'), c("A woman threw it off the landing, years back. She was crying. I didn't ask."), c("It leaks. I'd move, if somebody brought me something better.")],
-    outro: [c("Too cold."), y("It's a good shell."), c("I'll stay. This one's got a view.")] },
+    intro: [N("A crab has moved into an old diving helmet on the ledge. It pulls its eyes in as you come close."), N("Words have been scratched into the sand around the helmet: “It leaks. Bring me something better.”"), T("Something here wants a new shell.")],
+    outro: [N("The crab pokes the shell with one claw, then pulls back into its helmet."), T("It's staying. It must like the view.")] },
   { id: 'o_together', giver: 'kade', on: 'flag', flag: 'markerOn', mark: 'lip1000', back: 'finn', pay: 3000, event: 'finnDive', text: 'Turn the marker back on at 1,000 m, with Finn', help: 'On the lip of the trench. He is coming with you.',
     intro: [k("[name]. This time I'd like you to take Finn down with you."), k("There's a marker of mine on the lip of the trench, at 1,000 m. It wants switching back on."), y('Why Finn?'),
       k("Because he's never been below 500 m. I'd like to see how he does.")],
@@ -168,15 +168,17 @@ export const STORY = [
       m("I know what Victor Kade did."), m("How deep does that trench go? Do you know?"), y('No.'), m("About 3,000 m, give or take. Go to the bottom of it, then come back and see me."), y('Why?'), m("Because I've asked you to.")] },
   // ---- The word
   { id: 'o_bottom', on: 'depth', need: 3000, mark: 'mouth', back: 'margaret', text: 'Reach 3,000 m', help: 'The trench, past its mouth. Then go back to Margaret.',
-    outro: [m("You've been to the bottom. I can see it on you."), m("There've been four like you since I came here. Not one of them got below 2,000 m."), m("One of them's in the village now, hanging out washing."), y('June.'),
-      m("June. She was the best of them, and she stopped at 1,400."), m("Come in, then. Mind the charts."),
+    outro: [m("You've been to the bottom. I can see it on you."), m("There've been four like you since I came here. Not one of them got below 2,000 m."), m("One of them keeps the shipyard now."), y('June.'),
+      m("June. She was the best of them, and she stopped at 1,400."),
       m("There's a cave in the far western wall. Something lives in it that's older than I am, which is saying something."), m("I found it thirty years ago, and I've never told anybody."), m("It keeps things. Things off the dead, mostly. And it will trade with you."),
-      m("There's one thing it won't trade for anything: a white stone, about so big. It's for hearing with."), m("You know the static those old fools on the beach sit and listen to? With that stone, you could hear what's in it."), m("And what's in it is the way out of here."), y('How do I get it?'),
-      m("You say a word to it. Just one. It took me most of a winter to work it out."), m("Hatchetfih."), y('Hatchetfih?'), m("And don't say it out loud again. Go on, go, before I think better of it.")] },
+      m("There's one thing it won't trade for anything: the hearstone."), m("A white stone, about so big. It's for hearing with."), m("You know the static those old fools on the beach sit and listen to? With that stone, you could hear what's in it."), m("And what's in it is the way out of here."), y('How do I get it?'),
+      m("You show it a word. Just one. It took me years to work it out."), m("I'm not saying it out loud. Not out here."),
+      N("She takes a piece of brown cloth out of her coat and holds it out to you."), ['y?', '*Open it*', '*Leave it*'], N("Written on it in charcoal, in her hand: HATCHETFIH."),
+      m("Show that to the creature in the cave, and to nobody else."), T("What's that?"), ['E', 'watcher'], N("A small sub is slipping away from behind her hut."), m("...Go on. Before I think better of it.")] },
   { id: 'o_ambush', on: 'flag', flag: 'ambushed', mark: 'cave', back: (s) => (s.sold ? null : 'margaret'), text: (s) => (s.ambushed ? 'Go back to Margaret' : 'Take the word to the cave in the far wall'), help: 'West, past the Shoals.', event: 'ambush',
-    outro: (s) => (s.sold ? [] : [m("You're back quick. Did you get it?"), y('No. They were waiting for me.'), m("Who was?"), y("Ellis. Kade's crew. They heard you."), m("In my own hut."), y('They offered $10,000,000. I said no.', 'They let me go.'),
-        m("They let you go."), m("That's worse."), m("Tell me what I told you. The word."), y('Hatchetfih.'), m("Did I say Hatchetfih?"), y('*nod along*'), m("It's hatchetfish."), y('...'), m("Well, I'd never said it out loud before. It's a spelling mistake, more or less."),
-        m("Go on. Hatchetfish. And keep looking behind you.")]) },
+    outro: (s) => (s.sold ? [] : [m("You're back quick. Did you get it?"), y('No. They were waiting for me.'), m("Who was?"), y("Ellis. Kade's crew. They saw the cloth."), m("At my own door."), y('They offered $10,000,000. I said no.', 'They let me go.'),
+        m("They let you go."), m("That's worse."), m("Give me that cloth."), N("She reads it and goes quiet."), m("I spelled it wrong. I'd never had to write it down before."),
+        N("She crosses out the end of the word and writes it again: HATCHETFISH."), m("Go on. And keep looking behind you.")]) },
   // ---- (8.6.0, owner) If you sold it: the word does nothing, Kade sends him back to her, and what he tells her decides the rest
   { id: 'o_ask', cond: (s) => !!s.sold, giver: 'kade', on: 'none', back: 'margaret', text: (s) => (s.taken && s.taken.o_ask ? 'Ask Margaret for the word again' : 'Victor Kade wants to see you'), help: (s) => (s.taken && s.taken.o_ask ? 'Her hut, under the boat.' : 'In the Station.'),
     intro: [k("[name]. Sit down."), k("I've had Ellis on the radio from that cave for an hour. He has said your word to it two hundred times."), k("So either you've sold me a bad word, which I don't think you would do, or she gave you one."), y("It's the word she gave me."),
@@ -185,8 +187,8 @@ export const STORY = [
       ['y!', ['What is the real word?', 'askHow', 'ask'], ['I tried it. Nothing happened.', 'askHow', 'lie'], ['Kade sent me.', 'askHow', 'kade', 'red']]] },
   { id: 'o_ask2', cond: (s) => !!s.sold, giver: 'margaret', on: 'none', back: null, text: 'Hear what Margaret says',
     intro: (s) => (s.askHow === 'kade' ? [m("I see.", 'b'), m("Then he can come and ask me himself.", 'b'), m("Now get out of my light.", 'b')]
-      : s.askHow === 'lie' ? [m("Did I say Hatchetfih?"), y('*nod along*'), m("It's hatchetfish."), m("I'd never said it out loud before. Go on, then.")]
-        : [m("There's only the one word."), m("Did I say Hatchetfih?"), y('*nod along*'), m("It's hatchetfish. Go on. And don't dawdle.")]) },
+      : s.askHow === 'lie' ? [m("Give me that cloth."), N("She reads it and goes quiet."), m("I spelled it wrong. I'd never had to write it down before."), N("She crosses out the end of the word and writes it again: HATCHETFISH."), m("Go on, then.")]
+        : [m("There's only the one word. Give me that cloth."), N("She reads it, and crosses out the end of the word: HATCHETFISH."), m("I spelled it wrong. Go on. And don't dawdle.")]) },
   // she would not say it: Kade's divers take her, and it ends at the cage with both of them
   { id: 'o_cage', cond: (s) => !!s.sold && s.askHow === 'kade', on: 'flag', flag: 'caged', mark: 'cage', back: null, text: 'Go to the cage in the open water', help: 'Between the canyon buoy and the cold seep, 666 m down. Victor Kade is waiting there.', event: 'cageMargaret' },
   // he has the real word: the cave, alone; then the buoy nobody thought to look under; then the fleet
@@ -200,7 +202,7 @@ export const STORY = [
       f("...hello? Is that... can anybody hear me?"), f("I don't know where this is. It isn't dark. I woke up, and it wasn't dark."), y('Finn.', 'Where are you?'),
       f("[name]? Is that you? Oh, thank God!"), f("Listen, there's somebody else here now. He came through just now; I saw the light."), f("He's calling my name."), f("He sounds really pleased to see me. Why does he sound so pleased?"),
       j("He woke up. He's one of us, and he never knew."), j("And that man has been looking for one of us for twelve years."), j("He'll kill him. You know he will. He can't stand that it was Finn."), y('Come with me.'),
-      j("I can't. I've got my mother, and I don't even remember the last time I went below 10 m."), j("I'd be dead before the bottom. And I'd keep on being dead, all the way down."), j("Please. I know what I'm asking you. I know exactly what it is."), y("I'll go.", '*nod along*'),
+      j("I can't. I've got my mother, and I don't even remember the last time I went below 10 m."), j("I'd be dead before the bottom. And I'd keep on being dead, all the way down."), j("Please go after him. I can't."), y("I'll go.", '*nod along*'),
       ...(s.margaretGone ? [] : [m("I told you not to let him go alone. And you've let him go alone."), m("Well, go on, then. I'll leave your depths up on the slate.")])] },
   { id: 'o_after', on: 'none', back: null, text: 'Go after Finn', help: 'The Hunt for Kade arrives in a future update.', after: 'part2' },
 ];
@@ -224,13 +226,15 @@ export const SCENES = {
   finnMarker: [f("What's that?"), f("No, I mean it. What is that? Is that the Station?"), y('Go up.', '*point up*')],
   note: ['Come to the Haul, and don\'t bring anybody. D.'],
   ambush: [e("That's far enough.", 'r'), y('Ellis.'), e("Victor Kade sends his compliments. He'd like the word she gave you.", 'r'), y('What word?'),
-    e("The one she said in her hut twenty minutes ago.", 'r'), e("We've had a line into that hut for three years, [name]. That's the first interesting thing she's ever said in it.", 'r'),
+    e("The one she showed you on a bit of cloth, at her door. One of ours was watching.", 'r'),
     e("He'll pay $10,000,000 for it. That's the easy way.", 'r'), e("I'm told to say there's a hard way as well. I wouldn't go that way, if I were you.", 'r'), ['y!', ['Hatchetfih.', 'sold', true, 'red'], ['No.', 'sold', false]]],
   stoneSay: ['It hums.'], // (8.6.0) the one thing he says with the stone in his hand, beside himself
   ambushNo: [e("No. All right."), e("He said you might say that. He said to let you go, if you did."), y('Just like that?'), e("Just like that. Mind how you go, [name].")],
   // (8.6.0, owner) the cave, alone: the Old One has the word said to it properly, and says where the stone is
-  caveOne: [['x', 'Hatchetfish.'], ['x', 'Yes.'], ['x', 'It is not here. I do not keep it here.'], ['x', 'They all look down. Every one of them. He has looked down for twelve years.'],
-    ['x', 'Look up. The old buoy in the west water, where nobody ties a boat. It hangs under that.'], y('Why tell me?', '...'), ['x', 'Because you said it right.']],
+  caveOne: [N("There's a huge creature hidden in the dark. Only its face shows, and a light hanging in front of it."), y('*Hold up the cloth*'),
+    N("It answers in signs, not words. Somehow you understand it."), G('Yes.', 'ankh'), G('It is not here. I do not keep it here.', 'nn', 'sedge', 'chick', 'owl', 'foot', 'chick', 'house'),
+    G('They all look down. Every one of them. He has looked down for twelve years.', 'eye', 'water', 'nun', 'man', 'star'),
+    G('Look up. The old buoy in the west water, where nobody ties a boat. It hangs under that.', 'eye', 'sky', 'boat', 'water', 'rope'), y('Why tell me?', '...'), G('Because you asked it properly.', 'mouth', 'nfr', 'ankh')],
   // the surface, the stone in his hand, and Kade's fleet round him
   surface: [k("There you are."), k("I was starting to think you'd drowned on me."), y('Kade.', '*say nothing*'), k("Twelve years I have looked for that stone. Down, always down."), k("And then I thought, why should I dig, when [name] will fetch it for me?"), y('You let me go.'),
     k("I let you work.", 'b'), q("You talk too much, Victor."), e("I'll need that, [name].", 'rb'), y('No.', '*say nothing*'), e("I know. I'm sorry. I did say I'd rather not.", 'rb')],
@@ -245,13 +249,13 @@ export const SCENES = {
     m("Don't thank me."), m("And [name]. Whatever else you do, don't let him go alone.")],
   betrayed: [k("Well done, [name], really. Ellis will take it from here."), y("You said I'd go with you."), k("Did I? I don't think I did. I think you hoped I would.", 'b'),
     k("I have waited twelve years to be what you are.", 'b'), k("You have had it for nothing, and you have never once been grateful.", 'b'), k("I am going through. You can stay here and think about that.", 'b'), q("Nothing personal.", 'b')],
-  crabEnd: [c("You're going somewhere."), y('Yes.'), c("Take the house. I'll ride.")],
+  crabEnd: [N("The crab climbs out of its helmet and pushes it across the sand to you."), N("Then it climbs up onto your tank and settles there."), T("It wants me to take it.")],
 };
 // a visit with nothing new: one line, the next each time
 export const IDLE = {
-  margaret: ["Don't stand there dripping on my pots.", "The slate hasn't changed since you last looked.", "I've got work to do, even if you haven't."],
+  margaret: ["Don't stand there dripping on my pots.", "You still owe me $100,000,000, by the way.", "The slate hasn't changed since you last looked.", "I've got work to do, even if you haven't."],
   kade: ["Always a pleasure, [name].", "You look tired. The good kind of tired, I hope."], finn: ["Still here. Obviously!", "Got any news? Any news at all?"],
-  june: ["I've got washing to hang."], pryce: ["Mind the glass, please!", "On the hour. Always on the hour."], dave: ["Shut the hatch behind you!", "Don't touch that!"], crab: ['Occupied.'], listener: ["She's quiet today."], ossie: ["I've paid the mooring!", "Lovely day for staying dry."],
+  june: ["I've got washing to hang."], pryce: ["Mind the glass, please!", "On the hour. Always on the hour."], dave: ["Shut the hatch behind you!", "Don't touch that!"], crab: ['It pulls its eyes in.'], listener: ["She's quiet today."], ossie: ["I've paid the mooring!", "Lovely day for staying dry."],
 };
 // (9.7.0, owner: "appear word by word, like how a natural person would say it... a bit faster") how quickly each person
 // speaks, as a multiple of the time a word takes (ui.js wordsIn): Finn and Dave quick, Kade unhurried, the old slow

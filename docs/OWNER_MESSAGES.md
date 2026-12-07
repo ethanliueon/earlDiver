@@ -4405,3 +4405,12 @@ yes this good (Margaret charges $300,000 or her errand; Dave tells you for free 
 
 **(after the Sunken Sand design proposal)**  
 you can always look at reference images on the internet or review the ones i provided, eg looking at statues of osiris etc. thoughts?
+
+**(during the dialogue pass)**  
+make sure these icons are centered. and wvenever you make a change and expect it to be good enough or the final version, screenshot it paste it in here and keep record of it or analyze it
+
+**(during the dialogue pass)**  
+actually when it comes to the text boxes colors, we should probably make the player feel like theres 2 sides early on. margaret and the squidders are on blue, kade and the academy on red?
+
+**(after the reply on sides)**  
+no, red is still kade and the academy or whaetever, but their reply boxes can be red or whateevr. thoughts?

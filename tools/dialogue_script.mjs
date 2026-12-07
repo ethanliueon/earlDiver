@@ -7,13 +7,18 @@ Object.assign(NAME, { h: 'Sid (Hunter)', t: 'Ansel (Academy)', x: 'The Old One',
 const say = (b) => {
   if (typeof b === 'string') return `> *(written)* ${b}`;
   if (b[0] === 'y') return `- **You** (choose): ${b.slice(1).map((r) => `"${r}"`).join(' / ')}`;
+  if (b[0] === 'y?') return `- **You** (choose; the second leaves, and the talk plays again next visit): "${b[1]}" / "${b[2]}"`; // (9.12.2)
+  if (b[0] === 'N') return `*(narration)* ${b[1]}`;
+  if (b[0] === 'T') return `**You** *(thinking)*: ${b[1]}`;
+  if (b[0] === 'G') return `**The Old One** *(in hieroglyphs; you understand)*: ${b[1]}`;
+  if (b[0] === 'E') return `*(${b[1] === 'watcher' ? 'the view pulls back: a small sub slips away from behind her hut' : b[1]})*`;
   if (b[0] === 'y!') return `- **You** (choose, remembered): ${b.slice(1).map((r) => `"${r[0]}"${r[3] === 'red' ? ' (red)' : ''}`).join(' / ')}`;
   const f = b[2] ? ` *(${b[2].includes('r') ? 'threat' : ''}${b[2].includes('r') && b[2].includes('b') ? ', ' : ''}${b[2].includes('b') ? 'second face' : ''})*` : '';
   return `**${NAME[b[0]] || b[0]}**${f}: ${b[1]}`;
 };
 const block = (beats) => beats.map(say).join('\n\n');
 const VAR = [['', { feedTo: 'pryce', deepest: 900, taken: {}, stepDeaths: 2 }]];
-let md = '# The dialogue draft (version 9.7.0)\n\nEvery line in the story Origins, in order, written to docs/ORIGINS_VOICE.md. Made from js/story.js by\ntools/dialogue_script.mjs. `[name]` is the diver\'s own name. Where the story branches, each version is shown.\n';
+let md = '# The dialogue draft (version 9.12)\n\nEvery line in the story Origins, in order, written to docs/ORIGINS_VOICE.md. Made from js/story.js by\ntools/dialogue_script.mjs. `[name]` is the diver\'s own name. Where the story branches, each version is shown.\n';
 for (const s of St.STORY) {
   const parts = [];
   for (const k of ['intro', 'outro']) {

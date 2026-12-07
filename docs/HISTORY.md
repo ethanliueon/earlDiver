@@ -2130,3 +2130,17 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   to 74 px, and the pictures sat off-centre in their own canvases; each outline is now trimmed to its shape. The camera's
   outline is the housed camera, whose lens reads.
 
+## 9.12.2 The dialogue, pass two (first part)
+- Margaret's first talk opens on narration ("A woman is working by lamplight at the door of a round hut in the kelp.");
+  her $100,000,000 is meant and never let go ("I'll put it on my slate... That doesn't mean you don't owe it."; an idle
+  line reminds him). After Ossie she "looks at you as if she's seeing a ghost."
+- The word is written on brown cloth at her door (owner: "margaret should not invite you in. listening line is dumb"):
+  "*Open it*" or "*Leave it*" (the talk ends and plays again on the next visit: converse 'y?'), HATCHETFIH in charcoal,
+  then "What's that?" and the view pulls back to a small two-seater slipping away from behind her hut (converse 'E',
+  main.js storyBeat 'watcher'). Ellis: "The one she showed you on a bit of cloth, at her door. One of ours was watching."
+  The corrections are made on the cloth ("She crosses out the end of the word and writes it again: HATCHETFISH.").
+- The crab is silent: narration, words scratched in the sand ("It leaks. Bring me something better."), the diver's
+  thoughts. The Old One answers in hieroglyphs the diver somehow understands. Finn: "He sends divers down to see if any
+  of them comes back from the dead." June: "Please go after him. I can't." June keeps the shipyard and lives on the
+  island. The hearstone is named.
+

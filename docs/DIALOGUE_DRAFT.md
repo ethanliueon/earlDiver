@@ -1,4 +1,4 @@
-# The dialogue draft (version 9.7.0)
+# The dialogue draft (version 9.12)
 
 Every line in the story Origins, in order, written to docs/ORIGINS_VOICE.md. Made from js/story.js by
 tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story branches, each version is shown.
@@ -6,6 +6,8 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 ## Speak to the diver under the boat (o_meet)
 
 *When he takes it:*
+
+*(narration)* A woman is working by lamplight at the door of a round hut in the kelp.
 
 **Margaret**: Do you mind? You're right in my light, and it's the only lamp I've got down here.
 
@@ -111,11 +113,11 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 - **You** (choose): "What?" / "That's insane."
 
-**Margaret**: It's what it comes to.
+**Margaret**: It's what it comes to. I'll put it on my slate.
 
-**Margaret**: No... all right. I'll let it go. You don't have to pay it.
+**Margaret**: You'll never manage it. That doesn't mean you don't owe it.
 
-**Margaret**: You can if you want to, though. One day. I'll leave it up on my slate.
+**You** *(thinking)*: She means every cent of it.
 
 ## Go to Ossie's barge on the Shoals (o_log)
 
@@ -253,6 +255,8 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Margaret**: I saw you go down after him. You didn't come up.
 
+*(narration)* She looks at you as if she's seeing a ghost.
+
 - **You** (choose): "*say nothing*" / "I don't know how."
 
 **Margaret**: ...And here you are.
@@ -367,11 +371,11 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Finn**: Listen, can I ask you a favour? It's fine if you say no.
 
-**Finn**: My sister June lives in the village on the island. She looks after our mum.
+**Finn**: My sister June keeps the shipyard by the Margaret. You'll have met her.
 
 **Finn**: She won't take my pay off me, because of who I work for. But she might take it from you.
 
-**Finn**: Would you? It's the house with the blue door.
+**Finn**: She'll be at home now, on the island, with our mum. The house with the blue door.
 
 - **You** (choose): "I'll take it."
 
@@ -427,7 +431,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 - **You** (choose): "What's it about, then?"
 
-**Finn**: He's waiting to see who comes back. That's all any of us are for.
+**Finn**: He doesn't need those things fetched. He sends divers down to see if any of them comes back from the dead.
 
 **Finn**: I worked that out in my second week. I just haven't thought of anywhere else to go.
 
@@ -617,25 +621,17 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 *When he takes it:*
 
-**The crab**: Occupied.
+*(narration)* A crab has moved into an old diving helmet on the ledge. It pulls its eyes in as you come close.
 
-- **You** (choose): "Whose helmet is that?"
+*(narration)* Words have been scratched into the sand around the helmet: “It leaks. Bring me something better.”
 
-**The crab**: Mine.
-
-- **You** (choose): "Whose was it before you?"
-
-**The crab**: A woman threw it off the landing, years back. She was crying. I didn't ask.
-
-**The crab**: It leaks. I'd move, if somebody brought me something better.
+**You** *(thinking)*: Something here wants a new shell.
 
 *When he brings it back:*
 
-**The crab**: Too cold.
+*(narration)* The crab pokes the shell with one claw, then pulls back into its helmet.
 
-- **You** (choose): "It's a good shell."
-
-**The crab**: I'll stay. This one's got a view.
+**You** *(thinking)*: It's staying. It must like the view.
 
 ## Turn the marker back on at 1,000 m, with Finn (o_together)
 
@@ -821,13 +817,11 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Margaret**: There've been four like you since I came here. Not one of them got below 2,000 m.
 
-**Margaret**: One of them's in the village now, hanging out washing.
+**Margaret**: One of them keeps the shipyard now.
 
 - **You** (choose): "June."
 
 **Margaret**: June. She was the best of them, and she stopped at 1,400.
-
-**Margaret**: Come in, then. Mind the charts.
 
 **Margaret**: There's a cave in the far western wall. Something lives in it that's older than I am, which is saying something.
 
@@ -835,7 +829,9 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Margaret**: It keeps things. Things off the dead, mostly. And it will trade with you.
 
-**Margaret**: There's one thing it won't trade for anything: a white stone, about so big. It's for hearing with.
+**Margaret**: There's one thing it won't trade for anything: the hearstone.
+
+**Margaret**: A white stone, about so big. It's for hearing with.
 
 **Margaret**: You know the static those old fools on the beach sit and listen to? With that stone, you could hear what's in it.
 
@@ -843,13 +839,25 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 - **You** (choose): "How do I get it?"
 
-**Margaret**: You say a word to it. Just one. It took me most of a winter to work it out.
+**Margaret**: You show it a word. Just one. It took me years to work it out.
 
-**Margaret**: Hatchetfih.
+**Margaret**: I'm not saying it out loud. Not out here.
 
-- **You** (choose): "Hatchetfih?"
+*(narration)* She takes a piece of brown cloth out of her coat and holds it out to you.
 
-**Margaret**: And don't say it out loud again. Go on, go, before I think better of it.
+- **You** (choose; the second leaves, and the talk plays again next visit): "*Open it*" / "*Leave it*"
+
+*(narration)* Written on it in charcoal, in her hand: HATCHETFIH.
+
+**Margaret**: Show that to the creature in the cave, and to nobody else.
+
+**You** *(thinking)*: What's that?
+
+*(the view pulls back: a small sub slips away from behind her hut)*
+
+*(narration)* A small sub is slipping away from behind her hut.
+
+**Margaret**: ...Go on. Before I think better of it.
 
 ## Take the word to the cave in the far wall (o_ambush)
 
@@ -861,9 +869,9 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Margaret**: Who was?
 
-- **You** (choose): "Ellis. Kade's crew. They heard you."
+- **You** (choose): "Ellis. Kade's crew. They saw the cloth."
 
-**Margaret**: In my own hut.
+**Margaret**: At my own door.
 
 - **You** (choose): "They offered $10,000,000. I said no." / "They let me go."
 
@@ -871,21 +879,15 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Margaret**: That's worse.
 
-**Margaret**: Tell me what I told you. The word.
+**Margaret**: Give me that cloth.
 
-- **You** (choose): "Hatchetfih."
+*(narration)* She reads it and goes quiet.
 
-**Margaret**: Did I say Hatchetfih?
+**Margaret**: I spelled it wrong. I'd never had to write it down before.
 
-- **You** (choose): "*nod along*"
+*(narration)* She crosses out the end of the word and writes it again: HATCHETFISH.
 
-**Margaret**: It's hatchetfish.
-
-- **You** (choose): "..."
-
-**Margaret**: Well, I'd never said it out loud before. It's a spelling mistake, more or less.
-
-**Margaret**: Go on. Hatchetfish. And keep looking behind you.
+**Margaret**: Go on. And keep looking behind you.
 
 ## Victor Kade wants to see you (o_ask)
 
@@ -919,13 +921,11 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 *When he takes it:*
 
-**Margaret**: There's only the one word.
+**Margaret**: There's only the one word. Give me that cloth.
 
-**Margaret**: Did I say Hatchetfih?
+*(narration)* She reads it, and crosses out the end of the word: HATCHETFISH.
 
-- **You** (choose): "*nod along*"
-
-**Margaret**: It's hatchetfish. Go on. And don't dawdle.
+**Margaret**: I spelled it wrong. Go on. And don't dawdle.
 
 *When he takes it, if he told her "Kade sent me":*
 
@@ -937,13 +937,15 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 *When he takes it, if he lied:*
 
-**Margaret**: Did I say Hatchetfih?
+**Margaret**: Give me that cloth.
 
-- **You** (choose): "*nod along*"
+*(narration)* She reads it and goes quiet.
 
-**Margaret**: It's hatchetfish.
+**Margaret**: I spelled it wrong. I'd never had to write it down before.
 
-**Margaret**: I'd never said it out loud before. Go on, then.
+*(narration)* She crosses out the end of the word and writes it again: HATCHETFISH.
+
+**Margaret**: Go on, then.
 
 ## Go to the radio (o_radio)
 
@@ -995,7 +997,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **June**: I'd be dead before the bottom. And I'd keep on being dead, all the way down.
 
-**June**: Please. I know what I'm asking you. I know exactly what it is.
+**June**: Please go after him. I can't.
 
 - **You** (choose): "I'll go." / "*nod along*"
 
@@ -1051,7 +1053,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **June**: I'd be dead before the bottom. And I'd keep on being dead, all the way down.
 
-**June**: Please. I know what I'm asking you. I know exactly what it is.
+**June**: Please go after him. I can't.
 
 - **You** (choose): "I'll go." / "*nod along*"
 
@@ -1179,9 +1181,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 - **You** (choose): "What word?"
 
-**Ellis** *(threat)*: The one she said in her hut twenty minutes ago.
-
-**Ellis** *(threat)*: We've had a line into that hut for three years, [name]. That's the first interesting thing she's ever said in it.
+**Ellis** *(threat)*: The one she showed you on a bit of cloth, at her door. One of ours was watching.
 
 **Ellis** *(threat)*: He'll pay $10,000,000 for it. That's the easy way.
 
@@ -1205,19 +1205,23 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 ## caveOne
 
-**The Old One**: Hatchetfish.
+*(narration)* There's a huge creature hidden in the dark. Only its face shows, and a light hanging in front of it.
 
-**The Old One**: Yes.
+- **You** (choose): "*Hold up the cloth*"
 
-**The Old One**: It is not here. I do not keep it here.
+*(narration)* It answers in signs, not words. Somehow you understand it.
 
-**The Old One**: They all look down. Every one of them. He has looked down for twelve years.
+**The Old One** *(in hieroglyphs; you understand)*: Yes.
 
-**The Old One**: Look up. The old buoy in the west water, where nobody ties a boat. It hangs under that.
+**The Old One** *(in hieroglyphs; you understand)*: It is not here. I do not keep it here.
+
+**The Old One** *(in hieroglyphs; you understand)*: They all look down. Every one of them. He has looked down for twelve years.
+
+**The Old One** *(in hieroglyphs; you understand)*: Look up. The old buoy in the west water, where nobody ties a boat. It hangs under that.
 
 - **You** (choose): "Why tell me?" / "..."
 
-**The Old One**: Because you said it right.
+**The Old One** *(in hieroglyphs; you understand)*: Because you asked it properly.
 
 ## surface
 
@@ -1323,20 +1327,20 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 ## crabEnd
 
-**The crab**: You're going somewhere.
+*(narration)* The crab climbs out of its helmet and pushes it across the sand to you.
 
-- **You** (choose): "Yes."
+*(narration)* Then it climbs up onto your tank and settles there.
 
-**The crab**: Take the house. I'll ride.
+**You** *(thinking)*: It wants me to take it.
 
 # A visit with nothing new (one line, the next each time)
 
-- **Margaret**: "Don't stand there dripping on my pots." / "The slate hasn't changed since you last looked." / "I've got work to do, even if you haven't."
+- **Margaret**: "Don't stand there dripping on my pots." / "You still owe me $100,000,000, by the way." / "The slate hasn't changed since you last looked." / "I've got work to do, even if you haven't."
 - **Victor Kade**: "Always a pleasure, [name]." / "You look tired. The good kind of tired, I hope."
 - **Finn**: "Still here. Obviously!" / "Got any news? Any news at all?"
 - **June**: "I've got washing to hang."
 - **Pryce**: "Mind the glass, please!" / "On the hour. Always on the hour."
 - **Dave**: "Shut the hatch behind you!" / "Don't touch that!"
-- **The crab**: "Occupied."
+- **The crab**: "It pulls its eyes in."
 - **The old Listener**: "She's quiet today."
 - **Ossie**: "I've paid the mooring!" / "Lovely day for staying dry."
