@@ -2243,3 +2243,8 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - A colossal Osiris for Sunken Sand, modelled and ray-marched (tools/bake_statue_osiris.py), judged in four rounds
   against two museum photographs: a squat jar with rabbit ears; a dome on a column; the crown floating over a small head;
   then the crown on the head, the collar, the diagonal crook and flail. Shown in the world at 2,634 m by a test hook.
+
+## 9.13.5 June at the yard
+- June stands and walks on the shipyard barge's deck (she keeps the yard from the start); home on the island only when
+  the story calls there. Her idle lines are the yard's. The barge got the Margaret's underwater veil and the surface line
+  no longer crosses its hull (found stepping back from her screenshot).

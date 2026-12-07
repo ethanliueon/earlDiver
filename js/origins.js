@@ -5,7 +5,7 @@
 // Places are found on the sea floor by depth (the world is generated), so each sits where its line in the script says.
 // The other divers (js NPCS) are the diver's own body in the game's gear, moved by the same rules he moves by: they
 // accelerate toward where they are going, overshoot a little, and make room when he comes close.
-import { BOAT, ISLE, RADIO_X } from './world.js';
+import { BOAT, ISLE, RADIO_X, yardX } from './world.js'; // (9.13.5) yardX: June at the yard
 import { drawEarl, DIVER_LOOK, setDiverLook } from './earl_draw.js';
 import { gunFire, drawGunShot } from './squidgun.js';
 import { hutArt, HUT, ART_PPM, potArt, POT, ossieBargeArt, academyArt, ACAD, cageArt, CAGE, sub7Art, SUB7, propArt, PROP, BALL_EYE, shelfArt, SHELF, villageArt, VILLAGE, tentArt, TENT, OBARGE, bellArt, BELL, floodArt, FLOOD, oldBuoyArt, OLDBUOY, stoneArt, hoardArt, HOARD, fleetArt, FLEET } from './origins_art.js';
@@ -98,7 +98,7 @@ function npcStep(g, dt) {
     if (n.dry) { // (8.3.7, owner: "look at how we're making the player walk") people on a deck or the sand walk as he does there: a steady pace, the step's phase by the ground covered, its strength eased in and out
       const dxw = (n.tx ?? n.x) - n.x, mv = n.go && Math.abs(dxw) > 0.06 ? Math.sign(dxw) : 0, pace = 0.75; n.x += mv * Math.min(pace * dt, Math.abs(dxw)); if (mv) n.face = mv;
       n.walkK = (n.walkK || 0) + ((mv ? 1 : 0) - (n.walkK || 0)) * (1 - Math.exp(-dt * (mv ? 8 : 6))); if (mv || n.walkK > 0.05) n.step = (n.step || 0) + dt * pace * 3.4;
-      if (n.kind === 'june') n.y = g.world.floorAt(n.x) - 0.86 - Math.abs(Math.sin(n.step || 0)) * 0.03 * n.walkK; /* on the sand, which slopes; Ossie's deck is level */
+      if (n.kind === 'june') n.y = (n.atYard ? -1.86 + Math.sin(g.time * 0.9) * 0.05 /* the barge's deck, riding the swell with it */ : g.world.floorAt(n.x) - 0.86) - Math.abs(Math.sin(n.step || 0)) * 0.03 * n.walkK; /* on the sand, which slopes; Ossie's deck is level */
       n.vx = n.vy = 0; n.v = 0; continue; }
     if (!n.dry && !n.inside && g.bubbles) { n.breathT = (n.breathT ?? Math.random() * 3) - dt; if (n.breathT <= 0) { n.breathT = 3.4 + Math.random() * 1.6; const up = n.hold && !n.go, hx = n.x + (n.face || 1) * (up ? 0.12 : 0.55), hy = n.y - (up ? 0.72 : 0.25), nb = 5 + ((Math.random() * 4) | 0); for (let i = 0; i < nb; i++) g.bubbles.push({ x: hx + (Math.random() - 0.5) * 0.16, y: hy, r: 0.02 + Math.random() * 0.05, w: Math.random() * 6, t: -i * 0.05 }); } } /* (8.7.0, owner: "bubbles that they're making") every story diver breathes: a burst from the head every few seconds, rising. It shows where somebody is from well off, by day as well */
     if (n.patrol && !n.follow) { // (8.3.8, owner: "nobody should just float in one spot") a beat swum point to point, with a look about at each: slow, lamp on
@@ -188,7 +188,11 @@ export function originsTick(g, P, m, st, dt, A) {
   if (!st.ossieGone) npc(g, 'ossie', { kind: 'ossie', x: PL['@ossie'].x, y: PL['@ossie'].y + 0.16 /* his boots on the deck, behind the bulwark's rail (8.3.7: they hung over the hull's side) */, set: { hold: !st.ossieDive, dry: !st.ossieDive } }); else npcGone(g, 'ossie');
   if (!st.finnGone && !st.finnWith) npc(g, 'finn', { kind: 'finn', x: PL['@finn'].x, y: PL['@finn'].y, set: { hold: true, tx: PL['@finn'].x, ty: PL['@finn'].y } }); else if (st.finnGone) npcGone(g, 'finn');
   if (!st.margaretGone && !st.cageT) npc(g, 'margaret', { kind: 'margaret', x: PL['@margaret'].x, y: PL['@margaret'].y, face: -1, set: { hold: true } });
-  npc(g, 'june', { kind: 'june', x: PL['@june'].x, y: g.world.floorAt(PL['@june'].x) - 0.86, face: -1, set: { hold: true, dry: true } }); /* (8.3.3) she has a body now, standing by her door */
+  { /* (9.13.5, owner: "June keeps the shipyard from the start") on the yard's barge, on deck, unless the story wants her at home on the island (Finn's favour, the news, the ending) */
+    const home = (m && (m.id === 'o_favour' || m.id === 'o_telljune')) || st.end != null, yx = yardX(), was = npc(g, 'june');
+    const x0 = home ? PL['@june'].x : yx - 2, y0 = home ? g.world.floorAt(x0) - 0.86 : -1.86;
+    if (was && !!was.atYard === home) { was.x = x0; was.y = y0; was.tx = x0; was.ty = y0; was.home = null; } /* moved between them out of sight */
+    const n = npc(g, 'june', { kind: 'june', x: x0, y: y0, face: -1, set: { hold: true, dry: true } }); n.atYard = !home; }
   { const dq = PL['@dave']; if (st.end == null && !npc(g, 'idave')) npc(g, 'dave', { kind: 'dave', x: dq.x, y: dq.y, face: 1, set: { hold: true } }); else npcGone(g, 'dave'); } /* (8.3.8) Dave is outside his Haul, at work, unless he has come to meet the diver himself */
   if (!st.ruins) npc(g, 'pryce', { kind: 'pryce', x: PL['@pryce'].x, y: PL['@pryce'].y, set: { hold: true } }); else npcGone(g, 'pryce');
   // (8.3.8, owner) the Academy's students in its domes while it stands: each at their own room's work, walking between two

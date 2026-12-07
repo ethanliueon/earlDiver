@@ -255,7 +255,7 @@ export const SCENES = {
 export const IDLE = {
   margaret: ["Don't stand there dripping on my pots.", "You still owe me $100,000,000, by the way.", "The slate hasn't changed since you last looked.", "I've got work to do, even if you haven't."],
   kade: ["Always a pleasure, [name].", "You look tired. The good kind of tired, I hope."], finn: ["Still here. Obviously!", "Got any news? Any news at all?"],
-  june: ["I've got washing to hang."], pryce: ["Mind the glass, please!", "On the hour. Always on the hour."], dave: ["Shut the hatch behind you!", "Don't touch that!"], crab: ['It pulls its eyes in.'], listener: ["She's quiet today."], ossie: ["I've paid the mooring!", "Lovely day for staying dry."],
+  june: ["Mind the winch.", "Your sub's where you left it."], pryce: ["Mind the glass, please!", "On the hour. Always on the hour."], dave: ["Shut the hatch behind you!", "Don't touch that!"], crab: ['It pulls its eyes in.'], listener: ["She's quiet today."], ossie: ["I've paid the mooring!", "Lovely day for staying dry."],
 };
 // (9.7.0, owner: "appear word by word, like how a natural person would say it... a bit faster") how quickly each person
 // speaks, as a multiple of the time a word takes (ui.js wordsIn): Finn and Dave quick, Kade unhurried, the old slow

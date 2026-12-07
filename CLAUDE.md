@@ -642,6 +642,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **Finn is on an umbilical from the bell and welds** at his working spots (8.3.3, owner's three photographs; origins.js
   drawOrigins): one hard white point with a short star that changes eighteen times a second, sparks as slivers that fall
   and go out, gas straight up, the hose behind him. It burns in bursts with pauses, and stops when he turns to the diver.
+- **June keeps the shipyard** (9.13.5, owner: "June keeps the shipyard from the start"; origins.js): she walks the yard barge's
+  deck, riding its swell, and is at home on the island (the house with the blue door) only for Finn's favour, the news of
+  him and the ending. The barge's hull below the waterline is veiled and the surface line skips it, as the Margaret's.
 - **June has a body** on the island and Ossie on his deck, and both walk between their spots as the diver does on deck
   (8.3.7; origins.js npcStep `n.dry`: a steady pace, `n.step` the stride's phase, `n.walkK` its strength). The three repainted people's bodies match their faces (grey bun, sandy curls, short grey crop).
 - **In the cage the bars are over him** (8.9.4, owner): with him inside, the door is shut (origins_art.js cageArt(2):

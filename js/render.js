@@ -917,6 +917,11 @@ export class Renderer {
     // (7.6.23, owner) the shipyard barge off the Margaret's bow, a picture painted once (barge_draw.js), riding the swell
     { const bx = yardX(); if (bx > x0 - 12 && bx < x1 + 12) { const B = BARGE, pic = bargePicture(!!night, this.steadyPpm(ppm)), sc = ppm / Math.max(12, Math.round(this.steadyPpm(ppm) * 4) / 4), bob = Math.sin(t * 0.9) * 0.05, roll = Math.sin(t * 0.7 + 1) * 0.008;
         { /* (7.34.1, owner) always at its exact place: snapped to whole pixels whenever the camera stood still, it jumped half a pixel as the camera started and stopped, and its slow bob moved in one-pixel steps */ ctx.save(); ctx.translate(S(bx), Sy(bob)); ctx.rotate(roll); ctx.drawImage(pic, -7 * ppm, -B.WL * ppm, pic.width * sc, pic.height * sc); /* (7.6.64) scaled from the held picture while the camera zooms */ ctx.restore(); }
+        { /* (9.13.5) the barge's hull below the waterline seen through the water, as the Margaret's (9.12.10) */ const xa = bx - 6.8, xb = bx + 6.8, deep = 2.4;
+          ctx.save(); ctx.beginPath(); ctx.moveTo(S(xa), Sy(surfY(xa))); for (let wx = xa; wx <= xb + 0.01; wx += 0.5) ctx.lineTo(S(wx), Sy(surfY(wx)) + 1);
+          ctx.lineTo(S(xb), Sy(deep)); ctx.lineTo(S(xa), Sy(deep)); ctx.closePath(); ctx.clip();
+          const wg = ctx.createLinearGradient(0, Sy(0), 0, Sy(deep)); wg.addColorStop(0, 'rgba(40,128,150,0.18)'); wg.addColorStop(0.5, 'rgba(36,120,146,0.3)'); wg.addColorStop(1, 'rgba(26,100,132,0.45)');
+          ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = wg; ctx.fillRect(S(xa), Sy(-1), S(xb) - S(xa), Sy(deep) - Sy(-1)); ctx.restore(); }
         this.yardHit = null; /* (9.9.0, owner: "we shouldn't have the sub displayed in the water") no sub on the winch line: the barge itself opens the sub page */ } }
     // (8.11.0, owner: "literally just move that buoy to where the limit is") one buoy only: the Margaret's own B-01, which
     // stands at the marker line of whatever west the story has not opened yet, and back at the mooring once it all is.
@@ -1602,7 +1607,7 @@ export class Renderer {
       ctx.strokeStyle = `rgba(220,245,255,${(0.25 + 0.35 * dayEff).toFixed(3)})`; ctx.lineWidth = Math.max(1, ppm * 0.06);
       ctx.beginPath();
       let on = false; // (7.4.17) broken where land stands above the water (the island): the line only on water
-      for (let sx = -10; sx <= W + 20; sx += 12) { const wx = cam.x + (sx - W / 2) / ppm, y = surfY(wx); if (g.world.floorAt(wx) < y + 0.15 || Math.abs(wx - BOAT.x) < 7.3) { on = false; continue; } /* (9.12.9) nor across the Margaret's hull: it read as a white line through the boat */ if (on) ctx.lineTo(sx, Sy(y) + 1); else ctx.moveTo(sx, Sy(y) + 1); on = true; }
+      for (let sx = -10; sx <= W + 20; sx += 12) { const wx = cam.x + (sx - W / 2) / ppm, y = surfY(wx); if (g.world.floorAt(wx) < y + 0.15 || Math.abs(wx - BOAT.x) < 7.3 || Math.abs(wx - yardX()) < 6.6) { on = false; continue; } /* (9.13.5) nor across the yard's barge */ /* (9.12.9) nor across the Margaret's hull: it read as a white line through the boat */ if (on) ctx.lineTo(sx, Sy(y) + 1); else ctx.moveTo(sx, Sy(y) + 1); on = true; }
       ctx.stroke();
     }
 
