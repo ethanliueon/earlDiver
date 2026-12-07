@@ -2529,7 +2529,9 @@ html body #inventory .inv-stats h5 { text-align: center; }
    with the kelp-root corners, the board deep blue-black and a little see-through. Its corners keep their size and its
    edges stretch along with it; the places of everything on it are the old ones (owner: "the structure is right") */
 html body #storytalk .tk-box { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)); /* (9.12.3, owner: the edge looked cut out) the plate casts a soft shadow, so it sits on the water */ border: solid transparent; border-width: 33px 70px 42px 70px; border-image: url(../assets/ui/talk/box.webp) 68 146 86 146 fill / 33px 70px 42px 70px stretch; padding: 1px 0 4px calc(var(--tk-face, 0px) - 28px); }
-html body #storytalk .tk-box.danger { border-image-source: url(../assets/ui/talk/box_danger.webp); }
+/* (9.12.6, owner: "the text boxes will not be different... white text. When it's danger... deep, deep red", after VFO's red)
+   danger is said in deep blood-red words on the ordinary board and name tab; the oxblood board is no longer used */
+html body #storytalk .tk-box.danger .tk-line { color: #c8222b; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85); }
 html body #storytalk canvas.tk-bg { display: none; }
 html body #storytalk canvas.tk-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
 #storytalk .tk-box > :not(canvas):not(.tk-more) { position: relative; z-index: 1; }
@@ -2541,7 +2543,7 @@ html body #storytalk .tk-box > .tk-name { position: absolute; left: calc(var(--t
 html body #storytalk .tk-box > .tk-name:empty { display: none !important; } /* (9.12.1) narration has no name: no empty tab (a stronger rule above had kept it showing) */
 /* (9.0.0) the name on the painted name plate, which grows with the name and keeps its ornamented ends */
 html body #storytalk .tk-box > .tk-name { padding: 1px 12px 2px; border: solid transparent; border-width: 12px 40px; border-image: url(../assets/ui/talk/name.webp) 24 88 fill / 12px 40px stretch; background: none !important; color: #d5cdbf; }
-html body #storytalk .tk-box.danger > .tk-name { border-image-source: url(../assets/ui/talk/name_danger.webp); }
+
 #storytalk .tk-line { margin: 0; min-height: 2.5em; font-weight: 500; font-size: 29px; line-height: 1.35; color: #e6ddce; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.7); }
 #storytalk .tk-line .ch { opacity: 0; transition: opacity 0.22s ease-out; }
 #storytalk .tk-line .ch.on { opacity: 1; }
@@ -2557,9 +2559,9 @@ html body #storytalk .tk-acts button[hidden] { display: none; }
 html body #storytalk .tk-acts button.two:not(#_a) { border-width: 11px 46px; line-height: 1.02; }
 /* (9.0.0) the replies are the painted reply plates: normal, danger (a reply that cannot be taken back), pressed */
 html body #storytalk .tk-acts button { padding: 0 6px 2px; border: solid transparent; border-width: 16px 46px; border-image: url(../assets/ui/talk/btn.webp) 36 104 fill / 16px 46px stretch; background: none !important; }
-html body #storytalk .tk-acts button[data-red="1"] { border-image-source: url(../assets/ui/talk/btn_red.webp); color: #f0dccb; }
+html body #storytalk .tk-acts button[data-red="1"] { color: #d0242d; } /* (9.12.6) a reply that cannot be taken back: the same plate, deep red words */
 html body #storytalk .tk-acts button:active { border-image-source: url(../assets/ui/talk/btn_down.webp); filter: none; }
-html body #storytalk .tk-acts button[data-red="1"]:active { border-image-source: url(../assets/ui/talk/btn_red.webp); filter: brightness(0.85); }
+html body #storytalk .tk-acts button[data-red="1"]:active { border-image-source: url(../assets/ui/talk/btn_down.webp); }
 html body #storytalk .tk-acts button:active { transform: translateY(1px) scale(0.98); filter: brightness(1.18); }
 @keyframes tk-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes tk-more { 0%, 100% { opacity: 0.25; margin-right: 0; } 50% { opacity: 0.9; margin-right: -7px; } }
@@ -2732,16 +2734,14 @@ html body #inventory .eq-slot.empty img.ghost:not(#_a):not(#_b) { position: abso
    words' colour (the speaker's side in the name, danger in red words) */
 html body #storytalk.v2 .tk-box:not(#_a) { border-image-source: url(../assets/ui/talk/box_thin.webp); }
 html body #storytalk.v2 .tk-box.danger:not(#_a) { border-image-source: url(../assets/ui/talk/box_thin.webp); }
-html body #storytalk.v2 .tk-box.danger .tk-line { color: #d98a78; }
+html body #storytalk.v2 .tk-box.danger .tk-line { color: #c8222b; }
 html body #storytalk.v2 .tk-box > .tk-name:not(#_a) { box-sizing: border-box; height: 50px; top: -73px; padding: 0 8px 4px; display: flex; align-items: center;
   border-width: 13px 20px 13px 20px; border-image: url(../assets/ui/talk/tab.webp) 26 40 26 40 fill / 13px 20px 13px 20px stretch; }
-html body #storytalk.v2.side-blue .tk-box > .tk-name:not(#_a) { color: #9fbbe0; }
-html body #storytalk.v2.side-red .tk-box > .tk-name:not(#_a) { color: #d47c6a; }
 html body #storytalk.v2 .tk-box > .tk-acts:not(#_a) { bottom: -31px; right: 34px; gap: 8px; }
 html body #storytalk.v2 .tk-acts button:not(#_a) { height: 54px; border-width: 13px 20px 0 20px; border-image: url(../assets/ui/talk/tab_raised.webp) 26 40 0 40 fill / 13px 20px 0 20px stretch; padding: 0 10px 4px; color: #e6ddce; }
 html body #storytalk.v2 .tk-acts button.two:not(#_a) { border-width: 9px 20px 0 20px; }
 html body #storytalk.v2 .tk-acts button:active:not(#_a) { border-image-source: url(../assets/ui/talk/tab_down.webp); }
-html body #storytalk.v2 .tk-acts button[data-red="1"]:not(#_a) { border-image-source: url(../assets/ui/talk/tab_raised.webp); color: #e0705c; }
+html body #storytalk.v2 .tk-acts button[data-red="1"]:not(#_a) { border-image-source: url(../assets/ui/talk/tab_raised.webp); color: #d0242d; }
 html body #storytalk.v2 .tk-box:not(#_a) { padding-bottom: 46px; }
 html body #storytalk.v2 .tk-wrap:not(#_a) { margin-bottom: 14px; }
 /* (9.13 mock) the replies keep to the right of the bust: they share the room between it and the plate's right corner */

@@ -4423,3 +4423,6 @@ also the name text box and perhaps the reply box also should be solid otherwise 
 
 **(after the VFO dialogue reading)**  
 Yeah, that's what I feel. In fact, we don't even need like different colors of the text box. It's mainly the color of the text itself. Sure, make a mock-up of what you
+
+**(markup of the talk-plate mock: a tick on the current plate, crosses on the blue and red names and the orange-red line)**  
+I'd say we don't make different teams now, so we do make different teams, but like the text boxes will not be different. It's just gonna be white text. When it's danger, do not make orange. This is not red. This is barely red at all. I want deep, deep red. Look at Vampire Fall Origins. Look how deep and bloody that red is.

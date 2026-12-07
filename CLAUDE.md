@@ -525,7 +525,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **The story has its own panels, never the menu's olive plate** (8.3.0-8.3.1, owner; reference Vampire's Fall): a talk
   is a plate across the foot of the screen, **the owner's own painted plate** (9.0.0; his sheet tools/ui_src/talk_parts.webp,
   cut and toned by tools/bake_talk.py into assets/ui/talk): a worn warm-grey metal frame with kelp-root corners, the
-  board deep blue-black and a little see-through, its texture quiet in the middle; the name on its painted name plate
+  board deep blue-black and solid, its texture calm in the middle, the name tab and replies solid too, a soft shadow
+  under it (9.12.3-9.12.4, owner); the name on its painted name plate
   standing on the top edge, which grows with the name; replies on the painted reply plates hung on the foot (danger: the
   oxblood plate; pressed: the sunk one); the "more" mark the forged arrowhead. A threat is said on the oxblood board
   (`danger`). (It was painted in code before, ui.js talkFrame and talkTab, now gone: "random parts lit up".) The speaker's
@@ -582,9 +583,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **The talk plate's parts keep their places** (8.3.3, owner; reference Vampire's Fall): replies are tabs hung on the
   plate's foot in three fixed slots filled from the right (one, two or three, each the same size, long ones in smaller
   type); the name is on its own tab standing on the top edge beside the bust; the plate is one height for every line.
-  **Red means danger and nothing else**: a reply that cannot be taken back is a blood-red tab (story.js `'red'`), and
-  when somebody threatens him the plate's line turns rust-red and its board a shade of blood (a beat's `'r'`, or
-  Kade's second face). The words stay bone and the busts are never tinted.
+  **Red means danger and nothing else, and it is in the words** (9.12.6, owner: "the text boxes will not be
+  different... white text... deep, deep red", after VFO): every plate, name tab and reply looks the same whoever speaks
+  (there are two sides in the story, but no side colours); a threat (a beat's `'r'`, or Kade's second face) is said in
+  deep blood-red words (#c8222b), and a reply that cannot be taken back has deep red words (#d0242d) on the ordinary
+  reply plate. Never orange or salmon. The busts are never tinted. (The oxblood board and red tab are retired.)
 - **People change** (8.3.3, owner): Margaret, Finn and Kade are three clearly different people, each with a second face (`_b`): Finn grins until the lip at
   1,000 m and is frightened after; Kade's smile goes on his marked lines; Margaret's eyes drop on hers (a beat's second
   argument `'b'`, main.js converse). A change of face starts a new plate.

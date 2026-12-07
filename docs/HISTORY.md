@@ -2164,3 +2164,9 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - Fixed: three replies on a small phone cut a medium one short (it wraps now); with no name set, "[name]" at a sentence's
   start read "diver" in lower case.
 
+## 9.12.6 No side colours; danger in deep blood-red words (owner's markup of the mock)
+- He ticked the current plate and crossed the mock's coloured names and its salmon "red": the plate keeps its shape,
+  the two sides get no colours, and danger is deep blood red in the words only (from VFO's own red, about #e03636 on a
+  dark row), never on the board. The oxblood board, the danger name tab and the red reply plate are retired.
+- The VFO-shaped mock (box_thin, tab) stays in the repository behind #storytalk.v2, unused.
+
