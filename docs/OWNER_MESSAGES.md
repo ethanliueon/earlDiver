@@ -4402,3 +4402,6 @@ yes this good (Margaret charges $300,000 or her errand; Dave tells you for free 
 
 **(after the list of what is left)**  
 (on the old man, Sunken Sand and the opening) sunken sand is just the name of the temple sunken in the water. high effort design is needed from you for asset design etc. old man near kade? cant it just be the "wise old man" from my character sheet or is everyone used>
+
+**(after the Sunken Sand design proposal)**  
+you can always look at reference images on the internet or review the ones i provided, eg looking at statues of osiris etc. thoughts?
