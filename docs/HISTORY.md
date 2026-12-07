@@ -2121,3 +2121,12 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - tools/tests/talkfit.cjs measures every story line on the real plate (the scratchpad's benches were lost with a
   container); main is fast-forwarded every version (owner: he never uses it).
 
+## 9.12.1 The talk plate's kinds of line (owner: "the text box isn't just a text box")
+- Narration ('N', second person, no bust or name), the diver's thought ('T', under the diver's name, dimmer), the Old
+  One's hieroglyphs ('G', its signs carved above what the diver understands). An empty name tab no longer shows.
+- The hieroglyphs: 65 signs cut from Noto Sans Egyptian Hieroglyphs (OFL) into a 27 KB font, named by meaning in
+  js/hiero.js (the sail is breath, the scarab "come into being").
+- Empty slots' outlines centred (owner: "make sure these icons are centered"): another rule had forced every slot picture
+  to 74 px, and the pictures sat off-centre in their own canvases; each outline is now trimmed to its shape. The camera's
+  outline is the housed camera, whose lens reads.
+

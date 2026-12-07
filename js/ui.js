@@ -23,6 +23,7 @@ const SUB_ABOUT = [
 ];
 // (4.15.7) where each refit sits in the showcase drawing of the sub: [x, y, w, h] as fractions of the picture
 const PART_CROP = { arm: [0.66, 0.56, 0.34, 0.34], quiet: [0.7, 0.16, 0.3, 0.3], sonar: [0.6, 0.46, 0.18, 0.24] };
+const GHOST_TRIM = new Map(); // (9.12.1) the engraved outlines, trimmed to their shapes
 const SHOWCASE_TABS = new Set(['diver', 'tools']); // (4.14.0: the sub page draws its own)
 import { speciesIcon, fittedIcon, petIcon, speciesBox, drawSpecies } from './creatures_draw.js';
 import { ABOUT } from '../data/species_about.js';
@@ -1509,7 +1510,7 @@ export class UI {
       // only); an empty slot is just its name; a slot for something he does not own yet (the camera) carries a padlock
       const lockedSlot = false; // (7.6.71, owner) no padlock on the camera's slot: nothing is locked, it is only empty until one is bought
       // (9.12.0, owner) an empty slot shows an engraved outline of what goes in it (a plain starter piece, cut into the plate)
-      const GHOST = { net: 'hand', cam: 'compact', suit: 'wet', fins: 'rubber', tank: 'al80', bag: 'mesh', helmet: 'h_bubble' }, gid = bs ? 'ab_sprint_rare' : GHOST[kind0];
+      const GHOST = { net: 'hand', cam: 'housed', suit: 'wet', fins: 'rubber', tank: 'al80', bag: 'mesh', helmet: 'h_bubble' }, gid = bs ? 'ab_sprint_rare' : GHOST[kind0];
       const ghost = !q && gid && ITEMS[gid] ? `<img class="ghost" src="${pictureOf(ITEMS[gid].kind, ITEMS[gid], 120, 72, true)}" alt="">` : '';
       return `<div class="eq-slot sq${q ? ' r-' + it.rarity : ' empty'}${lockedSlot ? ' locked' : ''}${bs === 1 ? ' myth-slot' : ''}" data-slot="${bs ? 'ability' : kind}"${bs ? ` data-bs="${bs}"` : ''} title="${q ? it.name : nm + (lockedSlot ? ': not bought yet' : bs === 1 ? ': any skill, a mythical one too' : bs >= 2 ? ': any skill but a mythical one' : ': nothing on')}">${q ? `<img src="${pic(q)}" alt="" draggable="${free}" data-kind="${kind}" data-u="${q.u}">` : lockedSlot ? '<i class="lock"></i>' : ghost}<small class="slot-nm">${nm}</small></div>`; };
     const order = ['net', 'cam', 'suit', 'fins', 'tank', 'bag'], rk = (q) => RARITY[ITEMS[q.id].rarity].k;
@@ -1770,6 +1771,14 @@ export class UI {
     const box = $('inventory').querySelector('.inv-body');
     box.querySelectorAll('[data-lk]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.lk, keep = /^(load|loadfull|loadlock|loadfull-done):/.test(k); /* (7.6.26, owner) loading keeps the card open */ if (/^(load|loadfull):/.test(k)) { const u = k.split(':')[1], q0 = kitOf(P).items.find((x) => x.u === u); this.freshLoad = { u, from: q0 ? (q0.load || 0) : 0, at: Date.now() }; } this.h.onEquip(k); if (!keep) this.lkSel = null; this.renderInventory(); }));
     // (7.4.14) the pet's slot on the Gear page: the pets he owns
+    // (9.12.1, owner: "make sure these icons are centered") the starter pictures sit off-centre in their own canvases (a scroll
+    // drawn to the right): each outline is trimmed to its own shape once, so it centres in the slot
+    root.querySelectorAll('img.ghost').forEach((im) => { const src = im.getAttribute('src'), done = GHOST_TRIM.get(src); if (done) { im.src = done; return; }
+      const pic = new Image(); pic.onload = () => { const c = document.createElement('canvas'); c.width = pic.width; c.height = pic.height; const x = c.getContext('2d'); x.drawImage(pic, 0, 0);
+        const d = x.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+        for (let y = 0; y < c.height; y++) for (let xx = 0; xx < c.width; xx++) if (d[(y * c.width + xx) * 4 + 3] > 12) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        if (x1 < 0) return; const t = document.createElement('canvas'); t.width = x1 - x0 + 1; t.height = y1 - y0 + 1; t.getContext('2d').drawImage(c, x0, y0, t.width, t.height, 0, 0, t.width, t.height);
+        const url = t.toDataURL(); GHOST_TRIM.set(src, url); if (im.isConnected) im.src = url; }; pic.src = src; });
     const pslotG = root.querySelector('.eq-slot[data-petslot]'); if (pslotG) pslotG.addEventListener('click', () => { this.petPick = true; this.lkSel = null; this.renderInventory(); });
     if (!this.ppWired && $('inventory')) { this.ppWired = true; $('inventory').addEventListener('click', (ev) => { const pk = ev.target.closest('.pet-pick'); if (!pk) return; ev.stopPropagation();
       const b = ev.target.closest('[data-petout]'); if (b) { this.h.onPet(+b.dataset.petout); this.renderInventory(); return; }
@@ -2016,12 +2025,17 @@ export class UI {
     // A line that is not the last goes on with a tap anywhere (a small chevron breathes at the box's corner); buttons are
     // shown only when there is something of his to say or choose (a bare "Go on" is the same tap).
     let el = document.getElementById('storytalk');
-    if (!el || !el.querySelector('.tk-bg')) { if (el) el.remove(); el = document.createElement('section'); el.id = 'storytalk'; el.hidden = true; el.innerHTML = '<div class="tk-wrap"><img class="tk-face" alt="" hidden><div class="tk-box"><canvas class="tk-bg"></canvas><b class="tk-name"></b><p class="tk-line"></p><div class="tk-acts"><button class="dt-cont" hidden></button><button class="dt-a"></button><button class="dt-b"></button><button class="dt-c"></button></div><i class="tk-more"></i></div></div>'; document.body.appendChild(el); }
+    if (!el || !el.querySelector('.tk-bg')) { if (el) el.remove(); el = document.createElement('section'); el.id = 'storytalk'; el.hidden = true; el.innerHTML = '<div class="tk-wrap"><img class="tk-face" alt="" hidden><div class="tk-box"><canvas class="tk-bg"></canvas><b class="tk-name"></b><div class="tk-glyph" aria-hidden="true"></div><p class="tk-line"></p><div class="tk-acts"><button class="dt-cont" hidden></button><button class="dt-a"></button><button class="dt-b"></button><button class="dt-c"></button></div><i class="tk-more"></i></div></div>'; document.body.appendChild(el); }
     const bx = el.querySelector('.tk-box'), face = el.querySelector('.tk-face'), p = el.querySelector('.tk-line'), cont = el.querySelector('.dt-cont'), A = el.querySelector('.dt-a'), B = el.querySelector('.dt-b'), C = el.querySelector('.dt-c'), nameEl = el.querySelector('.tk-name'), more = el.querySelector('.tk-more'), row = el.querySelector('.tk-acts');
     if (o.dave && !o.portrait) o.portrait = davePortrait(); /* (8.2.0) Dave keeps his own drawing in the story too */
     const seat = () => { bx.style.setProperty('--tk-face', face.hidden ? '0px' : Math.round(face.offsetWidth - 6) + 'px'); }; // the line starts at the bust's own edge, whoever it is
     if (o.portrait) { if (face.getAttribute('src') !== o.portrait) { face.hidden = true; seat(); face.onload = () => { face.hidden = false; seat(); requestAnimationFrame(dress); }; face.setAttribute('src', o.portrait); } else { face.hidden = false; seat(); } } else { face.hidden = true; face.removeAttribute('src'); seat(); } /* a speaker with no painting (the crab, Ossie) has the box alone, never the last speaker's face */
     el.querySelector('.tk-name').textContent = o.who || '';
+    // (9.12.1, owner: the plate tells the story) kinds of line: 'narrate' (second person, no bust, no name), 'think' (the
+    // diver's own thoughts, under the diver's name), 'glyph' (the Old One: its line in hieroglyphs, what the diver
+    // understands under it). Each is told by its own quieter text, never a box or a mark
+    el.classList.toggle('k-narr', o.kind === 'narrate'); el.classList.toggle('k-think', o.kind === 'think'); el.classList.toggle('k-glyph', o.kind === 'glyph');
+    const glyphEl = el.querySelector('.tk-glyph'), glyphFor = (n) => { glyphEl.textContent = (o.glyphs && o.glyphs[n]) || ''; };
     const lines = o.lines.slice(); let k = 0, line = lines[0]; if (this.stSay) this.stSay.stop(); clearTimeout(this.stN); el.hidden = false; seat(); /* (8.3.3) measured again now it is shown: the same speaker's next plate measured a hidden bust as nothing wide and wrote over it */ document.body.classList.add('talking');
     const close = () => { el.hidden = true; document.body.classList.remove('talking'); if (this.stSay) this.stSay.stop(); clearTimeout(this.stN); };
     const acts = o.choice || (o.end ? [o.end] : [['Leave', () => {}]]), plain = acts.length === 1 && /^(Go on|Leave|Continue)\b/.test(acts[0][0]); // nothing of his to say: the tap is enough
@@ -2032,7 +2046,7 @@ export class UI {
     const buttons = () => { const last = k >= lines.length - 1, show = last && !plain; row.classList.toggle('on', show); A.hidden = !show; B.hidden = !show || !acts[1]; C.hidden = !show || !acts[2]; more.hidden = show; requestAnimationFrame(dress); };
     const dress = () => { bx.classList.toggle('danger', !!o.danger); }; /* (9.0.0) the plate, its name plate and its replies are the owner's painted parts (css #storytalk); a threat is said on the danger board */
     let say = null; /* (9.7.0) the line arriving word by word, at the speaker's own pace */
-    const type = () => { if (say) say.stop(); p.style.opacity = 1; buttons(); say = wordsIn(p, line, o.pace || 1); this.stSay = say; };
+    const type = () => { if (say) say.stop(); p.style.opacity = 1; glyphFor(k); buttons(); say = wordsIn(p, line, o.pace || 1); this.stSay = say; };
     const next = () => { if (k >= lines.length - 1) { if (plain) A.onclick(); return; } k++; line = lines[k]; fading = true; p.style.transition = 'opacity 0.25s'; p.style.opacity = 0; clearTimeout(this.stN); this.stN = setTimeout(() => { fading = false; type(); }, 260); }; /* (8.3.8) the page's turn is this plate's own timer, dropped when the plate closes: two quick taps let an old plate's page land on the next speaker's plate and hide the replies, and the talk could not go on */
     let fading = false;
     const tap = () => { if (fading) return; if (say && !say.done()) say.all(); else next(); }; /* one tap shows the rest of the line, the next goes on */

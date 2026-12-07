@@ -530,6 +530,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   oxblood plate; pressed: the sunk one); the "more" mark the forged arrowhead. A threat is said on the oxblood board
   (`danger`). (It was painted in code before, ui.js talkFrame and talkTab, now gone: "random parts lit up".) The speaker's
   bust stands at its left end with the text starting at the bust's own edge and its foot falling away into the plate.
+  **The plate tells the story** (9.12.1, owner, after VFO; story.js N, T, G): narration in the second person (no bust,
+  no name tab), the diver's own thoughts (the diver's name on the tab, the words dimmer, no quotation marks), and the
+  Old One's line in hieroglyphs (assets/fonts/hiero.woff2, js/hiero.js: 65 signs cut from Noto Sans Egyptian
+  Hieroglyphs by tools/bake_hiero.py, chosen by Gardiner code so each means what it says) with what the diver somehow
+  understands under it. Red stays for danger only. The Old One is a fish and never speaks words.
   A tap anywhere goes on; replies show only when he has something
   to say or choose. **No name is written over a speaker in the water** (8.10.0, owner: it "looks a bit weird, and too
   high above her head"; the plate's name tab says who speaks, and the speaker turns to him); the stick, the action buttons and the bag's count fade away while it is open (`body.talking`). The screen is laid out
