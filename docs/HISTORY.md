@@ -2254,3 +2254,9 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   Three tries at the stone: vertical streaks (bark), even cells (crocodile leather), then few mixed blocks with broken
   cracks. The first in-game shot showed nothing: the cave is unlit, so the lure and the eye became lights. Two lure bulbs
   had always shown (the drawing's own and the long one); the stone now covers the drawing's.
+
+## 9.13.7 The radar's rim toned down
+- Owner: the rim was "a bit too bright compared to the other parts... popping out". Its 22 near-white ticks (82-95 %)
+  and light edge made it the brightest control, and it never dimmed with depth as the buttons do. Ticks now greyer bone
+  at about half strength, band and edge darker, the rim dimmed with depth (1 - 0.28 by 820 m). The glass, rings, sweep
+  and the thing's dot unchanged.

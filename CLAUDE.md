@@ -170,7 +170,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   never wider than $999,999 ($1.07M after). The depth top right (the big figure), the radar under it, pressure under that (7.10.10). **The radar** is the
   owner's approved mock-up (9.2.1; docs/V9_RECORD.md section 6): a cliché scope with a wide dark warm-grey rim, bone ticks
   every 15 degrees (the quarters long), four dark screws, near-black see-through glass, two dull-green rings and the cross,
-  no grid, a soft dull-green sweep; the thing's red dot unchanged (fittings.js radarRim). The
+  no grid, a soft dull-green sweep; the thing's red dot unchanged (fittings.js radarRim). Its ticks are a greyer bone at about half strength (the quarters a little stronger), the band and edge a shade darker, and the rim dims with depth as the action buttons do (9.13.7, owner: it was "a bit too bright... popping out"). The
   banner sits centred in the gap between plate and depth and wraps rather than run under either (7.10.4). The left menu
   column starts folded and sits only just clear of the Dynamic Island (7.34.1). Lines about a thing are said beside it in
   the scene (main.js `say`), no line to their owner.

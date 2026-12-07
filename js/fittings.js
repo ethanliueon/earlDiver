@@ -434,16 +434,16 @@ export function radarRim(ctx, cx, cy, R, s = 1) {
     c = document.createElement('canvas'); c.width = c.height = P * 2 * D; const x = c.getContext('2d'); x.scale(D, D); x.translate(P, P);
     let sd = 11; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
     const ring = () => { x.beginPath(); x.arc(0, 0, Ro, 0, TAU); x.arc(0, 0, Ri, 0, TAU, true); };
-    x.save(); x.shadowColor = 'rgba(0,0,0,0.55)'; x.shadowBlur = 4 * s; x.shadowOffsetY = 1 * s; ring(); x.fillStyle = '#45433e'; x.fill(); x.restore();
+    x.save(); x.shadowColor = 'rgba(0,0,0,0.55)'; x.shadowBlur = 4 * s; x.shadowOffsetY = 1 * s; ring(); x.fillStyle = '#3a3834'; x.fill(); x.restore(); /* (9.13.7) a shade darker */
     x.save(); ring(); x.clip();
     for (let i = 0; i < 70; i++) { const a = rnd() * TAU, r = Ri + rnd() * (Ro - Ri); x.fillStyle = rnd() < 0.5 ? `rgba(14,13,11,${(0.12 + rnd() * 0.18).toFixed(2)})` : `rgba(214,206,188,${(0.04 + rnd() * 0.07).toFixed(2)})`; x.fillRect(Math.cos(a) * r, Math.sin(a) * r, 0.6 + rnd() * 1.1, 0.5 + rnd() * 0.7); } // wear
     x.restore();
-    x.lineWidth = 1.1 * s; x.strokeStyle = 'rgba(132,127,117,0.85)'; x.beginPath(); x.arc(0, 0, Ro - 0.6 * s, 0, TAU); x.stroke(); // the lighter outer edge
+    x.lineWidth = 1.1 * s; x.strokeStyle = 'rgba(112,108,100,0.6)'; x.beginPath(); x.arc(0, 0, Ro - 0.6 * s, 0, TAU); x.stroke(); /* (9.13.7) darker */ // the lighter outer edge
     x.lineWidth = 0.8; x.strokeStyle = 'rgba(8,8,7,0.9)'; x.beginPath(); x.arc(0, 0, Ro, 0, TAU); x.stroke(); x.beginPath(); x.arc(0, 0, Ri, 0, TAU); x.stroke();
     x.lineCap = 'butt';
     for (let i = 0; i < 24; i++) { if (i % 6 === 3) continue; // every 15 degrees; the screws sit on the diagonals
       const a = i / 24 * TAU, q = i % 6 === 0, ca = Math.cos(a), sa = Math.sin(a), r0 = q ? Ri - 2.4 * s : Ri + (Ro - Ri) * 0.18, r1 = Ro - (q ? 0.9 : 1.4) * s;
-      x.strokeStyle = q ? 'rgba(230,222,204,0.95)' : 'rgba(222,214,196,0.82)'; x.lineWidth = (q ? 1.7 : 1.4) * s;
+      x.strokeStyle = q ? 'rgba(196,188,172,0.62)' : 'rgba(180,172,156,0.42)'; /* (9.13.7, owner: the rim was "a bit too bright... popping out") a greyer bone at about half strength, the quarters a little stronger */ x.lineWidth = (q ? 1.7 : 1.4) * s;
       x.beginPath(); x.moveTo(ca * r0, sa * r0); x.lineTo(ca * r1, sa * r1); x.stroke(); }
     for (const a of [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75]) { const sx = Math.cos(a) * (Ri + Ro) / 2, sy = Math.sin(a) * (Ri + Ro) / 2, sr = 1.9 * s;
       x.fillStyle = 'rgba(10,9,8,0.95)'; x.beginPath(); x.arc(sx, sy, sr, 0, TAU); x.fill(); x.strokeStyle = 'rgba(150,144,132,0.4)'; x.lineWidth = 0.6 * s; x.beginPath(); x.arc(sx, sy, sr, Math.PI * 0.1, Math.PI * 0.9); x.stroke(); }

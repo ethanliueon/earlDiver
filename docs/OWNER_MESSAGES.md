@@ -4454,3 +4454,6 @@ The kelp changes now look very blocky and rectangular. They don't sway or live w
 
 **(after the 9.13.6 report; markup of the radar at 600 m, circled)**  
 I feel like maybe the radar's rim is a bit too bright compared to the other parts. It might look a bit too, like, popping out. What do you think?
+
+**(after the radar rim mock-up)**  
+Yeah, your mock-ups work well.

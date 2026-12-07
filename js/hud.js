@@ -1180,7 +1180,7 @@ e.inSub ? [
     }
     ctx.restore();
     ctx.fillStyle = 'rgba(226,220,204,0.8)'; ctx.beginPath(); ctx.arc(rcx, rcy, 1.6 * s, 0, TAU); ctx.fill();
-    radarRim(ctx, rcx, rcy, rr, s);
+    { const dk = g.earl && !g.aboard ? Math.max(0, Math.min(1, ((g.earl.y || 0) - 120) / 700)) : 0; ctx.save(); ctx.globalAlpha *= 1 - 0.28 * dk; radarRim(ctx, rcx, rcy, rr, s); ctx.restore(); } // (9.13.7, owner) the rim dims in the dark as the action buttons do
      // the carried things stack upward from here
     // ---------- the sub: a button for C (call it to you, or the autopilot home) ----------
     this.subHot = null;
