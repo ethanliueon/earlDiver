@@ -253,3 +253,7 @@ small parts (Part 3e-f); the tunnel (part 2). Waiting on the owner: see docs/NEX
   scenes would look AI-made (open question).
 - **Pictures:** skies owner_sky_1-7, parchments owner_parchment_1-6, temples owner_temple_1-6, the drowned order
   owner_drowned_1-4 (Eye of Horus), settings pieces owner_kit_settings, VFO screens owner_vfo_37-52.
+- (7 December) The Log shows only the next step. Old coins: the loading bar's hatchetfish in a cartouche. No temple
+  wardens. Margaret never invites him in, and there is no listening line into her hut: after she shows the word,
+  "What's that?", and the view pulls back in time to see a man in a small sub slipping away. "You've died on my reef"
+  goes (proposal in the conversation: she learns what he is when he comes back after Ossie).
