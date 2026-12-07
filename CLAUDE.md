@@ -510,6 +510,15 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **Divers beside him** (origins.js npc, npcStep): his own body in real items, following a little late, making room.
   Set pieces run from a step's `event` in originsTick (Ossie's dive, the squid fights with the borrowed gun, counting in
   the dark, Finn at the lip, the ambush, the cave, the cage). Steps never wait on luck.
+- **The tunnel chain** (9.15.0, owner; docs/PLAN_TUNNEL.md; story.js o_blocked to o_push, origins.js blockade): between
+  holding the Haul and the trench's mouth. Dave sends him to the mouth; Kade's guards (Ellis speaks) hold the water west
+  of the Station (origins.js BLOCK_X 3509, two crew at his depth, "Not past us.") until he is through the doorway;
+  Margaret sells the old way for $300,000 or three carved stones from the old reef wall (70, 95, 118 m; a remembered
+  choice, `wayHow`); the doorway in the seamount's east wall below the Haul (about 1,250 m) throws him back; Pryce
+  reads the photograph (its guardian's leave); Margaret says it won't work; Kade refuses and threatens the old man; the
+  old Listener will not say (pressing him is the red reply); Dave comes in his sub: "No permission needed. You just push
+  harder."; three pushes and he is through, coming out at the temple under the trench's mouth (about 1,560 m). The
+  door's look, the stones, the tunnel and Sunken Sand come in 9.15.1-9.15.4.
 - **The endings** (8.6.0, owner): every path ends in the cage at 666 m, under the flood Kade's people hang over it.
   *Refuse* at the ambush and Ellis lets him go ("He said to let you go"); Margaret gives the real word; the Old One, in
   its cave, alone and quiet, says the stone is not kept there: it hangs under the old buoy nobody ties to, at the

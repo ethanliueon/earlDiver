@@ -30,12 +30,36 @@ export function placesOf(W) {
     cage: { x: cageX, y: 666 /* (8.3.4, owner) */, r: 22 }, oldbuoy: { x: cageX, y: 5, r: 16, deep: -3 } /* (8.6.0, owner) the old buoy nobody ties to, straight over where the cage hangs: the stone is on a line under it */, academy: { x: acX, y: F(acX) - 4.5, r: 18 }, feeding: { x: feedX, y: F(feedX) - 1, r: 11 }, ridge: { x: ridgeX, y: F(ridgeX) - 5, r: 22 },
     dave: { x: dv.x, y: dv.y - 4, r: 35, deep: 800 }, cave: { x: cv.x + 14, y: cv.y, r: 45, deep: 1200 }, village: { x: JUNE_X, y: -2, r: 30, deep: -9 },
   };
+  // (9.15.0; docs/PLAN_TUNNEL.md) the tunnel chain's places: the doorway in the seamount's east wall below Dave's Haul (about
+  // 1,250 m), three carved stones on the old reef wall west of Margaret's hut (70, 95 and 118 m), the guards' line just west
+  // of the Station (BLOCK_X), and where the tunnel comes out: the temple in the west wall at the trench's mouth
+  { const doorX = findX(W, 1250, dv.x + 2, dv.x + 70); P.door = { x: doorX, y: F(doorX) - 1, r: 9, deep: 900 };
+    const s1 = findX(W, 70, 4600, 4800), s2 = findX(W, 95, 4560, 4780), s3 = findX(W, 118, 4520, 4760);
+    P.stone0 = { x: s1, y: F(s1) - 0.4, r: 2.4 }; P.stone1 = { x: s2, y: F(s2) - 0.4, r: 2.4 }; P.stone2 = { x: s3, y: F(s3) - 0.4, r: 2.4 };
+    P.stones = { x: s2, y: F(s2) - 6, r: 30 }; P.temple = { x: mouthX - 2, y: F(mouthX) + 60, r: 20 }; }
   // where each person is met
   P['@margaret'] = { x: hutX - 2.9, y: F(hutX - 2.9) - 1.3 }; P['@ossie'] = { x: bargeX + 2.5, y: -1.9 }; P['@finn'] = { x: st.x + 15.7, y: st.y - 33 + 1.1 - 1.02 }; /* on the stage's deck */ P['@kade'] = { x: st.x, y: st.y - 40 };
   P['@pryce'] = { x: acX - 4.5, y: F(acX) - 4.5 }; /* on the Academy's deck */ P['@dave'] = { x: dv.x + 8, y: F(dv.x + 8) - 1.3 }; /* (8.3.8) on his terrace, east of the airlock (he had no body: the mark hung 9 m over the hut) */ P['@crab'] = { x: crabX, y: F(crabX) - 0.4 }; P['@june'] = { x: JUNE_X, y: -3.2 }; P['@listener'] = { x: TENT_X, y: -3.2 };
   // (8.2.2) round the Station the ground is a cliff (10-30 m down for a metre sideways): a thing left there stands on a shelf off the wall, and the place moves out onto it, so the thing, its mark and whoever comes to it are at one spot
-  for (const id of ['slope300', 'ledge700', 'lip1000', '@crab']) { const q = P[id], f = F(q.x), dl = F(q.x - 1.2) - f, dr = F(q.x + 1.2) - f; if (Math.max(Math.abs(dl), Math.abs(dr)) > 1.6) { const side = dl > dr ? -1 : 1 /* the open water's side */; q.shelf = { x: q.x, y: f, side }; q.x += side * 0.9; q.y = f - 0.15 + (q.y - f); } }
+  for (const id of ['slope300', 'ledge700', 'lip1000', '@crab', 'door']) { const q = P[id], f = F(q.x), dl = F(q.x - 1.2) - f, dr = F(q.x + 1.2) - f; if (Math.max(Math.abs(dl), Math.abs(dr)) > 1.6) { const side = dl > dr ? -1 : 1 /* the open water's side */; q.shelf = { x: q.x, y: f, side }; q.x += side * 0.9; q.y = f - 0.15 + (q.y - f); } }
   W._orig = P; return P;
+}
+// (9.15.0, owner; docs/PLAN_TUNNEL.md) Kade's guards hold the water west of the Station from the moment Dave sends him to the
+// trench's mouth until he is through the doorway: two of the crew wait at the line at his depth, lamps on, and he stops
+// there (he and his sub); the first time, that is the step ("turned back"). Never in a fight or a story scene.
+export const BLOCK_X = 3509;
+const BLOCK_STEPS = new Set(['o_blocked', 'o_oldway', 'o_waypay', 'o_stones', 'o_door', 'o_read', 'o_guardian', 'o_kadeno', 'o_listen', 'o_push']);
+function blockade(g, st, m, me, PL, A, dt) {
+  const on = m && BLOCK_STEPS.has(m.id) && (m.id !== 'o_blocked' || st.taken[m.id]) && !st.doorOpen && !st.turnedBackDone;
+  const nearL = on && Math.abs(me.x - BLOCK_X) < 70 && me.y < 1900;
+  if (!nearL) { npcGone(g, 'guard1'); npcGone(g, 'guard2'); return; }
+  const gy = Math.max(60, Math.min(1700, me.y));
+  for (const [id, dy] of [['guard1', -1.6], ['guard2', 1.8]]) { const n = npc(g, id, { kind: 'crew', x: BLOCK_X - 3, y: gy + dy, lamp: true, sp: 1.6, face: 1 }); if (n) { n.tx = BLOCK_X - 2.5; n.ty = gy + dy; n.face = 1; } }
+  if (g.fight || g.storyScene) return;
+  const edge = BLOCK_X + (g.earl.inSub ? 4 : 2.6);
+  if (me.x < edge) { me.x = edge; me.vx = Math.max(me.vx || 0, 0.6);
+    if (m.id === 'o_blocked' && !st.turnedBack) { st.turnedBack = true; A.save(); }
+    else if (!g.blockSaidT || g.time - g.blockSaidT > 9) { g.blockSaidT = g.time; A.say('Not past us.', { x: BLOCK_X - 3, y: gy - 3.2 }); } }
 }
 export function placer(W, id) { const P = placesOf(W), q = P[id]; return q ? { r: 8, deep: 0, ...q } : null; }
 
@@ -210,7 +234,16 @@ export function originsTick(g, P, m, st, dt, A) {
   // the Station's watch: two of its crew swim a beat round it, one high and one low, lamps on, stopping to look about
   { const s0 = PL.station, sx = s0.x, sy = s0.y; if (st.end == null && !st.ambT && Math.abs(me.x - sx) < 140 && Math.abs(me.y - sy) < 120) { npc(g, 'watch', { kind: 'crew', x: sx - 24, y: sy - 16, lamp: true, sp: 1.1, set: { patrol: [[sx - 26, sy - 16, 4], [sx - 8, sy - 24, 2], [sx + 14, sy - 22, 3], [sx + 30, sy - 12, 5], [sx + 12, sy - 20, 2], [sx - 10, sy - 26, 3]] } }); npc(g, 'watch2', { kind: 'crew', x: sx + 26, y: sy + 6, lamp: true, sp: 1.0, set: { patrol: [[sx + 28, sy + 4, 5], [sx + 30, sy - 10, 3], [sx + 22, sy + 12, 4], [sx + 34, sy + 2, 3]] } }); }
     else { npcGone(g, 'watch'); npcGone(g, 'watch2'); } }
+  blockade(g, st, m, me, PL, A, dt); // (9.15.0) Kade's guards west of the Station, while the tunnel chain runs
   if (!m || !st.taken[m.id]) return; const ev = m.event;
+  // (9.15.0) Margaret's errand: three carved stones on the old reef wall, each picked up where it lies
+  if (ev === 'stones' && !st.stonesFound) for (let i = 0; i < 3; i++) if (!st['stone' + i] && near('stone' + i, 1.2)) { st['stone' + i] = true; st.stonesN = (st.stonesN || 0) + 1; A.say(`Carved stone, ${st.stonesN} of 3`, { x: PL['stone' + i].x, y: PL['stone' + i].y - 1 }); if (st.stonesN >= 3) st.stonesFound = true; A.save(); }
+  // (9.15.0) the doorway: swimming into it, the skin of light stretches and throws him back
+  if ((ev === 'door' || ev === 'push') && !st.doorOpen) { const D = PL.door, dx = me.x - D.x, dy = me.y - D.y;
+    const into = Math.hypot(dx, dy) < 3.2 && (me.vx || 0) < -0.25; st.pushT = into ? (st.pushT || 0) + dt : Math.max(0, (st.pushT || 0) - dt * 2);
+    if (st.pushT > (ev === 'push' ? 0.9 : 0.4)) { st.pushT = 0; me.vx = 6; me.vy = (me.vy || 0) - 1; g.doorPulse = { t: 0 }; g.fx.shake = Math.max(g.fx.shake || 0, 1.5);
+      if (ev === 'door') { st.doorSeen = true; A.save(); }
+      else { st.pushes = (st.pushes || 0) + 1; if (st.pushes >= 3) { st.doorOpen = true; g.doorBreak = { t: 0 }; const T = PL.temple; me.x = T.x; me.y = T.y; me.vx = me.vy = 0; A.save(); } } } }
   // Ossie drops her log, says "Oh no", and goes in. Following is the diver's own choice.
   if (ev === 'ossieDrop' && !st.ossieGone) { const T = st.ossT = (st.ossT || 0) + dt, n = npc(g, 'ossie');
     if (!st.ossSaid) { st.ossSaid = true; A.say('Oh no.', n); g.logFall = { x: n.x - 3.2, y: 0.2, t: 0 }; }

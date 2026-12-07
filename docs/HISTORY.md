@@ -2280,3 +2280,8 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - app/: Capacitor 9.1.1 with the iOS and Android projects, landscape only, the game's icons, the game copied in by
   tools/app/build_www.sh (docs/PLAN_GPU_LIGHT.md part two; docs/RELEASE.md has the steps). The CLI needs Node 24, run
   here through npx node@24. Not built here: iOS needs a Mac with Xcode, Android the Android SDK.
+
+## 9.15.0 The tunnel chain: its steps and lines
+- Ten steps between o_defend and o_bigone (docs/PLAN_TUNNEL.md), written to the voice rules; every line fits two rows
+  (talkfit 424 lines, one cut down). Both of Margaret's branches played through to the trench's mouth by a test that
+  follows whatever the current step asks. The guards' line holds from Dave's errand until the door is open.

@@ -761,6 +761,180 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 
 **Dave**: Then I'd call that a good day!
 
+## Go to the mouth of the trench (o_blocked)
+
+*When he takes it:*
+
+**Dave**: Next job. The mouth of the trench, straight down the west side of the Station.
+
+**Dave**: That's where they gather. I want to know how many before we go and say hello.
+
+- **You** (choose): "On my own?"
+
+**Dave**: Only to look! Go on.
+
+*When he brings it back:*
+
+*(narration)* Two divers from the Station come out of the dark, their lamps in your face.
+
+**Ellis**: That's far enough.
+
+- **You** (choose): "I need to get to the trench."
+
+**Ellis**: Nobody goes past us. Not until we know what's out there.
+
+- **You** (choose): "Since when?"
+
+**Ellis**: Since the boy. We're investigating an incident.
+
+**Ellis** *(threat)*: Go home. I'm being nice about it.
+
+## Ask Margaret for another way down (o_oldway)
+
+*When he brings it back:*
+
+**Margaret**: Kade's put a fence in the water, has he? He always did like a fence.
+
+- **You** (choose): "Is there another way down?"
+
+**Margaret**: There's an old way, under the rock. A tunnel, older than anybody's boat.
+
+**Margaret**: I know where it starts.
+
+- **You** (choose): "Where?"
+
+**Margaret**: For $300,000, I might remember.
+
+- **You** (choose): "That's a lot of money."
+
+**Margaret**: Then work it off. There are carved stones lying about on the old reef wall.
+
+**Margaret**: Bring me three of them and I'll sell them on. Either way suits me.
+
+- **You** (choose, remembered): "*Pay her $300,000*" / "*Find the stones*"
+
+## Pay Margaret $300,000 (o_waypay)
+
+*When he brings it back:*
+
+**Margaret**: That's more money than anybody's ever given me.
+
+**Margaret**: Below Dave's place there's a doorway in the rock. You'll know it when you see it.
+
+**Margaret**: It's closed. It's always been closed. Nobody's ever got through it.
+
+- **You** (choose): "Then what did I pay for?"
+
+**Margaret**: Where it is. You didn't ask how to open it.
+
+## Find three carved stones for Margaret (o_stones)
+
+*When he brings it back:*
+
+**Margaret**: Oh, these are lovely. Somebody will pay a fortune for these.
+
+**Margaret**: Below Dave's place there's a doorway in the rock. You'll know it when you see it.
+
+**Margaret**: It's closed. It's always been closed. Nobody's ever got through it.
+
+- **You** (choose): "Then why send me after stones?"
+
+**Margaret**: Because you asked where it was. You didn't ask how to open it.
+
+## Find the doorway below Dave's Haul (o_door)
+
+*When he brings it back:*
+
+*(narration)* A doorway is cut into the rock. Across it hangs a skin of blue light, with signs moving in it.
+
+*(narration)* You push into it. It stretches, holds, and throws you back.
+
+**You** *(thinking)*: Somebody wrote on it. Pryce might read it.
+
+*(narration)* You take a photograph of the signs.
+
+## Show Pryce the photograph (o_read)
+
+*When he brings it back:*
+
+**Pryce**: May I? Oh. Oh, that's very old.
+
+**Pryce**: Most of it is a name. The rest says the way is shut without its guardian's leave.
+
+- **You** (choose): "Whose leave?"
+
+**Pryce**: It doesn't say. Guardian, keeper, warden... It's the same sign for all of them.
+
+**Dave**: Ask Margaret. She knows everything that costs money.
+
+## Tell Margaret what the signs say (o_guardian)
+
+*When he brings it back:*
+
+**Margaret**: Its guardian's leave? Then it won't work. I told you nobody gets through it.
+
+- **You** (choose): "You knew."
+
+**Margaret**: I knew where it was. That's what you paid for.
+
+**Margaret**: If anybody knows about guardians, it's Victor Kade. He reads more than he lets on.
+
+## Ask Victor Kade about the doorway (o_kadeno)
+
+*When he brings it back:*
+
+**Victor Kade**: A door under the rock, and you want my help with it.
+
+- **You** (choose): "Who is its guardian?"
+
+**Victor Kade**: I've no idea, and I've no interest.
+
+*(narration)* Behind him, one of the crew mutters something about the old man on the island, the one who listens.
+
+**Victor Kade** *(second face)*: Nobody asked you.
+
+**Victor Kade** *(threat)*: If that old man starts talking to anybody, I'll take care of him. Remember that.
+
+## Speak to the old Listener (o_listen)
+
+*When he brings it back:*
+
+**The old Listener**: You've come about the door.
+
+- **You** (choose): "Kade says you know its guardian."
+
+**The old Listener**: Kade says a great many things.
+
+**The old Listener**: I can't tell you. He'd know I had.
+
+- **You** (choose, remembered): "*Push him*" (red) / "*Leave him be*"
+
+**The old Listener**: No. I've told you no.
+
+*(narration)* An engine coughs behind you. A battered little sub noses up the beach with Dave at its window.
+
+**Dave**: Leave the poor man alone! There's no guardian.
+
+**Dave**: I went through that door forty years ago. No permission needed. You just push harder.
+
+**Dave**: Everybody else gave up because it felt impossible. That's all it is.
+
+**Dave**: Meet me at the door. I'll show you.
+
+## Push through the doorway (o_push)
+
+*When he takes it:*
+
+**Dave**: Here it is. I've got things to do, so I'll leave you to it.
+
+**Dave**: Push harder than feels sensible. Good luck!
+
+*When he brings it back:*
+
+*(narration)* The light gives all at once, and closes again behind you.
+
+**You** *(thinking)*: I'm through.
+
 ## Break the pack at the mouth of the trench (o_bigone)
 
 *When he takes it:*
@@ -1360,7 +1534,7 @@ tools/dialogue_script.mjs. `[name]` is the diver's own name. Where the story bra
 - **Margaret**: "Don't stand there dripping on my pots." / "You still owe me $100,000,000, by the way." / "The slate hasn't changed since you last looked." / "I've got work to do, even if you haven't."
 - **Victor Kade**: "Always a pleasure, [name]." / "You look tired. The good kind of tired, I hope."
 - **Finn**: "Still here. Obviously!" / "Got any news? Any news at all?"
-- **June**: "I've got washing to hang."
+- **June**: "Mind the winch." / "Your sub's where you left it."
 - **Pryce**: "Mind the glass, please!" / "On the hour. Always on the hour."
 - **Dave**: "Shut the hatch behind you!" / "Don't touch that!"
 - **The crab**: "It pulls its eyes in."
