@@ -4469,3 +4469,6 @@ Really? So is there not a way to both increase the resolution and reduce the lag
 
 **(after the rendering options)**  
 Okay, so obviously the final version of the game will be on a second wrapper. I'm just wondering which is the one that, be most easily transferable to the next, right? The current version is a web-based version that will be packaged onto an app store, but is there another way that we could perhaps, as long as it's not too invasive, like transfer the game's code perhaps into a more mobile compatible version or GPU-based version that, pre-comes with, like, obviously I can't really test it then. It's not really going to be on my GitHub, is it?
+
+**(after the wrapper answer)**  
+Should we do this step, like putting it onto WebGL for Fable when it resets tomorrow, or do you think you're able to do it?
