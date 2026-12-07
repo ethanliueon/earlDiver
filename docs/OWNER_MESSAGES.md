@@ -4396,3 +4396,6 @@ q17, yes - q18 yes, bags - brown cloth - i dont think margaret should invite you
 
 **(after the wakeling timeline)**  
 yes, makes sense. what do you mean 300k to maraget? sure sunken sand is the area past the tunnel. voices hitting for a share of health = no, flat 700 good
+
+**(after the $300,000 explanation)**  
+yes this good (Margaret charges $300,000 or her errand; Dave tells you for free at the end) - pressing the old man, no cost. should pure skill show one hieroglyph lessyes. drowned order no, just call it drowned order

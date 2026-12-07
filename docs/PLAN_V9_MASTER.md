@@ -261,3 +261,8 @@ small parts (Part 3e-f); the tunnel (part 2). Waiting on the owner: see docs/NEX
   him. You didn't come up." ... "Don't you ever do that again. Who'd pay me?"), Kade from the same dive on his scope,
   the diver from June. The area past the tunnel is **Sunken Sand**. The voices hit for a flat 200 and 50 a second for
   10 s (owner: flat, not a share).
+- (7 December) The tunnel chain: Kade's guards close the water past the Station; Margaret knows an old way under the
+  rock and will not say where under $300,000 (or her errand: carved stones she wants to sell); the door, Pryce's
+  reading, Kade's refusal, pressing the old man (no cost to him later); Dave arrives and tells it for free: "No
+  permission needed. You just push harder." A pure skill shows one hieroglyph fewer than a hybrid of its tier. The
+  drowned order is just "the drowned order".
