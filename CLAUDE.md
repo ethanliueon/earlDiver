@@ -522,8 +522,19 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   limestone blocks about half a metre across with a few signs incised in columns (the game's own hieroglyphs, chosen for
   their meaning), each on a ledge of rock off the steep reef wall (the crab's ledge, its root faded into the wall; the wall
   is a metre down for under a metre across there, so nothing small can lie on it). Within 2.4 m the world holds, the
-  view comes in on it and the stone is held up whole, "Carved stone, 1 of 3". The door's look, the tunnel and Sunken
-  Sand come in 9.15.2-9.15.4.
+  view comes in on it and the stone is held up whole, "Carved stone, 1 of 3". **The doorway** (9.15.2;
+  tools/bake_door.py, assets/temple/door.png, temple.js drawDoor and drawDoorLiving): the east wall below the Haul is
+  sheer (50 m down a metre), so the door is cut in a buttress of columnar basalt standing out of it, its face to the
+  viewer: dressed jambs with signs incised (protection, the cobra, the eye; the road, walking, the night), a torus and a
+  fluted cavetto cornice with the winged sun and its two cobras, the opening dark. Across it a net of living light,
+  drawn after the dark: uneven knots that are pinpricks, mostly dark, winking, runs of light travelling down the
+  threads, threads seen only near a lit knot, one sign at a time rising in it; its light shows the carving. Swimming
+  into the mouth (the stick left) the net holds him at a line that gives 0.7 m as it draws in round him, knots behind
+  his body hidden (he is in front of it), then throws him back in a ripple; whatever the step (never locked, only
+  closed). The third push on Dave's word tears it: every knot flares and goes off as a sliver over 1.5 s, the threads
+  snapping back; no level-up shows during it. Open, swimming in fades him through to the temple's water at the west
+  wall's face, 1,560 m (until 9.15.3's tunnel). The door's code runs before originsTick's step check, so it works on
+  a step not yet taken. The tunnel and Sunken Sand come in 9.15.3-9.15.4.
 - **The endings** (8.6.0, owner): every path ends in the cage at 666 m, under the flood Kade's people hang over it.
   *Refuse* at the ambush and Ellis lets him go ("He said to let you go"); Margaret gives the real word; the Old One, in
   its cave, alone and quiet, says the stone is not kept there: it hangs under the old buoy nobody ties to, at the

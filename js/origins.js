@@ -14,6 +14,7 @@ import { EARL_SIZE, clamp, TAU } from './util.js';
 import { SPECIES_BY_ID } from './species.js';
 import { SCENES, val } from './story.js';
 import { inkBurst, HUMBOLDT, GIANT } from './squids.js';
+import { DOOR } from './temple.js'; // (9.15.2) the doorway's opening
 
 export const JUNE_X = ISLE.top0 + 2.2, TENT_X = RADIO_X - 1.2;
 const findX = (W, d, x0, x1) => { let bx = x0, be = 1e9; for (let x = x0; x <= x1; x += 0.5) { const e = Math.abs(W.floorAt(x) - d); if (e < be) { be = e; bx = x; } } return bx; };
@@ -33,10 +34,10 @@ export function placesOf(W) {
   // (9.15.0; docs/PLAN_TUNNEL.md) the tunnel chain's places: the doorway in the seamount's east wall below Dave's Haul (about
   // 1,250 m), three carved stones on the old reef wall west of Margaret's hut (70, 95 and 118 m), the guards' line just west
   // of the Station (BLOCK_X), and where the tunnel comes out: the temple in the west wall at the trench's mouth
-  { const doorX = findX(W, 1250, dv.x + 2, dv.x + 70); P.door = { x: doorX, y: F(doorX) - 1, r: 9, deep: 900 };
+  { const cliffX = findX(W, 1251, dv.x + 2, dv.x + 70), thr = F(cliffX); P.door = { x: cliffX + 2.0, y: thr - 1.6, thr, r: 9, deep: 900 }; /* (9.15.2) the wall is sheer here: the doorway is cut in a buttress standing out of it (tools/bake_door.py), its sill at the cliff's line */
     const s1 = findX(W, 70, 4600, 4800), s2 = findX(W, 95, 4560, 4780), s3 = findX(W, 118, 4520, 4760);
     P.stone0 = { x: s1, y: F(s1) - 0.4, r: 2.4 }; P.stone1 = { x: s2, y: F(s2) - 0.4, r: 2.4 }; P.stone2 = { x: s3, y: F(s3) - 0.4, r: 2.4 };
-    P.stones = { x: s2, y: F(s2) - 6, r: 30 }; P.temple = { x: mouthX - 2, y: F(mouthX) + 60, r: 20 }; }
+    P.stones = { x: s2, y: F(s2) - 6, r: 30 }; const tX = findX(W, 1560, mouthX - 40, mouthX + 2); P.temple = { x: tX - 1.6, y: F(tX) - 1, wall: tX, r: 20 }; /* (9.15.2) at the west wall's face at 1,560 m, in the water west of it (it was inside the rock), where the temple is cut (9.15.4) */ }
   // where each person is met
   P['@margaret'] = { x: hutX - 2.9, y: F(hutX - 2.9) - 1.3 }; P['@ossie'] = { x: bargeX + 2.5, y: -1.9 }; P['@finn'] = { x: st.x + 15.7, y: st.y - 33 + 1.1 - 1.02 }; /* on the stage's deck */ P['@kade'] = { x: st.x, y: st.y - 40 };
   P['@pryce'] = { x: acX - 4.5, y: F(acX) - 4.5 }; /* on the Academy's deck */ P['@dave'] = { x: dv.x + 8, y: F(dv.x + 8) - 1.3 }; /* (8.3.8) on his terrace, east of the airlock (he had no body: the mark hung 9 m over the hut) */ P['@crab'] = { x: crabX, y: F(crabX) - 0.4 }; P['@june'] = { x: JUNE_X, y: -3.2 }; P['@listener'] = { x: TENT_X, y: -3.2 };
@@ -44,7 +45,7 @@ export function placesOf(W) {
   // (9.15.1) the old reef wall is steep from 60 to 130 m (a metre down for under a metre across), so each carved stone lies on a
   // ledge of rock off the wall, as the crab's helmet does, never half over the water
   for (const id of ['stone0', 'stone1', 'stone2']) { const q = P[id], f = F(q.x), dl = F(q.x - 1.2) - f, dr = F(q.x + 1.2) - f; if (Math.max(Math.abs(dl), Math.abs(dr)) > 0.5) { const side = dl > dr ? -1 : 1; q.shelf = { x: q.x, y: f, side }; q.x += side * 0.9; q.y = f - 0.55; } }
-  for (const id of ['slope300', 'ledge700', 'lip1000', '@crab', 'door']) { const q = P[id], f = F(q.x), dl = F(q.x - 1.2) - f, dr = F(q.x + 1.2) - f; if (Math.max(Math.abs(dl), Math.abs(dr)) > 1.6) { const side = dl > dr ? -1 : 1 /* the open water's side */; q.shelf = { x: q.x, y: f, side }; q.x += side * 0.9; q.y = f - 0.15 + (q.y - f); } }
+  for (const id of ['slope300', 'ledge700', 'lip1000', '@crab']) { const q = P[id], f = F(q.x), dl = F(q.x - 1.2) - f, dr = F(q.x + 1.2) - f; if (Math.max(Math.abs(dl), Math.abs(dr)) > 1.6) { const side = dl > dr ? -1 : 1 /* the open water's side */; q.shelf = { x: q.x, y: f, side }; q.x += side * 0.9; q.y = f - 0.15 + (q.y - f); } }
   W._orig = P; return P;
 }
 // (9.15.0, owner; docs/PLAN_TUNNEL.md) Kade's guards hold the water west of the Station from the moment Dave sends him to the
@@ -238,6 +239,25 @@ export function originsTick(g, P, m, st, dt, A) {
   { const s0 = PL.station, sx = s0.x, sy = s0.y; if (st.end == null && !st.ambT && Math.abs(me.x - sx) < 140 && Math.abs(me.y - sy) < 120) { npc(g, 'watch', { kind: 'crew', x: sx - 24, y: sy - 16, lamp: true, sp: 1.1, set: { patrol: [[sx - 26, sy - 16, 4], [sx - 8, sy - 24, 2], [sx + 14, sy - 22, 3], [sx + 30, sy - 12, 5], [sx + 12, sy - 20, 2], [sx - 10, sy - 26, 3]] } }); npc(g, 'watch2', { kind: 'crew', x: sx + 26, y: sy + 6, lamp: true, sp: 1.0, set: { patrol: [[sx + 28, sy + 4, 5], [sx + 30, sy - 10, 3], [sx + 22, sy + 12, 4], [sx + 34, sy + 2, 3]] } }); }
     else { npcGone(g, 'watch'); npcGone(g, 'watch2'); } }
   blockade(g, st, m, me, PL, A, dt); // (9.15.0) Kade's guards west of the Station, while the tunnel chain runs
+  // (9.15.2) the doorway's net of living light (temple.js drawDoor): swimming into its mouth he is slowed as it draws in
+  // round him, then thrown back out in a ripple; on Dave's word the third push tears it. Open, swimming in takes him
+  // through (to the temple, until 9.15.3's tunnel). It does this whatever the story's step (so before the step check below):
+  // never locked, only closed.
+  { const ev = m && st.taken[m.id] ? m.event : null, D = PL.door, op = !!st.doorOpen, inM = Math.abs(me.x - D.x) < DOOR.OW + 0.15 && me.y > D.thr - DOOR.OH - 0.1 && me.y < D.thr + 0.15;
+    const pushing = inM && ((g.lastMove && g.lastMove.x < -0.25) || (me.vx || 0) < -0.15) && !g.doorGo && !g.storyScene;
+    if (!op) { const dur = ev === 'push' ? 1.1 : 0.6;
+      g.doorPress = pushing ? Math.min(1, (g.doorPress || 0) + dt / dur) : Math.max(0, (g.doorPress || 0) - dt * 2.5);
+      if (pushing) { g.doorCx = me.x; g.doorCy = me.y; }
+      if (inM) { const line = D.x + 0.5 - 0.7 * (g.doorPress || 0); if (me.x < line) { me.x = line; me.vx = Math.max(me.vx, -0.3); } }   // the skin holds him, giving a little as it stretches
+      if (g.doorPress >= 1) { g.doorPress = 0; g.fx.shake = Math.max(g.fx.shake || 0, 1.5);
+        if (ev === 'push' && (st.pushes || 0) >= 2) { st.pushes = 3; st.doorOpen = true; g.doorBreak = { t: 0 }; me.vx = 0; A.save(); }
+        else { me.vx = 6; me.vy = (me.vy || 0) - 1; g.doorPulse = { t: 0 };
+          if (ev === 'door' && !st.doorSeen) { st.doorSeen = true; A.save(); } else if (ev === 'push') { st.pushes = (st.pushes || 0) + 1; A.save(); } } } }
+    else if (pushing && !g.doorBreak) { g.doorIn = (g.doorIn || 0) + dt; if (g.doorIn > 0.35) { g.doorIn = 0; g.doorGo = true; A.fade(() => { const T = PL.temple; me.x = T.x; me.y = T.y; me.vx = me.vy = 0; g.doorGo = false; }); } }
+    else g.doorIn = 0;
+    if (g.doorPulse && (g.doorPulse.t += dt) > 1.5) g.doorPulse = null;
+    if (g.doorBreak && (g.doorBreak.t += dt) > 1.8) g.doorBreak = null;
+    g.storyDoor = { x: D.x, thr: D.thr, open: op, press: g.doorPress || 0, cx: g.doorCx, cy: g.doorCy, pulse: g.doorPulse, brk: g.doorBreak, me: e.inSub ? null : { x: e.x, y: e.y, f: e.facing || 1 } }; }
   if (!m || !st.taken[m.id]) return; const ev = m.event;
   // (9.15.0) Margaret's errand: three carved stones on the old reef wall, each picked up where it lies
   g.storyStones = ev === 'stones' && !st.stonesFound ? [0, 1, 2].filter((i) => !st['stone' + i]).map((i) => ({ x: PL['stone' + i].x, k: i, shelf: PL['stone' + i].shelf })) : null;
@@ -247,11 +267,6 @@ export function originsTick(g, P, m, st, dt, A) {
     const q = PL['stone' + i]; g.camPan = { x: q.x, y: q.y - 0.8, wide: 0.55 }; g.foundOpen = true;
     A.found({ img: `assets/temple/stone${i}_held.png`, cap: `Carved stone, ${st.stonesN} of 3`, done: () => { g.camPan = null; g.foundOpen = false; } }); break; }
   // (9.15.0) the doorway: swimming into it, the skin of light stretches and throws him back
-  if ((ev === 'door' || ev === 'push') && !st.doorOpen) { const D = PL.door, dx = me.x - D.x, dy = me.y - D.y;
-    const into = Math.hypot(dx, dy) < 3.2 && (me.vx || 0) < -0.25; st.pushT = into ? (st.pushT || 0) + dt : Math.max(0, (st.pushT || 0) - dt * 2);
-    if (st.pushT > (ev === 'push' ? 0.9 : 0.4)) { st.pushT = 0; me.vx = 6; me.vy = (me.vy || 0) - 1; g.doorPulse = { t: 0 }; g.fx.shake = Math.max(g.fx.shake || 0, 1.5);
-      if (ev === 'door') { st.doorSeen = true; A.save(); }
-      else { st.pushes = (st.pushes || 0) + 1; if (st.pushes >= 3) { st.doorOpen = true; g.doorBreak = { t: 0 }; const T = PL.temple; me.x = T.x; me.y = T.y; me.vx = me.vy = 0; A.save(); } } } }
   // Ossie drops her log, says "Oh no", and goes in. Following is the diver's own choice.
   if (ev === 'ossieDrop' && !st.ossieGone) { const T = st.ossT = (st.ossT || 0) + dt, n = npc(g, 'ossie');
     if (!st.ossSaid) { st.ossSaid = true; A.say('Oh no.', n); g.logFall = { x: n.x - 3.2, y: 0.2, t: 0 }; }

@@ -3,7 +3,8 @@
 // (ambient that fades with depth and loses red, plus lamps and bioluminescence),
 // then additive glows are layered on top.
 import { makeGLLight } from './gl_light.js'; // (9.14.0)
-import { drawTemple, veiled, drawStones } from './temple.js'; // (9.13.4)
+import { drawTemple, veiled, drawStones, drawDoor, drawDoorLiving } from './temple.js'; // (9.13.4)
+import { HG } from './hiero.js'; // (9.15.2) the door's signs
 const OLD_ROCK = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: 'assets/oldone/rock.png' }) : null; // (9.13.6) the Old One's wall
 import { drawDark } from './deepdanger.js'; // (9.13.2)
 import { eyePicture } from './hud.js';
@@ -674,6 +675,7 @@ export class Renderer {
     this.drawStoryPlaces(g, ctx, S, Sy, ppm, t, inView); // (7.37.0) the main quest's things in the world
     drawTemple(this, ctx, g, S, Sy, ppm); // (9.13.4) Sunken Sand's pieces (the Osiris test)
     drawStones(this, ctx, g, S, Sy, ppm); // (9.15.1) Margaret's carved stones
+    drawDoor(this, ctx, g, S, Sy, ppm); // (9.15.2) the doorway below the Haul
     // statics on the floor
     const glowPts = [], orgPts = this.orgPts = []; this.extraLights = this.origLights || []; this.origLights = null; // (8.2.0) the story's own lamps (a hut's window, a diver's lamp), set as its places were drawn
     this.farLights(g, ppm, t, orgPts); // (8.0.0) living light far off in the dark
@@ -1701,6 +1703,7 @@ export class Renderer {
     // (8.11.0) the travel points found, as living light on the water; (8.11.1) laid on after the dark, as every living light
     // is: under the night's dark it had sunk to a few dull specks
     { const hw = this.W / 2 / ppm + 8, top = this.cam.y - this.H / 2 / ppm; if (top < 6 && g.mode === 'play') for (const tp of TRAVEL) if (g.profile && g.profile.travel && g.profile.travel[tp.id] && Math.abs(tp.x - this.cam.x) < hw) drawTravelGlow(ctx, S, Sy, ppm, g.time, tp.x, surfY, g.day ? g.day.light : 1); }
+    if (g.storyDoor) drawDoorLiving(ctx, g, S, Sy, ppm, t, HG); // (9.15.2) the door's net of living light, after the dark
     if (this.ice && g.mode === 'play' && head && !g.earl.inSub) { const e3 = g.earl, on = !!(e3.lampOn || g.abilLight > 0), la = e3.lampOn ? this.lampAngle(g, e3, head) : (e3.facing > 0 ? 0.3 : Math.PI - 0.3); // (7.9.8, owner) the ice beyond the beam and the floor's glints
       this.ice.drawSheen(ctx, S, Sy, ppm, this.W, this.H, head.x, head.y, on); this.ice.drawIceLit(ctx, S, Sy, ppm, this.W, this.H, head.x, head.y, la, on, (x) => g.world.floorAt(x), this.slush && this.slush.iceIn); this.ice.drawFloorGlints(ctx, S, Sy, ppm, this.W, this.H, head.x, head.y, la, on, (x) => g.world.floorAt(x)); }
     if (g.abilLight >= 2 && ((g.lightFade ?? 1) * (g.abilOutK ?? 1)) > 0.01 && g.mode === 'play') { // (7.4.9, owner) the Lighthouse over the lit scene: up to half again as bright as it pulses, and its two beams turning, brighter still where they cross the screen

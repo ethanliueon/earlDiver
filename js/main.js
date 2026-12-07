@@ -688,7 +688,7 @@ function giveXp(n) {
 // moment (in play, nothing open, not the tutorial, not being killed), so it never lands on top of something else.
 let lvlShowing = false;
 function levelMoment() {
-  const P = profile, W = P && P.lvlWait; if (!W || lvlShowing || !g || g.mode !== 'play' || g.paused || g.kill || g.frozen || g.lesson || g.legend || P.tut === 'on' || hud.panel || ui.anyOpen() || ui.storyTalkOpen() || g.storyScene || g.fight || g.fading /* (8.6.0) nor inside one of the story's set pieces: it opened over the fleet at the buoy */ || !document.getElementById('confirm').hidden /* (8.2.0) never over a talk or a card */) return;
+  const P = profile, W = P && P.lvlWait; if (!W || lvlShowing || !g || g.mode !== 'play' || g.paused || g.kill || g.frozen || g.lesson || g.legend || P.tut === 'on' || hud.panel || ui.anyOpen() || ui.storyTalkOpen() || g.storyScene || g.fight || g.fading || g.doorBreak || g.doorGo /* (9.15.2) nor while the door's net tears or he goes through */ /* (8.6.0) nor inside one of the story's set pieces: it opened over the fleet at the buoy */ || !document.getElementById('confirm').hidden /* (8.2.0) never over a talk or a card */) return;
   lvlShowing = true; g.paused = true; g.lvlHold = true; audio.ready && audio.sale && audio.sale();
   ui.levelUp(W, () => { const n = W.pearls || 0; P.pearls = (P.pearls || 0) + n; delete P.lvlWait; saveProfile(P); lvlShowing = false; g.paused = false; g.lvlHold = false; g.lvlUpAt = g.time; hud.pearlsWon(n); });
 }

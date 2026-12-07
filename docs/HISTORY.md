@@ -2297,3 +2297,19 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   has no src.
 - Found within 2.4 m (it was 3.6 m, which held the stone up before it was in view); the world holds, the view comes in,
   "Carved stone, n of 3"; the third ends Margaret's errand. Played through to o_bigone.
+
+## 9.15.2 The doorway below the Haul
+- The east wall there is sheer (about 50 m down for each metre across), so a doorway cannot sit on a slope: it is cut
+  in a buttress standing out of the cliff, face to the viewer, as the Old One's face comes out of its stone.
+  tools/bake_door.py: columnar basalt (the cliff's own kind at that depth), the dressed doorway with its incised jambs,
+  torus, fluted cavetto and winged sun. First tries: Voronoi blocks read as crazy paving; flat two-tone columns as a
+  wooden fence; pointed column tops as thorns; noise spalls as camouflage. Columns now lean a little, soft arrises,
+  curved cross-fractures, blunt broken tops, few large spalls. The winged sun: flat triangles read as clip-art; now a
+  straight upper edge, a lower edge rising to the tip, three tiers of feathers, two cobras.
+- The net (temple.js drawDoorLiving): a perfect diamond lattice read as a chain-link fence and a run lighting a whole
+  row as a scanner; now jittered knots, sagging threads seen only near lit knots, runs as points travelling down them.
+  The diver is held at a giving line (a velocity clamp alone let him slide across the 2 m opening); the stick's intent
+  (g.lastMove) is the push, since a clamped speed reads as not pushing. Knots behind his body are hidden.
+- Found by the screenshots: a level-up opened in the middle of the tear (levelMoment now waits for g.doorBreak and
+  g.doorGo); the door's code stopped once the step changed (originsTick returns on a step not taken: the block moved
+  above that); the temple's exit was inside the west wall (now in the water west of the wall's face at 1,560 m).
