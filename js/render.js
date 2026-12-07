@@ -2,6 +2,7 @@
 // Light model: the scene is drawn in "true" colour, then multiplied by a lightmap
 // (ambient that fades with depth and loses red, plus lamps and bioluminescence),
 // then additive glows are layered on top.
+import { makeGLLight } from './gl_light.js'; // (9.14.0)
 import { drawTemple, veiled } from './temple.js'; // (9.13.4)
 const OLD_ROCK = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: 'assets/oldone/rock.png' }) : null; // (9.13.6) the Old One's wall
 import { drawDark } from './deepdanger.js'; // (9.13.2)
@@ -1690,8 +1691,8 @@ export class Renderer {
     if (!(this.skip && this.skip.light)) { this.buildLightmap(g, S, Sy, ppm, head, subLamps, glowPts, horizon, surfY);
     ctx.globalCompositeOperation = 'multiply';
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; // (9.13.8) careful scaling on phones too: it is one picture stretched twice (5.3.2 found 'high' slow in Safari for big pictures)
-    ctx.drawImage(this.lc, 0, 0, W, H);
-    { const lc = this.lc, m = 32; ctx.drawImage(lc, 0, 0, 1, lc.height, -m, 0, m, H); ctx.drawImage(lc, lc.width - 1, 0, 1, lc.height, W, 0, m, H); ctx.drawImage(lc, 0, 0, lc.width, 1, -m, -m, W + 2 * m, m); ctx.drawImage(lc, 0, lc.height - 1, lc.width, 1, -m, H, W + 2 * m, m); } } // (7.9.1) the scene sways a few pixels with the water: the light's edge carried out past the screen's, so no unlit strip shows at an edge
+    ctx.drawImage(this.lightPic || this.lc, 0, 0, W, H);
+    { const lc = this.lightPic || this.lc, m = 32; ctx.drawImage(lc, 0, 0, 1, lc.height, -m, 0, m, H); ctx.drawImage(lc, lc.width - 1, 0, 1, lc.height, W, 0, m, H); ctx.drawImage(lc, 0, 0, lc.width, 1, -m, -m, W + 2 * m, m); ctx.drawImage(lc, 0, lc.height - 1, lc.width, 1, -m, H, W + 2 * m, m); } } // (7.9.1) the scene sways a few pixels with the water: the light's edge carried out past the screen's, so no unlit strip shows at an edge
     ctx.imageSmoothingQuality = 'low'; // (only the light needs the careful scaling; everything else uses the fast kind)
     if (this.selfDraw && this.selfC) { const D = this.selfDraw; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = D.a; ctx.drawImage(this.selfC, D.x, D.y); ctx.restore(); } /* (7.24.0) the diver's own figure, faintly, over the dark */
     ctx.globalCompositeOperation = 'lighter';
@@ -4436,11 +4437,33 @@ export class Renderer {
     ctx.restore();
   }
 
+  // (9.14.0) the GPU light painter, made once (null if WebGL will not start, or ?light2d asks for the old 2D light map)
+  glLightOn() {
+    if (this.glL === undefined) { this.glL = null; try { if (!/[?&]light2d\b/.test(location.search)) this.glL = makeGLLight(); } catch (e) { console.warn('gl light off', e); this.glL = null; } }
+    if (this.glL && this.glL.lost()) this.glL = null;
+    return this.glL && !this.light2dNow ? this.glL : null;
+  }
+  // (9.14.0) the phone chooses: in its first seconds of play the frame is timed with the GPU light and with the 2D light, in
+  // turns of 30 frames, three turns each after a warm-up; the GPU light stays unless it is clearly slower (more than 10 %).
+  // They look the same, so the turns are not seen. lightMode says which ('gpu', '2d', or 'trial'); ?fps shows it
+  lightTrialFeed(ms, playing) {
+    if (!this.glL || !playing) return; const T = this.lt || (this.lt = { n: 0, gpu: [], cpu: [], done: false }); if (T.done) return;
+    const n = T.n++; if (n < 60) { this.light2dNow = false; this.lightMode = 'trial'; return; }
+    const blk = Math.floor((n - 60) / 30), useCpu = blk % 2 === 1;
+    if (blk >= 6) { const med = (v) => v.slice().sort((x, y) => x - y)[v.length >> 1] || 0, mg = med(T.gpu), mc = med(T.cpu); T.done = true;
+      this.light2dNow = mg > mc * 1.1; this.lightMode = this.light2dNow ? '2d' : 'gpu'; this.lightTimes = [mg, mc]; return; }
+    (this.light2dNow ? T.cpu : T.gpu).push(ms); this.light2dNow = useCpu;
+  }
   buildLightmap(g, S, Sy, ppm, head, subLamps, glowPts, horizon, surfY) {
     // (5.3) the light is soft by nature: half the screen's resolution, and a quarter in lite mode (it is stretched
     // with smoothing over the picture, so it reads the same, at a quarter of the fill)
-    { const div = 2 /* (9.13.8, owner: "horizontal lines in the water", "boxes and weird rectangles") a quarter was 142 x 80 on a phone: each of its pixels was a box about 9 screen pixels wide, and its 8-bit steps showed as stepped lines across the water's light; half, on phones too */, lw = Math.ceil(this.W / div), lh = Math.ceil(this.H / div); if (this.lc.width !== lw || this.lc.height !== lh) { this.lc.width = lw; this.lc.height = lh; } }
-    const l = this.lctx, LW = this.lc.width, LH = this.lc.height;
+    // (9.14.0, owner: "making the lighting, on the GPU"; docs/PLAN_GPU_LIGHT.md) on the graphics chip when it can: the same
+    // drawing below, handed a painter that speaks the 2D canvas's operations (js/gl_light.js), at the world canvas's full size,
+    // gathered without 8-bit steps and dithered. ?light2d, or no WebGL, keeps the 2D light map (9.13.8: half size)
+    const GLm = this.glLightOn();
+    if (GLm) GLm.begin(this.W, this.H);
+    else { const div = 2 /* (9.13.8, owner: "horizontal lines in the water", "boxes and weird rectangles") a quarter was 142 x 80 on a phone: each of its pixels was a box about 9 screen pixels wide, and its 8-bit steps showed as stepped lines across the water's light; half, on phones too */, lw = Math.ceil(this.W / div), lh = Math.ceil(this.H / div); if (this.lc.width !== lw || this.lc.height !== lh) { this.lc.width = lw; this.lc.height = lh; } }
+    const l = GLm ? GLm.ctx : this.lctx, LW = GLm ? this.W : this.lc.width, LH = GLm ? this.H : this.lc.height;
     const k = LW / this.W;
     const cam = this.cam, fx = g.fx;
     // (7.14.0, owner) the eye adjusts to the brightest thing in view, as a diver's does. In daylight or with a lamp lit it is
@@ -4751,6 +4774,7 @@ export class Renderer {
         radial(S(wx), Sy(fy) - ppm * 0.3, ppm * 1.6, [255, 255, 240], a * (0.5 + 0.5 * Math.sin(g.time * 2 + k * 1.7)));
       }
     }
+    if (GLm) GLm.end(); this.lightPic = GLm ? GLm.canvas : this.lc; // (9.14.0) what the multiply lays over the world
   }
 
   // a soft round glow of one colour (kind 0: a halo fading out; kind 1: a glare, white at the heart)

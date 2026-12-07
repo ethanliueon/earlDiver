@@ -2266,3 +2266,12 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   the light map at a quarter of the world canvas (142 x 80 on a 667 x 375 phone), stretched with fast smoothing: each of
   its pixels became a box about 9 screen pixels wide, and the light's 8-bit steps became stepped diagonal lines. Now half
   on every phone (four times the pixels) and stretched with careful smoothing; the enhanced picture's noise fell 60 %.
+
+## 9.14.0 The light on the graphics chip
+- docs/PLAN_GPU_LIGHT.md. js/gl_light.js speaks the light map's own 2D operations on WebGL (stencil-filled paths,
+  per-pixel gradients, half-float gathering, a dithered output), so buildLightmap is unchanged. Compared frame for frame
+  with the 2D light (tools/tests/lightcmp.cjs): day at 15 m, the lamp at 600 m, the dark, the sub at 1,800 m, glow sticks,
+  Flare, the Lighthouse, the thing near: mean difference 0.2-0.7 of 255, by eye the same.
+- First run drew black: the output texture was still bound while gathering into it (a feedback loop WebGL refuses).
+- The speed cannot be measured here (WebGL runs in software on this machine, where the GPU light is slower), so the
+  phone chooses: it times both in turns in its first seconds and keeps the GPU light unless it is >10 % slower.

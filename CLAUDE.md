@@ -480,10 +480,17 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   The Old One is never a shop: its lure opens no list of wares (the 6.1.8 shop card is gone).
 
 ### Performance
-- Phones always run lite mode (no rim light, no film grain); Battery saver caps at 30 fps. **The light map is half the
-  canvas's resolution on phones too, stretched with careful smoothing** (9.13.8, owner: "horizontal lines in the water",
-  "boxes and weird rectangles": at a quarter it was 142 x 80, each pixel a box about 9 screen pixels wide, its 8-bit
-  steps stepped lines across the water). The world canvas itself is about 0.85 of the CSS size.
+- Phones always run lite mode (no rim light, no film grain); Battery saver caps at 30 fps. **The light is drawn on the
+  graphics chip** (9.14.0, owner: "making the lighting, on the GPU"; docs/PLAN_GPU_LIGHT.md; js/gl_light.js): a small
+  WebGL painter speaks the few 2D canvas operations the light map uses (gradients, arcs, wedges, rectangles, the
+  surface polygon, one picture), so render.js buildLightmap is unchanged and every light keeps its shape; at the world
+  canvas's full size, gathered in a half-float buffer, written out with a dither under one 8-bit step (faded out at
+  black), then multiplied over the world as before. In its first seconds of play the phone times the GPU light against
+  the 2D one in turns and keeps the GPU light unless it is more than 10 % slower (renderer.lightTrialFeed; `?fps` shows
+  "light gpu" or "light 2d"); `?light2d` forces the old one, which is also the fallback without WebGL (half the canvas's
+  size since 9.13.8, when a quarter showed as boxes and stepped lines). tools/tests/lightcmp.cjs draws the same frame
+  both ways for eight kinds of light: they differ by under one level in 255 on average. The world canvas itself is
+  about 0.85 of the CSS size (the next sharpness step).
   Image caches are bounded. Nothing behind a panel is drawn at a lower rate; paused, the still world is held. The owner
   has said lag is not the concern for now (7.27.0); `?fps` shows where a frame's time goes.
 

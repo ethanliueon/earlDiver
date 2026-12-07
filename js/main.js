@@ -3831,7 +3831,7 @@ let hudFilterKey = '', wakeBlur = '', filterKey = '';
 let frameEma = 1 / 60, qualityT = 0, hudDt = 0;
 function adaptQuality(realDt) {
   frameEma = lerp(frameEma, realDt, 0.05);
-  hud.fps = 1 / Math.max(1e-3, frameEma); hud.quality = renderer.quality; hud.lite = renderer.lite;
+  hud.fps = 1 / Math.max(1e-3, frameEma); hud.quality = renderer.quality; hud.lite = renderer.lite; hud.lightMode = renderer.lightMode; /* (9.14.0) */
   qualityT += realDt;
   // (5.3.2) a phone keeps one resolution for good: switching resizes every canvas and rebuilds what was drawn at the
   // old size, which costs more than it saves (and made the boat's stains flicker). Lite mode stays on
@@ -3939,7 +3939,7 @@ function frame(now) {
   { const sz = innerWidth + 'x' + innerHeight; if (sz !== g.heldSize) { g.heldSize = sz; g.pausedFor = 0; } } // a turn or resize clears the canvas: drawn again
   const behind = g.pausedFor > 0.5 && !g.legend && !g.kill;
   const pf1 = performance.now();
-  if (!covered && !behind) renderer.render(g);
+  if (!covered && !behind) { const t0r = performance.now(); renderer.render(g); renderer.lightTrialFeed(performance.now() - t0r, g.mode === 'play' && !g.paused); } // (9.14.0) the phone picks the faster light
   if (hud.showFps) { const P = hud.perf || (hud.perf = { upd: 0, draw: 0 }); P.upd += (pf1 - pf0 - P.upd) * 0.1; P.draw += (performance.now() - pf1 - P.draw) * 0.1; } /* (7.24.0) with ?fps: where the frame's time goes */
   // spare time: prepare creature animation frames for what lies ahead (more while on the menu)
   if (g.warmUntil) { // behind the loading card: build the sprites on screen at full speed, then lift it
