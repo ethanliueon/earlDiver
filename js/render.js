@@ -1221,6 +1221,16 @@ export class Renderer {
         this.boatLight = { x: boatX + 6 * u, y: boatY - 24 * u, a };
       } else this.boatLight = null;
       ctx.restore();
+      // (9.12.10, owner: "take a step back") the hull below the waterline seen through the water: a veil of the shallow
+      // water's own colour over it, thickening with depth (it was as bright as the hull in the air, pasted on the sea)
+      { const xa = BOAT.x - 9, xb = BOAT.x + 9, deep = 4.5;
+        ctx.save(); ctx.beginPath(); ctx.moveTo(S(xa), Sy(surfY(xa)));
+        for (let wx = xa; wx <= xb + 0.01; wx += 0.5) ctx.lineTo(S(wx), Sy(surfY(wx)) + 1);
+        ctx.lineTo(S(xb), Sy(deep)); ctx.lineTo(S(xa), Sy(deep)); ctx.closePath(); ctx.clip();
+        const wg = ctx.createLinearGradient(0, Sy(0), 0, Sy(deep));
+        wg.addColorStop(0, 'rgba(40,128,150,0.16)'); wg.addColorStop(0.35, 'rgba(36,120,146,0.28)'); wg.addColorStop(1, 'rgba(26,100,132,0.5)');
+        ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = wg; ctx.fillRect(S(xa), Sy(-1), S(xb) - S(xa), Sy(deep) - Sy(-1));
+        ctx.restore(); }
     } else { this.boatLight = null; this.boatFrame = null; }
     const sub = g.sub;
     let subLamps = null;

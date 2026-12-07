@@ -2194,3 +2194,7 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   the landing, the Station, the Academy, Dave with the gun, June at her door, the Haul, the radio, Pryce after Finn).
 - Seen and not yet fixed: the Margaret's hull below the waterline is as bright as above it (no water over it).
 
+
+## 9.12.10 The hull under the water
+- The Margaret's hull below the waterline is veiled in the shallow water's colour, thickening with depth (render.js after
+  the boat): it was as bright as in the air, so the boat looked pasted on the sea.
