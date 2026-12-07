@@ -327,6 +327,13 @@ function wordsIn(p, line, pace = 1) {
   tm = setTimeout(step, 60);
   return { done: () => i >= W.length, all: () => { clearTimeout(tm); W.forEach((w) => w.classList.add('on')); i = W.length; }, stop: () => clearTimeout(tm) };
 }
+const PICS_FOUND = new Map();
+function paintPic(x, W, H, src, again) {
+  let im = PICS_FOUND.get(src); if (!im) { im = new Image(); im.onload = () => again && again(); im.src = src; PICS_FOUND.set(src, im); }
+  x.clearRect(0, 0, W, H); if (!im.complete || !im.naturalWidth) return;
+  const k = Math.min(W * 0.92 / im.width, H * 0.7 / im.height), w = im.width * k, h = im.height * k;
+  x.save(); x.shadowColor = 'rgba(0,0,0,0.55)'; x.shadowBlur = 18; x.shadowOffsetY = 8; x.drawImage(im, (W - w) / 2, (H - h) / 2 - 10, w, h); x.restore();
+}
 export class UI {
   constructor(h) {
     this.h = h;
@@ -2092,7 +2099,7 @@ export class UI {
     // still through it. A tap anywhere puts it down. Never the menu's confirm panel.
     let el = document.getElementById('found'); if (!el) { el = document.createElement('section'); el.id = 'found'; el.hidden = true; el.innerHTML = '<div class="fd-in"><canvas></canvas><b class="fd-cap"></b><i class="tk-more"></i></div>'; document.body.appendChild(el); }
     const cv = el.querySelector('canvas'), W = 360, H = 400, z = 1.52, d = z * Math.min(2, window.devicePixelRatio || 1); /* the screen is laid out 700 high on every phone (index.html), so the sheet is shown 1.8 times its painted size */ cv.width = W * d; cv.height = H * d; cv.style.width = W * z + 'px'; cv.style.height = H * z + 'px';
-    const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); const paint = () => (o.paint === 'stone' ? paintStone(x, W, H) : paintNote(x, W, H, o.text)); paint(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
+    const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); const paint = () => (o.img ? paintPic(x, W, H, o.img, paint) : o.paint === 'stone' ? paintStone(x, W, H) : paintNote(x, W, H, o.text)); /* (9.15.1) or a baked picture of the thing, held up as itself */ paint(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
     el.querySelector('.fd-cap').textContent = o.cap || ''; el.hidden = false; document.body.classList.add('talking'); const t0 = performance.now();
     el.onclick = () => { if (performance.now() - t0 < 500) return; el.classList.add('out'); setTimeout(() => { el.hidden = true; el.classList.remove('out'); document.body.classList.remove('talking'); o.done && o.done(); }, 260); };
   }

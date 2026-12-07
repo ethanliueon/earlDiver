@@ -41,6 +41,9 @@ export function placesOf(W) {
   P['@margaret'] = { x: hutX - 2.9, y: F(hutX - 2.9) - 1.3 }; P['@ossie'] = { x: bargeX + 2.5, y: -1.9 }; P['@finn'] = { x: st.x + 15.7, y: st.y - 33 + 1.1 - 1.02 }; /* on the stage's deck */ P['@kade'] = { x: st.x, y: st.y - 40 };
   P['@pryce'] = { x: acX - 4.5, y: F(acX) - 4.5 }; /* on the Academy's deck */ P['@dave'] = { x: dv.x + 8, y: F(dv.x + 8) - 1.3 }; /* (8.3.8) on his terrace, east of the airlock (he had no body: the mark hung 9 m over the hut) */ P['@crab'] = { x: crabX, y: F(crabX) - 0.4 }; P['@june'] = { x: JUNE_X, y: -3.2 }; P['@listener'] = { x: TENT_X, y: -3.2 };
   // (8.2.2) round the Station the ground is a cliff (10-30 m down for a metre sideways): a thing left there stands on a shelf off the wall, and the place moves out onto it, so the thing, its mark and whoever comes to it are at one spot
+  // (9.15.1) the old reef wall is steep from 60 to 130 m (a metre down for under a metre across), so each carved stone lies on a
+  // ledge of rock off the wall, as the crab's helmet does, never half over the water
+  for (const id of ['stone0', 'stone1', 'stone2']) { const q = P[id], f = F(q.x), dl = F(q.x - 1.2) - f, dr = F(q.x + 1.2) - f; if (Math.max(Math.abs(dl), Math.abs(dr)) > 0.5) { const side = dl > dr ? -1 : 1; q.shelf = { x: q.x, y: f, side }; q.x += side * 0.9; q.y = f - 0.55; } }
   for (const id of ['slope300', 'ledge700', 'lip1000', '@crab', 'door']) { const q = P[id], f = F(q.x), dl = F(q.x - 1.2) - f, dr = F(q.x + 1.2) - f; if (Math.max(Math.abs(dl), Math.abs(dr)) > 1.6) { const side = dl > dr ? -1 : 1 /* the open water's side */; q.shelf = { x: q.x, y: f, side }; q.x += side * 0.9; q.y = f - 0.15 + (q.y - f); } }
   W._orig = P; return P;
 }
@@ -237,7 +240,12 @@ export function originsTick(g, P, m, st, dt, A) {
   blockade(g, st, m, me, PL, A, dt); // (9.15.0) Kade's guards west of the Station, while the tunnel chain runs
   if (!m || !st.taken[m.id]) return; const ev = m.event;
   // (9.15.0) Margaret's errand: three carved stones on the old reef wall, each picked up where it lies
-  if (ev === 'stones' && !st.stonesFound) for (let i = 0; i < 3; i++) if (!st['stone' + i] && near('stone' + i, 1.2)) { st['stone' + i] = true; st.stonesN = (st.stonesN || 0) + 1; A.say(`Carved stone, ${st.stonesN} of 3`, { x: PL['stone' + i].x, y: PL['stone' + i].y - 1 }); if (st.stonesN >= 3) st.stonesFound = true; A.save(); }
+  g.storyStones = ev === 'stones' && !st.stonesFound ? [0, 1, 2].filter((i) => !st['stone' + i]).map((i) => ({ x: PL['stone' + i].x, k: i, shelf: PL['stone' + i].shelf })) : null;
+  // (9.15.1, owner: "Finding it will automatically pause, zoom in etc zoom back show dialogue") each stone, found: the world
+  // holds, the view comes in on it, the stone is held up with its line, and the view goes back when it is put down
+  if (ev === 'stones' && !st.stonesFound && !g.foundOpen) for (let i = 0; i < 3; i++) if (!st['stone' + i] && near('stone' + i)) { st['stone' + i] = true; st.stonesN = (st.stonesN || 0) + 1; if (st.stonesN >= 3) st.stonesFound = true; A.save();
+    const q = PL['stone' + i]; g.camPan = { x: q.x, y: q.y - 0.8, wide: 0.55 }; g.foundOpen = true;
+    A.found({ img: `assets/temple/stone${i}_held.png`, cap: `Carved stone, ${st.stonesN} of 3`, done: () => { g.camPan = null; g.foundOpen = false; } }); break; }
   // (9.15.0) the doorway: swimming into it, the skin of light stretches and throws him back
   if ((ev === 'door' || ev === 'push') && !st.doorOpen) { const D = PL.door, dx = me.x - D.x, dy = me.y - D.y;
     const into = Math.hypot(dx, dy) < 3.2 && (me.vx || 0) < -0.25; st.pushT = into ? (st.pushT || 0) + dt : Math.max(0, (st.pushT || 0) - dt * 2);

@@ -3,7 +3,7 @@
 // (ambient that fades with depth and loses red, plus lamps and bioluminescence),
 // then additive glows are layered on top.
 import { makeGLLight } from './gl_light.js'; // (9.14.0)
-import { drawTemple, veiled } from './temple.js'; // (9.13.4)
+import { drawTemple, veiled, drawStones } from './temple.js'; // (9.13.4)
 const OLD_ROCK = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: 'assets/oldone/rock.png' }) : null; // (9.13.6) the Old One's wall
 import { drawDark } from './deepdanger.js'; // (9.13.2)
 import { eyePicture } from './hud.js';
@@ -673,6 +673,7 @@ export class Renderer {
     this.drawDeepPlaces(g, ctx, S, Sy, ppm, t, inView);
     this.drawStoryPlaces(g, ctx, S, Sy, ppm, t, inView); // (7.37.0) the main quest's things in the world
     drawTemple(this, ctx, g, S, Sy, ppm); // (9.13.4) Sunken Sand's pieces (the Osiris test)
+    drawStones(this, ctx, g, S, Sy, ppm); // (9.15.1) Margaret's carved stones
     // statics on the floor
     const glowPts = [], orgPts = this.orgPts = []; this.extraLights = this.origLights || []; this.origLights = null; // (8.2.0) the story's own lamps (a hut's window, a diver's lamp), set as its places were drawn
     this.farLights(g, ppm, t, orgPts); // (8.0.0) living light far off in the dark

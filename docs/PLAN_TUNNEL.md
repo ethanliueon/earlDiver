@@ -39,7 +39,7 @@ first. Every step: built, tested at both phone sizes (talkfit after any line), s
 
 ## Build order (versions)
 - 9.15.0 the steps and every line (story.js, voice rules, talkfit), the blockade line with the guards, the Log's words.
-- 9.15.1 Margaret's errand: the three carved stones (modelled and baked), the area pointer, the "found it" moment.
+- 9.15.1 Margaret's errand: the three carved stones (modelled and baked), the area pointer, the "found it" moment. (Done: each on a rock ledge off the wall, which is too steep there to hold anything.)
 - 9.15.2 the door: the rock doorway (baked) and the mesh of living light with its hieroglyphs (live, light-map lit),
   the stretch and throw-back, the breaking through.
 - 9.15.3 the tunnel corridor: baked wall relief, the air pockets and their fires (live flames, lights in the light map),

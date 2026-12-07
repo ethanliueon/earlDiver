@@ -2285,3 +2285,15 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - Ten steps between o_defend and o_bigone (docs/PLAN_TUNNEL.md), written to the voice rules; every line fits two rows
   (talkfit 424 lines, one cut down). Both of Margaret's branches played through to the trench's mouth by a test that
   follows whatever the current step asks. The guards' line holds from Dave's errand until the door is open.
+
+## 9.15.1 Margaret's carved stones
+- Three broken limestone blocks (tools/bake_stones.py: a height field, the signs incised from the game's hieroglyph
+  font, wandering edges that only ever lose stone, angular chips, a soft silt stain at the foot; dots of crust read as
+  camouflage and were taken out). The world's picture is bedded in a low sand mound; the held-up picture (`_held`) is
+  the stone alone (the sand had shown as a pale block under it).
+- The reef wall is too steep from 60 to 130 m for anything to lie on (a metre down for under a metre across), so each
+  stone sits on the crab's rock ledge off the wall (origins.js placesOf, `shelf`), its root faded into the rock over a
+  metre (it stood over the leaning wall as a cut edge). temple.js veiled() keys a painted canvas by its own id: a canvas
+  has no src.
+- Found within 2.4 m (it was 3.6 m, which held the stone up before it was in view); the world holds, the view comes in,
+  "Carved stone, n of 3"; the third ends Margaret's errand. Played through to o_bigone.

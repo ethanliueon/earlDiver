@@ -517,8 +517,13 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   choice, `wayHow`); the doorway in the seamount's east wall below the Haul (about 1,250 m) throws him back; Pryce
   reads the photograph (its guardian's leave); Margaret says it won't work; Kade refuses and threatens the old man; the
   old Listener will not say (pressing him is the red reply); Dave comes in his sub: "No permission needed. You just push
-  harder."; three pushes and he is through, coming out at the temple under the trench's mouth (about 1,560 m). The
-  door's look, the stones, the tunnel and Sunken Sand come in 9.15.1-9.15.4.
+  harder."; three pushes and he is through, coming out at the temple under the trench's mouth (about 1,560 m). **The
+  carved stones** (9.15.1; tools/bake_stones.py, assets/temple/stone0-2.png and `_held`, temple.js drawStones): broken
+  limestone blocks about half a metre across with a few signs incised in columns (the game's own hieroglyphs, chosen for
+  their meaning), each on a ledge of rock off the steep reef wall (the crab's ledge, its root faded into the wall; the wall
+  is a metre down for under a metre across there, so nothing small can lie on it). Within 2.4 m the world holds, the
+  view comes in on it and the stone is held up whole, "Carved stone, 1 of 3". The door's look, the tunnel and Sunken
+  Sand come in 9.15.2-9.15.4.
 - **The endings** (8.6.0, owner): every path ends in the cage at 666 m, under the flood Kade's people hang over it.
   *Refuse* at the ambush and Ellis lets him go ("He said to let you go"); Margaret gives the real word; the Old One, in
   its cave, alone and quiet, says the stone is not kept there: it hangs under the old buoy nobody ties to, at the
