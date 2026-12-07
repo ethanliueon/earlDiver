@@ -2238,3 +2238,8 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - The HUD's depth and radar showed under the book's tabs at 667 x 375: every room now hides the HUD (9.13.0 did the
   shop only).
 - Settings: the switches are the owner's painted steel switches (his kit sheet), replacing the plain round-knob web switches.
+
+## 9.13.4 The Osiris statue test
+- A colossal Osiris for Sunken Sand, modelled and ray-marched (tools/bake_statue_osiris.py), judged in four rounds
+  against two museum photographs: a squat jar with rabbit ears; a dome on a column; the crown floating over a small head;
+  then the crown on the head, the collar, the diagonal crook and flail. Shown in the world at 2,634 m by a test hook.

@@ -325,6 +325,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   a real solid rendered once by a small ray-caster and baked, never flat shapes: trunk out of the dome turned toward the
   viewer, bolted flange, hatch with hinge, dogs and handwheel, tube struts to the dome, a caged lamp whose glass is a small
   live point. Matched to the module's matte steel. Big set objects are made this way: modelled, lit, baked.
+- **Sunken Sand's statues** (9.13.4, the Osiris test; tools/bake_statue_osiris.py, assets/temple/osiris.png,
+  js/temple.js): a colossal granite Osiris modelled as a solid and ray-marched once, from the Louvre's standing Osiris
+  and a dark-stone Osiris (Wikimedia Commons): the mummy body in one profile, the atef crown sitting on the head with
+  two broad fluted plumes (one snapped), the face under it with its ears, the plaited beard, the broad collar cut in
+  rings, the hands at the breastbone with the crook and flail lying diagonally to the shoulders; worn, cracked, silted,
+  a few colonies of growth, sunk to the shins in a drift. Drawn on the floor with the story pictures' water veil and lit
+  by the light map. Placed only by tests for now (`g.templeTest`); the temple is to come. Lessons: thick round plumes
+  read as rabbit ears; a separate chest dome on a column reads as a jar's lid; ring-shaped flutes read as springs.
 - **The whale fall** (7.36.0): the owner's skeleton kept, painted in detail and baked (assets/whalefall.webp,
   tools/bake_whalefall.cjs): weathered bone, worms, mats, small life for scale, enriched ooze round it; lying on the plain;
   spine sloping from the shoulders, ribs and spines tapering and leaning back, the tail on the ooze; no glow.

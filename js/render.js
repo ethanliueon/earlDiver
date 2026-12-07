@@ -2,6 +2,7 @@
 // Light model: the scene is drawn in "true" colour, then multiplied by a lightmap
 // (ambient that fades with depth and loses red, plus lamps and bioluminescence),
 // then additive glows are layered on top.
+import { drawTemple } from './temple.js'; // (9.13.4)
 import { drawDark } from './deepdanger.js'; // (9.13.2)
 import { eyePicture } from './hud.js';
 import { bioPattern, bioLevels, bioStartle, startleAt } from './biolight.js'; // (7.9.18)
@@ -669,6 +670,7 @@ export class Renderer {
     for (const rk of g.world.rocks) if (rk.kind !== 'oldone' && !rk.hidden && rk.x1 > x0 && rk.x0 < x1 && rk.y1 > y0 && rk.y0 < y1 && visible((rk.x0 + rk.x1) / 2, (rk.y0 + rk.y1) / 2, Math.max(rk.x1 - rk.x0, rk.y1 - rk.y0) * 0.6)) { if ((rk.x0 + rk.x1) / 2 < SEA_X0 + 16 && this.cliffIm && this.cliffIm.ok) this.drawCliffRock(ctx, rk, S, Sy, ppm); else this.drawRock(ctx, rk, S, Sy, ppm); } // (7.9.21, owner) a rock at the headland's foot is the headland's own stone
     this.drawDeepPlaces(g, ctx, S, Sy, ppm, t, inView);
     this.drawStoryPlaces(g, ctx, S, Sy, ppm, t, inView); // (7.37.0) the main quest's things in the world
+    drawTemple(this, ctx, g, S, Sy, ppm); // (9.13.4) Sunken Sand's pieces (the Osiris test)
     // statics on the floor
     const glowPts = [], orgPts = this.orgPts = []; this.extraLights = this.origLights || []; this.origLights = null; // (8.2.0) the story's own lamps (a hut's window, a diver's lamp), set as its places were drawn
     this.farLights(g, ppm, t, orgPts); // (8.0.0) living light far off in the dark
