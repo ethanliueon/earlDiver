@@ -2144,3 +2144,8 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   of them comes back from the dead." June: "Please go after him. I can't." June keeps the shipyard and lives on the
   island. The hearstone is named.
 
+## 9.12.3 The talk plate solid and calm (owner: "the blue looks a bit too hollow... too much texture towards the middle")
+- tools/bake_talk.py made the board 74 % opaque and only partly quieted its stretched texture: now 94 % and much calmer in
+  the middle (blur 16, 92 %), the frame's metal untouched. The plate casts a soft shadow, so its edge sits on the water
+  (it looked cut out). The "harsh cutoff" in the owner's picture was partly my sheet of stacked crops.
+

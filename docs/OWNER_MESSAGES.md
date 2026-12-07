@@ -4414,3 +4414,6 @@ actually when it comes to the text boxes colors, we should probably make the pla
 
 **(after the reply on sides)**  
 no, red is still kade and the academy or whaetever, but their reply boxes can be red or whateevr. thoughts?
+
+**(after the talk-plate kinds sheet)**  
+the replies should really be red or blue though. maybe they are either red or blue, but the text color is what describes danger? also if you look at the borders it looks obviously harsh cutoff. the blue looks a bit too hollow perhaps, and you can still see too much texture towards the middle of the text box?
