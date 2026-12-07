@@ -333,6 +333,13 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   a few colonies of growth, sunk to the shins in a drift. Drawn on the floor with the story pictures' water veil and lit
   by the light map. Placed only by tests for now (`g.templeTest`); the temple is to come. Lessons: thick round plumes
   read as rabbit ears; a separate chest dome on a column reads as a jar's lid; ring-shaped flutes read as springs.
+- **The Old One in its rock** (9.13.6, owner: "only its face and eyes show, its body in the rock"; render.js
+  drawDeepPlaces, tools/bake_oldone_rock.py, assets/oldone/rock.png): the Anglerfish legend's own drawing (kept, never
+  repainted), 17 m, set back so its jaws stay over the stone table; over it the cave's wall, fractured basalt with a
+  ragged mouth cut to the drawing's measured outline (eye at 0.29, -0.17 of its length), so the face, the jaws and the
+  long lure come out of the stone and the body, spines and tail are under it; the stone closes over the drawing's own
+  short lure, so one lure hangs. Its lure and its eye are lights in the light map (the stone shows only where light
+  falls: "a huge creature hidden in the dark"). It blinks slowly now and then, a lid of its own skin.
 - **The whale fall** (7.36.0): the owner's skeleton kept, painted in detail and baked (assets/whalefall.webp,
   tools/bake_whalefall.cjs): weathered bone, worms, mats, small life for scale, enriched ooze round it; lying on the plain;
   spine sloping from the shoulders, ribs and spines tapering and leaning back, the tail on the ooze; no glow.

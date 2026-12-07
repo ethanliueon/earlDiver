@@ -2248,3 +2248,9 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - June stands and walks on the shipyard barge's deck (she keeps the yard from the start); home on the island only when
   the story calls there. Her idle lines are the yard's. The barge got the Margaret's underwater veil and the surface line
   no longer crosses its hull (found stepping back from her screenshot).
+
+## 9.13.6 The Old One in its rock
+- The legend's drawing set into the cave wall: a baked basalt relief with a mouth cut to the drawing's measured outline.
+  Three tries at the stone: vertical streaks (bark), even cells (crocodile leather), then few mixed blocks with broken
+  cracks. The first in-game shot showed nothing: the cave is unlit, so the lure and the eye became lights. Two lure bulbs
+  had always shown (the drawing's own and the long one); the stone now covers the drawing's.

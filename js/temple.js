@@ -5,7 +5,7 @@
 const PICS = {}; const pic = (k) => PICS[k] || (PICS[k] = Object.assign(new Image(), { src: `assets/temple/${k}.png` }));
 const PIC_PPM = 96, FOOT = 0.25;            // metres of the drift below the floor line (bedded, never set on top)
 const SEA = new Map();
-function veiled(R, im, depth) {
+export function veiled(R, im, depth) {
   const V = R.veilFor(depth), key = im.src + V.band; let c = SEA.get(key); if (c) return c;
   c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop';
   x.fillStyle = `rgba(${V.col[0] | 0},${V.col[1] | 0},${V.col[2] | 0},${Math.min(0.62, V.a * 1.25 + 0.1).toFixed(3)})`; x.fillRect(0, 0, c.width, c.height);

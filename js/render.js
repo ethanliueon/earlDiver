@@ -2,7 +2,8 @@
 // Light model: the scene is drawn in "true" colour, then multiplied by a lightmap
 // (ambient that fades with depth and loses red, plus lamps and bioluminescence),
 // then additive glows are layered on top.
-import { drawTemple } from './temple.js'; // (9.13.4)
+import { drawTemple, veiled } from './temple.js'; // (9.13.4)
+const OLD_ROCK = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: 'assets/oldone/rock.png' }) : null; // (9.13.6) the Old One's wall
 import { drawDark } from './deepdanger.js'; // (9.13.2)
 import { eyePicture } from './hud.js';
 import { bioPattern, bioLevels, bioStartle, startleAt } from './biolight.js'; // (7.9.18)
@@ -4017,14 +4018,22 @@ export class Renderer {
     }
     // the old one: a giant anglerfish filling the back of the cave, her lure hanging at its mouth
     if (inView(ANGLER.x, ANGLER.y, 30)) {
-      const sp = SPECIES_BY_ID[100], L = ANGLER.len * ppm, bob = Math.sin(t * 0.35) * 0.3;
-      ctx.save(); ctx.translate(S(ANGLER.x), Sy(ANGLER.y + bob)); ctx.scale(-1, 1);
+      // (9.13.6, owner: "only its face and eyes show, its body in the rock") the legend's own drawing, larger, set back so
+      // its jaws stay over the table, and the cave's wall over everything behind its eye (tools/bake_oldone_rock.py)
+      const OX = -2.3, sp = SPECIES_BY_ID[100], L = 17 * ppm, bob = Math.sin(t * 0.35) * 0.25, fx = S(ANGLER.x + OX), fy = Sy(ANGLER.y + bob);
+      ctx.save(); ctx.translate(fx, fy); ctx.scale(-1, 1);
       const r = drawSpecies(ctx, sp, L, t * 0.25, 0.1, 0);
       ctx.restore();
+      { // its eye: now and then a slow blink, a lid of its own dark skin coming down over the light and lifting again
+        const ph = (t + 3.1) % 13.5, k = ph < 0.22 ? ph / 0.22 : ph < 0.36 ? 1 : ph < 0.66 ? 1 - (ph - 0.36) / 0.3 : 0;
+        if (k > 0) { const ex = fx + 0.2855 * L, ey = fy - 0.1715 * L, er = 0.036 * L; ctx.save(); ctx.beginPath(); ctx.ellipse(ex, ey, er, er, 0, 0, TAU); ctx.clip();
+          ctx.fillStyle = '#15110e'; ctx.beginPath(); ctx.ellipse(ex, ey - er + er * 2 * k - er, er * 1.1, er * 1.05, 0, 0, TAU); ctx.fill(); ctx.restore(); } }
+      { const im = OLD_ROCK; if (im.complete && im.naturalWidth) ctx.drawImage(veiled(this, im, ANGLER.y), fx - 0.66 * L, Sy(ANGLER.y) - 0.95 * L, 1.56 * L, 1.61 * L); }
+      (this.origLights || (this.origLights = [])).push({ x: fx + 0.2855 * L, y: fy - 0.1715 * L, r: 9 * ppm, col: [150, 196, 214], a: 0.42 }); /* (9.13.6) its eye's glow lights the face and the lip of stone round it */
       if (r && r[0]) {
         // (6.1.4) her lure trails out on a long thin stalk and hangs at the cave's mouth over the west end of her table,
         // swaying slowly, so its light is the first thing seen coming in, and it lights what she has laid out
-        const hx = ANGLER.x + r[0][0] / ppm * -1, hy = ANGLER.y + bob + r[0][1] / ppm, sw = Math.sin(t * 0.4) * 0.5, sw2 = Math.sin(t * 0.27 + 1) * 0.3;
+        const hx = ANGLER.x + OX + r[0][0] / ppm * -1, hy = ANGLER.y + bob + r[0][1] / ppm, sw = Math.sin(t * 0.4) * 0.5, sw2 = Math.sin(t * 0.27 + 1) * 0.3;
         const ex = LURE.x + sw, ey = LURE.y + sw2;
         ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(18,16,14,0.9)'; ctx.lineWidth = Math.max(1.2, 0.14 * ppm);
         ctx.beginPath(); ctx.moveTo(S(hx), Sy(hy)); ctx.bezierCurveTo(S(hx + 4), Sy(hy - 5), S(ex - 3), Sy(ey - 8), S(ex), Sy(ey - 0.4)); ctx.stroke();
@@ -4036,6 +4045,7 @@ export class Renderer {
         ctx.strokeStyle = 'rgba(200,220,206,0.45)'; ctx.lineWidth = Math.max(0.5, 0.04 * ppm); for (const k of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(S(ex + k * 0.12), Sy(ey + 0.38)); ctx.quadraticCurveTo(S(ex + k * 0.3 + sw * 0.2), Sy(ey + 0.9), S(ex + k * 0.25), Sy(ey + 1.3)); ctx.stroke(); } // its fine filaments
         ctx.restore();
         this.escaW = { x: ex, y: ey };
+        (this.origLights || (this.origLights = [])).push({ x: S(ex), y: Sy(ey), r: 12 * ppm, col: [196, 222, 220], a: 0.5 }); /* (9.13.6) its lure lights its own face and the stone round it: a real light in the light map */
       }
     }
     // (3.0.0) her table, below her mouth, and what lies on it
