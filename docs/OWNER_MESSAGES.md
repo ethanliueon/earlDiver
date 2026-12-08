@@ -4486,3 +4486,6 @@ good call. "The four colossi are standing, not seated. The plan said seated, aft
 
 **(after 9.15.5; two marked-up screenshots: the hall in the cool blue-grey light of 9.15.5's first try, circled; the warm sandstone tunnel, circled)**  
 I feel like this lighting works pretty well though, I like it. Also, when it comes to rework, I was talking more about the tunnel, not really the sunken sand part. What do you think? Oh, the tunnel? Let me see what you did. Okay, right. The tunnel works fine, but like, it's just a rectangle, it's just slanted, the rock around it is just a flat texture, and the light, the things above the light is just a black shadow. It just doesn't really look good, it doesn't really make sense. What do you think? Don't do anything.
+
+**(after the Pages fix)**  
+I don't know if we should keep the blue-gray lighting. I think it looks cool. It looks less cozy, and it makes the game, feel more. I don't know. What do you think?
