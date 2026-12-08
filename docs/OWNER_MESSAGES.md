@@ -4516,3 +4516,7 @@ how are these, is this everything?
 
 **(after the verdict on round one)**  
 please make another reference pdf training and png for chat gpt, using the 2 ones that works so far
+
+**(eight pictures back from ChatGPT, round two: walls 03-08 as asked, and two of his own: a giant squid worshipped at a
+sun shrine, and the deep sea's fish (a hatchetfish, a viperfish, an anglerfish) before Osiris; all in
+docs/v9_record/mural_back)**
