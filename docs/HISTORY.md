@@ -2327,3 +2327,17 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   invisible floor under him (off in the tunnel); the picture veiled for its real depth was dark before any light fell
   on it (veiled as 90 m now); a light in the map falls off linearly, so each fire is a near pool and a wider fill, the
   fill set down into the corridor (it lit the rock over the roof).
+
+## 9.15.4 Sunken Sand
+- The hall is a room of its own in the rock behind the west wall (as the tunnel), and the temple's face stands face on
+  in the open water at the wall (as the doorway below the Haul): the side view cannot show a doorway cut into a wall any
+  other way. The route: tunnel, hall, great doorway, the face; and back by the gateway.
+- The plan named four seated colossi after Abu Simbel. A seated figure modelled from nothing would not meet the bar on
+  the first try, so the four are the approved standing Osiris (the Ramesseum's Osiride pillars are the precedent); the
+  owner is offered seated ones made from his pictures as the alternative.
+- Found by the screenshots: plain black doorways (now framed, with a lit reveal); ruler-even rock stripes and repeating
+  cross-joints reading as fence and brickwork (now uneven columns, one break at most); an empty gap above the gateway
+  (rock round everything now); the hall black from the floor because its fires were above a 10 m view (a room's camera,
+  level with its middle and a third wider); the façade invisible at 1,560 m (the guardian's light in its carving, and a
+  faint blue light on the towers); a push toward the wall to go in also caught divers swimming past (the hand now, as at
+  the hut's door; its light-lift kept small and faint).

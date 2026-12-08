@@ -15,7 +15,7 @@ import { SPECIES_BY_ID } from './species.js';
 import { SCENES, val } from './story.js';
 import { inkBurst, HUMBOLDT, GIANT } from './squids.js';
 import { DOOR } from './temple.js'; // (9.15.2) the doorway's opening
-import { tunnelOf, floorY } from './tunnel.js'; // (9.15.3)
+import { tunnelOf, hallOf, floorY } from './tunnel.js'; // (9.15.3, 9.15.4)
 
 export const JUNE_X = ISLE.top0 + 2.2, TENT_X = RADIO_X - 1.2;
 const findX = (W, d, x0, x1) => { let bx = x0, be = 1e9; for (let x = x0; x <= x1; x += 0.5) { const e = Math.abs(W.floorAt(x) - d); if (e < be) { be = e; bx = x; } } return bx; };
@@ -38,7 +38,7 @@ export function placesOf(W) {
   { const cliffX = findX(W, 1251, dv.x + 2, dv.x + 70), thr = F(cliffX); P.door = { x: cliffX + 2.0, y: thr - 1.6, thr, r: 9, deep: 900 }; /* (9.15.2) the wall is sheer here: the doorway is cut in a buttress standing out of it (tools/bake_door.py), its sill at the cliff's line */
     const s1 = findX(W, 70, 4600, 4800), s2 = findX(W, 95, 4560, 4780), s3 = findX(W, 118, 4520, 4760);
     P.stone0 = { x: s1, y: F(s1) - 0.4, r: 2.4 }; P.stone1 = { x: s2, y: F(s2) - 0.4, r: 2.4 }; P.stone2 = { x: s3, y: F(s3) - 0.4, r: 2.4 };
-    P.stones = { x: s2, y: F(s2) - 6, r: 30 }; const tX = findX(W, 1560, mouthX - 40, mouthX + 2); P.temple = { x: tX - 1.6, y: F(tX) - 1, wall: tX, r: 20 }; /* (9.15.2) at the west wall's face at 1,560 m, in the water west of it (it was inside the rock), where the temple is cut (9.15.4) */ }
+    P.stones = { x: s2, y: F(s2) - 6, r: 30 }; const tX = findX(W, 1560, mouthX - 40, mouthX + 2), yS = F(tX) + 2, xg = tX - 15; P.temple = { x: xg, y: yS - 2, wall: tX, xg, yS, r: 20 }; /* (9.15.4) Sunken Sand's front: its gateway 15 m out from the wall's face, its sill at 1,562 m */ /* (9.15.2) at the west wall's face at 1,560 m, in the water west of it (it was inside the rock), where the temple is cut (9.15.4) */ }
   // where each person is met
   P['@margaret'] = { x: hutX - 2.9, y: F(hutX - 2.9) - 1.3 }; P['@ossie'] = { x: bargeX + 2.5, y: -1.9 }; P['@finn'] = { x: st.x + 15.7, y: st.y - 33 + 1.1 - 1.02 }; /* on the stage's deck */ P['@kade'] = { x: st.x, y: st.y - 40 };
   P['@pryce'] = { x: acX - 4.5, y: F(acX) - 4.5 }; /* on the Academy's deck */ P['@dave'] = { x: dv.x + 8, y: F(dv.x + 8) - 1.3 }; /* (8.3.8) on his terrace, east of the airlock (he had no body: the mark hung 9 m over the hut) */ P['@crab'] = { x: crabX, y: F(crabX) - 0.4 }; P['@june'] = { x: JUNE_X, y: -3.2 }; P['@listener'] = { x: TENT_X, y: -3.2 };
@@ -263,11 +263,19 @@ export function originsTick(g, P, m, st, dt, A) {
   // out at the doorway; from the temple, swimming into the wall where it comes out takes him back in. Anything that takes
   // him far from it (a death, the sub, the boat) ends it.
   if (g.tunnel) { const T = g.tunnel, mvx = g.lastMove ? g.lastMove.x : 0;
-    if (e.inSub || g.aboard || Math.abs(e.x - (T.xE + T.xW) / 2) > 80) g.tunnel = null;
-    else if (!g.doorGo && e.x < T.xW + 1.2 && (mvx < -0.25 || e.vx < -0.15)) { g.doorGo = true; A.fade(() => { const P2 = PL.temple; g.tunnel = null; e.x = P2.x; e.y = P2.y; e.vx = -0.6; e.vy = 0; g.doorGo = false; }); }
-    else if (!g.doorGo && e.x > T.xE - 1.2 && (mvx > 0.25 || e.vx > 0.15)) { g.doorGo = true; A.fade(() => { const D = PL.door; g.tunnel = null; e.x = D.x + 1.6; e.y = D.thr - 1.5; e.vx = 0.8; e.vy = 0; g.doorGo = false; }); } }
-  else if (st.doorOpen && !e.inSub && !g.doorGo && PL.temple.wall && Math.abs(e.x - PL.temple.wall) < 2.4 && Math.abs(e.y - PL.temple.y) < 3 && g.lastMove && g.lastMove.x > 0.25) {
-    g.doorGo = true; A.fade(() => { const T = tunnelOf(PL); g.tunnel = T; e.x = T.xW + 1.6; e.y = floorY(T, e.x) - 2.2; e.vx = 0.5; e.vy = 0; g.doorGo = false; }); }
+    // (9.15.4) in the hall a room's camera: level with its middle, a little wider, following him along it, so its fires and
+    // its colossi are in the picture (from the floor the fires were above a view 10 m high)
+    if (T.kind === 'hall') g.camPan = { x: Math.max(T.xW + 10, Math.min(T.xE - 10, e.x)), y: T.yF - 6.6, wide: 1.35, hall: true }; else if (g.camPan && g.camPan.hall) g.camPan = null;
+    if (e.inSub || g.aboard || Math.abs(e.x - (T.xE + T.xW) / 2) > 80) { g.tunnel = null; if (g.camPan && g.camPan.hall) g.camPan = null; }
+    else if (!g.doorGo && e.x < T.xW + 1.2 && (mvx < -0.25 || e.vx < -0.15)) { g.doorGo = true; const hall = T.kind === 'hall';   // west: the tunnel opens into the hall; the hall's great doorway out to the front
+      A.fade(() => { if (hall) { const P2 = PL.temple; g.tunnel = null; if (g.camPan && g.camPan.hall) g.camPan = null; e.x = P2.x; e.y = P2.y; e.vx = -0.6; } else { const H = hallOf(PL); g.tunnel = H; e.x = H.xE - 2; e.y = H.yF - 2; e.vx = -0.5; } e.vy = 0; g.doorGo = false; }); }
+    else if (!g.doorGo && e.x > T.xE - 1.2 && (mvx > 0.25 || e.vx > 0.15)) { g.doorGo = true; const hall = T.kind === 'hall';   // east: the hall back into the tunnel; the tunnel out at the doorway
+      A.fade(() => { if (hall) { const U = tunnelOf(PL); g.tunnel = U; if (g.camPan && g.camPan.hall) g.camPan = null; e.x = U.xW + 1.6; e.y = floorY(U, e.x) - 2.2; e.vx = 0.5; } else { const D = PL.door; g.tunnel = null; e.x = D.x + 1.6; e.y = D.thr - 1.5; e.vx = 0.8; } e.vy = 0; g.doorGo = false; }); } }
+  // (9.15.4) at Sunken Sand's gateway the hand takes him in (main.js, as at Margaret's Hut's door): a doorway seen face on
+  // has no "into" for the stick, and a push toward the wall caught anyone swimming past it
+  g.atGate = !!(st.doorOpen && !g.tunnel && !e.inSub && !g.doorGo && Math.abs(e.x - PL.temple.xg) < 2.2 && e.y > PL.temple.yS - 8.5 && e.y < PL.temple.yS + 0.3);
+  if (g.gateGo) { g.gateGo = false; if (g.atGate) { g.doorGo = true; A.fade(() => { const H = hallOf(PL); g.tunnel = H; e.x = H.xW + 1.6; e.y = H.yF - 2; e.vx = 0.5; e.vy = 0; g.doorGo = false; }); } }
+  g.sunken = PL.temple;   // (9.15.4) Sunken Sand's front, drawn with the world (temple.js drawFacade)
   if (!m || !st.taken[m.id]) return; const ev = m.event;
   // (9.15.0) Margaret's errand: three carved stones on the old reef wall, each picked up where it lies
   g.storyStones = ev === 'stones' && !st.stonesFound ? [0, 1, 2].filter((i) => !st['stone' + i]).map((i) => ({ x: PL['stone' + i].x, k: i, shelf: PL['stone' + i].shelf })) : null;

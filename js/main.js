@@ -3083,6 +3083,7 @@ function update(dt) {
     if (pressed.has('f-tap') && g.oldHover) showOldCard(g.oldHover);
     else if (pressed.has('f-tap') && atDave) { if (!ui.daveTalkOpen() && !ui.storyTalkOpen() && !storyAt('dave')) ui.daveTalk(); } // (6.5.4) he speaks at his door first; (7.37.0) the story first, when Dave has some
     else if (pressed.has('f-tap') && atHut) { if (!ui.storyTalkOpen()) ui.toggleCatalog(true, 'bayside'); } // (9.9.0) Margaret's Hut, at its door
+    else if (pressed.has('f-tap') && g.atGate) { pressed.delete('f-tap'); if (!ui.storyTalkOpen()) g.gateGo = true; } // (9.15.4) Sunken Sand's gateway: in to the hall
     else if (pressed.has('f-tap') && atStation) { if (!ui.storyTalkOpen() && !storyAt('kade')) ui.toggleCatalog(undefined, 'station'); } // (7.37.0) Kade first, when he has something
     else if (pressed.has('f-tap') && !holdJob && !planting) interact(target, false);
     else if (pressed.has('f-tap') && holdJob && (g.holdTipT || 0) < g.time - 2.5) { g.holdTipT = g.time; const nm = target.p.type === 'clam' ? 'the clam' : 'it'; hud.toast(`Hold the hand button to pry ${nm} loose`, 'note'); } /* (7.4.27, owner) a quick tap on something that needs holding said nothing */
@@ -3330,7 +3331,8 @@ function update(dt) {
       if (g.aboard && !cabinOn && !g.aboard.jump && !g.aboard.climb && g.aboard.near === 'door') g.tapMarks.push({ key: 'f', boat: [16.2, -24.8, 21.8, -10.4], what: 'door' });
       if (!g.aboard && !e2.inSub) {
         const T = findTarget();
-        if (nearHut() && !g.storyNear) { const HD = hutDoor(); g.tapMarks.push({ key: 'f', w: [HD.x - 1.1, HD.y - 1.1, HD.x + 1.1, HD.y + 1.1], what: 'hut' }); } // (9.9.0) at Margaret's Hut its door comes first (her pots and anything lying by it do not take the hand)
+        if (nearHut() && !g.storyNear) { const HD = hutDoor(); g.tapMarks.push({ key: 'f', w: [HD.x - 1.1, HD.y - 1.1, HD.x + 1.1, HD.y + 1.1], what: 'hut' }); }
+        if (g.atGate && g.sunken) { const T = g.sunken; g.tapMarks.push({ key: 'f', w: [T.xg - 1.5, T.yS - 4.5, T.xg + 1.5, T.yS - 0.5], what: 'gate', faint: true }); } // (9.15.4) the temple's gateway: the hand // (9.9.0) at Margaret's Hut its door comes first (her pots and anything lying by it do not take the hand)
         else if (T && T.kind === 'board') g.tapMarks.push({ key: 'f', w: [g.sub.x - 4.6, g.sub.y - 2.05, g.sub.x + 4.6, g.sub.y + 0.35], what: 'sub', capsule: true }); // (6.5.0) the whole sub: a capsule round its hull (a tap anywhere on it boards)
         else if (T && T.kind === 'yard') { const yx = yardX(); g.tapMarks.push({ key: 'f', w: [yx - 6.2, -5, yx + 6.2, 1.1], what: 'yard' }); } // (7.6.23) the whole barge
         else if (T && T.kind === 'pickup') g.tapMarks.push({ key: 'f', w: [T.p.x - 0.7, T.p.y - 0.7, T.p.x + 0.7, T.p.y + 0.7], what: 'pickup' });

@@ -11,7 +11,7 @@ export function veiled(R, im, depth) {
   c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop';
   x.fillStyle = `rgba(${V.col[0] | 0},${V.col[1] | 0},${V.col[2] | 0},${Math.min(0.62, V.a * 1.25 + 0.1).toFixed(3)})`; x.fillRect(0, 0, c.width, c.height);
   x.fillStyle = 'rgba(6,12,16,0.14)'; x.fillRect(0, 0, c.width, c.height);
-  SEA.set(key, c); if (SEA.size > 8) SEA.delete(SEA.keys().next().value); return c;
+  SEA.set(key, c); if (SEA.size > 16) SEA.delete(SEA.keys().next().value); return c; /* (9.15.4) 16: the tunnel, hall, columns, façade and colossi can all be in view, and a miss re-veils a big picture */
 }
 export function drawTemple(R, ctx, g, S, Sy, ppm) {
   const list = g.templeTest; if (!list) return;

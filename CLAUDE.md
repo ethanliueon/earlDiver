@@ -546,8 +546,18 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   the ground), the reef's near bank and the deep dangers are off. The open doorway fades him in at its east end; its
   west end fades him out into the temple's water at 1,560 m, its east end back out at the door; swimming into the west
   wall there takes him back in. A death, the sub or the boat ends it. Its picture is veiled as 90 m of water, never its
-  full depth (the stone is close; veiled at 1,250 m it was dark before any light fell on it). Sunken Sand comes in
-  9.15.4.
+  full depth (the stone is close; veiled at 1,250 m it was dark before any light fell on it). **Sunken Sand** (9.15.4;
+  tools/bake_sunken.py: hall.webp, column.png, facade.webp, facade_pts.json; tunnel.js HALL, drawFacade): the tunnel's
+  west end opens into the inner hall, a room of the same kind behind the west wall at 1,560 m (34 m, 12 m high, two
+  domes with old fires, the far wall in great sunk relief, two papyrus columns and three Osiris colossi as pillars, the
+  red mist low in its middle, seen only where light falls); in it the view is a room's camera, level with its middle and
+  a third wider, following him. Its great doorway at the west end fades him out in front of the temple's face, seen face
+  on in the open water 15 m out from the wall (as the doorway below the Haul): a pylon of two battered towers with their
+  great figures and signs, the gateway with its winged sun, on a broken terrace in the cliff's columnar rock, four Osiris
+  colossi standing before it (the plan's seated Abu Simbel figures are not modelled; see docs/HISTORY.md). The
+  guardian's living light lies in its carving (pinpricks winking, a slow run up the towers, after the dark) and lights
+  the stone faintly, so the temple shows in the dark. At the gateway the hand takes him in (main.js, as at the hut's
+  door; a push toward the wall caught divers swimming past). The tunnel chain is built.
 - **The endings** (8.6.0, owner): every path ends in the cage at 666 m, under the flood Kade's people hang over it.
   *Refuse* at the ambush and Ellis lets him go ("He said to let you go"); Margaret gives the real word; the Old One, in
   its cave, alone and quiet, says the stone is not kept there: it hangs under the old buoy nobody ties to, at the

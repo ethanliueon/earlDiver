@@ -45,6 +45,7 @@ first. Every step: built, tested at both phone sizes (talkfit after any line), s
 - 9.15.3 the tunnel corridor: baked wall relief, the air pockets and their fires (live flames, lights in the light map),
   the camera through it, the way back. (Done: a corridor laid in the seamount's rock, the world drawn round it.)
 - 9.15.4 Sunken Sand: the column hall and the façade with the four colossi (modelled, ray-marched and baked, as the
-  Osiris test), red mist, placed at the mouth.
+  Osiris test), red mist, placed at the mouth. (Done: the hall a room in the rock; the façade a pylon with four standing
+  Osiris colossi; seated colossi are the one open choice for the owner.)
 Then Pass B goes on: the kit on every remaining screen, the hieroglyph repaint of found exotics and legendaries, the
 nostalgic sky and mythical mock-ups.
