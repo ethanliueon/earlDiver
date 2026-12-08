@@ -4538,3 +4538,6 @@ Honestly, I feel like these two mock-ups are going to take a while. I'm not real
 
 **(on the layered damage, with a screenshot)**  
 it looks pasted on top
+
+**(after 9.17.0, with the screenshot sheet)**  
+overall it just feels a bit too geometric, idk i just think it doesnt look very realistic. thoughts? the images are good enough tho
