@@ -4520,3 +4520,6 @@ please make another reference pdf training and png for chat gpt, using the 2 one
 **(eight pictures back from ChatGPT, round two: walls 03-08 as asked, and two of his own: a giant squid worshipped at a
 sun shrine, and the deep sea's fish (a hatchetfish, a viperfish, an anglerfish) before Osiris; all in
 docs/v9_record/mural_back)**
+
+**(interrupting the placing of the murals in the game)**  
+the way everyone should actually do it. I just wanted to look at if it's good, and also the wall fragments you added doesn't look realistic enough.
