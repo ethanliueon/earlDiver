@@ -545,8 +545,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   dome sooted over it. While g.tunnel is set he is held between its floor and roof (player.js tunnelHold in place of
   the ground), the reef's near bank and the deep dangers are off. The open doorway fades him in at its east end; its
   west end fades him out into the temple's water at 1,560 m, its east end back out at the door; swimming into the west
-  wall there takes him back in. A death, the sub or the boat ends it. Its picture is veiled as 90 m of water, never its
-  full depth (the stone is close; veiled at 1,250 m it was dark before any light fell on it). **Sunken Sand** (9.15.4;
+  wall there takes him back in. A death, the sub or the boat ends it. **Sunken Sand** (9.15.4;
   tools/bake_sunken.py: hall.webp, column.png, facade.webp, facade_pts.json; tunnel.js HALL, drawFacade): the tunnel's
   west end opens into the inner hall, a room of the same kind behind the west wall at 1,560 m (34 m, 12 m high, two
   domes with old fires, the far wall in great sunk relief, two papyrus columns and three Osiris colossi as pillars, the
@@ -557,7 +556,18 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   colossi standing before it (the plan's seated Abu Simbel figures are not modelled; see docs/HISTORY.md). The
   guardian's living light lies in its carving (pinpricks winking, a slow run up the towers, after the dark) and lights
   the stone faintly, so the temple shows in the dark. At the gateway the hand takes him in (main.js, as at the hut's
-  door; a push toward the wall caught divers swimming past). The tunnel chain is built.
+  door; a push toward the wall caught divers swimming past). The tunnel chain is built. **It is lit like an ancient
+  temple, never left in the deep's dark** (9.15.5, owner: "all being dark i say no, it should be lit up like a ancient
+  egypt pyramid still"): the tunnel, the hall and the temple's front are warm sandstone (the cliff's basalt and the
+  granite Osiris stay dark stone), drawn without the depth's veil (veiled, the warm firelight on blue-green stone made
+  green), lit by their fires: the tunnel's five pockets and six fire-stands on its floor, the hall's two domes and four
+  stands between its pillars, six stands along the front's terrace (tools/bake_sunken.py brazier.png: a papyrus-stem
+  stand with a bronze bowl; the flame live), each a near pool and a wide fill, and a broad warm light through each
+  place; the guardian's blue stays faint in the front's carving. The temple's fires burn under water: its fires never
+  go out. The Osiris statues stand sunk past their baked sand drift (it showed as pale puffs in the firelight). The
+  doorway below the Haul keeps only the guardian's blue. **Later the owner may ask for his reference images to be
+  followed, or for pictures he makes with a generator to be cut, fitted and baked in** (the temple's art is "not bad,
+  but not on par just yet").
 - **The endings** (8.6.0, owner): every path ends in the cage at 666 m, under the flood Kade's people hang over it.
   *Refuse* at the ambush and Ellis lets him go ("He said to let you go"); Margaret gives the real word; the Old One, in
   its cave, alone and quiet, says the stone is not kept there: it hangs under the old buoy nobody ties to, at the

@@ -2341,3 +2341,13 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   level with its middle and a third wider); the façade invisible at 1,560 m (the guardian's light in its carving, and a
   faint blue light on the towers); a push toward the wall to go in also caught divers swimming past (the hand now, as at
   the hut's door; its light-lift kept small and faint).
+
+## 9.15.5 Sunken Sand lit
+- Owner: "all being dark i say no, it should be lit up like a ancient egypt pyramid still". The tunnel, hall and front
+  were left in the dark of 1,250-1,560 m with only their own fires and the lamp; now each has fire-stands (the hall four,
+  the front six, the tunnel six) and a broad warm light, and is drawn unveiled. First try kept the veil: warm firelight on
+  blue-green stone came out grey-teal with a green cast. The stone was baked a cool grey-beige; it is warm sandstone now,
+  after the owner's temple pictures. The Osiris statue's baked sand drift read as pale puffs in the light; it is drawn
+  sunk past it.
+- The owner: the temple's art is "not bad, but not on par just yet"; later he may ask for reference images to be followed
+  or for generated pictures of his to be cut and baked in.

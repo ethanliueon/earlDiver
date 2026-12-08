@@ -4480,3 +4480,6 @@ Good idea. The conversation is very long. Write the full plan in the repository 
 how about pass b
 
 **(his two choices, 8 December)** The tunnel chain: "Before the trench (Recommended)". Sunken Sand: "At the tunnel's far end (Recommended)".
+
+**(after 9.15.4)**  
+good call. "The four colossi are standing, not seated. The plan said seated, after Abu Simbel. I can't model a seated figure from scratch well enough to meet your bar first time, so I used the standing Osiris statue you approved. If you want seated ones, send a picture or two of the pose and I'll model them from those." i think the current designs are not bad, but not on par just yet. keep in mind later that i may ask you to follow reference images or bake pngs for those that i will use generative ai for etc. all being dark i say no, it should be lit up like a ancient egypt pyramid still, so its too dark right now, and alsowdym the temple is a button press. yes rest of b still next

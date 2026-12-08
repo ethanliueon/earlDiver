@@ -281,3 +281,7 @@ Old One in its rock (9.13.6). Since then: the radar's rim toned down (9.13.7), t
 The owner chose: the tunnel chain between "Hold the Haul" and the trench's mouth; Sunken Sand at the tunnel's far end,
 a temple cut into the seamount's west wall at the mouth (about 1,550 m). The whole plan and its build order:
 docs/PLAN_TUNNEL.md.
+Built 9.15.0-9.15.4. After it (owner, 8 December): the temple's art is "not bad, but not on par just yet"; **later he
+may ask for his reference images to be followed, or for pictures he makes with a generator to be cut, fitted and baked
+in** (the colossi and the temple's pieces are the likely ones). "It should be lit up like an ancient Egypt pyramid still":
+Sunken Sand is lit by its own fires (9.15.5), not left in the dark of its depth.

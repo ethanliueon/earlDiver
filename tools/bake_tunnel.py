@@ -93,7 +93,7 @@ gy, gx = np.gradient(ndimage.gaussian_filter(h, 0.7) * PPM * 1.2)
 n = np.dstack([-gx, -gy, np.ones_like(h)]); n /= np.linalg.norm(n, axis=2, keepdims=True)
 L = np.array([-0.5, -0.68, 0.53]); L /= np.linalg.norm(L)
 dif = np.clip((n * L).sum(2), 0, 1); ao = np.clip(1 - (ndimage.gaussian_filter(h, 5) - h) * 7, 0.5, 1)
-stone = np.dstack([130 + 16 * wear, 122 + 14 * wear, 108 + 12 * wear]) * (0.9 + 0.18 * big)[..., None]
+stone = np.dstack([176 + 18 * wear, 142 + 15 * wear, 100 + 11 * wear]) * (0.9 + 0.18 * big)[..., None]
 stone = stone * (1 - 0.04 * flake[..., None])
 col = stone * (1 - 0.3 * sign[..., None])
 col = np.where((pnt == 1)[..., None] & (sign[..., None] > 0.2), col * 0.7 + np.array([150, 70, 46]) * 0.3, col)       # red ochre in the groove
@@ -101,7 +101,7 @@ col = np.where((pnt == 2)[..., None] & (sign[..., None] > 0.2), col * 0.72 + np.
 col = np.where(dado[..., None], col * 0.82, col)
 col = col * (0.4 + 0.72 * dif)[..., None] * ao[..., None]
 silt = np.clip(-n[..., 1] - 0.3, 0, 1) * 0.5 + np.clip((V + 0.35) / 0.35, 0, 1) * 0.55 * (V < 0)   # on every ledge, and banked at the foot
-col = col * (1 - silt[..., None]) + np.array([112, 104, 88]) * silt[..., None] * (0.6 + 0.4 * dif)[..., None]
+col = col * (1 - silt[..., None]) + np.array([150, 126, 94]) * silt[..., None] * (0.6 + 0.4 * dif)[..., None]
 # soot over each fire: the dome's stone blackened above where the bowl stands
 for pc in POCK:
     c = LEN - pc; sd = np.exp(-(((U - c) / 0.9) ** 2) - (((V - (-HT - PH + 0.3)) / 0.9) ** 2))
@@ -120,7 +120,7 @@ for _ in range(6):   # each a dressed block come down from the roof: its lit top
     topk = blk & (V < -hh + 0.07 + 0.1)
     fbk = np.where(blk, np.where(topk, 1.18, 0.86 - 0.25 * np.clip((V + hh) / hh, 0, 1) * 0 + 0.1 * np.clip(-(U - c) / w, 0, 0.5)), fbk)
 bl = 0.88 + 0.18 * noise(0.25, 9, 2)
-blkcol = np.dstack([128 * bl, 120 * bl, 104 * bl]) * fbk[..., None]
+blkcol = np.dstack([172 * bl, 140 * bl, 100 * bl]) * fbk[..., None]
 blkcol = blkcol * (1 - 0.35 * np.clip((V + 0.18) / 0.18, 0, 1))[..., None]          # silt banked against its foot shades it
 col = np.where(fb[..., None], blkcol, col)
 # the cut edges: the floor's section dark under the line, the roof's thickness, fading out into the world's rock
