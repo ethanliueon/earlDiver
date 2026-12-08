@@ -2369,3 +2369,14 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   spots), raised glyph lines (still outlines: the font draws figures as line art, so they are filled into bodies now).
 - The door, tunnel and gateway ran inside the story's per-step code, so they stopped once the story had no step left;
   they run in their own templeTick now.
+
+## 9.17.0 The painted walls
+- The owner painted the temple's walls with ChatGPT from the mural pack (one wall per chat, the layout mock-up first, then
+  the two approved walls as the style reference). Round one gave two good walls and three sheets of all the walls at once
+  (unusable: each wall 450 px wide); round two, with the style reference, gave the other six. Two walls of his own (a giant
+  squid, the deep sea's fish) looked generated (shading, three-quarter views, scientific detail); their new mock-ups are
+  built from the approved walls themselves, and wait for him.
+- Ageing: drawn plaster losses were rejected twice ("doesn't look realistic enough"; layered paint, plaster, mud render
+  and rock: "it looks pasted on top"). Flat filled holes with smooth outlines read as shapes over the picture whatever
+  their layering; so the walls age by fading, rubbing, grime and cracks only. Cracks drawn as random walks wiggled like
+  pen lines; now few, nearly straight runs broken at angles.

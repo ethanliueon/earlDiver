@@ -4532,3 +4532,9 @@ We make mockups for 9 and 10, so I could just give it to ChatGPT and it could be
 
 **(sending wall 05 back)**  
 I was thinking you just like make a mock-up of the same style as this.
+
+**(after the sea-wall mock-ups)**  
+Honestly, I feel like these two mock-ups are going to take a while. I'm not really ready to do them. Do you mind just like implementing the 8 that we agreed on?
+
+**(on the layered damage, with a screenshot)**  
+it looks pasted on top

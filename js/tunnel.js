@@ -42,7 +42,19 @@ const FIRES = (T) => (T.kind === 'hall' ? HALL.DOMES.map((dc) => { const x = T.x
     .concat(STANDS.map((u) => ({ x: T.xW + u, y: T.yF - 1.88, big: 2.0, stand: 1 })))
   : (SHAPE ? SHAPE.fires : []).map((q) => ({ x: T.xE - q.s, y: T.yE + q.y, wy: q.wy != null ? T.yE + q.wy : null, half: q.half, big: q.big, stand: q.stand })));
 // the temple's front: six fire-stands along its terrace, by the gateway, between the colossi and at the ends (1.3 times the hall's)
-const FFIRES = (T) => [-14.2, -7.9, -2.6, 2.6, 7.9, 14.2].map((dx) => ({ x: T.xg + dx, y: T.yS - 1.88 * 1.3, big: 2.4, stand: 1.3 }));
+// (9.17.0, owner: the walls painted with ChatGPT from the mural pack, finished by tools/mural/age.py) where each painted wall
+// hangs: in the tunnel by its distance west of the east end (s0, its east edge) and its width, floor to roof, following the
+// floor's slope so the figures stand upright; in the hall by its west edge from the hall's west end; on the front's towers
+const MW = (k) => pic(`murals/${k}.webp`);
+const TMURALS = [['01_corridor_procession', 11.2, 7.5], ['02_corridor_sunboat', 18.7, 7.5], ['03_corridor_fields', 26.2, 7.5], ['04_chamber_gods', 36.6, 11.25],
+  ['03_corridor_fields', 73.0, 7.5], ['01_corridor_procession', 80.5, 7.5], ['02_corridor_sunboat', 88.0, 7.5], ['03_corridor_fields', 95.5, 7.5]];   /* (9.17.0) the two sea walls wait for the owner's pictures */
+const HMURALS = [['05_hall_judgement', 4.35, 13.2], ['06_hall_winged', 17.55, 13.2]];
+function drawMural(ctx, im, xL, wM, fL, fR, S, Sy, ppm) {   // a wall painting with its foot on the floor at both ends
+  if (!im.complete || !im.naturalWidth) return; const k = ppm * wM / im.width, X = S(xL); if (X > ctx.canvas.width || X + wM * ppm < 0) return;
+  const slope = (Sy(fR) - Sy(fL)) / (wM * ppm);
+  ctx.save(); ctx.transform(k, slope * k, 0, k, X, Sy(fL) - im.height * k); ctx.drawImage(im, 0, 0); ctx.restore();
+}
+const FFIRES = (T) => [-16.6, -7.9, -2.6, 2.6, 7.9, 16.6].map((dx) => ({ x: T.xg + dx, y: T.yS - 1.88 * 1.3, big: 2.4, stand: 1.3 }));
 // a fire's light in the map: a strong near pool and a wide fill (a light falls off linearly there)
 function fireLight(LL, F, S, Sy, ppm, t, i) { const fl = flick(t, i), lx = S(F.x + 0.04 * Math.sin(t * 5.1 + i)), ly = Sy(F.y - 0.3 + 0.03 * Math.sin(t * 7.7 + i));
   LL.push({ x: lx, y: ly, r: 4.2 * F.big * ppm * (0.94 + 0.06 * fl), col: [236, 168, 116], a: Math.min(1, 1.05 * fl) }, { x: lx, y: ly + (F.stand ? 0.6 : 1.6) * F.big * ppm, r: 8 * F.big * ppm, col: [228, 218, 206], a: 0.42 * fl }); }   // (9.16.0, owner) the near pool warm, the fill nearly white: warm fades to plain, never through green
@@ -61,10 +73,11 @@ export function drawTunnel(R, ctx, g, S, Sy, ppm, t, veiled) {
   const T = g.tunnel; if (!T) return; const hall = T.kind === 'hall', im = pic(hall ? 'hall.webp' : 'tunnel.webp');
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(9,11,14)'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore();   // (9.16.0) the world's ground never shows round a room in the rock
   if (!im.complete || !im.naturalWidth || (!hall && !SHAPE)) return;
-  if (hall) { if (!HALLPIC) return; const k = ppm / HALLPIC.ppm, ox = S(T.xW + HALLPIC.u0), oy = Sy(T.yF + HALLPIC.v0); ctx.drawImage(im, ox, oy, im.width * k, im.height * k); drawHallPieces(R, ctx, T, S, Sy, ppm, t, veiled); }   // (9.16.0) the hall in section with its rock round it (tools/bake_sunken.py)
+  if (hall) { if (!HALLPIC) return; const k = ppm / HALLPIC.ppm, ox = S(T.xW + HALLPIC.u0), oy = Sy(T.yF + HALLPIC.v0); ctx.drawImage(im, ox, oy, im.width * k, im.height * k); for (const [n, u, w] of HMURALS) drawMural(ctx, MW(n), T.xW + u, w, T.yF, T.yF, S, Sy, ppm); drawHallPieces(R, ctx, T, S, Sy, ppm, t, veiled); }   // (9.16.0) the hall in section with its rock round it (tools/bake_sunken.py)
   else { const P = SHAPE.pic, k = ppm / P.ppm, ox = S(T.xE - P.s1), oy = Sy(T.yE + P.y0);
     const sx0 = Math.max(0, Math.floor(-ox / k) - 8), sx1 = Math.min(im.width, Math.ceil((R.W - ox) / k) + 8), sy0 = Math.max(0, Math.floor(-oy / k) - 8), sy1 = Math.min(im.height, Math.ceil((R.H - oy) / k) + 8);
     if (sx1 > sx0 && sy1 > sy0) ctx.drawImage(im, sx0, sy0, sx1 - sx0, sy1 - sy0, ox + sx0 * k, oy + sy0 * k, (sx1 - sx0) * k, (sy1 - sy0) * k);
+    for (const [n, s0, w] of TMURALS) { const xR = T.xE - s0, xL = xR - w; drawMural(ctx, MW(n), xL, w, floorY(T, xL + 0.01), floorY(T, xR - 0.01), S, Sy, ppm); }
     for (const st of SHAPE.stands) { const x = T.xE - st; drawStands(R, ctx, [x], floorY(T, x), 1, S, Sy, ppm); } }
   // the fires' light: a warm pool near each, flickering and wandering a little so the carving's shadows move; and a faint
   // cold light along the way so the passage's shape is never lost between them (9.16.0, owner: cool, never cosy)
@@ -106,7 +119,8 @@ export function drawFacade(R, ctx, g, S, Sy, ppm, veiled, T) {
   if (!T || !T.xg) return; const im = pic('facade.webp'), osi = pic('osiris.png'); const X = S(T.xg), Y = Sy(T.yS);
   if (X + 25 * ppm < 0 || X - 25 * ppm > R.W || Y + 10 * ppm < 0 || Y - 26 * ppm > R.H) return;
   if (im.complete && im.naturalWidth) { const k = ppm / FAC.PPM; ctx.drawImage(im, X - FAC.SX * k, Y - FAC.SY * k, im.width * k, im.height * k); }
-  if (osi.complete && osi.naturalWidth) { const k = ppm / 96 * 1.5; for (const dx of [-11.2, -4.6, 4.6, 11.2]) osiris(ctx, osi, S(T.xg + dx), Sy(T.yS + 0.05), k); }
+  if (osi.complete && osi.naturalWidth) { const k = ppm / 96 * 1.5; for (const [n, dx] of [['07_facade_god', -8.2], ['08_facade_king', 8.2]]) drawMural(ctx, MW(n), T.xg + dx - 4.45, 8.9, T.yS - 1.2, T.yS - 1.2, S, Sy, ppm);   /* (9.17.0) the god and the king painted on the towers, over the carving */
+    for (const dx of [-15.2, -4.6, 4.6, 15.2]) osiris(ctx, osi, S(T.xg + dx), Sy(T.yS + 0.05), k); }
   const t = g.time || 0; drawStands(R, ctx, FFIRES(T).map((F) => F.x), T.yS, 1.3, S, Sy, ppm);
   // (9.15.5, owner: lit like an ancient temple) its fires light its front warm, washed up the towers; the guardian's blue
   // stays in the carving as a faint second light
@@ -126,7 +140,7 @@ export function drawFacadeLiving(ctx, g, S, Sy, ppm, t, T) {
   if (!T || !T.xg || g.tunnel) return; const X = S(T.xg); if (X + 25 * ppm < 0 || X - 25 * ppm > ctx.canvas.width) return;
   FFIRES(T).forEach((F, i) => drawFlame(ctx, S(F.x), Sy(F.y), F.big, t, i + 7, ppm, flick(t, i + 7)));
   const pts = facadePts(), run = (t * 0.25) % 5; let n = 0;
-  for (const [dx, dy] of pts) { n++; const ph = n * 2.399, wink = Math.max(0, Math.sin(t * (0.5 + (n % 7) * 0.13) + ph)) ** 30, rk = Math.exp(-(((-dy / 22) * 3 - run * 1.4) ** 2) * 5) * (run < 2.4 ? 1 : 0);
+  for (const [dx, dy] of pts) { n++; if (Math.abs(Math.abs(dx) - 8.2) < 4.5 && dy < -1.1 && dy > -14.6) continue;   /* (9.17.0) not over the towers' paintings */ const ph = n * 2.399, wink = Math.max(0, Math.sin(t * (0.5 + (n % 7) * 0.13) + ph)) ** 30, rk = Math.exp(-(((-dy / 22) * 3 - run * 1.4) ** 2) * 5) * (run < 2.4 ? 1 : 0);
     const b = Math.min(1, 0.1 + 0.9 * wink + 0.8 * rk); if (b < 0.08) continue; const px = S(T.xg + dx), py = Sy(T.yS + dy), rr = Math.max(0.6, ppm * 0.03) * (0.7 + 0.4 * b);
     if (b > 0.3) { ctx.fillStyle = `rgba(120,176,255,${(0.1 * b).toFixed(3)})`; ctx.beginPath(); ctx.arc(px, py, rr * 3, 0, 6.2832); ctx.fill(); }
     ctx.fillStyle = b > 0.35 ? `rgba(214,232,255,${(0.85 * b).toFixed(3)})` : `rgba(120,176,255,${(1.5 * b).toFixed(3)})`; ctx.beginPath(); ctx.arc(px, py, rr, 0, 6.2832); ctx.fill(); }

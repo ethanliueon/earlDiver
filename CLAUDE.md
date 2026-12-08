@@ -574,7 +574,19 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   through the same tint (they had stood out new and white). The temple's fires burn under water: its fires never go
   out. The Osiris statues stand sunk past their baked sand drift. The doorway below the Haul keeps only the guardian's
   blue. **Later the owner may ask for his reference images to be followed, or for pictures he makes with a generator
-  (wall panels of scenes, the colossi) to be cut, fitted and baked in** ("I'll ask my generator to do that later").
+  (wall panels of scenes, the colossi) to be cut, fitted and baked in** ("I'll ask my generator to do that later"). **The painted walls**
+  (9.17.0, owner; docs/v9_record/mural_pack, mural_back; tools/mural): eight walls painted by the owner with ChatGPT from
+  layout mock-ups, finished alike by tools/mural/age.py (the game's own hieroglyphs written into the empty text columns,
+  found by tools/mural/columns.py; ChatGPT's mottled plaster calmed; the paint faded and rubbed thin unevenly, dirt and damp
+  rising from the floor, a few faint angular cracks, mould specks in a few patches; the water's cool tint) into
+  assets/temple/murals, hung by tunnel.js drawMural floor to roof and following the floor's slope: the procession, the sun
+  boat and the fields along the gallery and again in the lower corridor, Anubis leading the king to Osiris in the chamber,
+  the weighing of the heart and the winged goddess in the hall, the god and the king on the front's two towers (the
+  colossi moved to the gate and the terrace's ends so the paintings show; the guardian's blue only on bare stone).
+  **Never draw holes in a painting** (owner: drawn losses "doesn't look realistic enough", then "it looks pasted on
+  top"): the wall ages by fading, rubbing, grime and cracks, its painting unbroken. The two sea walls (a giant squid; the
+  hatchetfish, viperfish and anglerfish) wait for the owner's pictures; their mock-ups are built from the approved walls
+  (tools/mural/mockup_sea.py).
 - **The endings** (8.6.0, owner): every path ends in the cage at 666 m, under the flood Kade's people hang over it.
   *Refuse* at the ambush and Ellis lets him go ("He said to let you go"); Margaret gives the real word; the Old One, in
   its cave, alone and quiet, says the stone is not kept there: it hangs under the old buoy nobody ties to, at the
