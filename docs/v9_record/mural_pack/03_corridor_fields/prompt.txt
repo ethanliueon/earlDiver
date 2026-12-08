@@ -1,4 +1,4 @@
-Start a new chat. Attach, in this order: mockup.png, style_reference.png, ref_1_nebamun.jpg, ref_2_sennedjem_east.jpg, ref_3_nebamun_chariot.jpg.
+Start a new chat. Attach, in this order: mockup.png, style_reference.png (at the top of the pack), ref_1_nebamun.jpg, ref_2_sennedjem_east.jpg, ref_3_nebamun_chariot.jpg.
 Make ONE image, 1536 x 1024 (landscape 3:2).
 
 Paste this:

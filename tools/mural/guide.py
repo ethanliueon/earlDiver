@@ -7,7 +7,7 @@
 #                         one picture), the steps, then a page per remaining wall with its mock-up, references and prompt
 #   <wall>/prompt.txt     rewritten for walls 03-08 to attach the style reference second and match it
 # Usage: python3 tools/mural/guide.py
-import os, re, shutil, tempfile
+import io, os, re, shutil, tempfile
 from PIL import Image
 from fontTools.ttLib import TTFont
 from reportlab.lib.pagesizes import A4, landscape
@@ -42,9 +42,9 @@ SCENES = {
 }
 for n in TODO:
     d = f'{PACK}/{n}'; refs = sorted(f for f in os.listdir(d) if f.startswith('ref_'))
-    shutil.copy(f'{PACK}/style_reference.png', f'{d}/style_reference.png')
+    if os.path.exists(f'{d}/style_reference.png'): os.remove(f'{d}/style_reference.png')   # one copy, at the pack's top (six copies made the pack 79 MB)
     size = '1024 x 1536 (portrait 2:3)' if n.startswith('07') or n.startswith('08') else '1536 x 1024 (landscape 3:2)'
-    txt = (f"Start a new chat. Attach, in this order: mockup.png, style_reference.png, " + ", ".join(refs) + ".\n"
+    txt = (f"Start a new chat. Attach, in this order: mockup.png, style_reference.png (at the top of the pack), " + ", ".join(refs) + ".\n"
            f"Make ONE image, {size}.\n\nPaste this:\n\n"
            "Paint this wall. The first image is the layout guide. The second image shows two finished walls of the same tomb: "
            "paint this one exactly as they are painted (the same line weight and outlines, the same colours and paint, the same "
@@ -73,7 +73,9 @@ def img(path_or_im, x, y, w, h=None, frame=True):
     if h is None: h = w * im.height / im.width
     else:
         k = min(w / im.width, h / im.height); w2, h2 = im.width * k, im.height * k; x += (w - w2) / 2; y += (h - h2) / 2; w, h = w2, h2
-    c.drawImage(ImageReader(im.convert('RGB')), x, y, w, h)
+    q = im.convert('RGB'); k = min(1.0, (w * 2.6) / q.width); q = q.resize((max(1, int(q.width * k)), max(1, int(q.height * k))), Image.LANCZOS) if k < 1 else q
+    buf = io.BytesIO(); q.save(buf, 'JPEG', quality=84); buf.seek(0)   # (a picture at about 190 dpi, as a JPEG: the guide was 44 MB uncompressed)
+    c.drawImage(ImageReader(buf), x, y, w, h)
     if frame: c.setStrokeColorRGB(*DIM); c.setLineWidth(0.5); c.rect(x, y, w, h, fill=0, stroke=1)
     return w, h
 def para(text, x, y, w, size=10.5, font='AlegSC', lead=None, col=INK):

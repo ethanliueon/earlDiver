@@ -1,4 +1,4 @@
-Start a new chat. Attach, in this order: mockup.png, style_reference.png, ref_1_abydos_seti.jpg, ref_2_kv62.jpg.
+Start a new chat. Attach, in this order: mockup.png, style_reference.png (at the top of the pack), ref_1_abydos_seti.jpg, ref_2_kv62.jpg.
 Make ONE image, 1024 x 1536 (portrait 2:3).
 
 Paste this:
