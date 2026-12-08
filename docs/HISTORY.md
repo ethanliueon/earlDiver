@@ -2403,3 +2403,9 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - The tunnel and the hall no longer cut out of the rock as ruled shapes: the outline is a smoothed distance with two
   scales of wobble and bites from the roof, the rock fades out raggedly, its beds warp more, vary in thickness and tone,
   and break on 170 fractures.
+
+## 9.17.4 (owner: mythicals "should look very intricate, like the legendary skills... add some blue notes"; "Don't have the heart")
+- A mythical skill's coin keeps its own emblem, now carved: bone lit on its upper-left edges and shaded on its lower
+  right, a few engraved strokes (some blue), blue enamel set in whatever the body closes round (eyes, carved lines) and in
+  a groove run just inside every edge, a faint starlight breath round it (coin_art.js mythFace). The small heart under
+  the emblem is gone from the coin; the scroll's Heart seal stays.

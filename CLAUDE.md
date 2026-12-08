@@ -223,7 +223,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   light and sparks in the same colours). **Skill coins show their tier only in the trim** (9.17.3, owner: a wash of
   one colour over the face "downgraded the quality"; coin_art.js TIER_PAL): each picture keeps its own colours (the
   waves red and blue); Unique a faint purple ring, Exotic an engraved cornflower ring with ticks, Legendary sky-blue
-  filigree, Mythical starlight filigree and its own emblem. **Danger is the deep red** (#c8222b, 9.17.3, owner): the
+  filigree, Mythical starlight filigree and its own emblem carved as finely as a legendary picture (9.17.4, owner;
+  coin_art.js mythFace: bone bevelled and engraved, blue enamel in its carved lines and eyes and in a groove inside every
+  edge), with no heart on the coin (the Heart's seal stays on the scroll). **Danger is the deep red** (#c8222b, 9.17.3, owner): the
   pressure note, low air, Heavy, and every danger banner; never orange. **Nothing in all capitals** (9.8.0, owner): every word in mixed case in Alegreya SC, so its
   real capitals stand taller; the world's own painted signs and stencils (a hull's name, Dave's sign, a printed form)
   keep their capitals. **Card figures say what is good**: "HP +620" for health, "Efficiency +6 %" for air saved. **The chart is engraved** on the book's paper (chart.js plate: the sea hatched in
