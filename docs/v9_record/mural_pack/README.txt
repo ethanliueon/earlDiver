@@ -1,3 +1,7 @@
+Round two (walls 03-08): open mural_guide.pdf first. Walls 01 and 02 are done (docs/v9_record/mural_back); every
+remaining wall is matched to them: attach mockup.png, then style_reference.png (the two finished walls), then the refs,
+and paste that folder's prompt.txt. One wall per new chat, one wall per picture.
+
 Hatchetfish: the temple's painted walls, a pack for ChatGPT
 
 What this is: eight walls of the tunnel and of Sunken Sand. Each folder holds

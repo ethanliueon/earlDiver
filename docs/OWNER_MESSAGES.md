@@ -4513,3 +4513,6 @@ I'll just go with a ready-to-use pack with ChatGPT.
 **(five pictures back from ChatGPT: the procession wall and the sun-boat wall at full size, and three wide sheets each
 holding all the walls at once; kept in docs/v9_record/mural_back)**  
 how are these, is this everything?
+
+**(after the verdict on round one)**  
+please make another reference pdf training and png for chat gpt, using the 2 ones that works so far
