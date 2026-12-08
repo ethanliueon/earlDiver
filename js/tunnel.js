@@ -46,6 +46,35 @@ const FIRES = (T) => (T.kind === 'hall' ? HALL.DOMES.map((dc) => { const x = T.x
 // hangs: in the tunnel by its distance west of the east end (s0, its east edge) and its width, floor to roof, following the
 // floor's slope so the figures stand upright; in the hall by its west edge from the hall's west end; on the front's towers
 const MW = (k) => pic(`murals/${k}.webp`);
+// (9.17.1, owner: "too geometric") what lies in front of the walls (tools/bake_temple_dressing.py): silt banked along every
+// floor that is not a stair, a shaft or the rubble of the fall, and things left lying in it (jars, a fallen block,
+// broken pottery), bedded so the silt covers their feet; in the tunnel by distance from its east end, in the hall from its west
+const TDRIFT = [[11.4, 34.2], [35.6, 50.2], [50.6, 56.4], [63.6, 68], [72.2, 109.6]];
+const TPROPS = [['sherds', 15.5, 1.3], ['jar_lying', 22.3, 1.3], ['jar_stand', 30.2, 1.3], ['jar_stand', 37.4, 1.3], ['block', 41.2, 1.4], ['sherds', 44.2, 1.3],
+  ['jar_lying', 47.8, 1.3], ['block', 77.5, 1.4], ['sherds', 85.5, 1.3], ['jar_stand', 93.4, 1.2], ['jar_lying', 101.2, 1.3]];
+const HPROPS = [['jar_stand', 8.4, 1.4], ['sherds', 13.2, 1.5], ['block', 20.4, 1.6], ['jar_lying', 25.6, 1.4], ['sherds', 30.2, 1.3]];
+const DPPM = { drift: 100, jar_lying: 160, jar_stand: 160, sherds: 160, block: 160, near_heap: 40, near_lip: 40 };
+const DP = (k) => pic(`dress/${k}.png`);
+function drawProp(R, ctx, k, x, fy, sc, S, Sy, ppm) { const im = DP(k); if (!im.complete || !im.naturalWidth) return;
+  const s = ppm / DPPM[k] * sc, w = im.width * s, h = im.height * s, X = S(x); if (X + w < 0 || X - w > R.W) return;
+  ctx.drawImage(im, X - w / 2, Sy(fy + 0.25) - h, w, h); }
+function drawDrift(R, ctx, fyAt, x0, x1, S, Sy, ppm) { const im = DP('drift'); if (!im.complete || !im.naturalWidth) return;
+  const k = ppm / 100, tileM = im.width / 100, top = 140;   // its floor line 1.4 m from the top of the picture
+  const a = Math.max(x0, (S(0) - 0) / ppm > 0 ? x0 : x0); for (let x = x0; x < x1; x += tileM) { const xe = Math.min(x1, x + tileM), wM = xe - x, X = S(x);
+    if (X > R.W || X + wM * ppm < 0) continue; const f0 = fyAt(x + 0.01), f1 = fyAt(xe - 0.01), slope = (Sy(f1) - Sy(f0)) / (wM * ppm);
+    ctx.save(); ctx.transform(k, slope * k, 0, k, X, Sy(f0) - top * k); ctx.drawImage(im, 0, 0, wM * 100, im.height, 0, 0, wM * 100, im.height); ctx.restore(); } }
+// (9.17.1) the dark foreground: masses of broken rock between the eye and the wall, passing a third faster than the wall as he
+// swims (they are nearer), out of focus; one from the roof and one from the floor in turn, and never over him
+export function drawTunnelNear(ctx, g, cam, ppm, Wpx, Hpx) {
+  const T = g.tunnel; if (!T) return; const heap = DP('near_heap'), lip = DP('near_lip'); if (!heap.complete || !heap.naturalWidth || !lip.complete || !lip.naturalWidth) return;
+  const e = g.earl, par = 1.35, step = T.kind === 'hall' ? 9 : 11, ex = (e.x - cam.x) * ppm + Wpx / 2, ey = (e.y - cam.y) * ppm + Hpx / 2;
+  for (let i = 0, x = T.xW + 5; x < T.xE - 2; x += step, i++) {
+    if (i % 2) continue;   // (9.17.1) only heaps from below: a lip hanging from above read as black smoke
+    const im = heap, k = ppm * par / 40, w = im.width * k, h = im.height * k, X = (x - cam.x) * ppm * par + Wpx / 2;
+    if (X + w / 2 < 0 || X - w / 2 > Wpx) continue;
+    const Y = Hpx - h * 0.62, over = Math.abs(X - ex) < w * 0.5 && ey > Y;
+    ctx.save(); ctx.globalAlpha = over ? 0.3 : 0.95; ctx.drawImage(im, X - w / 2, Y, w, h); ctx.restore(); }
+}
 const TMURALS = [['01_corridor_procession', 11.2, 7.5], ['02_corridor_sunboat', 18.7, 7.5], ['03_corridor_fields', 26.2, 7.5], ['04_chamber_gods', 36.6, 11.25],
   ['03_corridor_fields', 73.0, 7.5], ['01_corridor_procession', 80.5, 7.5], ['02_corridor_sunboat', 88.0, 7.5], ['03_corridor_fields', 95.5, 7.5]];   /* (9.17.0) the two sea walls wait for the owner's pictures */
 const HMURALS = [['05_hall_judgement', 4.35, 13.2], ['06_hall_winged', 17.55, 13.2]];
@@ -57,7 +86,7 @@ function drawMural(ctx, im, xL, wM, fL, fR, S, Sy, ppm) {   // a wall painting w
 const FFIRES = (T) => [-16.6, -7.9, -2.6, 2.6, 7.9, 16.6].map((dx) => ({ x: T.xg + dx, y: T.yS - 1.88 * 1.3, big: 2.4, stand: 1.3 }));
 // a fire's light in the map: a strong near pool and a wide fill (a light falls off linearly there)
 function fireLight(LL, F, S, Sy, ppm, t, i) { const fl = flick(t, i), lx = S(F.x + 0.04 * Math.sin(t * 5.1 + i)), ly = Sy(F.y - 0.3 + 0.03 * Math.sin(t * 7.7 + i));
-  LL.push({ x: lx, y: ly, r: 4.2 * F.big * ppm * (0.94 + 0.06 * fl), col: [236, 168, 116], a: Math.min(1, 1.05 * fl) }, { x: lx, y: ly + (F.stand ? 0.6 : 1.6) * F.big * ppm, r: 8 * F.big * ppm, col: [228, 218, 206], a: 0.42 * fl }); }   // (9.16.0, owner) the near pool warm, the fill nearly white: warm fades to plain, never through green
+  LL.push({ x: lx, y: ly, r: 3.0 * F.big * ppm * (0.94 + 0.06 * fl), col: [236, 168, 116], a: Math.min(1, 1.05 * fl) }, { x: lx, y: ly + (F.stand ? 0.6 : 1.6) * F.big * ppm, r: 6 * Math.sqrt(F.big) * ppm, col: [228, 218, 206], a: 0.3 * fl }); }   // (9.17.1) pools, not a wash: a stand's fill reached 16 m and the pools ran together   // (9.16.0, owner) the near pool warm, the fill nearly white: warm fades to plain, never through green
 // a flame: three tongues from the bowl, tapering to points, each with its own height and lean; a hot core at the root
 function drawFlame(ctx, X, Y, B, t, i, ppm, fl) {
   for (let n = 0; n < 3; n++) { const ph = t * (9 + n * 2.3) + i * 3 + n * 1.7, hgt = B * ppm * (0.34 + 0.12 * Math.sin(ph) + 0.06 * Math.sin(ph * 2.7)) * (n === 1 ? 1.25 : 0.85) * fl,
@@ -73,18 +102,22 @@ export function drawTunnel(R, ctx, g, S, Sy, ppm, t, veiled) {
   const T = g.tunnel; if (!T) return; const hall = T.kind === 'hall', im = pic(hall ? 'hall.webp' : 'tunnel.webp');
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(9,11,14)'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore();   // (9.16.0) the world's ground never shows round a room in the rock
   if (!im.complete || !im.naturalWidth || (!hall && !SHAPE)) return;
-  if (hall) { if (!HALLPIC) return; const k = ppm / HALLPIC.ppm, ox = S(T.xW + HALLPIC.u0), oy = Sy(T.yF + HALLPIC.v0); ctx.drawImage(im, ox, oy, im.width * k, im.height * k); for (const [n, u, w] of HMURALS) drawMural(ctx, MW(n), T.xW + u, w, T.yF, T.yF, S, Sy, ppm); drawHallPieces(R, ctx, T, S, Sy, ppm, t, veiled); }   // (9.16.0) the hall in section with its rock round it (tools/bake_sunken.py)
+  if (hall) { if (!HALLPIC) return; const k = ppm / HALLPIC.ppm, ox = S(T.xW + HALLPIC.u0), oy = Sy(T.yF + HALLPIC.v0); ctx.drawImage(im, ox, oy, im.width * k, im.height * k); for (const [n, u, w] of HMURALS) drawMural(ctx, MW(n), T.xW + u, w, T.yF, T.yF, S, Sy, ppm); drawHallPieces(R, ctx, T, S, Sy, ppm, t, veiled); for (const [k, u, sc] of HPROPS) drawProp(R, ctx, k, T.xW + u, T.yF, sc, S, Sy, ppm); drawDrift(R, ctx, () => T.yF, T.xW + 0.3, T.xE - 0.3, S, Sy, ppm); }   // (9.16.0) the hall in section with its rock round it (tools/bake_sunken.py)
   else { const P = SHAPE.pic, k = ppm / P.ppm, ox = S(T.xE - P.s1), oy = Sy(T.yE + P.y0);
     const sx0 = Math.max(0, Math.floor(-ox / k) - 8), sx1 = Math.min(im.width, Math.ceil((R.W - ox) / k) + 8), sy0 = Math.max(0, Math.floor(-oy / k) - 8), sy1 = Math.min(im.height, Math.ceil((R.H - oy) / k) + 8);
     if (sx1 > sx0 && sy1 > sy0) ctx.drawImage(im, sx0, sy0, sx1 - sx0, sy1 - sy0, ox + sx0 * k, oy + sy0 * k, (sx1 - sx0) * k, (sy1 - sy0) * k);
     for (const [n, s0, w] of TMURALS) { const xR = T.xE - s0, xL = xR - w; drawMural(ctx, MW(n), xL, w, floorY(T, xL + 0.01), floorY(T, xR - 0.01), S, Sy, ppm); }
-    for (const st of SHAPE.stands) { const x = T.xE - st; drawStands(R, ctx, [x], floorY(T, x), 1, S, Sy, ppm); } }
+    for (const st of SHAPE.stands) { const x = T.xE - st; drawStands(R, ctx, [x], floorY(T, x), 1, S, Sy, ppm); }
+    for (const [k, s0, sc] of TPROPS) { const x = T.xE - s0; drawProp(R, ctx, k, x, floorY(T, x), sc, S, Sy, ppm); }
+    for (const [a0, a1] of TDRIFT) drawDrift(R, ctx, (x) => floorY(T, x), T.xE - a1, T.xE - a0, S, Sy, ppm); }
   // the fires' light: a warm pool near each, flickering and wandering a little so the carving's shadows move; and a faint
   // cold light along the way so the passage's shape is never lost between them (9.16.0, owner: cool, never cosy)
   const LL = R.origLights || (R.origLights = []);
   const FS = FIRES(T); for (let i = 0; i < FS.length; i++) { const F = FS[i]; if (Math.abs(S(F.x) - R.W / 2) > R.W) continue; fireLight(LL, F, S, Sy, ppm, t, i); }
-  if (hall) for (const u of [6, 17, 28]) LL.push({ x: S(T.xW + u), y: Sy(T.yF - 5), r: 11 * ppm, col: [156, 164, 184], a: 0.34 });
-  else for (let s0 = 4; s0 < TUN.LEN; s0 += 8) { const x = T.xE - s0; if (Math.abs(S(x) - R.W / 2) < R.W) LL.push({ x: S(x), y: Sy((floorY(T, x) + roofY(T, x)) / 2), r: 8 * ppm, col: [156, 164, 184], a: 0.32 }); }
+  // (9.17.1, owner: "too geometric... doesnt look very realistic") the cold fill nearly gone: the light lies in pools round
+  // the fires and the walls fall away into the dark between them, which is what gives the room its depth
+  if (hall) for (const u of [6, 17, 28]) LL.push({ x: S(T.xW + u), y: Sy(T.yF - 5), r: 9 * ppm, col: [150, 158, 178], a: 0.2 });
+  else for (let s0 = 4; s0 < TUN.LEN; s0 += 8) { const x = T.xE - s0; if (Math.abs(S(x) - R.W / 2) < R.W) LL.push({ x: S(x), y: Sy((floorY(T, x) + roofY(T, x)) / 2), r: 6.5 * ppm, col: [150, 158, 178], a: 0.2 }); }
 }
 // after the dark (render.js, additive): each flame, and the water's surface in its pocket catching the light
 export function drawTunnelLiving(ctx, g, S, Sy, ppm, t) {
@@ -126,7 +159,7 @@ export function drawFacade(R, ctx, g, S, Sy, ppm, veiled, T) {
   // stays in the carving as a faint second light
   const LL = R.origLights || (R.origLights = []);
   FFIRES(T).forEach((F, i) => fireLight(LL, F, S, Sy, ppm, t, i + 7));
-  for (const [dx, dy, r, a] of [[-7.6, -8, 15, 0.34], [7.6, -8, 15, 0.34], [0, -14, 12, 0.28]]) LL.push({ x: S(T.xg + dx), y: Sy(T.yS + dy), r: r * ppm, col: [156, 164, 184], a });   // (9.16.0, owner: cool, never cosy) a cold fill on the front; only the fires are warm
+  for (const [dx, dy, r, a] of [[-8.2, -7, 11, 0.3], [8.2, -7, 11, 0.3], [0, -14, 10, 0.14]]) LL.push({ x: S(T.xg + dx), y: Sy(T.yS + dy), r: r * ppm, col: [156, 164, 184], a });   // (9.16.0, owner: cool, never cosy) a cold fill on the front; only the fires are warm
   for (const [dx, dy, r] of [[-7.0, -8, 11], [7.0, -8, 11]]) LL.push({ x: S(T.xg + dx), y: Sy(T.yS + dy), r: r * ppm, col: [120, 176, 255], a: 0.2 + 0.04 * Math.sin(t * 0.7 + dx) });
 }
 // the fire-stands, each bedded in the silt (scale 1 is 1.95 m)

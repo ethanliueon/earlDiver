@@ -154,7 +154,7 @@ nx_, ny_ = 70.0, 11.6
 niche = (np.abs(SS - nx_) < 0.32) & (YY > ny_ - 0.75) & (YY < ny_) & inside
 col = np.where(niche[..., None], col * 0.45, col)
 FIRES.append({'s': nx_, 'y': ny_ - 0.05, 'big': 0.7})
-STANDS = [1.6, 39.0, 46.0, 53.2, 76.0, 90.0, 105.0]
+STANDS = [1.6, 13.0, 24.0, 39.0, 46.0, 53.2, 76.0, 90.0, 105.0]   # (9.17.1) two in the gallery: it was the one dark stretch
 for st in STANDS: FIRES.append({'s': st, 'y': round(float(floor_fn(np.array([st]))[0]) - 1.88, 3), 'big': 2.0, 'stand': 1})
 # fallen blocks on the mound: dressed stones broken from the roof, lying anyhow
 blk = np.zeros((NY, NX), bool); bf = np.zeros((NY, NX))

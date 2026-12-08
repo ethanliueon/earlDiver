@@ -586,7 +586,15 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   **Never draw holes in a painting** (owner: drawn losses "doesn't look realistic enough", then "it looks pasted on
   top"): the wall ages by fading, rubbing, grime and cracks, its painting unbroken. The two sea walls (a giant squid; the
   hatchetfish, viperfish and anglerfish) wait for the owner's pictures; their mock-ups are built from the approved walls
-  (tools/mural/mockup_sea.py).
+  (tools/mural/mockup_sea.py). **A room, not a diagram** (9.17.1, owner: "too geometric... doesnt
+  look very realistic"; "try really hard to improve it"): the light lies in pools round the fires (a stand's wide fill had
+  reached 16 m and the pools ran into one wash; the cold fill is down to a faint 0.2) so the walls fall away into the dark
+  between them; silt banked 0.3-1 m along every floor but the stairs, the shaft and the fall
+  (tools/bake_temple_dressing.py drift, tiled along the floor's slope), and things lying in it, bedded: storage jars (an
+  amphora's turned profile, one standing, one lying with its neck snapped), a fallen block with a strip of the frieze,
+  broken pottery; low heaps of rubble out of focus in the foreground, passing a third faster than the wall, never over
+  him (a lip of rock hanging from above read as black smoke and is out); and each painting's plaster breaks off raggedly
+  into the rock at its sides and top, standing proud of it.
 - **The endings** (8.6.0, owner): every path ends in the cage at 666 m, under the flood Kade's people hang over it.
   *Refuse* at the ambush and Ellis lets him go ("He said to let you go"); Margaret gives the real word; the Old One, in
   its cave, alone and quiet, says the stone is not kept there: it hangs under the old buoy nobody ties to, at the

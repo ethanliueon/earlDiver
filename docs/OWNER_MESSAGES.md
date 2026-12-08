@@ -4541,3 +4541,6 @@ it looks pasted on top
 
 **(after 9.17.0, with the screenshot sheet)**  
 overall it just feels a bit too geometric, idk i just think it doesnt look very realistic. thoughts? the images are good enough tho
+
+**(after the five causes and fixes were laid out)**  
+ok i want you try really ahrd to improve it. thoughts?

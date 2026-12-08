@@ -2380,3 +2380,12 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   and rock: "it looks pasted on top"). Flat filled holes with smooth outlines read as shapes over the picture whatever
   their layering; so the walls age by fading, rubbing, grime and cracks only. Cracks drawn as random walks wiggled like
   pen lines; now few, nearly straight runs broken at angles.
+
+## 9.17.1 The temple as a room
+- Owner: "too geometric... doesnt look very realistic", then "try really hard to improve it". Causes named to him: ruled
+  edges everywhere, even light (the fires' wide fills ran together into one wash), nothing in front of the wall, a pure
+  section, repeated walls. Built: pools of light (the biggest single change: first try was too dark, the front and the
+  gallery near black, and was lifted back a little), silt drifts, baked jars, block and sherds bedded in them, low rubble in
+  the foreground with parallax, ragged plaster edges on the paintings, two more stands in the gallery.
+- Failures on the way: jars first drawn as ellipses read as footballs (now turned solids with an amphora's profile); a
+  straight-sided translucent foreground slab was itself geometric; a hanging lip of rock read as black smoke.

@@ -5,7 +5,7 @@
 import { makeGLLight } from './gl_light.js'; // (9.14.0)
 import { drawTemple, veiled, drawStones, drawDoor, drawDoorLiving } from './temple.js'; // (9.13.4)
 import { HG } from './hiero.js'; // (9.15.2) the door's signs
-import { drawTunnel, drawTunnelLiving, drawFacade, drawFacadeLiving } from './tunnel.js'; // (9.15.3, 9.15.4)
+import { drawTunnel, drawTunnelLiving, drawFacade, drawFacadeLiving, drawTunnelNear } from './tunnel.js'; // (9.15.3, 9.15.4)
 const OLD_ROCK = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: 'assets/oldone/rock.png' }) : null; // (9.13.6) the Old One's wall
 import { drawDark } from './deepdanger.js'; // (9.13.2)
 import { eyePicture } from './hud.js';
@@ -1586,7 +1586,7 @@ export class Renderer {
     }
     ctx.stroke();
     // ---- marine snow ----
-    if (!g.tunnel) REEF.drawNear(ctx, g, cam, S, Sy, ppm, this.W, this.H, (d) => this.veilFor(d)); /* (9.15.3) not inside the tunnel's rock */ /* (7.30.0) tall dark shapes close to the screen */
+    if (!g.tunnel) REEF.drawNear(ctx, g, cam, S, Sy, ppm, this.W, this.H, (d) => this.veilFor(d)); /* (9.15.3) not inside the tunnel's rock */ else drawTunnelNear(ctx, g, cam, ppm, this.W, this.H); /* (9.17.1) its own dark foreground */ /* (7.30.0) tall dark shapes close to the screen */
     this.drawSnow(g, S, Sy, ppm, x0, x1, y0, y1);
     // ---- foam on the crests of storm waves ----
     if (g.waveBoost > 0.12 && horizon > -60 && horizon < H + 40) {

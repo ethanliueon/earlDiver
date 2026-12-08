@@ -87,6 +87,21 @@ def age(name):
     grime = np.clip(low - 0.55, 0, 1) / 0.45 * (0.7 + 0.6 * (nz(1.5, 9, 3) - 0.5))                    # dirt rising from the floor, unevenly
     a = a * (1 - 0.22 * grime[..., None]) + np.array([120, 100, 78]) * 0.22 * grime[..., None]
     a = a * (1 - 0.18 * np.clip(ndimage.gaussian_filter(crack, PPM * 0.02) * 6, 0, 1)[..., None])     # grime gathered along the cracks
+    # (9.17.1, owner: "too geometric") the painted plaster does not end in a ruled line: at its sides and top it breaks off
+    # raggedly into the rough rock it was laid on; the plaster stands proud of the rock, so a thin shadow falls on the rock
+    # below and right of its broken edge, and the edge itself catches the light. Not a hole: the painting is whole inside.
+    eL, eR, eT = xx / PPM, (W - 1 - xx) / PPM, yy / PPM
+    band = 0.05 + 0.11 * nz(0.5, 15, 3) + 0.03 * (nz(0.05, 16, 2) - 0.5)
+    rockm = (np.minimum(np.minimum(eL, eR), eT) < band).astype(float)
+    rockm = ndimage.binary_opening(rockm > 0, iterations=1).astype(float)
+    rk = np.array([104, 100, 94.0]) * (0.75 + 0.4 * nz(0.12, 17, 3))[..., None]
+    rh = nz(0.08, 18, 3); gy_, gx_ = np.gradient(ndimage.gaussian_filter(rh, 1.0) * PPM * 0.6)
+    rk = rk * (0.7 + 0.5 * np.clip(-0.5 * gx_ - 0.68 * gy_ + 0.5, 0, 1))[..., None]
+    sh = np.clip(rockm - np.roll(np.roll(rockm, -max(2, int(PPM * 0.02)), 0), -max(2, int(PPM * 0.02)), 1), 0, 1)   # rock just below/right of the plaster's edge: in its shadow
+    sh = np.clip(ndimage.binary_dilation(1 - rockm > 0, iterations=max(2, int(PPM * 0.02))).astype(float) - (1 - rockm), 0, 1)
+    lipm = np.clip(ndimage.binary_dilation(rockm > 0, iterations=max(1, int(PPM * 0.008))).astype(float) - rockm, 0, 1)
+    a = a * (1 - rockm[..., None]) + rk * rockm[..., None]
+    a = a * (1 - 0.45 * ndimage.gaussian_filter(sh, 1.0)[..., None]) * (1 + 0.12 * lipm[..., None])
     a = ER.water(a, 0.12)
     out = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
     wm, hm, ppm = SIZE[name]; out = out.resize((int(wm * ppm), int(hm * ppm)), Image.LANCZOS)
