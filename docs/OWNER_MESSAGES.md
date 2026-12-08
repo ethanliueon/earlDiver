@@ -4489,3 +4489,6 @@ I feel like this lighting works pretty well though, I like it. Also, when it com
 
 **(after the Pages fix)**  
 I don't know if we should keep the blue-gray lighting. I think it looks cool. It looks less cozy, and it makes the game, feel more. I don't know. What do you think?
+
+**(after the light comparison was offered)**  
+I say we keep the same treatment for the tunnel, to be honest. The only thing I'd like to point out is the fact that with that, you could see that there's some weird shadows above the lights, and it kind of fades off into like this weird rainbow color towards the edges, or like greenish, that's probably not really good. Also, your textures look kind of flat, like they just don't seem to have any depth to them. And same thing with the designs on the walls, like you can see, like obviously ancient Egyptian like images aren't really super complex, but like they're not just an outline on the wall, and they're a bit too strong. Like I feel like they should be a bit more faded and possibly have a bit of color. You could look at reference images.
