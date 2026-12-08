@@ -43,7 +43,7 @@ first. Every step: built, tested at both phone sizes (talkfit after any line), s
 - 9.15.2 the door: the rock doorway (baked) and the mesh of living light with its hieroglyphs (live, light-map lit),
   the stretch and throw-back, the breaking through. (Done: a buttress out of the sheer wall; the net holds, throws, tears.)
 - 9.15.3 the tunnel corridor: baked wall relief, the air pockets and their fires (live flames, lights in the light map),
-  the camera through it, the way back.
+  the camera through it, the way back. (Done: a corridor laid in the seamount's rock, the world drawn round it.)
 - 9.15.4 Sunken Sand: the column hall and the façade with the four colossi (modelled, ray-marched and baked, as the
   Osiris test), red mist, placed at the mouth.
 Then Pass B goes on: the kit on every remaining screen, the hieroglyph repaint of found exotics and legendaries, the

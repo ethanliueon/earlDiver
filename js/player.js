@@ -4,6 +4,7 @@ const TAU = Math.PI * 2;
 import { X0 as SEA_X0 } from './mapx.js';
 import { collide, BOAT, SPAWN, WORLD_W, waterRes } from './world.js';
 import { SUB_TIERS } from './economy.js';
+import { tunnelHold } from './tunnel.js'; // (9.15.3)
 
 export const DIVE_SPEED = 1.68; // Earl's base swimming speed (m/s)
 export const SUB_SPEED = 3.36;  // the submersible's
@@ -155,9 +156,10 @@ export function updateEarl(g, dt, inp) {
       e.x += mx * dt; e.y += my * dt;
     } else { if (e.ice) e.ice.sx = e.ice.sy = 0; e.x += e.vx * dt; e.y += e.vy * dt; }
     if (e.y < 0.35) { e.y = 0.35; if (e.vy < 0) e.vy = 0; }
+    if (g.tunnel) tunnelHold(g, e); /* (9.15.3) in the tunnel he is held in its corridor, inside the seamount's rock: the ground is not met */ else {
     if (e._px != null && Math.abs(e.x - e._px) > 1e-4) { const fN = W.floorAt(e.x), fP = W.floorAt(e._px); if ((fP - fN) / Math.abs(e.x - e._px) > 1.8 && e.y > fN - 0.28) { e.x = e._px; e.vx *= -0.2; } } // (7.9.20) a steep face (the headland's cliff) stops him; he never rides up it
     const c = collide(W, e.x, e.y, 0.36); /* (7.11.2) a real-sized diver */
-    if (c.hit) { const px = c.x - e.x, py = c.y - e.y, pl = Math.hypot(px, py); if (pl > 1e-4) { const vn = -(e.vx * px + e.vy * py) / pl; if (vn > (e.impactV || 0)) e.impactV = vn; } /* (7.9.15) how fast he went into the stone, for main.js */ e.x = c.x; e.y = c.y; e.vx *= 0.7; e.vy *= 0.5; }
+    if (c.hit) { const px = c.x - e.x, py = c.y - e.y, pl = Math.hypot(px, py); if (pl > 1e-4) { const vn = -(e.vx * px + e.vy * py) / pl; if (vn > (e.impactV || 0)) e.impactV = vn; } /* (7.9.15) how fast he went into the stone, for main.js */ e.x = c.x; e.y = c.y; e.vx *= 0.7; e.vy *= 0.5; } }
     e.x = clamp(e.x, SEA_X0 - 16, WORLD_W - 4); e._px = e.x; // (7.9.20) the headland's face stops him now, not a line in the water
     // never onto the beach
     if (W.floorAt(e.x) < 0.9) { e.x -= 0.6; e.vx = Math.min(0, e.vx); }

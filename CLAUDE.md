@@ -533,8 +533,21 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   his body hidden (he is in front of it), then throws him back in a ripple; whatever the step (never locked, only
   closed). The third push on Dave's word tears it: every knot flares and goes off as a sliver over 1.5 s, the threads
   snapping back; no level-up shows during it. Open, swimming in fades him through to the temple's water at the west
-  wall's face, 1,560 m (until 9.15.3's tunnel). The door's code runs before originsTick's step check, so it works on
-  a step not yet taken. The tunnel and Sunken Sand come in 9.15.3-9.15.4.
+  wall's face, 1,560 m. The door's code runs before originsTick's step check, so it works on a step not yet taken.
+  **The tunnel** (9.15.3; js/tunnel.js, tools/bake_tunnel.py, assets/temple/tunnel.webp): the ground is one height a
+  metre and holds no roof, so the corridor is laid inside the seamount's rock under the Haul (14 m in from the cliff,
+  110 m long, 5 m high, falling 15 in 100 to the west), where the world's own rock fills the screen round it; the world
+  draws as always and the corridor's picture goes over the rock before he is drawn, sheared so the signs stand upright
+  while the registers follow the slope. Its far wall: dado, two registers of large figures and columns of signs in sunk
+  relief, a few with traces of ochre or blue, the kheker frieze, flaked scars, cracks, fallen blocks. Five air pockets in
+  the roof each hold an old fire in a stone bowl (a live flame of three tongues and its water line, after the dark; two
+  lights in the map, a near pool and a fill set down into the corridor so no light shows through the rock above), the
+  dome sooted over it. While g.tunnel is set he is held between its floor and roof (player.js tunnelHold in place of
+  the ground), the reef's near bank and the deep dangers are off. The open doorway fades him in at its east end; its
+  west end fades him out into the temple's water at 1,560 m, its east end back out at the door; swimming into the west
+  wall there takes him back in. A death, the sub or the boat ends it. Its picture is veiled as 90 m of water, never its
+  full depth (the stone is close; veiled at 1,250 m it was dark before any light fell on it). Sunken Sand comes in
+  9.15.4.
 - **The endings** (8.6.0, owner): every path ends in the cage at 666 m, under the flood Kade's people hang over it.
   *Refuse* at the ambush and Ellis lets him go ("He said to let you go"); Margaret gives the real word; the Old One, in
   its cave, alone and quiet, says the stone is not kept there: it hangs under the old buoy nobody ties to, at the

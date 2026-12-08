@@ -15,6 +15,7 @@ import { SPECIES_BY_ID } from './species.js';
 import { SCENES, val } from './story.js';
 import { inkBurst, HUMBOLDT, GIANT } from './squids.js';
 import { DOOR } from './temple.js'; // (9.15.2) the doorway's opening
+import { tunnelOf, floorY } from './tunnel.js'; // (9.15.3)
 
 export const JUNE_X = ISLE.top0 + 2.2, TENT_X = RADIO_X - 1.2;
 const findX = (W, d, x0, x1) => { let bx = x0, be = 1e9; for (let x = x0; x <= x1; x += 0.5) { const e = Math.abs(W.floorAt(x) - d); if (e < be) { be = e; bx = x; } } return bx; };
@@ -253,11 +254,20 @@ export function originsTick(g, P, m, st, dt, A) {
         if (ev === 'push' && (st.pushes || 0) >= 2) { st.pushes = 3; st.doorOpen = true; g.doorBreak = { t: 0 }; me.vx = 0; A.save(); }
         else { me.vx = 6; me.vy = (me.vy || 0) - 1; g.doorPulse = { t: 0 };
           if (ev === 'door' && !st.doorSeen) { st.doorSeen = true; A.save(); } else if (ev === 'push') { st.pushes = (st.pushes || 0) + 1; A.save(); } } } }
-    else if (pushing && !g.doorBreak) { g.doorIn = (g.doorIn || 0) + dt; if (g.doorIn > 0.35) { g.doorIn = 0; g.doorGo = true; A.fade(() => { const T = PL.temple; me.x = T.x; me.y = T.y; me.vx = me.vy = 0; g.doorGo = false; }); } }
+    else if (pushing && !g.doorBreak && !e.inSub && !g.tunnel) { g.doorIn = (g.doorIn || 0) + dt; if (g.doorIn > 0.35) { g.doorIn = 0; g.doorGo = true; A.fade(() => { const T = tunnelOf(PL); g.tunnel = T; e.x = T.xE - 1.6; e.y = floorY(T, e.x) - 2.2; e.vx = -0.5; e.vy = 0; g.doorGo = false; }); } }
     else g.doorIn = 0;
     if (g.doorPulse && (g.doorPulse.t += dt) > 1.5) g.doorPulse = null;
     if (g.doorBreak && (g.doorBreak.t += dt) > 1.8) g.doorBreak = null;
     g.storyDoor = { x: D.x, thr: D.thr, open: op, press: g.doorPress || 0, cx: g.doorCx, cy: g.doorCy, pulse: g.doorPulse, brk: g.doorBreak, me: e.inSub ? null : { x: e.x, y: e.y, f: e.facing || 1 } }; }
+  // (9.15.3) the tunnel (js/tunnel.js): its west end fades out into the temple's water at the trench's mouth, its east end back
+  // out at the doorway; from the temple, swimming into the wall where it comes out takes him back in. Anything that takes
+  // him far from it (a death, the sub, the boat) ends it.
+  if (g.tunnel) { const T = g.tunnel, mvx = g.lastMove ? g.lastMove.x : 0;
+    if (e.inSub || g.aboard || Math.abs(e.x - (T.xE + T.xW) / 2) > 80) g.tunnel = null;
+    else if (!g.doorGo && e.x < T.xW + 1.2 && (mvx < -0.25 || e.vx < -0.15)) { g.doorGo = true; A.fade(() => { const P2 = PL.temple; g.tunnel = null; e.x = P2.x; e.y = P2.y; e.vx = -0.6; e.vy = 0; g.doorGo = false; }); }
+    else if (!g.doorGo && e.x > T.xE - 1.2 && (mvx > 0.25 || e.vx > 0.15)) { g.doorGo = true; A.fade(() => { const D = PL.door; g.tunnel = null; e.x = D.x + 1.6; e.y = D.thr - 1.5; e.vx = 0.8; e.vy = 0; g.doorGo = false; }); } }
+  else if (st.doorOpen && !e.inSub && !g.doorGo && PL.temple.wall && Math.abs(e.x - PL.temple.wall) < 2.4 && Math.abs(e.y - PL.temple.y) < 3 && g.lastMove && g.lastMove.x > 0.25) {
+    g.doorGo = true; A.fade(() => { const T = tunnelOf(PL); g.tunnel = T; e.x = T.xW + 1.6; e.y = floorY(T, e.x) - 2.2; e.vx = 0.5; e.vy = 0; g.doorGo = false; }); }
   if (!m || !st.taken[m.id]) return; const ev = m.event;
   // (9.15.0) Margaret's errand: three carved stones on the old reef wall, each picked up where it lies
   g.storyStones = ev === 'stones' && !st.stonesFound ? [0, 1, 2].filter((i) => !st['stone' + i]).map((i) => ({ x: PL['stone' + i].x, k: i, shelf: PL['stone' + i].shelf })) : null;

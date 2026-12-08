@@ -3421,7 +3421,7 @@ function update(dt) {
     // is read from it for the effects written against the old injury points (slower, hungrier for air, the blood trail)
     touchHazards(); // (7.9.15)
     { const sw = suitOf(profile); /* (9.13.2, owner) the deep's dangers: cold, the small things in the dark, the voices (js/deepdanger.js) */
-      dangerTick(g, dt, { lit: isLit(g), warm: !!sw.warm, warmK: e.warmK, quiet: g.mode !== 'play' || !!g.aboard || !!g.kill || !!g.storyScene || !!g.fight || !!g.prisoner || !!g.frozen || !!g.lesson || !!(profile && profile.tut === 'on') || document.body.classList.contains('talking') || g.rebirthT > 0,
+      dangerTick(g, dt, { lit: isLit(g), warm: !!sw.warm, warmK: e.warmK, quiet: g.mode !== 'play' || !!g.aboard || !!g.kill || !!g.storyScene || !!g.tunnel /* (9.15.3) */ || !!g.fight || !!g.prisoner || !!g.frozen || !!g.lesson || !!(profile && profile.tut === 'on') || document.body.classList.contains('talking') || g.rebirthT > 0,
         maxHp: () => (g.health ? g.health.max : 100), hurt: (sp, hp, pois) => hurt(1, sp, sp.id, pois ? { hp, pois } : { hp }), coldDeath: () => { g.lastHurtBy = { id: 'cold', name: 'the cold' }; },
         nickSub: (f) => { const sub = g.sub; if (g.subGuardT > 0) return; g.subHit = true; sub.hull = Math.max(0, sub.hull - f); g.fx.shake = Math.max(g.fx.shake, 1 + f * 20); },
         say: (t) => say(t, 'earl') }); }

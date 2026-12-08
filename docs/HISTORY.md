@@ -2313,3 +2313,17 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - Found by the screenshots: a level-up opened in the middle of the tear (levelMoment now waits for g.doorBreak and
   g.doorGo); the door's code stopped once the step changed (originsTick returns on a step not taken: the block moved
   above that); the temple's exit was inside the west wall (now in the water west of the wall's face at 1,560 m).
+
+## 9.15.3 The tunnel
+- The world's ground is a height field (one height a metre): it cannot hold a passage with a roof, and the straight line
+  from the door to the temple falls 310 m in 200 m. So the corridor is its own place, laid where the seamount is solid
+  (at 1,250-1,270 m it is rock from about x 3447 to 3627), and everything else is the world's own drawing: his body,
+  his lamp, the light map, the dark, the snow. Only the ground's push-out is replaced (player.js), by the corridor's
+  floor and roof. Both ends are fades (east to the door, west to the temple), as the plan said.
+- tools/bake_tunnel.py: a descending tomb corridor's wall (KV corridors), drawn sheared so the figures stand upright.
+  First bake: flaked patches as dark stains (now shallow rough scars) and fallen blocks as slivers (the corner chip had
+  the wrong sign and cut most of each block away).
+- Found by the screenshots: the reef's near bank is drawn at the screen's foot wherever he is, so corals stood on an
+  invisible floor under him (off in the tunnel); the picture veiled for its real depth was dark before any light fell
+  on it (veiled as 90 m now); a light in the map falls off linearly, so each fire is a near pool and a wider fill, the
+  fill set down into the corridor (it lit the rock over the roof).
