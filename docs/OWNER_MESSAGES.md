@@ -4544,3 +4544,9 @@ overall it just feels a bit too geometric, idk i just think it doesnt look very 
 
 **(after the five causes and fixes were laid out)**  
 ok i want you try really ahrd to improve it. thoughts?
+
+**(after 9.17.1, two screenshots: the before/after sheet, and the gallery by the stairs)**  
+also the presure x25 thing is orange it should be the dark red color we used for the text and stuff, samw thing with other danger notifs. additionally id say the issue is that the rock beside it is just cut out and stuff, i think overall its just the shape and realism of it - you can see how it skind of blocky and stuff. additioanlly did you apply the rarity color names and changes for the skill coin icons and skill scrolls etc?
+
+**(stopping the skill-coin recolour, with the coin sheet before and after)**  
+stop. remmber how it was common = grey... uique is whatever but it goes like putple blye . did you redraw them they dont really make sense? also the second tier should also have a slight color i think purple or what? mkae it faint. additionally the higer rarities doesnt need to have one color wash, it should also have some color if should be eg the waves the re dna dblue waves. you also downgraded the quality of the designs
