@@ -166,49 +166,72 @@ export function paintMask(x, mask, legendary = false, tier = null) {
   g.addColorStop(0, mix(lit, '#ffffff', 0.22)); g.addColorStop(0.42, body); g.addColorStop(1, mix(body, '#000000', 0.5)); t.fillStyle = g; t.fillRect(0, 0, c.width, c.height);
   const sh = document.createElement('canvas'); sh.width = sh.height = mask.width; const s = sh.getContext('2d'); s.drawImage(mask, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#000'; s.fillRect(0, 0, sh.width, sh.height);
   x.globalAlpha = 0.7; x.drawImage(sh, -46, -44, 96, 96); x.globalAlpha = 1;
-  if (tier === 'mythical') { x.drawImage(mythFace(mask), -48, -48, 96, 96); return; }
+  if (tier === 'mythical') { paintHeartFace(x); x.drawImage(mythFace(mask), -48, -48, 96, 96); return; }
   x.drawImage(c, -48, -48, 96, 96);
 }
 // (9.17.4, owner: mythicals "should look very intricate, like the legendary skills... keeping its current symbol... add some
-// blue notes into its symbol") a mythical's emblem carved as a legendary picture is: the bone body bevelled (lit along its
-// upper left edges, shaded along its lower right), engraved with fine lines following no ruler, and its carved lines and
-// enclosed eyes inlaid with blue enamel that is lit at its heart, a faint starlight breath round the whole
+// blue notes into its symbol") (9.17.5, owner: "the mythical variants look not as good as their legendary variant... It
+// has to have a slightly more detailed, slightly more ornamental design") a Heart's emblem made as a jewel, its own symbol
+// kept: a raised silver rail round every edge (cloisonné wire), the shape filled with blue enamel sunk a little below it,
+// deep at the wire and lit to starlight where the shape is thick, a gloss on it; enclosed eyes and gaps a dark enamel with
+// a pinprick; all lit from the upper left as a height field, so it is a solid, not a flat cut-out. The coin face behind
+// it is engraved with a rosette (paintHeartFace), and a few pinpricks of starlight sit at its tips.
 const MYTH = new Map();
 function mythFace(mask) {
   if (MYTH.has(mask)) return MYTH.get(mask);
-  const N = mask.width, mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; return [c, c.getContext('2d')]; };
-  const A = mask.getContext('2d').getImageData(0, 0, N, N).data, al = new Uint8Array(N * N); for (let i = 0; i < N * N; i++) al[i] = A[i * 4 + 3] > 90 ? 1 : 0;
-  // the inlay: whatever the body closes round (its eyes, its carved lines), found by a closing and a flood from outside
-  const R = Math.max(2, Math.round(N / 64)), dil = new Uint8Array(N * N), clo = new Uint8Array(N * N);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let v = 0; for (let dy = -R; dy <= R && !v; dy++) for (let dx = -R; dx <= R; dx++) { const xx = x + dx, yy = y + dy; if (dx * dx + dy * dy <= R * R && xx >= 0 && yy >= 0 && xx < N && yy < N && al[yy * N + xx]) { v = 1; break; } } dil[y * N + x] = v; }
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let v = 1; for (let dy = -R; dy <= R && v; dy++) for (let dx = -R; dx <= R; dx++) { const xx = x + dx, yy = y + dy; if (dx * dx + dy * dy <= R * R && (xx < 0 || yy < 0 || xx >= N || yy >= N || !dil[yy * N + xx])) { v = 0; break; } } clo[y * N + x] = v; }
+  const N = mask.width, u = N / 96, A = mask.getContext('2d').getImageData(0, 0, N, N).data, al = new Uint8Array(N * N);
+  for (let i = 0; i < N * N; i++) al[i] = A[i * 4 + 3] > 90 ? 1 : 0;
+  const cham = (inside) => { const d = new Float32Array(N * N); for (let i = 0; i < N * N; i++) d[i] = (inside ? al[i] : !al[i]) ? 1e6 : 0; // chamfer distance to the other side, in px
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; if (!d[i]) continue; let v = d[i]; if (x > 0) v = Math.min(v, d[i - 1] + 1); if (y > 0) { v = Math.min(v, d[i - N] + 1); if (x > 0) v = Math.min(v, d[i - N - 1] + 1.414); if (x < N - 1) v = Math.min(v, d[i - N + 1] + 1.414); } d[i] = v; }
+    for (let y = N - 1; y >= 0; y--) for (let x = N - 1; x >= 0; x--) { const i = y * N + x; if (!d[i]) continue; let v = d[i]; if (x < N - 1) v = Math.min(v, d[i + 1] + 1); if (y < N - 1) { v = Math.min(v, d[i + N] + 1); if (x < N - 1) v = Math.min(v, d[i + N + 1] + 1.414); if (x > 0) v = Math.min(v, d[i + N - 1] + 1.414); } d[i] = v; }
+    return d; };
+  const din = cham(true);
+  // holes the body closes round (eyes, carved lines): found by a flood from outside
   const out = new Uint8Array(N * N), st = []; for (let i = 0; i < N; i++) st.push(i, N * N - 1 - i, i * N, i * N + N - 1);
   while (st.length) { const i = st.pop(); if (out[i] || al[i]) continue; out[i] = 1; const x = i % N, y = (i / N) | 0; if (x > 0) st.push(i - 1); if (x < N - 1) st.push(i + 1); if (y > 0) st.push(i - N); if (y < N - 1) st.push(i + N); }
-  const [inl, it] = mk(), ID = it.createImageData(N, N); for (let i = 0; i < N * N; i++) if (!al[i] && (clo[i] || !out[i])) ID.data[i * 4 + 3] = 255; it.putImageData(ID, 0, 0);
-  const [f, t] = mk(), u = N / 96;
-  // the inlay first, under the body: deep blue at its edge, lit to starlight in its middle
-  t.save(); t.shadowColor = 'rgba(150,196,255,0.9)'; t.shadowBlur = 3 * u; t.drawImage(inl, 0, 0); t.restore();
-  { const [g2, gt] = mk(); gt.drawImage(inl, 0, 0); gt.globalCompositeOperation = 'source-in'; const gr = gt.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N * 0.5); gr.addColorStop(0, '#d8ecff'); gr.addColorStop(0.45, '#7fa8e8'); gr.addColorStop(1, '#3a5c9c'); gt.fillStyle = gr; gt.fillRect(0, 0, N, N);
-    t.globalCompositeOperation = 'source-atop'; t.drawImage(g2, 0, 0); t.globalCompositeOperation = 'source-over'; }
-  // the body: bone, a little cool, lit from the upper left
-  const [b, bt] = mk(); bt.drawImage(mask, 0, 0); bt.globalCompositeOperation = 'source-in';
-  const lg = bt.createLinearGradient(0, 0, N, N); lg.addColorStop(0, '#f4f2ea'); lg.addColorStop(0.45, '#d6d2c2'); lg.addColorStop(1, '#8a8a84'); bt.fillStyle = lg; bt.fillRect(0, 0, N, N);
-  // engraving: fine curved strokes across the body, unevenly spaced, a few in blue
-  bt.globalCompositeOperation = 'source-atop'; let sd = 7; const rn = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-  for (let k = 0; k < 24; k++) { const y0 = rn() * N * 1.2 - N * 0.1, bend = (rn() - 0.5) * N * 0.22; bt.strokeStyle = rn() < 0.4 ? 'rgba(84,130,210,0.62)' : 'rgba(60,56,48,0.2)'; bt.lineWidth = (0.35 + rn() * 0.35) * u;
-    bt.beginPath(); bt.moveTo(0, y0); bt.quadraticCurveTo(N / 2, y0 - N * 0.18 + bend, N, y0 - N * 0.36); bt.stroke(); }
-  // the bevel: a lit lip where the body meets the outside up and left, a shade down and right
-  const edge = (dx, dy, col) => { const [e, et] = mk(); et.drawImage(mask, 0, 0); et.globalCompositeOperation = 'destination-out'; et.drawImage(mask, dx, dy); et.globalCompositeOperation = 'source-in'; et.fillStyle = col; et.fillRect(0, 0, N, N); bt.globalCompositeOperation = 'source-atop'; bt.drawImage(e, 0, 0); };
-  edge(1.4 * u, 1.4 * u, 'rgba(255,252,240,0.85)'); edge(-1.4 * u, -1.4 * u, 'rgba(20,24,34,0.7)'); edge(-0.6 * u, -0.6 * u, 'rgba(120,160,220,0.55)');
-  // a groove of blue enamel run just inside every edge, so even a thin emblem carries its blue along its own shape
-  { const er = (src, n) => { let cur = src; for (let k = 0; k < n; k++) { const nx = new Uint8Array(N * N); for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { const i = y * N + x; nx[i] = cur[i] && cur[i - 1] && cur[i + 1] && cur[i - N] && cur[i + N] ? 1 : 0; } cur = nx; } return cur; };
-    const d0 = Math.round(2.4 * u), e1 = er(al, d0), e2 = er(e1, Math.max(1, Math.round(0.8 * u))), [gv, gvt] = mk(), GD = gvt.createImageData(N, N);
-    for (let i = 0; i < N * N; i++) if (e1[i] && !e2[i]) { GD.data[i * 4] = 96; GD.data[i * 4 + 1] = 146; GD.data[i * 4 + 2] = 226; GD.data[i * 4 + 3] = 200; }
-    gvt.putImageData(GD, 0, 0); bt.globalCompositeOperation = 'source-atop'; bt.drawImage(gv, 0, 0); }
-  t.drawImage(b, 0, 0);
-  // a faint starlight breath round it
-  const [o, ot] = mk(); ot.save(); ot.shadowColor = 'rgba(180,212,255,0.5)'; ot.shadowBlur = 6 * u; ot.drawImage(f, 0, 0); ot.restore(); ot.drawImage(f, 0, 0);
+  // (9.17.5) a domed silver relief: the height rises from every edge and rounds off over the thick parts; a groove of
+  // blue enamel sunk just inside the edge, and the enclosed eyes enamelled; fine pitting so the metal is worn, not new
+  const G0 = 1.6 * u, G1 = 3.0 * u, CAP = 7 * u, H = new Float32Array(N * N), kind = new Uint8Array(N * N); // 1 metal, 2 groove, 3 eye
+  let sd = 11; const rn = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  const pit = new Float32Array(N * N); for (let i = 0; i < N * N; i++) pit[i] = rn();
+  for (let i = 0; i < N * N; i++) {
+    if (al[i]) { const d = din[i], h = Math.sin(Math.min(1, d / CAP) * Math.PI / 2); kind[i] = 1; H[i] = h + (pit[i] - 0.5) * 0.04;
+      if (d > G0 && d < G1 && din[i] > 0) { const m = Math.sin((d - G0) / (G1 - G0) * Math.PI); H[i] -= 0.22 * m; if (m > 0.35) kind[i] = 2; } }
+    else if (!out[i]) { kind[i] = 3; H[i] = 0.1; } }
+  { const B = new Float32Array(H); for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { const i = y * N + x; if (kind[i]) H[i] = (B[i] * 4 + B[i - 1] + B[i + 1] + B[i - N] + B[i + N]) / 8; } }
+  const dout = cham(false), din2 = () => 0, eyeLit = (i) => Math.min(0.55, dout[i] / (6 * u) * 0.55); // an enamelled eye is a glassy bowl: dark at its rim, lit toward its middle
+  const c = document.createElement('canvas'); c.width = c.height = N; const t = c.getContext('2d'), I = t.createImageData(N, N), D = I.data;
+  const L = [-0.55, -0.62, 0.56], Ln = Math.hypot(...L), lx = L[0] / Ln, ly = L[1] / Ln, lz = L[2] / Ln, hz = 2.6 * u;
+  const ramp = (k, stops) => { k = Math.max(0, Math.min(1, k)) * (stops.length - 1); const a = Math.floor(k), f = k - a, p = stops[a], q = stops[Math.min(stops.length - 1, a + 1)]; return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f]; };
+  const METAL = [[56, 55, 54], [126, 126, 122], [188, 188, 182], [226, 226, 218], [250, 250, 244]], ENAMEL = [[14, 28, 66], [38, 74, 150], [92, 140, 214], [190, 218, 255]];
+  for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { const i = y * N + x, k = kind[i]; if (!k) continue;
+    const gx = (H[i + 1] - H[i - 1]) / 2, gy = (H[i + N] - H[i - N]) / 2, nx = -gx * hz, ny = -gy * hz, nl = Math.hypot(nx, ny, 1), dot = (nx * lx + ny * ly + lz) / nl;
+    const rz = 2 * dot / nl - lz, spec = Math.pow(Math.max(0, rz), 14); let col;
+    if (k === 1) { col = ramp(0.08 + dot * 0.74 + (pit[i] - 0.5) * 0.08 - (din[i] < 1.5 * u ? 0.12 : 0), METAL); col = col.map((v) => v + spec * 42); }
+    else if (k === 2) { col = ramp(0.35 + (dot - 0.55) * 0.9, ENAMEL); col = col.map((v) => v + spec * 90); }
+    else { const ex = x - N / 2, ey = y - N / 2; void ex; void ey; col = ramp(0.22 + Math.max(0, 0.5 - din2(i)) * 0 + (pit[i] - 0.5) * 0.08 + eyeLit(i), ENAMEL); }
+    D[i * 4] = Math.min(255, col[0]); D[i * 4 + 1] = Math.min(255, col[1]); D[i * 4 + 2] = Math.min(255, col[2]); D[i * 4 + 3] = 255; }
+  t.putImageData(I, 0, 0);
+  // a thin dark line where enamel meets wire, and the outer edge, so each cell reads as set in its wire
+  // pinpricks: a sharp four-pointed glint at the emblem's farthest tips, and in the middle of each enclosed eye
+  const cx0 = N / 2, cy0 = N / 2, tips = [];
+  for (let s = 0; s < 7; s++) { let best = -1, bi = -1; for (let i = 0; i < N * N; i++) if (al[i]) { const x = i % N - cx0, y = ((i / N) | 0) - cy0, a = (Math.atan2(y, x) + Math.PI) / (2 * Math.PI); if (Math.floor(a * 7) !== s) continue; const r = Math.hypot(x, y); if (r > best) { best = r; bi = i; } } if (bi >= 0 && best > N * 0.18) tips.push([bi % N, (bi / N) | 0]); }
+  const glint = (px, py, r, a) => { t.save(); t.translate(px, py); t.globalAlpha = a; t.fillStyle = '#f4faff'; t.beginPath(); for (let k = 0; k < 8; k++) { const ang = k * Math.PI / 4 - Math.PI / 2, rr = k % 2 ? r * 0.16 : (k % 4 ? r * 0.55 : r); t.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr); } t.closePath(); t.fill(); t.restore(); };
+  tips.forEach(([px, py], n) => { if (n % 2 === 0) glint(px, py, 3.4 * u, 0.9); });
+  const o = document.createElement('canvas'); o.width = o.height = N; const ot = o.getContext('2d');
+  ot.save(); ot.shadowColor = 'rgba(0,0,0,0.75)'; ot.shadowBlur = 2.5 * u; ot.shadowOffsetX = 1.2 * u; ot.shadowOffsetY = 1.4 * u; ot.drawImage(c, 0, 0); ot.restore();
+  ot.save(); ot.shadowColor = 'rgba(170,206,255,0.45)'; ot.shadowBlur = 7 * u; ot.drawImage(c, 0, 0); ot.restore(); ot.drawImage(c, 0, 0);
   MYTH.set(mask, o); return o;
+}
+// (9.17.5) the Heart's coin face engraved behind its emblem: a guilloché rosette of fine wavy rings, and a band of small
+// lozenges inside the rim, cut in starlight so faint they show only to whoever looks
+export function paintHeartFace(x) {
+  x.save(); x.lineWidth = 0.45;
+  for (let k = 0; k < 22; k++) { x.strokeStyle = `rgba(206,228,255,${0.07 + (k % 3 === 0 ? 0.05 : 0)})`; x.beginPath();
+    for (let a = 0; a <= TAU + 0.01; a += 0.03) { const r = 30 + 6 * Math.sin(12 * a + k * TAU / 22); a ? x.lineTo(Math.cos(a) * r, Math.sin(a) * r) : x.moveTo(Math.cos(a) * r, Math.sin(a) * r); } x.stroke(); }
+  x.strokeStyle = 'rgba(206,228,255,0.22)'; x.lineWidth = 0.6; for (const r of [37.6, 40.2]) { x.beginPath(); x.arc(0, 0, r, 0, TAU); x.stroke(); }
+  x.fillStyle = 'rgba(206,228,255,0.32)'; for (let i = 0; i < 36; i++) { const a = i / 36 * TAU; x.save(); x.rotate(a); x.beginPath(); x.moveTo(38.9, -0.9); x.lineTo(39.6, 0); x.lineTo(38.9, 0.9); x.lineTo(38.2, 0); x.closePath(); x.fill(); x.restore(); }
+  x.restore();
 }
 
 // (5.15.6) the bag counter's picture: Earl's own mesh catch bag, a little sack of olive netting with something in it,

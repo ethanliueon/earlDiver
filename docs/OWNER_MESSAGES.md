@@ -4557,3 +4557,10 @@ Yes, do everything, including the 2 things you set aside. They're important as w
 
 **(after 9.17.3, on the mythical coins and the scroll sheet)**  
 When it comes to these mythical skills, I feel like they should also have a lot of the... First of all, they should look very intricate, like the legendary skills, right? Keeping its current symbol will make it look very intricate, powerful, and you could add some blue notes into its symbol and stuff. Don't have the heart at the bottom. Remove that. Yes, they're called hard skills, but it doesn't really make sense to have it on the sign itself. Just don't have them on the coin icon. Additionally, I'm looking at your scroll sheet, and it looks a bit too similar between the unique and the exotic categories, I think. No, sorry, the exotic and the legendary categories. Some of these just, I don't know. I don't think it really works that way. Maybe we should just make every single scroll just like white or brown, and then have the icon change color, and perhaps affect the scroll a bit more or something. That's about it. [image: the mythical coins beside the legendary and exotic]
+
+
+**(after the Hearts sheet)**  
+And you're making all these mythical skills and whatever. I'm looking at it, it looks good, but you gotta realize some skills really don't have mythic variants.
+
+**(after the real Hearts only)**  
+Yes, but you can probably tell how now the mythical variants look not as good as their legendary variant thing. It needs to look better and better. It has to have a slightly more detailed, slightly more ornamental design.

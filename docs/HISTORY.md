@@ -2409,3 +2409,13 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   right, a few engraved strokes (some blue), blue enamel set in whatever the body closes round (eyes, carved lines) and in
   a groove run just inside every edge, a faint starlight breath round it (coin_art.js mythFace). The small heart under
   the emblem is gone from the coin; the scroll's Heart seal stays.
+
+## 9.17.5 (owner: the Hearts "look not as good as their legendary variant... slightly more detailed, slightly more ornamental")
+- A Heart's emblem is a jewel: a domed relief in old silver (a height field from the distance to its edge, lit from the
+  upper left, fine pitting), blue enamel sunk in a groove inside every edge and in its enclosed eyes (a glassy bowl, lit
+  toward its middle), starlight pinpricks at its farthest tips, a drop shadow and a faint starlight breath; the coin face
+  behind it engraved with a guilloché rosette and a band of lozenges (paintHeartFace).
+- Tried first: blue enamel filling the whole shape inside a white silver wire. It read as a sticker and was dropped; a
+  darker warm silver sank into the coin face and was lifted back.
+- The owner noted that not every family has a mythical: only eight Hearts (and Bloodmoon, test). The earlier sheet drew
+  every family's mythical, the other sixteen being fallbacks the game never shows.
