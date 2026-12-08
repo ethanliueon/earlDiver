@@ -219,7 +219,12 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   'uncommon' key), Unique purple (the 'rare' key), then one blue getting brighter as the power rises: Exotic cornflower,
   Legendary sky blue, Mythical starlight; blue living light is power, red is danger and never a rarity. Names in plain
   colour, never a glow. Legendary sparks and slivers are sky blue (scrolls.js ember, glint), never gold or ash; scroll
-  cloths follow the tiers. **Nothing in all capitals** (9.8.0, owner): every word in mixed case in Alegreya SC, so its
+  cloths follow the tiers (9.17.3: a legendary scroll sky blue, a mythical one and the Heart's seal starlight; chests'
+  light and sparks in the same colours). **Skill coins show their tier only in the trim** (9.17.3, owner: a wash of
+  one colour over the face "downgraded the quality"; coin_art.js TIER_PAL): each picture keeps its own colours (the
+  waves red and blue); Unique a faint purple ring, Exotic an engraved cornflower ring with ticks, Legendary sky-blue
+  filigree, Mythical starlight filigree and its own emblem. **Danger is the deep red** (#c8222b, 9.17.3, owner): the
+  pressure note, low air, Heavy, and every danger banner; never orange. **Nothing in all capitals** (9.8.0, owner): every word in mixed case in Alegreya SC, so its
   real capitals stand taller; the world's own painted signs and stencils (a hull's name, Dave's sign, a printed form)
   keep their capitals. **Card figures say what is good**: "HP +620" for health, "Efficiency +6 %" for air saved. **The chart is engraved** on the book's paper (chart.js plate: the sea hatched in
   blue-black ink, closer with depth, the rock cut in sepia with its relief in lines, words inked with a paper halo).
@@ -594,7 +599,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   amphora's turned profile, one standing, one lying with its neck snapped), a fallen block with a strip of the frieze,
   broken pottery; low heaps of rubble out of focus in the foreground, passing a third faster than the wall, never over
   him (a lip of rock hanging from above read as black smoke and is out); and each painting's plaster breaks off raggedly
-  into the rock at its sides and top, standing proud of it.
+  into the rock at its sides and top, standing proud of it. **Its outline is worn, never ruled** (9.17.3, owner: "the
+  rock beside it is just cut out... kind of blocky"; bake_tunnel.py, bake_sunken.py): the passage's and the hall's edges
+  wander, their corners rounded and bitten, the roof most; the rock round them fades out raggedly; its beds roll,
+  vary in thickness and tone and break along many fractures (egypt_relief.py rock_beds).
 - **The endings** (8.6.0, owner): every path ends in the cage at 666 m, under the flood Kade's people hang over it.
   *Refuse* at the ambush and Ellis lets him go ("He said to let you go"); Margaret gives the real word; the Old One, in
   its cave, alone and quiet, says the stone is not kept there: it hangs under the old buoy nobody ties to, at the

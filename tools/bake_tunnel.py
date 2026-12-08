@@ -60,19 +60,30 @@ def roof_fn(s):
     return r
 F = floor_fn(SS); R = roof_fn(SS); FS = smooth_floor(SS)
 inside = (YY < F) & (YY > R)
+# (9.17.3, owner: "the rock beside it is just cut out... its just the shape and realism of it... kind of blocky") no ruled
+# line in the cut: the passage's outline is smoothed so every corner, lintel and step nosing is worn round, then pushed in
+# and out unevenly (more along the roof, where the rock was broken out, with a few bites gone from it), so floor, roof,
+# steps and domes wander as hewn rock does. The game's swimming shape (tunnel.json) keeps the plain lines: the change is
+# under 0.3 m and he keeps 0.42 m from them.
+sd = (ndimage.distance_transform_edt(inside) - ndimage.distance_transform_edt(~inside)) / PPM
+sd = ndimage.gaussian_filter(sd, 0.14 * PPM)
+roofside = np.clip((F - YY) / np.maximum(F - R, 0.5), 0, 1)                                   # 0 at the floor, 1 at the roof
+wob = 0.11 * (noise((NY, NX), PPM, 0.9, 91, 3) - 0.5) * 2 + 0.045 * (noise((NY, NX), PPM, 0.18, 92, 2) - 0.5) * 2
+bites = np.clip((noise((NY, NX), PPM, 0.7, 93, 3) - 0.66) * 3.5, 0, 1) * roofside ** 3 * 0.32  # pieces broken from the roof
+inside = sd + wob * (0.5 + roofside) + bites > 0
 dist_out = ndimage.distance_transform_edt(~inside) / PPM                                     # metres from the passage
 # ---- the rock in section: the seamount's rock in beds, as the game's own ground is drawn inside (render.js groundDark):
 # layers of uneven thickness that wander, swell and pinch out, each its own shade, their partings broken here and there,
 # a few long fractures across them; dark, so it stays behind the passage (crazy-paving blocks and ruled columns failed)
-warp = 1.6 * (noise((NY, NX), PPM, 14.0, 3, 3) - 0.5) + 0.35 * (noise((NY, NX), PPM, 3.0, 20, 2) - 0.5)
+warp = 1.6 * (noise((NY, NX), PPM, 14.0, 3, 3) - 0.5) + 1.1 * (noise((NY, NX), PPM, 4.0, 20, 3) - 0.5) + 0.25 * (noise((NY, NX), PPM, 0.8, 21, 2) - 0.5)   # (9.17.3, owner: "blocky") beds that bend and pinch, never ruled stripes
 bedv = YY + warp + 0.04 * SS
-edges = np.cumsum(np.concatenate([[Y0 - 3], rng.uniform(0.35, 1.6, 120)]))
+edges = np.cumsum(np.concatenate([[Y0 - 3], rng.uniform(0.8, 3.2, 120)]))
 bi = np.clip(np.searchsorted(edges, bedv) - 1, 0, len(edges) - 2); b0, b1 = edges[bi], edges[bi + 1]
 ub = (bedv - b0) / (b1 - b0)
-seam = 1 - 0.45 * (1 - np.clip(np.minimum(ub, 1 - ub) * (b1 - b0) / 0.06, 0, 1)) * np.clip((noise((NY, NX), PPM, 2.5, 4, 3) - 0.42) / 0.12, 0, 1)   # partings faint and broken
-tone = rng.uniform(0.74, 1.2, len(edges))[bi]                                                     # the beds told apart by their shade
+seam = 1 - 0.3 * (1 - np.clip(np.minimum(ub, 1 - ub) * (b1 - b0) / 0.06, 0, 1)) * np.clip((noise((NY, NX), PPM, 2.5, 4, 3) - 0.42) / 0.12, 0, 1)   # partings faint and broken
+tone = rng.uniform(0.86, 1.1, len(edges))[bi] * (0.82 + 0.36 * noise((NY, NX), PPM, 3.0, 22, 3))   # mottled within a bed, so none reads as a stripe
 frac = np.zeros((NY, NX)); fi = Image.new('L', (NX, NY), 0); fd = ImageDraw.Draw(fi)
-for _ in range(60):
+for _ in range(170):
     x0 = rng.uniform(S0, S1); y0 = rng.uniform(Y0, Y1); a0 = rng.uniform(1.0, 2.1); pts = []
     for k in range(int(rng.uniform(8, 30))): pts.append(((S1 - x0) * PPM, (y0 - Y0) * PPM)); x0 += np.cos(a0) * 0.25 + rng.normal(0, 0.05); y0 += np.sin(a0) * 0.25
     fd.line(pts, fill=255, width=1)
@@ -167,7 +178,7 @@ for _ in range(16):
 col = np.where(blk[..., None], STONE * 0.85 * bf[..., None] * (0.9 + 0.15 * wear[..., None]), col)
 col = water(col, 0.14)
 # alpha: the passage and its blocks solid; the rock solid near it, fading into the dark within 5-7 m
-alpha = np.where(inside | blk, 1.0, np.clip(1 - (dist_out - 4.5) / 2.5, 0, 1))
+alpha = np.where(inside | blk, 1.0, np.clip(1 - (dist_out - 4.0 - 2.5 * noise((NY, NX), PPM, 2.0, 94, 3)) / 3.0, 0, 1))   # (9.17.3) the rock fades into the dark raggedly, never along an outline
 alpha = np.where((SS < -6) | (SS > LEN + 6), alpha * np.clip(1 - (np.maximum(-6 - SS, SS - LEN - 6)) / 3, 0, 1), alpha)
 img = np.dstack([np.clip(col, 0, 255), np.clip(alpha, 0, 1) * 255]).astype(np.uint8)
 Image.fromarray(img, 'RGBA').save('assets/temple/tunnel.webp', quality=86, method=6)

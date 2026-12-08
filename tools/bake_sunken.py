@@ -59,6 +59,13 @@ roof = np.full(U.shape, -HT)
 for dc in DOMES:
     d = np.abs(U - dc) / (DW / 2); roof = np.minimum(roof, np.where(d < 1, -HT - DH * np.sqrt(np.clip(1 - d ** 2, 0, 1)) ** 0.8, -HT))
 inside = (U > 0) & (U < LEN) & (V < 0) & (V > roof)
+# (9.17.3, owner: "blocky") the hall's outline worn and broken as the tunnel's: corners rounded, the roof and the ends
+# wandering, bites gone from the roof; the floor line stays (the silt covers it)
+sd = (ndimage.distance_transform_edt(inside) - ndimage.distance_transform_edt(~inside)) / PPM
+sd = ndimage.gaussian_filter(sd, 0.18 * PPM); up = np.clip(-V / HT, 0, 1)
+wob = 0.14 * (ER.noise(U.shape, PPM, 1.0, 95, 3) - 0.5) * 2 + 0.05 * (ER.noise(U.shape, PPM, 0.2, 96, 2) - 0.5) * 2
+bites = np.clip((ER.noise(U.shape, PPM, 0.8, 97, 3) - 0.64) * 3.5, 0, 1) * up ** 3 * 0.4
+inside = ((sd + wob * (0.4 + up) + bites) > 0) & (V < 0)
 dist_out = ndimage.distance_transform_edt(~inside) / PPM
 rockH, rockC = ER.rock_beds(U, V, PPM, rng, U0, U1, V0, V1)
 bh, btone = ER.blocks(U, V, PPM, rng)
@@ -102,7 +109,7 @@ for (dcx, dhw, dht) in ((2.2, 1.7, 8.0), (LEN - 1.6, 1.1, 4.0)):   # the doorway
     inner = np.dstack([10 + 0 * U, 12 + 0 * U, 15 + 0 * U]) + (14 * np.clip(1 - (U - (dcx - dhw)) / (2 * dhw), 0, 1) * np.clip((V + dht) / dht, 0, 1))[..., None]
     col = np.where(op[..., None], np.where(rv[..., None], np.array([44, 44, 44]) * (0.6 + 0.4 * np.clip((V + dht) / dht, 0, 1))[..., None], inner), col)
 col = ER.water(col, 0.14)
-alpha = np.where(inside, 1.0, np.clip(1 - (dist_out - 4.0) / 2.5, 0, 1))
+alpha = np.where(inside, 1.0, np.clip(1 - (dist_out - 3.5 - 2.5 * ER.noise(U.shape, PPM, 2.0, 98, 3)) / 3.0, 0, 1))
 Image.fromarray(np.dstack([np.clip(col, 0, 255), np.clip(alpha, 0, 1) * 255]).astype(np.uint8), 'RGBA').save('assets/temple/hall.webp', quality=86, method=6)
 json.dump({'ppm': PPM, 'u0': U0, 'v0': V0}, open('assets/temple/hall.json', 'w'))
 print('hall', NX, NY)

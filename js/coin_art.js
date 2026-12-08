@@ -156,13 +156,17 @@ export function paintSprint(x, tier = 'rare') {
 }
 // (5.15.6) the other abilities' emblems painted in bone on the coin (the coin's face carries the rarity's colour):
 // the emblem's own shape, filled with a lit gradient, a dark edge under it
-export function paintMask(x, mask, legendary = false) {
+export function paintMask(x, mask, legendary = false, tier = null) {
+  const P = TIER_PAL[tier || (legendary ? 'legendary' : 'rare')];
   const c = document.createElement('canvas'); c.width = c.height = mask.width; const t = c.getContext('2d');
   t.drawImage(mask, 0, 0); t.globalCompositeOperation = 'source-in';
-  const g = t.createLinearGradient(0, 0, c.width, c.height); const base = legendary ? '#c09a5c' : '#d8ceb0';
-  g.addColorStop(0, mix(base, '#fff', 0.3)); g.addColorStop(0.5, base); g.addColorStop(1, mix(base, '#000', 0.4)); t.fillStyle = g; t.fillRect(0, 0, c.width, c.height);
+  // (9.17.2) the emblem stays carved bone; the tier's colour lies in its lit side and runs a little way in, stronger as
+  // the tier rises, never a wash over the whole of it
+  const g = t.createLinearGradient(0, 0, c.width, c.height), lit = mix(BONE, P.tint, Math.min(0.85, P.tk * 1.6)), body = mix(BONE, P.tint, P.tk * 0.6);
+  g.addColorStop(0, mix(lit, '#ffffff', 0.22)); g.addColorStop(0.42, body); g.addColorStop(1, mix(body, '#000000', 0.5)); t.fillStyle = g; t.fillRect(0, 0, c.width, c.height);
   const sh = document.createElement('canvas'); sh.width = sh.height = mask.width; const s = sh.getContext('2d'); s.drawImage(mask, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#000'; s.fillRect(0, 0, sh.width, sh.height);
-  x.globalAlpha = 0.7; x.drawImage(sh, -46, -44, 96, 96); x.globalAlpha = 1; x.drawImage(c, -48, -48, 96, 96);
+  x.globalAlpha = 0.7; x.drawImage(sh, -46, -44, 96, 96); x.globalAlpha = 1;
+  if (tier === 'mythical') { x.save(); x.shadowColor = 'rgba(206,228,255,0.55)'; x.shadowBlur = 7; x.drawImage(c, -48, -48, 96, 96); x.restore(); } else x.drawImage(c, -48, -48, 96, 96);
 }
 
 // (5.15.6) the bag counter's picture: Earl's own mesh catch bag, a little sack of olive netting with something in it,
@@ -218,18 +222,34 @@ export function blessedURL() {
 // Dash, a spear thrown to the right, crackling; Vigor, the net thrust out with power running up its pole; Flare, a hand
 // flare burning (Lighthouse, a lighthouse); Echo, a sonar scope; Ironhull, a riveted plate and a weld closing a crack;
 // Tidewarden, a wave of blue turning back the red
-const BONE = '#d8ceb0', GILT = '#c09a5c';
+const BONE = '#d8ceb0';
+// (9.17.2, owner: "common = grey... unique... purple... blue"; "the second tier should also have a slight color... faint";
+// "the higher rarities doesnt need to have one color wash, it should also have some color", "you also downgraded the
+// quality") each tier's trim in the 9.8.0 rarity colours, set before a coin is painted: the rims, the filigree and the
+// metal of a picture take it; each picture keeps its own colours (the wave's red and blue, the scope's green). Unique a
+// faint purple, Exotic cornflower, Legendary sky blue metal (it was old gilt), Mythical starlight (it was all ember).
+export const TIER_PAL = {
+  rare: { line: '#9f86b8', metal: '#d8ceb0', tint: '#a987c6', tk: 0.14 },
+  exotic: { line: '#8ea6f0', metal: '#d8ceb0', tint: '#84a0ff', tk: 0.22 },
+  legendary: { line: '#86c4e2', metal: '#8fc2dc', dark: '#24465a', dot: '#d4eef8', tint: '#7cc0e4', tk: 0.8 },
+  mythical: { line: '#cee4ff', metal: '#c4d8f2', dark: '#2c3c58', dot: '#ffffff', tint: '#cee4ff', tk: 0.55 },
+};
+let PAL = TIER_PAL.legendary; let GILT = PAL.metal;
+export function setTierPal(tier) { PAL = TIER_PAL[tier] || TIER_PAL.rare; GILT = PAL.metal; }
 function arc2(x, pts, col, w) { x.strokeStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) x.lineTo(pts[i][0], pts[i][1]); x.stroke(); }
 function zap(x, x0, y0, x1, y1, seed, col, w = 1.6, seg = 6, amp = 4) { // a small jagged arc of light between two points
   const r = rnd(seed), pts = [[x0, y0]]; for (let i = 1; i < seg; i++) { const k = i / seg; pts.push([x0 + (x1 - x0) * k + (r() - 0.5) * amp * 2, y0 + (y1 - y0) * k + (r() - 0.5) * amp * 2]); } pts.push([x1, y1]);
   x.save(); x.shadowColor = col; x.shadowBlur = 6; arc2(x, pts, col, w); x.restore(); arc2(x, pts, 'rgba(255,250,236,0.9)', w * 0.45);
 }
 function tierRim(x, tier) {
-  if (tier === 'exotic') { x.strokeStyle = 'rgba(226,214,186,0.55)'; x.lineWidth = 1.6; x.beginPath(); x.arc(0, 0, 47, 0, TAU); x.stroke(); x.lineWidth = 0.9; x.beginPath(); x.arc(0, 0, 43.5, 0, TAU); x.stroke();
+  setTierPal(tier);
+  if (tier === 'rare') { x.strokeStyle = 'rgba(169,135,198,0.6)'; x.lineWidth = 1.4; x.beginPath(); x.arc(0, 0, 41.5, 0, TAU); x.stroke(); }   // (9.17.2) Unique: one faint purple ring
+  if (tier === 'exotic') { x.strokeStyle = 'rgba(142,166,240,0.62)'; x.lineWidth = 1.6; x.beginPath(); x.arc(0, 0, 47, 0, TAU); x.stroke(); x.lineWidth = 0.9; x.beginPath(); x.arc(0, 0, 43.5, 0, TAU); x.stroke();
     for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; x.beginPath(); x.moveTo(Math.cos(a) * 43.5, Math.sin(a) * 43.5); x.lineTo(Math.cos(a) * 47, Math.sin(a) * 47); x.stroke(); } }
-  if (tier === 'legendary') { x.lineWidth = 3; x.strokeStyle = '#6e5028'; x.beginPath(); x.arc(0, 0, 46, 0, TAU); x.stroke(); x.lineWidth = 1.6; x.strokeStyle = GILT; x.stroke();
-    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; x.save(); x.rotate(a); x.strokeStyle = GILT; x.lineWidth = 1.4; x.beginPath(); x.moveTo(-6, -46); x.quadraticCurveTo(-3, -41, 0, -43.5); x.quadraticCurveTo(3, -46, 6, -41.5); x.stroke();
-      x.fillStyle = '#e8cc90'; x.beginPath(); x.arc(0, -46, 1.6, 0, TAU); x.fill(); x.restore(); } }
+  if (tier === 'legendary' || tier === 'mythical') { const P = TIER_PAL[tier], n = tier === 'mythical' ? 16 : 12;
+    x.lineWidth = 3; x.strokeStyle = P.dark; x.beginPath(); x.arc(0, 0, 46, 0, TAU); x.stroke(); x.lineWidth = 1.6; x.strokeStyle = P.line; x.stroke();
+    for (let i = 0; i < n; i++) { const a = i / n * TAU; x.save(); x.rotate(a); x.strokeStyle = P.line; x.lineWidth = 1.4; x.beginPath(); x.moveTo(-6, -46); x.quadraticCurveTo(-3, -41, 0, -43.5); x.quadraticCurveTo(3, -46, 6, -46); x.stroke();
+      x.fillStyle = P.dot; x.beginPath(); x.arc(0, -46, 1.6, 0, TAU); x.fill(); x.restore(); } }
 }
 const ABIL_ART = {
   // (7.4.19, owner) Dauntless: a heavy inverted wedge of worn steel, bevelled, the water's weight pressing on it as arrows;
@@ -365,7 +385,7 @@ export function paintMythCoin(x, mask) {
   mythRim(x);
 }
 // (7.9.6, owner) the picture alone (no rarity rim), for coins.js to fit to the coin; the rim is drawn after at its own size
-export function paintAbilityArt(x, fam, tier) { const f = ABIL_ART[fam]; if (!f || tier === 'mythical') return false; x.save(); x.scale(1.06, 1.06); f(x, tier); x.restore(); return true; }
+export function paintAbilityArt(x, fam, tier) { const f = ABIL_ART[fam]; if (!f || tier === 'mythical') return false; setTierPal(tier); x.save(); x.scale(1.06, 1.06); f(x, tier === 'mythical' ? 'legendary' : tier); x.restore(); return true; }   // (9.17.2) a mythical keeps its own picture (the scroll's mythical emblem), now carved bone in starlight (paintMask)
 export function paintTierRim(x, tier) { tierRim(x, tier); }
 function mythRim(x) {
   x.lineWidth = 3.4; x.strokeStyle = '#4a1610'; x.beginPath(); x.arc(0, 0, 46, 0, TAU); x.stroke(); x.lineWidth = 1.7; x.strokeStyle = '#d06a44'; x.stroke();

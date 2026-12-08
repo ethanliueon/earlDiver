@@ -2389,3 +2389,17 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   the foreground with parallax, ragged plaster edges on the paintings, two more stands in the gallery.
 - Failures on the way: jars first drawn as ellipses read as footballs (now turned solids with an amphora's profile); a
   straight-sided translucent foreground slab was itself geometric; a hanging lip of rock read as black smoke.
+
+## 9.17.3 (owner: "do everything, including the 2 things you set aside")
+- Danger is the deep red #c8222b everywhere: the pressure note (it lerped to orange), low air, Heavy, and the danger
+  banners (were #f06a5c).
+- Skill coins: a first pass recoloured every gold coin face to the tier's blue; the owner stopped it ("you also
+  downgraded the quality of the designs"; "the higher rarities doesnt need to have one color wash... the waves the red and
+  blue waves"). Reverted; now each picture keeps its colours and the tier shows in the trim alone (coin_art.js TIER_PAL):
+  Unique a faint purple ring, Exotic cornflower, Legendary sky blue, Mythical starlight. Mythical keeps its own emblem
+  (it had briefly been given the legendary art).
+- Scrolls: the legendary and mythical colours had been the wrong way round in places; legendary sky blue, mythical and
+  the Heart's seal starlight. Chests' light and sparks in the 9.8.0 colours.
+- The tunnel and the hall no longer cut out of the rock as ruled shapes: the outline is a smoothed distance with two
+  scales of wobble and bites from the roof, the rock fades out raggedly, its beds warp more, vary in thickness and tone,
+  and break on 170 fractures.

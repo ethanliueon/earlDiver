@@ -133,14 +133,14 @@ export function chestPicture(look, w, h) {
 
 // ---------- the reveal ----------
 
-const LIGHT = { common: 'rgba(200,196,180,A)', uncommon: 'rgba(150,200,150,A)', rare: 'rgba(130,170,220,A)', exotic: 'rgba(190,150,220,A)', legendary: 'rgba(230,200,120,A)' };
+const LIGHT = { common: 'rgba(200,196,180,A)', uncommon: 'rgba(140,190,128,A)', rare: 'rgba(176,144,206,A)', exotic: 'rgba(140,166,255,A)', legendary: 'rgba(160,216,244,A)' }; // (9.17.2) the 9.8.0 rarity colours: Rare green, Unique purple, Exotic cornflower, Legendary sky blue
 // (6.4.0) opening a chest, as a real game does it: the screen dims, the chest sits large in the middle, it shakes (a
 // cheap crate twice, a legendary chest a long time), the lid flies up, and things burst out by what it is and what is
 // in it: a puff of dust and straw for the rare chests, sparks in the find's colour for the better ones, a slow column of
 // light for a legendary find. Then the finds pop out one after another and hang over it: the pictures alone (an old
 // coin as a find of its own). Tap one for its card; the cross closes it (all of it is already in the locker).
 const TIER_T = { rare: { shake: 0.4, lid: 0.3, gap: 0.22, parts: 16 }, exotic: { shake: 0.95, lid: 0.45, gap: 0.32, parts: 34 }, legendary: { shake: 1.5, lid: 0.6, gap: 0.42, parts: 60 } };
-const SPARK = { common: [200, 196, 180], uncommon: [150, 200, 150], rare: [140, 178, 224], exotic: [196, 156, 224], legendary: [232, 202, 128] };
+const SPARK = { common: [200, 196, 180], uncommon: [140, 190, 128], rare: [176, 144, 206], exotic: [140, 166, 255], legendary: [160, 216, 244] };
 export class ChestReveal {
   // hooks: picture(def, w, h) -> data URL; coinPic() -> data URL; coins() -> how many; putOn(u); close()
   constructor(root, hooks) {

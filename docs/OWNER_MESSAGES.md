@@ -4550,3 +4550,6 @@ also the presure x25 thing is orange it should be the dark red color we used for
 
 **(stopping the skill-coin recolour, with the coin sheet before and after)**  
 stop. remmber how it was common = grey... uique is whatever but it goes like putple blye . did you redraw them they dont really make sense? also the second tier should also have a slight color i think purple or what? mkae it faint. additionally the higer rarities doesnt need to have one color wash, it should also have some color if should be eg the waves the re dna dblue waves. you also downgraded the quality of the designs
+
+**(after the coin plan)**  
+Yes, do everything, including the 2 things you set aside. They're important as well. And the tunnels rock looking blocky, yeah, that's also something you should do. So in the next pass, what do you plan on doing? Everything.

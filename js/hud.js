@@ -1030,10 +1030,10 @@ e.inSub ? [
       pressNote = null; // (7.11.2, owner) the pressure stands alone, centred under the radar (depth, radar, pressure in one column)
       yy = base + 9 * 0.88 * UU - 20 * s; /* (7.10.10, owner) the radar's top always the same gap under the depth as the big button's to the small ones round it (9 of the controls' units); nothing ever moves it */
       // (6.3.0) the pressure he is under, once he feels it: how much faster his air goes (the same curve for every suit,
-      // by metres past its depth). Cream at first, slowly rust as it climbs; never a warning colour
+      // by metres past its depth). Cream at first, turning to the deep danger red as it climbs (9.17.2, owner)
       if (!e.inSub && !aboard && (g.diverPress || 1) > 1.05) { const pm = g.diverPress, k3 = clamp((pm - 1) / 6, 0, 1); 
-        pressNote = ([`Pressure \u00d7${pm < 10 ? pm.toFixed(1) : Math.round(Math.min(pm, 1e6)).toLocaleString('en-US')}`, `rgb(${Math.round(lerp(cr, 196, k3))},${Math.round(lerp(cg, 120, k3))},${Math.round(lerp(cb, 84, k3))})`]); } /* (7.10.10) with the notes beside the radar, never under the depth (it pushed the radar down) */
-      if ((g.loadKg || 0) > 10 && !e.inSub) notes.push([`Heavy: ${Math.round(g.loadKg)} kg`, '#f06a5c']);
+        pressNote = ([`Pressure \u00d7${pm < 10 ? pm.toFixed(1) : Math.round(Math.min(pm, 1e6)).toLocaleString('en-US')}`, `rgb(${Math.round(lerp(cr, 200, k3))},${Math.round(lerp(cg, 34, k3))},${Math.round(lerp(cb, 43, k3))})` /* (9.17.2, owner: it went orange; danger is the story's deep red #c8222b) */]); } /* (7.10.10) with the notes beside the radar, never under the depth (it pushed the radar down) */
+      if ((g.loadKg || 0) > 10 && !e.inSub) notes.push([`Heavy: ${Math.round(g.loadKg)} kg`, '#c8222b']);
       const py = pad - 8 * s;
       // hidden: a small leaf at the plate's left
       if (g.concealed) {
@@ -1045,7 +1045,7 @@ e.inSub ? [
     const left = e.inSub && !onTank ? g.sub.o2 / Math.max(0.0001, g.subDrain) : e.o2 / Math.max(0.0001, g.diverDrain);
     const sec = Math.max(0, Math.floor(left));
     if (g.noAir && !e.atSurface) { /* (4.28) the message line says it; not twice */ }
-    else if (!e.atSurface && o2 < 0.25 && !g.firstDive) notes.push([sec >= 60 ? `${Math.floor(sec / 60)} min ${sec % 60} s of air` : `${sec} s of air`, '#f06a5c']);
+    else if (!e.atSurface && o2 < 0.25 && !g.firstDive) notes.push([sec >= 60 ? `${Math.floor(sec / 60)} min ${sec % 60} s of air` : `${sec} s of air`, '#c8222b']);
     // (4.28) no pressure multiplier: the air line draining faster says it
     if (e.inSub) {
       const hi = clamp(g.sub.hull, 0, 1);
@@ -1063,7 +1063,7 @@ e.inSub ? [
       else if (ap.holding && ap.remaining < 3) txt = `Sub holding at ${Math.round(g.sub.y)} m`;
       else if (ap.state === 'waiting') txt = `Sub ${Math.round(dsub)} m away`;
       else txt = `Sub coming, ${Math.ceil(ap.eta || 0)} s`;
-      notes.push([txt, ap.holding ? '#f06a5c' : '#e6dec4']);
+      notes.push([txt, ap.holding ? '#c8222b' : '#e6dec4']);
     }
     // the seafloor sonar (a fitted extra): under the instrument, the bottom below and around the sub, 160 m across
     const sonarOn = e.inSub && g.addons && g.addons.sonar && !dying && !g.sub.imploded; /* (7.10.10) drawn beside the radar below, never pushing it down */

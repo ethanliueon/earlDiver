@@ -569,7 +569,7 @@ function fittedAbility(x, f, tier) {
         F = { c, sx: x0, sy: y0, sw: x1 - x0 + 1, sh: y1 - y0 + 1, w: (x1 - x0 + 1) * u, h: (y1 - y0 + 1) * u, rad: rad * u }; } else F = false; } else F = false;
     FIT_AB.set(key, F); }
   if (!F) return false;
-  const rim = tier === 'exotic' || tier === 'legendary', k = Math.min(78 / Math.max(F.w, F.h), (rim ? 41 : 47) / F.rad), w = F.w * k, h = F.h * k;
+  const rim = tier !== 'rare', k = Math.min(78 / Math.max(F.w, F.h), (rim ? 41 : 47) / F.rad), w = F.w * k, h = F.h * k;
   x.drawImage(F.c, F.sx, F.sy, F.sw, F.sh, -w / 2, -h / 2, w, h); paintTierRim(x, tier); return true;
 }
 // (5.8.0) the ability buttons: the family's emblem on the coin (its face tinted by the scroll's rarity)
@@ -577,10 +577,10 @@ for (const f of ABILITY_FAMILIES) ART['ab_' + f] = (x, look) => { // (5.9.0) the
   const tier = (look && look.tier) || 'rare', m = drawTierEmblemMask(f, tier, 220, true), col = tier === 'legendary' ? '#d8b066' : (ACCENT[f] || '#e8e0c8');
   const tint = (c0) => { const c = document.createElement('canvas'); c.width = c.height = m.width; const t = c.getContext('2d'); t.drawImage(m, 0, 0); t.globalCompositeOperation = 'source-in'; t.fillStyle = c0; t.fillRect(0, 0, c.width, c.height); return c; };
   void tint; void col;
-  if (tier === 'mythical') { paintMythCoin(x, m); return; } // (7.4.19) a mythical: its own picture, in ember
+  /* (9.17.2) a mythical is painted as the others, in starlight (it was all ember, paintMythCoin) */
   if (fittedAbility(x, f, tier)) return; // (5.16.0) every skill painted, its tier told by craft (coin_art.js); (7.7.2) fitted to one size
   void paintSprint;
-  paintMask(x, m, tier === 'legendary'); paintTierRim(x, tier); /* (7.9.6) the rarity's rim at the coin's size, round the bare emblem */ // (5.15.6) the others' emblems in lit bone (bronze for a legendary), larger
+  paintMask(x, m, tier === 'legendary', tier); paintTierRim(x, tier); /* (7.9.6) the rarity's rim at the coin's size, round the bare emblem */ // (5.15.6) the others' emblems in lit bone (bronze for a legendary), larger
 };
 for (const [k, f] of Object.entries(PAINTED)) ART[k] = (x, look) => { x.save(); if (k === 'dive') { x.translate(0, 6); x.scale(1.08, 1.08); } else x.scale(1.32, 1.32); f(x, look); x.restore(); }; // (5.15.6) the glove, the claw, the hatch and the dive painted as objects (coin_art.js), filling the coin
 

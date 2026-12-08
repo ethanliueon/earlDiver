@@ -47,6 +47,9 @@ function noisePattern(x) {
 // the base, creases across the sheet. Rarity in the cloth and trim, not in shine: rare a muted sea blue, exotic a deep
 // plum with an extra pair of thin bands, legendary a near-black, very old scroll with dark bronze ends, a band of
 // painted wave pattern and its emblem in dull aged gold.
+// (9.17.2, owner: the rarity colours on the scrolls too) a legendary's bands, gilding and emblem in sky blue (they were
+// bronze and gold), a mythical's in starlight with its Heart's seal in deep blue wax and a pale heart (it was ember and
+// oxblood: red is danger, never a rarity)
 const BODY3 = {
   // (9.8.0, owner) the cloth follows the new colours: Unique (the 'rare' key) plum, Exotic a deep cornflower, Legendary
   // near-black with a sky-blue band, Mythical the deep blue of the trench with a starlight band (it was oxblood)
@@ -63,7 +66,7 @@ function satPixels(c, k) { if (Math.abs(k - 1) < 0.01) return; const t = c.getCo
   t.putImageData(d, 0, 0); }
 function paintScroll3(x, fam, tier, sat = 1) {
   const B = BODY3[tier] || BODY3.rare, r = rnd(fam.length * 131 + tier.length * 17), plus = tier === 'exotic', my = tier === 'mythical', leg = tier === 'legendary' || my;
-  const acc0 = my ? '#e8956a' : leg ? '#c4a05a' : (ACCENT[fam] || '#e8e0c8'), acc = fade(acc0, my ? 0.12 : 0.28), bandCol = my ? '#9a3e26' : leg ? '#8a6a34' : fade(ACCENT[fam] || '#e8e0c8', 0.32);
+  const acc0 = my ? '#cee4ff' : leg ? '#8fc2dc' : (ACCENT[fam] || '#e8e0c8'), acc = fade(acc0, my ? 0.12 : 0.28), bandCol = my ? '#5a7cb0' : leg ? '#4e7c94' : fade(ACCENT[fam] || '#e8e0c8', 0.32);
   const edgeCol = shade(B.dark, -0.4), grain = noisePattern(x);
   x.lineJoin = 'round'; x.lineCap = 'round';
   x.fillStyle = 'rgba(0,0,0,0.3)'; x.beginPath(); x.ellipse(0, 46, 42, 5, 0, 0, TAU); x.fill();
@@ -96,7 +99,7 @@ function paintScroll3(x, fam, tier, sat = 1) {
     const face = new Path2D(); face.ellipse(ex, y, rx, rad * 1.02, 0, 0, TAU);
     const fg = x.createRadialGradient(ex - dir * rx * 0.3, y - rad * 0.35, 0.5, ex, y, rad); fg.addColorStop(0, shade(B.light, 0.25)); fg.addColorStop(0.6, B.mid); fg.addColorStop(1, shade(B.dark, -0.1)); x.fillStyle = fg; x.fill(face);
     x.save(); x.clip(face);
-    const gild = leg ? (my ? 'rgba(240,150,100,' : 'rgba(226,190,120,') : 'rgba(255,248,230,';
+    const gild = leg ? (my ? 'rgba(206,228,255,' : 'rgba(150,212,240,') : 'rgba(255,248,230,';
     for (let k = 0; k < 7; k++) { const q = 1 - k / 7.5, a0 = k * 0.9; // each turn of the paper: its edge lit on the upper side, shadowed under
       x.strokeStyle = `rgba(0,0,0,${(0.28 + k * 0.03).toFixed(2)})`; x.lineWidth = 0.9; x.beginPath(); x.ellipse(ex + dir * (1 - q) * rx * 0.25, y + (1 - q) * rad * 0.08, rx * q, rad * q, 0, a0, a0 + TAU * 0.92); x.stroke();
       x.strokeStyle = gild + (0.35 + 0.25 * q).toFixed(2) + ')'; x.lineWidth = 0.6; x.beginPath(); x.ellipse(ex + dir * (1 - q) * rx * 0.25, y + (1 - q) * rad * 0.08 - 0.5, rx * q, rad * q, 0, Math.PI * 1.05, Math.PI * 1.75); x.stroke(); }
@@ -116,7 +119,7 @@ function paintScroll3(x, fam, tier, sat = 1) {
   for (const [a, b] of bandsX) { const band = wobbly([...along([a, -30], [a - 0.5, 32], 5), ...along([b + 0.3, 32], [b, -30], 5)], r, 0.35);
     const bg = x.createLinearGradient(a, 0, b, 0); bg.addColorStop(0, shade(bandCol, -0.3)); bg.addColorStop(0.5, bandCol); bg.addColorStop(1, shade(bandCol, -0.3)); x.fillStyle = bg; x.fill(band);
     // a legendary's bands carry a painted wave pattern, worn
-    if (leg && b - a > 4) { x.save(); x.clip(band); x.strokeStyle = 'rgba(40,26,10,0.7)'; x.lineWidth = 1; const mx = (a + b) / 2; for (let yy = -28; yy < 32; yy += 5) { x.beginPath(); x.moveTo(a, yy + 2); x.quadraticCurveTo(mx, yy - 2.5, b, yy + 2); x.stroke(); } x.restore(); }
+    if (leg && b - a > 4) { x.save(); x.clip(band); x.strokeStyle = 'rgba(10,22,30,0.7)'; x.lineWidth = 1; const mx = (a + b) / 2; for (let yy = -28; yy < 32; yy += 5) { x.beginPath(); x.moveTo(a, yy + 2); x.quadraticCurveTo(mx, yy - 2.5, b, yy + 2); x.stroke(); } x.restore(); }
   }
   // creases: a dark fold and its lit edge beside it
   for (const [y0, y1] of [[-6 + r() * 4, 2 + r() * 4], [12 + r() * 3, 8 + r() * 4]]) { x.strokeStyle = 'rgba(0,0,0,0.28)'; x.lineWidth = 1.1; x.beginPath(); x.moveTo(-38, y0); x.bezierCurveTo(-12, y0 - 2, 10, y1 + 3, 36, y1); x.stroke(); x.strokeStyle = 'rgba(255,248,230,0.12)'; x.lineWidth = 0.9; x.beginPath(); x.moveTo(-38, y0 + 1.3); x.bezierCurveTo(-12, y0 - 0.7, 10, y1 + 4.3, 36, y1 + 1.3); x.stroke(); }
@@ -128,8 +131,8 @@ function paintScroll3(x, fam, tier, sat = 1) {
   age(sheet, -40, -28, 80, 60, 26);
   x.lineWidth = 1.1; x.strokeStyle = edgeCol; x.stroke(sheet);
   // (7.4.19) a mythical's sheet: an ember-gilt border inside its edge, a second fine line within it, small corner knots
-  if (my) { x.save(); x.clip(sheet); x.strokeStyle = 'rgba(232,140,90,0.8)'; x.lineWidth = 1.4; x.strokeRect(-33.5, -21.5, 64, 46); x.strokeStyle = 'rgba(232,140,90,0.4)'; x.lineWidth = 0.7; x.strokeRect(-31, -19, 59, 41);
-    x.fillStyle = 'rgba(240,160,110,0.85)'; for (const [cx, cy] of [[-33.5, -21.5], [30.5, -21.5], [-33.5, 24.5], [30.5, 24.5]]) { x.beginPath(); x.arc(cx, cy, 1.8, 0, TAU); x.fill(); } x.restore(); }
+  if (my) { x.save(); x.clip(sheet); x.strokeStyle = 'rgba(190,214,250,0.8)'; x.lineWidth = 1.4; x.strokeRect(-33.5, -21.5, 64, 46); x.strokeStyle = 'rgba(190,214,250,0.4)'; x.lineWidth = 0.7; x.strokeRect(-31, -19, 59, 41);
+    x.fillStyle = 'rgba(214,232,255,0.85)'; for (const [cx, cy] of [[-33.5, -21.5], [30.5, -21.5], [-33.5, 24.5], [30.5, 24.5]]) { x.beginPath(); x.arc(cx, cy, 1.8, 0, TAU); x.fill(); } x.restore(); }
   // the emblem: painted on, solid, softly shaded, the paint worn in places
   { const m = emblemMask2(fam, tier, 288) /* (7.4.19) a mythical has its own picture */, size = 58, c = document.createElement('canvas'); c.width = c.height = m.width; const t = c.getContext('2d');
     t.drawImage(m, 0, 0); t.globalCompositeOperation = 'source-in'; const eg = t.createLinearGradient(0, 0, 0, c.height); eg.addColorStop(0, shade(acc, 0.16)); eg.addColorStop(0.55, acc); eg.addColorStop(1, shade(acc, -0.32)); t.fillStyle = eg; t.fillRect(0, 0, c.width, c.height);
@@ -141,21 +144,21 @@ function paintScroll3(x, fam, tier, sat = 1) {
   // a raised rim (lit above, shadowed below), the stamp's disc pressed into it, and the heart embossed in that, its
   // upper edges catching the light. Still warm: an ember glow round it and a few sparks lifting off
   const seal3 = (x) => { x.save(); x.translate(24, 21);
-    const gl = x.createRadialGradient(0, 0, 4, 0, 0, 18); gl.addColorStop(0, 'rgba(255,110,60,0.42)'); gl.addColorStop(1, 'rgba(255,110,60,0)'); x.fillStyle = gl; x.fillRect(-18, -18, 36, 36);
+    const gl = x.createRadialGradient(0, 0, 4, 0, 0, 18); gl.addColorStop(0, 'rgba(150,190,255,0.42)'); gl.addColorStop(1, 'rgba(150,190,255,0)'); x.fillStyle = gl; x.fillRect(-18, -18, 36, 36);
     for (const [dx, a] of [[-4, 0.45], [4, -0.35]]) { const rb = new Path2D(); rb.moveTo(dx - 2.6, 3); rb.lineTo(dx + 2.6, 3); rb.lineTo(dx + 3.4 + a * 4, 15); rb.lineTo(dx + a * 4, 12.4); rb.lineTo(dx - 3.4 + a * 4, 15); rb.closePath();
-      const rg = x.createLinearGradient(dx - 3, 0, dx + 3, 0); rg.addColorStop(0, '#3e0e08'); rg.addColorStop(0.5, '#7a2416'); rg.addColorStop(1, '#3e0e08'); x.fillStyle = rg; x.fill(rb); }
+      const rg = x.createLinearGradient(dx - 3, 0, dx + 3, 0); rg.addColorStop(0, '#0e1a3a'); rg.addColorStop(0.5, '#24407a'); rg.addColorStop(1, '#0e1a3a'); x.fillStyle = rg; x.fill(rb); }
     const seal = wobbly(Array.from({ length: 16 }, (_, i) => { const a = i / 16 * TAU, rr = 9.6 + (r() - 0.5) * 2.6 + (i % 5 === 2 ? 1.4 : 0); return [Math.cos(a) * rr, Math.sin(a) * rr]; }), r, 0.5);
-    x.fillStyle = 'rgba(20,4,2,0.5)'; x.save(); x.translate(0.8, 1.2); x.fill(seal); x.restore(); // its shadow on the paper
-    const sg2 = x.createRadialGradient(-3.5, -3.5, 0.5, 0, 0, 11); sg2.addColorStop(0, '#d0503a'); sg2.addColorStop(0.55, '#962a1c'); sg2.addColorStop(1, '#561510'); x.fillStyle = sg2; x.fill(seal);
-    x.lineWidth = 1.2; x.strokeStyle = 'rgba(255,180,150,0.35)'; x.save(); x.clip(seal); x.beginPath(); x.arc(-0.6, -0.8, 9.2, Math.PI * 0.95, Math.PI * 1.75); x.stroke(); x.strokeStyle = 'rgba(30,6,4,0.5)'; x.beginPath(); x.arc(0.6, 0.8, 9.2, Math.PI * 0.0, Math.PI * 0.7); x.stroke(); x.restore();
+    x.fillStyle = 'rgba(2,6,20,0.5)'; x.save(); x.translate(0.8, 1.2); x.fill(seal); x.restore(); // its shadow on the paper
+    const sg2 = x.createRadialGradient(-3.5, -3.5, 0.5, 0, 0, 11); sg2.addColorStop(0, '#5a7cc0'); sg2.addColorStop(0.55, '#2c4688'); sg2.addColorStop(1, '#16224a'); x.fillStyle = sg2; x.fill(seal);
+    x.lineWidth = 1.2; x.strokeStyle = 'rgba(190,214,255,0.35)'; x.save(); x.clip(seal); x.beginPath(); x.arc(-0.6, -0.8, 9.2, Math.PI * 0.95, Math.PI * 1.75); x.stroke(); x.strokeStyle = 'rgba(4,8,24,0.5)'; x.beginPath(); x.arc(0.6, 0.8, 9.2, Math.PI * 0.0, Math.PI * 0.7); x.stroke(); x.restore();
     // the stamp's pressed disc: a step down into the wax
-    const dg = x.createRadialGradient(1, 1, 1, 0, 0, 7); dg.addColorStop(0, '#8a2618'); dg.addColorStop(1, '#6a1c12'); x.fillStyle = dg; x.beginPath(); x.arc(0, 0, 6.8, 0, TAU); x.fill();
-    x.lineWidth = 1; x.strokeStyle = 'rgba(30,6,4,0.65)'; x.beginPath(); x.arc(0, 0, 6.8, Math.PI * 1.0, Math.PI * 1.8); x.stroke(); x.strokeStyle = 'rgba(255,170,140,0.45)'; x.beginPath(); x.arc(0, 0, 6.8, Math.PI * 0.05, Math.PI * 0.8); x.stroke();
+    const dg = x.createRadialGradient(1, 1, 1, 0, 0, 7); dg.addColorStop(0, '#2a4280'); dg.addColorStop(1, '#1c2e60'); x.fillStyle = dg; x.beginPath(); x.arc(0, 0, 6.8, 0, TAU); x.fill();
+    x.lineWidth = 1; x.strokeStyle = 'rgba(4,8,24,0.65)'; x.beginPath(); x.arc(0, 0, 6.8, Math.PI * 1.0, Math.PI * 1.8); x.stroke(); x.strokeStyle = 'rgba(200,220,255,0.45)'; x.beginPath(); x.arc(0, 0, 6.8, Math.PI * 0.05, Math.PI * 0.8); x.stroke();
     const heart = (ox, oy, sc) => { const h = new Path2D(); h.moveTo(ox, oy + 3.9 * sc); h.bezierCurveTo(ox - 2.2 * sc, oy + 2.2 * sc, ox - 4.4 * sc, oy + 0.6 * sc, ox - 4.4 * sc, oy - 1.3 * sc); h.bezierCurveTo(ox - 4.4 * sc, oy - 3.4 * sc, ox - 1.5 * sc, oy - 3.8 * sc, ox, oy - 1.8 * sc); h.bezierCurveTo(ox + 1.5 * sc, oy - 3.8 * sc, ox + 4.4 * sc, oy - 3.4 * sc, ox + 4.4 * sc, oy - 1.3 * sc); h.bezierCurveTo(ox + 4.4 * sc, oy + 0.6 * sc, ox + 2.2 * sc, oy + 2.2 * sc, ox, oy + 3.9 * sc); h.closePath(); return h; };
-    x.fillStyle = 'rgba(30,6,4,0.7)'; x.fill(heart(0.55, 0.65, 1)); x.fillStyle = 'rgba(255,190,160,0.55)'; x.fill(heart(-0.45, -0.5, 1)); // embossed: shadow below, light above
-    const hg = x.createLinearGradient(-4, -4, 4, 4); hg.addColorStop(0, '#e86448'); hg.addColorStop(1, '#a8301e'); x.fillStyle = hg; x.fill(heart(0, 0, 1));
-    x.fillStyle = 'rgba(255,220,200,0.55)'; x.beginPath(); x.ellipse(-2.2, -1.8, 1.1, 0.6, -0.6, 0, TAU); x.fill(); // the shine on its lobe
-    for (const [ex2, ey2, er] of [[-6, -10, 0.9], [3, -12.5, 0.7], [8, -9, 0.6], [-1, -15, 0.5]]) { x.fillStyle = 'rgba(255,170,100,0.85)'; x.beginPath(); x.arc(ex2, ey2, er, 0, TAU); x.fill(); x.fillStyle = 'rgba(255,120,60,0.25)'; x.beginPath(); x.arc(ex2, ey2, er * 2.6, 0, TAU); x.fill(); } // sparks lifting off
+    x.fillStyle = 'rgba(4,8,24,0.7)'; x.fill(heart(0.55, 0.65, 1)); x.fillStyle = 'rgba(230,240,255,0.55)'; x.fill(heart(-0.45, -0.5, 1)); // embossed: shadow below, light above
+    const hg = x.createLinearGradient(-4, -4, 4, 4); hg.addColorStop(0, '#eef4ff'); hg.addColorStop(1, '#a8c4ee'); x.fillStyle = hg; x.fill(heart(0, 0, 1));
+    x.fillStyle = 'rgba(255,255,255,0.6)'; x.beginPath(); x.ellipse(-2.2, -1.8, 1.1, 0.6, -0.6, 0, TAU); x.fill(); // the shine on its lobe
+    for (const [ex2, ey2, er] of [[-6, -10, 0.9], [3, -12.5, 0.7], [8, -9, 0.6], [-1, -15, 0.5]]) { x.fillStyle = 'rgba(214,232,255,0.85)'; x.beginPath(); x.arc(ex2, ey2, er, 0, TAU); x.fill(); x.fillStyle = 'rgba(150,190,255,0.25)'; x.beginPath(); x.arc(ex2, ey2, er * 2.6, 0, TAU); x.fill(); } // sparks lifting off
     x.restore(); };
   if (my) { if (Math.abs(sat - 1) < 0.01) seal3(x); else { const o = document.createElement('canvas'); o.width = x.canvas.width; o.height = x.canvas.height; const ox = o.getContext('2d'); ox.setTransform(x.getTransform()); seal3(ox); satPixels(o, sat); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(o, 0, 0); x.restore(); } }
 }

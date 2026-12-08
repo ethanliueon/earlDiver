@@ -1881,8 +1881,8 @@ body:has(#inventory.small:not([hidden])) #overflash .of-line:not(:last-child) { 
 #msgs .msg-note { --mc: #e6d39c; }
 #msgs .msg-good { --mc: #9fdc8c; }
 #msgs .msg-warn { --mc: #f2b45a; }
-#msgs .msg-danger { --mc: #ff7a62; }
-#msgs .msg-danger .msg-t { font-weight: 500; text-shadow: 0 1px 0 rgba(0,0,0,0.9), 0 2px 10px rgba(0,0,0,0.85), 0 0 22px rgba(255,60,30,0.35); }
+#msgs .msg-danger { --mc: #c8222b; }
+#msgs .msg-danger .msg-t { font-weight: 500; text-shadow: 0 1px 0 rgba(0,0,0,0.9), 0 2px 10px rgba(0,0,0,0.85), 0 0 22px rgba(120,10,14,0.45); }
 #msgs .msg-danger.in .msg-rule::after { animation: msg-pulse 1s ease-in-out infinite; }
 @keyframes msg-pulse { 50% { box-shadow: 0 0 16px var(--mc), 0 0 4px var(--mc); } }
 #msgs .msg-big .msg-t { font-size: 28px; color: #f0d48a; }
@@ -2228,7 +2228,7 @@ body:has(#tankroom:not([hidden])) #beacon canvas { visibility: hidden; }
 #msgs .msg-small { --mc: #eee5d5; font: 500 15px/1.25 var(--serif); color: var(--mc); opacity: 0; transform: translateY(-4px); transition: opacity 0.3s ease, transform 0.4s ease;
   text-shadow: 0 1px 0 rgba(0,0,0,0.9), 0 2px 8px rgba(0,0,0,0.85); }
 #msgs .msg-small.in { opacity: 0.92; transform: none; }
-#msgs .msg-small.msg-note { --mc: #e6d39c; } #msgs .msg-small.msg-good { --mc: #9fdc8c; } #msgs .msg-small.msg-warn { --mc: #f2b45a; } #msgs .msg-small.msg-danger { --mc: #ff7a62; } #msgs .msg-small.msg-big { --mc: #f0d48a; }
+#msgs .msg-small.msg-note { --mc: #e6d39c; } #msgs .msg-small.msg-good { --mc: #9fdc8c; } #msgs .msg-small.msg-warn { --mc: #f2b45a; } #msgs .msg-small.msg-danger { --mc: #c8222b; } #msgs .msg-small.msg-big { --mc: #f0d48a; }
 #msgs .pulse .msg-t, #msgs .msg-small.pulse { animation: msg-again 0.35s ease-out; }
 @keyframes msg-again { 40% { transform: scale(1.04); filter: brightness(1.25); } }
 #msgs .msg-small { position: relative; padding: 1px 18px; }

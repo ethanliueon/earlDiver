@@ -81,16 +81,16 @@ def rock_beds(SS, YY, ppm, rng, s0, s1, y0, y1):
     swell and pinch out, each its own shade, their partings faint and broken, a few long fractures across them. SS runs
     left to right in metres (any sign), YY down. Returns (height, colour)."""
     shape = SS.shape
-    warp = 1.6 * (noise(shape, ppm, 14.0, 3, 3) - 0.5) + 0.35 * (noise(shape, ppm, 3.0, 20, 2) - 0.5)
+    warp = 1.6 * (noise(shape, ppm, 14.0, 3, 3) - 0.5) + 1.1 * (noise(shape, ppm, 4.0, 20, 3) - 0.5) + 0.25 * (noise(shape, ppm, 0.8, 21, 2) - 0.5)   # (9.17.3) beds that bend and pinch, never ruled stripes
     bedv = YY + warp + 0.04 * SS
-    edges = np.cumsum(np.concatenate([[y0 - 6], rng.uniform(0.35, 1.6, int((y1 - y0) / 0.5) + 40)]))
+    edges = np.cumsum(np.concatenate([[y0 - 6], rng.uniform(0.8, 3.2, int((y1 - y0) / 0.8) + 40)]))
     bi = np.clip(np.searchsorted(edges, bedv) - 1, 0, len(edges) - 2); b0, b1 = edges[bi], edges[bi + 1]
     ub = (bedv - b0) / (b1 - b0)
-    seam = 1 - 0.45 * (1 - np.clip(np.minimum(ub, 1 - ub) * (b1 - b0) / 0.06, 0, 1)) * np.clip((noise(shape, ppm, 2.5, 4, 3) - 0.42) / 0.12, 0, 1)
-    tone = rng.uniform(0.74, 1.2, len(edges))[bi]
+    seam = 1 - 0.35 * (1 - np.clip(np.minimum(ub, 1 - ub) * (b1 - b0) / 0.06, 0, 1)) * np.clip((noise(shape, ppm, 2.5, 4, 3) - 0.5) / 0.12, 0, 1)
+    tone = rng.uniform(0.86, 1.1, len(edges))[bi] * (0.82 + 0.36 * noise(shape, ppm, 3.0, 22, 3))   # mottled within a bed, so no bed reads as a stripe
     fi = Image.new('L', (shape[1], shape[0]), 0); fd = ImageDraw.Draw(fi)
     sx = lambda v: (v - SS[0, 0]) / (SS[0, -1] - SS[0, 0]) * (shape[1] - 1)
-    for _ in range(int(abs(s1 - s0) * abs(y1 - y0) / 60) + 4):
+    for _ in range(int(abs(s1 - s0) * abs(y1 - y0) / 25) + 4):
         x0 = rng.uniform(min(s0, s1), max(s0, s1)); yy = rng.uniform(y0, y1); a0 = rng.uniform(1.0, 2.1); pts = []
         for k in range(int(rng.uniform(8, 30))): pts.append((sx(x0), (yy - y0) * ppm)); x0 += np.cos(a0) * 0.25 + rng.normal(0, 0.05); yy += np.sin(a0) * 0.25
         fd.line(pts, fill=255, width=1)
