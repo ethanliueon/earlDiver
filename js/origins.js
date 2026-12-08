@@ -205,41 +205,11 @@ function fight(g, st, key, at0, A, dt) {
 }
 
 // ---- each frame: the event of the step he is on. A: what main.js lends (talk, say, die, save, cash, toast, confirm)
-export function originsTick(g, P, m, st, dt, A) {
-  const W = g.world, PL = placesOf(W), e = g.earl, me = e.inSub ? g.sub : e, ent = g.entity, near = (id, pad = 0) => { const q = PL[id]; return q && Math.hypot(me.x - q.x, me.y - q.y) < (q.r || 8) + pad; };
-  npcStep(g, dt);
-  if (g.npcs) for (const n of [...g.npcs.values()]) if (n.goneT > 0) { n.goneT -= dt; if (n.goneT <= 0) g.npcs.delete(n.id); } /* (8.5.0) the fight's divers swim off into the dark and are gone */
-  for (const k of ['spears', 'bloods']) if (g[k]) { for (const q of g[k]) q.t += dt; g[k] = g[k].filter((q) => q.t < (k === 'spears' ? 0.35 : 5)); }
-  st.deepest = Math.max(st.deepest || 0, me.y);
-  // the thing is not in the world until Ossie goes in
-  if (!st.thingOn && ent) { ent.marked = false; ent.attn = 0; if (Math.hypot(ent.x - me.x, ent.y - me.y) < 900) ent.placeFar(me, 2600); }
-  // who stands where
-  if (!st.ossieGone) npc(g, 'ossie', { kind: 'ossie', x: PL['@ossie'].x, y: PL['@ossie'].y + 0.16 /* his boots on the deck, behind the bulwark's rail (8.3.7: they hung over the hull's side) */, set: { hold: !st.ossieDive, dry: !st.ossieDive } }); else npcGone(g, 'ossie');
-  if (!st.finnGone && !st.finnWith) npc(g, 'finn', { kind: 'finn', x: PL['@finn'].x, y: PL['@finn'].y, set: { hold: true, tx: PL['@finn'].x, ty: PL['@finn'].y } }); else if (st.finnGone) npcGone(g, 'finn');
-  if (!st.margaretGone && !st.cageT) npc(g, 'margaret', { kind: 'margaret', x: PL['@margaret'].x, y: PL['@margaret'].y, face: -1, set: { hold: true } });
-  { /* (9.13.5, owner: "June keeps the shipyard from the start") on the yard's barge, on deck, unless the story wants her at home on the island (Finn's favour, the news, the ending) */
-    const home = (m && (m.id === 'o_favour' || m.id === 'o_telljune')) || st.end != null, yx = yardX(), was = npc(g, 'june');
-    const x0 = home ? PL['@june'].x : yx - 2, y0 = home ? g.world.floorAt(x0) - 0.86 : -1.86;
-    if (was && !!was.atYard === home) { was.x = x0; was.y = y0; was.tx = x0; was.ty = y0; was.home = null; } /* moved between them out of sight */
-    const n = npc(g, 'june', { kind: 'june', x: x0, y: y0, face: -1, set: { hold: true, dry: true } }); n.atYard = !home; }
-  { const dq = PL['@dave']; if (st.end == null && !npc(g, 'idave')) npc(g, 'dave', { kind: 'dave', x: dq.x, y: dq.y, face: 1, set: { hold: true } }); else npcGone(g, 'dave'); } /* (8.3.8) Dave is outside his Haul, at work, unless he has come to meet the diver himself */
-  if (!st.ruins) npc(g, 'pryce', { kind: 'pryce', x: PL['@pryce'].x, y: PL['@pryce'].y, set: { hold: true } }); else npcGone(g, 'pryce');
-  // (8.3.8, owner) the Academy's students in its domes while it stands: each at their own room's work, walking between two
-  // or three spots on the dome's floor, seen through the glass; they turn and lift a hand when he comes to the pane
-  { const a = PL.academy, fl = a.y + 1.1 - 0.2 - 0.86; if (!st.ruins && Math.abs(me.x - a.x) < 90 && Math.abs(me.y - a.y) < 70) { ACAD.domes.forEach(([dx, r], i) => { for (let k = 0; k < (i === 1 ? 2 : 1); k++) { const id = 'stu' + i + (k ? 'b' : ''), w = r * 0.5, hx = a.x + dx + (k ? w * 0.5 : -w * 0.3); npc(g, id, { kind: 'student', x: hx, y: fl, face: k ? -1 : 1, set: { hold: true, dry: true, inside: true, home: { x: hx, y: fl }, round: k ? [[0, 0, 6, 1, -1], [-w * 0.9, 0, 7, 1, -1], [w * 0.2, 0, 4]] : [[0, 0, 7, 1, 1], [w * 0.8, 0, 6, 1, 1], [-w * 0.5, 0, 5, 0, -1], [w * 0.3, 0, 8, 1, -1]] } }); } }); }
-    else for (let i = 0; i < 4; i++) { npcGone(g, 'stu' + i); npcGone(g, 'stu' + i + 'b'); } }
-  // (8.3.8) Kade at the Station's big viewport: he stands and watches the water (his head turning after the diver when he
-  // is in sight), walks off into the room for a while, comes back. Gone from it once he has left the Station himself.
-  { const s0 = W.station; if (s0 && !st.cageT && st.end == null && !st.ambT && Math.abs(me.x - s0.x) < 90) { const K = g.kadeWin || (g.kadeWin = { x: 0.05, face: 0, bob: 0, mode: 'watch', T: 8, step: 0, parker: true /* (8.9.0) Parker behind him */ }); K.T -= dt;
-      const seen = Math.hypot(me.x - s0.x, me.y - (s0.y - 30)) < 34, want = K.mode === 'off' ? -2.4 : 0.05, dxk = want - K.x, mv = Math.abs(dxk) > 0.04 ? Math.sign(dxk) : 0;
-      K.x += mv * Math.min(0.6 * dt, Math.abs(dxk)); if (mv) K.step += dt * 2.6; K.bob = mv ? -Math.abs(Math.sin(K.step)) * 0.03 : 0;
-      K.face = mv ? mv : seen ? (Math.abs(me.x - s0.x) < 4 ? 0 : Math.sign(me.x - s0.x)) : (Math.sin(g.time * 0.13) > 0.55 ? 1 : Math.sin(g.time * 0.13) < -0.55 ? -1 : 0);
-      if (K.T <= 0) { K.mode = K.mode === 'off' ? 'watch' : (seen ? 'watch' : 'off'); K.T = K.mode === 'off' ? 6 + Math.random() * 5 : 9 + Math.random() * 8; } /* he does not turn his back on somebody he can see */
-    } else g.kadeWin = null; }
-  // the Station's watch: two of its crew swim a beat round it, one high and one low, lamps on, stopping to look about
-  { const s0 = PL.station, sx = s0.x, sy = s0.y; if (st.end == null && !st.ambT && Math.abs(me.x - sx) < 140 && Math.abs(me.y - sy) < 120) { npc(g, 'watch', { kind: 'crew', x: sx - 24, y: sy - 16, lamp: true, sp: 1.1, set: { patrol: [[sx - 26, sy - 16, 4], [sx - 8, sy - 24, 2], [sx + 14, sy - 22, 3], [sx + 30, sy - 12, 5], [sx + 12, sy - 20, 2], [sx - 10, sy - 26, 3]] } }); npc(g, 'watch2', { kind: 'crew', x: sx + 26, y: sy + 6, lamp: true, sp: 1.0, set: { patrol: [[sx + 28, sy + 4, 5], [sx + 30, sy - 10, 3], [sx + 22, sy + 12, 4], [sx + 34, sy + 2, 3]] } }); }
-    else { npcGone(g, 'watch'); npcGone(g, 'watch2'); } }
-  blockade(g, st, m, me, PL, A, dt); // (9.15.0) Kade's guards west of the Station, while the tunnel chain runs
+// (9.16.0) the doorway below the Haul, the tunnel and the hall, and Sunken Sand's gateway, each frame: its own function,
+// called by originsTick while the story runs and by main.js storyTick when no step is left (they had stopped working with
+// the story over, and a diver in the tunnel would have been held there)
+export function templeTick(g, P, m, st, dt, A) {
+  const W = g.world; if (!W || g.mode !== 'play') return; const PL = placesOf(W), e = g.earl, me = e.inSub ? g.sub : e;
   // (9.15.2) the doorway's net of living light (temple.js drawDoor): swimming into its mouth he is slowed as it draws in
   // round him, then thrown back out in a ripple; on Dave's word the third push tears it. Open, swimming in takes him
   // through (to the temple, until 9.15.3's tunnel). It does this whatever the story's step (so before the step check below):
@@ -276,6 +246,43 @@ export function originsTick(g, P, m, st, dt, A) {
   g.atGate = !!(st.doorOpen && !g.tunnel && !e.inSub && !g.doorGo && Math.abs(e.x - PL.temple.xg) < 2.2 && e.y > PL.temple.yS - 8.5 && e.y < PL.temple.yS + 0.3);
   if (g.gateGo) { g.gateGo = false; if (g.atGate) { g.doorGo = true; A.fade(() => { const H = hallOf(PL); g.tunnel = H; e.x = H.xW + 1.6; e.y = H.yF - 2; e.vx = 0.5; e.vy = 0; g.doorGo = false; }); } }
   g.sunken = PL.temple;   // (9.15.4) Sunken Sand's front, drawn with the world (temple.js drawFacade)
+}
+export function originsTick(g, P, m, st, dt, A) {
+  const W = g.world, PL = placesOf(W), e = g.earl, me = e.inSub ? g.sub : e, ent = g.entity, near = (id, pad = 0) => { const q = PL[id]; return q && Math.hypot(me.x - q.x, me.y - q.y) < (q.r || 8) + pad; };
+  npcStep(g, dt);
+  if (g.npcs) for (const n of [...g.npcs.values()]) if (n.goneT > 0) { n.goneT -= dt; if (n.goneT <= 0) g.npcs.delete(n.id); } /* (8.5.0) the fight's divers swim off into the dark and are gone */
+  for (const k of ['spears', 'bloods']) if (g[k]) { for (const q of g[k]) q.t += dt; g[k] = g[k].filter((q) => q.t < (k === 'spears' ? 0.35 : 5)); }
+  st.deepest = Math.max(st.deepest || 0, me.y);
+  // the thing is not in the world until Ossie goes in
+  if (!st.thingOn && ent) { ent.marked = false; ent.attn = 0; if (Math.hypot(ent.x - me.x, ent.y - me.y) < 900) ent.placeFar(me, 2600); }
+  // who stands where
+  if (!st.ossieGone) npc(g, 'ossie', { kind: 'ossie', x: PL['@ossie'].x, y: PL['@ossie'].y + 0.16 /* his boots on the deck, behind the bulwark's rail (8.3.7: they hung over the hull's side) */, set: { hold: !st.ossieDive, dry: !st.ossieDive } }); else npcGone(g, 'ossie');
+  if (!st.finnGone && !st.finnWith) npc(g, 'finn', { kind: 'finn', x: PL['@finn'].x, y: PL['@finn'].y, set: { hold: true, tx: PL['@finn'].x, ty: PL['@finn'].y } }); else if (st.finnGone) npcGone(g, 'finn');
+  if (!st.margaretGone && !st.cageT) npc(g, 'margaret', { kind: 'margaret', x: PL['@margaret'].x, y: PL['@margaret'].y, face: -1, set: { hold: true } });
+  { /* (9.13.5, owner: "June keeps the shipyard from the start") on the yard's barge, on deck, unless the story wants her at home on the island (Finn's favour, the news, the ending) */
+    const home = (m && (m.id === 'o_favour' || m.id === 'o_telljune')) || st.end != null, yx = yardX(), was = npc(g, 'june');
+    const x0 = home ? PL['@june'].x : yx - 2, y0 = home ? g.world.floorAt(x0) - 0.86 : -1.86;
+    if (was && !!was.atYard === home) { was.x = x0; was.y = y0; was.tx = x0; was.ty = y0; was.home = null; } /* moved between them out of sight */
+    const n = npc(g, 'june', { kind: 'june', x: x0, y: y0, face: -1, set: { hold: true, dry: true } }); n.atYard = !home; }
+  { const dq = PL['@dave']; if (st.end == null && !npc(g, 'idave')) npc(g, 'dave', { kind: 'dave', x: dq.x, y: dq.y, face: 1, set: { hold: true } }); else npcGone(g, 'dave'); } /* (8.3.8) Dave is outside his Haul, at work, unless he has come to meet the diver himself */
+  if (!st.ruins) npc(g, 'pryce', { kind: 'pryce', x: PL['@pryce'].x, y: PL['@pryce'].y, set: { hold: true } }); else npcGone(g, 'pryce');
+  // (8.3.8, owner) the Academy's students in its domes while it stands: each at their own room's work, walking between two
+  // or three spots on the dome's floor, seen through the glass; they turn and lift a hand when he comes to the pane
+  { const a = PL.academy, fl = a.y + 1.1 - 0.2 - 0.86; if (!st.ruins && Math.abs(me.x - a.x) < 90 && Math.abs(me.y - a.y) < 70) { ACAD.domes.forEach(([dx, r], i) => { for (let k = 0; k < (i === 1 ? 2 : 1); k++) { const id = 'stu' + i + (k ? 'b' : ''), w = r * 0.5, hx = a.x + dx + (k ? w * 0.5 : -w * 0.3); npc(g, id, { kind: 'student', x: hx, y: fl, face: k ? -1 : 1, set: { hold: true, dry: true, inside: true, home: { x: hx, y: fl }, round: k ? [[0, 0, 6, 1, -1], [-w * 0.9, 0, 7, 1, -1], [w * 0.2, 0, 4]] : [[0, 0, 7, 1, 1], [w * 0.8, 0, 6, 1, 1], [-w * 0.5, 0, 5, 0, -1], [w * 0.3, 0, 8, 1, -1]] } }); } }); }
+    else for (let i = 0; i < 4; i++) { npcGone(g, 'stu' + i); npcGone(g, 'stu' + i + 'b'); } }
+  // (8.3.8) Kade at the Station's big viewport: he stands and watches the water (his head turning after the diver when he
+  // is in sight), walks off into the room for a while, comes back. Gone from it once he has left the Station himself.
+  { const s0 = W.station; if (s0 && !st.cageT && st.end == null && !st.ambT && Math.abs(me.x - s0.x) < 90) { const K = g.kadeWin || (g.kadeWin = { x: 0.05, face: 0, bob: 0, mode: 'watch', T: 8, step: 0, parker: true /* (8.9.0) Parker behind him */ }); K.T -= dt;
+      const seen = Math.hypot(me.x - s0.x, me.y - (s0.y - 30)) < 34, want = K.mode === 'off' ? -2.4 : 0.05, dxk = want - K.x, mv = Math.abs(dxk) > 0.04 ? Math.sign(dxk) : 0;
+      K.x += mv * Math.min(0.6 * dt, Math.abs(dxk)); if (mv) K.step += dt * 2.6; K.bob = mv ? -Math.abs(Math.sin(K.step)) * 0.03 : 0;
+      K.face = mv ? mv : seen ? (Math.abs(me.x - s0.x) < 4 ? 0 : Math.sign(me.x - s0.x)) : (Math.sin(g.time * 0.13) > 0.55 ? 1 : Math.sin(g.time * 0.13) < -0.55 ? -1 : 0);
+      if (K.T <= 0) { K.mode = K.mode === 'off' ? 'watch' : (seen ? 'watch' : 'off'); K.T = K.mode === 'off' ? 6 + Math.random() * 5 : 9 + Math.random() * 8; } /* he does not turn his back on somebody he can see */
+    } else g.kadeWin = null; }
+  // the Station's watch: two of its crew swim a beat round it, one high and one low, lamps on, stopping to look about
+  { const s0 = PL.station, sx = s0.x, sy = s0.y; if (st.end == null && !st.ambT && Math.abs(me.x - sx) < 140 && Math.abs(me.y - sy) < 120) { npc(g, 'watch', { kind: 'crew', x: sx - 24, y: sy - 16, lamp: true, sp: 1.1, set: { patrol: [[sx - 26, sy - 16, 4], [sx - 8, sy - 24, 2], [sx + 14, sy - 22, 3], [sx + 30, sy - 12, 5], [sx + 12, sy - 20, 2], [sx - 10, sy - 26, 3]] } }); npc(g, 'watch2', { kind: 'crew', x: sx + 26, y: sy + 6, lamp: true, sp: 1.0, set: { patrol: [[sx + 28, sy + 4, 5], [sx + 30, sy - 10, 3], [sx + 22, sy + 12, 4], [sx + 34, sy + 2, 3]] } }); }
+    else { npcGone(g, 'watch'); npcGone(g, 'watch2'); } }
+  blockade(g, st, m, me, PL, A, dt); // (9.15.0) Kade's guards west of the Station, while the tunnel chain runs
+  templeTick(g, P, m, st, dt, A); // (9.16.0) the doorway, the tunnel and the temple's gateway: their own tick, run after the story ends too
   if (!m || !st.taken[m.id]) return; const ev = m.event;
   // (9.15.0) Margaret's errand: three carved stones on the old reef wall, each picked up where it lies
   g.storyStones = ev === 'stones' && !st.stonesFound ? [0, 1, 2].filter((i) => !st['stone' + i]).map((i) => ({ x: PL['stone' + i].x, k: i, shelf: PL['stone' + i].shelf })) : null;

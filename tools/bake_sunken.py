@@ -42,65 +42,70 @@ FIG = ['god', 'man', 'mummy', 'ba', 'vulture', 'owl', 'cobra', 'ka', 'akh']
 SM = ['ankh', 'djed', 'sa', 'wedjat', 'sun', 'star', 'water', 'nun', 'shen', 'nfr', 'hotep', 'reed', 'bread', 'house', 'road', 'night', 'sky', 'heart', 'fish', 'eye', 'pool']
 
 # ================= the hall's far wall =================
-PPM = 40; LEN, HT = 34.0, 12.0; DOMES = [11.0, 23.0]; DW, DH = 4.6, 2.2
-TOP, BOT = HT + DH + 0.5, 0.7
-NX, NY = int(LEN * PPM), int((TOP + BOT) * PPM); FY = int(TOP * PPM)
-noise = noiseF(NY, NX, PPM); rng = np.random.default_rng(41)
-u = np.arange(NX)[None, :] / PPM; v = (np.arange(NY)[:, None] - FY) / PPM
-U = np.broadcast_to(u, (NY, NX)); V = np.broadcast_to(v, (NY, NX))
-roof = np.full((1, NX), -HT)
+# (9.16.0, owner: cool, never cosy; "your textures look kind of flat"; the carvings "not just an outline... a bit more
+# faded... a bit of color") the hall in section as the tunnel is: its far wall of dressed limestone blocks (courses, worn
+# joints, a shade to each block), great figures and offerings in raised relief with faded paint (tools/egypt_relief.py,
+# after the painted reliefs of Seti I's temple at Abydos), the feather frieze, scars where the face spalled; the two
+# domes lit from inside by their fires, a little soot; the doorways framed; and the seamount's rock in section round it,
+# fading into the dark. Its frame is written to assets/temple/hall.json for js/tunnel.js.
+import sys; sys.path.insert(0, 'tools')
+import egypt_relief as ER
+PPM = 32; LEN, HT = 34.0, 12.0; DOMES = [11.0, 23.0]; DW, DH = 4.6, 2.2
+U0, U1, V0, V1 = -7.0, LEN + 7.0, -(HT + DH + 6.0), 5.0
+NX, NY = int((U1 - U0) * PPM), int((V1 - V0) * PPM)
+rng = np.random.default_rng(41)
+U, V = np.meshgrid(U0 + (np.arange(NX) + 0.5) / PPM, V0 + (np.arange(NY) + 0.5) / PPM)
+roof = np.full(U.shape, -HT)
 for dc in DOMES:
-    d = np.abs(u - dc) / (DW / 2); roof = np.minimum(roof, np.where(d < 1, -HT - DH * np.sqrt(np.clip(1 - d ** 2, 0, 1)) ** 0.8, -HT))
-inside = (V < 0) & (V > roof)
-gimg = Image.new('L', (NX, NY), 0); dg = ImageDraw.Draw(gimg)
-fbig, fmid, fsm = ImageFont.truetype(tmp, int(3.4 * PPM)), ImageFont.truetype(tmp, int(2.0 * PPM)), ImageFont.truetype(tmp, int(0.55 * PPM))
-x = 3.2
-while x < LEN - 3.5:                              # the tall register: great figures facing the way in, columns of signs between
-    if rng.random() < 0.6: text(dg, (x * PPM, FY - 1.2 * PPM), FIG[rng.integers(len(FIG))], fbig); x += rng.uniform(2.6, 3.2)
+    d = np.abs(U - dc) / (DW / 2); roof = np.minimum(roof, np.where(d < 1, -HT - DH * np.sqrt(np.clip(1 - d ** 2, 0, 1)) ** 0.8, -HT))
+inside = (U > 0) & (U < LEN) & (V < 0) & (V > roof)
+dist_out = ndimage.distance_transform_edt(~inside) / PPM
+rockH, rockC = ER.rock_beds(U, V, PPM, rng, U0, U1, V0, V1)
+bh, btone = ER.blocks(U, V, PPM, rng)
+car = ER.Carver(U.shape); colx = lambda u: (u - U0) * PPM; rowy = lambda v: (v - V0) * PPM
+x = 4.6
+while x < LEN - 3.5:
+    if rng.random() < 0.6: car.sign(['god', 'man', 'mummy', 'ba', 'vulture', 'owl', 'cobra', 'ka', 'akh'][rng.integers(9)], colx(x), rowy(-1.2), 3.4 * PPM, paint=int(rng.integers(0, 6))); x += rng.uniform(2.6, 3.2)
     else:
-        for k in range(7): text(dg, (x * PPM, FY - 5.2 * PPM + k * 0.6 * PPM), SM[rng.integers(len(SM))], fsm, 'mt')
+        for k in range(7): car.sign(['ankh', 'djed', 'sa', 'wedjat', 'sun', 'star', 'water', 'nun', 'shen', 'nfr', 'hotep', 'reed', 'bread', 'house', 'road', 'night', 'sky', 'heart', 'fish', 'eye', 'pool'][rng.integers(21)], colx(x), rowy(-5.2 + k * 0.6), 0.55 * PPM, paint=int(rng.integers(0, 6)) if rng.random() < 0.5 else 0, anchor='mt')
         x += rng.uniform(1.0, 1.4)
-x = 3.0
-while x < LEN - 3.5:                              # the upper register: boats and offerings
-    nm = ['boat', 'boat', 'god', 'bread', 'pot', 'ba', 'sun'][rng.integers(7)]
-    text(dg, (x * PPM, FY - 6.3 * PPM), nm, fmid); x += rng.uniform(2.2, 2.8)
-sign = ndimage.gaussian_filter(np.asarray(gimg).astype(float) / 255, 1.0)
+x = 4.4
+while x < LEN - 3.5:
+    car.sign(['boat', 'boat', 'god', 'bread', 'pot', 'ba', 'sun'][rng.integers(7)], colx(x), rowy(-6.3), 2.0 * PPM, paint=int(rng.integers(0, 6))); x += rng.uniform(2.2, 2.8)
+reliefH, fig, pidx = car.relief(PPM, depth=0.08, soft=0.06)
 lines = sum(np.clip(1 - np.abs(V - lv) / 0.03, 0, 1) for lv in (-0.9, -5.6, -9.0, -10.1))
 feather = ((V < -10.15) & (V > -11.6)) * (0.5 + 0.5 * np.cos(U * 2 * np.pi / 0.32)) * np.clip((V + 11.6) / 1.4, 0, 1)
-dado = (V > -0.85) & (V < 0)
-wear = noise(0.5, 3, 3); fine = noise(0.06, 4, 2); big = noise(4.0, 5, 3)
-flake = np.clip((noise(2.0, 6, 3) - 0.7) * 7, 0, 1) * (V < -0.2)
-h = 0.02 * wear + 0.006 * fine - 0.07 * sign - 0.03 * lines + 0.02 * feather - 0.012 * dado
-h = h * (1 - flake) + flake * (-0.025 + 0.03 * noise(0.15, 7, 3))
-# the two doorways: the great one out at the west end, the low one to the tunnel at the east
-gw = (np.abs(U - 2.2) < 1.7) & (V > -8.0) & (V < 0); tw = (np.abs(U - (LEN - 1.6)) < 1.1) & (V > -4.0) & (V < 0)
-dif, n = shade(h, PPM); ao = np.clip(1 - (ndimage.gaussian_filter(h, 5) - h) * 7, 0.5, 1)
-stone = np.dstack([176 + 18 * wear, 142 + 15 * wear, 100 + 11 * wear]) * (0.9 + 0.18 * big)[..., None]
-col = stone * (1 - 0.3 * sign[..., None]) * np.where(dado, 0.82, 1.0)[..., None]
-col = col * (0.4 + 0.72 * dif)[..., None] * ao[..., None]
-silt = np.clip(-n[..., 1] - 0.3, 0, 1) * 0.5 + np.clip((V + 0.5) / 0.5, 0, 1) * 0.6 * (V < 0)
-col = col * (1 - silt[..., None]) + np.array([150, 126, 94]) * silt[..., None] * (0.6 + 0.4 * dif)[..., None]
-for dc in DOMES:
-    sd = np.exp(-(((U - dc) / 1.2) ** 2) - (((V - (-HT - DH + 0.4)) / 1.1) ** 2)); col = col * (1 - 0.7 * sd[..., None])
-    led = (np.abs(U - dc) < 0.8) & (V > -HT - 0.66) & (V < -HT - 0.5); col = np.where(led[..., None], np.array([96, 90, 80]), col)
-    bowl = (np.abs(U - dc) < 0.36 - 0.5 * np.clip(V - (-HT - 0.84), 0, 0.2)) & (V > -HT - 0.84) & (V < -HT - 0.66)
-    col = np.where(bowl[..., None], np.array([70, 64, 56]), col)
-# the doorways: each in a dressed frame (jambs and a lintel standing proud, lit on the left and top, in shade on the right),
-# the opening dark with its right reveal catching a little light, never a bare black rectangle
-for (dcx, dhw, dht) in ((2.2, 1.7, 8.0), (LEN - 1.6, 1.1, 4.0)):
-    fr = (np.abs(U - dcx) < dhw + 0.45) & (V > -dht - 0.55) & (V < 0) & ~((np.abs(U - dcx) < dhw) & (V > -dht))
-    lit = np.where(U < dcx - dhw, 1.18, np.where(U > dcx + dhw, 0.8, np.where(V < -dht, 1.12, 1.0)))
-    col = np.where(fr[..., None], np.dstack([186 + 14 * wear, 152 + 12 * wear, 108 + 10 * wear]) * lit[..., None] * (0.85 + 0.15 * fine)[..., None], col)
-    op = (np.abs(U - dcx) < dhw) & (V > -dht) & (V < 0)
-    rv = op & (U > dcx + dhw - 0.3)
-    inner = np.dstack([10 + 0 * U, 12 + 0 * U, 14 + 0 * U]) + np.dstack([1, 1, 1]) * (14 * np.clip(1 - (U - (dcx - dhw)) / (2 * dhw), 0, 1) * np.clip((V + dht) / dht, 0, 1))[..., None]
-    col = np.where(op[..., None], np.where(rv[..., None], np.array([40, 38, 34]) * (0.6 + 0.4 * np.clip((V + dht) / dht, 0, 1))[..., None], inner), col)
-cutc = np.array([52, 50, 46]) * (0.8 + 0.3 * noise(0.2, 11, 2))[..., None]
-wall_cut = (V >= 0) & (V < 0.35); roof_cut = (V <= roof) & (V > roof - 0.3)
-col = np.where(wall_cut[..., None] | roof_cut[..., None], cutc, col)
-alpha = np.where(inside, 1.0, 0.0); alpha = np.where(wall_cut, np.clip(1 - V / 0.35, 0, 1), alpha); alpha = np.where(roof_cut, np.clip(1 - (roof - V) / 0.3, 0, 1), alpha)
-Image.fromarray(np.dstack([np.clip(col, 0, 255), alpha * 255]).astype(np.uint8), 'RGBA').save('assets/temple/hall.webp', quality=88, method=6)
-print('hall', NX, NY, 'FY', FY)
+wear = ER.noise(U.shape, PPM, 0.35, 10, 3); fine = ER.noise(U.shape, PPM, 0.06, 11, 2)
+spall = np.clip((ER.noise(U.shape, PPM, 2.5, 8, 4) + 0.2 * np.clip(1 - (-V) / 1.6, 0, 1) - 0.72) * 9, 0, 1)
+wallH = 0.004 * fine + 0.01 * wear + bh + reliefH - 0.02 * lines + 0.015 * feather
+wallH = wallH * (1 - spall) + spall * (-0.03 + 0.04 * ER.noise(U.shape, PPM, 0.3, 12, 3))
+H = np.where(inside, wallH, rockH - 0.15)
+dif, n = ER.shade(H, PPM, 1.1); occ = ER.ao(H, PPM, 5.0, 0.3)
+stone = ER.STONE * (0.9 + 0.14 * ER.noise(U.shape, PPM, 3.0, 13, 3))[..., None] * btone[..., None] * (0.95 + 0.07 * wear)[..., None]
+col = np.where(inside[..., None], stone * (1 - 0.12 * spall[..., None]), rockC)
+col = np.where(inside[..., None], ER.paint_over(col, fig, pidx, wear), col)
+col = col * (1 - 0.15 * (np.dstack([lines] * 3) > 0.3))
+damp = np.clip(1 - (-V) / 1.4, 0, 1) * inside; col = col * (1 - 0.22 * damp[..., None])
+col = col * (0.42 + 0.7 * dif)[..., None] * occ[..., None]
+silt = (inside & (-V < 0.3 + 0.15 * ER.noise(U.shape, PPM, 0.8, 17, 2))).astype(float)
+col = col * (1 - 0.6 * silt[..., None]) + np.array([128, 124, 114]) * 0.6 * silt[..., None]
+for dc in DOMES:   # each dome lit from within by its fire: pale stone, a smudge of soot, a carved rim, the ledge and bowl
+    top = -HT - DH; soot = np.exp(-(((U - dc) / 0.6) ** 2) - (((V - (top + 0.3)) / 0.45) ** 2)) * inside; col = col * (1 - 0.35 * soot[..., None])
+    rim = (~inside) & (np.abs(U - dc) < DW / 2 + 0.15) & (dist_out < 0.18) & (V < -HT + 0.1); col = np.where(rim[..., None], col * 0.6 + np.array([150, 148, 142]) * 0.4, col)
+    led = (np.abs(U - dc) < 0.8) & (V > -HT - 0.66) & (V < -HT - 0.5); col = np.where(led[..., None], np.array([118, 116, 110.0]), col)
+    bowl = (np.abs(U - dc) < 0.36 - 0.5 * np.clip(V - (-HT - 0.84), 0, 0.2)) & (V > -HT - 0.84) & (V < -HT - 0.66); col = np.where(bowl[..., None], np.array([70, 66, 60.0]), col)
+for (dcx, dhw, dht) in ((2.2, 1.7, 8.0), (LEN - 1.6, 1.1, 4.0)):   # the doorways, each in its dressed frame with a lit reveal
+    fr = (np.abs(U - dcx) < dhw + 0.45) & (V > -dht - 0.55) & (V < 0) & ~((np.abs(U - dcx) < dhw) & (V > -dht)) & inside
+    lit = np.where(U < dcx - dhw, 1.15, np.where(U > dcx + dhw, 0.82, np.where(V < -dht, 1.1, 1.0)))
+    col = np.where(fr[..., None], ER.STONE * 0.78 * lit[..., None] * (0.88 + 0.12 * fine)[..., None] * occ[..., None], col)
+    op = (np.abs(U - dcx) < dhw) & (V > -dht) & (V < 0); rv = op & (U > dcx + dhw - 0.3)
+    inner = np.dstack([10 + 0 * U, 12 + 0 * U, 15 + 0 * U]) + (14 * np.clip(1 - (U - (dcx - dhw)) / (2 * dhw), 0, 1) * np.clip((V + dht) / dht, 0, 1))[..., None]
+    col = np.where(op[..., None], np.where(rv[..., None], np.array([44, 44, 44]) * (0.6 + 0.4 * np.clip((V + dht) / dht, 0, 1))[..., None], inner), col)
+col = ER.water(col, 0.14)
+alpha = np.where(inside, 1.0, np.clip(1 - (dist_out - 4.0) / 2.5, 0, 1))
+Image.fromarray(np.dstack([np.clip(col, 0, 255), np.clip(alpha, 0, 1) * 255]).astype(np.uint8), 'RGBA').save('assets/temple/hall.webp', quality=86, method=6)
+json.dump({'ppm': PPM, 'u0': U0, 'v0': V0}, open('assets/temple/hall.json', 'w'))
+print('hall', NX, NY)
 
 # ================= the papyrus column =================
 PPM = 48; CH, CW = 10.0, 3.0
@@ -126,9 +131,10 @@ lam = np.clip(-0.55 * nx_ + 0.6 * nz_ + 0.15, 0, 1)
 lam = lam * (1 - 0.35 * sign) * (1 + flute * 2) * (1 - 0.2 * leaf)
 lam = np.where(Y > cap1, np.where(np.abs(X) < 0.95, 0.7, 0), lam)       # the abacus: a flat lit face
 wear = noise(0.4, 9, 3)
-base = np.dstack([176 + 18 * wear, 142 + 15 * wear, 100 + 11 * wear])
+base = np.dstack([150 + 16 * wear, 150 + 16 * wear, 146 + 15 * wear])
 col = base * (0.35 + 0.8 * lam)[..., None] * (1 - 0.3 * bands)[..., None]
-silt = np.clip((1.2 - Y) / 1.2, 0, 1) * 0.5; col = col * (1 - silt[..., None]) + np.array([150, 126, 94]) * silt[..., None]
+silt = np.clip((1.2 - Y) / 1.2, 0, 1) * 0.5; col = col * (1 - silt[..., None]) + np.array([128, 124, 114]) * silt[..., None]
+col = ER.water(col * (0.8 + 0.12 * ER.noise(col.shape[:2], PPM, 0.6, 33, 3))[..., None], 0.16)   # (9.16.0) worn and seen through the water as the walls are (it stood out new and white)
 alpha = shape.astype(float)
 Image.fromarray(np.dstack([np.clip(col, 0, 255), ndimage.gaussian_filter(alpha, 0.6) * 255]).astype(np.uint8), 'RGBA').save('assets/temple/column.png')
 print('column', NX, NY)
@@ -155,7 +161,14 @@ for cx, fig, fac in ((-7.6, 'god', 1), (7.6, 'man', -1)):
     for c in range(2):
         for k in range(7): text(dg, ((NX / 2 + (cx - 2.4 * fac + c * 0.9 * fac) * PPM), (NY - 6 * PPM) - 17.5 * PPM + k * 1.0 * PPM), SM[rng.integers(len(SM))], fc, 'mt')
 sign = ndimage.gaussian_filter(np.asarray(gimg).astype(float) / 255, 1.0)
-h = 0.04 * wear + 0.01 * fine - 0.12 * sign
+# (9.16.0, owner) raised relief, softly rounded, each figure its own faded paint or none (tools/egypt_relief.py); and the
+# towers built of dressed blocks
+fm0 = np.asarray(gimg) > 127; fm = ndimage.binary_fill_holes(ndimage.binary_closing(fm0, iterations=2)); din = ndimage.distance_transform_edt(fm) / PPM   # filled into solid bodies, the font's lines kept as carved detail
+rise = np.clip(din / 0.1, 0, 1); rise = rise * rise * (3 - 2 * rise); dome = np.clip(din / 0.4, 0, 1) ** 0.5
+reliefF = ndimage.gaussian_filter(0.14 * (0.7 * rise + 0.3 * dome) * fm - 0.05 * ndimage.gaussian_filter((fm0 & fm).astype(float), 0.8) * (din > 0.08), 0.9)
+lab, nl = ndimage.label(fm); pl = np.random.default_rng(12).integers(0, 6, nl + 1); pl[0] = 0; pidxF = pl[lab]
+bhF, btF = ER.blocks(X, Y, PPM, np.random.default_rng(13), course=(0.9, 1.2), length=(1.4, 2.8))
+h = 0.04 * wear + 0.01 * fine + reliefF + bhF
 for cx in (-7.6, 7.6):
     w = BOTW + (TOPW - BOTW) * np.clip((Y - TB) / (TT - TB), 0, 1); ed = w / 2 - np.abs(X - cx)
     h = np.where((tl | tr) & (ed < 0.35) & (Y > TT), h + 0.12 * np.sqrt(np.clip(1 - ((ed - 0.17) / 0.17) ** 2, 0, 1)), h)   # the torus roll on each edge
@@ -180,20 +193,22 @@ seam = 1 - (1 - np.clip(np.minimum(uc, 1 - uc) * (x1c - x0c) / 0.05, 0, 1)) * np
 cj = np.clip(np.abs(Y - np.random.default_rng(4).uniform(-24, -1, len(edges))[np.clip(ci, 0, len(edges) - 1)] - 0.15 * uc) / 0.05, 0, 1)   # one break at most in a column, at its own height
 cj = 1 - (1 - cj) * (np.random.default_rng(6).random(len(edges))[np.clip(ci, 0, len(edges) - 1)] < 0.5)
 cliff = (~pyl) & (~terr) & (Y < 0)
-rockh = 0.12 * noise(2.0, 11, 4) - 0.08 * (1 - seam) - 0.05 * (1 - cj)
+rockh, rockBedC = ER.rock_beds(X, Y, PPM, np.random.default_rng(14), -FW / 2, FW / 2, -FH + 6, 6)   # (9.16.0) the cliff's rock in beds, never ruled stripes
 H = np.where(pyl, h, np.where(terr, 0.05 * wear + 0.02 * fine, rockh))
 dif, n = shade(H, PPM, 1.0)
-dif = np.where(cliff, np.clip(dif + facet * 0.35, 0, 1), dif); ao = np.clip(1 - (ndimage.gaussian_filter(H, 6) - H) * 3, 0.5, 1)
-dressed = np.dstack([178 + 18 * wear, 144 + 15 * wear, 102 + 11 * wear]) * (0.9 + 0.16 * big)[..., None]
-rock = np.dstack([100 + 26 * wear, 95 + 22 * wear, 88 + 20 * wear]) * (0.85 + 0.2 * big)[..., None] * (0.72 + 0.28 * seam * cj)[..., None]
-col = np.where(pyl[..., None] | terr[..., None], dressed, rock) * (1 - 0.3 * sign[..., None])
+ao = np.clip(1 - (ndimage.gaussian_filter(H, 6) - H) * 3, 0.5, 1)
+dressed = np.dstack([152 + 16 * wear, 152 + 16 * wear, 148 + 15 * wear]) * (0.9 + 0.16 * big)[..., None]
+rock = rockBedC * 1.15
+col = np.where(pyl[..., None] | terr[..., None], dressed * btF[..., None], rock)
+col = np.where(pyl[..., None], ER.paint_over(col, fm, pidxF, wear), col)
 col = col * (0.38 + 0.74 * dif)[..., None] * ao[..., None]
 silt = np.clip(-n[..., 1] - 0.3, 0, 1) * 0.55 + terr * np.clip((0.4 - Y) / 0.4, 0, 1) * 0.5
-col = col * (1 - silt[..., None]) + np.array([150, 126, 94]) * silt[..., None] * (0.6 + 0.4 * dif)[..., None]
+col = col * (1 - silt[..., None]) + np.array([128, 124, 114]) * silt[..., None] * (0.6 + 0.4 * dif)[..., None]
 col = np.where(terr[..., None], col * (1 - 0.5 * np.clip(Y / 4, 0, 1))[..., None], col)       # the terrace's broken front in shade
 rvd = door & (X > 1.8 - 0.35)                                            # the gateway's right reveal turned to the light; the way in dark behind
 col = np.where(door[..., None], np.where(rvd[..., None], np.array([44, 41, 36]) * (0.6 + 0.4 * np.clip((Y + 8.5) / 8.5, 0, 1))[..., None],
     np.array([9, 11, 13]) + (10 * np.clip((Y + 8.5) / 8.5, 0, 1) * np.clip(1 - (X + 1.8) / 3.6, 0, 1))[..., None]), col)
+col = ER.water(col, 0.14)
 alpha = (pyl | terr | cliff).astype(float)
 edge = np.clip(np.minimum(np.minimum(X + FW / 2, FW / 2 - X), Y - (-FH + 6)) / 3.0, 0, 1) * np.clip(1 - (noise(2.5, 14, 3) - 0.5) * 0.0, 0, 1)
 alpha = alpha * np.where(pyl | terr, 1.0, edge)
@@ -225,11 +240,12 @@ lam = np.where(square, np.where(X < -0.2, 0.9, 0.62), np.clip(-0.55 * xn + 0.6 *
 stems = np.where((Y > 0.22) & (Y < 1.47), 0.06 * np.cos(np.arcsin(xn) * 6), 0)
 ties = sum(np.exp(-((Y - (1.38 + i * 0.03)) / 0.008) ** 2) for i in range(3))
 wear = noise(0.2, 21, 3)
-stone = np.dstack([176 + 18 * wear, 142 + 15 * wear, 100 + 11 * wear])
+stone = np.dstack([150 + 16 * wear, 150 + 16 * wear, 146 + 15 * wear])
 bronze = np.dstack([92 + 20 * wear, 70 + 14 * wear, 46 + 10 * wear])
 isb = (Y >= 1.62)
 col = np.where(isb[..., None], bronze, stone) * (0.35 + 0.8 * lam * (1 + stems))[..., None] * (1 - 0.3 * ties)[..., None]
 col = np.where((isb & (Y > 1.84))[..., None], col * 0.55, col)                                                         # soot under the lip
-silt = np.clip((0.3 - Y) / 0.3, 0, 1) * 0.4; col = col * (1 - silt[..., None]) + np.array([150, 126, 94]) * silt[..., None]
+silt = np.clip((0.3 - Y) / 0.3, 0, 1) * 0.4; col = col * (1 - silt[..., None]) + np.array([128, 124, 114]) * silt[..., None]
+col = ER.water(col * 0.82, 0.16)
 Image.fromarray(np.dstack([np.clip(col, 0, 255), ndimage.gaussian_filter(shape.astype(float), 0.6) * 255]).astype(np.uint8), 'RGBA').save('assets/temple/brazier.png')
 print('brazier', NX, NY)

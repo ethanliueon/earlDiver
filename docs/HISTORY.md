@@ -2351,3 +2351,21 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   sunk past it.
 - The owner: the temple's art is "not bad, but not on par just yet"; later he may ask for reference images to be followed
   or for generated pictures of his to be cut and baked in.
+
+## 9.16.0 The tunnel as a cutaway; Sunken Sand's stone, carving and light
+- Owner, on the tunnel: "just a rectangle, it's just slanted, the rock around it is just a flat texture, and... the
+  things above the light is just a black shadow". The causes: one strip of constant height drawn sheared; the world's
+  own ground fill (meant as a skin under the floor) filling the screen round it; soot baked heavily over each fire with
+  the dark rock beyond. Now a cutaway of a rock-cut tomb passage (stairs, gallery, doorway, chamber, a roof fall, a well
+  shaft, a lower corridor) whose shape the bake writes to tunnel.json for the game; rock in section round it fading into
+  a dark fill; pockets lit from within. Played through by a test holding the stick: 75 s from door to hall.
+- Owner, on the light: the cool blue-grey of 9.15.5's first try "looks cool... less cozy"; the gold went (it also broke
+  the palette's "no bright gold"). The green was warm light on a blue-green tint: the tint is blue now and the fires'
+  fill near white.
+- Owner, on texture and carving: "flat", "not just an outline", "more faded... a bit of color". Shallow carving with no
+  shade in its recesses, one even stone colour, and figures cut as grooves darkened with dirt. Now raised relief with
+  faded paint (after Seti I's temple at Abydos), blocks, worn arrises, stains, damp, and deeper shading. Tries that
+  failed on the way: Voronoi rock (crazy paving, again), ruled bed partings (wood grain), round plaster scars (leopard
+  spots), raised glyph lines (still outlines: the font draws figures as line art, so they are filled into bodies now).
+- The door, tunnel and gateway ran inside the story's per-step code, so they stopped once the story had no step left;
+  they run in their own templeTick now.

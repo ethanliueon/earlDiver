@@ -39,7 +39,7 @@ import { DAVE_FINDS, DAVE_RATE } from './dave.js';
 import { STATION_COLLAR } from './station_draw.js';
 import { oldStock, overTable, leftOf, nearLure } from './oldone.js';
 import { STORY_IDS, storyOf, storyPlace, giverPlace, PEOPLE, WHO, IDLE, val, setPlacer, SCENES as SCENES_T, PACE } from './story.js'; // (8.2.0) Origins
-import { placer, placesOf, originsTick, originsAfter, nearPerson, gunTap, storyHulls, JUNE_X, wave as originsWave } from './origins.js'; setPlacer(placer);
+import { placer, placesOf, originsTick, templeTick, originsAfter, nearPerson, gunTap, storyHulls, JUNE_X, wave as originsWave } from './origins.js'; setPlacer(placer);
 import { CHESTS } from './chests.js';
 import { giveRolled, wornInst, putOn2, equipScroll, slotKey, bagSlotOf, fixMythSlot, SLOT_HOOK, SLOT_KEYS } from './items.js';
 // (7.6.71) when two skill slots trade scrolls, their running states trade too
@@ -2703,6 +2703,7 @@ function juneLamp() { return false; }
 function storyTick() {
   const N = storyNow(); if (!N) { g.storyMarks = null; g.storyNear = null; g.storyGoal = null;
     { const s0 = profile && profile.story; if (s0 && s0.end != null && !s0.crabGave && g.mode === 'play' && g.world) { const np = ui.storyTalkOpen() ? null : nearPerson(g, s0), q = placer(g.world, '@crab'); g.storyNear = np && np.who === 'crab' ? np : null; g.storyMarks = q ? [{ x: q.x, y: q.y - 1.6, k: '!' }] : null; g.storyGoal = q ? { x: q.x, y: q.y, who: 'crab' } : null; } } /* (8.6.1) the story over, one thing is left: the crab has something for him */
+    if (profile && g.mode === 'play' && g.world) templeTick(g, profile, null, profile.story || { taken: {} }, g.realDt || 1 / 60, ORIG); /* (9.16.0) the door, tunnel and gateway work with the story over */
     return; } const { P, S, m, story } = N, W = g.world;
   if (m.cond && !m.cond(story)) { S.main++; S.mainProg = 0; saveProfile(P); return; } // the other ending's step
   if (m.textFn) m.text = m.textFn(story); if (m.helpFn) m.help = m.helpFn(story);

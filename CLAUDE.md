@@ -534,18 +534,22 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   closed). The third push on Dave's word tears it: every knot flares and goes off as a sliver over 1.5 s, the threads
   snapping back; no level-up shows during it. Open, swimming in fades him through to the temple's water at the west
   wall's face, 1,560 m. The door's code runs before originsTick's step check, so it works on a step not yet taken.
-  **The tunnel** (9.15.3; js/tunnel.js, tools/bake_tunnel.py, assets/temple/tunnel.webp): the ground is one height a
-  metre and holds no roof, so the corridor is laid inside the seamount's rock under the Haul (14 m in from the cliff,
-  110 m long, 5 m high, falling 15 in 100 to the west), where the world's own rock fills the screen round it; the world
-  draws as always and the corridor's picture goes over the rock before he is drawn, sheared so the signs stand upright
-  while the registers follow the slope. Its far wall: dado, two registers of large figures and columns of signs in sunk
-  relief, a few with traces of ochre or blue, the kheker frieze, flaked scars, cracks, fallen blocks. Five air pockets in
-  the roof each hold an old fire in a stone bowl (a live flame of three tongues and its water line, after the dark; two
-  lights in the map, a near pool and a fill set down into the corridor so no light shows through the rock above), the
-  dome sooted over it. While g.tunnel is set he is held between its floor and roof (player.js tunnelHold in place of
-  the ground), the reef's near bank and the deep dangers are off. The open doorway fades him in at its east end; its
-  west end fades him out into the temple's water at 1,560 m, its east end back out at the door; swimming into the west
-  wall there takes him back in. A death, the sub or the boat ends it. **Sunken Sand** (9.15.4;
+  **The tunnel** (9.15.3; 9.16.0, owner: it was "just a rectangle, it's just slanted, the rock around it is just a flat
+  texture... the things above the light is just a black shadow"; "the best work you can try"; js/tunnel.js,
+  tools/bake_tunnel.py, assets/temple/tunnel.webp and tunnel.json): the ground is one height a metre and holds no roof,
+  so the passage is laid inside the seamount's rock under the Haul (from 14 m in from the cliff, 110 m west), and the
+  world draws as always round it; in a room in the rock a dark fill goes down first, so the world's ground never shows.
+  It is a cutaway of a rock-cut tomb passage (the Valley of the Kings' plan): stairs down from the door, a sloping
+  gallery with two air pockets, a doorway, a tall chamber (its pocket, two stands), a stretch where the roof fell and he
+  squeezes under it past the blocks, a well shaft 11 m deep with a lamp in a niche, a lower corridor. The bake writes
+  its shape (floor and roof every 0.25 m, the fires, the stands) to tunnel.json; the game reads it, so the picture and
+  the swimming agree. While g.tunnel is set he is held inside it (player.js tunnelHold in place of the ground), and a
+  step he cannot clear by half a metre (a lintel, the shaft's walls) stops him as a wall. Its walls are plastered and
+  carved, the plaster fallen away in a few ragged scars low down and round the fall; the seamount's rock round it in
+  section as beds (tools/egypt_relief.py rock_beds), fading into the dark. The reef's near bank and the deep dangers are
+  off inside. The open doorway fades him in at its east end; its west end into the hall, its east end back out at the
+  door. A death, the sub or the boat ends it. The door, the tunnel, the hall and the gateway run in their own
+  origins.js templeTick, every frame, story or no story (they had stopped once the story's steps ran out). **Sunken Sand** (9.15.4;
   tools/bake_sunken.py: hall.webp, column.png, facade.webp, facade_pts.json; tunnel.js HALL, drawFacade): the tunnel's
   west end opens into the inner hall, a room of the same kind behind the west wall at 1,560 m (34 m, 12 m high, two
   domes with old fires, the far wall in great sunk relief, two papyrus columns and three Osiris colossi as pillars, the
@@ -556,18 +560,21 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   colossi standing before it (the plan's seated Abu Simbel figures are not modelled; see docs/HISTORY.md). The
   guardian's living light lies in its carving (pinpricks winking, a slow run up the towers, after the dark) and lights
   the stone faintly, so the temple shows in the dark. At the gateway the hand takes him in (main.js, as at the hut's
-  door; a push toward the wall caught divers swimming past). The tunnel chain is built. **It is lit like an ancient
-  temple, never left in the deep's dark** (9.15.5, owner: "all being dark i say no, it should be lit up like a ancient
-  egypt pyramid still"): the tunnel, the hall and the temple's front are warm sandstone (the cliff's basalt and the
-  granite Osiris stay dark stone), drawn without the depth's veil (veiled, the warm firelight on blue-green stone made
-  green), lit by their fires: the tunnel's five pockets and six fire-stands on its floor, the hall's two domes and four
-  stands between its pillars, six stands along the front's terrace (tools/bake_sunken.py brazier.png: a papyrus-stem
-  stand with a bronze bowl; the flame live), each a near pool and a wide fill, and a broad warm light through each
-  place; the guardian's blue stays faint in the front's carving. The temple's fires burn under water: its fires never
-  go out. The Osiris statues stand sunk past their baked sand drift (it showed as pale puffs in the firelight). The
-  doorway below the Haul keeps only the guardian's blue. **Later the owner may ask for his reference images to be
-  followed, or for pictures he makes with a generator to be cut, fitted and baked in** (the temple's art is "not bad,
-  but not on par just yet").
+  door; a push toward the wall caught divers swimming past). The tunnel chain is built. **Its stone and light** (9.16.0, owner: the cool blue-grey "looks cool... less cozy"; the
+  gold of 9.15.5 is gone; "weird shadows above the lights", "this weird rainbow color towards the edges... greenish",
+  "your textures look kind of flat", the carvings "not just an outline on the wall... a bit more faded... a bit of
+  color"): cool pale limestone everywhere (tools/egypt_relief.py STONE), a faint blue water tint baked in (never green:
+  warm light on a green tint made olive), lit by the fires as warm pools whose fill fades to near white, and a faint
+  cold light along the way so the shape never goes black. The figures are raised relief after the painted reliefs of
+  Seti I's temple at Abydos (egypt_relief.py Carver): the font draws many figures as line art, so each is filled into a
+  solid body, rounded at its edge and domed, its own lines kept as fine carved detail, with flat fields of faded paint
+  (red ochre, Egyptian blue, yellow, white, green) lost in patches. The temple is built of dressed blocks (courses, worn
+  joints, a shade to each); the hall is in section with rock round it (hall.json); the pockets and domes are lit from
+  inside with a smudge of soot and a carved rim, never a black hood. The stands, the columns and the front are seen
+  through the same tint (they had stood out new and white). The temple's fires burn under water: its fires never go
+  out. The Osiris statues stand sunk past their baked sand drift. The doorway below the Haul keeps only the guardian's
+  blue. **Later the owner may ask for his reference images to be followed, or for pictures he makes with a generator
+  (wall panels of scenes, the colossi) to be cut, fitted and baked in** ("I'll ask my generator to do that later").
 - **The endings** (8.6.0, owner): every path ends in the cage at 666 m, under the flood Kade's people hang over it.
   *Refuse* at the ambush and Ellis lets him go ("He said to let you go"); Margaret gives the real word; the Old One, in
   its cave, alone and quiet, says the stone is not kept there: it hangs under the old buoy nobody ties to, at the

@@ -1,29 +1,37 @@
 // (9.15.3, owner; docs/PLAN_TUNNEL.md step 8) The tunnel behind the doorway. The world's ground is one height a metre and
-// can hold no roof, so the tunnel is a corridor of its own laid inside the seamount's rock under Dave's Haul (14 m in from
-// the cliff, 110 m long, 5 m high, falling gently to the west), where the world's own rock fills the screen round it: the
-// world draws as always (his body, his lamp, the light map, the dark, the snow), the corridor's picture is laid over the
-// rock before he is drawn (tools/bake_tunnel.py, sheared so the signs stand upright while the registers follow the
-// slope, as in a descending tomb corridor), and while g.tunnel is set he is held between its floor and its roof instead of
-// meeting the ground (player.js). Its five air pockets each hold an old fire that never goes out: a live flame in a stone
-// bowl (drawn after the dark, as all light is), its light in the light map flickering so the shadows move on the walls,
-// and the water's surface a thin live line under it. The ends are fades: east to the doorway, west to the temple.
-export const TUN = { LEN: 110, HT: 5, POCK: [16, 36, 58, 80, 98], PW: 3.4, PH: 1.8, SL: 0.15, PPM: 40, FY: 292 };
+// can hold no roof, so the tunnel is a passage of its own laid inside the seamount's rock under Dave's Haul, starting 14 m
+// in from the cliff, where the world draws as always (his body, his lamp, the light map, the dark, the snow) and the
+// passage's picture is laid over the rock before he is drawn. (9.16.0, owner: "just a rectangle, it's just slanted, the
+// rock around it is just a flat texture... the things above the light is just a black shadow"; "the best work you can
+// try") It is a cutaway of a rock-cut tomb passage (tools/bake_tunnel.py): stairs down from the door, a sloping gallery,
+// a doorway, a tall chamber, a stretch where the roof fell, a well shaft 11 m deep, a lower corridor; the seamount's rock
+// in section round it, fading into a dark fill so the world's ground never shows. Its shape (floor and roof every 0.25 m,
+// the fires, the stands) comes from the bake's assets/temple/tunnel.json, so the picture and the swimming agree; while
+// g.tunnel is set he is held inside it, and a step he cannot clear (the shaft's walls, a lintel) stops him as a wall.
+// Its fires burn in the roof's air pockets, on stands and in a niche of the shaft: a live flame, a warm pool of light
+// that fades to white, in cool stone. The ends are fades: east to the doorway, west to the hall.
+export const TUN = { LEN: 110 };
+let SHAPE = null, HALLPIC = null; if (typeof fetch !== 'undefined') { fetch('assets/temple/tunnel.json').then((r) => r.json()).then((j) => { SHAPE = j; }).catch(() => {}); fetch('assets/temple/hall.json').then((r) => r.json()).then((j) => { HALLPIC = j; }).catch(() => {}); }
 export function tunnelOf(PL) { const D = PL.door, xE = D.x - 2 - 14, yE = D.thr + 3; return { kind: 'tunnel', xE, yE, xW: xE - TUN.LEN }; }
+const prof = (arr, sv) => { const i = Math.max(0, Math.min(arr.length - 1, sv / SHAPE.step)), i0 = Math.floor(i), f = i - i0; return arr[i0] * (1 - f) + arr[Math.min(arr.length - 1, i0 + 1)] * f; };
 // (9.15.4) the inner hall of Sunken Sand, a room of its own in the rock behind the west wall at 1,560 m (as the tunnel is):
 // 34 m long, 12 m high, two domes in its roof with old fires; papyrus columns and the Osiris colossi as pillars stand
 // before its carved far wall (tools/bake_sunken.py hall.webp, column.png; tools/bake_statue_osiris.py)
 export const HALL = { LEN: 34, HT: 12, DOMES: [11, 23], DW: 4.6, DH: 2.2, PPM: 40, FY: 588, COLS: [11.8, 22.2], OSIRIS: [6.5, 17, 27.5] };
 export function hallOf(PL) { const T = PL.temple, xW = T.wall + 4; return { kind: 'hall', xW, xE: xW + HALL.LEN, yF: T.yS }; }
-export const floorY = (T, x) => (T.kind === 'hall' ? T.yF : T.yE + (T.xE - x) * TUN.SL);
+export const floorY = (T, x) => (T.kind === 'hall' ? T.yF : T.yE + (SHAPE ? prof(SHAPE.floor, T.xE - x) : 0));
 const pocketUp = (T, x) => { let up = 0; if (T.kind === 'hall') { for (const dc of HALL.DOMES) { const d = Math.abs(x - (T.xW + dc)) / (HALL.DW / 2); if (d < 1) up = Math.max(up, HALL.DH * Math.sqrt(1 - d * d) ** 0.8); } return up; }
-  for (const pc of TUN.POCK) { const d = Math.abs(x - (T.xE - pc)) / (TUN.PW / 2); if (d < 1) up = Math.max(up, TUN.PH * Math.sqrt(1 - d * d) ** 0.8); } return up; };
-export const roofY = (T, x) => floorY(T, x) - (T.kind === 'hall' ? HALL.HT : TUN.HT) - pocketUp(T, x);
-// (player.js, in place of the ground) held inside the corridor: never through its floor, roof or ends
+  return up; };
+export const roofY = (T, x) => (T.kind === 'hall' ? T.yF - HALL.HT - pocketUp(T, x) : T.yE + (SHAPE ? prof(SHAPE.roof, T.xE - x) : -5));
+// (player.js, in place of the ground) held inside the passage: never through its floor, roof or ends, and a step he
+// cannot clear by half a metre (a lintel, the shaft's walls) stops him where he is, as a wall would
 export function tunnelHold(g, e) {
-  const T = g.tunnel; if (!T) return;
+  const T = g.tunnel; if (!T) return; const rr = 0.42, px = e._tpx;
   if (e.x > T.xE - 0.4) { e.x = T.xE - 0.4; e.vx = Math.min(0, e.vx); } if (e.x < T.xW + 0.4) { e.x = T.xW + 0.4; e.vx = Math.max(0, e.vx); }
-  const f = floorY(T, e.x) - 0.42, r = roofY(T, e.x) + 0.42;
+  if (px != null && px !== e.x && Math.abs(px - e.x) < 2) { const f0 = floorY(T, e.x) - rr, c0 = roofY(T, e.x) + rr; if (e.y > f0 + 0.5 || e.y < c0 - 0.5) { e.x = px; e.vx = 0; } }
+  const f = floorY(T, e.x) - rr, r = roofY(T, e.x) + rr;
   if (e.y > f) { e.y = f; e.vy = Math.min(0, e.vy); } if (e.y < r) { e.y = r; e.vy = Math.max(0, e.vy); }
+  e._tpx = e.x;
 }
 // the fires: where each burns (its bowl's rim), and how it flickers (two beats and a wander, never a steady glow)
 // (9.15.5, owner: "it should be lit up like an ancient Egypt pyramid still") the hall's fires: its two roof domes and four
@@ -32,15 +40,12 @@ export function tunnelHold(g, e) {
 const STANDS = [9.1, 14.4, 19.6, 24.9];
 const FIRES = (T) => (T.kind === 'hall' ? HALL.DOMES.map((dc) => { const x = T.xW + dc; return { x, y: T.yF - HALL.HT - 0.84, wy: T.yF - HALL.HT - 0.45, half: HALL.DW / 2 * 0.86, big: 1.5 }; })
     .concat(STANDS.map((u) => ({ x: T.xW + u, y: T.yF - 1.88, big: 2.0, stand: 1 })))
-  : TUN.POCK.map((pc) => { const x = T.xE - pc; return { x, y: floorY(T, x) - TUN.HT - 0.74, wy: floorY(T, x) - TUN.HT - 0.42, half: TUN.PW / 2 * 0.86, big: 1 }; })
-    .concat(TSTANDS.map((s) => { const x = T.xE - s; return { x, y: floorY(T, x) - 1.88, big: 2.0, stand: 1 }; })));
-// (9.15.5, owner) the tunnel lit as the temple is: a fire-stand on its floor midway between each pair of air pockets
-const TSTANDS = [6, 26, 47, 69, 89, 104];
+  : (SHAPE ? SHAPE.fires : []).map((q) => ({ x: T.xE - q.s, y: T.yE + q.y, wy: q.wy != null ? T.yE + q.wy : null, half: q.half, big: q.big, stand: q.stand })));
 // the temple's front: six fire-stands along its terrace, by the gateway, between the colossi and at the ends (1.3 times the hall's)
 const FFIRES = (T) => [-14.2, -7.9, -2.6, 2.6, 7.9, 14.2].map((dx) => ({ x: T.xg + dx, y: T.yS - 1.88 * 1.3, big: 2.4, stand: 1.3 }));
 // a fire's light in the map: a strong near pool and a wide fill (a light falls off linearly there)
 function fireLight(LL, F, S, Sy, ppm, t, i) { const fl = flick(t, i), lx = S(F.x + 0.04 * Math.sin(t * 5.1 + i)), ly = Sy(F.y - 0.3 + 0.03 * Math.sin(t * 7.7 + i));
-  LL.push({ x: lx, y: ly, r: 4.5 * F.big * ppm * (0.94 + 0.06 * fl), col: [236, 166, 112], a: Math.min(1, 1.05 * fl) }, { x: lx, y: ly + (F.stand ? 0.6 : 2.6) * F.big * ppm, r: 9 * F.big * ppm, col: [214, 150, 108], a: 0.5 * fl }); }
+  LL.push({ x: lx, y: ly, r: 4.2 * F.big * ppm * (0.94 + 0.06 * fl), col: [236, 168, 116], a: Math.min(1, 1.05 * fl) }, { x: lx, y: ly + (F.stand ? 0.6 : 1.6) * F.big * ppm, r: 8 * F.big * ppm, col: [228, 218, 206], a: 0.42 * fl }); }   // (9.16.0, owner) the near pool warm, the fill nearly white: warm fades to plain, never through green
 // a flame: three tongues from the bowl, tapering to points, each with its own height and lean; a hot core at the root
 function drawFlame(ctx, X, Y, B, t, i, ppm, fl) {
   for (let n = 0; n < 3; n++) { const ph = t * (9 + n * 2.3) + i * 3 + n * 1.7, hgt = B * ppm * (0.34 + 0.12 * Math.sin(ph) + 0.06 * Math.sin(ph * 2.7)) * (n === 1 ? 1.25 : 0.85) * fl,
@@ -53,18 +58,20 @@ function drawFlame(ctx, X, Y, B, t, i, ppm, fl) {
 const flick = (t, i) => 0.78 + 0.12 * Math.sin(t * 11.3 + i * 2.1) + 0.1 * Math.sin(t * 6.7 + i) * Math.sin(t * 2.3 + i * 4);
 const PICS = {}; const pic = (k) => PICS[k] || (PICS[k] = Object.assign(new Image(), { src: `assets/temple/${k}` }));
 export function drawTunnel(R, ctx, g, S, Sy, ppm, t, veiled) {
-  const T = g.tunnel; if (!T) return; const hall = T.kind === 'hall', im = pic(hall ? 'hall.webp' : 'tunnel.webp'); if (!im.complete || !im.naturalWidth) return;
-  const k = ppm / (hall ? HALL.PPM : TUN.PPM), ox = S(T.xW), oy = hall ? Sy(T.yF) - HALL.FY * k : Sy(T.yE + TUN.LEN * TUN.SL) - TUN.FY * k;
-  const sx0 = Math.max(0, Math.floor(-ox / k) - 40), sx1 = Math.min(im.width, Math.ceil((R.W - ox) / k) + 40); if (sx1 <= sx0) return;
-  const src = im; /* (9.15.5, owner: "lit up like an ancient Egypt pyramid") the temple and its tunnel are seen lit, never through the deep's veil; */ /* the corridor's water is close and enclosed: the stone is a metre or two off, never hazed as the open deep is (veiled at its full depth it was dark before any light fell on it) */
-  ctx.save(); ctx.transform(k, hall ? 0 : -TUN.SL * k, 0, k, ox, oy); ctx.drawImage(src, sx0, 0, sx1 - sx0, im.height, sx0, 0, sx1 - sx0, im.height); ctx.restore();
-  if (hall) drawHallPieces(R, ctx, T, S, Sy, ppm, t, veiled);
-  else for (const s0 of TSTANDS) { const x = T.xE - s0; drawStands(R, ctx, [x], floorY(T, x), 1, S, Sy, ppm); }
-  // the fires' light: warm, low, flickering and wandering a little, so the carving's shadows move
+  const T = g.tunnel; if (!T) return; const hall = T.kind === 'hall', im = pic(hall ? 'hall.webp' : 'tunnel.webp');
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(9,11,14)'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore();   // (9.16.0) the world's ground never shows round a room in the rock
+  if (!im.complete || !im.naturalWidth || (!hall && !SHAPE)) return;
+  if (hall) { if (!HALLPIC) return; const k = ppm / HALLPIC.ppm, ox = S(T.xW + HALLPIC.u0), oy = Sy(T.yF + HALLPIC.v0); ctx.drawImage(im, ox, oy, im.width * k, im.height * k); drawHallPieces(R, ctx, T, S, Sy, ppm, t, veiled); }   // (9.16.0) the hall in section with its rock round it (tools/bake_sunken.py)
+  else { const P = SHAPE.pic, k = ppm / P.ppm, ox = S(T.xE - P.s1), oy = Sy(T.yE + P.y0);
+    const sx0 = Math.max(0, Math.floor(-ox / k) - 8), sx1 = Math.min(im.width, Math.ceil((R.W - ox) / k) + 8), sy0 = Math.max(0, Math.floor(-oy / k) - 8), sy1 = Math.min(im.height, Math.ceil((R.H - oy) / k) + 8);
+    if (sx1 > sx0 && sy1 > sy0) ctx.drawImage(im, sx0, sy0, sx1 - sx0, sy1 - sy0, ox + sx0 * k, oy + sy0 * k, (sx1 - sx0) * k, (sy1 - sy0) * k);
+    for (const st of SHAPE.stands) { const x = T.xE - st; drawStands(R, ctx, [x], floorY(T, x), 1, S, Sy, ppm); } }
+  // the fires' light: a warm pool near each, flickering and wandering a little so the carving's shadows move; and a faint
+  // cold light along the way so the passage's shape is never lost between them (9.16.0, owner: cool, never cosy)
   const LL = R.origLights || (R.origLights = []);
   const FS = FIRES(T); for (let i = 0; i < FS.length; i++) { const F = FS[i]; if (Math.abs(S(F.x) - R.W / 2) > R.W) continue; fireLight(LL, F, S, Sy, ppm, t, i); }
-  if (hall) for (const u of [8, 17, 26]) LL.push({ x: S(T.xW + u), y: Sy(T.yF - 5), r: 13 * ppm, col: [222, 160, 112], a: 0.42 });
-  else for (let s0 = 5; s0 < TUN.LEN; s0 += 10) { const x = T.xE - s0; if (Math.abs(S(x) - R.W / 2) < R.W) LL.push({ x: S(x), y: Sy(floorY(T, x) - 2.5), r: 9 * ppm, col: [222, 160, 112], a: 0.36 }); }   // (9.15.5) the hall's warm air: lit as a temple is, never the deep's dark
+  if (hall) for (const u of [6, 17, 28]) LL.push({ x: S(T.xW + u), y: Sy(T.yF - 5), r: 11 * ppm, col: [156, 164, 184], a: 0.34 });
+  else for (let s0 = 4; s0 < TUN.LEN; s0 += 8) { const x = T.xE - s0; if (Math.abs(S(x) - R.W / 2) < R.W) LL.push({ x: S(x), y: Sy((floorY(T, x) + roofY(T, x)) / 2), r: 8 * ppm, col: [156, 164, 184], a: 0.32 }); }
 }
 // after the dark (render.js, additive): each flame, and the water's surface in its pocket catching the light
 export function drawTunnelLiving(ctx, g, S, Sy, ppm, t) {
@@ -105,8 +112,8 @@ export function drawFacade(R, ctx, g, S, Sy, ppm, veiled, T) {
   // stays in the carving as a faint second light
   const LL = R.origLights || (R.origLights = []);
   FFIRES(T).forEach((F, i) => fireLight(LL, F, S, Sy, ppm, t, i + 7));
-  for (const [dx, dy, r, a] of [[-7.6, -7, 16, 0.5], [7.6, -7, 16, 0.5], [0, -9, 12, 0.4], [-7.6, -16, 11, 0.36], [7.6, -16, 11, 0.36]]) LL.push({ x: S(T.xg + dx), y: Sy(T.yS + dy), r: r * ppm, col: [222, 160, 112], a });
-  for (const [dx, dy, r] of [[-7.0, -8, 11], [7.0, -8, 11]]) LL.push({ x: S(T.xg + dx), y: Sy(T.yS + dy), r: r * ppm, col: [120, 176, 255], a: 0.12 + 0.03 * Math.sin(t * 0.7 + dx) });
+  for (const [dx, dy, r, a] of [[-7.6, -8, 15, 0.34], [7.6, -8, 15, 0.34], [0, -14, 12, 0.28]]) LL.push({ x: S(T.xg + dx), y: Sy(T.yS + dy), r: r * ppm, col: [156, 164, 184], a });   // (9.16.0, owner: cool, never cosy) a cold fill on the front; only the fires are warm
+  for (const [dx, dy, r] of [[-7.0, -8, 11], [7.0, -8, 11]]) LL.push({ x: S(T.xg + dx), y: Sy(T.yS + dy), r: r * ppm, col: [120, 176, 255], a: 0.2 + 0.04 * Math.sin(t * 0.7 + dx) });
 }
 // the fire-stands, each bedded in the silt (scale 1 is 1.95 m)
 function drawStands(R, ctx, xs, yF, sc, S, Sy, ppm) { const im = pic('brazier.png'); if (!im.complete || !im.naturalWidth) return;

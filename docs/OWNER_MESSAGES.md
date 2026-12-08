@@ -4492,3 +4492,11 @@ I don't know if we should keep the blue-gray lighting. I think it looks cool. It
 
 **(after the light comparison was offered)**  
 I say we keep the same treatment for the tunnel, to be honest. The only thing I'd like to point out is the fact that with that, you could see that there's some weird shadows above the lights, and it kind of fades off into like this weird rainbow color towards the edges, or like greenish, that's probably not really good. Also, your textures look kind of flat, like they just don't seem to have any depth to them. And same thing with the designs on the walls, like you can see, like obviously ancient Egyptian like images aren't really super complex, but like they're not just an outline on the wall, and they're a bit too strong. Like I feel like they should be a bit more faded and possibly have a bit of color. You could look at reference images.
+
+**(after the four fixes and the tunnel's two shapes were offered)**  
+Sure, I'll ask my generator to do that later, but I want to see the best work you can try.
+
+**(during 9.16.0; seven reference pictures of ancient Egyptian murals: Tutankhamun's burial chamber walls on their yellow
+ground with dark spots, Anubis and the king, the funeral procession, the Opening of the Mouth; a king's profile; the
+tomb of Nakht's painted farm scenes; a winged goddess)**  
+take a look at these reference images for ancient egyptian murals
