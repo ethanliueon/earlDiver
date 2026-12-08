@@ -4523,3 +4523,6 @@ docs/v9_record/mural_back)**
 
 **(interrupting the placing of the murals in the game)**  
 the way everyone should actually do it. I just wanted to look at if it's good, and also the wall fragments you added doesn't look realistic enough.
+
+**(on walls 09 and 10)**  
+The image obviously doesn't look real, but also like the two images I made myself, they look kind of generated. So maybe we should just not include those two. Maybe like I don't know. Maybe we should try harder on those. The 9 and 10 are just examples, just proof of concept.
