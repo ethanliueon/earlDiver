@@ -4500,3 +4500,6 @@ Sure, I'll ask my generator to do that later, but I want to see the best work yo
 ground with dark spots, Anubis and the king, the funeral procession, the Opening of the Mouth; a king's profile; the
 tomb of Nakht's painted farm scenes; a winged goddess)**  
 take a look at these reference images for ancient egyptian murals
+
+**(after 9.16.0 and the three mural options)**  
+sure, my generator is a go. but i think u need to first make mockup pngs for it to improve from, not just make it randomly generate it. thoguhts?
