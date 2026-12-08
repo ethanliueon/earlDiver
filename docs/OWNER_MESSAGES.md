@@ -4509,3 +4509,7 @@ I use chat gpt. I'd say we need a design brief just a pdf with my reference imag
 
 **(after the design-brief answer)**  
 I'll just go with a ready-to-use pack with ChatGPT.
+
+**(five pictures back from ChatGPT: the procession wall and the sun-boat wall at full size, and three wide sheets each
+holding all the walls at once; kept in docs/v9_record/mural_back)**  
+how are these, is this everything?
