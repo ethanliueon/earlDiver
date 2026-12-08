@@ -198,16 +198,25 @@ function mythFace(mask) {
     if (al[i]) { const d = din[i], h = Math.sin(Math.min(1, d / CAP) * Math.PI / 2); kind[i] = 1; H[i] = h + (pit[i] - 0.5) * 0.04;
       if (d > G0 && d < G1 && din[i] > 0) { const m = Math.sin((d - G0) / (G1 - G0) * Math.PI); H[i] -= 0.22 * m; if (m > 0.35) kind[i] = 2; } }
     else if (!out[i]) { kind[i] = 3; H[i] = 0.1; } }
+  // (9.17.6, owner: "mythic should have a bit of color") the emblem's inked parts: each body pixel's enamel (0 silver,
+  // 1 sea blue, 2 starlight, 3 red, 4 lamp), read from the ink pass by the nearest marker colour; an enamelled part keeps
+  // a fine silver rim at the emblem's edge and carries no groove
+  const inkOf = new Uint8Array(N * N);
+  if (mask.ink) { const Q = mask.ink.getContext('2d').getImageData(0, 0, N, N).data, MK = [[255, 255, 255], [0, 0, 255], [0, 255, 255], [255, 0, 0], [255, 255, 0]];
+    for (let i = 0; i < N * N; i++) { if (!al[i] || Q[i * 4 + 3] < 40) continue; let b = 0, bd = 1e9; for (let m = 0; m < 5; m++) { const dd = (Q[i * 4] - MK[m][0]) ** 2 + (Q[i * 4 + 1] - MK[m][1]) ** 2 + (Q[i * 4 + 2] - MK[m][2]) ** 2; if (dd < bd) { bd = dd; b = m; } } inkOf[i] = b; }
+    for (let i = 0; i < N * N; i++) if (inkOf[i] && kind[i] === 2) { kind[i] = 1; H[i] = Math.sin(Math.min(1, din[i] / CAP) * Math.PI / 2); } }
   { const B = new Float32Array(H); for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { const i = y * N + x; if (kind[i]) H[i] = (B[i] * 4 + B[i - 1] + B[i + 1] + B[i - N] + B[i + N]) / 8; } }
   const dout = cham(false), din2 = () => 0, eyeLit = (i) => Math.min(0.55, dout[i] / (6 * u) * 0.55); // an enamelled eye is a glassy bowl: dark at its rim, lit toward its middle
   const c = document.createElement('canvas'); c.width = c.height = N; const t = c.getContext('2d'), I = t.createImageData(N, N), D = I.data;
   const L = [-0.55, -0.62, 0.56], Ln = Math.hypot(...L), lx = L[0] / Ln, ly = L[1] / Ln, lz = L[2] / Ln, hz = 2.6 * u;
   const ramp = (k, stops) => { k = Math.max(0, Math.min(1, k)) * (stops.length - 1); const a = Math.floor(k), f = k - a, p = stops[a], q = stops[Math.min(stops.length - 1, a + 1)]; return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f]; };
+  const INKR = [null, [[10, 24, 54], [24, 64, 124], [56, 118, 184], [150, 200, 238]], [[34, 66, 116], [92, 144, 212], [170, 208, 250], [236, 246, 255]], [[34, 4, 6], [92, 14, 16], [150, 34, 30], [214, 100, 84]], [[74, 64, 46], [164, 146, 108], [226, 214, 176], [255, 249, 230]]];
   const METAL = [[56, 55, 54], [126, 126, 122], [188, 188, 182], [226, 226, 218], [250, 250, 244]], ENAMEL = [[14, 28, 66], [38, 74, 150], [92, 140, 214], [190, 218, 255]];
   for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { const i = y * N + x, k = kind[i]; if (!k) continue;
     const gx = (H[i + 1] - H[i - 1]) / 2, gy = (H[i + N] - H[i - N]) / 2, nx = -gx * hz, ny = -gy * hz, nl = Math.hypot(nx, ny, 1), dot = (nx * lx + ny * ly + lz) / nl;
     const rz = 2 * dot / nl - lz, spec = Math.pow(Math.max(0, rz), 14); let col;
-    if (k === 1) { col = ramp(0.08 + dot * 0.74 + (pit[i] - 0.5) * 0.08 - (din[i] < 1.5 * u ? 0.12 : 0), METAL); col = col.map((v) => v + spec * 42); }
+    if (k === 1 && inkOf[i] && din[i] >= 1.1 * u) { col = ramp(0.12 + dot * 0.72 + (pit[i] - 0.5) * 0.04, INKR[inkOf[i]]); col = col.map((v) => v + spec * 70); }
+    else if (k === 1) { col = ramp(0.08 + dot * 0.74 + (pit[i] - 0.5) * 0.08 - (din[i] < 1.5 * u ? 0.12 : 0), METAL); col = col.map((v) => v + spec * 42); }
     else if (k === 2) { col = ramp(0.35 + (dot - 0.55) * 0.9, ENAMEL); col = col.map((v) => v + spec * 90); }
     else { const ex = x - N / 2, ey = y - N / 2; void ex; void ey; col = ramp(0.22 + Math.max(0, 0.5 - din2(i)) * 0 + (pit[i] - 0.5) * 0.08 + eyeLit(i), ENAMEL); }
     D[i * 4] = Math.min(255, col[0]); D[i * 4 + 1] = Math.min(255, col[1]); D[i * 4 + 2] = Math.min(255, col[2]); D[i * 4 + 3] = 255; }

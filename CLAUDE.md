@@ -227,8 +227,16 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   better and better... slightly more ornamental"; coin_art.js mythFace, paintHeartFace): a domed old-silver relief lit as
   a height field, blue enamel in a groove inside every edge and in its enclosed eyes (glassy, lit toward the middle),
   pinpricks of starlight at its tips, a faint engraved rosette on the coin face behind it; no heart on the coin (the
-  Heart's seal stays on the scroll). Only eight families have a Heart (Sprint, Vigor, Dash, Flare, Echo, Dauntless, Mend,
-  Tidewarden) and Bloodmoon (test); a sheet of every family's mythical shows fallbacks the game never draws. A flat blue
+  Heart's seal stays on the scroll). **A Heart has colour** (9.17.6, owner: "mythic should have a bit of color, not just
+  one single color"): its parts are inked in the emblem's own painter (scrolls.js ink, an ink pass beside the mask) and
+  laid as enamel in silver: Maelstrom a blue whirlpool round a large pair of fins, Leviathan silver teeth over a dark red
+  maw, Riven the spear on a blue crack, Pharos a red tower with silver bands, pale beams, a blue sea, Whalesong silver
+  with its blue eye (the owner's favourite, kept), Hadal the blue triangle with a pale crack and pale arrows, Lifeblood
+  red stitches and drops, Warden the blue wave over a great red sun with silver foam and spray, Bloodmoon a red moon
+  dripping into a blue sea. **Tiers per family** (abilities.js ABILITY_DEFS): rare to mythical Sprint, Vigor, Dash,
+  Flare, Echo, Dauntless, Mend; legendary and mythical Tidewarden; mythical only Bloodmoon (test); legendary only
+  Ironskin, Calm; rare only Ironhull; exotic only Nacre; the rest rare to legendary. A sheet of every family at every
+  tier shows fallbacks the game never draws. A flat blue
   enamel fill outlined in white read as a sticker (tried and dropped). **Danger is the deep red** (#c8222b, 9.17.3, owner): the
   pressure note, low air, Heavy, and every danger banner; never orange. **Nothing in all capitals** (9.8.0, owner): every word in mixed case in Alegreya SC, so its
   real capitals stand taller; the world's own painted signs and stencils (a hull's name, Dave's sign, a printed form)

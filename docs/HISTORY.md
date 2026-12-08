@@ -2419,3 +2419,14 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   darker warm silver sank into the coin face and was lifted back.
 - The owner noted that not every family has a mythical: only eight Hearts (and Bloodmoon, test). The earlier sheet drew
   every family's mythical, the other sixteen being fallbacks the game never shows.
+
+## 9.17.6 (owner: the Hearts are "just the same single color"; the Warden's wave "just white"; Maelstrom "hard to tell")
+- The Heart's emblems are inked: emblemTier draws each part in a marker colour in an ink pass (scrolls.js INK, ink, C),
+  fitted as the mask is and kept on it (mask.ink); mythFace lays each inked part as enamel (sea blue, starlight, red,
+  pale lamp light) with a fine silver rim at the edge, silver parts staying the domed relief with the blue groove.
+- Maelstrom redrawn: a pair of fins, large, in the eye of a blue whirlpool (the small flying fish could not be read).
+  Warden: the wave blue over a great red sun, silver foam and spray (after the legendary's red and blue). Hadal's
+  triangle blue as the legendary's. Leviathan's jaw over a dark red maw (first too large, read as red lips; then too
+  small; then a mid-line // comment hid the reset to silver, so the teeth came out red: /* */ only).
+- The real tiers checked: only Bloodmoon is mythical alone; Tidewarden is legendary and mythical; Ironskin and Calm
+  are legendary only; Ironhull rare only; Nacre exotic only.

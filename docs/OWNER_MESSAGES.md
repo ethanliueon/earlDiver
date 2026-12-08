@@ -4564,3 +4564,7 @@ And you're making all these mythical skills and whatever. I'm looking at it, it 
 
 **(after the real Hearts only)**  
 Yes, but you can probably tell how now the mythical variants look not as good as their legendary variant thing. It needs to look better and better. It has to have a slightly more detailed, slightly more ornamental design.
+
+
+**(after 9.17.5, the silver Hearts)**  
+Okay, so the mythical radar skill looks really good so far. The mythical sprint is kind of hard to tell what it is. The mythical blood moon is, well, it's fine, I guess. Also, important to realize some skills only have legendary or mythical variants. Some skills I think only even have mythical variants. I'm not completely sure there, so make sure you know the nuance there. If you look at the mythical dauntless skill, why does the mythical triangle not have that blue color? A lot of these are just the same single color. The mythical wave is just a wave. Like that looks very weird. It's just white, kind of. I know it's supposed to be starlight, but at least the icon should not be white. The legendary wave-looking icon looks great, blue and red. Maybe we should make that for the mythic as well. Just more. Again, mythic should have a bit of color, not just one single color.

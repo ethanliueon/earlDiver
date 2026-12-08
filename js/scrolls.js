@@ -203,7 +203,12 @@ export function legendMotes(ctx, cx, cy, w, h, t, seed = 1) { // (9.8.0) in the 
 // Exotic: the motif with a second element and inner detail, in a painted ring. Legendary: a small composition in an
 // ornamented medallion (a rope border, flourishes), the motif engraved in fine detail.
 function emblemTier(x, fam, tier) {
-  const W = '#ffffff', K = '#000000', exo = tier === 'exotic';
+  let W = '#ffffff'; const K = '#000000', exo = tier === 'exotic';
+  // (9.17.6, owner: "mythic should have a bit of color, not just one single color") a Heart's parts are inked: in the
+  // ink pass each part is drawn in a marker colour, read back by the coin as enamel (sea blue, starlight, red, lamp) set
+  // in silver; in the mask pass everything stays white, so the shape and the scroll are as before
+  const ink = (c) => { W = INK ? c : '#ffffff'; };
+  const C = (p, w, c) => { const o = W; ink(c); S(p, w); W = o; };
   const F = (p) => { x.fillStyle = W; x.fill(p); };
   const D = (p, w = 1.4) => { x.lineWidth = w; x.strokeStyle = K; x.stroke(p); };
   const S = (p, w = 2) => { x.lineWidth = w; x.strokeStyle = W; x.stroke(p); };
@@ -346,8 +351,8 @@ function emblemTier(x, fam, tier) {
     for (let i = 0; i < 7; i++) { const a = Math.PI * (1.12 + i * 0.11), rb = P(); rb.moveTo(0, 14); rb.lineTo(Math.cos(a) * 19, 14 + Math.sin(a) * 26); D(rb, 0.9); }
     const hg = P(); hg.moveTo(-5, 14); hg.lineTo(5, 14); hg.lineTo(4, 18); hg.lineTo(-4, 18); hg.closePath(); F(hg);
     const pe = P(); pe.arc(0, 3, 5.2, 0, TAU); x.fillStyle = K; x.fill(pe); const pw = P(); pw.arc(0, 3, 4, 0, TAU); F(pw); const ph = P(); ph.arc(-1.3, 1.6, 1.1, 0, TAU); x.fillStyle = K; x.fill(ph); done2(); return; }
-  if (fam === 'bloodmoon') { medallion(); heartMark(); const mo = P(); mo.arc(0, -6, 13, 0, TAU); F(mo); for (const [cx, cy, r] of [[-4, -10, 3], [5, -4, 2.2], [-2, 0, 1.6], [6, -12, 1.4]]) { const cr = P(); cr.arc(cx, cy, r, 0, TAU); D(cr, 0.9); }
-    const wv = P(); wv.moveTo(-22, 14); wv.bezierCurveTo(-14, 8, -8, 18, 0, 12); wv.bezierCurveTo(8, 6, 14, 16, 22, 12); wv.lineTo(22, 18); wv.lineTo(-22, 18); wv.closePath(); F(wv); for (const dx of [-5, 3]) { const dr = P(); dr.moveTo(dx, 7); dr.bezierCurveTo(dx - 1.4, 9, dx - 1.4, 11, dx, 11.5); dr.bezierCurveTo(dx + 1.4, 11, dx + 1.4, 9, dx, 7); F(dr); } done2(); return; }
+  if (fam === 'bloodmoon') { medallion(); heartMark(); ink(INKC.red); const mo = P(); mo.arc(0, -6, 13, 0, TAU); F(mo); ink(INKC.sea); for (const [cx, cy, r] of [[-4, -10, 3], [5, -4, 2.2], [-2, 0, 1.6], [6, -12, 1.4]]) { const cr = P(); cr.arc(cx, cy, r, 0, TAU); D(cr, 0.9); }
+    const wv = P(); wv.moveTo(-22, 14); wv.bezierCurveTo(-14, 8, -8, 18, 0, 12); wv.bezierCurveTo(8, 6, 14, 16, 22, 12); wv.lineTo(22, 18); wv.lineTo(-22, 18); wv.closePath(); F(wv); ink(INKC.red); for (const dx of [-5, 3]) { const dr = P(); dr.moveTo(dx, 7); dr.bezierCurveTo(dx - 1.4, 9, dx - 1.4, 11, dx, 11.5); dr.bezierCurveTo(dx + 1.4, 11, dx + 1.4, 9, dx, 7); F(dr); } ink('#ffffff'); done2(); return; }
   if (fam === 'shoal') {
     if (tier === 'rare') { minnow(-6, -8, 16, 0.2); minnow(6, 0, 18, -0.1); minnow(-4, 10, 14, 0.15); }
     else if (exo) { ring(); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; minnow(Math.cos(a) * 11, Math.sin(a) * 11, 19, a + Math.PI / 2); } }
@@ -378,37 +383,47 @@ function emblemTier(x, fam, tier) {
   // heart at its foot (every mythical is a Heart)
   if (tier === 'mythical') {
     medallion(); heartMark();
-    if (fam === 'sprint') { // the fins at the eye of a whirlpool, the water spiralling in
-      for (let k = 0; k < 3; k++) { const sp = P(); for (let a = 0; a < TAU * 1.1; a += 0.12) { const rr = 22 - a * 2.6 - k * 0.6, ph = a + k * TAU / 3, px = Math.cos(ph) * rr, py = Math.sin(ph) * rr * 0.8; a ? sp.lineTo(px, py) : sp.moveTo(px, py); } S(sp, 2.6 - k * 0.5); }
-      x.save(); x.scale(0.55, 0.55); fish(1, 2); x.restore(); }
+    if (fam === 'sprint') { // (9.17.6, owner: "hard to tell what it is") the pair of fins, large, in the eye of a blue whirlpool
+      ink(INKC.sea); for (let k = 0; k < 3; k++) { const sp = P(); for (let a = 0; a < TAU * 0.62; a += 0.1) { const rr = 23.5 - a * 2.4, ph = a + k * TAU / 3, px = Math.cos(ph) * rr, py = Math.sin(ph) * rr * 0.86; a ? sp.lineTo(px, py) : sp.moveTo(px, py); } S(sp, 3.2); }
+      for (const [ty, a] of [[-5.5, -0.42], [5.5, 0.36]]) { x.save(); x.translate(11, ty * 1.15); x.rotate(a); x.scale(0.4, 0.4);
+        ink(INKC.star); F(new Path2D('M-14 -8C-30 -11 -48 -17 -62 -20C-65 -8 -65 8 -62 20C-48 17 -30 11 -14 8Z'));
+        ink('#ffffff'); F(new Path2D('M-16 -10C-8 -14 6 -13 12 -8C16 -4 16 4 12 8C6 13 -8 14 -16 10Z'));
+        const op = P(); op.ellipse(4, 0, 6, 5.5, 0, 0, TAU); x.fillStyle = K; x.fill(op); for (const k of [-1, 1]) { const rb = P(); rb.moveTo(-18, k * 4); rb.lineTo(-58, k * 11); D(rb, 3); } x.restore(); }
+      ink('#ffffff'); }
     else if (fam === 'flare') { // the lighthouse on a storm-wave rock, three beams, its lantern burning
-      for (const a of [-2.6, -0.55, 1.4]) { const bm = P(); bm.moveTo(0, -13); bm.lineTo(Math.cos(a - 0.2) * 30, -13 + Math.sin(a - 0.2) * 30); bm.lineTo(Math.cos(a + 0.2) * 30, -13 + Math.sin(a + 0.2) * 30); bm.closePath(); x.globalAlpha = 0.85; F(bm); x.globalAlpha = 1; }
-      const tw = P(); tw.moveTo(-5, 10); tw.lineTo(-3, -9); tw.lineTo(3, -9); tw.lineTo(5, 10); tw.closePath(); F(tw); for (const yy of [-3, 3]) { const st = P(); st.moveTo(-4.3, yy); st.lineTo(4.3, yy + 0.4); D(st, 1.8); }
-      const lr = P(); lr.arc(0, -13, 4.6, 0, TAU); F(lr); const fl = P(); fl.moveTo(0, -10.5); fl.bezierCurveTo(-3, -12.5, -1, -15, 0, -17); fl.bezierCurveTo(1, -15, 3, -12.5, 0, -10.5); x.fillStyle = K; x.fill(fl);
-      const wv = P(); wv.moveTo(-24, 19); wv.bezierCurveTo(-18, 8, -9, 10, -5, 12); wv.lineTo(5, 12); wv.bezierCurveTo(12, 6, 20, 8, 22, 14); wv.bezierCurveTo(17, 12, 15, 16, 19, 19); wv.closePath(); F(wv); }
+      ink(INKC.lamp); for (const a of [-2.6, -0.55, 1.4]) { const bm = P(); bm.moveTo(0, -13); bm.lineTo(Math.cos(a - 0.2) * 30, -13 + Math.sin(a - 0.2) * 30); bm.lineTo(Math.cos(a + 0.2) * 30, -13 + Math.sin(a + 0.2) * 30); bm.closePath(); x.globalAlpha = 0.85; F(bm); x.globalAlpha = 1; }
+      ink(INKC.red); const tw = P(); tw.moveTo(-5, 10); tw.lineTo(-3, -9); tw.lineTo(3, -9); tw.lineTo(5, 10); tw.closePath(); F(tw); for (const yy of [-3, 3]) { const st = P(); st.moveTo(-4.3, yy); st.lineTo(4.3, yy + 0.4); C(st, 2.2, '#ffffff'); }
+      ink('#ffffff'); const lr = P(); lr.arc(0, -13, 4.6, 0, TAU); F(lr); const fl = P(); fl.moveTo(0, -10.5); fl.bezierCurveTo(-3, -12.5, -1, -15, 0, -17); fl.bezierCurveTo(1, -15, 3, -12.5, 0, -10.5); x.fillStyle = K; x.fill(fl);
+      ink(INKC.sea); const wv = P(); wv.moveTo(-24, 19); wv.bezierCurveTo(-18, 8, -9, 10, -5, 12); wv.lineTo(5, 12); wv.bezierCurveTo(12, 6, 20, 8, 22, 14); wv.bezierCurveTo(17, 12, 15, 16, 19, 19); wv.closePath(); F(wv); ink('#ffffff'); }
     else if (fam === 'echo') { // a whale curled round a sonar ring, its call going out
       for (const rr of [8, 13]) { const r1 = P(); r1.arc(0, 0, rr, 0, TAU); S(r1, 1.3); }
       const wh = P(); wh.moveTo(-20, 6); wh.bezierCurveTo(-22, -10, -8, -21, 6, -20); wh.bezierCurveTo(16, -19, 22, -10, 19, -2); wh.bezierCurveTo(15, -11, 6, -15, -2, -14); wh.bezierCurveTo(-12, -12, -16, -2, -14, 6); wh.closePath(); F(wh);
       const tl = P(); tl.moveTo(-17, 4); tl.lineTo(-23, 12); tl.lineTo(-17, 10); tl.lineTo(-12, 15); tl.closePath(); F(tl); const ey = P(); ey.arc(12, -14, 1.3, 0, TAU); x.fillStyle = K; x.fill(ey);
       for (const [a0, rr] of [[0.2, 18], [0.1, 21.5]]) { const cw = P(); cw.arc(0, 0, rr, a0, a0 + 1.1); S(cw, 1.6); } }
-    else if (fam === 'vigor') { // the net torn open by a jaw of hooked teeth
+    else if (fam === 'vigor') { // the net torn open by a jaw of hooked teeth; (9.17.6) over a dark red maw
+      ink(INKC.red); { const mw = P(); mw.moveTo(-17, 0); mw.quadraticCurveTo(0, -22, 17, 0); mw.quadraticCurveTo(0, 22, -17, 0); F(mw); } /* filling the mouth to the jaws, the teeth over it */ ink('#ffffff');
       for (const sd of [-1, 1]) { const jw = P(); jw.moveTo(-20, sd * 3); jw.quadraticCurveTo(0, sd * 22, 20, sd * 3); jw.lineTo(16, sd * 6); jw.quadraticCurveTo(0, sd * 15, -16, sd * 6); jw.closePath(); F(jw);
         for (let i = 0; i < 6; i++) { const tx = -12 + i * 4.8, ty = sd * (8 + Math.sin((i + 0.5) / 6 * Math.PI) * 4.5), th = P(); th.moveTo(tx - 1.8, ty); th.quadraticCurveTo(tx + 0.5, ty - sd * 5, tx + 2.2, ty - sd * 6.5); th.lineTo(tx + 1.8, ty); th.closePath(); F(th); } }
-      for (const [x0, y0, x1, y1] of [[-8, -3, -3, 2], [2, -2, 7, 3], [-2, 0, 3, -4]]) { const st = P(); st.moveTo(x0, y0); st.lineTo(x1, y1); S(st, 1.1); } }
+      for (const [x0, y0, x1, y1] of [[-8, -3, -3, 2], [2, -2, 7, 3], [-2, 0, 3, -4]]) { const st = P(); st.moveTo(x0, y0); st.lineTo(x1, y1); C(st, 1.3, INKC.star); } }
     else if (fam === 'dash') { // the spear splitting the sea, the crack of light behind it
-      const cr = P(); cr.moveTo(-22, 16); cr.lineTo(-14, 9); cr.lineTo(-15, 4); cr.lineTo(-7, -1); cr.lineTo(-8, -6); cr.lineTo(0, -11); S(cr, 2.8); const cr2 = P(); cr2.moveTo(-14, 9); cr2.lineTo(-20, 5); cr2.moveTo(-7, -1); cr2.lineTo(-12, -5); S(cr2, 1.3);
+      ink(INKC.sea); const cr = P(); cr.moveTo(-22, 16); cr.lineTo(-14, 9); cr.lineTo(-15, 4); cr.lineTo(-7, -1); cr.lineTo(-8, -6); cr.lineTo(0, -11); S(cr, 2.8); const cr2 = P(); cr2.moveTo(-14, 9); cr2.lineTo(-20, 5); cr2.moveTo(-7, -1); cr2.lineTo(-12, -5); S(cr2, 1.3); ink('#ffffff');
       x.save(); x.rotate(-0.6); const sp = P(); sp.moveTo(24, 0); sp.lineTo(13, -3.4); sp.lineTo(-20, -1.2); sp.lineTo(-20, 1.2); sp.lineTo(13, 3.4); sp.closePath(); F(sp); const bd = P(); bd.moveTo(16, -3); bd.lineTo(12, -6.5); bd.moveTo(16, 3); bd.lineTo(12, 6.5); S(bd, 1.5); x.restore(); }
-    else if (fam === 'tidewarden') { // a great wave curling over a closed eye
-      const wv = P(); wv.moveTo(-23, 16); wv.bezierCurveTo(-24, -6, -6, -22, 12, -18); wv.bezierCurveTo(22, -15, 22, -4, 14, -2); wv.bezierCurveTo(16, -9, 10, -12, 4, -10); wv.bezierCurveTo(-6, -6, -8, 6, -2, 16); wv.closePath(); F(wv);
+    else if (fam === 'tidewarden') { // a great wave curling over a closed eye; (9.17.6, owner: the legendary's "blue and red... just
+      // more") the wave blue, breaking over a red sun, silver foam and spray off its crest
+      ink(INKC.red); { const sn = P(); sn.arc(8, -5, 15, 0, TAU); F(sn); } /* a great red sun behind the wave, seen in its curl and past its crest */
+      ink(INKC.sea); const wv = P(); wv.moveTo(-23, 16); wv.bezierCurveTo(-24, -6, -6, -22, 12, -18); wv.bezierCurveTo(22, -15, 22, -4, 14, -2); wv.bezierCurveTo(16, -9, 10, -12, 4, -10); wv.bezierCurveTo(-6, -6, -8, 6, -2, 16); wv.closePath(); F(wv);
       for (const [cx, cy, rr] of [[14, -8, 3], [18, -12, 2]]) { const fo = P(); fo.arc(cx, cy, rr, 0, TAU); x.fillStyle = K; x.fill(fo); }
+      ink('#ffffff'); for (const [x0, y0, x1, y1] of [[17, -16, 22, -20], [20, -11, 25, -12.5], [9, -20, 11, -24.5]]) { const sp = P(); sp.moveTo(x0, y0); sp.lineTo(x1, y1); S(sp, 1.3); }
+      for (const [cx, cy, rr] of [[-12, 17.5, 1.3], [-6, 18.5, 1], [22, -7, 1.1]]) { const fo = P(); fo.arc(cx, cy, rr, 0, TAU); F(fo); }
       const ey = P(); ey.moveTo(-1, 11); ey.quadraticCurveTo(8, 17, 17, 11); S(ey, 2.2); for (const lx of [2, 8, 14]) { const la = P(); la.moveTo(lx, 13.5); la.lineTo(lx - 1, 17.5); S(la, 1.4); } }
     else if (fam === 'dauntless') { // Hadal Heart: the triangle at its heaviest, cracked with light, rings pressing in from all round
       x.translate(0, 2); for (const rr of [21, 17]) { const pr = P(); pr.arc(0, 0, rr, 0, TAU); x.setLineDash([3.5, 2.6]); S(pr, 1.3); x.setLineDash([]); }
-      F(tri(15)); const ck = P(); ck.moveTo(-6, -7.5); ck.lineTo(-1, -2); ck.lineTo(-3, 3); ck.lineTo(1, 8); ck.moveTo(-1, -2); ck.lineTo(5, -5); ck.moveTo(-3, 3); ck.lineTo(3, 2.5); D(ck, 1.4);
-      for (let i = 0; i < 12; i++) press(i / 12 * TAU, 22.5, 2.2, 1.4); }
+      ink(INKC.sea); F(tri(15)); const ck = P(); ck.moveTo(-6, -7.5); ck.lineTo(-1, -2); ck.lineTo(-3, 3); ck.lineTo(1, 8); ck.moveTo(-1, -2); ck.lineTo(5, -5); ck.moveTo(-3, 3); ck.lineTo(3, 2.5); if (INK) C(ck, 1.6, INKC.star); else D(ck, 1.4);
+      ink(INKC.star); for (let i = 0; i < 12; i++) press(i / 12 * TAU, 22.5, 2.2, 1.4); ink('#ffffff'); }
     else if (fam === 'mend') { // Lifeblood Heart: the seam closed tight in a ring of stitches, the needle through it, drops drawn back in
       for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, st = P(); st.moveTo(Math.cos(a) * 18, Math.sin(a) * 18); st.lineTo(Math.cos(a + 0.12) * 22, Math.sin(a + 0.12) * 22); S(st, 1.5); }
-      x.save(); x.translate(0, 4); seam(5, 26, 3.4); x.restore(); x.save(); x.translate(1, -6); needle(0.75, -0.25); x.restore(); }
+      ink(INKC.red); x.save(); x.translate(0, 4); seam(5, 26, 3.4); x.restore(); ink('#ffffff'); x.save(); x.translate(1, -6); needle(0.75, -0.25); x.restore();
+      ink(INKC.red); for (const [dx, dy, k] of [[-11, -9, 1], [12, -12, 0.8], [-3, 14, 0.9]]) { const dr = P(); dr.moveTo(dx, dy - 3.4 * k); dr.bezierCurveTo(dx - 2.4 * k, dy, dx - 2 * k, dy + 2.4 * k, dx, dy + 2.4 * k); dr.bezierCurveTo(dx + 2 * k, dy + 2.4 * k, dx + 2.4 * k, dy, dx, dy - 3.4 * k); F(dr); } ink('#ffffff'); }
     else { x.save(); x.scale(0.8, 0.8); emblemTier(x, fam, 'legendary'); x.restore(); }
     x.restore(); return;
   }
@@ -490,7 +505,8 @@ function emblemTier(x, fam, tier) {
 }
 // (7.9.6, owner) `bare`: for a skill coin, the emblem without its ring or medallion (the coin draws its rarity's rim at the
 // coin's own size), fitted larger: its longer side to 80 % of the coin, its farthest point clear of the rim
-let BARE = false;
+let BARE = false, INK = false;
+const INKC = { sea: '#0000ff', star: '#00ffff', red: '#ff0000', lamp: '#ffff00' }; // (9.17.6) the ink pass's marker colours
 function emblemMask2(fam, tier, size, bare = false) {
   const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'); x.translate(size / 2, size / 2); x.scale(size / 72, size / 72);
   BARE = bare; try { emblemTier(x, fam, tier); } finally { BARE = false; }
@@ -506,7 +522,12 @@ function emblemMask2(fam, tier, size, bare = false) {
   if (bare) { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; let rad = 1; for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) if (a[(yy * size + xx) * 4 + 3] > 40) rad = Math.max(rad, Math.hypot(xx - cx, yy - cy));
     const rimR = tier === 'rare' ? 47 : 41; k = Math.min(size * 0.8 / Math.max(bw, bh), size * (rimR / 96) / rad); } // the mask is drawn 96 units across the coin
   const o = document.createElement('canvas'); o.width = o.height = size;
-  const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(c, x0, y0, bw, bh, (size - bw * k) / 2, (size - bh * k) / 2, bw * k, bh * k); return o;
+  const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(c, x0, y0, bw, bh, (size - bw * k) / 2, (size - bh * k) / 2, bw * k, bh * k);
+  if (tier === 'mythical' && bare) { // (9.17.6) the ink pass, fitted the same way, for the coin's enamel
+    const c2 = document.createElement('canvas'); c2.width = c2.height = size; const x2 = c2.getContext('2d'); x2.translate(size / 2, size / 2); x2.scale(size / 72, size / 72);
+    BARE = true; INK = true; try { emblemTier(x2, fam, tier); } finally { BARE = false; INK = false; }
+    const o2 = document.createElement('canvas'); o2.width = o2.height = size; const y2 = o2.getContext('2d'); y2.imageSmoothingEnabled = false; y2.drawImage(c2, x0, y0, bw, bh, (size - bw * k) / 2, (size - bh * k) / 2, bw * k, bh * k); o.ink = o2; }
+  return o;
 }
 const EMB2 = new Map();
 export function drawTierEmblemMask(fam, tier, size, bare = false) { const key = fam + tier + size + (bare ? 'b' : ''); if (!EMB2.has(key)) EMB2.set(key, emblemMask2(fam, tier, size, bare)); return EMB2.get(key); }
