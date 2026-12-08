@@ -4503,3 +4503,6 @@ take a look at these reference images for ancient egyptian murals
 
 **(after 9.16.0 and the three mural options)**  
 sure, my generator is a go. but i think u need to first make mockup pngs for it to improve from, not just make it randomly generate it. thoguhts?
+
+**(after the mock-up plan)**  
+I use chat gpt. I'd say we need a design brief just a pdf with my reference images. Thoughts?
