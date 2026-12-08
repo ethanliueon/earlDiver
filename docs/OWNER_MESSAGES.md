@@ -4526,3 +4526,9 @@ the way everyone should actually do it. I just wanted to look at if it's good, a
 
 **(on walls 09 and 10)**  
 The image obviously doesn't look real, but also like the two images I made myself, they look kind of generated. So maybe we should just not include those two. Maybe like I don't know. Maybe we should try harder on those. The 9 and 10 are just examples, just proof of concept.
+
+**(on walls 09 and 10)**  
+We make mockups for 9 and 10, so I could just give it to ChatGPT and it could be better.
+
+**(sending wall 05 back)**  
+I was thinking you just like make a mock-up of the same style as this.
