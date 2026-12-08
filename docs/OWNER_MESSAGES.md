@@ -4506,3 +4506,6 @@ sure, my generator is a go. but i think u need to first make mockup pngs for it 
 
 **(after the mock-up plan)**  
 I use chat gpt. I'd say we need a design brief just a pdf with my reference images. Thoughts?
+
+**(after the design-brief answer)**  
+I'll just go with a ready-to-use pack with ChatGPT.

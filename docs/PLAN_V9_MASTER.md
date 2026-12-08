@@ -285,3 +285,7 @@ Built 9.15.0-9.15.4. After it (owner, 8 December): the temple's art is "not bad,
 may ask for his reference images to be followed, or for pictures he makes with a generator to be cut, fitted and baked
 in** (the colossi and the temple's pieces are the likely ones). "It should be lit up like an ancient Egypt pyramid still":
 Sunken Sand is lit by its own fires (9.15.5), not left in the dark of its depth.
+- **The painted walls** (8 December): the owner makes the temple's murals with ChatGPT from a ready-to-use pack
+  (docs/v9_record/mural_pack: per wall a layout mock-up drawn by tools/mural/mockups.py at ChatGPT's sizes, two or three
+  public-domain tomb paintings, and the prompt). When his pictures come back: cut each to its wall, write real signs into
+  the empty columns, age them alike (flaking, mould spots, damp, cracks), bake into the tunnel, hall and front.
