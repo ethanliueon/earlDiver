@@ -7,7 +7,7 @@ import { drawTrawl3, drawTrap3 } from './kit_art.js'; // (6.5.3)
 import { ABILITY_FAMILIES, drawTierEmblemMask, ACCENT } from './scrolls.js';
 import { drawGlyph } from './glyphs.js';
 import { drawNet, netLook } from './tools_draw.js';
-import { PAINTED, paintSprint, paintMask, paintAbilityArt, paintTierRim, paintMythCoin } from './coin_art.js';
+import { PAINTED, paintSprint, paintMask, paintAbilityArt, paintTierRim, paintMythCoin, HEART_ART } from './coin_art.js';
 
 const TAU = Math.PI * 2;
 const cache = new Map();
@@ -578,6 +578,7 @@ for (const f of ABILITY_FAMILIES) ART['ab_' + f] = (x, look) => { // (5.9.0) the
   const tint = (c0) => { const c = document.createElement('canvas'); c.width = c.height = m.width; const t = c.getContext('2d'); t.drawImage(m, 0, 0); t.globalCompositeOperation = 'source-in'; t.fillStyle = c0; t.fillRect(0, 0, c.width, c.height); return c; };
   void tint; void col;
   /* (9.17.2) a mythical is painted as the others, in starlight (it was all ember, paintMythCoin) */
+  if (tier === 'mythical' && HEART_ART[f]) { HEART_ART[f](x); paintTierRim(x, tier); return; } // (9.17.7) a Heart painted as a picture
   if (fittedAbility(x, f, tier)) return; // (5.16.0) every skill painted, its tier told by craft (coin_art.js); (7.7.2) fitted to one size
   void paintSprint;
   paintMask(x, m, tier === 'legendary', tier); paintTierRim(x, tier); /* (7.9.6) the rarity's rim at the coin's size, round the bare emblem */ // (5.15.6) the others' emblems in lit bone (bronze for a legendary), larger

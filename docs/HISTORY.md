@@ -2430,3 +2430,18 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   small; then a mid-line // comment hid the reset to silver, so the teeth came out red: /* */ only).
 - The real tiers checked: only Bloodmoon is mythical alone; Tidewarden is legendary and mythical; Ironskin and Calm
   are legendary only; Ironhull rare only; Nacre exotic only.
+
+## 9.17.7 (owner: Hearts' blue "a bit too blue"; a wave "shouldn't stop in the coin"; Mend "just a half circle and a bunch of lines"; the Warden Heart to keep the legendary's orientation with more detail and ornament)
+- The Hearts' sea enamel taken down to the legendary wave's muted blue (a first edit matched nothing: the file said 238).
+- A sea at a Heart emblem's foot (Pharos, Bloodmoon) runs level from its two ends to the coin's inner circle and fills
+  below it (mythFace, from the ink pass's sea).
+- HEART_ART (coin_art.js): Hearts painted as pictures on the coin. Warden: the legendary's wave and orientation kept,
+  scaled into the coin with its foot running out to the edge; a pale lip under the crest, the hollow of the curl dark
+  with red caught in it, streaks that follow the face, laced foam and uneven spray drops (radial spray strokes and dark
+  breaks in the foam read as a dial's ticks and were dropped), a red dusk and a low sun with its glints, the closed eye
+  inlaid in silver, a silver lip round the picture, pinpricks at the crest.
+- Mend painted at every tier (ABIL_ART.mend): a thin wound, sutures as thin dark blue thread with punctures and two
+  short tails at each knot, the curved needle (three-eighths circle) arching over the cut's end, the thread looping back
+  to its end. First tries: fat stitches with knobs read as pins, splayed tails as Y's, the needle beside the knot as a
+  hook. Lifeblood Heart: the same picture with silver thread, the seam lit, drops drawn back with starlight, on a deep red
+  field engraved in rings, set in a silver lip.

@@ -231,9 +231,16 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   one single color"): its parts are inked in the emblem's own painter (scrolls.js ink, an ink pass beside the mask) and
   laid as enamel in silver: Maelstrom a blue whirlpool round a large pair of fins, Leviathan silver teeth over a dark red
   maw, Riven the spear on a blue crack, Pharos a red tower with silver bands, pale beams, a blue sea, Whalesong silver
-  with its blue eye (the owner's favourite, kept), Hadal the blue triangle with a pale crack and pale arrows, Lifeblood
-  red stitches and drops, Warden the blue wave over a great red sun with silver foam and spray, Bloodmoon a red moon
-  dripping into a blue sea. **Tiers per family** (abilities.js ABILITY_DEFS): rare to mythical Sprint, Vigor, Dash,
+  with its blue eye (the owner's favourite, kept), Hadal the blue triangle with a pale crack and pale arrows, Bloodmoon a red moon
+  dripping into the sea; the sea enamel is the legendary wave's muted blue (owner: "a bit too blue"), and a sea at an
+  emblem's foot runs level to the coin's edge and down its bottom curve (owner: a wave "shouldn't stop in the coin").
+  **Two Hearts are painted pictures** set into the coin inside a silver lip (9.17.7; coin_art.js HEART_ART, drawn at the
+  coin's size, clipped to r 40): Warden is the legendary's own wave, same orientation (owner), larger and richer (a
+  translucent lip, the curl's hollow, streaks following the face, laced foam, spray drops, a red dusk and low sun, the
+  sea to the coin's edge, the closed eye in silver at its foot); Lifeblood is the Mend picture with silver stitches, a
+  seam closing in light and blood drawn back, on a deep red field engraved in rings. **Mend is painted** at every tier
+  (9.17.7, owner: "just a half circle and a bunch of lines"; ABIL_ART.mend): a thin cut, dark blue sutures with
+  punctures and knotted tails, the curved needle with the thread looping back to it; more stitches up the tiers. **Tiers per family** (abilities.js ABILITY_DEFS): rare to mythical Sprint, Vigor, Dash,
   Flare, Echo, Dauntless, Mend; legendary and mythical Tidewarden; mythical only Bloodmoon (test); legendary only
   Ironskin, Calm; rare only Ironhull; exotic only Nacre; the rest rare to legendary. A sheet of every family at every
   tier shows fallbacks the game never draws. A flat blue

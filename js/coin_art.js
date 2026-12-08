@@ -185,6 +185,16 @@ function mythFace(mask) {
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; if (!d[i]) continue; let v = d[i]; if (x > 0) v = Math.min(v, d[i - 1] + 1); if (y > 0) { v = Math.min(v, d[i - N] + 1); if (x > 0) v = Math.min(v, d[i - N - 1] + 1.414); if (x < N - 1) v = Math.min(v, d[i - N + 1] + 1.414); } d[i] = v; }
     for (let y = N - 1; y >= 0; y--) for (let x = N - 1; x >= 0; x--) { const i = y * N + x; if (!d[i]) continue; let v = d[i]; if (x < N - 1) v = Math.min(v, d[i + 1] + 1); if (y < N - 1) { v = Math.min(v, d[i + N] + 1); if (x < N - 1) v = Math.min(v, d[i + N + 1] + 1.414); if (x > 0) v = Math.min(v, d[i + N - 1] + 1.414); } d[i] = v; }
     return d; };
+  const inkOf = new Uint8Array(N * N);
+  if (mask.ink) { const Q = mask.ink.getContext('2d').getImageData(0, 0, N, N).data, MK = [[255, 255, 255], [0, 0, 255], [0, 255, 255], [255, 0, 0], [255, 255, 0]];
+    for (let i = 0; i < N * N; i++) { if (!al[i] || Q[i * 4 + 3] < 40) continue; let b = 0, bd = 1e9; for (let m = 0; m < 5; m++) { const dd = (Q[i * 4] - MK[m][0]) ** 2 + (Q[i * 4 + 1] - MK[m][1]) ** 2 + (Q[i * 4 + 2] - MK[m][2]) ** 2; if (dd < bd) { bd = dd; b = m; } } inkOf[i] = b; } }
+  // (9.17.7, owner: "if you make a wave, it shouldn't stop in the coin... continue towards the bottom curve") a sea at the
+  // emblem's foot runs on to the coin's edge: level out from its two ends, and down to the inner circle below it
+  { const cR = N * 40.2 / 96, c0 = N / 2; let xL = N, xR = -1, yB = -1; const top = new Int32Array(N).fill(-1);
+    for (let y = Math.floor(N * 0.55); y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; if (inkOf[i] !== 1) continue; if (x < xL) xL = x; if (x > xR) xR = x; if (y > yB) yB = y; if (top[x] < 0) top[x] = y; }
+    if (xR - xL > N * 0.25) { const yl = top[xL] + 1, yr = top[xR] + 1;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if ((x - c0) ** 2 + (y - c0) ** 2 > cR * cR) continue; const i = y * N + x;
+        if ((y > yB) || (x <= xL && y >= yl) || (x >= xR && y >= yr)) { if (!al[i]) { al[i] = 1; inkOf[i] = 1; } } } } }
   const din = cham(true);
   // holes the body closes round (eyes, carved lines): found by a flood from outside
   const out = new Uint8Array(N * N), st = []; for (let i = 0; i < N; i++) st.push(i, N * N - 1 - i, i * N, i * N + N - 1);
@@ -201,16 +211,13 @@ function mythFace(mask) {
   // (9.17.6, owner: "mythic should have a bit of color") the emblem's inked parts: each body pixel's enamel (0 silver,
   // 1 sea blue, 2 starlight, 3 red, 4 lamp), read from the ink pass by the nearest marker colour; an enamelled part keeps
   // a fine silver rim at the emblem's edge and carries no groove
-  const inkOf = new Uint8Array(N * N);
-  if (mask.ink) { const Q = mask.ink.getContext('2d').getImageData(0, 0, N, N).data, MK = [[255, 255, 255], [0, 0, 255], [0, 255, 255], [255, 0, 0], [255, 255, 0]];
-    for (let i = 0; i < N * N; i++) { if (!al[i] || Q[i * 4 + 3] < 40) continue; let b = 0, bd = 1e9; for (let m = 0; m < 5; m++) { const dd = (Q[i * 4] - MK[m][0]) ** 2 + (Q[i * 4 + 1] - MK[m][1]) ** 2 + (Q[i * 4 + 2] - MK[m][2]) ** 2; if (dd < bd) { bd = dd; b = m; } } inkOf[i] = b; }
-    for (let i = 0; i < N * N; i++) if (inkOf[i] && kind[i] === 2) { kind[i] = 1; H[i] = Math.sin(Math.min(1, din[i] / CAP) * Math.PI / 2); } }
+  if (mask.ink) for (let i = 0; i < N * N; i++) if (inkOf[i] && kind[i] === 2) { kind[i] = 1; H[i] = Math.sin(Math.min(1, din[i] / CAP) * Math.PI / 2); }
   { const B = new Float32Array(H); for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { const i = y * N + x; if (kind[i]) H[i] = (B[i] * 4 + B[i - 1] + B[i + 1] + B[i - N] + B[i + N]) / 8; } }
   const dout = cham(false), din2 = () => 0, eyeLit = (i) => Math.min(0.55, dout[i] / (6 * u) * 0.55); // an enamelled eye is a glassy bowl: dark at its rim, lit toward its middle
   const c = document.createElement('canvas'); c.width = c.height = N; const t = c.getContext('2d'), I = t.createImageData(N, N), D = I.data;
   const L = [-0.55, -0.62, 0.56], Ln = Math.hypot(...L), lx = L[0] / Ln, ly = L[1] / Ln, lz = L[2] / Ln, hz = 2.6 * u;
   const ramp = (k, stops) => { k = Math.max(0, Math.min(1, k)) * (stops.length - 1); const a = Math.floor(k), f = k - a, p = stops[a], q = stops[Math.min(stops.length - 1, a + 1)]; return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f]; };
-  const INKR = [null, [[10, 24, 54], [24, 64, 124], [56, 118, 184], [150, 200, 238]], [[34, 66, 116], [92, 144, 212], [170, 208, 250], [236, 246, 255]], [[34, 4, 6], [92, 14, 16], [150, 34, 30], [214, 100, 84]], [[74, 64, 46], [164, 146, 108], [226, 214, 176], [255, 249, 230]]];
+  const INKR = [null, [[12, 26, 38], [32, 64, 88], [66, 112, 142], [168, 200, 216]] /* (9.17.7, owner: "a bit too blue") the legendary wave's muted sea blue */, [[34, 66, 116], [92, 144, 212], [170, 208, 250], [236, 246, 255]], [[34, 4, 6], [92, 14, 16], [150, 34, 30], [214, 100, 84]], [[74, 64, 46], [164, 146, 108], [226, 214, 176], [255, 249, 230]]];
   const METAL = [[56, 55, 54], [126, 126, 122], [188, 188, 182], [226, 226, 218], [250, 250, 244]], ENAMEL = [[14, 28, 66], [38, 74, 150], [92, 140, 214], [190, 218, 255]];
   for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { const i = y * N + x, k = kind[i]; if (!k) continue;
     const gx = (H[i + 1] - H[i - 1]) / 2, gy = (H[i + N] - H[i - N]) / 2, nx = -gx * hz, ny = -gy * hz, nl = Math.hypot(nx, ny, 1), dot = (nx * lx + ny * ly + lz) / nl;
@@ -326,6 +333,51 @@ function tierRim(x, tier) {
       x.fillStyle = P.dot; x.beginPath(); x.arc(0, -46, 1.6, 0, TAU); x.fill(); x.restore(); } }
 }
 const ABIL_ART = {
+  // (9.17.7, owner: Mend's coins were "just a half circle and a bunch of lines", every tier) Mend painted as the thing it
+  // is: a gash closed with sutures. A dark red wound across the coin, its lips raised and wet; stitches of dark blue
+  // surgical thread across it, each with its knot; the curved steel suture needle (a three-eighths circle, its point
+  // sharp, the thread swaged into its end) pulling the last stitch through. More stitches and a longer wound up the
+  // tiers; the legendary's needle polished and the last drops of blood drawn back up into the closing seam.
+  mend(x, tier) {
+    const my = tier === 'mythical', leg = tier === 'legendary' || my, exo = tier === 'exotic', L = my ? 34 : leg ? 32 : exo ? 29 : 25, n = my ? 6 : leg ? 5 : exo ? 4 : 3;
+    const thread = my ? '#c4d2e6' : '#2e3c6a', threadHi = my ? '#f4f8ff' : '#6a80b8';
+    x.save(); x.rotate(-0.3); x.translate(0, 9);
+    // the cut: a long thin wound, its lips a little open and wet, bruised round
+    const gash = new Path2D(); gash.moveTo(-L, 0); gash.bezierCurveTo(-L * 0.45, -4.2, L * 0.4, -3.6, L, 0.4); gash.bezierCurveTo(L * 0.4, 4, -L * 0.45, 4.6, -L, 0); gash.closePath();
+    x.save(); x.shadowColor = 'rgba(110,16,14,0.75)'; x.shadowBlur = 6; x.fillStyle = '#3a0a0a'; x.fill(gash); x.restore();
+    { const g = x.createLinearGradient(0, -4, 0, 4); g.addColorStop(0, '#1a0404'); g.addColorStop(0.5, '#5a1210'); g.addColorStop(1, '#9a2c26'); x.fillStyle = g; x.fill(gash); }
+    x.strokeStyle = '#0c0202'; x.lineWidth = 1.2; x.stroke(gash);
+    x.strokeStyle = 'rgba(255,196,176,0.5)'; x.lineWidth = 0.8; x.beginPath(); x.moveTo(-L * 0.6, 2.1); x.quadraticCurveTo(0, 3.8, L * 0.6, 2); x.stroke();
+    if (my) { x.save(); x.shadowColor = 'rgba(206,228,255,0.9)'; x.shadowBlur = 5; x.strokeStyle = 'rgba(230,240,255,0.75)'; x.lineWidth = 0.9; x.beginPath(); x.moveTo(-L * 0.8, 0); x.bezierCurveTo(-L * 0.4, -0.8, L * 0.4, -0.4, L * 0.8, 0.3); x.stroke(); x.restore(); } // the seam closing with light
+    // the stitches: thin thread across the cut, a puncture where it goes in each side, a knot with two cut tails
+    const sr = rnd(n * 7 + 3), sx = (i) => -L * 0.66 + i * (L * 1.32 / (n - 1)), last = n - 1;
+    x.lineCap = 'round';
+    for (let i = 0; i < n; i++) { const xx = sx(i) + (sr() - 0.5) * 1.2, tl = (sr() - 0.5) * 0.8, ax = xx - 2.4 + tl, ay = -6.5, bx = xx + 2.4 - tl, by = 6.5;
+      x.fillStyle = '#2a0808'; for (const [px, py] of [[ax, ay], [bx, by]]) { x.beginPath(); x.ellipse(px, py, 1, 0.8, 0, 0, TAU); x.fill(); } // the punctures
+      x.strokeStyle = '#05070c'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); x.strokeStyle = thread; x.lineWidth = 1.4; x.stroke();
+      x.strokeStyle = threadHi; x.lineWidth = 0.5; x.beginPath(); x.moveTo(ax + 0.3, ay + 1); x.lineTo(bx - 0.8, by - 2.4); x.stroke();
+      if (i < last) { x.strokeStyle = '#05070c'; x.lineWidth = 2.2; x.beginPath(); x.arc(ax, ay - 0.6, 1.1, 0, TAU); x.stroke(); x.fillStyle = thread; x.fill(); // the knot
+        x.strokeStyle = thread; x.lineWidth = 0.9; for (const t of [-1.0, -0.55]) { x.beginPath(); x.moveTo(ax - 0.6, ay - 1.2); x.lineTo(ax - 0.6 + Math.cos(-Math.PI / 2 + t) * 3, ay - 1.2 + Math.sin(-Math.PI / 2 + t) * 3); x.stroke(); } } } // two short cut tails, laid back together
+    // the needle: a three-eighths circle of steel arching over the cut's far end, its point going in at the cut's
+    // lip, the thread swaged into its other end and running back in a loose loop to the last stitch
+    const cx0 = sx(last) + 13, cy0 = -9, R = my ? 13 : 12, a0 = Math.PI * 1.08, a1 = a0 + 2.36;
+    const ex = cx0 + Math.cos(a0) * R, ey = cy0 + Math.sin(a0) * R;
+    x.strokeStyle = '#05070c'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(sx(last) - 2.4, -6.5); x.bezierCurveTo(sx(last) - 7, -13, ex - 7, ey - 7, ex, ey); x.stroke(); x.strokeStyle = thread; x.lineWidth = 1.4; x.stroke();
+    x.save(); x.lineCap = 'butt';
+    x.strokeStyle = '#05070c'; x.lineWidth = 4.2; x.beginPath(); x.arc(cx0, cy0, R, a0, a1, false); x.stroke();
+    const sg = x.createLinearGradient(cx0 - R, cy0 - R, cx0 + R, cy0 + R); sg.addColorStop(0, leg ? '#f4f6f8' : '#d6d9dc'); sg.addColorStop(0.5, leg ? '#a8b0b8' : '#8c9196'); sg.addColorStop(1, '#4a4e54');
+    x.strokeStyle = sg; x.lineWidth = 2.5; x.stroke();
+    x.strokeStyle = 'rgba(255,255,255,0.75)'; x.lineWidth = 0.7; x.beginPath(); x.arc(cx0, cy0, R - 0.5, a0 + 0.3, a0 + 1.5); x.stroke();
+    { const px = cx0 + Math.cos(a1) * R, py = cy0 + Math.sin(a1) * R, ta = a1 + Math.PI / 2, nx2 = Math.cos(a1), ny2 = Math.sin(a1);
+      x.fillStyle = '#c8ccd0'; x.beginPath(); x.moveTo(px - nx2 * 1.4, py - ny2 * 1.4); x.lineTo(px + Math.cos(ta) * 4.6, py + Math.sin(ta) * 4.6); x.lineTo(px + nx2 * 1.4, py + ny2 * 1.4); x.closePath(); x.fill(); x.strokeStyle = '#05070c'; x.lineWidth = 0.8; x.stroke(); if (my) { x.fillStyle = '#f4faff'; x.beginPath(); for (let k = 0; k < 8; k++) { const ang = k * Math.PI / 4 - Math.PI / 2, rr = k % 2 ? 0.5 : (k % 4 ? 1.7 : 3.2); x.lineTo(px + Math.cos(ta) * 4.6 + Math.cos(ang) * rr, py + Math.sin(ta) * 4.6 + Math.sin(ang) * rr); } x.closePath(); x.fill(); } }
+    x.restore();
+    // the legendary and the Heart: the last drops drawn back up into the closing seam, each with a thin sliver of its path
+    if (leg) for (const [dx, dy, k] of [[-12, 13, 1], [4, 15, 0.85], [-24, 10, 0.7]].concat(my ? [[16, 12, 0.75]] : [])) {
+      x.strokeStyle = my ? 'rgba(206,228,255,0.6)' : 'rgba(160,40,34,0.55)'; x.lineWidth = 0.8; x.beginPath(); x.moveTo(dx, dy - 2.6 * k); x.lineTo(dx + 0.5, dy - 7 * k); x.stroke();
+      const dr = new Path2D(); dr.moveTo(dx, dy - 3.4 * k); dr.bezierCurveTo(dx - 2.6 * k, dy, dx - 2.2 * k, dy + 2.8 * k, dx, dy + 2.8 * k); dr.bezierCurveTo(dx + 2.2 * k, dy + 2.8 * k, dx + 2.6 * k, dy, dx, dy - 3.4 * k);
+      solid(x, dr, '#8a1c18', { from: [dx - 3, dy - 3], to: [dx + 3, dy + 3], hi: 0.5, line: 0.9 }); }
+    x.restore();
+  },
   // (7.4.19, owner) Dauntless: a heavy inverted wedge of worn steel, bevelled, the water's weight pressing on it as arrows;
   // more of them, and rings, as the tier rises; the legendary's in old gilt with a carved inner wedge
   dauntless(x, tier) {
@@ -458,6 +510,64 @@ export function paintMythCoin(x, mask) {
   x.save(); x.globalAlpha = 0.8; x.drawImage(sh, -46.5, -45, 96, 96); x.globalAlpha = 1; x.shadowColor = 'rgba(255,120,70,0.55)'; x.shadowBlur = 8; x.drawImage(c, -48, -48, 96, 96); x.restore();
   mythRim(x);
 }
+// (9.17.7, owner: "keep the same orientation design as the legendary... just improve the detail... and of course, the
+// ornamentation"; "if you make a wave, it shouldn't stop in the coin... continue towards the bottom curve") Hearts painted
+// as pictures on the coin, drawn at the coin's size inside its inner circle (r 40), so their water runs to its edge
+export const HEART_ART = {
+  mend(x) { // (9.17.7) the Lifeblood Heart: the Mend picture taken further, set into the coin on a deep red field that glows behind the wound
+    const R = 40.2, clip = new Path2D(); clip.arc(0, 0, R, 0, TAU);
+    x.save(); x.clip(clip); { const g = x.createRadialGradient(0, 6, 2, 0, 4, R); g.addColorStop(0, '#5a1412'); g.addColorStop(0.55, '#2a0a0a'); g.addColorStop(1, '#120606'); x.fillStyle = g; x.fillRect(-R, -R, 2 * R, 2 * R); }
+    x.strokeStyle = 'rgba(120,30,26,0.35)'; x.lineWidth = 0.5; for (let k = 0; k < 14; k++) { x.beginPath(); x.arc(0, 4, 8 + k * 2.6, 0, TAU); x.stroke(); } // the field engraved in rings round the wound
+    x.save(); x.translate(-4, 4); x.scale(1.02, 1.02); ABIL_ART.mend(x, 'mythical'); x.restore(); x.restore();
+    x.strokeStyle = 'rgba(0,0,0,0.6)'; x.lineWidth = 2.2; x.beginPath(); x.arc(0, 0, R, 0, TAU); x.stroke();
+    x.strokeStyle = 'rgba(214,220,226,0.75)'; x.lineWidth = 0.7; x.beginPath(); x.arc(0, 0, R - 1.1, 0, TAU); x.stroke();
+  },
+  tidewarden(x) {
+    const R = 40.2, clip = new Path2D(); clip.arc(0, 0, R, 0, TAU);
+    x.save(); x.clip(clip);
+    // the sky: a dusk going to deep red at the left, where the red water lies, dark over the crest
+    { const sk = x.createLinearGradient(-40, 0, 30, -30); sk.addColorStop(0, '#4a0e0c'); sk.addColorStop(0.45, '#26100e'); sk.addColorStop(1, '#101418'); x.fillStyle = sk; x.fillRect(-R, -R, 2 * R, 2 * R); }
+    // a low red sun at the left, behind the wave's foot, its light laid on the water under it
+    { const sg = x.createRadialGradient(-22, 6, 0, -22, 6, 20); sg.addColorStop(0, 'rgba(220,70,50,0.55)'); sg.addColorStop(1, 'rgba(160,30,24,0)'); x.fillStyle = sg; x.fillRect(-R, -R, 2 * R, 2 * R);
+      const sun = new Path2D(); sun.arc(-22, 7, 9.5, 0, TAU); solid(x, sun, '#a82820', { from: [-30, -2], to: [-14, 16], hi: 0.35, lo: 0.35, line: 0 }); }
+    // the sea below, filling the coin's lower curve: dark, with red glints off the sun
+    { const sea = new Path2D('M-44 16C-26 12 -10 18 6 14C20 11 32 15 44 12L44 44L-44 44Z'); const g = x.createLinearGradient(0, 12, 0, 40); g.addColorStop(0, '#24465c'); g.addColorStop(1, '#0c1822'); x.fillStyle = g; x.fill(sea);
+      x.strokeStyle = 'rgba(214,90,70,0.6)'; x.lineWidth = 0.8; for (const [a, b, w] of [[-34, 18, 8], [-26, 21, 6], [-30, 24, 5], [-18, 19, 4]]) { x.beginPath(); x.moveTo(a, b); x.lineTo(a + w, b); x.stroke(); }
+      x.strokeStyle = 'rgba(190,214,226,0.25)'; x.lineWidth = 0.7; for (const [a, b, w] of [[-6, 26, 12], [8, 31, 14], [-14, 33, 10], [2, 37, 16]]) { x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + w / 2, b - 1.2, a + w, b); x.stroke(); } }
+    // the wave: the legendary's own curl, larger, its foot running down into the sea and out to the coin's edge
+    x.save(); x.translate(4, 0); x.scale(0.88, 0.88);
+    const wave = new Path2D('M60 60L60 -6C46 -40 6 -48 -14 -32C-27 -22 -25 -4 -12 -4C-2 -4 -2 -18 8 -18C22 -18 26 4 14 18C4 30 -20 34 -60 40L-60 60Z');
+    { const g = x.createLinearGradient(-10, -40, 30, 40); g.addColorStop(0, '#7aa2b6'); g.addColorStop(0.22, '#4a7c98'); g.addColorStop(0.55, '#2e5874'); g.addColorStop(1, '#122838'); x.fillStyle = g; x.fill(wave); }
+    x.save(); x.clip(wave);
+    // the lip where the light comes through it, pale under the crest
+    { const lg = x.createRadialGradient(14, -30, 2, 14, -30, 22); lg.addColorStop(0, 'rgba(176,206,214,0.55)'); lg.addColorStop(1, 'rgba(176,206,214,0)'); x.fillStyle = lg; x.fillRect(-60, -60, 120, 120); }
+    // the hollow of the curl in shadow, a little of the red sky caught on its inner face
+    { const hg = x.createRadialGradient(4, -10, 1, 4, -10, 16); hg.addColorStop(0, 'rgba(8,16,24,0.75)'); hg.addColorStop(0.7, 'rgba(8,16,24,0.25)'); hg.addColorStop(1, 'rgba(8,16,24,0)'); x.fillStyle = hg; x.fillRect(-60, -60, 120, 120);
+      x.strokeStyle = 'rgba(190,70,54,0.45)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(-8, -6); x.bezierCurveTo(-4, -2, 6, -4, 8, -14); x.stroke(); }
+    // streaks along the face, following its curve (never across it)
+    x.lineCap = 'round'; for (const [k, a] of [[0, 0.32], [5, 0.24], [10, 0.2], [15, 0.14], [21, 0.1]]) { x.strokeStyle = `rgba(206,228,236,${a})`; x.lineWidth = 0.9;
+      x.beginPath(); x.moveTo(52 - k * 0.3, -4 + k * 0.6); x.bezierCurveTo(48 - k, 22 - k * 0.3, 20 - k, 30 + k * 0.2, -40 + k, 40 + k * 0.2); x.stroke(); }
+    x.restore();
+    x.strokeStyle = 'rgba(6,10,14,0.9)'; x.lineWidth = 1.6; x.stroke(wave);
+    // the crest's foam: a thick white edge thinning down the lip, laced with small breaks, spray thrown off the curl
+    x.lineCap = 'round'; x.strokeStyle = 'rgba(232,242,246,0.92)'; x.lineWidth = 3; x.beginPath(); x.moveTo(-12, -4); x.bezierCurveTo(-24, -6, -25, -22, -12, -31); x.bezierCurveTo(4, -44, 38, -40, 52, -10); x.stroke();
+    x.fillStyle = 'rgba(236,246,250,0.9)'; const fr = rnd(41); for (let i = 0; i < 16; i++) { const t = fr(), a = Math.PI * (1.08 + t * 0.9), rr = 31 + fr() * 6, px = 14 + Math.cos(a) * rr, py = -10 + Math.sin(a) * rr; x.beginPath(); x.ellipse(px, py, 0.6 + fr() * 1.3, 0.5 + fr() * 0.9, a, 0, TAU); x.fill(); }
+    { const sp = rnd(77); x.fillStyle = 'rgba(232,242,246,0.85)'; for (let i = 0; i < 9; i++) { const px = -26 - sp() * 8, py = -6 - sp() * 20; x.beginPath(); x.ellipse(px, py, 0.5 + sp() * 0.9, 0.4 + sp() * 0.5, sp() * 3, 0, TAU); x.fill(); } } // spray flung off the falling lip, uneven drops
+    x.restore();
+    // the Warden's closed eye, inlaid in silver in the dark water at the wave's foot, its lashes down
+    x.save(); x.translate(10, 27); const ey = new Path2D(); ey.moveTo(-9, 0); ey.quadraticCurveTo(0, 6, 9, 0);
+    x.lineCap = 'round'; x.strokeStyle = '#0a0d10'; x.lineWidth = 3.2; x.stroke(ey); for (const lx of [-5, 0, 5]) { x.beginPath(); x.moveTo(lx, 2.6 + (lx ? 0 : 0.4)); x.lineTo(lx * 1.15, 6.4); x.stroke(); }
+    x.strokeStyle = '#dcdcd4'; x.lineWidth = 1.8; x.stroke(ey); for (const lx of [-5, 0, 5]) { x.beginPath(); x.moveTo(lx, 2.6 + (lx ? 0 : 0.4)); x.lineTo(lx * 1.15, 6.4); x.stroke(); }
+    x.restore();
+    x.restore();
+    // the bezel: the picture set into the coin, a dark seat and a fine silver lip
+    x.strokeStyle = 'rgba(0,0,0,0.6)'; x.lineWidth = 2.2; x.beginPath(); x.arc(0, 0, R, 0, TAU); x.stroke();
+    x.strokeStyle = 'rgba(214,220,226,0.75)'; x.lineWidth = 0.7; x.beginPath(); x.arc(0, 0, R - 1.1, 0, TAU); x.stroke();
+    // starlight pinpricks at the crest
+    const gl = (px, py, r) => { x.fillStyle = '#f4faff'; x.beginPath(); for (let k = 0; k < 8; k++) { const ang = k * Math.PI / 4 - Math.PI / 2, rr = k % 2 ? r * 0.16 : (k % 4 ? r * 0.55 : r); x.lineTo(px + Math.cos(ang) * rr, py + Math.sin(ang) * rr); } x.closePath(); x.fill(); };
+    gl(-9, -36, 3.2); gl(30, -30, 2.4); gl(-24, -12, 2);
+  },
+};
 // (7.9.6, owner) the picture alone (no rarity rim), for coins.js to fit to the coin; the rim is drawn after at its own size
 export function paintAbilityArt(x, fam, tier) { const f = ABIL_ART[fam]; if (!f || tier === 'mythical') return false; setTierPal(tier); x.save(); x.scale(1.06, 1.06); f(x, tier === 'mythical' ? 'legendary' : tier); x.restore(); return true; }   // (9.17.2) a mythical keeps its own picture (the scroll's mythical emblem), now carved bone in starlight (paintMask)
 export function paintTierRim(x, tier) { tierRim(x, tier); }
