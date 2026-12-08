@@ -31,6 +31,10 @@ WebGL, so whatever runs on the githack link runs the same in the app. Nothing ab
   assets/; worth a look at unused pictures before upload).
 - The Capacitor tools refuse Node older than 24. Where only an older Node is installed:
   `npx -y -p node@24 -- node node_modules/@capacitor/cli/bin/capacitor sync`.
+- The iOS project's link to the Capacitor library (app/ios/App/CapApp-SPM/symlinks/) is made by `sync` and never
+  committed: it points into node_modules, so on GitHub it was a broken link and stopped the Pages build (fixed 8
+  December). Run `npm install` and `sync` in app/ before opening the iOS project. `.nojekyll` at the root makes Pages
+  serve the files as they are.
 
 ## Before or after release
 - **New redeem codes.** `js/codes.js` holds the codes. Today only WELCOME (10 pearls) is there, as a test. Before (or after)

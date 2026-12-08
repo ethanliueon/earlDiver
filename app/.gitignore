@@ -1,2 +1,4 @@
 node_modules/
 www/
+# (9.15.5) made by `npx cap sync ios`, pointing into node_modules: never committed (broken on GitHub, it stopped the Pages build)
+ios/App/CapApp-SPM/symlinks/
