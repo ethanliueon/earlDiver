@@ -167,7 +167,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **HUD** (hud.js): the anglerfish plate top left (hud_plate.js, the owner's painting; portrait in the jaws lit by the
   lure, air above health with their figures, level in the tail, name on the jaw, money and pearls on the belly; marked,
   the fish turns red with a slow heartbeat and the watching eye sits under the tail) (7.10-7.13.4). Money on the HUD is
-  never wider than $999,999 ($1.07M after). The depth top right (the big figure), the radar under it, pressure under that (7.10.10). **The radar** is the
+  never wider than $999,999 ($1.07M after). **Its small parts are the kit's** (9.21.0; tools/bake_hud_parts.py, the
+  originals in tools/ui_src): the + studs are domed rivet heads of warm-grey worn steel with a raised bone cross (they
+  were flat olive discs), the belly's banknotes a painted stack of worn notes with a paper band (they were a cartoon
+  bundle in a box); the menu column's tiles are small worn steel plates, one metal for every tile, a rivet in each
+  corner and the picture in a dark recessed window (coins.js drawTile; the sub's tile had been olive). The depth top right (the big figure), the radar under it, pressure under that (7.10.10). **The radar** is the
   owner's approved mock-up (9.2.1; docs/V9_RECORD.md section 6): a cliché scope with a wide dark warm-grey rim, bone ticks
   every 15 degrees (the quarters long), four dark screws, near-black see-through glass, two dull-green rings and the cross,
   no grid, a soft dull-green sweep; the thing's red dot unchanged (fittings.js radarRim). Its ticks are a greyer bone at about half strength (the quarters a little stronger), the band and edge a shade darker, and the rim dims with depth as the action buttons do (9.13.7, owner: it was "a bit too bright... popping out"). The

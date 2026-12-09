@@ -761,15 +761,15 @@ export class Renderer {
       if (c.petLeg && !c.dead) { // (7.4.3, owner) a legendary pet: a soft warm light round it, breathing, and glints that come and go along its body
         const Lp = fishDrawLen(c.len), br = 0.5 + 0.5 * Math.sin(t * 1.4 + (c.wob || 0)), dir = c.dir || (c.vx >= 0 ? 1 : -1);
         const my = !!c.petMyth; // (7.4.14, owner) a mythical pet (the giants): a stronger ember glow, more glints, and embers rising off it
-        glowPts.push([S(c.x), Sy(c.y), my ? '#ffb08a' : '#ffe2a0', Math.max(ppm * 1.1, Lp * ppm * (my ? 1.05 : 0.85)), (my ? 0.42 : 0.32) + 0.18 * br]);
+        glowPts.push([S(c.x), Sy(c.y), my ? '#e4f0ff' : '#96d4f0', /* (9.20.0) the rarities' own light: legendary sky blue, mythical starlight (they were gold and ember, before 9.8.0) */ Math.max(ppm * 1.1, Lp * ppm * (my ? 1.05 : 0.85)), (my ? 0.42 : 0.32) + 0.18 * br]);
         // drawn straight onto the scene too (behind the animal), so it shows in daylit water where the light map adds little
         { const hx = S(c.x), hy = Sy(c.y), hr = Lp * ppm * 0.62; ctx.save(); ctx.globalCompositeOperation = 'lighter';
           ctx.save(); ctx.translate(hx, hy); ctx.scale(1, 0.42); // an oval glow that fades to nothing at its edge (a round gradient cut to an oval showed a hard rim)
-          const hg = ctx.createRadialGradient(0, 0, 0, 0, 0, hr); const gc0 = my ? '255,150,110' : '255,226,160', gc1 = my ? '224,96,60' : '240,200,130'; hg.addColorStop(0, `rgba(${gc0},${((my ? 0.18 : 0.13) + 0.06 * br).toFixed(3)})`); hg.addColorStop(0.45, `rgba(${gc1},${((my ? 0.08 : 0.05) + 0.025 * br).toFixed(3)})`); hg.addColorStop(1, `rgba(${gc1},0)`);
+          const hg = ctx.createRadialGradient(0, 0, 0, 0, 0, hr); const gc0 = my ? '228,240,255' : '150,212,240', gc1 = my ? '170,200,240' : '96,170,214'; hg.addColorStop(0, `rgba(${gc0},${((my ? 0.18 : 0.13) + 0.06 * br).toFixed(3)})`); hg.addColorStop(0.45, `rgba(${gc1},${((my ? 0.08 : 0.05) + 0.025 * br).toFixed(3)})`); hg.addColorStop(1, `rgba(${gc1},0)`);
           ctx.fillStyle = hg; ctx.fillRect(-hr, -hr, hr * 2, hr * 2); ctx.restore();
           const nG = my ? 13 : 7;
           for (let k = 0; k < nG; k++) { const ph = (t * 0.4 + k * 0.149) % 1, a = Math.sin(Math.PI * ph) * (0.65 + 0.35 * Math.sin(t * 9 + k * 3)), u = (k / (nG - 1) - 0.5) * 0.85;
-            glint(ctx, S(c.x + dir * u * Lp), Sy(c.y + Math.sin(k * 2.1 + t * 0.6) * Lp * 0.09 - ph * 0.3), Math.max(3, ppm * 0.1), a * 0.95, k + t * 0.3, my ? [255, 170, 120] : undefined); }
+            glint(ctx, S(c.x + dir * u * Lp), Sy(c.y + Math.sin(k * 2.1 + t * 0.6) * Lp * 0.09 - ph * 0.3), Math.max(3, ppm * 0.1), a * 0.95, k + t * 0.3, my ? [228, 240, 255] : [150, 212, 240]); }
           if (my) { ctx.save(); ctx.globalCompositeOperation = 'source-over'; // (7.4.17) solid embers, so they show in bright shallow water too
             const nE = 28, er = Math.max(2.2, ppm * 0.09);
             for (let k = 0; k < nE; k++) { const ph = (t * (0.14 + (k % 5) * 0.03) + k * 0.0617) % 1, u = ((k * 0.381) % 1 - 0.5) * 1.0, ex = S(c.x + dir * u * Lp + Math.sin(t * 0.9 + k) * 0.2), ey = Sy(c.y + Lp * 0.05 - ph * Math.max(1.5, Lp * 0.3));

@@ -684,10 +684,10 @@ e.inSub ? [
     // a few sparks round its rim (legendaries give off sparks wherever they are shown); every other tool stays plain
     const rarOf = (k) => ((k === 'net' || k === 'cam') && !e.inSub && !aboard && !(k === 'cam' && !owns(P, 'camera')) ? gear(P, k).rarity || 'common' : null); // (5.17.0) every net and camera on its rarity's coin
     { const lk = aboard || e.inSub || g.prisoner ? null : rarOf(sel || 'net');
-      if (lk === 'legendary') { const q = 0.5 + 0.5 * Math.sin(g.time * 1.6), lg = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.32); lg.addColorStop(0, `rgba(200,156,80,${(0.3 + 0.12 * q).toFixed(3)})`); lg.addColorStop(1, 'rgba(200,156,80,0)');
+      if (lk === 'legendary') { const q = 0.5 + 0.5 * Math.sin(g.time * 1.6), lg = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.32); lg.addColorStop(0, `rgba(150,212,240,${(0.26 + 0.1 * q).toFixed(3)})`); lg.addColorStop(1, 'rgba(150,212,240,0)'); /* (9.20.0) the legendary's sky blue, never gold (9.8.0) */
         ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(cx, cy, R * 1.32, 0, TAU); ctx.fill();
         for (let i = 0; i < 7; i++) { const ph = (g.time * 0.35 + i * 0.37) % 1, ang = i * 2.39 + g.time * 0.12, rr = R * (1.02 + 0.22 * ph), sx3 = cx + Math.cos(ang) * rr, sy3 = cy + Math.sin(ang) * rr - ph * 6 * u, al = Math.sin(ph * Math.PI) * 0.75;
-          ctx.save(); ctx.globalCompositeOperation = 'lighter'; glint(ctx, sx3, sy3, 2.6 * u, al, ang * 0.2); ctx.restore(); } /* (6.0.10) glints */ } }
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; glint(ctx, sx3, sy3, 2.6 * u, al, ang * 0.2, [150, 212, 240]); ctx.restore(); } /* (6.0.10) glints */ } }
     // (5.15.7) able to act: a warm light behind the coin, round its rim, breathing slowly (nothing drawn over its picture)
     if (tutKey === bKey) ring(cx, cy, R); // (6.0.5) drawn before the coin, so the hand (or net) stays readable on top
     if (can) { const q = 0.5 + 0.5 * Math.sin(g.time * 3), gg = ctx.createRadialGradient(cx, cy, R * 0.85, cx, cy, R * 1.38); gg.addColorStop(0, `rgba(222,212,186,${(0.2 + 0.1 * q).toFixed(3)})`); gg.addColorStop(1, 'rgba(222,212,186,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(cx, cy, R * 1.38, 0, TAU); ctx.fill(); } // (6.0.5) quieter, bone

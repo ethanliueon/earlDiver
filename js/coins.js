@@ -731,24 +731,40 @@ export function drawTile(ctx, cx, cy, h, kind, state = 'on', badge = false) {
   if (!t) {
     const H2 = Math.round(h * 2) / 2, pad = Math.ceil(H2 * 0.16) + 2, size = Math.ceil(H2 * 2 + pad * 2), c = document.createElement('canvas');
     c.width = c.height = size; const x = c.getContext('2d'); x.translate(size / 2, size / 2);
-    const rr = H2 * 0.34, plate = () => { x.beginPath(); x.roundRect(-H2, -H2, H2 * 2, H2 * 2, rr); };
+    const rr = H2 * 0.2, plate = () => { x.beginPath(); x.roundRect(-H2, -H2, H2 * 2, H2 * 2, rr); };
     x.fillStyle = 'rgba(0,0,0,0.32)'; x.beginPath(); x.roundRect(-H2, -H2 + H2 * 0.1, H2 * 2, H2 * 2, rr); x.fill(); // its shadow on the water
-    const [hh, ss, l0] = HUE[kind], l = l0 + 4, g = x.createLinearGradient(-H2, -H2, H2, H2);
-    g.addColorStop(0, hsl(hh, ss + 6, l + 12)); g.addColorStop(0.55, hsl(hh, ss, l + 2)); g.addColorStop(1, hsl(hh, Math.max(0, ss - 10), Math.max(3, l - 9)));
+    // (9.20.0) the pass's step 3: every tile is one small plate of the kit's warm-grey worn steel (no colour per kind:
+    // the sub's tile had been olive), brushed and speckled, a rust spot or two, its edge bevelled (lit above and left),
+    // a rivet in each corner, and a dark recessed window where its picture sits
+    const r = rnd(kind.length * 17 + 3), g = x.createLinearGradient(-H2, -H2, H2, H2);
+    g.addColorStop(0, '#8a847b'); g.addColorStop(0.5, '#5f5a53'); g.addColorStop(1, '#3a3732');
     x.fillStyle = g; plate(); x.fill();
-    const r = rnd(kind.length * 17 + 3); x.save(); plate(); x.clip();
-    for (let i = 0; i < 70; i++) { x.fillStyle = r() < 0.5 ? 'rgba(255,244,220,0.045)' : 'rgba(0,0,0,0.06)'; x.beginPath(); x.ellipse((r() - 0.5) * H2 * 2, (r() - 0.5) * H2 * 2, H2 * (0.1 + r() * 0.12), H2 * 0.03, r() * Math.PI, 0, TAU); x.fill(); }
+    x.save(); plate(); x.clip();
+    for (let i = 0; i < 46; i++) { const yy = (r() - 0.5) * H2 * 2; x.strokeStyle = r() < 0.5 ? 'rgba(255,246,228,0.07)' : 'rgba(0,0,0,0.10)'; x.lineWidth = Math.max(0.5, H2 * 0.025); x.beginPath(); x.moveTo(-H2 + r() * H2, yy); x.lineTo(-H2 + H2 * (0.8 + r() * 1.2), yy + (r() - 0.5) * H2 * 0.06); x.stroke(); } // brushed
+    for (let i = 0; i < 40; i++) { x.fillStyle = r() < 0.6 ? 'rgba(0,0,0,0.18)' : 'rgba(255,240,214,0.10)'; x.beginPath(); x.arc((r() - 0.5) * H2 * 2, (r() - 0.5) * H2 * 2, H2 * (0.012 + r() * 0.03), 0, TAU); x.fill(); } // pits
+    for (let i = 0; i < 2; i++) { const rx = (r() - 0.5) * H2 * 1.7, ry = (r() > 0.5 ? 1 : -1) * H2 * (0.75 + r() * 0.2); const rg = x.createRadialGradient(rx, ry, 0, rx, ry, H2 * 0.22); rg.addColorStop(0, 'rgba(112,58,30,0.42)'); rg.addColorStop(1, 'rgba(112,58,30,0)'); x.fillStyle = rg; x.fillRect(rx - H2 * 0.3, ry - H2 * 0.3, H2 * 0.6, H2 * 0.6); } // rust where water sits
+    // the bevel: the upper and left edges lit, the lower and right in shade
+    x.lineWidth = H2 * 0.12; x.strokeStyle = 'rgba(232,222,198,0.22)'; x.beginPath(); x.moveTo(-H2, H2 - rr); x.lineTo(-H2, -H2 + rr); x.quadraticCurveTo(-H2, -H2, -H2 + rr, -H2); x.lineTo(H2 - rr, -H2); x.stroke();
+    x.strokeStyle = 'rgba(0,0,0,0.32)'; x.beginPath(); x.moveTo(H2, -H2 + rr); x.lineTo(H2, H2 - rr); x.quadraticCurveTo(H2, H2, H2 - rr, H2); x.lineTo(-H2 + rr, H2); x.stroke();
+    // the window: a dark recess, its upper lip casting a shade into it
+    const wi = H2 * 0.74, wr = H2 * 0.16, win = () => { x.beginPath(); x.roundRect(-wi, -wi, wi * 2, wi * 2, wr); };
+    const wg = x.createLinearGradient(0, -wi, 0, wi); wg.addColorStop(0, '#0d0d0c'); wg.addColorStop(0.35, '#1a1a18'); wg.addColorStop(1, '#23221f'); x.fillStyle = wg; win(); x.fill();
+    x.lineWidth = H2 * 0.05; x.strokeStyle = 'rgba(0,0,0,0.75)'; win(); x.stroke();
+    x.strokeStyle = 'rgba(226,214,188,0.16)'; x.beginPath(); x.moveTo(-wi + wr, wi + H2 * 0.03); x.lineTo(wi - wr, wi + H2 * 0.03); x.stroke(); // the window's lower lip catching the light
+    // the rivets
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const qx = sx * H2 * 0.87, qy = sy * H2 * 0.87, qr = H2 * 0.075, qg = x.createRadialGradient(qx - qr * 0.4, qy - qr * 0.5, 0, qx, qy, qr); qg.addColorStop(0, '#c9c1b2'); qg.addColorStop(0.6, '#77716a'); qg.addColorStop(1, '#2b2926'); x.fillStyle = qg; x.beginPath(); x.arc(qx, qy, qr, 0, TAU); x.fill(); }
+    x.save(); win(); x.clip();
     if (kind === 'menu-open' || kind === 'menu-shut') { // the fold: a chevron pointing the way it will go
       const up = kind === 'menu-open'; x.lineCap = 'round'; x.lineJoin = 'round';
       x.strokeStyle = '#0c0b08'; x.lineWidth = H2 * 0.26; x.beginPath(); x.moveTo(-H2 * 0.42, up ? H2 * 0.18 : -H2 * 0.18); x.lineTo(0, up ? -H2 * 0.24 : H2 * 0.24); x.lineTo(H2 * 0.42, up ? H2 * 0.18 : -H2 * 0.18); x.stroke();
       x.strokeStyle = '#d8ceb0'; x.lineWidth = H2 * 0.14; x.stroke();
-    } else if (ART[kind]) { const k = H2 * 0.78 / 50; x.save(); x.scale(k, k); ART[kind](x, {}); x.restore(); }
-    else drawGlyph(x, kind, 0, 0, H2 * 1.1);
+    } else if (ART[kind]) { const k = H2 * 0.6 / 50; x.save(); x.scale(k, k); ART[kind](x, {}); x.restore(); }
+    else drawGlyph(x, kind, 0, 0, H2 * 1.0);
+    x.restore();
     x.restore();
     if (state === 'off') { x.globalCompositeOperation = 'saturation'; x.globalAlpha = 0.65; x.fillStyle = '#808080'; plate(); x.fill(); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.fillStyle = 'rgba(0,0,0,0.25)'; plate(); x.fill(); }
     if (state === 'press') { x.fillStyle = 'rgba(255,236,200,0.16)'; plate(); x.fill(); }
-    x.lineWidth = H2 * 0.09; x.strokeStyle = '#15130f'; plate(); x.stroke();
-    x.lineWidth = H2 * 0.04; x.strokeStyle = 'rgba(190,172,132,0.35)'; x.beginPath(); x.moveTo(-H2 + rr, -H2 + H2 * 0.07); x.lineTo(H2 - rr, -H2 + H2 * 0.07); x.stroke(); // the top edge catching the light
+    x.lineWidth = H2 * 0.08; x.strokeStyle = '#15130f'; plate(); x.stroke();
     t = { c, half: size / 2 }; cache.set(key, t); if (cache.size > 320) cache.delete(cache.keys().next().value);
   }
   const k = state === 'press' ? 0.94 : 1, hh2 = t.half * k; ctx.drawImage(t.c, cx - hh2, cy - hh2 + (state === 'press' ? h * 0.04 : 0), hh2 * 2, hh2 * 2);

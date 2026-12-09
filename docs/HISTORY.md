@@ -2504,3 +2504,21 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   grey at the same lightness (rust kept). The gear button is the kit's slot plate.
 - Left alone: the station menu's rows (already the deep kit's rows), the cave screen (no longer opened: the Old One
   is never a shop), death (a banner, no card).
+
+
+## 9.21.0 — the HUD's small parts (the pass, step 3)
+- The owner's anglerfish plate is kept; only its small parts change (PLAN_V9_MASTER part 3f). tools/bake_hud_parts.py
+  (run after bake_angler_plate2.py) bakes the + stud as a height field (a low dome of warm-grey worn steel, a raised
+  bevelled cross, pits, rust in its foot, a dark seat ring; first try the cross was the steel's own grey and vanished at
+  phone size, so it is bone-pale with a grime groove round it) and repaints the belly's banknotes: the old cartoon
+  bundle sat in its own dark box; the box is filled from the belly's dark either side and a stack of worn notes painted
+  in (engraved border, wavy lines, an oval medallion, a small dog-ear, uneven paper edges, a rounded bank band with a
+  printed stripe). The first dog-ear cut a long slant off the whole corner; it is now a square fold.
+- The menu column's tiles (coins.js drawTile): one small plate of warm-grey worn steel for every tile, brushed and pitted,
+  a bevel, a rivet in each corner, a dark recessed window with the picture at 0.6 of the plate (it crowded the window at
+  0.7). Each kind had its own hue before; the sub's was olive.
+- The legendary net's button glowed gold and its glints were gold (glint's default colour); legendary pets glowed gold
+  and mythical ones ember. All are the rarities' own light now: sky blue, starlight (9.8.0's rule).
+- The journal's Quests: the Log / Achievements switch is the kit's tabs, Claim the red button, the refresh plain steel.
+- Kept as they are: the radar and the action arc (their rims already the warm worn metal), the pearl (the owner's
+  painted piece), the figures (Alegreya SC lining, readable at both sizes).
