@@ -4578,3 +4578,7 @@ Okay, it works pretty well, but some of the blue waves in the legendary, in the 
 So I circled some of the things I really like. I circled some of the things I don't really like. I feel like they either look too similar between the rarities, or the best rarity doesn't really look too good, or like in one of them, like it's just a cast net. First of all, we need to improve the cast net effect, right? The skill effect is just you literally like 2D over the screen, a flat net, and then catch fish in it. I was thinking more like a I don't know, I was thinking more of like a 3D effect, because this is now a 2.5D game, but maybe I'll put that into writing for later. So Fable can look at that. But yeah, so far, like I just feel like the net icons could be improved. What do you think? [image: the real-tier sheet marked up: ticks on the Dash Heart and the Warden Heart; circles round Lookout, Cast, Snatch, Ironskin, Calm, Lure (Tidecall), Nacre, Shoal, Gust and Breath's exotic]
 
 Sorry, not the net icons. I mean the skill icons.
+
+
+**(after the plan for the stencil families)**  
+ok go ahead, do everything you feel can be improved according to my design philosophy, the ones checked are good for now. for schools i agree with keeping it as it is for now

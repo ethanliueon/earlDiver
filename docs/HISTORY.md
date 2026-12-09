@@ -2445,3 +2445,17 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   to its end. First tries: fat stitches with knobs read as pins, splayed tails as Y's, the needle beside the knot as a
   hook. Lifeblood Heart: the same picture with silver thread, the seam lit, drops drawn back with starlight, on a deep red
   field engraved in rings, set in a silver lip.
+
+## 9.18.0 (owner: the stencil families "look too similar between the rarities, or the best rarity doesn't really look too good... do everything you feel can be improved")
+- The fourteen families still drawn as stencils (Breath, Gust, Temper, Plunge, Lookout, Cast, Snatch, Ironskin, Calm,
+  Lure, Nacre, Shoal, Revel, Siphon) painted as objects in ABIL_ART, and the Bloodmoon Heart painted in HEART_ART; the
+  owner's ticked Dash and Warden Hearts untouched; the scrolls kept as they are ("for schools", read as scrolls).
+- What failed on the way: pictures made tall by bubbles, chains or a fishing line came out small (the coin fits the
+  picture's whole extent), so those were shortened or moved beside the object; a bellows from the side read as a leaf,
+  rounded propeller blades as a clover, a faceted adamant block as a roof, a breastplate alone as a copper loaf (the
+  whole helmet on its breastplate reads), a cast net cone as a broom (a bell reads), red lashes as a dripping mouth, a
+  ring of small fish as a necklace, anglers among fish as beetles, a squid as a fish until its tentacles were drawn, and
+  the colossal squid as a cute octopus and then a brick with a mouth, until its skin filled the coin with the arm across
+  it on a slant. HEART_ART.bloodmoon first ran before HEART_ART was declared and stopped the game loading.
+- Wikimedia's API rate-limited the reference fetch, so no photograph arrived before the painting: these were drawn from
+  knowledge of the real objects. Worth checking against photographs when any is redrawn.

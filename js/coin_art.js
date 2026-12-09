@@ -500,6 +500,345 @@ const ABIL_ART = {
     x.strokeStyle = 'rgba(200,226,236,0.4)'; x.lineWidth = 1.4; for (const k of [10, 20, 30]) { x.beginPath(); x.moveTo(-40, 44 - k * 0.2); x.quadraticCurveTo(0, 30 - k * 0.5, 46, 26 - k); x.stroke(); }
   },
 };
+// (9.18.0, owner: the stencil families "look too similar between the rarities, or the best rarity doesn't really look
+// too good"; "do everything you feel can be improved according to my design philosophy") every skill family painted as
+// the thing it is, as Sprint, Dash and Mend are: solids lit from the upper left, worn, more detail up the tiers, the
+// legendary's metal in sky blue (GILT). Drawn from knowledge of the real objects (a scuba second stage, a forge bellows,
+// a ship's propeller, tempering colours, an admiralty anchor, a brass draw telescope, a Mark V helmet...): the reference
+// fetch was rate-limited, so check against photographs when one is redrawn.
+Object.assign(ABIL_ART, {
+  // Breath: a diver's regulator, the second stage seen from the side (round case, purge button, rubber mouthpiece,
+  // exhaust tee), breathing out a column of bubbles; the legendary (Bellows) an old forge bellows pumping air down a hose
+  breath(x, tier) {
+    const leg = tier === 'legendary', exo = tier === 'exotic';
+    const bub = (bx, by, br) => { x.fillStyle = 'rgba(200,222,230,0.18)'; x.strokeStyle = 'rgba(226,240,244,0.9)'; x.lineWidth = Math.max(1, br * 0.22); x.beginPath(); x.arc(bx, by, br, 0, TAU); x.fill(); x.stroke();
+      x.fillStyle = 'rgba(255,255,255,0.85)'; x.beginPath(); x.ellipse(bx - br * 0.38, by - br * 0.4, br * 0.28, br * 0.18, -0.6, 0, TAU); x.fill(); };
+    if (leg) {
+      // the bellows seen from above at a slant: a pear-shaped board (wide at the handles, narrowing to the nozzle), the
+      // pleated leather showing under its rim, brass studs round its edge, the nozzle in sky-blue metal, air leaving it
+      x.save(); x.rotate(-0.35); x.translate(-4, 6);
+      const lea = new Path2D('M-30 -2C-30 -20 -6 -24 14 -12L30 -4L30 6L14 10C-6 24 -30 20 -30 6Z'); solid(x, lea, '#4a3426', { from: [0, -20], to: [0, 22], hi: 0.15, line: 2 });
+      x.strokeStyle = 'rgba(0,0,0,0.55)'; x.lineWidth = 1.1; for (let i = 0; i < 9; i++) { const a = Math.PI * (0.55 + i * 0.1), px = -8 + Math.cos(a) * 22, py = 4 + Math.sin(a) * 15; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * 3, py + Math.sin(a) * 3 + 2); x.stroke(); } // the pleats
+      const board = new Path2D('M-32 -6C-32 -24 -8 -28 12 -16L28 -7C30 -5 30 -1 28 1L12 6C-8 16 -32 14 -32 -6Z'); solid(x, board, '#8a6844', { from: [-30, -26], to: [26, 12], hi: 0.4, wear: 22, seed: 3, line: 2.2 });
+      x.strokeStyle = 'rgba(40,26,14,0.5)'; x.lineWidth = 0.8; for (const k of [-14, -8, -2]) { x.beginPath(); x.moveTo(-26, k); x.bezierCurveTo(-10, k - 4, 8, k - 2, 24, -3); x.stroke(); } // the grain
+      for (let i = 0; i < 8; i++) { const a = Math.PI * (0.7 + i * 0.16), px = -10 + Math.cos(a) * 19, py = -6 + Math.sin(a) * 15; bolt(x, px, py, 1.5, GILT); }
+      for (const s of [-1, 1]) bar(x, -48, s * 9 - 6, -30, s * 5 - 6, 4.4, '#6a4e30', { line: 1.6 }); // the handles
+      bar(x, 26, -3, 44, -6, 6, GILT, { hi: 0.55, line: 1.8 }); // the nozzle
+      x.restore();
+      const r = rnd(5); for (let i = 0; i < 7; i++) bub(38 + r() * 8 - 2 - i * 1.5, -22 - i * 5.5, 1.6 + r() * 2.6 * (1 - i / 10));
+      return;
+    }
+    // a diver's regulator, the second stage from the side: chromed case, the rubber purge button on its face, the
+    // mouthpiece to the left, the exhaust tee below; the hose behind; the breath going up from the tee
+    x.save(); x.scale(1.35, 1.35); x.translate(4, 6);
+    x.strokeStyle = '#121414'; x.lineWidth = 6.4; x.lineCap = 'round'; x.beginPath(); x.moveTo(12, 4); x.bezierCurveTo(26, 8, 28, 22, 16, 28); x.stroke(); x.strokeStyle = exo ? '#5a5e5c' : '#3a3e3c'; x.lineWidth = 4.4; x.stroke();
+    if (exo) { x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = 0.9; for (let k = 0; k < 8; k++) { const t = k / 8, px = 12 + 14 * t, py = 4 + 22 * t; x.beginPath(); x.moveTo(px - 2.2, py - 1.4); x.lineTo(px + 2.2, py + 1.4); x.stroke(); } }
+    const caseP = new Path2D(); caseP.arc(0, 0, 14, 0, TAU); solid(x, caseP, exo ? '#9aa2a6' : '#848a8a', { from: [-14, -14], to: [14, 14], hi: 0.5, wear: 14, seed: 7, line: 2.2 });
+    const btn = new Path2D(); btn.arc(-0.5, -0.5, 8.6, 0, TAU); solid(x, btn, exo ? '#2e3236' : '#26282a', { from: [-9, -9], to: [8, 8], hi: 0.35, line: 1.4 });
+    x.strokeStyle = 'rgba(255,255,255,0.2)'; x.lineWidth = 0.9; for (const k of [-3, 0, 3]) { x.beginPath(); x.moveTo(-5, k - 0.5); x.lineTo(4, k - 0.5); x.stroke(); }
+    if (exo) { x.strokeStyle = 'rgba(232,236,236,0.9)'; x.lineWidth = 1.2; x.beginPath(); x.arc(0, 0, 11.6, Math.PI * 1.05, Math.PI * 1.6); x.stroke(); } // a polished ring
+    const mp = new Path2D('M-13 -4.5L-25 -6C-29 -6 -29 6 -25 6L-13 4.5Z'); solid(x, mp, '#222424', { from: [-27, -6], to: [-13, 6], hi: 0.3, line: 1.8 });
+    const ex = new Path2D('M-7 11L7 11L12 18L-12 18Z'); solid(x, ex, '#2e3030', { from: [-12, 11], to: [12, 18], hi: 0.3, line: 1.6 });
+    x.restore();
+    const r = rnd(exo ? 9 : 8), n = exo ? 9 : 6; for (let i = 0; i < n; i++) { const t = i / n; bub(-14 + (i % 2 ? -8 : 6) * (0.5 + t) + r() * 3, -14 - t * 30, (exo ? 2.2 : 1.8) + r() * 3 * (0.5 + t)); }
+  },
+  // Gust: a ship's bronze propeller, three blades round the hub seen three-quarters on, its wake churning behind;
+  // the legendary (Splintering Gale) its wake breaking into thin shards, the blades edged in sky blue
+  gust(x, tier) {
+    const leg = tier === 'legendary', exo = tier !== 'rare', br = leg ? '#6a8ea4' : '#9a7c4c', nb = tier === 'rare' ? 3 : 4;
+    x.save(); x.translate(10, 0);
+    // the wake: a short churn behind the blades, curls and bubbles in it
+    x.lineCap = 'round'; const r = rnd(12);
+    for (let i = 0; i < (exo ? 7 : 5); i++) { const y0 = -18 + i * (36 / (exo ? 6 : 4)), l = 16 + r() * 14; x.strokeStyle = `rgba(214,230,232,${0.35 + r() * 0.3})`; x.lineWidth = 1.4 + r() * 1.4; x.beginPath(); x.moveTo(-22, y0 * 0.8); x.bezierCurveTo(-30, y0 * 0.95, -36, y0 * 1.1 + Math.sin(i) * 3, -24 - l, y0 * 1.2); x.stroke(); }
+    for (const [cx, cy, rr] of [[-36, -8, 5], [-44, 8, 4], [-30, 16, 3]].slice(0, exo ? 3 : 2)) { x.strokeStyle = 'rgba(214,230,232,0.6)'; x.lineWidth = 1.5; x.beginPath(); x.arc(cx, cy, rr, 0.4, Math.PI * 1.7); x.stroke(); }
+    if (leg) { const sr = rnd(77); for (let i = 0; i < 10; i++) { const px = -30 - sr() * 22, py = (sr() - 0.5) * 44, l = 7 + sr() * 8, an = Math.PI + (sr() - 0.5) * 0.9; x.fillStyle = 'rgba(206,232,246,0.9)'; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(an + 1.57) * 1.4, py + Math.sin(an + 1.57) * 1.4); x.lineTo(px + Math.cos(an) * l, py + Math.sin(an) * l); x.lineTo(px + Math.cos(an - 1.57) * 0.6, py + Math.sin(an - 1.57) * 0.6); x.closePath(); x.fill(); } } // the wake breaking into shards
+    // the shaft back to the right, then the blades: broad, skewed, each a little twisted (lit edge, shaded root)
+    bar(x, 10, 0, 34, 0, 7, '#4a4a44', { line: 1.6 });
+    for (let k = 0; k < nb; k++) { const a = -Math.PI / 2 + k * TAU / nb + 0.3; x.save(); x.rotate(a); x.scale(0.72, 1);
+      const bl = new Path2D('M3 -3C10 -10 24 -22 38 -20C42 -14 36 -2 24 5C14 10 7 8 3 3Z'); /* narrow at the root, swept back to a broad skewed tip */ solid(x, bl, br, { from: [4, -20], to: [38, 12], hi: 0.45, wear: 12, seed: 20 + k, line: 2 });
+      x.strokeStyle = leg ? 'rgba(206,236,250,0.95)' : 'rgba(255,240,210,0.4)'; x.lineWidth = leg ? 1.6 : 1.2; x.beginPath(); x.moveTo(8, -8); x.bezierCurveTo(18, -16, 30, -21, 38, -19); x.stroke();
+      x.strokeStyle = 'rgba(0,0,0,0.3)'; x.lineWidth = 1; x.beginPath(); x.moveTo(6, 4); x.bezierCurveTo(14, 6, 24, 2, 32, -6); x.stroke(); x.restore(); }
+    const hub = new Path2D(); hub.arc(0, 0, 8.5, 0, TAU); solid(x, hub, mix(br, '#000', 0.2), { from: [-8, -8], to: [8, 8], hi: 0.5, line: 1.8 });
+    const nut = new Path2D(); for (let k = 0; k < 6; k++) { const a = k * TAU / 6; nut[k ? 'lineTo' : 'moveTo'](-1 + Math.cos(a) * 3.6, -1 + Math.sin(a) * 3.6); } nut.closePath(); solid(x, nut, leg ? GILT : '#5a5246', { from: [-4, -4], to: [2, 2], hi: 0.5, line: 1 });
+    x.restore();
+  },
+  // Temper: a bar of steel on an anvil, its tempering colours running from straw at its middle to purple and blue at
+  // its ends; the exotic struck by a hammer, sparks flying; the legendary (Adamant) the bar cut into a faceted block
+  temper(x, tier) {
+    const leg = tier === 'legendary', exo = tier === 'exotic';
+    const anvil = new Path2D('M-36 8L30 8C40 8 46 4 50 0C44 10 36 14 22 16L14 16L18 30L-22 30L-18 16L-30 16C-36 16 -38 12 -36 8Z');
+    solid(x, anvil, '#3a3c3e', { from: [-30, 4], to: [30, 30], hi: 0.35, wear: 22, seed: 31, line: 2.2 });
+    x.strokeStyle = 'rgba(220,226,230,0.45)'; x.lineWidth = 1.3; x.beginPath(); x.moveTo(-34, 8.6); x.lineTo(32, 8.6); x.stroke(); // its worn face
+    const base = new Path2D('M-30 30L26 30L30 36L-34 36Z'); solid(x, base, '#2a2c2e', { from: [0, 30], to: [0, 36], line: 1.8 });
+    // the bar: tempering colours along it (straw at the hot middle, bronze, purple, blue at the ends), dull, not shiny
+    const bp = new Path2D(); bp.roundRect(-30, -5, 58, 12, 2); if (leg) { x.save(); x.shadowColor = 'rgba(150,212,240,0.9)'; x.shadowBlur = 9; x.fillStyle = '#4a8ab0'; x.fill(bp); x.restore(); }
+    const g = x.createLinearGradient(-30, 0, 28, 0); const st = leg ? [['#24465a', 0], ['#4a8ab0', 0.3], ['#cfe8f4', 0.5], ['#4a8ab0', 0.7], ['#24465a', 1]] : exo ? [['#3a4e7a', 0], ['#5a4470', 0.16], ['#8a5a44', 0.3], ['#c0a070', 0.5], ['#8a5a44', 0.7], ['#5a4470', 0.84], ['#3a4e7a', 1]] : [['#6a6e72', 0], ['#8a5e3c', 0.28], ['#d0a868', 0.5], ['#8a5e3c', 0.72], ['#6a6e72', 1]];
+    for (const [c, k] of st) g.addColorStop(k, c); x.fillStyle = g; x.fill(bp); x.strokeStyle = '#0a0b09'; x.lineWidth = 1.8; x.stroke(bp);
+    x.strokeStyle = 'rgba(255,240,220,0.35)'; x.lineWidth = 1; x.beginPath(); x.moveTo(-28, -2.4); x.lineTo(26, -2.4); x.stroke();
+    if (exo || leg) {
+      // the hammer coming down on it, and sparks as thin slivers flying from the blow
+      x.save(); x.translate(2, -20); x.rotate(-0.55); bar(x, 0, -2, 44, -2, 5.4, '#6a5238', { hi: 0.3 }); const hd = new Path2D(); hd.roundRect(-11, -13, 18, 22, 2.5); solid(x, hd, '#4a4c4e', { from: [-8, -10], to: [6, 6], hi: 0.4, wear: 8, seed: 33, line: 1.8 }); x.restore();
+      const r = rnd(34); for (let i = 0; i < (leg ? 14 : 9); i++) { const a = -Math.PI * (0.1 + r() * 0.8), d = 10 + r() * 20, px = 2 + Math.cos(a) * d, py = -6 + Math.sin(a) * d, l = 4 + r() * 6; x.fillStyle = leg ? 'rgba(206,236,250,0.95)' : 'rgba(255,214,160,0.9)'; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a + 1.6) * 0.8, py + Math.sin(a + 1.6) * 0.8); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.closePath(); x.fill(); }
+    }
+  },
+  // Plunge: an admiralty anchor (ring, stock across the top, shank, two arms with flukes) on its chain; the exotic
+  // rusted, the chain longer; the legendary (Drowned Anchor) barnacled, hung with weed, bubbles leaving it
+  plunge(x, tier) {
+    const leg = tier === 'legendary', exo = tier !== 'rare', iron = leg ? '#5a5a52' : exo ? '#6a6052' : '#74746c';
+    x.save(); x.translate(4, 4);
+    // the chain up from the ring
+    const links = exo ? 2 : 1; for (let i = 0; i < links; i++) { const cy = -34 - i * 7.5, cx = 2 + Math.sin(i * 0.9) * 2, p = new Path2D(); if (i % 2) p.ellipse(cx, cy, 1.8, 4.4, 0, 0, TAU); else p.ellipse(cx, cy, 3.4, 4.6, 0, 0, TAU); x.strokeStyle = '#0a0b09'; x.lineWidth = 3.6; x.stroke(p); x.strokeStyle = iron; x.lineWidth = 2; x.stroke(p); }
+    const ring = new Path2D(); ring.arc(0, -27, 5, 0, TAU); x.strokeStyle = '#0a0b09'; x.lineWidth = 4.6; x.stroke(ring); x.strokeStyle = mix(iron, '#fff', 0.15); x.lineWidth = 2.8; x.stroke(ring);
+    bar(x, -22, -18, 22, -18, 5, iron, { hi: 0.3 }); for (const s of [-1, 1]) { const ball = new Path2D(); ball.arc(s * 23, -18, 3.4, 0, TAU); solid(x, ball, iron, { from: [s * 23 - 3, -21], to: [s * 23 + 3, -15], line: 1.4 }); } // the stock
+    bar(x, 0, -22, 0, 28, 6.4, iron, { hi: 0.32 }); // the shank
+    const arms = new Path2D('M-28 10C-26 26 -12 32 0 32C12 32 26 26 28 10L23 11C21 22 11 26 0 26C-11 26 -21 22 -23 11Z'); solid(x, arms, iron, { from: [-28, 10], to: [28, 32], hi: 0.3, wear: 18, seed: 41, line: 2 });
+    for (const s of [-1, 1]) { const fl = new Path2D(`M${s * 25} 11L${s * 34} 4L${s * 30} 18Z`); solid(x, fl, iron, { from: [s * 25, 4], to: [s * 34, 18], hi: 0.35, line: 1.8 }); } // the flukes
+    if (exo) { x.fillStyle = 'rgba(140,74,40,0.55)'; const r = rnd(43); for (let i = 0; i < 18; i++) { const t = r(); const px = (r() - 0.5) * 50, py = -18 + r() * 50; x.beginPath(); x.ellipse(px, py, 0.8 + t * 1.6, 0.6 + t, r() * 3, 0, TAU); x.fill(); } } // rust in flakes
+    if (leg) {
+      // barnacles in colonies, weed trailing from the arms, and the living light's pinpricks on it
+      for (const [bx, by, n] of [[-20, 22, 4], [16, 26, 3], [-3, 4, 3]]) { const r = rnd(bx * 7 + 50); for (let i = 0; i < n; i++) { const px = bx + (r() - 0.5) * 9, py = by + (r() - 0.5) * 6, bb = new Path2D(); bb.moveTo(px - 3, py + 2); bb.lineTo(px - 1.4, py - 2.6); bb.lineTo(px + 1.4, py - 2.6); bb.lineTo(px + 3, py + 2); bb.closePath(); solid(x, bb, '#b8b0a0', { from: [px - 2, py - 2], to: [px + 2, py + 2], hi: 0.4, line: 0.8 }); x.fillStyle = '#1a1814'; x.fillRect(px - 0.6, py - 2, 1.2, 1); } }
+      x.strokeStyle = '#4a6038'; x.lineWidth = 3.2; x.lineCap = 'round'; for (const [x0, y0, dx] of [[-26, 16, -6], [27, 14, 5], [-2, 30, -3]]) { x.beginPath(); x.moveTo(x0, y0); x.bezierCurveTo(x0 + dx, y0 + 4, x0 - dx, y0 + 6, x0 + dx * 1.2, y0 + 9); x.stroke(); }
+      const gl = (px, py, rr) => { x.fillStyle = '#d8eef8'; x.beginPath(); for (let k = 0; k < 8; k++) { const ang = k * Math.PI / 4 - Math.PI / 2, q = k % 2 ? rr * 0.16 : (k % 4 ? rr * 0.55 : rr); x.lineTo(px + Math.cos(ang) * q, py + Math.sin(ang) * q); } x.closePath(); x.fill(); };
+      gl(-22, -18, 3.4); gl(29, 6, 2.6); gl(4, 12, 2.2);
+      x.strokeStyle = 'rgba(226,240,244,0.8)'; x.lineWidth = 1; for (const [bx, by, rr] of [[16, -24, 2.4], [20, -30, 1.8], [24, -35, 1.4]]) { x.beginPath(); x.arc(bx, by, rr, 0, TAU); x.stroke(); }
+    }
+    x.restore();
+  },
+  // Lookout: a brass draw telescope laid across the coin, eyepiece at the lower left, the objective's glass at the upper
+  // right; the unique closed with its leather-wrapped barrel, the exotic drawn out to three draws with its sunshade,
+  // the legendary (Eagle Eye) an eye's iris looking back out of the lens, lit sky blue
+  lookout(x, tier) {
+    const leg = tier === 'legendary', exo = tier !== 'rare', brass = leg ? '#8a7a58' : '#8a7448';
+    x.save(); x.rotate(-0.55); x.scale(1, 1.25);
+    const draws = exo ? [[-40, -24, 5.6], [-26, -8, 7], [-10, 4, 8.4]] : [[-22, 2, 7.6]];
+    for (const [a, b, w] of draws) { bar(x, a, 0, b, 0, w * 2, brass, { hi: 0.45 }); x.strokeStyle = '#0a0b09'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(b - 1.2, -w); x.lineTo(b - 1.2, w); x.stroke(); if (leg) bar(x, b - 3, 0, b, 0, w * 2 + 1.6, GILT, { hi: 0.55, line: 1 }); } // (the legendary's joints in sky-blue metal) // the draws
+    // the main barrel, leather-wrapped, and its brass ends
+    bar(x, 4, 0, 34, 0, 20, '#3e2c20', { hi: 0.25 }); x.strokeStyle = 'rgba(0,0,0,0.35)'; x.lineWidth = 0.8; for (let i = 0; i < 8; i++) { x.beginPath(); x.moveTo(8 + i * 3.4, -9); x.lineTo(9 + i * 3.4, 9); x.stroke(); } // stitched leather
+    bar(x, 0, 0, 6, 0, 21, brass, { hi: 0.5 }); bar(x, 33, 0, 40, 0, 23, brass, { hi: 0.5 });
+    if (exo) bar(x, 40, 0, 50, 0, 25, mix(brass, '#000', 0.15), { hi: 0.4 }); // the sunshade
+    const lx = exo ? 51 : 41, lens = new Path2D(); lens.ellipse(lx, 0, 3.4, 10.5, 0, 0, TAU);
+    if (leg) { x.save(); x.shadowColor = 'rgba(150,212,240,1)'; x.shadowBlur = 14; x.fillStyle = '#16303e'; x.fill(lens); x.restore(); x.save(); x.clip(lens); const ig = x.createRadialGradient(lx, 0, 0, lx, 0, 9); ig.addColorStop(0, '#000'); ig.addColorStop(0.3, '#000'); ig.addColorStop(0.34, '#cfe8f4'); ig.addColorStop(0.7, '#5aa0c8'); ig.addColorStop(1, '#16303e'); x.fillStyle = ig; x.beginPath(); x.ellipse(lx, 0, 3.2, 9.5, 0, 0, TAU); x.fill(); x.restore(); }
+    else { x.fillStyle = '#18242a'; x.fill(lens); x.fillStyle = 'rgba(200,226,236,0.6)'; x.beginPath(); x.ellipse(lx - 0.6, -4, 1, 3, 0, 0, TAU); x.fill(); }
+    x.strokeStyle = '#0a0b09'; x.lineWidth = 1.4; x.stroke(lens);
+    x.restore();
+  },
+});
+
+Object.assign(ABIL_ART, {
+  // Cast: a cast net in flight, seen from below its mouth: the cone of mesh from the apex (where the hand line is tied)
+  // opening to a rim weighted with lead; the exotic wider, fish under it; the legendary (Dragnet) a long net with glass
+  // floats of sky blue along its head line, drawn round a group of fish (reference: fishermen throwing cast nets)
+  cast(x, tier) {
+    const leg = tier === 'legendary', exo = tier === 'exotic', twine = '#cbbf9a';
+    const fish = (fx, fy, l, a) => { x.save(); x.translate(fx, fy); x.rotate(a); const b = new Path2D(`M${l / 2} 0C${l * 0.2} ${-l * 0.2} ${-l * 0.25} ${-l * 0.16} ${-l / 2} 0L${-l * 0.68} ${-l * 0.16}L${-l * 0.62} 0L${-l * 0.68} ${l * 0.16}L${-l / 2} 0C${-l * 0.25} ${l * 0.16} ${l * 0.2} ${l * 0.2} ${l / 2} 0Z`);
+      solid(x, b, '#b4bec2', { from: [0, -l * 0.2], to: [0, l * 0.2], hi: 0.5, lo: 0.55, line: 1.1 }); x.fillStyle = '#0a0b09'; x.beginPath(); x.arc(l * 0.32, -l * 0.03, Math.max(0.8, l * 0.05), 0, TAU); x.fill(); x.restore(); };
+    if (leg) {
+      // the dragnet drawn shut: a purse of mesh hanging from a ring of glass floats (seen a little from above), the catch
+      // crowded in its belly, the far floats behind, the near ones in front
+      const rx = 36, ry = 10, cy0 = -14, rim = (t) => [Math.cos(t) * rx, cy0 + Math.sin(t) * ry];
+      const bag = new Path2D(); bag.moveTo(-rx, cy0); bag.bezierCurveTo(-rx, 14, -14, 32, 0, 32); bag.bezierCurveTo(14, 32, rx, 14, rx, cy0); bag.ellipse(0, cy0, rx, ry, 0, 0, Math.PI, true); bag.closePath();
+      x.fillStyle = 'rgba(40,50,56,0.5)'; x.fill(bag);
+      for (let k = 0; k < 7; k++) { const t = Math.PI + k / 6 * Math.PI, [px, py] = rim(t), fl = new Path2D(); fl.arc(px, py - 1, 3.6, 0, TAU); solid(x, fl, '#5a8aa4', { from: [px - 3, py - 4], to: [px + 3, py + 2], hi: 0.5, line: 1 }); } // the far floats
+      for (const [fx, fy, l, a] of [[-14, 6, 16, 0.3], [6, 12, 18, -0.2], [16, 0, 14, 0.5], [-4, 20, 13, -0.4], [-20, -4, 12, 0.1]]) fish(fx, fy, l, a);
+      x.save(); x.clip(bag); x.strokeStyle = 'rgba(214,202,166,0.85)'; x.lineWidth = 0.9;
+      for (let k = 0; k <= 14; k++) { const t = k / 14 * Math.PI, [px, py] = rim(t); x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px * 0.7, 22, px * 0.1, 34); x.stroke(); }
+      for (const u of [0.25, 0.5, 0.72, 0.9]) { x.beginPath(); x.ellipse(0, cy0 + u * 40, rx * (1 - u * u * 0.85), ry * (1 - u * 0.6), 0, 0, Math.PI); x.stroke(); } x.restore();
+      x.strokeStyle = '#5a4a32'; x.lineWidth = 1.8; x.stroke(bag);
+      for (let k = 0; k < 7; k++) { const t = k / 6 * Math.PI, [px, py] = rim(t), fl = new Path2D(); fl.arc(px, py - 1, 4.4, 0, TAU); x.save(); x.shadowColor = 'rgba(150,212,240,0.7)'; x.shadowBlur = 5; solid(x, fl, '#7ab8d8', { from: [px - 4, py - 5], to: [px + 4, py + 3], hi: 0.6, lo: 0.4, line: 1.2 }); x.restore();
+        x.strokeStyle = 'rgba(60,46,30,0.8)'; x.lineWidth = 0.7; x.beginPath(); x.moveTo(px - 4.4, py - 1); x.lineTo(px + 4.4, py - 1); x.moveTo(px, py - 5.4); x.lineTo(px, py + 3.4); x.stroke(); } // the near floats in their netting
+      return;
+    }
+    // the cone: apex upper left, the rim an ellipse lower right, seen a little from below
+    const ax = -4, ay = -30, cx = 2, cy = exo ? 14 : 12, rx = exo ? 38 : 32, ry = exo ? 10 : 8.5, rot = -0.08, rim = (t) => [cx + Math.cos(t) * rx * Math.cos(rot) - Math.sin(t) * ry * Math.sin(rot), cy + Math.cos(t) * rx * Math.sin(rot) + Math.sin(t) * ry * Math.cos(rot)];
+    if (exo) for (const [fx, fy, l, a] of [[0, 20, 13, 0.1], [18, 26, 11, -0.3], [-12, 28, 10, 0.25]]) fish(fx, fy, l, a);
+    const body = new Path2D(); body.moveTo(ax, ay); body.quadraticCurveTo(cx - rx * 0.9, ay + 10, ...rim(Math.PI)); for (let k = 0; k <= 24; k++) body.lineTo(...rim(Math.PI - k / 24 * Math.PI)); body.quadraticCurveTo(cx + rx * 0.9, ay + 10, ax, ay); body.closePath(); /* a bell, its sides bowed out */
+    x.fillStyle = 'rgba(200,190,150,0.18)'; x.fill(body);
+    x.strokeStyle = 'rgba(214,202,166,0.9)'; x.lineWidth = 0.95; const sp = exo ? 20 : 16;
+    for (let k = 0; k <= sp; k++) { const t = Math.PI - k / sp * Math.PI, [px, py] = rim(t), bow = (px - cx) * 0.35; x.beginPath(); x.moveTo(ax, ay); x.quadraticCurveTo((ax + px) / 2 + bow, (ay + py) / 2 - 2, px, py); x.stroke(); }
+    for (const u of [0.3, 0.48, 0.66, 0.84]) { x.beginPath(); for (let k = 0; k <= 30; k++) { const t = Math.PI - k / 30 * Math.PI, [px, py] = rim(t), bow = (px - cx) * 0.35 * 4 * u * (1 - u); const qx = ax + (px - ax) * u + bow, qy = ay + (py - ay) * u; k ? x.lineTo(qx, qy) : x.moveTo(qx, qy); } x.stroke(); }
+    x.strokeStyle = '#6a5a3e'; x.lineWidth = 1.6; x.beginPath(); for (let k = 0; k <= 40; k++) { const [px, py] = rim(k / 40 * TAU); k ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke();
+    for (let k = 0; k < (exo ? 16 : 12); k++) { const [px, py] = rim(k / (exo ? 16 : 12) * TAU), w = new Path2D(); w.ellipse(px, py + 1.2, 2.2, 1.7, 0, 0, TAU); solid(x, w, '#5a5c5e', { from: [px - 2, py - 1], to: [px + 2, py + 3], hi: 0.5, line: 0.8 }); } // the leads
+    x.strokeStyle = '#5a4a32'; x.lineWidth = 1.8; x.beginPath(); x.moveTo(ax, ay); x.bezierCurveTo(ax - 8, ay - 4, ax - 14, ay - 8, ax - 22, ay - 8); x.stroke(); // the hand line
+    x.beginPath(); x.ellipse(ax - 25, ay - 8.5, 3.4, 2.4, 0.2, 0, TAU); x.stroke(); // its loop for the wrist
+    const kn = new Path2D(); kn.arc(ax, ay, 2.2, 0, TAU); solid(x, kn, '#8a7a5a', { line: 1 });
+  },
+  // Snatch: a gaff, a steel hook lashed to an ash handle; the exotic barbed, a fish on it; the legendary (Talon) a
+  // grapple of three iron talons like a bird's foot closing on a fish, the talons sky-blue steel (reference: fishing gaffs)
+  snatch(x, tier) {
+    const leg = tier === 'legendary', exo = tier === 'exotic', steel = '#a4aaae';
+    x.save(); x.rotate(0.62); // the handle runs from the lower left up to the hook at the upper right
+    bar(x, -44, 0, 12, 0, 7, '#8a6c48', { hi: 0.4 });
+    for (let i = 0; i < 6; i++) { x.strokeStyle = '#2a2016'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(4 + i * 2, -3.6); x.lineTo(6 + i * 2, 3.6); x.stroke(); } // the lashing
+    if (leg) {
+      const fishP = new Path2D('M14 20C26 8 46 8 56 20C46 32 26 32 14 20Z'); solid(x, fishP, '#b4bec2', { from: [30, 14], to: [30, 30], hi: 0.5, line: 1.4 }); x.fillStyle = '#0a0b09'; x.beginPath(); x.arc(49, 18, 1.8, 0, TAU); x.fill();
+      const tl = new Path2D('M14 20L4 12L5 28Z'); solid(x, tl, '#9aa4a8', { line: 1.2 });
+      const knuckle = new Path2D(); knuckle.ellipse(16, 0, 6.5, 5.5, 0, 0, TAU); solid(x, knuckle, '#3e4448', { from: [10, -6], to: [22, 6], hi: 0.4, line: 1.6 });
+      for (const [dx, a, l] of [[0, 0.35, 34], [2, 0.85, 30], [-2, 1.35, 26]]) { x.save(); x.translate(18 + dx, 0); x.rotate(a - 0.6);
+        const t = new Path2D(`M0 -4.6C${l * 0.5} -7 ${l} 2 ${l * 0.98} 16C${l * 0.86} 11 ${l * 0.6} 5 0 4.6Z`); solid(x, t, GILT, { from: [0, -5], to: [l, 14], hi: 0.55, line: 1.5 }); x.restore(); } // three talons curling down round the fish
+      x.restore(); return;
+    }
+    // the hook: from the lashing a steel shank, round in a wide curve, the point turned back
+    const hk = new Path2D(); hk.moveTo(12, -2.4); hk.lineTo(26, -2.4); hk.bezierCurveTo(44, -2.4, 46, 22, 30, 22); hk.bezierCurveTo(24, 22, 20, 18, 20, 13); hk.lineTo(23, 14); hk.bezierCurveTo(24, 17, 26, 18, 30, 18); hk.bezierCurveTo(41, 18, 40, 2.4, 26, 2.4); hk.lineTo(12, 2.4); hk.closePath();
+    solid(x, hk, steel, { from: [20, -4], to: [44, 22], hi: 0.55, wear: 8, seed: 61, line: 1.8 });
+    x.fillStyle = '#e8ecee'; x.beginPath(); x.moveTo(20, 13); x.lineTo(17.5, 8.5); x.lineTo(23, 14); x.closePath(); x.fill(); x.strokeStyle = '#0a0b09'; x.lineWidth = 1; x.stroke(); // the point
+    if (exo) { x.fillStyle = steel; x.beginPath(); x.moveTo(21, 15.5); x.lineTo(24.5, 20); x.lineTo(22.6, 16.4); x.closePath(); x.fill(); x.stroke(); // a barb
+      x.save(); x.translate(20, 32); x.rotate(-1.2); const f = new Path2D('M-14 0C-6 -8 8 -8 16 0C8 8 -6 8 -14 0Z'); solid(x, f, '#b4bec2', { from: [0, -8], to: [0, 8], hi: 0.5, line: 1.3 });
+      const tl = new Path2D('M-14 0L-21 -6L-20 6Z'); solid(x, tl, '#9aa4a8', { line: 1.1 }); x.fillStyle = '#0a0b09'; x.beginPath(); x.arc(10, -1, 1.3, 0, TAU); x.fill(); x.restore(); }
+    x.restore();
+  },
+  // Ironskin: the breastplate of an old standard diving dress (the corselet): a copper bib with the neck ring and its
+  // bolts, the brails along its lower edge with their wing nuts; dented, the tin worn through, a sky-blue light in its
+  // seams (reference: a US Navy Mark V helmet and breastplate)
+  ironskin(x) {
+    // the breastplate's shoulders, then the helmet on it: a copper dome, the round front light in its brass ring with
+    // its guard bars, two side lights, the neck ring bolted down; tinning worn through, dented; the light in its seams
+    const plate = new Path2D('M-44 30C-42 14 -30 8 -16 6L16 6C30 8 42 14 44 30Z'); solid(x, plate, '#8a5e40', { from: [-40, 6], to: [40, 30], hi: 0.35, wear: 24, seed: 72, line: 2.2 });
+    for (let k = 0; k < 6; k++) { const px = -36 + k * 14.4, py = 26 - Math.sin((k / 5) * Math.PI) * 4; const wn = new Path2D(`M${px - 3.6} ${py}L${px - 1} ${py - 0.6}L${px} ${py - 2.4}L${px + 1} ${py - 0.6}L${px + 3.6} ${py}L${px + 1} ${py + 1.8}L${px - 1} ${py + 1.8}Z`); solid(x, wn, '#a4a298', { hi: 0.5, line: 0.9 }); }
+    const ring = new Path2D(); ring.ellipse(0, 8, 24, 6, 0, 0, TAU); solid(x, ring, '#7a6a4c', { from: [-24, 2], to: [24, 14], hi: 0.5, line: 1.8 });
+    const dome = new Path2D(); dome.arc(0, -10, 24, Math.PI * 0.86, Math.PI * 0.14 + Math.PI * 2); dome.closePath();
+    solid(x, dome, '#a06c46', { from: [-22, -34], to: [22, 12], hi: 0.45, wear: 34, seed: 73, line: 2.4 });
+    x.save(); x.clip(dome); x.fillStyle = 'rgba(206,210,204,0.2)'; for (const [px, py, rr] of [[-14, -22, 7], [12, -4, 8]]) { x.beginPath(); x.ellipse(px, py, rr, rr * 0.6, 0.5, 0, TAU); x.fill(); } x.restore();
+    for (const sd of [-1, 1]) { const sp = new Path2D(); sp.ellipse(sd * 19, -10, 4.2, 6.4, 0, 0, TAU); solid(x, sp, '#8a7a56', { hi: 0.5, line: 1.4 }); x.fillStyle = '#10181c'; x.beginPath(); x.ellipse(sd * 19, -10, 2.6, 4.4, 0, 0, TAU); x.fill(); } // side lights
+    const fr = new Path2D(); fr.arc(0, -10, 12.5, 0, TAU); solid(x, fr, '#9a8a5e', { from: [-12, -22], to: [12, 2], hi: 0.55, line: 2 });
+    for (let k = 0; k < 8; k++) { const a = k * TAU / 8; bolt(x, Math.cos(a) * 10.8, -10 + Math.sin(a) * 10.8, 1.1, '#6a5a40'); }
+    const gl = new Path2D(); gl.arc(0, -10, 9, 0, TAU); { const g = x.createRadialGradient(-3, -14, 0, 0, -10, 9); g.addColorStop(0, '#2a4250'); g.addColorStop(1, '#070c10'); x.fillStyle = g; x.fill(gl); }
+    x.fillStyle = 'rgba(206,232,244,0.55)'; x.beginPath(); x.ellipse(-3.4, -14, 2, 3.4, 0.5, 0, TAU); x.fill(); // the glass's reflection
+    for (const bx of [-3.6, 3.6]) bar(x, bx, -18.4, bx, -1.6, 1.8, '#8a7a56', { line: 0.8, shine: false }); // the guard bars
+    x.save(); x.shadowColor = 'rgba(150,212,240,0.95)'; x.shadowBlur = 6; x.strokeStyle = 'rgba(206,236,250,0.9)'; x.lineWidth = 0.9;
+    x.beginPath(); x.ellipse(0, 8, 24.6, 6.6, 0, Math.PI * 0.05, Math.PI * 0.95); x.stroke(); x.beginPath(); x.arc(0, -10, 13.2, Math.PI * 0.6, Math.PI * 1.1); x.stroke(); x.restore();
+  },
+  // Calm: black still water, its far rim lit, a crescent moon over it and the same moon in it unbroken; under the water
+  // the thing's eye, closed, a thin red line under its lid
+  calm(x) {
+    const pool = new Path2D(); pool.ellipse(0, 10, 44, 24, 0, 0, TAU);
+    { const g = x.createLinearGradient(0, -14, 0, 34); g.addColorStop(0, '#3a5262'); g.addColorStop(0.5, '#1a2a34'); g.addColorStop(1, '#0a1014'); x.fillStyle = g; x.fill(pool); }
+    x.strokeStyle = 'rgba(206,222,226,0.6)'; x.lineWidth = 1.6; x.beginPath(); x.ellipse(0, 10, 44, 24, 0, Math.PI * 1.05, Math.PI * 1.95); x.stroke(); x.strokeStyle = '#0a0b09'; x.lineWidth = 1.8; x.stroke(pool);
+    const moon = (mx, my, r, a) => { x.save(); x.globalAlpha = a; x.fillStyle = '#e8e2cc'; x.beginPath(); x.arc(mx, my, r, 0, TAU); x.arc(mx + r * 0.45, my - r * 0.2, r * 0.85, 0, TAU, true); x.fill('evenodd'); x.restore(); };
+    x.save(); x.shadowColor = 'rgba(232,226,204,0.6)'; x.shadowBlur = 8; moon(22, -32, 9, 1); x.restore();
+    x.save(); x.clip(pool); x.translate(0, 4); x.scale(1, -0.5); moon(22, 10, 9, 0.6); x.restore(); // its reflection, flattened, unbroken
+    // the closed eye under the water
+    x.save(); x.translate(-6, 10); x.scale(1.5, 1.5); x.lineCap = 'round';
+    x.save(); x.shadowColor = 'rgba(200,34,43,0.9)'; x.shadowBlur = 5; x.strokeStyle = 'rgba(200,34,43,0.7)'; x.lineWidth = 0.9; x.beginPath(); x.moveTo(-11, -0.4); x.quadraticCurveTo(0, 5.4, 11, -0.4); x.stroke(); x.restore(); // the red of it, just showing under the lid
+    x.strokeStyle = '#0a0b09'; x.lineWidth = 3.2; x.beginPath(); x.moveTo(-14, 0); x.quadraticCurveTo(0, 7, 14, 0); x.stroke(); for (const lx of [-8, -3, 2, 7]) { x.beginPath(); x.moveTo(lx, 4.4); x.lineTo(lx * 1.15, 8); x.stroke(); }
+    x.strokeStyle = '#d8d2c0'; x.lineWidth = 1.8; x.beginPath(); x.moveTo(-14, 0); x.quadraticCurveTo(0, 7, 14, 0); x.stroke(); for (const lx of [-8, -3, 2, 7]) { x.beginPath(); x.moveTo(lx, 4.4); x.lineTo(lx * 1.15, 8); x.stroke(); }
+    x.restore();
+    x.strokeStyle = 'rgba(206,222,226,0.18)'; x.lineWidth = 0.8; for (const [px, py, w] of [[-26, 4, 12], [16, 22, 14]]) { x.beginPath(); x.moveTo(px, py); x.lineTo(px + w, py); x.stroke(); } // the water's sheen, flat
+  },
+  // Lure: an old lure on its line, a glass body lit inside with the living light, a treble hook under it, small fish
+  // turning in to it; the legendary (Tidecall) a triton's conch, blown, a school answering (reference: Charonia tritonis)
+  tidecall(x, tier) {
+    const leg = tier === 'legendary', exo = tier === 'exotic';
+    const minnow = (fx, fy, l, a, al = 1) => { x.save(); x.globalAlpha = al; x.translate(fx, fy); x.rotate(a); const b = new Path2D(`M${l / 2} 0C${l * 0.2} ${-l * 0.22} ${-l * 0.25} ${-l * 0.16} ${-l / 2} 0L${-l * 0.68} ${-l * 0.18}L${-l * 0.62} 0L${-l * 0.68} ${l * 0.18}L${-l / 2} 0C${-l * 0.25} ${l * 0.16} ${l * 0.2} ${l * 0.22} ${l / 2} 0Z`);
+      solid(x, b, '#a8b4b8', { from: [0, -l * 0.22], to: [0, l * 0.22], hi: 0.5, lo: 0.6, line: 1 }); x.fillStyle = '#0a0b09'; x.beginPath(); x.arc(l * 0.3, -l * 0.04, Math.max(0.7, l * 0.05), 0, TAU); x.fill(); x.restore(); };
+    if (leg) {
+      // the triton's conch, mouth to the right, its long stepped spire to the left: tan with brown crescent mottles,
+      // the flared lip pale with dark ridges across it, the mouth glowing a deep orange-brown
+      x.save(); x.translate(-4, 2); x.rotate(-0.22);
+      const body = new Path2D('M-46 -2L-30 -9C-18 -18 4 -22 16 -18C28 -14 32 -6 30 2C26 12 14 16 0 15C-14 14 -24 8 -30 5Z'); solid(x, body, '#c0a078', { from: [-30, -20], to: [30, 16], hi: 0.4, wear: 16, seed: 81, line: 2.2 });
+      x.save(); x.clip(body); const mr = rnd(82); for (let i = 0; i < 22; i++) { const px = -40 + mr() * 66, py = -16 + mr() * 30; x.fillStyle = 'rgba(92,54,28,0.75)'; x.beginPath(); x.arc(px, py, 2 + mr() * 2.6, 0.2, Math.PI * 1.2); x.arc(px + 1.2, py - 1, 1.6 + mr() * 2, Math.PI * 1.2, 0.2, true); x.fill(); } // crescent mottles
+      x.strokeStyle = 'rgba(60,36,18,0.6)'; x.lineWidth = 1.2; for (const k of [-36, -28, -19, -8, 4]) { x.beginPath(); x.moveTo(k, -14); x.bezierCurveTo(k + 3, -4, k + 2, 6, k - 1, 14); x.stroke(); } x.restore(); // the whorls' sutures
+      const lip = new Path2D('M14 -19C30 -22 44 -8 42 6C40 16 28 21 16 15C25 8 27 -6 14 -19Z'); solid(x, lip, '#e4d2b4', { from: [16, -19], to: [42, 16], hi: 0.5, line: 1.8 });
+      x.strokeStyle = 'rgba(70,40,24,0.8)'; x.lineWidth = 1.2; for (let k = 0; k < 6; k++) { const t = k / 5, px = 22 + Math.sin(t * Math.PI) * 6 + t * 4, py = -14 + t * 26; x.beginPath(); x.moveTo(px, py); x.lineTo(px + 5, py + 0.4); x.stroke(); } // ridges on the lip
+      { const g = x.createRadialGradient(22, -1, 0, 22, -1, 10); g.addColorStop(0, '#9a4a24'); g.addColorStop(1, '#3a1a10'); x.fillStyle = g; x.beginPath(); x.ellipse(21, -1, 5.4, 10, 0.15, 0, TAU); x.fill(); }
+      x.restore();
+      x.strokeStyle = 'rgba(206,236,250,0.7)'; x.lineWidth = 1.6; for (const r of [10, 17, 24]) { x.beginPath(); x.arc(38, -2, r, -0.7, 0.7); x.stroke(); } // the call going out
+      for (const [fx, fy, l, a] of [[30, -32, 10, 2.6], [42, -24, 9, 2.9], [26, 28, 10, -2.7], [40, 22, 9, -2.9]]) minnow(fx, fy, l, a);
+      return;
+    }
+    // the line from above, the lure hanging on it, lit from inside
+    x.strokeStyle = 'rgba(206,214,210,0.6)'; x.lineWidth = 0.9; x.beginPath(); x.moveTo(-2, -26); x.lineTo(0, -16); x.stroke(); /* a short line, so the lure is not shrunk to fit a tall picture */
+    const sw = new Path2D(); sw.arc(0, -15, 2.2, 0, TAU); solid(x, sw, '#8a8a80', { line: 0.9 }); // the swivel
+    const lure = new Path2D('M0 -12C7 -10 9 2 0 14C-9 2 -7 -10 0 -12Z');
+    x.save(); x.shadowColor = 'rgba(150,212,240,1)'; x.shadowBlur = exo ? 16 : 10; const lg = x.createRadialGradient(-1, -2, 0, 0, 0, 12); lg.addColorStop(0, '#f4fbff'); lg.addColorStop(0.4, '#9ad0ec'); lg.addColorStop(1, '#2a5a76'); x.fillStyle = lg; x.fill(lure); x.restore();
+    x.strokeStyle = '#0a0b09'; x.lineWidth = 1.4; x.stroke(lure);
+    x.fillStyle = 'rgba(255,255,255,0.8)'; x.beginPath(); x.ellipse(-2.6, -4, 1.2, 3.2, 0.2, 0, TAU); x.fill();
+    // the treble hook
+    x.strokeStyle = '#8a8e90'; x.lineWidth = 1.5; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, 14); x.lineTo(0, 20); x.stroke();
+    for (const a of [-1, 0, 1]) { x.beginPath(); x.moveTo(0, 20); x.quadraticCurveTo(a * 6, 26, a * 5 + (a ? 0 : 3), 21); x.stroke(); }
+    const fs = exo ? [[-26, -8, 13, 0.2], [24, 6, 12, Math.PI - 0.2], [-22, 16, 11, -0.3], [26, -14, 10, Math.PI + 0.3]] : [[-24, -4, 13, 0.15], [24, 8, 12, Math.PI - 0.2]];
+    for (const [fx, fy, l, a] of fs) minnow(fx, fy, l, a);
+  },
+});
+
+Object.assign(ABIL_ART, {
+  // Nacre: a pearl oyster opened, its rough brown outer shell, the inside lined with nacre (a cool, faintly shifting
+  // sheen, never a rainbow), the pearl in its flesh catching the light (reference: Pinctada margaritifera)
+  nacre(x) {
+    const lower = new Path2D('M-38 6C-36 26 -10 34 10 32C30 30 40 18 38 4C24 14 -22 16 -38 6Z'); solid(x, lower, '#6a5640', { from: [0, 4], to: [0, 32], hi: 0.3, wear: 30, seed: 91, line: 2.2 });
+    const inner = new Path2D('M-34 6C-20 14 22 12 34 4C28 -2 -28 -2 -34 6Z'); { const g = x.createLinearGradient(-30, -2, 30, 14); g.addColorStop(0, '#c8d0d4'); g.addColorStop(0.35, '#e8e2dc'); g.addColorStop(0.6, '#b8c4d0'); g.addColorStop(1, '#d4ccc8'); x.fillStyle = g; x.fill(inner); x.strokeStyle = '#2a241c'; x.lineWidth = 1.4; x.stroke(inner); }
+    const flesh = new Path2D(); flesh.ellipse(0, 5, 18, 5, 0, 0, TAU); x.fillStyle = 'rgba(176,160,150,0.7)'; x.fill(flesh);
+    const upper = new Path2D('M-36 2C-40 -20 -14 -34 8 -34C28 -32 40 -18 36 0C24 -8 -22 -8 -36 2Z'); solid(x, upper, '#7a644a', { from: [-30, -34], to: [30, 2], hi: 0.35, wear: 34, seed: 92, line: 2.2 });
+    x.save(); x.clip(upper); x.strokeStyle = 'rgba(40,30,20,0.55)'; x.lineWidth = 1.3; for (let k = 0; k < 6; k++) { x.beginPath(); x.ellipse(0, 4, 12 + k * 6, 8 + k * 6, 0, Math.PI * 1.05, Math.PI * 1.95); x.stroke(); } x.restore(); // its growth layers
+    x.save(); x.clip(upper); const ug = x.createLinearGradient(0, -6, 0, 2); ug.addColorStop(0, 'rgba(200,210,216,0)'); ug.addColorStop(1, 'rgba(210,214,220,0.75)'); x.fillStyle = ug; x.fillRect(-40, -8, 80, 12); x.restore(); // the nacre at its inner edge
+    const pearl = new Path2D(); pearl.arc(2, 3, 7, 0, TAU); x.save(); x.shadowColor = 'rgba(236,240,244,0.8)'; x.shadowBlur = 8; const pg = x.createRadialGradient(-0.5, 0.5, 0.5, 2, 3, 7); pg.addColorStop(0, '#ffffff'); pg.addColorStop(0.5, '#e4e2dc'); pg.addColorStop(1, '#9a9a98'); x.fillStyle = pg; x.fill(pearl); x.restore();
+    x.strokeStyle = 'rgba(30,26,20,0.8)'; x.lineWidth = 1; x.stroke(pearl);
+  },
+  // Shoal: a school of silver fish turning as one, dark backs, silver flanks; more and closer at the exotic; the
+  // legendary (Silverstorm) a storm of them round two anglerfish whose lures are lit (the court the skill brings)
+  shoal(x, tier) {
+    const leg = tier === 'legendary', exo = tier === 'exotic';
+    const f = (fx, fy, l, a) => { x.save(); x.translate(fx, fy); x.rotate(a); const b = new Path2D(`M${l / 2} 0C${l * 0.22} ${-l * 0.24} ${-l * 0.25} ${-l * 0.17} ${-l / 2} 0L${-l * 0.7} ${-l * 0.2}L${-l * 0.62} 0L${-l * 0.7} ${l * 0.2}L${-l / 2} 0C${-l * 0.25} ${l * 0.15} ${l * 0.22} ${l * 0.2} ${l / 2} 0Z`);
+      const g = x.createLinearGradient(0, -l * 0.24, 0, l * 0.2); g.addColorStop(0, '#2a3a44'); g.addColorStop(0.45, '#c4ccd0'); g.addColorStop(1, '#e8ecee'); x.fillStyle = g; x.fill(b); x.strokeStyle = '#0a0b09'; x.lineWidth = 0.9; x.stroke(b);
+      x.fillStyle = '#0a0b09'; x.beginPath(); x.arc(l * 0.3, -l * 0.04, Math.max(0.7, l * 0.055), 0, TAU); x.fill(); x.restore(); };
+    const n = leg ? 16 : exo ? 16 : 10, r = rnd(n * 3 + 1);
+    for (let i = 0; i < n; i++) { const t = i / n, ring = i % 3, a = t * Math.PI * 2 * 1.4 + ring * 0.7, rr = (leg ? 24 : 10) + ring * (leg ? 6 : 9) + (r() - 0.5) * 5, px = Math.cos(a) * rr * 1.15, py = Math.sin(a) * rr * 0.85; f(px, py, 15 + r() * 4, a + Math.PI / 2 + (r() - 0.5) * 0.3); } // a ball of fish, each ring turning the same way
+    if (leg) for (const [ax, ay, sc, fl] of [[-2, 0, 1.45, 1]]) { /* one angler in the eye of the storm */
+      x.save(); x.translate(ax, ay); x.scale(sc * fl, sc);
+      const body = new Path2D('M-18 2C-18 -12 0 -16 12 -8L20 -10L18 -2L20 6L12 4C6 14 -14 14 -18 2Z'); solid(x, body, '#5a4c44', { from: [-12, -14], to: [10, 12], hi: 0.4, wear: 10, seed: 141, line: 1.6 }); const tl = new Path2D('M-18 2L-26 -5L-25 9Z'); solid(x, tl, '#4a3e38', { line: 1.2 });
+      x.fillStyle = '#0a0b09'; x.beginPath(); x.moveTo(12, -6); x.lineTo(20, -2); x.lineTo(12, 3); x.closePath(); x.fill(); x.fillStyle = '#e8ecee'; for (let k = 0; k < 3; k++) { x.beginPath(); x.moveTo(13 + k * 2.2, -5); x.lineTo(14 + k * 2.2, -1.6); x.lineTo(15 + k * 2.2, -4.6); x.fill(); x.beginPath(); x.moveTo(13 + k * 2.2, 2.4); x.lineTo(14 + k * 2.2, -0.6); x.lineTo(15 + k * 2.2, 2); x.fill(); } // its open jaws and teeth
+      x.strokeStyle = '#4a4a48'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(0, -11); x.quadraticCurveTo(10, -24, 18, -18); x.stroke(); // the lure's rod
+      x.save(); x.shadowColor = 'rgba(150,212,240,1)'; x.shadowBlur = 10; x.fillStyle = '#e4f4fc'; x.beginPath(); x.arc(18, -18, 2.6, 0, TAU); x.fill(); x.restore();
+      x.fillStyle = '#e8e2cc'; x.beginPath(); x.arc(4, -6, 2, 0, TAU); x.fill(); x.fillStyle = '#0a0b09'; x.beginPath(); x.arc(4.4, -6, 1.1, 0, TAU); x.fill(); x.restore(); }
+  },
+  // Revel: ship's lanterns, brass frames round coloured glass (oxblood, sea green, sky blue, bone), lit; one at the
+  // unique, three hung on a line at the exotic, five on a garland at the legendary (Carnival)
+  revel(x, tier) {
+    const n = tier === 'legendary' ? 5 : tier === 'exotic' ? 3 : 1, cols = ['#b85a48', '#6aa08a', '#7ab8d8', '#d8cba8', '#9a7ab8'];
+    const lantern = (lx, ly, sc, col) => { x.save(); x.translate(lx, ly); x.scale(sc, sc);
+      x.save(); x.shadowColor = col; x.shadowBlur = 14; const gl = new Path2D(); gl.roundRect(-8, -10, 16, 20, 4); const g = x.createRadialGradient(0, 0, 0, 0, 0, 12); g.addColorStop(0, '#fffaf0'); g.addColorStop(0.45, col); g.addColorStop(1, mix(col, '#000', 0.4)); x.fillStyle = g; x.fill(gl); x.restore();
+      x.strokeStyle = '#0a0b09'; x.lineWidth = 1.2; x.strokeRect(-8, -10, 16, 20);
+      for (const bx of [-8, 8]) bar(x, bx, -11, bx, 11, 2.4, '#8a7448', { line: 0.8, shine: false }); // its brass posts
+      const cap = new Path2D('M-10 -10L10 -10L6 -16L-6 -16Z'); solid(x, cap, '#7a6440', { hi: 0.4, line: 1.2 }); const base = new Path2D('M-10 10L10 10L8 14L-8 14Z'); solid(x, base, '#6a5434', { line: 1.2 });
+      x.strokeStyle = '#6a5434'; x.lineWidth = 1.6; x.beginPath(); x.arc(0, -18, 3, Math.PI, TAU); x.stroke(); // its bail
+      x.restore(); };
+    if (n === 1) { lantern(0, 4, 1.9, cols[0]); return; }
+    const sag = (t) => -24 + Math.sin(t * Math.PI) * 14, xs = (t) => -42 + t * 84;
+    x.strokeStyle = '#3a3026'; x.lineWidth = 1.4; x.beginPath(); for (let k = 0; k <= 20; k++) { const t = k / 20; k ? x.lineTo(xs(t), sag(t)) : x.moveTo(xs(t), sag(t)); } x.stroke(); // the line they hang from
+    for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; x.strokeStyle = '#3a3026'; x.lineWidth = 1; x.beginPath(); x.moveTo(xs(t), sag(t)); x.lineTo(xs(t), sag(t) + 6); x.stroke(); lantern(xs(t), sag(t) + 6 + 16 * (n === 3 ? 1.15 : 0.95), n === 3 ? 1.15 : 0.95, cols[i]); }
+  },
+  // Siphon: a squid jetting away, mantle first, fins at its tip, arms trailing, through the cloud of ink it has left;
+  // the legendary (Kraken) the colossal squid's head and its great eye, burning, its hooked arms coiling (reference:
+  // Humboldt squid; the colossal squid's eye, the largest known)
+  siphon(x, tier) {
+    if (tier === 'legendary') {
+      // the colossal squid so close it fills the coin: its mottled skin, the great eye in it lit from within (the largest
+      // eye of any animal), and one arm sweeping across in front, the swivelling hooks along it
+      const skin = new Path2D(); skin.arc(0, 0, 44, 0, TAU); /* the skin filling the coin's face */ solid(x, skin, '#7a3430', { from: [-40, -40], to: [40, 40], hi: 0.3, lo: 0.6, wear: 0, line: 0 });
+      x.save(); x.clip(skin); const r = rnd(102); for (let i = 0; i < 90; i++) { x.fillStyle = r() < 0.5 ? 'rgba(40,8,8,0.5)' : 'rgba(176,86,68,0.45)'; x.beginPath(); x.arc(-46 + r() * 92, -46 + r() * 90, 0.8 + r() * 2.6, 0, TAU); x.fill(); }
+      x.strokeStyle = 'rgba(30,6,6,0.5)'; x.lineWidth = 1.4; for (const k of [0, 1, 2]) { x.beginPath(); x.ellipse(-2, -8, 22 + k * 5, 19 + k * 5, -0.1, Math.PI * 1.05, Math.PI * 1.85); x.stroke(); } x.restore(); // folds round the eye
+      const eye = new Path2D(); eye.ellipse(-2, -8, 19, 16, -0.1, 0, TAU);
+      x.save(); x.shadowColor = 'rgba(150,212,240,1)'; x.shadowBlur = 16; const g = x.createRadialGradient(-2, -8, 1, -2, -8, 19); g.addColorStop(0, '#05080a'); g.addColorStop(0.4, '#05080a'); g.addColorStop(0.47, '#d8eef8'); g.addColorStop(0.74, '#5a9ac0'); g.addColorStop(1, '#183444'); x.fillStyle = g; x.fill(eye); x.restore();
+      x.strokeStyle = '#2a0c08'; x.lineWidth = 2.8; x.stroke(eye); x.fillStyle = 'rgba(255,255,255,0.85)'; x.beginPath(); x.ellipse(-8, -15, 3.2, 1.9, -0.4, 0, TAU); x.fill();
+      x.save(); x.rotate(-0.85); x.translate(0, 10); const arm = new Path2D('M-50 22C-24 12 4 16 20 26C30 32 40 30 50 22L50 32C36 42 22 40 12 34C-2 26 -24 22 -50 32Z'); x.save(); x.clip(skin); solid(x, arm, '#9a4a40', { from: [0, 12], to: [0, 40], hi: 0.4, wear: 16, seed: 103, line: 2 }); x.restore(); /* the arm crossing diagonally in front, low at the left */
+      x.fillStyle = '#e0d8c8'; x.strokeStyle = '#2a0c08'; x.lineWidth = 0.8; for (let k = 0; k < 7; k++) { const t = k / 6, px = -38 + t * 78, py = 21 - Math.sin(t * Math.PI) * 2 + (t > 0.6 ? (t - 0.6) * 14 : 0); x.beginPath(); x.moveTo(px - 1.6, py); x.quadraticCurveTo(px, py - 4, px + 2.6, py - 3); x.lineTo(px + 1.4, py); x.closePath(); x.fill(); x.stroke(); } x.restore(); // its hooks
+      return;
+    }
+    const exo = tier === 'exotic';
+    // the ink, a cloud of dark billows behind it, thinning
+    const r = rnd(exo ? 110 : 111); for (let i = 0; i < (exo ? 9 : 6); i++) { const px = -26 - r() * 18, py = 14 + (r() - 0.5) * 22, rr = 5 + r() * 8; const g = x.createRadialGradient(px, py, 0, px, py, rr); g.addColorStop(0, 'rgba(14,12,16,0.85)'); g.addColorStop(1, 'rgba(14,12,16,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, rr, 0, TAU); x.fill(); }
+    x.save(); x.translate(6, -2); x.rotate(-0.6);
+    // the arms, splayed a little behind the head, two long tentacles beyond them with their clubs
+    for (const [dy, l, w] of [[-4, 16, 2.4], [-1.5, 19, 2.6], [1.5, 18, 2.6], [4, 15, 2.4]]) { x.strokeStyle = '#0a0b09'; x.lineWidth = w + 1.4; x.lineCap = 'round'; const p = new Path2D(); p.moveTo(-16, dy * 0.6); p.bezierCurveTo(-24, dy * 1.4, -30, dy * 2.2, -16 - l, dy * 2.8); x.stroke(p); x.strokeStyle = exo ? '#a85040' : '#9e5c4a'; x.lineWidth = w; x.stroke(p); }
+    for (const sd of [-1, 1]) { const p = new Path2D(); p.moveTo(-16, sd * 1); p.bezierCurveTo(-30, sd * 4, -40, sd * 12, -50, sd * 16); x.strokeStyle = '#0a0b09'; x.lineWidth = 2.4; x.stroke(p); x.strokeStyle = exo ? '#a85040' : '#9e5c4a'; x.lineWidth = 1.2; x.stroke(p); const cl = new Path2D(); cl.ellipse(-51, sd * 16.5, 3.4, 1.8, sd * 0.4, 0, TAU); solid(x, cl, '#9e5c4a', { line: 1 }); }
+    const head = new Path2D(); head.ellipse(-12, 0, 6, 5.4, 0, 0, TAU); solid(x, head, exo ? '#a85040' : '#9e5c4a', { from: [-18, -6], to: [-6, 6], hi: 0.4, line: 1.6 });
+    const mantle = new Path2D('M-8 -6.5C6 -8 22 -5 38 0C22 5 6 8 -8 6.5C-6 2 -6 -2 -8 -6.5Z'); solid(x, mantle, exo ? '#b0503c' : '#a46250', { from: [0, -9], to: [0, 9], hi: 0.5, wear: 16, seed: 112, line: 1.8 });
+    x.save(); x.clip(mantle); x.fillStyle = 'rgba(70,20,14,0.4)'; const cr = rnd(113); for (let i = 0; i < 18; i++) { x.beginPath(); x.arc(-6 + cr() * 42, (cr() - 0.5) * 12, 0.6 + cr() * 1.2, 0, TAU); x.fill(); } x.restore();
+    const fin = new Path2D('M26 -2.5C30 -10 38 -12 40 -10L38 0L40 10C38 12 30 10 26 2.5Z'); solid(x, fin, exo ? '#9a4232' : '#924e3e', { hi: 0.4, line: 1.4 });
+    x.fillStyle = '#e8e2cc'; x.beginPath(); x.arc(-11, -2.2, 2.6, 0, TAU); x.fill(); x.fillStyle = '#0a0b09'; x.beginPath(); x.arc(-11.4, -2.2, 1.5, 0, TAU); x.fill(); // its eye
+    x.restore();
+    x.strokeStyle = 'rgba(214,230,232,0.5)'; x.lineWidth = 1.4; for (const k of [0, 1, 2]) { x.beginPath(); x.moveTo(-6 - k * 6, 18 + k * 4); x.lineTo(-16 - k * 8, 24 + k * 6); x.stroke(); } // its jet
+  },
+});
 // (7.4.19, owner) a mythical's coin: its own picture (the scroll's mythical emblem), painted in ember on the coin, lit
 // from above with a dark edge under it, then the oxblood rim
 export function paintMythCoin(x, mask) {
@@ -567,6 +906,26 @@ export const HEART_ART = {
     const gl = (px, py, r) => { x.fillStyle = '#f4faff'; x.beginPath(); for (let k = 0; k < 8; k++) { const ang = k * Math.PI / 4 - Math.PI / 2, rr = k % 2 ? r * 0.16 : (k % 4 ? r * 0.55 : r); x.lineTo(px + Math.cos(ang) * rr, py + Math.sin(ang) * rr); } x.closePath(); x.fill(); };
     gl(-9, -36, 3.2); gl(30, -30, 2.4); gl(-24, -12, 2);
   },
+};
+// (9.18.0) the Bloodmoon Heart painted on the coin, as the Warden's is: night, a huge red moon low over the sea, its
+// light laid on the water as a red road that runs to the coin's edge, the water under it turning red, fish rushing in,
+// and deep down the thing's eye opening
+HEART_ART.bloodmoon = (x) => {
+  const R = 40.2, clip = new Path2D(); clip.arc(0, 0, R, 0, TAU);
+  x.save(); x.clip(clip);
+  { const sk = x.createLinearGradient(0, -40, 0, 8); sk.addColorStop(0, '#0a0c12'); sk.addColorStop(1, '#2a0e0e'); x.fillStyle = sk; x.fillRect(-R, -R, 2 * R, 2 * R); }
+  { const hg = x.createRadialGradient(0, -12, 4, 0, -12, 34); hg.addColorStop(0, 'rgba(160,30,24,0.5)'); hg.addColorStop(1, 'rgba(160,30,24,0)'); x.fillStyle = hg; x.fillRect(-R, -R, 2 * R, 2 * R); }
+  const moon = new Path2D(); moon.arc(0, -12, 17, 0, TAU); solid(x, moon, '#a42a22', { from: [-14, -28], to: [14, 4], hi: 0.35, lo: 0.4, line: 0 });
+  x.save(); x.clip(moon); x.fillStyle = 'rgba(60,8,8,0.45)'; for (const [cx, cy, cr] of [[-6, -18, 4.5], [6, -8, 3.4], [-2, -4, 2.4], [8, -20, 2]]) { x.beginPath(); x.arc(cx, cy, cr, 0, TAU); x.fill(); } x.restore(); // its seas
+  { const sea = new Path2D('M-44 4C-26 1 -12 6 0 3C14 0 28 5 44 2L44 44L-44 44Z'); const g = x.createLinearGradient(0, 2, 0, 40); g.addColorStop(0, '#3a1412'); g.addColorStop(0.5, '#200a0a'); g.addColorStop(1, '#0c0608'); x.fillStyle = g; x.fill(sea); }
+  x.strokeStyle = 'rgba(220,70,54,0.75)'; x.lineWidth = 1; for (const [y, w] of [[6, 14], [10, 18], [14, 22], [19, 26], [25, 30], [32, 34]]) { x.beginPath(); x.moveTo(-w / 2 + Math.sin(y) * 2, y); x.lineTo(w / 2 + Math.sin(y) * 2, y); x.stroke(); } // the moon's road on the water
+  { const sr = rnd(131); for (let i = 0; i < 7; i++) { const fx = -30 + sr() * 60, fy = 12 + sr() * 22, l = 6 + sr() * 4, a = fx > 0 ? Math.PI : 0; x.save(); x.translate(fx, fy); x.rotate(a); x.fillStyle = 'rgba(14,6,6,0.85)'; x.beginPath(); x.moveTo(l / 2, 0); x.quadraticCurveTo(0, -l * 0.25, -l / 2, 0); x.lineTo(-l * 0.7, -l * 0.18); x.lineTo(-l * 0.7, l * 0.18); x.lineTo(-l / 2, 0); x.quadraticCurveTo(0, l * 0.25, l / 2, 0); x.fill(); x.restore(); } } // fish rushing in, dark against the red
+  x.save(); x.translate(0, 31); x.shadowColor = 'rgba(200,34,43,1)'; x.shadowBlur = 8; x.fillStyle = '#c8222b'; x.beginPath(); x.ellipse(0, 0, 7, 2, 0, 0, TAU); x.fill(); x.fillStyle = '#05080a'; x.beginPath(); x.ellipse(0, 0, 1, 1.8, 0, 0, TAU); x.fill(); x.restore(); // the thing's eye, opening
+  x.restore();
+  x.strokeStyle = 'rgba(0,0,0,0.6)'; x.lineWidth = 2.2; x.beginPath(); x.arc(0, 0, R, 0, TAU); x.stroke();
+  x.strokeStyle = 'rgba(214,220,226,0.75)'; x.lineWidth = 0.7; x.beginPath(); x.arc(0, 0, R - 1.1, 0, TAU); x.stroke();
+  const gl = (px, py, rr) => { x.fillStyle = '#f4faff'; x.beginPath(); for (let k = 0; k < 8; k++) { const ang = k * Math.PI / 4 - Math.PI / 2, q = k % 2 ? rr * 0.16 : (k % 4 ? rr * 0.55 : rr); x.lineTo(px + Math.cos(ang) * q, py + Math.sin(ang) * q); } x.closePath(); x.fill(); };
+  gl(-26, -24, 2.6); gl(24, -30, 2); gl(30, -14, 1.6);
 };
 // (7.9.6, owner) the picture alone (no rarity rim), for coins.js to fit to the coin; the rim is drawn after at its own size
 export function paintAbilityArt(x, fam, tier) { const f = ABIL_ART[fam]; if (!f || tier === 'mythical') return false; setTierPal(tier); x.save(); x.scale(1.06, 1.06); f(x, tier === 'mythical' ? 'legendary' : tier); x.restore(); return true; }   // (9.17.2) a mythical keeps its own picture (the scroll's mythical emblem), now carved bone in starlight (paintMask)

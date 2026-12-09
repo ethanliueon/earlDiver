@@ -240,7 +240,19 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   sea to the coin's edge, the closed eye in silver at its foot); Lifeblood is the Mend picture with silver stitches, a
   seam closing in light and blood drawn back, on a deep red field engraved in rings. **Mend is painted** at every tier
   (9.17.7, owner: "just a half circle and a bunch of lines"; ABIL_ART.mend): a thin cut, dark blue sutures with
-  punctures and knotted tails, the curved needle with the thread looping back to it; more stitches up the tiers. **Tiers per family** (abilities.js ABILITY_DEFS): rare to mythical Sprint, Vigor, Dash,
+  punctures and knotted tails, the curved needle with the thread looping back to it; more stitches up the tiers. **Every skill family is painted** (9.18.0, owner: the stencils "look too similar between the rarities, or the best
+  rarity doesn't really look too good"; coin_art.js ABIL_ART), each the thing it is, richer up its tiers: Breath a
+  regulator breathing out (Bellows: a forge bellows), Gust a bronze propeller in its wake (Splintering Gale: sky-blue
+  blades, the wake in shards), Temper a bar tempered on an anvil (struck; Adamant glowing sky-blue steel), Plunge an
+  admiralty anchor (rusted; Drowned: barnacled, weeded), Lookout a brass spyglass (drawn out; Eagle Eye: an iris in the
+  lens, sky-blue joints), Cast a cast net opening as a bell (Dragnet: a purse of mesh on glass floats round the catch),
+  Snatch a gaff (a fish on it; Talon: iron claws), Ironskin an old copper diving helmet on its breastplate, Calm a closed
+  eye under still water with the moon unbroken in it, Lure a lit lure with fish turning in (Tidecall: a triton's
+  conch), Nacre an opened oyster and its pearl, Shoal a turning ball of silver fish (Silverstorm: an angler in its eye),
+  Revel ship's lanterns of coloured glass (one, three, five), Siphon a squid jetting through its ink (Kraken: the
+  colossal squid's eye filling the coin, a hooked arm across it), and the Bloodmoon Heart painted on the coin (a red moon
+  over a reddening sea, fish rushing in, the thing's eye opening below). The scrolls keep their emblems for now (owner).
+  A sheet of the skills shows only the tiers a family has. **Tiers per family** (abilities.js ABILITY_DEFS): rare to mythical Sprint, Vigor, Dash,
   Flare, Echo, Dauntless, Mend; legendary and mythical Tidewarden; mythical only Bloodmoon (test); legendary only
   Ironskin, Calm; rare only Ironhull; exotic only Nacre; the rest rare to legendary. A sheet of every family at every
   tier shows fallbacks the game never draws. A flat blue
