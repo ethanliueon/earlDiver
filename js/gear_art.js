@@ -23,8 +23,8 @@ function fitted(ctx, w, h, draw, aspect = 2.5) {
   ctx.save(); ctx.globalAlpha = 0.24; ctx.filter = `blur(${Math.max(1, h * 0.018).toFixed(1)}px)`; ctx.drawImage(s, Math.max(0.5, h * 0.004), Math.max(1, h * 0.014)); ctx.restore();
   ctx.drawImage(c, 0, 0);
 }
-function sparks(x, W, H, col, seed) { // (6.0.10) still glints in the picture, each in the item's own glow
-  let sd = seed; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647), lt = hex(mix(col, '#fff4dc', 0.55));
+function sparks(x, W, H, col, seed) { // (6.0.10) still glints in the picture; (9.25.0) in the legendary's sky blue, never the item's own glow (9.8.0)
+  let sd = seed; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647), lt = hex(mix('#96d4f0', '#ffffff', 0.3));
   x.save(); x.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 9; i++) { const px = 80 + rnd() * (W - 160), py = 40 + rnd() * (H - 80); glint(x, px, py, 5 + rnd() * 7, 0.45 + rnd() * 0.5, (rnd() - 0.5) * 0.5, lt); }
   x.restore();
@@ -500,7 +500,7 @@ export function drawNet3(ctx, w, h, def) {
     // the yoke: two arms from the collar out to the rim either side of where it meets
     const C2 = [A2[0] + Math.cos(ang) * R * 0.32, A2[1] + Math.sin(ang) * R * 0.32];
     for (const du2 of [-0.42, 0.42]) { const q = P2(at(Math.PI + du2, 0)); x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = hoopW * 0.8 + 4; x.beginPath(); x.moveTo(...C2); x.lineTo(...q); x.stroke(); x.strokeStyle = hoop; x.lineWidth = hoopW * 0.8; x.stroke(); }
-    if (LS && !def.coin) { const c0 = P2(at(0, 0.3)); /* (5.17.0) a coin's copy has no halo or sparks: the coin brings its own */ const gl = x.createRadialGradient(c0[0], c0[1], 10, c0[0], c0[1], R * 1.6); gl.addColorStop(0, rgba(LS.glow, 0.18)); gl.addColorStop(1, rgba(LS.glow, 0)); x.save(); x.globalCompositeOperation = 'lighter'; x.fillStyle = gl; x.beginPath(); x.arc(c0[0], c0[1], R * 1.6, 0, TAU); x.fill(); x.restore(); }
+    if (LS && !def.coin) { const c0 = P2(at(0, 0.3)); /* (5.17.0) a coin's copy has no halo or sparks: the coin brings its own */ void c0; /* (9.25.0) no halo round a legendary net: its light comes from within (part 6: never a ring round the item) */ }
     x.restore();
     if (k >= 4 && !def.coin) sparks(x, W, H, LS ? LS.glow : hoop, 19 + (hash(def.id) % 97));
   });

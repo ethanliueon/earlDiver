@@ -955,6 +955,21 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - Painted from the owner's photograph of a wooden band gun: dull teak, black grip and guard, three rubbers with pale
   wishbones, one barb. One painter for the item's picture, the button's face and the gun in his hand (true size, 0.96 m).
 
+### The legendaries' finish (9.25.0, the pass's step 7; js/tier_fx.js; PLAN_V9_MASTER part 6)
+- **Every legendary picture has hieroglyphs cut into it** where a maker would cut them (a net's grip, a fin's foot
+  pocket, a tank's body between its straps, a bag's flap, a suit's chest plate, a camera's housing, a helmet's dome),
+  placed by hand per item from its own picture (tier_fx.js LEG_MARKS: 23 items, the 20 legendary pieces of gear and the
+  three legendary helmets), chosen for what they mean for the thing. Each is a groove (filled and stroked, since the
+  font draws its signs as line art), its upper-left wall in shade and its lower-right lip lit, grime breaking it, a faint
+  sky-blue light at its floor; catalog.js pictureOf runs tierFinish on every picture as it is kept. A legendary's sparks
+  are sky blue (gear_art.js sparks, suit_art.js; they were the item's own glow, gold or red) and a legendary net has no
+  halo round it (the light comes from within). The exotics follow in later passes.
+- **The tier effects clip** for the owner: docs/v9_record/clip_tier_effects.mp4 (tools/tier_clip.cjs; the Black Lung at
+  each tier: common and rare plain, unique an oily sheen crossing it, exotic its signs lit cornflower with light running
+  up their strokes and pinpricks on its edges, legendary the signs in sky blue, light leaking from its own seams and
+  slivers rising off its upper edge, all following the item's pixels, never a ring). The moving effects are not in the
+  game yet: they wait on the owner's word on the clip.
+
 ### Helmets (7.38.0; js/helmets.js)
 - Sold in the shop's Helmets tab for pearls, never for cash, never sold back, cheapest first: glass bubble, copper
   dress, the drowned order's armet (exotic); the seraph helm, the abyssal skull and the Lamp helm (legendary; the Lamp

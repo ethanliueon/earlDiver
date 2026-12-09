@@ -2594,3 +2594,26 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   - The first scale, 0.15 m a pixel, made shapes tens of metres wide; it is now 0.06.
   - The first draw, in overlapping slices at partial transparency, showed seams; the slices now go opaque onto their
     own layer, which is composited once.
+
+
+## 9.25.0 — the legendaries' finish and the tier effects clip (the pass, step 7)
+- **js/tier_fx.js:** the hand-placed table of cut hieroglyphs for the 23 legendaries, the cut itself, and sky-blue
+  edge sparks.
+  - Hooked once into catalog.js pictureOf by wrapping the picture canvas's toDataURL, so every branch's picture is
+    finished as it is kept.
+  - On a picture with its sweep behind it the cut is not masked to the item (no clear pixels to mask by): the signs are
+    placed on solid parts by hand.
+- **What was tried with the cut:**
+  - Lit from inside at 0.42, every sign read as a pale outline pasted on top; the inner light is now 0.16.
+  - The font draws its signs as line art, so the cut is filled and stroked to give it a groove's width.
+  - Twelve placements were moved after the full sheet: grips too thin for the signs, signs standing above foot
+    pockets or hanging off a blade, the Stomach's sign hanging off its end like a ring.
+- **The 9.8.0 rule finished:** legendary sparks are now sky blue at their source (gear_art.js sparks, suit_art.js),
+  and a legendary suit's seams glow sky blue.
+  - A legendary net's halo is gone (part 6: never a ring round the item).
+- **docs/v9_record/clip_tier_effects.mp4** (tools/tier_clip.cjs): the Black Lung at each tier, moving.
+  - In the clip the common and rare still show a few of the painter's own specks.
+  - On this dark tank the seam light is faint.
+  - The moving effects wait on the owner's word before they go into the game.
+- **References:** no hieroglyph alphabet was chosen by the owner; the game's own signs (js/hiero.js) are used, as
+  step 7 of the plan says.
