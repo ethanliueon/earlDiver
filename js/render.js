@@ -47,6 +47,9 @@ import { radioPicture } from './radio_art.js';
 import { bargePicture, BARGE } from './barge_draw.js';
 import { LANTERN_RADIUS } from './entity.js';
 import { Clouds } from './clouds.js';
+// (9.19.0) the cast net's baked frames (tools/bake_castnet.py): a row of throw frames then purse frames, behind and in front
+const NET_NT = 14, NET_NP = 14, NET_CELL = 256, NET_RIM = 100, NETIMG = {};
+if (typeof Image !== 'undefined') for (const k of ['cast', 'drag']) { NETIMG[k] = {}; for (const L of ['back', 'front']) { const im = new Image(); im.src = `assets/fx/castnet_${k}_${L}.png`; NETIMG[k][L] = im; } }
 
 // (7.9.23, owner) the water's colour by depth as real seawater takes the light: red gone by about 10 m, orange and yellow
 // next, green by about 100 m; below that only blue, deep blue at 100 m and nearly dark by 200 m (it stayed blue-green and
@@ -1560,6 +1563,7 @@ export class Renderer {
       if (g.camFlash > 0 && g.toolTip) glowPts.push([S(g.toolTip.x), Sy(g.toolTip.y), '#f4f8ff', ppm * 3 * g.camFlash, 1.5 * g.camFlash]);
       // animals on their way into the net or up the slurp gun's barrel
       for (const f of g.captureFx || []) {
+        if (f.net) continue; // (9.19.0) a cast net's catch is drawn inside that net
         if (!g.toolTip) break;
         const k = clamp(f.t / f.dur, 0, 1), ek = k * k;
         const fx2 = f.x + (g.toolTip.x - f.x) * ek, fy2 = f.y + (g.toolTip.y - f.y) * ek - Math.sin(k * Math.PI) * clamp(Math.hypot(g.toolTip.x - f.x, g.toolTip.y - f.y) * 0.35, 0.1, 0.5); /* (5.9.3) flicked up and over into the net, not slid */
@@ -1954,7 +1958,25 @@ export class Renderer {
       ctx.restore(); }
     // (7.6.6, owner) Cast: the net flying out in an arc, opening as it goes, a weighted rim and its mesh; on landing it
     // draws shut. Snatch: a thin line whipped out to the fish and back
-    if (g.mode === 'play' && g.castNet) { const N = g.castNet, k = Math.min(1, N.t / N.dur), x = N.x0 + (N.x1 - N.x0) * k, y = N.y0 + (N.y1 - N.y0) * k - Math.sin(k * Math.PI) * 1.6, open = N.landed ? Math.max(0.25, 1 - (N.t - N.dur) * 1.5) : 0.3 + 0.7 * k, rr = N.r * open * ppm, cx = S(x), cy = Sy(y);
+    // (9.19.0, owner: the Cast net was "literally like 2D over the screen, a flat net... I was thinking more of like a 3D
+    // effect") the net as baked frames of a 3D mesh (tools/bake_castnet.py): thrown, it spins and blooms open; landed, it
+    // turns over into a bell and is drawn shut into a sack round what it caught, the catch drawn between the mesh behind
+    // and the mesh in front; then it is hauled back to the diver, shrinking and fading as it comes in
+    const NB = NETIMG[(g.castNet && g.castNet.tier === 'legendary' ? 'drag' : 'cast')];
+    if (g.mode === 'play' && g.castNet && NB && NB.back.complete && NB.back.naturalWidth && NB.front.complete && NB.front.naturalWidth) {
+      const N = g.castNet, e2 = g.earl; let fi, x, y, sc = N.r * ppm / NET_RIM, al = 1, p = 0, hl = 0;
+      if (!N.landed) { const k = Math.min(1, N.t / N.dur); fi = Math.round(k * (NET_NT - 1)); x = N.x0 + (N.x1 - N.x0) * k; y = N.y0 + (N.y1 - N.y0) * k - Math.sin(k * Math.PI) * 1.6; }
+      else { p = clamp((N.t - N.dur) / N.purse, 0, 1); hl = clamp((N.t - N.dur - N.purse) / N.haul, 0, 1); const eh = hl * hl;
+        fi = NET_NT + Math.round(p * (NET_NP - 1)); x = N.x1 + (e2.x - N.x1) * eh; y = N.y1 + (e2.y - N.y1) * eh - Math.sin(hl * Math.PI) * 0.6; sc *= 1 - 0.45 * eh; al = 1 - Math.max(0, (hl - 0.7) / 0.3); }
+      const cx = S(x), cy = Sy(y), w = NET_CELL * sc;
+      ctx.save(); ctx.globalAlpha = al;
+      ctx.drawImage(NB.back, fi * NET_CELL, 0, NET_CELL, NET_CELL, cx - w / 2, cy - w / 2, w, w);
+      for (const f of g.captureFx || []) { if (f.net !== N) continue; const sq = 1 - 0.7 * p, k2 = (1 - 0.45 * hl * hl);
+        const fx2 = cx + f.ox * ppm * sq * k2, fy2 = cy + (f.oy * sq + 0.12 * N.r * p) * ppm * k2, Lf = Math.max(4, fishDrawLen(f.len) * ppm * (1 - 0.3 * p) * k2);
+        ctx.save(); ctx.translate(fx2, fy2); if (f.dir > 0) ctx.scale(-1, 1); ctx.rotate(Math.sin(t * 22 + f.ox * 9) * 0.3 * p); drawSpecies(ctx, f.sp, Lf, t * 6, 1, 0); ctx.restore(); } // the catch struggling in it
+      ctx.drawImage(NB.front, fi * NET_CELL, 0, NET_CELL, NET_CELL, cx - w / 2, cy - w / 2, w, w);
+      ctx.restore();
+    } else if (g.mode === 'play' && g.castNet) { const N = g.castNet, k = Math.min(1, N.t / N.dur), x = N.x0 + (N.x1 - N.x0) * k, y = N.y0 + (N.y1 - N.y0) * k - Math.sin(k * Math.PI) * 1.6, open = N.landed ? Math.max(0.25, 1 - (N.t - N.dur) * 1.5) : 0.3 + 0.7 * k, rr = N.r * open * ppm, cx = S(x), cy = Sy(y);
       ctx.save(); ctx.lineCap = 'round';
       /* (7.6.13, owner) no throw line: the net flies alone */
       const rim = (t) => { const a = t * TAU, w = 1 + 0.07 * Math.sin(a * 5 + N.t * 9); return [cx + Math.cos(a) * rr * w, cy + Math.sin(a) * rr * 0.55 * w]; };

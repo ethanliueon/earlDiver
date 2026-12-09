@@ -32,7 +32,7 @@ Things the owner has decided in conversation and asked to be kept for later. Not
   most days it could not be done. A bounty raises the odds in its own area instead.
 
 
-## The Cast skill's net in 3D (owner, 9 December 2026: "I was thinking more of like a 3D effect, because this is now a 2.5D game... put that into writing for later. So Fable can look at that")
+## The Cast skill's net in 3D: built in 9.19.0 (owner, 9 December 2026: "I was thinking more of like a 3D effect, because this is now a 2.5D game... put that into writing for later. So Fable can look at that")
 - Now: render.js (g.castNet, about line 1957) draws the thrown net as a flat 2D disc of mesh laid over the screen,
   flying on a shallow arc, opening to its radius (Cast 1.1 m, Cast+ 1.5 m, Dragnet 2.2 m; abilities.js `cast`) and
   closing on whatever is in its mouth. It reads as a sticker over the water.

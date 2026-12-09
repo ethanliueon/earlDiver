@@ -2474,3 +2474,13 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 ## 9 December 2026 (owner): the temple keeps eight paintings
 - "We don't need those last walls I think. Let's make it only 8 for now." The two sea walls (a giant squid; the
   hatchetfish, viperfish and anglerfish) are dropped; their packs stay in docs/v9_record/mural_pack unused.
+
+## 9.19.0 (owner: the Cast net "literally like 2D over the screen, a flat net... more of like a 3D effect"; the pass, step 1)
+- tools/bake_castnet.py builds the net as a 3D mesh (rings from the apex to the rim, spokes round, diamond mesh, brails,
+  a lead line with weights, knots), animates it through a throw (blooming open, spinning, on a slant) and a purse (a bell,
+  then drawn shut into a sack), and bakes 28 frames, each split into the mesh behind and in front of the net's middle.
+- In the game the catch is held in the net (skillCatch with the net; captureFx entries carrying it) and drawn between the
+  two layers, then the closed net is hauled back to the diver. The flat drawing stays only until the frames load.
+- Failures on the way: 36 spokes made a regular moire that read as a computer pattern; a face-on disc; the pursed net
+  as a narrow cone ("a party hat"); the bright new twine. Test notes: the bench must take any level-up before throwing,
+  and put the diver at the top level, or a level-up pauses the world mid-throw.

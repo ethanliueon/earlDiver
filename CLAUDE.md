@@ -452,6 +452,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   to light, never the rarity colours: Unique bone, Exotic pale steel blue, Legendary sky blue, Mythical starlight. The
   aimed skills (Dash, Siphon, Cast) keep their aim as their wind-up. The emblems on scrolls and buttons are unchanged.
   Rebirth shows the ankh and the scarab in the black before the eyes open. Clip: docs/v9_record/clip_skill_cast.mp4.
+- **The Cast net is a real net in 3D** (9.19.0, owner: it was "literally like 2D over the screen, a flat net"; built
+  by tools/bake_castnet.py into assets/fx/castnet_{cast,drag}_{back,front}.png; render.js draws it): a cone of
+  hand-knotted diamond mesh with a lead line of weights, simulated once and baked as frames (made in advance). Thrown, it
+  spins and blooms open on a slant; landed, it turns over into a bell and is drawn shut into a sack, the catch held inside
+  it (drawn between the mesh behind and the mesh in front, struggling), then hauled back to the diver, shrinking and
+  fading (g.castNet purse 0.6 s, haul 0.5 s). Dragnet's net is wider, with sky-blue glass floats among the leads. Rules
+  learnt: a dense regular mesh made a machine's moire (fewer meshes, each knot a little off true); pursed, a net hangs as
+  a sack (narrow at the line, full in the middle), never a cone.
 - **Every skill opens with a burst** of bent water (a Heart's pulls in first and ripples the radar); its light holds and
   fades over 1.5 s; nothing abrupt. Hearts throw the thing 200 m when it is on the radar; the Warden Heart works anywhere,
   washes the mark off and sends the thing 1,500 m away; Bloodmoon (test only) brings it to 750 m. Echo's reach is half the

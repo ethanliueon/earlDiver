@@ -2734,17 +2734,17 @@ function castTo1(wx, wy) {
   const C = g.castAim; if (!C) return false; g.castAim = null; const A = C.A, e = g.earl, P = profile;
   const dx = wx - e.x, dy = wy - e.y, L = Math.hypot(dx, dy) || 1, k = Math.min(1, A.cast.range / L), x1 = e.x + dx * k, y1 = Math.max(0.5, e.y + dy * k);
   const S = abilityState(g); S.def = A; S.activeT = A.dur; S.maxT = A.dur; S.at = g.time; coolAfter(P, A.dur + A.cd); saveProfile(P);
-  g.castNet = { x0: e.x, y0: e.y, x1, y1, t: 0, dur: 0.35 + L * 0.02, r: A.cast.r, tier: A.tier }; fireBurst(A); audio.ready && audio.click && audio.click(); return true;
+  g.castNet = { x0: e.x, y0: e.y, x1, y1, t: 0, dur: 0.35 + L * 0.02, r: A.cast.r, tier: A.tier, purse: 0.6, haul: 0.5 }; /* (9.19.0) after it lands: drawn shut, then hauled back */ fireBurst(A); audio.ready && audio.click && audio.click(); return true;
 }
 function castLand(N) {
-  const got = []; for (const c of g.fauna.list) { if (c.dead || c.pet || c.companion || (c.len || 0) > 2 || Math.hypot(c.x - N.x1, c.y - N.y1) > N.r + (c.len || 0) * 0.4) continue; if (bagUsed(g) >= bagSlots(g)) { say('The bag is full'); break; } got.push(c); skillCatch(c, N.x1, N.y1); } // (7.6.6) filled one by one: only the catch that tips the bag over goes in past it
+  const got = []; for (const c of g.fauna.list) { if (c.dead || c.pet || c.companion || (c.len || 0) > 2 || Math.hypot(c.x - N.x1, c.y - N.y1) > N.r + (c.len || 0) * 0.4) continue; if (bagUsed(g) >= bagSlots(g)) { say('The bag is full'); break; } got.push(c); skillCatch(c, N.x1, N.y1, N); } // (7.6.6) filled one by one: only the catch that tips the bag over goes in past it
   if (!got.length) say('Missed');
   for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; g.bubbles.push({ x: N.x1 + Math.cos(a) * N.r, y: N.y1 + Math.sin(a) * N.r, r: 0.03 + Math.random() * 0.06, w: Math.random() * 6, t: 0 }); }
 }
-function skillCatch(c, x, y) {
+function skillCatch(c, x, y, net) {
   const e = g.earl, spec = { id: c.sp.id, len: c.len, cond: 1, from: Math.round(Math.max(e.y, c.y)), t: g.time };
   if (g.blessCatch) spec.blessed = true; if (g.curseCatch) spec.cursed = true;
-  c.dead = true; g.bag.push(spec); g.captureFx.push({ sp: c.sp, len: c.len, x: c.x, y: c.y, dir: c.dir || 1, t: 0, dur: 0.3, kind: 'net' });
+  c.dead = true; g.bag.push(spec); g.captureFx.push(net ? { sp: c.sp, len: c.len, x: c.x, y: c.y, dir: c.dir || 1, t: 0, dur: net.purse + net.haul + 0.05, kind: 'net', net, ox: c.x - net.x1, oy: c.y - net.y1 } /* (9.19.0) held inside the cast net, seen through its mesh */ : { sp: c.sp, len: c.len, x: c.x, y: c.y, dir: c.dir || 1, t: 0, dur: 0.3, kind: 'net' });
   (g.skillCaught || (g.skillCaught = [])).push({ type: 'caught', sp: c.sp, spec, name: c.sp.name, x: c.x, y: c.y });
 }
 function snatchAt(wx, wy) {
@@ -2888,7 +2888,7 @@ function tickAbility(dt) {
   if (g.mythFx) { g.mythFx.t += dt; if (g.mythFx.t > 1.6) g.mythFx = null; }
   depthPearls(); // (7.6.2, owner)
   // (7.6.6, owner) the second batch's running parts
-  if (g.castNet) { const N = g.castNet; N.t += dt; if (N.t >= N.dur && !N.landed) { N.landed = true; castLand(N); } if (N.t > N.dur + 0.8) g.castNet = null; }
+  if (g.castNet) { const N = g.castNet; N.t += dt; if (N.t >= N.dur && !N.landed) { N.landed = true; castLand(N); } if (N.t > N.dur + N.purse + N.haul) g.castNet = null; }
   if (g.castAim) { g.castAim.t -= dt; if (g.castAim.t <= 0) g.castAim = null; }
   if (g.bursts) { for (const b of g.bursts) b.t += dt; g.bursts = g.bursts.filter((b) => b.t < (b.pull || 0) + b.dur + 0.2); } // (7.6.7)
   if (g.radarRipple) { g.radarRipple.t += dt; if (g.radarRipple.t > 3) g.radarRipple = null; } /* (7.6.26) longer */

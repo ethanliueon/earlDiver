@@ -4604,3 +4604,6 @@ We don’t need those last walls I think. Let’s make it only 8 for now. And so
 Good ideas, and I’d say use and work effortfully on the mysteries instead of the pyramid.
 
 So no pyramid idea now. So wats your plan everything for next version
+
+**(the go for the pass)**  
+Yes do everything, take screenshots and stuff and critique your own work taking a step back and all that for each one. Please go ahead and do all that. Do not stop unless you are done or I stop u
