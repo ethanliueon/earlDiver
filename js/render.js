@@ -4,6 +4,7 @@
 // then additive glows are layered on top.
 import { makeGLLight } from './gl_light.js'; // (9.14.0)
 import { drawTemple, veiled, drawStones, drawDoor, drawDoorLiving } from './temple.js'; // (9.13.4)
+import { drawMysteries, drawMysteryLiving } from './mysteries.js'; // (9.23.0) the sixteen mysteries
 import { HG } from './hiero.js'; // (9.15.2) the door's signs
 import { drawTunnel, drawTunnelLiving, drawFacade, drawFacadeLiving, drawTunnelNear } from './tunnel.js'; // (9.15.3, 9.15.4)
 const OLD_ROCK = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: 'assets/oldone/rock.png' }) : null; // (9.13.6) the Old One's wall
@@ -680,6 +681,7 @@ export class Renderer {
     drawTemple(this, ctx, g, S, Sy, ppm); // (9.13.4) Sunken Sand's pieces (the Osiris test)
     drawStones(this, ctx, g, S, Sy, ppm); // (9.15.1) Margaret's carved stones
     drawDoor(this, ctx, g, S, Sy, ppm); // (9.15.2) the doorway below the Haul
+    drawMysteries(this, ctx, g, S, Sy, ppm); // (9.23.0) the mysteries: seen, never pointed at
     if (g.sunken && !g.tunnel) drawFacade(this, ctx, g, S, Sy, ppm, veiled, g.sunken); // (9.15.4) Sunken Sand's front at the trench's mouth
     if (g.tunnel) drawTunnel(this, ctx, g, S, Sy, ppm, t, veiled); // (9.15.3) the corridor through the seamount, over its rock
     // statics on the floor
@@ -1723,6 +1725,7 @@ export class Renderer {
     if (g.storyDoor) drawDoorLiving(ctx, g, S, Sy, ppm, t, HG); // (9.15.2) the door's net of living light, after the dark
     if (g.tunnel) drawTunnelLiving(ctx, g, S, Sy, ppm, t); // (9.15.3) the tunnel's fires and their water lines
     if (g.sunken) drawFacadeLiving(ctx, g, S, Sy, ppm, t, g.sunken); // (9.15.4) the guardian's light in the temple's carving
+    drawMysteryLiving(ctx, g, S, Sy, ppm, this); // (9.23.0) the burning lamp's lens; the trench's light, seen once
     if (this.ice && g.mode === 'play' && head && !g.earl.inSub) { const e3 = g.earl, on = !!(e3.lampOn || g.abilLight > 0), la = e3.lampOn ? this.lampAngle(g, e3, head) : (e3.facing > 0 ? 0.3 : Math.PI - 0.3); // (7.9.8, owner) the ice beyond the beam and the floor's glints
       this.ice.drawSheen(ctx, S, Sy, ppm, this.W, this.H, head.x, head.y, on); this.ice.drawIceLit(ctx, S, Sy, ppm, this.W, this.H, head.x, head.y, la, on, (x) => g.world.floorAt(x), this.slush && this.slush.iceIn); this.ice.drawFloorGlints(ctx, S, Sy, ppm, this.W, this.H, head.x, head.y, la, on, (x) => g.world.floorAt(x)); }
     if (g.abilLight >= 2 && ((g.lightFade ?? 1) * (g.abilOutK ?? 1)) > 0.01 && g.mode === 'play') { // (7.4.9, owner) the Lighthouse over the lit scene: up to half again as bright as it pulses, and its two beams turning, brighter still where they cross the screen

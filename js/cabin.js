@@ -25,9 +25,11 @@ const STATIONS = [
   { id: 'door', x: ROOM.door, label: 'F  Out on deck' },
   /* (9.9.0, owner: "the computer can just be decoration") the desk's old computer is furniture now: gear is bought at Margaret's Hut */
   { id: 'tank', x: ROOM.tank, label: 'F  The aquarium' },
+  { id: 'photo', x: 0.43, label: 'F' }, /* (9.23.0) the torn photograph: its key alone, no words */
   /* (8.11.0, owner) the Margaret stays at her mooring: the wheel is the wheelhouse's own furniture now, not a station */
 ];
 
+const PHOTO = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: 'assets/mystery/photo.png' }) : {}; // (9.23.0)
 // a small seeded random, so the grain is the same every time the cabin is drawn
 function rng(seed) { let s = seed >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); }
 
@@ -259,12 +261,15 @@ export class Cabin {
     shadow(px, py, 12, 0.55); ctx.strokeStyle = brass(px - pr, py - pr, px + pr, py + pr); ctx.lineWidth = 9 * k; ctx.beginPath(); ctx.arc(px, py, pr, 0, TAU); ctx.stroke(); noShadow();
     ctx.strokeStyle = '#6a4e1e'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(px, py, pr + 5 * k, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(px, py, pr - 4.5 * k, 0, TAU); ctx.stroke();
     for (let i = 0; i < 8; i++) { const a = i * TAU / 8, bx = px + Math.cos(a) * (pr + 1), byy = py + Math.sin(a) * (pr + 1); ctx.fillStyle = '#5a4018'; ctx.beginPath(); ctx.arc(bx + 0.6, byy + 0.8, 2.4 * k, 0, TAU); ctx.fill(); ctx.fillStyle = '#e8cc80'; ctx.beginPath(); ctx.arc(bx, byy, 2.1 * k, 0, TAU); ctx.fill(); }
-    // ---------- a photo of the Margaret, a little crooked ----------
-    ctx.save(); ctx.translate(X(0.415), ceil + RH * 0.2); ctx.rotate(-0.05);
+    // ---------- a photo of the Margaret (9.23.0: straight; no fixed tilts, 9.7.0) ----------
+    ctx.save(); ctx.translate(X(0.415), ceil + RH * 0.2);
+    if (PHOTO.complete && PHOTO.naturalWidth) { const pw = 44 * k, ph = pw * PHOTO.naturalHeight / PHOTO.naturalWidth; shadow(X(0.415) + 26 * k, ceil + RH * 0.2 + 20 * k, 4, 0.45); ctx.drawImage(PHOTO, 2 * k, 4 * k, pw, ph); noShadow(); } // drawn first: the boat's photo lies over its corner
     shadow(X(0.415), ceil + RH * 0.2, 6, 0.55); ctx.fillStyle = '#e0d8c2'; ctx.fillRect(-24 * k, -18 * k, 48 * k, 36 * k); noShadow();
     ctx.fillStyle = '#7aa8c4'; ctx.fillRect(-20 * k, -14 * k, 40 * k, 20 * k); ctx.fillStyle = '#3a6a8a'; ctx.fillRect(-20 * k, 6 * k, 40 * k, 8 * k);
     ctx.fillStyle = '#e8e4da'; ctx.fillRect(-12 * k, -2 * k, 22 * k, 6 * k); ctx.fillStyle = '#b8443a'; ctx.fillRect(-14 * k, 4 * k, 26 * k, 3 * k); ctx.fillStyle = '#f0ece0'; ctx.fillRect(-4 * k, -8 * k, 8 * k, 6 * k);
     ctx.fillStyle = 'rgba(120,90,40,0.18)'; ctx.fillRect(-24 * k, -18 * k, 48 * k, 36 * k); // yellowed
+    // (9.23.0, a mystery) another, older print tucked behind its lower corner: Margaret and a man, his face torn away. Only
+    // its torn edge and a corner show; a tap on it (or the interact button) holds it up, without words
     ctx.restore();
     // ---------- the brass clock and barometer, side by side ----------
     for (const [fx, face] of [[0.475, 'clock'], [0.53, 'baro']]) {
@@ -314,7 +319,7 @@ export class Cabin {
     ctx.strokeStyle = '#1e1e1e'; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.moveTo(-34 * k, kb - 13 * k); ctx.quadraticCurveTo(-23 * k, kb - 34 * k, -12 * k, kb - 13 * k); ctx.stroke();
     ctx.restore();
     // ---------- the fish chart, pinned up over the desk ----------
-    ctx.save(); ctx.translate(X(0.665), ceil + RH * 0.24); ctx.rotate(0.025);
+    ctx.save(); ctx.translate(X(0.665), ceil + RH * 0.24); /* (9.23.0) straight: no fixed tilts */
     shadow(X(0.665), ceil + RH * 0.24, 8, 0.5);
     ctx.fillStyle = '#e0d8c0'; ctx.beginPath(); ctx.moveTo(-58 * k, -40 * k); ctx.lineTo(58 * k, -40 * k); ctx.lineTo(58 * k, 36 * k); ctx.quadraticCurveTo(50 * k, 42 * k, 40 * k, 40 * k); ctx.lineTo(-58 * k, 40 * k); ctx.closePath(); ctx.fill(); noShadow(); // a corner curling off the wall
     const pa = ctx.createLinearGradient(0, -40 * k, 0, 40 * k); pa.addColorStop(0, 'rgba(120,90,40,0.05)'); pa.addColorStop(1, 'rgba(120,90,40,0.2)'); ctx.fillStyle = pa; ctx.fillRect(-58 * k, -40 * k, 116 * k, 80 * k);

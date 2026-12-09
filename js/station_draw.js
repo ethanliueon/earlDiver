@@ -15,6 +15,7 @@ export const STATION_COLLAR = { dx: 10.2, dy: -31.9 }; // the docking collar, ea
 // (cx along the station, y up), and where its lamp's glass is
 const COLLAR_PIC = { cx: 10.1, x0: -2.25, x1: 1.55, y0: -2.0, y1: 2.45, lensX: -0.674, lensY: 1.418 };
 const COLLAR_IMG = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: 'assets/station/collar.png' }) : {};
+const BLANK_IMG = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: 'assets/mystery/blank.png' }) : {}; // (9.23.0) the second collar's plate
 
 const L = -24, R = 24, T = -(STATION_TOP + 11), B = 1.5; // the painted area, metres from the foot
 const hash = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -150,6 +151,11 @@ function paint(ctx, X, Y, m) {
   // solid, rendered once by tools/bake_collar.py and laid in here (trunk, bolted flange, hatch with hinge, dogs and wheel,
   // tube struts to the dome, the caged lamp). Until its picture has loaded the station is painted without it ----
   if (COLLAR_IMG.complete && COLLAR_IMG.naturalWidth) { const P = COLLAR_PIC; ctx.drawImage(COLLAR_IMG, X(P.cx + P.x0), Y(STATION_COLLAR.dy - P.y1), (P.x1 - P.x0) * m, (P.y1 - P.y0) * m); }
+  // (9.23.0, a mystery) a second collar at the west end, the same make, its hatch covered by a plate bolted on and then
+  // welded all round as well; its lamp dead. Nobody at the Station speaks of it
+  if (COLLAR_IMG.complete && COLLAR_IMG.naturalWidth && BLANK_IMG.complete && BLANK_IMG.naturalWidth) { const P = COLLAR_PIC, x0 = X(0);
+    ctx.save(); ctx.translate(x0, 0); ctx.scale(-1, 1); ctx.drawImage(COLLAR_IMG, (P.cx + P.x0) * m, Y(STATION_COLLAR.dy - P.y1), (P.x1 - P.x0) * m, (P.y1 - P.y0) * m); ctx.restore();
+    const bs = 1.3 * m * 0.95; ctx.drawImage(BLANK_IMG, x0 - (P.cx + 0.02) * m - bs / 2, Y(STATION_COLLAR.dy - 0.02) - bs / 2, bs, bs); }
 
   // ---- racks and a sample basket hung off the deck ----
   { const rk = (x, w, h) => { const g = ctx.createLinearGradient(X(x), 0, X(x + w), 0); g.addColorStop(0, '#4a4942'); g.addColorStop(0.3, '#6e6b5e'); g.addColorStop(1, '#2a2925'); ctx.fillStyle = g; ctx.fillRect(X(x), Y(top + 0.6), w * m, h * m);
@@ -170,7 +176,7 @@ function paint(ctx, X, Y, m) {
 export function drawStation(ctx, X, Y, m, t, lit, who) {
   const top = -STATION_TOP, cy = top - 1.9, r = 1.6;
   // the still parts, painted once at this scale
-  const key = Math.round(m * 4) / 4 + (COLLAR_IMG.complete && COLLAR_IMG.naturalWidth ? 0.001 : 0); // (9.3.0) painted again once the collar's picture is in
+  const key = Math.round(m * 4) / 4 + (COLLAR_IMG.complete && COLLAR_IMG.naturalWidth ? 0.001 : 0) + (BLANK_IMG.complete && BLANK_IMG.naturalWidth ? 0.002 : 0); // (9.3.0) painted again once the collar's picture is in
   if (m < 70 && (!cache || cache.key !== key)) {
     const w = Math.ceil((R - L) * key), h = Math.ceil((B - T) * key), cv = (typeof OffscreenCanvas !== 'undefined') ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
     const c2 = cv.getContext('2d'); paint(c2, (dx) => (dx - L) * key, (dy) => (dy - T) * key, key); cache = { key, cv };

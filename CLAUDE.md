@@ -396,6 +396,24 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   long lure come out of the stone and the body, spines and tail are under it; the stone closes over the drawing's own
   short lure, so one lure hangs. Its lure and its eye are lights in the light map (the stone shows only where light
   falls: "a huge creature hidden in the dark"). It blinks slowly now and then, a lid of its own skin.
+- **The mysteries** (9.23.0, the pass's step 5; js/mysteries.js, tools/bake_mysteries.py, assets/mystery): sixteen
+  things nobody explains, seen and never pointed at (no mark, blip or word; the photograph and the tin boat are held up
+  as found things with no caption). Baked as lit height fields or from the game's own painters, seen through the
+  depth's veil and lit only by the light map. A hatch welded shut, set in the reef slope's rock face (x 4,628, 186 m);
+  an old glass float at the surface with its rope cut at 88 m (4,520); a ring of small standing stones with the door's
+  signs by the old reef wall (4,764, 68 m); a diver's lamp still burning on a ledge, its beam crossing the water (4,444,
+  1,545 m); a crushed Б-7 made from its own painter, the plating dished between intact frames, its name painted out,
+  lying on a ledge of the canyon (4,362); the deep wreck's tooth (about 2 m, in its hull plating) and an observation bell
+  on its side on its deck, its window cracked from inside (the deck read from the wreck's sprite); boot prints walking
+  away from the whale fall and stopping (3,260-3,272); a tin toy boat on the plain (3,884), held up once when he or his
+  sub is near; a tally on the Old One's cave wall, its last group unfinished; names scratched on the hoard's three
+  helmets, one his own; a second collar at Station 7's west end, a plate welded over its hatch, its lamp dead; kelp
+  tied in overhand knots, one stalk after another, through the home reef; a light far down in the trench, seen once in
+  his life (`profile.myst.trench`); signs in the island's dry sand only at night; the torn photograph tucked under the
+  cabin's boat photo (a station, its key alone). Things are placed by `groundAt` (the floor, or the top of a boulder or
+  ledge standing on it: the canyon's rocks are their own shapes and things set by the floor alone sat inside them).
+  `window.__mystDebug` (tests) draws a cross at each anchor. The photograph's Margaret is her own portrait softened in
+  sepia: a young Margaret is asked of the owner.
 - **The whale fall** (7.36.0): the owner's skeleton kept, painted in detail and baked (assets/whalefall.webp,
   tools/bake_whalefall.cjs): weathered bone, worms, mats, small life for scale, enriched ooze round it; lying on the plain;
   spine sloping from the shoulders, ribs and spines tapering and leaning back, the tail on the ooze; no glow.

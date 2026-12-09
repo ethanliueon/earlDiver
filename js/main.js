@@ -1,4 +1,5 @@
 // Hatchetfish (Earl is the default diver) — game loop, state, interactions and UI glue.
+import { MYST, groundAt } from './mysteries.js'; // (9.23.0)
 import { finColours, FIN_SHAPE } from './gear_art.js';
 import { updateFloorLife } from './floorlife.js';
 import { squidEncounters, updateSquids } from './squids.js'; // (7.11.0, owner)
@@ -1813,6 +1814,7 @@ export function useStation(id) {
   if (!g.aboard) return;
   if (id === 'helm') { ui.toggleCabin(false); g.helm = true; return; }
   if (id === 'gallery') { ui.toggleGallery(true); return; }
+  if (id === 'photo') { ui.found({ img: 'assets/mystery/photo.png', cap: '' }); return; } // (9.23.0) the torn photograph tucked into the boat's photo: held up, without words
   if (id === 'door' || id === 'computer') { ui.toggleCabin(true); return; }
   if (id === 'yard') { ui.openShop('sub', ['sub']); return; }
 }
@@ -2703,6 +2705,10 @@ function juneLamp() { return false; }
 function storyTick() {
   const N = storyNow(); if (!N) { g.storyMarks = null; g.storyNear = null; g.storyGoal = null;
     { const s0 = profile && profile.story; if (s0 && s0.end != null && !s0.crabGave && g.mode === 'play' && g.world) { const np = ui.storyTalkOpen() ? null : nearPerson(g, s0), q = placer(g.world, '@crab'); g.storyNear = np && np.who === 'crab' ? np : null; g.storyMarks = q ? [{ x: q.x, y: q.y - 1.6, k: '!' }] : null; g.storyGoal = q ? { x: q.x, y: q.y, who: 'crab' } : null; } } /* (8.6.1) the story over, one thing is left: the crab has something for him */
+    if (profile && g.mode === 'play' && g.world && !g.frozen && !g.storyScene && !ui.anyOpen() && !(ui.storyTalkOpen && ui.storyTalkOpen())) { /* (9.23.0) the tin boat on the plain: near it, once in his life, it is held up as itself, without words */
+      const M = profile.myst || (profile.myst = {}), e0 = g.earl;
+      const bx0 = e0.inSub && g.sub ? g.sub.x : e0.x, by0 = e0.inSub && g.sub ? g.sub.y : e0.y; /* the plain is sub country: from the sub too */
+      if (!M.boat && Math.abs(bx0 - MYST.tinboat) < (e0.inSub ? 4.5 : 2.2) && Math.abs(by0 - groundAt(g.world, MYST.tinboat)) < (e0.inSub ? 5 : 3)) { M.boat = Date.now(); saveProfile(profile); ui.found({ img: 'assets/mystery/tinboat_held.png', cap: '' }); } }
     if (profile && g.mode === 'play' && g.world) templeTick(g, profile, null, profile.story || { taken: {} }, g.realDt || 1 / 60, ORIG); /* (9.16.0) the door, tunnel and gateway work with the story over */
     return; } const { P, S, m, story } = N, W = g.world;
   if (m.cond && !m.cond(story)) { S.main++; S.mainProg = 0; saveProfile(P); return; } // the other ending's step

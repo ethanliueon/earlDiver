@@ -2548,3 +2548,31 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   written to its left, at its middle.
 - The trawl's bag in the water is drawn live (it stretches and sways), so it is redrawn rather than baked: knotted
   diamonds in the same hemp twine, the cod end tied with tarred line (it was a gold ball).
+
+
+## 9.23.0 — the sixteen mysteries (the pass, step 5)
+- js/mysteries.js places and draws them; tools/bake_mysteries.py bakes the pictures (height fields lit from the upper
+  left, as the game's other baked stone and steel; true colour, the veil and the light map do the rest);
+  tools/bake_crushed_sub.cjs draws the real Б-7 with drawSub and records where its number is, for the crushed one.
+- References could not be downloaded (Wikimedia answered 429; Openverse is not reachable from the container): the
+  objects are modelled from their well-known forms and the owner is asked for pictures where one falls short.
+- What was tried and changed, object by object:
+  - **Tooth:** the first was a cone with a hat brim (converging streaks, a black gap). It is now a flat broad blade with
+    sawn edges and parallel streaks, set in a torn lip.
+  - **Float's net:** it read as a four-leaf clover; it is now meridians and a ring.
+  - **Bell:** its even rust was camouflage; it is now a few big flakes and fine specks weeping down (`rust_flakes`).
+  - **Crushed sub:** a sine crush made rubber, and so did deep narrow bays. The plating is now dished shallowly
+    between frames that hold, the tower and sphere moving rigidly with the hull.
+  - **Photograph:** darkening Margaret's hair blotched her face, so she is her portrait softened. A hole in the middle
+    read as a splat; the print's corner is now torn off through his neck.
+  - **Ring stones:** flat discs read as rubble; they are now upright standing stones.
+  - **Island signs:** they were first on wet sand at the waterline; they are now on the dry beach, larger.
+- Placement lessons:
+  - The world below 1,000 m is cliffs; almost nothing is flat but terraces.
+  - The canyon's boulders and ledges are polygons over the floor, so `groundAt` takes the highest of floor and rock
+    there. The lamp, the crushed sub and the stones moved to the gentlest clean ground found by search.
+  - The "flat" stretch beside the plain at 3,913 m was the brine lake's surface.
+  - The bell lies on the deep wreck's deck, since no ground near 2,000 m is under 47 degrees. The deck is read from
+    the sprite as the first row solid across 1.4 m, because a single column found a mast.
+- The tin boat can be found from the sub too (the plain is sub country). The cabin's boat photo and fish chart lost
+  their fixed slants (9.7.0's rule).
