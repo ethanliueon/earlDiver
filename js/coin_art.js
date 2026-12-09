@@ -4,6 +4,18 @@
 const TAU = Math.PI * 2;
 const rnd = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 const hex = (c) => { const m = /^#?([0-9a-f]{6})$/i.exec(c); if (m) { const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; } const r = /rgba?\(([^)]+)\)/.exec(c || ''); return r ? r[1].split(',').slice(0, 3).map((v) => +v) : [60, 60, 56]; };
+// (9.18.1, owner: "borrow the games own animals for shoal and siphon") the game's own animals, baked once from its
+// renderer by tools/bake_skill_animals.cjs: the deep anglerfish, a silver schooling fish, the Humboldt and the colossal
+// squid. A coin drawn before they load is drawn again when they do (artGen in the coins' cache key).
+const SKI = {}; let ART_GEN = 0, ART_WAIT = false;
+if (typeof Image !== 'undefined') for (const n of ['angler', 'school', 'squid', 'colossal']) { const im = new Image(); im.onload = () => { ART_GEN++; }; im.src = `assets/ui/skill/${n}.png`; SKI[n] = im; }
+const ski = (n) => { const im = SKI[n]; if (im && im.complete && im.naturalWidth) return im; ART_WAIT = true; return null; };
+export const artGen = () => ART_GEN;
+export const artWaiting = () => { const w = ART_WAIT; ART_WAIT = false; return w; };
+// one of them laid at (px, py), length l, turned by a, flipped if fl, dimmed by k (0 bright .. 1 dark, for depth)
+function animal(x, n, px, py, l, a = 0, fl = false, k = 0, al = 1) { const im = ski(n); if (!im) return; const h = l * im.naturalHeight / im.naturalWidth;
+  x.save(); x.translate(px, py); x.rotate(a); if (fl) x.scale(-1, 1); x.globalAlpha = al; x.drawImage(im, -l / 2, -h / 2, l, h);
+  if (k > 0) { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = al * k; x.fillStyle = '#0c1418'; x.fillRect(-l / 2, -h / 2, l, h); } x.restore(); }
 const mix = (c, t, k) => { const a = hex(c), b = hex(t); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`; };
 
 // a solid: its fill lit along (lx,ly)->(dx,dy), a rim of shadow inside its lower edge, specks of wear, an outline
@@ -707,22 +719,26 @@ Object.assign(ABIL_ART, {
     x.save(); x.shadowColor = 'rgba(150,212,240,0.95)'; x.shadowBlur = 6; x.strokeStyle = 'rgba(206,236,250,0.9)'; x.lineWidth = 0.9;
     x.beginPath(); x.ellipse(0, 8, 24.6, 6.6, 0, Math.PI * 0.05, Math.PI * 0.95); x.stroke(); x.beginPath(); x.arc(0, -10, 13.2, Math.PI * 0.6, Math.PI * 1.1); x.stroke(); x.restore();
   },
-  // Calm: black still water, its far rim lit, a crescent moon over it and the same moon in it unbroken; under the water
-  // the thing's eye, closed, a thin red line under its lid
+  // Calm: the mirror of the Bloodmoon Heart (owner: "bloodmoon mirror is cool"): night, a pale moon low over still black
+  // water, its road of light on the water unbroken, and far down the thing's eye shut, a thin line of red under its lid
   calm(x) {
-    const pool = new Path2D(); pool.ellipse(0, 10, 44, 24, 0, 0, TAU);
-    { const g = x.createLinearGradient(0, -14, 0, 34); g.addColorStop(0, '#3a5262'); g.addColorStop(0.5, '#1a2a34'); g.addColorStop(1, '#0a1014'); x.fillStyle = g; x.fill(pool); }
-    x.strokeStyle = 'rgba(206,222,226,0.6)'; x.lineWidth = 1.6; x.beginPath(); x.ellipse(0, 10, 44, 24, 0, Math.PI * 1.05, Math.PI * 1.95); x.stroke(); x.strokeStyle = '#0a0b09'; x.lineWidth = 1.8; x.stroke(pool);
-    const moon = (mx, my, r, a) => { x.save(); x.globalAlpha = a; x.fillStyle = '#e8e2cc'; x.beginPath(); x.arc(mx, my, r, 0, TAU); x.arc(mx + r * 0.45, my - r * 0.2, r * 0.85, 0, TAU, true); x.fill('evenodd'); x.restore(); };
-    x.save(); x.shadowColor = 'rgba(232,226,204,0.6)'; x.shadowBlur = 8; moon(22, -32, 9, 1); x.restore();
-    x.save(); x.clip(pool); x.translate(0, 4); x.scale(1, -0.5); moon(22, 10, 9, 0.6); x.restore(); // its reflection, flattened, unbroken
-    // the closed eye under the water
-    x.save(); x.translate(-6, 10); x.scale(1.5, 1.5); x.lineCap = 'round';
-    x.save(); x.shadowColor = 'rgba(200,34,43,0.9)'; x.shadowBlur = 5; x.strokeStyle = 'rgba(200,34,43,0.7)'; x.lineWidth = 0.9; x.beginPath(); x.moveTo(-11, -0.4); x.quadraticCurveTo(0, 5.4, 11, -0.4); x.stroke(); x.restore(); // the red of it, just showing under the lid
-    x.strokeStyle = '#0a0b09'; x.lineWidth = 3.2; x.beginPath(); x.moveTo(-14, 0); x.quadraticCurveTo(0, 7, 14, 0); x.stroke(); for (const lx of [-8, -3, 2, 7]) { x.beginPath(); x.moveTo(lx, 4.4); x.lineTo(lx * 1.15, 8); x.stroke(); }
-    x.strokeStyle = '#d8d2c0'; x.lineWidth = 1.8; x.beginPath(); x.moveTo(-14, 0); x.quadraticCurveTo(0, 7, 14, 0); x.stroke(); for (const lx of [-8, -3, 2, 7]) { x.beginPath(); x.moveTo(lx, 4.4); x.lineTo(lx * 1.15, 8); x.stroke(); }
+    const R = 40.2, clip = new Path2D(); clip.arc(0, 0, R, 0, TAU);
+    x.save(); x.clip(clip);
+    { const sk = x.createLinearGradient(0, -40, 0, 8); sk.addColorStop(0, '#080c12'); sk.addColorStop(1, '#1a2430'); x.fillStyle = sk; x.fillRect(-R, -R, 2 * R, 2 * R); }
+    { const hg = x.createRadialGradient(0, -12, 4, 0, -12, 30); hg.addColorStop(0, 'rgba(206,214,204,0.28)'); hg.addColorStop(1, 'rgba(206,214,204,0)'); x.fillStyle = hg; x.fillRect(-R, -R, 2 * R, 2 * R); }
+    const moon = new Path2D(); moon.arc(0, -12, 14, 0, TAU); solid(x, moon, '#d8d2bc', { from: [-12, -26], to: [12, 2], hi: 0.35, lo: 0.3, line: 0 });
+    x.save(); x.clip(moon); x.fillStyle = 'rgba(120,116,100,0.35)'; for (const [cx, cy, cr] of [[-5, -16, 3.6], [5, -8, 2.8], [-1, -5, 2], [6, -18, 1.6]]) { x.beginPath(); x.arc(cx, cy, cr, 0, TAU); x.fill(); } x.restore();
+    { const sea = new Path2D(); sea.rect(-44, 4, 88, 44); const g = x.createLinearGradient(0, 4, 0, 40); g.addColorStop(0, '#16222c'); g.addColorStop(0.5, '#0a1218'); g.addColorStop(1, '#05080c'); x.fillStyle = g; x.fill(sea); }
+    x.strokeStyle = 'rgba(214,220,206,0.55)'; x.lineWidth = 0.9; x.beginPath(); x.moveTo(-44, 4); x.lineTo(44, 4); x.stroke(); // the water's line, dead still
+    x.strokeStyle = 'rgba(222,226,212,0.7)'; x.lineWidth = 0.9; for (const [y, w] of [[7, 10], [10, 12], [13, 13], [17, 14], [22, 15]]) { x.beginPath(); x.moveTo(-w / 2, y); x.lineTo(w / 2, y); x.stroke(); } // the moon's road, unbroken
+    // the eye, shut, far down: a heavy lid, its lashes down, the red just showing under it
+    x.save(); x.translate(0, 31); x.lineCap = 'round';
+    x.save(); x.shadowColor = 'rgba(200,34,43,0.9)'; x.shadowBlur = 5; x.strokeStyle = 'rgba(200,34,43,0.7)'; x.lineWidth = 0.9; x.beginPath(); x.moveTo(-9, 0.2); x.quadraticCurveTo(0, 4, 9, 0.2); x.stroke(); x.restore();
+    x.strokeStyle = '#2a3238'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(-10, -0.4); x.quadraticCurveTo(0, 4.2, 10, -0.4); x.stroke(); for (const lx of [-6, -2, 2, 6]) { x.beginPath(); x.moveTo(lx, 2.6); x.lineTo(lx * 1.15, 5.4); x.stroke(); }
     x.restore();
-    x.strokeStyle = 'rgba(206,222,226,0.18)'; x.lineWidth = 0.8; for (const [px, py, w] of [[-26, 4, 12], [16, 22, 14]]) { x.beginPath(); x.moveTo(px, py); x.lineTo(px + w, py); x.stroke(); } // the water's sheen, flat
+    x.restore();
+    x.strokeStyle = 'rgba(0,0,0,0.6)'; x.lineWidth = 2.2; x.beginPath(); x.arc(0, 0, R, 0, TAU); x.stroke();
+    x.strokeStyle = 'rgba(160,214,240,0.6)'; x.lineWidth = 0.7; x.beginPath(); x.arc(0, 0, R - 1.1, 0, TAU); x.stroke(); // its lip, sky blue for a legendary
   },
   // Lure: an old lure on its line, a glass body lit inside with the living light, a treble hook under it, small fish
   // turning in to it; the legendary (Tidecall) a triton's conch, blown, a school answering (reference: Charonia tritonis)
@@ -773,22 +789,20 @@ Object.assign(ABIL_ART, {
     const pearl = new Path2D(); pearl.arc(2, 3, 7, 0, TAU); x.save(); x.shadowColor = 'rgba(236,240,244,0.8)'; x.shadowBlur = 8; const pg = x.createRadialGradient(-0.5, 0.5, 0.5, 2, 3, 7); pg.addColorStop(0, '#ffffff'); pg.addColorStop(0.5, '#e4e2dc'); pg.addColorStop(1, '#9a9a98'); x.fillStyle = pg; x.fill(pearl); x.restore();
     x.strokeStyle = 'rgba(30,26,20,0.8)'; x.lineWidth = 1; x.stroke(pearl);
   },
-  // Shoal: a school of silver fish turning as one, dark backs, silver flanks; more and closer at the exotic; the
-  // legendary (Silverstorm) a storm of them round two anglerfish whose lures are lit (the court the skill brings)
+  // Shoal: the game's own silver schooling fish, wheeling as one in an arc, the far ones darker; denser at the exotic,
+  // their flanks flashing as they turn; the legendary (Silverstorm) the game's own deep anglerfish, lure lit, in front of
+  // the school swirling round it as one silver mass
   shoal(x, tier) {
     const leg = tier === 'legendary', exo = tier === 'exotic';
-    const f = (fx, fy, l, a) => { x.save(); x.translate(fx, fy); x.rotate(a); const b = new Path2D(`M${l / 2} 0C${l * 0.22} ${-l * 0.24} ${-l * 0.25} ${-l * 0.17} ${-l / 2} 0L${-l * 0.7} ${-l * 0.2}L${-l * 0.62} 0L${-l * 0.7} ${l * 0.2}L${-l / 2} 0C${-l * 0.25} ${l * 0.15} ${l * 0.22} ${l * 0.2} ${l / 2} 0Z`);
-      const g = x.createLinearGradient(0, -l * 0.24, 0, l * 0.2); g.addColorStop(0, '#2a3a44'); g.addColorStop(0.45, '#c4ccd0'); g.addColorStop(1, '#e8ecee'); x.fillStyle = g; x.fill(b); x.strokeStyle = '#0a0b09'; x.lineWidth = 0.9; x.stroke(b);
-      x.fillStyle = '#0a0b09'; x.beginPath(); x.arc(l * 0.3, -l * 0.04, Math.max(0.7, l * 0.055), 0, TAU); x.fill(); x.restore(); };
-    const n = leg ? 16 : exo ? 16 : 10, r = rnd(n * 3 + 1);
-    for (let i = 0; i < n; i++) { const t = i / n, ring = i % 3, a = t * Math.PI * 2 * 1.4 + ring * 0.7, rr = (leg ? 24 : 10) + ring * (leg ? 6 : 9) + (r() - 0.5) * 5, px = Math.cos(a) * rr * 1.15, py = Math.sin(a) * rr * 0.85; f(px, py, 15 + r() * 4, a + Math.PI / 2 + (r() - 0.5) * 0.3); } // a ball of fish, each ring turning the same way
-    if (leg) for (const [ax, ay, sc, fl] of [[-2, 0, 1.45, 1]]) { /* one angler in the eye of the storm */
-      x.save(); x.translate(ax, ay); x.scale(sc * fl, sc);
-      const body = new Path2D('M-18 2C-18 -12 0 -16 12 -8L20 -10L18 -2L20 6L12 4C6 14 -14 14 -18 2Z'); solid(x, body, '#5a4c44', { from: [-12, -14], to: [10, 12], hi: 0.4, wear: 10, seed: 141, line: 1.6 }); const tl = new Path2D('M-18 2L-26 -5L-25 9Z'); solid(x, tl, '#4a3e38', { line: 1.2 });
-      x.fillStyle = '#0a0b09'; x.beginPath(); x.moveTo(12, -6); x.lineTo(20, -2); x.lineTo(12, 3); x.closePath(); x.fill(); x.fillStyle = '#e8ecee'; for (let k = 0; k < 3; k++) { x.beginPath(); x.moveTo(13 + k * 2.2, -5); x.lineTo(14 + k * 2.2, -1.6); x.lineTo(15 + k * 2.2, -4.6); x.fill(); x.beginPath(); x.moveTo(13 + k * 2.2, 2.4); x.lineTo(14 + k * 2.2, -0.6); x.lineTo(15 + k * 2.2, 2); x.fill(); } // its open jaws and teeth
-      x.strokeStyle = '#4a4a48'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(0, -11); x.quadraticCurveTo(10, -24, 18, -18); x.stroke(); // the lure's rod
-      x.save(); x.shadowColor = 'rgba(150,212,240,1)'; x.shadowBlur = 10; x.fillStyle = '#e4f4fc'; x.beginPath(); x.arc(18, -18, 2.6, 0, TAU); x.fill(); x.restore();
-      x.fillStyle = '#e8e2cc'; x.beginPath(); x.arc(4, -6, 2, 0, TAU); x.fill(); x.fillStyle = '#0a0b09'; x.beginPath(); x.arc(4.4, -6, 1.1, 0, TAU); x.fill(); x.restore(); }
+    if (leg) {
+      const ring = (front) => { for (let i = 0; i < 14; i++) { const a = -Math.PI * 0.1 + i / 14 * TAU, py0 = Math.sin(a); if ((py0 > 0.1) !== front) continue; const rr = 27 + (i % 3) * 3, px = Math.cos(a) * rr * 1.1, py = py0 * rr * 0.62; animal(x, 'school', px, py, 26 - (i % 3) * 2, a + Math.PI / 2, false, front ? 0.05 : 0.3); } };
+      ring(false); x.save(); x.shadowColor = 'rgba(150,212,240,0.55)'; x.shadowBlur = 12; animal(x, 'angler', 0, -2, 62, 0, false, 0); x.restore(); ring(true); // the school swirling round it, behind and in front
+      return;
+    }
+    // a school in formation: all heading up to the right, side by side in staggered rows, the far rows a little darker
+    const P = exo ? [[-22, 14, 0.2], [-6, 20, 0.05], [-14, -2, 0.25], [2, 4, 0.1], [-4, -18, 0.3], [12, -12, 0.15]] : [[-12, 14, 0.05], [-4, -2, 0.15], [4, -18, 0.25]];
+    for (const [px, py, d] of P.slice().sort((a, b) => b[2] - a[2])) animal(x, 'school', px, py, exo ? 34 : 42, -0.42 + (px % 3) * 0.02, false, d);
+    if (exo) { x.strokeStyle = 'rgba(236,244,248,0.85)'; x.lineWidth = 1.2; x.lineCap = 'round'; for (const [px, py, a] of [[18, -10, -0.6], [24, 6, 0.4], [6, -24, -1.2]]) { x.beginPath(); x.moveTo(px - Math.cos(a) * 4, py - Math.sin(a) * 4); x.lineTo(px + Math.cos(a) * 4, py + Math.sin(a) * 4); x.stroke(); } } // flashes off their flanks
   },
   // Revel: ship's lanterns, brass frames round coloured glass (oxblood, sea green, sky blue, bone), lit; one at the
   // unique, three hung on a line at the exotic, five on a garland at the legendary (Carnival)
@@ -806,37 +820,31 @@ Object.assign(ABIL_ART, {
     x.strokeStyle = '#3a3026'; x.lineWidth = 1.4; x.beginPath(); for (let k = 0; k <= 20; k++) { const t = k / 20; k ? x.lineTo(xs(t), sag(t)) : x.moveTo(xs(t), sag(t)); } x.stroke(); // the line they hang from
     for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; x.strokeStyle = '#3a3026'; x.lineWidth = 1; x.beginPath(); x.moveTo(xs(t), sag(t)); x.lineTo(xs(t), sag(t) + 6); x.stroke(); lantern(xs(t), sag(t) + 6 + 16 * (n === 3 ? 1.15 : 0.95), n === 3 ? 1.15 : 0.95, cols[i]); }
   },
-  // Siphon: a squid jetting away, mantle first, fins at its tip, arms trailing, through the cloud of ink it has left;
-  // the legendary (Kraken) the colossal squid's head and its great eye, burning, its hooked arms coiling (reference:
-  // Humboldt squid; the colossal squid's eye, the largest known)
+  // Siphon: the game's own Humboldt squid filling the coin, jetting mantle first up to the right, through the billow of
+  // ink it leaves; the exotic flushed dark in alarm, its jet showing; the legendary (Kraken) the game's own colossal
+  // squid, hung mantle up with its arms reaching down, its eye lit from within
   siphon(x, tier) {
+    const ink = (px, py, rr, a) => { const g = x.createRadialGradient(px, py, 0, px, py, rr); g.addColorStop(0, `rgba(10,8,12,${a})`); g.addColorStop(0.65, `rgba(16,14,20,${a * 0.7})`); g.addColorStop(1, 'rgba(16,14,20,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, rr, 0, TAU); x.fill(); };
     if (tier === 'legendary') {
-      // the colossal squid so close it fills the coin: its mottled skin, the great eye in it lit from within (the largest
-      // eye of any animal), and one arm sweeping across in front, the swivelling hooks along it
-      const skin = new Path2D(); skin.arc(0, 0, 44, 0, TAU); /* the skin filling the coin's face */ solid(x, skin, '#7a3430', { from: [-40, -40], to: [40, 40], hi: 0.3, lo: 0.6, wear: 0, line: 0 });
-      x.save(); x.clip(skin); const r = rnd(102); for (let i = 0; i < 90; i++) { x.fillStyle = r() < 0.5 ? 'rgba(40,8,8,0.5)' : 'rgba(176,86,68,0.45)'; x.beginPath(); x.arc(-46 + r() * 92, -46 + r() * 90, 0.8 + r() * 2.6, 0, TAU); x.fill(); }
-      x.strokeStyle = 'rgba(30,6,6,0.5)'; x.lineWidth = 1.4; for (const k of [0, 1, 2]) { x.beginPath(); x.ellipse(-2, -8, 22 + k * 5, 19 + k * 5, -0.1, Math.PI * 1.05, Math.PI * 1.85); x.stroke(); } x.restore(); // folds round the eye
-      const eye = new Path2D(); eye.ellipse(-2, -8, 19, 16, -0.1, 0, TAU);
-      x.save(); x.shadowColor = 'rgba(150,212,240,1)'; x.shadowBlur = 16; const g = x.createRadialGradient(-2, -8, 1, -2, -8, 19); g.addColorStop(0, '#05080a'); g.addColorStop(0.4, '#05080a'); g.addColorStop(0.47, '#d8eef8'); g.addColorStop(0.74, '#5a9ac0'); g.addColorStop(1, '#183444'); x.fillStyle = g; x.fill(eye); x.restore();
-      x.strokeStyle = '#2a0c08'; x.lineWidth = 2.8; x.stroke(eye); x.fillStyle = 'rgba(255,255,255,0.85)'; x.beginPath(); x.ellipse(-8, -15, 3.2, 1.9, -0.4, 0, TAU); x.fill();
-      x.save(); x.rotate(-0.85); x.translate(0, 10); const arm = new Path2D('M-50 22C-24 12 4 16 20 26C30 32 40 30 50 22L50 32C36 42 22 40 12 34C-2 26 -24 22 -50 32Z'); x.save(); x.clip(skin); solid(x, arm, '#9a4a40', { from: [0, 12], to: [0, 40], hi: 0.4, wear: 16, seed: 103, line: 2 }); x.restore(); /* the arm crossing diagonally in front, low at the left */
-      x.fillStyle = '#e0d8c8'; x.strokeStyle = '#2a0c08'; x.lineWidth = 0.8; for (let k = 0; k < 7; k++) { const t = k / 6, px = -38 + t * 78, py = 21 - Math.sin(t * Math.PI) * 2 + (t > 0.6 ? (t - 0.6) * 14 : 0); x.beginPath(); x.moveTo(px - 1.6, py); x.quadraticCurveTo(px, py - 4, px + 2.6, py - 3); x.lineTo(px + 1.4, py); x.closePath(); x.fill(); x.stroke(); } x.restore(); // its hooks
+      // a picture of the deep set into the coin, as Calm is: the colossal squid crossing it large on a slant, cut by the
+      // rim, its eye lit from within, a few pinpricks of living light in the dark round it
+      const Rr = 40.2, clip = new Path2D(); clip.arc(0, 0, Rr, 0, TAU);
+      x.save(); x.clip(clip); { const g = x.createRadialGradient(-6, -8, 2, 0, 0, Rr); g.addColorStop(0, '#16242e'); g.addColorStop(1, '#05080c'); x.fillStyle = g; x.fillRect(-Rr, -Rr, 2 * Rr, 2 * Rr); }
+      for (const [px, py, rr] of [[30, 18, 14], [22, 30, 12]]) ink(px, py, rr, 0.7);
+      const L = 120, A = 0.62, im = ski('colossal'); animal(x, 'colossal', 4, 2, L, A, false, 0); // arms (the picture's left) trailing down to the lower left
+      if (im) { const ux = (0.484 - 0.5) * L, uy = (0.431 - 0.5) * L * im.naturalHeight / im.naturalWidth, ex = 4 + ux * Math.cos(A) - uy * Math.sin(A), ey = 2 + ux * Math.sin(A) + uy * Math.cos(A);
+        x.save(); x.globalCompositeOperation = 'lighter'; const g = x.createRadialGradient(ex, ey, 0, ex, ey, 10); g.addColorStop(0, 'rgba(206,236,250,0.95)'); g.addColorStop(0.35, 'rgba(120,190,230,0.55)'); g.addColorStop(1, 'rgba(90,154,192,0)'); x.fillStyle = g; x.beginPath(); x.arc(ex, ey, 10, 0, TAU); x.fill(); x.restore(); }
+      x.fillStyle = 'rgba(206,236,250,0.9)'; for (const [px, py] of [[-24, -20], [-30, 4], [20, -28], [-10, -32], [28, -6]]) { x.beginPath(); x.arc(px, py, 0.7, 0, TAU); x.fill(); }
+      x.restore();
+      x.strokeStyle = 'rgba(0,0,0,0.6)'; x.lineWidth = 2.2; x.beginPath(); x.arc(0, 0, Rr, 0, TAU); x.stroke();
+      x.strokeStyle = 'rgba(160,214,240,0.6)'; x.lineWidth = 0.7; x.beginPath(); x.arc(0, 0, Rr - 1.1, 0, TAU); x.stroke();
       return;
     }
-    const exo = tier === 'exotic';
-    // the ink, a cloud of dark billows behind it, thinning
-    const r = rnd(exo ? 110 : 111); for (let i = 0; i < (exo ? 9 : 6); i++) { const px = -26 - r() * 18, py = 14 + (r() - 0.5) * 22, rr = 5 + r() * 8; const g = x.createRadialGradient(px, py, 0, px, py, rr); g.addColorStop(0, 'rgba(14,12,16,0.85)'); g.addColorStop(1, 'rgba(14,12,16,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, rr, 0, TAU); x.fill(); }
-    x.save(); x.translate(6, -2); x.rotate(-0.6);
-    // the arms, splayed a little behind the head, two long tentacles beyond them with their clubs
-    for (const [dy, l, w] of [[-4, 16, 2.4], [-1.5, 19, 2.6], [1.5, 18, 2.6], [4, 15, 2.4]]) { x.strokeStyle = '#0a0b09'; x.lineWidth = w + 1.4; x.lineCap = 'round'; const p = new Path2D(); p.moveTo(-16, dy * 0.6); p.bezierCurveTo(-24, dy * 1.4, -30, dy * 2.2, -16 - l, dy * 2.8); x.stroke(p); x.strokeStyle = exo ? '#a85040' : '#9e5c4a'; x.lineWidth = w; x.stroke(p); }
-    for (const sd of [-1, 1]) { const p = new Path2D(); p.moveTo(-16, sd * 1); p.bezierCurveTo(-30, sd * 4, -40, sd * 12, -50, sd * 16); x.strokeStyle = '#0a0b09'; x.lineWidth = 2.4; x.stroke(p); x.strokeStyle = exo ? '#a85040' : '#9e5c4a'; x.lineWidth = 1.2; x.stroke(p); const cl = new Path2D(); cl.ellipse(-51, sd * 16.5, 3.4, 1.8, sd * 0.4, 0, TAU); solid(x, cl, '#9e5c4a', { line: 1 }); }
-    const head = new Path2D(); head.ellipse(-12, 0, 6, 5.4, 0, 0, TAU); solid(x, head, exo ? '#a85040' : '#9e5c4a', { from: [-18, -6], to: [-6, 6], hi: 0.4, line: 1.6 });
-    const mantle = new Path2D('M-8 -6.5C6 -8 22 -5 38 0C22 5 6 8 -8 6.5C-6 2 -6 -2 -8 -6.5Z'); solid(x, mantle, exo ? '#b0503c' : '#a46250', { from: [0, -9], to: [0, 9], hi: 0.5, wear: 16, seed: 112, line: 1.8 });
-    x.save(); x.clip(mantle); x.fillStyle = 'rgba(70,20,14,0.4)'; const cr = rnd(113); for (let i = 0; i < 18; i++) { x.beginPath(); x.arc(-6 + cr() * 42, (cr() - 0.5) * 12, 0.6 + cr() * 1.2, 0, TAU); x.fill(); } x.restore();
-    const fin = new Path2D('M26 -2.5C30 -10 38 -12 40 -10L38 0L40 10C38 12 30 10 26 2.5Z'); solid(x, fin, exo ? '#9a4232' : '#924e3e', { hi: 0.4, line: 1.4 });
-    x.fillStyle = '#e8e2cc'; x.beginPath(); x.arc(-11, -2.2, 2.6, 0, TAU); x.fill(); x.fillStyle = '#0a0b09'; x.beginPath(); x.arc(-11.4, -2.2, 1.5, 0, TAU); x.fill(); // its eye
-    x.restore();
-    x.strokeStyle = 'rgba(214,230,232,0.5)'; x.lineWidth = 1.4; for (const k of [0, 1, 2]) { x.beginPath(); x.moveTo(-6 - k * 6, 18 + k * 4); x.lineTo(-16 - k * 8, 24 + k * 6); x.stroke(); } // its jet
+    const exo = tier === 'exotic', r = rnd(exo ? 110 : 111);
+    for (let i = 0; i < (exo ? 8 : 5); i++) { const t = i / 6; ink(-22 - t * 18 + (r() - 0.5) * 8, 18 + t * 12 + (r() - 0.5) * 10, 8 + r() * 8, exo ? 0.75 : 0.6); } // the ink behind, lower left
+    // the Humboldt's picture has its mantle at the left: turned so the mantle leads up to the right, arms trailing back
+    x.save(); x.rotate(-0.62); animal(x, 'squid', 2, 0, 86, 0, true, exo ? 0.3 : 0); x.restore();
+    if (exo) { x.strokeStyle = 'rgba(214,230,232,0.6)'; x.lineWidth = 1.3; x.lineCap = 'round'; for (const k of [0, 1, 2]) { x.beginPath(); x.moveTo(-14 - k * 5, 16 + k * 3); x.lineTo(-26 - k * 7, 24 + k * 5); x.stroke(); } } // its jet
   },
 });
 // (7.4.19, owner) a mythical's coin: its own picture (the scroll's mythical emblem), painted in ember on the coin, lit

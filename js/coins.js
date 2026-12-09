@@ -7,7 +7,7 @@ import { drawTrawl3, drawTrap3 } from './kit_art.js'; // (6.5.3)
 import { ABILITY_FAMILIES, drawTierEmblemMask, ACCENT } from './scrolls.js';
 import { drawGlyph } from './glyphs.js';
 import { drawNet, netLook } from './tools_draw.js';
-import { PAINTED, paintSprint, paintMask, paintAbilityArt, paintTierRim, paintMythCoin, HEART_ART } from './coin_art.js';
+import { PAINTED, paintSprint, paintMask, paintAbilityArt, paintTierRim, paintMythCoin, HEART_ART, artGen, artWaiting } from './coin_art.js';
 
 const TAU = Math.PI * 2;
 const cache = new Map();
@@ -560,9 +560,9 @@ const ART = {
 // the coin, its longer side up to 78 of the coin's ~120 and never reaching the rim, which is drawn after at its own size
 const FIT_AB = new Map();
 function fittedAbility(x, f, tier) {
-  const key = f + ':' + tier; let F = FIT_AB.get(key);
+  const key = f + ':' + tier + ':' + artGen(); let F = FIT_AB.get(key); /* (9.18.1) drawn again once the borrowed animals load */
   if (F === undefined) { F = null; const N = 320, c = document.createElement('canvas'); c.width = c.height = N; const t = c.getContext('2d'); t.translate(N / 2, N / 2); t.scale(N / 160, N / 160);
-    let ok = false; try { ok = paintAbilityArt(t, f, tier); } catch (e) { ok = false; }
+    artWaiting(); let ok = false; try { ok = paintAbilityArt(t, f, tier); } catch (e) { ok = false; }
     if (ok) { const d = t.getImageData(0, 0, N, N).data; let x0 = N, y0 = N, x1 = -1, y1 = -1; for (let yy = 0; yy < N; yy++) for (let xx = 0; xx < N; xx++) if (d[(yy * N + xx) * 4 + 3] > 30) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
       if (x1 >= x0) { const u = 160 / N, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; let rad = 0; // the farthest drawn point from the picture's centre, so a square one's corners keep clear of the rim
         for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) if (d[(yy * N + xx) * 4 + 3] > 30) rad = Math.max(rad, Math.hypot(xx - cx, yy - cy));
@@ -637,7 +637,7 @@ export function shapedPiece(key, R, paint, { line = null, lineCol = null, shadow
 }
 export function drawCoin(ctx, cx, cy, r, kind, state = 'on', look = null, tint = null, slots = false) {
   const lk = look && typeof look === 'object' ? (look.id || JSON.stringify(look).slice(0, 40)) : String(look ?? '');
-  const shaped = slots && rimReady(), key = `${kind}|${state}|${Math.round(r * 2)}|${lk}|${tint || ''}|${shaped ? 's' : ''}`; /* (9.2.1) a slotted coin is shaped once its baked rim has loaded */
+  const shaped = slots && rimReady(), key = `${kind}|${state}|${Math.round(r * 2)}|${lk}|${tint || ''}|${shaped ? 's' : ''}|${kind.startsWith('ab_') ? artGen() : ''}`; /* (9.2.1) a slotted coin is shaped once its baked rim has loaded */
   let t = cache.get(key);
   if (!t) {
     const R = Math.round(r * 2) / 2, pad = Math.ceil(R * (shaped ? 0.22 : 0.14)) + 2, size = Math.ceil(R * 2 + pad * 2), c = document.createElement('canvas');

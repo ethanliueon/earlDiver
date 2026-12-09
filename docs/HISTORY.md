@@ -2459,3 +2459,14 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   it on a slant. HEART_ART.bloodmoon first ran before HEART_ART was declared and stopped the game loading.
 - Wikimedia's API rate-limited the reference fetch, so no photograph arrived before the painting: these were drawn from
   knowledge of the real objects. Worth checking against photographs when any is redrawn.
+
+## 9.18.1 (owner: Shoal, Siphon and Calm were the weak ones; "borrow the games own animals for shoal and siphon"; Calm as "bloodmoon mirror")
+- tools/bake_skill_animals.cjs draws the game's own deep anglerfish (100), a silver schooling fish (38), the Humboldt
+  squid (148) and the colossal squid (350) once through the renderer (a3d.drawAs) into assets/ui/skill; coin_art.js
+  loads them and the coins' cache key carries artGen(), so a coin drawn before they load is drawn again after.
+- Shoal: a school in formation (fish nose to tail round an arc read as a chain); Silverstorm the anglerfish in the
+  swirl. Siphon: the Humboldt squid jetting through ink; Kraken a deep-water picture with the colossal squid crossing it
+  (its side view hung upright read as a stick). Calm: the Bloodmoon Heart's mirror, still and pale, a sky-blue lip.
+- A replacement cut at the first `});` inside the old painter left half of it behind and stopped the game loading
+  ("Illegal return statement"): replace a painter by its own boundaries and check the module with node --check on a
+  .mjs copy.

@@ -246,11 +246,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   blades, the wake in shards), Temper a bar tempered on an anvil (struck; Adamant glowing sky-blue steel), Plunge an
   admiralty anchor (rusted; Drowned: barnacled, weeded), Lookout a brass spyglass (drawn out; Eagle Eye: an iris in the
   lens, sky-blue joints), Cast a cast net opening as a bell (Dragnet: a purse of mesh on glass floats round the catch),
-  Snatch a gaff (a fish on it; Talon: iron claws), Ironskin an old copper diving helmet on its breastplate, Calm a closed
-  eye under still water with the moon unbroken in it, Lure a lit lure with fish turning in (Tidecall: a triton's
-  conch), Nacre an opened oyster and its pearl, Shoal a turning ball of silver fish (Silverstorm: an angler in its eye),
-  Revel ship's lanterns of coloured glass (one, three, five), Siphon a squid jetting through its ink (Kraken: the
-  colossal squid's eye filling the coin, a hooked arm across it), and the Bloodmoon Heart painted on the coin (a red moon
+  Snatch a gaff (a fish on it; Talon: iron claws), Ironskin an old copper diving helmet on its breastplate, Calm the
+  mirror of the Bloodmoon Heart (9.18.1, owner: a pale moon over dead-still water, its road unbroken, the thing's eye shut
+  far below, set in the coin with a sky-blue lip), Lure a lit lure with fish turning in (Tidecall: a triton's
+  conch), Nacre an opened oyster and its pearl, Shoal and Siphon drawn with the game's own animals (9.18.1, owner: "borrow the games own animals";
+  tools/bake_skill_animals.cjs bakes them from the renderer into assets/ui/skill; re-run it if an animal is repainted):
+  Shoal a school of the silver schooling fish in formation (Silverstorm: the deep anglerfish, lure lit, in their swirl),
+  Revel ship's lanterns of coloured glass (one, three, five), Siphon the Humboldt squid jetting through its ink (Kraken:
+  the colossal squid crossing a deep-water picture set in the coin, its eye lit), and the Bloodmoon Heart painted on the coin (a red moon
   over a reddening sea, fish rushing in, the thing's eye opening below). The scrolls keep their emblems for now (owner).
   A sheet of the skills shows only the tiers a family has. **Tiers per family** (abilities.js ABILITY_DEFS): rare to mythical Sprint, Vigor, Dash,
   Flare, Echo, Dauntless, Mend; legendary and mythical Tidewarden; mythical only Bloodmoon (test); legendary only

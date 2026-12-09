@@ -4582,3 +4582,10 @@ Sorry, not the net icons. I mean the skill icons.
 
 **(after the plan for the stencil families)**  
 ok go ahead, do everything you feel can be improved according to my design philosophy, the ones checked are good for now. for schools i agree with keeping it as it is for now
+
+
+**(after 9.18.0)**  
+i think the weak ones are the shaol, siphon familes, and calm. thoughts?
+
+**(after the proposal)**  
+yes go aheadfor calm yds i agree, bloodmoon mirron is cool. borrow the games own anials for shoal and siphon, sure
