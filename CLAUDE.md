@@ -222,7 +222,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   **Rarities** (9.8.0, owner; docs/STYLE_GUIDE.md section 5; item_data.js RARITY): Common grey, Rare green (the
   'uncommon' key), Unique purple (the 'rare' key), then one blue getting brighter as the power rises: Exotic cornflower,
   Legendary sky blue, Mythical starlight; blue living light is power, red is danger and never a rarity. Names in plain
-  colour, never a glow. Legendary sparks and slivers are sky blue (scrolls.js ember, glint), never gold or ash; scroll
+  colour, never a glow. Legendary sparks and slivers are sky blue (scrolls.js ember, glint; glint's own default is gold, so every legendary caller passes the blue; a legendary pet glows sky blue, a mythical one starlight, 9.21.0), never gold or ash; scroll
   cloths follow the tiers (9.17.3: a legendary scroll sky blue, a mythical one and the Heart's seal starlight; chests'
   light and sparks in the same colours). **Skill coins show their tier only in the trim** (9.17.3, owner: a wash of
   one colour over the face "downgraded the quality"; coin_art.js TIER_PAL): each picture keeps its own colours (the
