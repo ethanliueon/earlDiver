@@ -625,9 +625,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   the weighing of the heart and the winged goddess in the hall, the god and the king on the front's two towers (the
   colossi moved to the gate and the terrace's ends so the paintings show; the guardian's blue only on bare stone).
   **Never draw holes in a painting** (owner: drawn losses "doesn't look realistic enough", then "it looks pasted on
-  top"): the wall ages by fading, rubbing, grime and cracks, its painting unbroken. The two sea walls (a giant squid; the
-  hatchetfish, viperfish and anglerfish) wait for the owner's pictures; their mock-ups are built from the approved walls
-  (tools/mural/mockup_sea.py). **A room, not a diagram** (9.17.1, owner: "too geometric... doesnt
+  top"): the wall ages by fading, rubbing, grime and cracks, its painting unbroken. The temple has eight paintings and no more
+  (owner, 9 December: "We don't need those last walls... make it only 8"); the two sea walls' packs stay in
+  docs/v9_record/mural_pack (09, 10) unused. **A room, not a diagram** (9.17.1, owner: "too geometric... doesnt
   look very realistic"; "try really hard to improve it"): the light lies in pools round the fires (a stand's wide fill had
   reached 16 m and the pools ran into one wash; the cold fill is down to a faint 0.2) so the walls fall away into the dark
   between them; silt banked 0.3-1 m along every floor but the stairs, the shaft and the fall

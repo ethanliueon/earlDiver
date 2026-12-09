@@ -4589,3 +4589,13 @@ i think the weak ones are the shaol, siphon familes, and calm. thoughts?
 
 **(after the proposal)**  
 yes go aheadfor calm yds i agree, bloodmoon mirron is cool. borrow the games own anials for shoal and siphon, sure
+
+
+**(after 9.18.1, asking what is left)**  
+Ok it’s good. What else is yet to do from the plan? What’s next?
+
+**(after the list)**  
+Do u think u can try with the 3d cast net? Anyways how do u feel about doing all of steps 1-6 in the next pass? Also what do u mean the sea wall pictures
+
+**(after the answer)**  
+We don’t need those last walls I think. Let’s make it only 8 for now. And so u mean next pass u feel confirmdent doing everything except 3?

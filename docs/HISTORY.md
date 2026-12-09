@@ -2470,3 +2470,7 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - A replacement cut at the first `});` inside the old painter left half of it behind and stopped the game loading
   ("Illegal return statement"): replace a painter by its own boundaries and check the module with node --check on a
   .mjs copy.
+
+## 9 December 2026 (owner): the temple keeps eight paintings
+- "We don't need those last walls I think. Let's make it only 8 for now." The two sea walls (a giant squid; the
+  hatchetfish, viperfish and anglerfish) are dropped; their packs stay in docs/v9_record/mural_pack unused.
