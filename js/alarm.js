@@ -93,6 +93,15 @@ export function drawBeacon(x, x0, top, k, r, live) {
   if (!live) { x.fillStyle = 'rgba(24,4,2,0.62)'; x.fillRect(0, 0, W, H); } // off: dark red plastic
   x.restore();
   x.strokeStyle = 'rgba(40,0,0,0.6)'; x.lineWidth = 1; x.stroke(dome);
+  // (9.20.0) its guard: a wire cage of steel bars over the dome, two hoops round it and a cap at its tip, as a ship's
+  // beacon has (bare, the dome read as a red bucket hung from the ceiling)
+  { const bar = (x0b, y0b, x1b, y1b, cpx, cpy) => { x.beginPath(); x.moveTo(x0b, y0b); x.quadraticCurveTo(cpx, cpy, x1b, y1b); x.stroke(); };
+    x.lineCap = 'round';
+    for (const [lw, col, oy] of [[3.2, '#141516', 0.6], [1.6, '#6e6a63', 0]]) { x.lineWidth = lw; x.strokeStyle = col;
+      for (const s of [-1, 0, 1]) bar(cx + s * 28, 78 + oy, cx + s * 3, 14 + oy, cx + s * 27, 22 + oy);
+      for (const [hy, hw] of [[58, 26.5], [36, 22.5]]) { x.beginPath(); x.ellipse(cx, hy + oy, hw, 2.4, 0, 0, Math.PI); x.stroke(); }
+    }
+    x.fillStyle = '#2a2b2c'; x.beginPath(); x.ellipse(cx, 14, 6, 3, 0, 0, Math.PI * 2); x.fill(); }
   // the base
   const bg = x.createLinearGradient(0, 76, 0, 96); bg.addColorStop(0, '#3a3c3e'); bg.addColorStop(0.4, '#151617'); bg.addColorStop(1, '#050505');
   x.fillStyle = bg; x.beginPath(); x.roundRect(cx - 31, 76, 62, 18, 4); x.fill();

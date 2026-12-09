@@ -19,6 +19,11 @@ import { paintedText, depthCounter, hatchRim, paperTag, cleanPatch, cappedFlange
 import { drawBeacon } from './alarm.js';
 import * as A3D from './a3d.js'; // (7.15.0, owner) the animals' new renderer: solid, lit, turning (docs/PLAN_FISH.md)
 // (3.0.25) the open tank's lights, as the aquarium's
+// (9.20.0) the catch bag, baked in five sizes (tools/bake_catchbag.py: 200 x 236 CSS px, the neck at 100, 22)
+// (9.20.0) the pressure chamber, baked (tools/bake_chamber.py): its back (far wall, far rods) and front (near rods, glass, plates)
+const CHAMBER_IMG = typeof Image !== 'undefined' ? ['back', 'front'].map((s) => Object.assign(new Image(), { src: `assets/ui/tank/chamber_${s}.png` })) : [];
+const BAG_CW = 200, BAG_CH = 236, BAG_OX = 100, BAG_OY = 22;
+const BAGIMG = typeof Image !== 'undefined' ? [0, 1, 2, 3, 4].flatMap((n) => ['back', 'front'].map((s) => Object.assign(new Image(), { src: `assets/ui/tank/bag${n}_${s}.png` }))) : [];
 const TANK_LIGHTS = { day: { name: 'Daylight', water: ['#1d5f70', '#0a2a33'], tint: null }, dim: { name: 'Dim', water: ['#0f3440', '#04151b'], tint: 'rgba(0,10,20,0.45)', glow: true } }; // (3.0.26: no Red in the sub)
 
 const MAX_CHAMBERS = UPGRADES.pressTanks.base + UPGRADES.pressTanks.max;
@@ -35,6 +40,8 @@ const EX = 104, CW = 150 + EX, CH = 420, PIPE_X = CW / 2 + 22; // where the feed
 export const sizeK = (len) => Math.pow(Math.min(len || 0.1, 2.4) / 2.4, 0.62);
 const tankLen = (len, max) => Math.max(14, max * sizeK(len));
 // (3.6.1) the danger mark: a red disc with a white !, pulsing gently
+// (9.20.0) a hex bolt's head
+function hexAt(ctx, x, y, r) { ctx.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + 0.2; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); ctx.fill(); }
 export function warnMark(ctx, x, y, r, t = 0) {
   const k = 1 + 0.06 * Math.sin(t * 5);
   ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
@@ -76,8 +83,21 @@ function stateOf(g, s, inBag) {
 // (7.17.1, owner) the same shafts once more, over what swims in the tank: the light falls across the animals too, so they
 // sit in the water and not on it (call after the animals are drawn; k: how much of the shafts lies in front of them)
 export function tankRays(ctx, w, h, k = 0.5) { const L = tankWater.layer; if (!L || !L.width) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = k; ctx.drawImage(L, 0, 0, w, h); ctx.restore(); }
-export function tankWater(ctx, w, h, top, bot, t, lit = 1) {
+export function tankWater(ctx, w, h, top, bot, t, lit = 1, o = {}) {
   ctx.save();
+  // (9.20.0, owner: "the tank's water murky, lit by the room's lamp, no sunbeams") the sub's tank is a closed box in a
+  // steel room: its light is the caged lamp above it, a soft pool from the top that dies out by the middle, and the
+  // water is murky, thickening downward, with more sediment hanging in it. The cabin's aquarium keeps its shafts.
+  if (o.lamp) {
+    const lx0 = w * (o.lampX == null ? 0.5 : o.lampX), pool = ctx.createRadialGradient(lx0, -h * 0.15, 0, lx0, -h * 0.15, h * 1.05);
+    pool.addColorStop(0, `rgba(226,214,180,${(0.22 * lit).toFixed(3)})`); pool.addColorStop(0.45, `rgba(190,190,160,${(0.08 * lit).toFixed(3)})`); pool.addColorStop(1, 'rgba(160,170,150,0)');
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = pool; ctx.fillRect(0, 0, w, h); ctx.restore();
+    const murk = ctx.createLinearGradient(0, top, 0, bot); murk.addColorStop(0, 'rgba(40,52,44,0.10)'); murk.addColorStop(0.6, 'rgba(24,32,28,0.30)'); murk.addColorStop(1, 'rgba(14,18,16,0.50)');
+    ctx.fillStyle = murk; ctx.fillRect(0, 0, w, h);
+    tankWater.layer = null;
+    for (let k = 0; k < 90; k++) { const px = ((k * 61.3 + t * (1.5 + (k % 4) * 0.8)) % (w + 20)) - 10, py = top + ((k * 37.9 + Math.sin(t * 0.25 + k) * 5) % (bot - top)), near = 1 - Math.min(1, Math.hypot(px - lx0, py) / (h * 1.1));
+      ctx.fillStyle = `rgba(196,190,160,${((0.05 + 0.09 * ((k * 13) % 7) / 7) * (0.3 + 0.9 * near) * lit).toFixed(3)})`; ctx.fillRect(px, py, 1 + (k % 3) * 0.5, 1 + (k % 3) * 0.5); }
+  } else
   // the shafts: tall soft wedges of light, each its own width and lean, drawn on their own layer, then faded downward
   { const L = tankWater.layer || (tankWater.layer = document.createElement('canvas')), tr = ctx.getTransform(), sc = Math.hypot(tr.a, tr.b) || 1;
     const lw = Math.max(1, Math.round(w * sc)), lh = Math.max(1, Math.round(h * sc)); if (L.width !== lw || L.height !== lh) { L.width = lw; L.height = lh; }
@@ -95,7 +115,7 @@ export function tankWater(ctx, w, h, top, bot, t, lit = 1) {
     lx.globalCompositeOperation = 'destination-in'; lx.fillStyle = fade; lx.fillRect(0, 0, w, h);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(L, 0, 0, w, h); ctx.restore(); }
   // sediment: fine motes drifting slowly, a few catching the light
-  for (let k = 0; k < 40; k++) { const px = ((k * 97.13 + t * (3 + (k % 5))) % (w + 20)) - 10, py = top + ((k * 53.7 + Math.sin(t * 0.3 + k) * 6) % (bot - top));
+  if (!o.lamp) for (let k = 0; k < 40; k++) { const px = ((k * 97.13 + t * (3 + (k % 5))) % (w + 20)) - 10, py = top + ((k * 53.7 + Math.sin(t * 0.3 + k) * 6) % (bot - top));
     ctx.fillStyle = `rgba(220,230,210,${((0.08 + 0.12 * ((k * 13) % 7) / 7) * (0.4 + 0.6 * lit)).toFixed(3)})`; ctx.fillRect(px, py, 1.2 + (k % 3) * 0.4, 1.2 + (k % 3) * 0.4); }
   // the floor: sand banked a little, darker below, pebbles and a shell or two
   const sandTop = (x) => bot - 12 - Math.sin(x * 0.05) * 4 - Math.sin(x * 0.17) * 2;
@@ -105,7 +125,7 @@ export function tankWater(ctx, w, h, top, bot, t, lit = 1) {
   for (const fx of [0.3, 0.72]) { const px = w * fx, py = sandTop(px) + 3; ctx.fillStyle = '#d8ccb0'; ctx.beginPath(); ctx.moveTo(px - 5, py + 2); ctx.quadraticCurveTo(px, py - 6, px + 5, py + 2); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(120,100,70,0.6)'; ctx.lineWidth = 0.7; for (const d of [-2.5, 0, 2.5]) { ctx.beginPath(); ctx.moveTo(px, py - 3); ctx.lineTo(px + d, py + 2); ctx.stroke(); } }
   // light rippling over the sand: thin bright threads that wander
   ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(200,230,220,${(0.1 * lit).toFixed(3)})`; ctx.lineWidth = 1.1;
-  for (let k = 0; k < 10; k++) { const cx = (k * w / 9 + Math.sin(t * 0.5 + k) * 10) % w, cy = sandTop(cx) + 3; ctx.beginPath(); ctx.ellipse(cx, cy, 10 + (k % 3) * 4, 2.2, Math.sin(t * 0.4 + k) * 0.3, 0, Math.PI * 1.4); ctx.stroke(); }
+  if (!o.lamp) for (let k = 0; k < 10; k++) { const cx = (k * w / 9 + Math.sin(t * 0.5 + k) * 10) % w, cy = sandTop(cx) + 3; ctx.beginPath(); ctx.ellipse(cx, cy, 10 + (k % 3) * 4, 2.2, Math.sin(t * 0.4 + k) * 0.3, 0, Math.PI * 1.4); ctx.stroke(); }
   ctx.globalCompositeOperation = 'source-over';
   // the glass: a faint long reflection across one corner
   const rg = ctx.createLinearGradient(0, 0, w * 0.35, h); rg.addColorStop(0, 'rgba(255,255,255,0.06)'); rg.addColorStop(0.5, 'rgba(255,255,255,0.015)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
@@ -533,7 +553,11 @@ export class TankRoom {
     const L = this.room === 'chambers' ? ['Drag an animal', 'into a chamber'] : this.room === 'tank' ? ['Drag an animal', 'into the tank'] : hasBigTank(g) ? ['Drag a large animal', 'into the tank'] : ['The large tank is', 'not fitted yet'];
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.font = '600 18px "Alegreya SC", "Arial Narrow", sans-serif';
     ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 5; ctx.fillStyle = '#efe8d2';
-    L.forEach((t, i) => ctx.fillText(t, hk.x, by - 10 + i * 22));
+    // (9.20.0) where the bag hangs over the far hatch (the tank room, the large tank), under it the words ran into the
+    // hatch's own name: there they are written beside the bag, at its middle, ending at its left side
+    const side = this.room !== 'chambers', bx = side ? hk.x - 8 - 136 * 0.5 : hk.x, byy = side ? hk.y + 8 + G.bagH(g.bag.length) * 0.5 - 22 : by - 10;
+    if (side) ctx.textAlign = 'right';
+    L.forEach((t, i) => ctx.fillText(t, bx, byy + i * 22));
     ctx.restore();
   }
   // the fish in hand follows the pointer, wriggling; where it would land glows
@@ -588,6 +612,39 @@ export class TankRoom {
           x.fillStyle = 'rgba(255,255,255,0.35)'; x.beginPath(); x.arc(rx - 0.7, ry - 0.7, 0.9, 0, TAU); x.fill();
         }
       }
+      // (9.20.0, the pass's step 4: "the walls' welds, stencils and cable runs") a weld bead: stacked ripples along a line,
+      // each lit on its upper side, the heat tint either side of it
+      const bead = (x0, y0, x1, y1) => { const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 2.6)), a = Math.atan2(y1 - y0, x1 - x0);
+        x.strokeStyle = 'rgba(50,34,26,0.16)'; x.lineWidth = 7; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke();
+        for (let i = 0; i <= n; i++) { const q = i / n, bx = x0 + (x1 - x0) * q + (rnd() - 0.5) * 0.5, by = y0 + (y1 - y0) * q + (rnd() - 0.5) * 0.5;
+          x.fillStyle = '#1f2222'; x.beginPath(); x.ellipse(bx + 0.3, by + 0.6, 1.9, 2.3, a, 0, TAU); x.fill();
+          x.fillStyle = '#464b4a'; x.beginPath(); x.ellipse(bx, by, 1.7, 2.1, a, 0, TAU); x.fill();
+          x.fillStyle = 'rgba(220,214,198,0.14)'; x.beginPath(); x.ellipse(bx - 0.4, by - 0.7, 0.9, 0.7, a, 0, TAU); x.fill(); } };
+      // two repair patches welded over old damage, a little off the plates' grid
+      for (const [fx, pw2, ph2] of [[0.47, 82, 40]]) { const qx = G.W * fx, qy = G.floor - 112;
+        x.fillStyle = 'rgba(0,0,0,0.22)'; x.fillRect(qx + 1, qy + 2, pw2, ph2); x.fillStyle = '#343a3a'; x.fillRect(qx, qy, pw2, ph2);
+        x.fillStyle = 'rgba(255,255,255,0.035)'; x.fillRect(qx, qy, pw2, 2);
+        bead(qx, qy, qx + pw2, qy); bead(qx + pw2, qy, qx + pw2, qy + ph2); bead(qx + pw2, qy + ph2, qx, qy + ph2); bead(qx, qy + ph2, qx, qy);
+        const rg2 = x.createLinearGradient(0, qy + ph2, 0, qy + ph2 + 40); rg2.addColorStop(0, 'rgba(120,60,20,0.3)'); rg2.addColorStop(1, 'rgba(120,60,20,0)'); x.fillStyle = rg2; x.fillRect(qx + pw2 * 0.3, qy + ph2, 5, 40); }
+      // the frames' numbers, stencilled low on the plates as a yard marks them, worn where hands and water have been
+      x.save(); x.font = '700 15px "Alegreya SC", "Arial Narrow", sans-serif'; x.textBaseline = 'alphabetic';
+      for (let k = 0, fr = 31; k * pw < G.W; k++, fr++) { const sx = k * pw + 14, sy = Math.min(G.floor - 14, ph * 3 - 12);
+        x.fillStyle = 'rgba(206,198,174,0.16)'; x.fillText(`FR ${fr}`, sx, sy);
+        for (let j = 0; j < 9; j++) { x.fillStyle = 'rgba(40,46,46,0.5)'; x.fillRect(sx + rnd() * 44, sy - 12 + rnd() * 12, 1 + rnd() * 3, 1 + rnd() * 2); } } // the paint flaked
+      x.restore();
+      // the cable runs: two cables along the wall in steel cleats, sagging a little between them, down into the deck at
+      // the end (where they go, nobody aboard has ever followed)
+      for (const [cy0, cw, col] of [[G.floor - 46, 5, '#141516'], [G.floor - 34, 3.4, '#1e1c1a']]) {
+        const step = 92; x.lineCap = 'round';
+        for (let sx = 0; sx < G.W - 60; sx += step) { const ex = Math.min(G.W - 60, sx + step), sag = 3 + rnd() * 3;
+          x.strokeStyle = 'rgba(0,0,0,0.35)'; x.lineWidth = cw + 2; x.beginPath(); x.moveTo(sx, cy0 + 3); x.quadraticCurveTo((sx + ex) / 2, cy0 + sag + 3, ex, cy0 + 3); x.stroke();
+          x.strokeStyle = col; x.lineWidth = cw; x.beginPath(); x.moveTo(sx, cy0); x.quadraticCurveTo((sx + ex) / 2, cy0 + sag, ex, cy0); x.stroke();
+          x.strokeStyle = 'rgba(200,196,186,0.12)'; x.lineWidth = 1; x.beginPath(); x.moveTo(sx, cy0 - cw * 0.3); x.quadraticCurveTo((sx + ex) / 2, cy0 + sag - cw * 0.3, ex, cy0 - cw * 0.3); x.stroke();
+          const kx = ex - (cw > 4 ? 0 : step / 2); x.fillStyle = '#2b2e2e'; x.beginPath(); x.roundRect(kx - 3.5, cy0 - cw / 2 - 2.5, 7, cw + 5, 2.5); x.fill();
+          x.fillStyle = 'rgba(210,204,190,0.16)'; x.fillRect(kx - 3, cy0 - cw / 2 - 2.5, 6, 1.4); } // a saddle cleat over the cable, staggered from the other cable's
+        const tx = G.W - 60; x.strokeStyle = col; x.lineWidth = cw; x.beginPath(); x.moveTo(tx, cy0); x.quadraticCurveTo(tx + 22, cy0, tx + 22, cy0 + 20); x.lineTo(tx + 22, G.floor + 2); x.stroke();
+      }
+      x.lineCap = 'butt';
       // grime toward the floor
       const gr = x.createLinearGradient(0, G.floor - 160, 0, G.floor);
       gr.addColorStop(0, 'rgba(10,8,5,0)'); gr.addColorStop(1, 'rgba(10,8,5,0.45)');
@@ -708,10 +765,16 @@ export class TankRoom {
     const P = G.port, d = outside;
     if (P) {
     ctx.save(); ctx.translate(P.x, P.y);
-    // (olive) the porthole's rim in the panels' painted olive steel (no brass); its bolts worn to bare steel
-    ctx.fillStyle = '#4f5a42'; ctx.beginPath(); ctx.arc(0, 0, P.r + 12, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#2a3022'; ctx.beginPath(); ctx.arc(0, 0, P.r + 4, 0, TAU); ctx.fill();
-    for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; ctx.fillStyle = '#9a9c90'; ctx.beginPath(); ctx.arc(Math.cos(a) * (P.r + 8), Math.sin(a) * (P.r + 8), 2.2, 0, TAU); ctx.fill(); }
+    // (9.20.0) the porthole's rim in the room's warm-grey steel (it was the retired olive): a heavy ring, lit along its
+    // upper left and shaded at its lower right, a dark seat for the glass, ten hex bolts each lit on its top
+    ctx.fillStyle = '#1c1b19'; ctx.beginPath(); ctx.arc(1.5, 2.5, P.r + 13, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#5b5751'; ctx.beginPath(); ctx.arc(0, 0, P.r + 12, 0, TAU); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(226,216,196,0.28)'; ctx.beginPath(); ctx.arc(0, 0, P.r + 10.5, Math.PI * 0.95, Math.PI * 1.7); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.arc(0, 0, P.r + 10.5, Math.PI * -0.05, Math.PI * 0.7); ctx.stroke();
+    ctx.fillStyle = '#26241f'; ctx.beginPath(); ctx.arc(0, 0, P.r + 4, 0, TAU); ctx.fill();
+    for (let k = 0; k < 10; k++) { const a = k / 10 * TAU + 0.31, bx = Math.cos(a) * (P.r + 8), by = Math.sin(a) * (P.r + 8);
+      ctx.fillStyle = '#2a2825'; hexAt(ctx, bx + 0.5, by + 0.8, 3); ctx.fillStyle = '#8a857c'; hexAt(ctx, bx, by, 2.6); ctx.fillStyle = 'rgba(232,224,206,0.45)'; ctx.beginPath(); ctx.arc(bx - 0.8, by - 0.9, 0.9, 0, TAU); ctx.fill(); }
+    { let sd2 = 11; const r2 = () => ((sd2 = (sd2 * 16807) % 2147483647) / 2147483647); for (let k = 0; k < 6; k++) { const a = Math.PI * (0.15 + r2() * 0.7), rr = P.r + 6 + r2() * 5; ctx.fillStyle = 'rgba(110,58,30,0.35)'; ctx.beginPath(); ctx.ellipse(Math.cos(a) * rr, Math.sin(a) * rr, 2 + r2() * 2.5, 1.2 + r2(), a, 0, TAU); ctx.fill(); } } // rust where water sits on its lower half
     ctx.beginPath(); ctx.arc(0, 0, P.r, 0, TAU); ctx.clip();
     // (3.2.1) the sea outside by depth: sunlit blue-green, the twilight's deep blue, black by 1,000 m
     const dk = clamp(d / 1000, 0, 1), top = seaAt(d), bot = seaAt(d + 120).map((v) => v * 0.55);
@@ -766,6 +829,13 @@ export class TankRoom {
     ctx.beginPath(); ctx.moveTo(40, 92); ctx.lineTo(6, 86); ctx.quadraticCurveTo(2, 90, 6, 95); ctx.lineTo(40, 99); ctx.fill();
     const body = new Path2D();
     body.moveTo(X0, TOP); body.lineTo(X1, TOP); body.lineTo(X1, BOT - 12); body.quadraticCurveTo(X1, BOT, X1 - 12, BOT); body.lineTo(X0 + 12, BOT); body.quadraticCurveTo(X0, BOT, X0, BOT - 12); body.closePath();
+    const CB = CHAMBER_IMG[0], CF = CHAMBER_IMG[1], cbaked = CB.complete && CB.naturalWidth > 0 && CF.complete && CF.naturalWidth > 0;
+    { // (9.20.0) a cable from the chamber's bottom plate into the wall through a grommet: a heater's, its maker's papers
+      // say; the line on the far side of the bulkhead is on no drawing of the boat
+      ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#121314'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(60, 404); ctx.bezierCurveTo(52, 428, 26, 424, 16, 408); ctx.stroke();
+      ctx.strokeStyle = 'rgba(200,196,186,0.14)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(59, 403); ctx.bezierCurveTo(51, 426, 26, 422, 16, 407); ctx.stroke();
+      ctx.fillStyle = '#0b0b0b'; ctx.beginPath(); ctx.ellipse(15, 407, 5, 5, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#5b5751'; ctx.lineWidth = 2.2; ctx.stroke(); ctx.restore(); }
+    if (cbaked) ctx.drawImage(CB, 0, 0, CW, CH); // (9.20.0) the tube's far wall and far rods (tools/bake_chamber.py)
     const wg = ctx.createLinearGradient(X0, 0, X1, 0);
     wg.addColorStop(0, 'rgba(12,34,40,0.95)'); wg.addColorStop(0.35, 'rgba(38,80,86,0.8)'); wg.addColorStop(0.6, 'rgba(46,92,96,0.76)'); wg.addColorStop(1, 'rgba(10,28,34,0.95)'); /* (5.10.10) the sea's own deep green-blue, not a violet */
     ctx.fillStyle = wg; ctx.fill(body);
@@ -789,6 +859,8 @@ export class TankRoom {
       ctx.beginPath(); ctx.arc(bx, BOT - 8 - q * (BOT - TOP - 10), 1.5 + (k % 3), 0, TAU); ctx.stroke();
     }
     ctx.restore();
+    if (cbaked) ctx.drawImage(CF, 0, 0, CW, CH); /* (9.20.0) the near rods, the acrylic, the bolted plates, the valve */
+    else {
     ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(X0 + 7, TOP + 4, 6, BOT - TOP - 18);
     ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(X0 + 16, TOP + 4, 3, BOT - TOP - 18);
     ctx.strokeStyle = 'rgba(10,10,40,0.35)'; ctx.lineWidth = 1;
@@ -805,15 +877,14 @@ export class TankRoom {
     ctx.fillStyle = hg; ctx.beginPath(); ctx.roundRect(28, 42, 94 + EX, 50, 6); ctx.fill();
     ctx.fillStyle = '#26272a'; ctx.beginPath(); ctx.ellipse(cx, 43, 47 + EX / 2, 8, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = '#121214'; ctx.fillRect(32, 84, 86 + EX, 10);
+    }
     // its number, stencilled on the head
     ctx.fillStyle = 'rgba(214,210,186,0.5)'; ctx.font = '600 11px "Alegreya SC", "Arial Narrow", sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     ctx.fillText(`CH-${idx + 1}`, X1 + 2, 68);
-    ctx.fillStyle = '#3d4c5c'; ctx.beginPath(); ctx.roundRect(2, 54, 30, 16, 4); ctx.fill();
-    ctx.fillStyle = '#58b3d8'; ctx.fillRect(0, 57, 4, 10);
-    ctx.fillStyle = '#c8321f';
-    ctx.save(); ctx.translate(16, 52); ctx.beginPath(); ctx.roundRect(-8, -9, 16, 10, 3); ctx.fill(); ctx.restore();
-    ctx.fillStyle = '#111'; ctx.fillRect(PIPE_X - 3, 24, 6, 16);
-    ctx.fillStyle = '#3a9ee0'; ctx.save(); ctx.translate(PIPE_X, 22); ctx.fillRect(-9, -3, 18, 6); ctx.restore();
+    if (!cbaked) { ctx.fillStyle = '#4a4741'; ctx.beginPath(); ctx.roundRect(2, 54, 30, 16, 4); ctx.fill(); ctx.fillStyle = '#111'; ctx.fillRect(PIPE_X - 3, 24, 6, 16); }
+    else { // (9.20.0) the relief valve at the plate's side: a short steel stub with its lever, in the plate's own metal
+      ctx.fillStyle = '#3c3a36'; ctx.fillRect(14, 58, 16, 9); ctx.fillStyle = '#6d6961'; ctx.fillRect(14, 58, 16, 3); ctx.fillStyle = '#4f4b45'; ctx.beginPath(); ctx.roundRect(8, 55, 8, 15, 2); ctx.fill();
+      ctx.strokeStyle = '#2a2826'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(12, 56); ctx.lineTo(4, 46); ctx.stroke(); ctx.lineCap = 'butt'; }
     // the gauge: 0-4,000 m; a green band for what the chamber can hold here (outside to outside +
     // rating); the needle turns amber when the animal needs more than that
     const gx = cx - 22, gy = 66, gr = 15, a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, ang = (m) => a0 + (a1 - a0) * clamp(m / 4000, 0, 1);
@@ -858,8 +929,8 @@ export class TankRoom {
     const wg = ctx.createLinearGradient(0, top, 0, bot);
     wg.addColorStop(0, L0.water[0]); wg.addColorStop(1, L0.water[1]);
     ctx.fillStyle = wg; ctx.fillRect(0, 0, w, h);
-    tankWater(ctx, w, h, top, bot, t, L0.glow ? 0.35 : 1);
-    ctx.strokeStyle = '#2f6a3a'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    tankWater(ctx, w, h, top, bot, t, L0.glow ? 0.35 : 1, { lamp: true });
+    ctx.strokeStyle = '#26332a'; ctx.lineWidth = 3.4; /* (9.20.0) the weed dull in the murk (it was a bright green line) */ ctx.lineCap = 'round';
     for (const fx of [0.05, 0.09, 0.91, 0.95]) { const x = w * fx; ctx.beginPath(); ctx.moveTo(x, bot - 8); ctx.quadraticCurveTo(x + Math.sin(t * 0.8 + fx * 9) * 10, bot - h * 0.35, x + Math.sin(t * 0.6 + fx * 7) * 14, bot - h * 0.6); ctx.stroke(); }
     ctx.lineCap = 'butt';
     for (let k = 0; k < 16; k++) { const q = (t * 0.35 + k / 16) % 1; ctx.strokeStyle = `rgba(220,240,255,${(0.6 * (1 - q)).toFixed(3)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(w - 40 + Math.sin(q * 12 + k) * 4, bot - 12 - q * (bot - top - 16), 1.5 + (k % 3), 0, TAU); ctx.stroke(); }
@@ -871,7 +942,7 @@ export class TankRoom {
       this.drawFish(ctx, g, s, a, L, false);
       if (hits) hits.push({ s, x: a.x, y: a.y, r: Math.max(16, L * 0.6) });
     }
-    tankRays(ctx, w, h, 0.55);
+    { const mk = ctx.createLinearGradient(0, top, 0, bot); mk.addColorStop(0, 'rgba(30,40,34,0.04)'); mk.addColorStop(1, 'rgba(14,18,16,0.22)'); ctx.fillStyle = mk; ctx.fillRect(0, 0, w, h); } /* (9.20.0) the murk over the animals too, so the far ones sit in it */
     if (L0.tint) { ctx.fillStyle = L0.tint; ctx.fillRect(0, 0, w, h); }
     // (3.0.26) in the dim, a deep animal's own light shows: a soft glow on each one that has it
     if (L0.glow) for (const s of g.subTank) {
@@ -1061,7 +1132,9 @@ export class TankRoom {
     ctx.save(); ctx.translate(hk.x - 8, hk.y + 8);
     const bag = new Path2D();
     bag.moveTo(-8, 0); bag.lineTo(8, 0); bag.quadraticCurveTo(bw * 0.62, bh * 0.35, bw * 0.34, bh); bag.quadraticCurveTo(0, bh + 16, -bw * 0.34, bh); bag.quadraticCurveTo(-bw * 0.62, bh * 0.35, -8, 0);
-    ctx.fillStyle = 'rgba(14,30,20,0.85)'; ctx.fill(bag);
+    const bi = Math.min(4, n), BB = BAGIMG[bi * 2], BF = BAGIMG[bi * 2 + 1], baked = BB.complete && BB.naturalWidth > 0 && BF.complete && BF.naturalWidth > 0;
+    // (9.20.0) the baked net bag (tools/bake_catchbag.py): its far side and dark inside behind the catch, its near mesh over it
+    if (baked) ctx.drawImage(BB, -BAG_OX, -BAG_OY, BAG_CW, BAG_CH); else { ctx.fillStyle = 'rgba(14,30,20,0.85)'; ctx.fill(bag); }
     // what is in it, seen through the mesh: crammed in, twitching (the weak barely, the dead not at all)
     ctx.save(); ctx.clip(bag);
     this.bagFish = [];
@@ -1078,12 +1151,11 @@ export class TankRoom {
     });
     ctx.restore();
     // the mesh over them
-    ctx.strokeStyle = 'rgba(120,190,140,0.55)'; ctx.lineWidth = 1;
-    ctx.save(); ctx.clip(bag);
-    for (let k = -8; k <= 8; k++) { ctx.beginPath(); ctx.moveTo(k * 6, 0); ctx.lineTo(k * 12, bh + 16); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-k * 6, 0); ctx.lineTo(k * 12 + 30, bh + 16); ctx.stroke(); }
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(160,210,170,0.6)'; ctx.lineWidth = 2; ctx.stroke(bag);
-    ctx.fillStyle = '#6a5a3a'; ctx.fillRect(-12, -3, 24, 6); // the drawstring
+    if (baked) ctx.drawImage(BF, -BAG_OX, -BAG_OY, BAG_CW, BAG_CH);
+    else { ctx.strokeStyle = 'rgba(150,140,110,0.55)'; ctx.lineWidth = 1;
+      ctx.save(); ctx.clip(bag);
+      for (let k = -8; k <= 8; k++) { ctx.beginPath(); ctx.moveTo(k * 6, 0); ctx.lineTo(k * 12, bh + 16); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-k * 6, 0); ctx.lineTo(k * 12 + 30, bh + 16); ctx.stroke(); }
+      ctx.restore(); ctx.strokeStyle = 'rgba(170,160,130,0.6)'; ctx.lineWidth = 2; ctx.stroke(bag); }
     brassTag(ctx, 13, 1, `${n}/${bagSlots(g)}`, Math.sin(this.t * 1.3) * 0.04) /* (9.7.0) swinging a little, never set at a slant */; // (3.5.0) how full it is, on a brass tag
     ctx.restore();
   }

@@ -2522,3 +2522,29 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - The journal's Quests: the Log / Achievements switch is the kit's tabs, Claim the red button, the refresh plain steel.
 - Kept as they are: the radar and the action arc (their rims already the warm worn metal), the pearl (the owner's
   painted piece), the figures (Alegreya SC lining, readable at both sizes).
+
+
+## 9.22.0 — the tank room and the chamber room (the pass, step 4)
+- The catch bag (tankroom.js drawBag) was a green filled outline with ruled lines. tools/bake_catchbag.py bakes it as a
+  surface of revolution on drawBag's own outline (the catch is still clipped to it), in five sizes: 16 meshes round,
+  each knot a little off true (a regular mesh reads as a machine's moire), hemp twine lit from above, the far side dim
+  behind the catch, a dark see-through inside, a tarred drawstring wound at the neck, a galvanised ring. First bake:
+  the drawstring's tails hung down the front as dark streaks; they are short and off to the sides.
+- The pressure chamber was a teal rectangle, a black box, two white bands and a blue tap. The game's own comment names
+  its model, the SubCAS chambers fisheries scientists use: so it is baked as that (tools/bake_chamber.py), a thick
+  acrylic tube between cast-steel end plates with bolted lips and tie rods, the feed pipe's valve and handwheel, a drain
+  cock; back layer behind the water, front over it. A steel shell with a porthole was considered and dropped: the
+  animal must stay visible, and the real thing is clear. First bake: the plates read as speckled concrete (too pale,
+  pits too strong) and the lip's lit edge as a white string; darker steel, fainter pits, a softer edge.
+- The tank's water: no sunbeams in a closed tank in the sub; a soft pool from the room's lamp, murk thickening downward,
+  more sediment (tankWater option `lamp`); the weed dull. The aquarium keeps its sunlight.
+- Walls (cached once per layout, so free per frame): a repair patch welded on (two patches first read as picture frames:
+  one now, finer darker beads), stencilled frame numbers (FR 31...) with flaked paint, two cable runs in staggered
+  saddle cleats turning down into the deck (square cleats read as a row of letter E's). A cable from each chamber's
+  bottom plate goes into the wall through a grommet, a quiet mystery.
+- The porthole's rim warm-grey steel with hex bolts and rust on its lower half (it was olive); the alarm beacon's wire
+  guard (bare, the red dome read as a bucket); the "?" the kit's slot plate.
+- The bag's first-time hint ran into the large-tank hatch's name; where the bag hangs over that hatch the hint is now
+  written to its left, at its middle.
+- The trawl's bag in the water is drawn live (it stretches and sways), so it is redrawn rather than baked: knotted
+  diamonds in the same hemp twine, the cod end tied with tarred line (it was a gold ball).

@@ -276,6 +276,17 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   chamber's price is the supplier's card tag on a string with the price typed large (fittings.js paperTag `big`); the
   light switch's plate is warm grey and its pilot light bone. The pearl store's packs are wide rows; helmet buttons
   are the kit's.
+  **Step 4 of the pass** (9.22.0, owner: "really put some detail and effort"; structure and placement unchanged): the
+  catch bag is baked (tools/bake_catchbag.py, five fullnesses): knotted diamond mesh in hemp twine on its drawBag
+  outline, the far side behind the catch, a gathered neck with a tarred drawstring, a galvanised ring. The pressure
+  chamber is baked after the SubCAS chambers it was modelled on (tools/bake_chamber.py): a thick acrylic tube between
+  cast-steel end plates with bolted lips, four tie rods, the feed valve's handwheel, a drain cock; the gauge, readout
+  and number drawn live over it; a cable from each chamber runs into the wall. The tank's water is murky and lit by
+  the room's caged lamp (tankWater `lamp`; the cabin aquarium keeps its sunlight shafts). The walls have a welded
+  repair patch, stencilled frame numbers and cable runs in cleats (baked into the wall's cached picture); the porthole
+  rim is warm-grey steel with hex bolts; the alarm beacon has its wire guard; the "?" is the kit's slot plate. The
+  trawl's bag in the water (it stretches and sways live, so it is drawn, not baked) is knotted diamond mesh in the same
+  twine, its cod end tied with tarred line. The bag's hint is written beside the bag where the hatch is under it.
 - **The tutorial** is the first steps of the main quest line, played in the running world with Earl's own glove pointing
   (tut-point.png) and the thing itself glowing in its own outline; the first fish's two moments are the one frozen
   lesson (7.6.82). It ends with the first sub trip. Skipping it marks every taught-once lesson done.

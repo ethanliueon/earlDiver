@@ -1415,22 +1415,32 @@ export class Renderer {
       for (let i = 1; i <= 14; i++) { const f = i / 14; bag.lineTo(S(X(f)), Sy(cyf(f) - half(f))); }
       for (let i = 14; i >= 0; i--) { const f = i / 14; bag.lineTo(S(X(f)), Sy(cyf(f) + half(f))); }
       bag.closePath();
-      if (!torn) { ctx.fillStyle = 'rgba(110,125,110,0.14)'; ctx.fill(bag); }
+      if (!torn) { ctx.fillStyle = 'rgba(40,36,30,0.16)'; ctx.fill(bag); }
       ctx.save();
       if (torn) { // a ragged hole where it burst: the mesh is drawn everywhere but there
         const cut = new Path2D(bag); cut.ellipse(S(X(0.45)), Sy(cyf(0.45)), ppm * (0.8 + n.pt), ppm * (0.6 + n.pt * 0.6), 0.4, 0, TAU);
         ctx.clip(cut, 'evenodd');
       } else ctx.clip(bag);
-      ctx.strokeStyle = 'rgba(200,210,190,0.4)'; ctx.lineWidth = Math.max(0.6, ppm * 0.018);
+      // (9.20.0) the mesh as knotted diamonds in the hemp twine of the catch bag and the cast net (it was a pale grid of
+      // ruled lines): two families of strands slanting across the bag's near side, crossing at knots, each strand
+      // waving a little with the tow; the meshes shrink toward the cod end as the bag narrows
+      ctx.strokeStyle = 'rgba(176,162,126,0.55)'; ctx.lineWidth = Math.max(0.6, ppm * 0.016);
       ctx.beginPath();
-      const nl = 8;
-      for (let j = 0; j <= nl; j++) { const v = j / nl * 2 - 1; for (let i = 0; i <= 16; i++) { const f = i / 16, y = cyf(f) + half(f) * v + Math.sin(f * 8 + j + t * 2.5) * 0.04; if (i) ctx.lineTo(S(X(f)), Sy(y)); else ctx.moveTo(S(X(f)), Sy(y)); } }
-      for (let i = 0; i <= 18; i++) { const f = Math.pow(i / 18, 0.85); ctx.moveTo(S(X(f)), Sy(cyf(f) - half(f))); ctx.quadraticCurveTo(S(X(f) + dir * 0.12), Sy(cyf(f)), S(X(f)), Sy(cyf(f) + half(f))); }
+      const nd = 22, sl = 1 / nd * 1.6, wav = (f, j) => Math.sin(f * 9 + j * 1.3 + t * 2.4) * 0.03;
+      for (let j = -3; j <= nd; j++) for (const sg of [1, -1]) { const f0 = j / nd;
+        for (let i = 0; i <= 6; i++) { const q = i / 6, f = clamp(f0 + q * sl, 0, 1), v = sg * (q * 2 - 1), y = cyf(f) + half(f) * v + wav(f, j);
+          if (i) ctx.lineTo(S(X(f)), Sy(y)); else ctx.moveTo(S(X(f)), Sy(y)); } }
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(150,136,104,0.7)'; const kr = Math.max(0.7, ppm * 0.022);
+      for (let j = 0; j <= nd * 2; j++) for (let m = -1; m <= 1; m++) { const f = j / (nd * 2) + 0.5 / nd * (m & 1), v = m * 0.5; if (f > 1) continue; ctx.fillRect(S(X(f)) - kr / 2, Sy(cyf(f) + half(f) * v) - kr / 2, kr, kr); } // the knots
       ctx.stroke();
       ctx.restore();
-      if (!torn) { ctx.strokeStyle = 'rgba(205,212,195,0.6)'; ctx.lineWidth = lw; ctx.stroke(bag); }
+      if (!torn) { ctx.strokeStyle = 'rgba(176,162,126,0.6)'; ctx.lineWidth = lw; ctx.stroke(bag); }
       // the cod end, tied off
-      ctx.fillStyle = '#c8a050'; ctx.beginPath(); ctx.arc(S(X(1)), Sy(cyf(1)), Math.max(2, ppm * 0.08), 0, TAU); ctx.fill();
+      { const cx1 = S(X(1)), cy1 = Sy(cyf(1)), rr = Math.max(2, ppm * 0.08); /* (9.20.0) the cod end tied off with tarred line (it was a gold ball) */
+        ctx.fillStyle = '#2c2620'; ctx.beginPath(); ctx.ellipse(cx1, cy1, rr * 0.9, rr * 1.3, 0, 0, TAU); ctx.fill();
+        ctx.strokeStyle = 'rgba(150,132,100,0.6)'; ctx.lineWidth = Math.max(0.6, ppm * 0.014); for (const o of [-0.45, 0, 0.45]) { ctx.beginPath(); ctx.moveTo(cx1 + o * rr - rr * 0.3, cy1 - rr); ctx.lineTo(cx1 + o * rr + rr * 0.3, cy1 + rr); ctx.stroke(); }
+        ctx.strokeStyle = '#2c2620'; ctx.lineWidth = Math.max(1, ppm * 0.03); ctx.beginPath(); ctx.moveTo(cx1, cy1 + rr); ctx.quadraticCurveTo(cx1 - dir * rr, cy1 + rr * 2.6, cx1 - dir * rr * 2.2, cy1 + rr * 2.2); ctx.stroke(); }
       // the mouth: headrope with floats, footrope with weights, and the drawstring as it closes
       // (6.5.1) the mouth is a solid ring seen at an angle (an oval), the bag hanging from all of it: its far half dimmer,
       // its near half lit along the top; rope on the basic net, a steel hoop on the advanced
