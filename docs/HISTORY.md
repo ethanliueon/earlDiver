@@ -2484,3 +2484,23 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - Failures on the way: 36 spokes made a regular moire that read as a computer pattern; a face-on disc; the pursed net
   as a narrow cone ("a party hat"); the bright new twine. Test notes: the bench must take any level-up before throwing,
   and put the diver at the top level, or a level-up pauses the world mid-throw.
+
+
+## 9.20.0 — the kit on every screen (the pass, step 2)
+- The owner's steel kit (9.9.0) had reached only the shops and the bag's frame; most screens still wore the olive kit's
+  or the deep kit's plates, pale bone tags and blue buttons. css/kit2.css (after olive.css, high specificity so it wins
+  over the old layers without removing them) puts every panel, button, tab, well and close in the kit.
+- js/kitframe.js autoKit: a MutationObserver paints the frame behind any new `.kit-panel` on the next frame, so a card
+  made by code (the item card, the chest card, the station menu) gets it without calling for it.
+- The item card follows Vampire's Fall's order (name, kind, picture in a well, figures, divider, description, the red
+  button), with a Compare tab on its top edge showing the worn piece beside it (ui.js itemPop `cmpOn`).
+- The sub page is a full room (97 vw, the screen's height less 16 px) with its close cross inside the frame's top right;
+  it was a 1000 x 560 panel whose picture column ran off its foot and whose cross hung at the screen's corner.
+- The refits' prices, the aquarium's room and the Sell door's "Sell all" are the red kit button (they were pale tags and a
+  long pale bar); "Sell all" sits at the right, 420 px at most (a red bar across the panel was too much red). The
+  chosen sub in the list shows by being brighter, never a white ring (philosophy 6). Long fish names wrap to two lines
+  in the Sell tiles instead of being cut short.
+- The title's save lockers were the last olive metal: tools/grade_locker.py moves every olive pixel to the kit's warm
+  grey at the same lightness (rust kept). The gear button is the kit's slot plate.
+- Left alone: the station menu's rows (already the deep kit's rows), the cave screen (no longer opened: the Old One
+  is never a shop), death (a banner, no card).

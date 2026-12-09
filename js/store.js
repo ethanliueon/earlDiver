@@ -60,7 +60,7 @@ export function testHtml(P, items) {
     for (const it of S2) { if (it.rarity !== cur) { if (cur !== null) out += '</optgroup>'; cur = it.rarity; out += `<optgroup label="${(RARITY[cur] && RARITY[cur].name) || cur}">`; } out += `<option value="${it.id}">${it.name}${it.kind === 'ability' && it.fam && !it.name.toLowerCase().startsWith(String(it.fam).toLowerCase()) ? ` (${it.fam})` : ''}</option>`; }
     return out + (cur !== null ? '</optgroup>' : ''); };
   const opts = group(items.filter((it) => it.kind !== 'ability')), skills = group(items.filter((it) => it.kind === 'ability'));
-  return `<div class="st-plate st-test st-shopplate"><button class="st-x" aria-label="Close">×</button>${shopTabs('test', true, P)}
+  return `<div class="st-plate kit-panel st-test st-shopplate"><button class="st-x" aria-label="Close">×</button>${shopTabs('test', true, P)}
     <div class="tt-rows"><div class="tt-row"><b>Pearls</b><button data-test="pearls|50">+50</button><button data-test="pearls|500">+500</button></div><div class="tt-row"><b>Cash</b><button data-test="cash|1000">+$1,000</button><button data-test="cash|10000">+$10,000</button><button data-test="cash|100000">+$100,000</button><button data-test="cash|1000000">+$1,000,000</button></div>
     <div class="tt-row"><b>Chests</b>${chest}</div>
     <div class="tt-row"><b>Abilities</b><button data-test="abil|all">Every ability</button><button data-test="abil|ready">Cooldown ready</button><button data-test="abil|full">All skills, full charges</button></div>
@@ -89,14 +89,14 @@ export function petsHtml(P, test, picOf, nameOf, cat = 'pets') {
     }).join('');
     return `<h3 class="pet-tier" style="color:${R.col}">${R.name} <span>${pearl}${T.pearls}</span></h3><div class="st-pets">${cards}</div>`;
   };
-  return `<div class="st-plate st-petshop st-shopplate"><button class="st-x" aria-label="Close">×</button>${shopTabs('pets', test, P)}<div class="pet-scroll">${['exotic', 'legendary', 'mythical'].map(sec).join('')}</div></div>`;
+  return `<div class="st-plate kit-panel st-petshop st-shopplate"><button class="st-x" aria-label="Close">×</button>${shopTabs('pets', test, P)}<div class="pet-scroll">${['exotic', 'legendary', 'mythical'].map(sec).join('')}</div></div>`;
 }
 export function storeHtml(P, test = false) {
   const card = (key, deal) => {
     const C = CHESTS[key], R = RARITY[C.tier];
     return `<div class="st-card r-${C.tier}${deal ? ' deal' : ''}">${deal ? `<span class="st-deal">Deal, ${hrs(dealLeft())} left</span>` : ''}<button class="st-i" data-rates="${key}" aria-label="Details"><i>i</i></button><img src="${chestPicture(C.look, 220, 160)}" alt=""><b style="color:${R.col}">${C.name}</b><span class="st-r" style="color:${R.col}">${R.name}</span><span class="st-n">${C.n} item${C.n > 1 ? 's' : ''}</span><button data-store="${key}" ${(P.cash || 0) < C.price ? 'disabled' : ''}>${money(C.price, false)}</button></div>`;
   };
-  return `<div class="st-plate st-shopplate"><button class="st-x" aria-label="Close">×</button>${shopTabs('shop', test, P)}<div class="st-row">${STANDARD.map((k) => card(k, false)).join('')}${card(dealNow(), true)}</div></div>`;
+  return `<div class="st-plate kit-panel st-shopplate"><button class="st-x" aria-label="Close">×</button>${shopTabs('shop', test, P)}<div class="st-row">${STANDARD.map((k) => card(k, false)).join('')}${card(dealNow(), true)}</div></div>`;
 }
 // Events: the daily gift, seven days in a row
 // (6.5.0) today's gift and its Claim button pulse slowly; once claimed, the next day's button is greyed with the time
@@ -107,5 +107,5 @@ export function eventsHtml(P, coinPic, glowPic, picOf, cashPic) {
     const done = i < st.day, now = i === st.day, pic = r.k === 'chest' ? chestPicture(CHESTS[r.v].look, 120, 90) : r.k === 'coin' ? coinPic : r.k === 'glow' ? (r.adv && picOf ? picOf('supply', 'glowAdv') : glowPic) : r.k === 'trap' && picOf ? picOf('trap', r.v) : r.k === 'cash' ? cashPic || null : null; // (7.3.0) the painted notes, not a "$"
     return `<button class="ev-day${done ? ' done' : ''}${now && st.ready ? ' now' : ''}${now && !st.ready ? ' next' : ''}${i === 6 ? ' big' : ''}" data-evday="${i}"${r.k === 'chest' ? ` data-rates="${r.v}"` : ''}><span class="ev-n">Day ${i + 1}</span>${pic ? `<img src="${pic}" alt="">` : '<i class="ev-cash">$</i>'}<span class="ev-g">${giftName(r)}</span><span class="ev-p"><img src="assets/ui/icons/pearl.png" alt="">${giftPearls(i)}</span>${done ? '<i class="ev-tick">✓</i>' : ''}</button>`;
   }).join('');
-  return `<div class="st-plate ev"><button class="st-x" aria-label="Close">×</button><h2>Daily gift</h2><div class="ev-row">${days}</div><div class="ev-foot">${st.ready ? `<button class="ev-claim" data-ev="claim">Claim day ${st.day + 1}</button>` : `<span class="ev-wait">${hms(giftWait(P))}</span><button class="ev-claim" disabled>Claim day ${st.day + 1}</button>`}</div></div>`;
+  return `<div class="st-plate kit-panel ev"><button class="st-x" aria-label="Close">×</button><h2>Daily gift</h2><div class="ev-row">${days}</div><div class="ev-foot">${st.ready ? `<button class="ev-claim" data-ev="claim">Claim day ${st.day + 1}</button>` : `<span class="ev-wait">${hms(giftWait(P))}</span><button class="ev-claim" disabled>Claim day ${st.day + 1}</button>`}</div></div>`;
 }

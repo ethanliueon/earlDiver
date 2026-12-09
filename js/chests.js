@@ -145,7 +145,7 @@ export class ChestReveal {
   // hooks: picture(def, w, h) -> data URL; coinPic() -> data URL; coins() -> how many; putOn(u); close()
   constructor(root, hooks) {
     this.root = root; this.h = hooks;
-    root.innerHTML = '<canvas class="cx-cv"></canvas><div class="cx-finds"></div><div class="cx-card" hidden></div><button class="cx-take tr-close" aria-label="Close" hidden>×</button>'; // (6.5.8) the red cross at the screen's top right, as every full-screen thing closes (the finds are already in the locker)
+    root.innerHTML = '<canvas class="cx-cv"></canvas><div class="cx-finds"></div><div class="cx-card kit-panel" data-k="0.34" data-seed="17" hidden></div><button class="cx-take tr-close" aria-label="Close" hidden>×</button>'; // (6.5.8) the red cross at the screen's top right, as every full-screen thing closes (the finds are already in the locker)
     this.cv = root.querySelector('canvas');
     root.addEventListener('click', (ev) => {
       const f = ev.target.closest('.cx-find'); if (f) { this.card(+f.dataset.i); return; }

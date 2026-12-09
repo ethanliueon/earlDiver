@@ -2,6 +2,7 @@
 // sell screen at the boat, the tank room's cards, the shops' pages, the pause and profile, settings and the creator's
 // name plate. main.js builds it and hands it hooks (onBuy, onSell...); it reads the game and the profile through them.
 import { stoneArt } from './origins_art.js';
+import { autoKit } from './kitframe.js'; // (9.19.0) the kit's frame on every screen
 import './item_data.js'; // (6.5.1)
 import { drawHourglass, blessedURL } from './coin_art.js';
 import { drawTierEmblemMask } from './scrolls.js'; // (7.5.7) Apex's emblem on a Blessed animal's status
@@ -336,6 +337,7 @@ function paintPic(x, W, H, src, again) {
 }
 export class UI {
   constructor(h) {
+    autoKit();
     this.h = h;
     this.journalDirty = true;
     this.iconCache = new Map();
@@ -518,7 +520,7 @@ export class UI {
     const pc = o.pearls || 100;
     // (7.7.2, owner) never greyed: with too few pearls a press says so, and offers the pearl shop
     const way = `<button class="rv-go" data-rv="pearls">Revive <span class="rv-price"><img class="rv-pearl" src="assets/ui/icons/pearl.png" alt="">${pc}</span></button>`;
-    el.innerHTML = `<div class="rv-box">${o.cause ? `<p class="rv-cause">${o.cause}</p>` : ''}${heart}<h4>Revive</h4>
+    el.innerHTML = `<div class="rv-box kit-panel" data-k="0.36" data-seed="19">${o.cause ? `<p class="rv-cause">${o.cause}</p>` : ''}${heart}<h4>Revive</h4>
       <div class="rv-list">${rows}</div>
       <p class="rv-haul"><span>Haul</span><b>${money(o.value)}</b></p>
       <div class="rv-acts">${way}<button class="rv-no" data-rv="no">Give up<small>The haul is lost</small></button></div></div>`;
@@ -549,7 +551,7 @@ export class UI {
     // diver is painted on the card itself (no circle), his shoulders running off its foot, the water behind him fading
     // into the steel
     const pick = (k) => `<div class="cr-pick"><button data-k="${k}" data-d="-1">‹</button><b data-v="${k}"></b><button data-k="${k}" data-d="1">›</button></div>`;
-    el.innerHTML = `<div class="cr-box"><div class="cr-port"><canvas width="520" height="600"></canvas></div>
+    el.innerHTML = `<div class="cr-box kit-panel" data-k="0.4" data-seed="23"><div class="cr-port"><canvas width="520" height="600"></canvas></div>
       <div class="cr-side"><button class="cr-skip">${opts.edit ? 'Cancel' : 'Skip'}</button>
         <div class="cr-name"><span>${opts.edit ? `Name <em>${opts.price ? opts.price + ' pearls' : 'Free'}</em>` : 'New diver'}</span><div class="cr-field" role="textbox" aria-label="Name"><i class="cr-ph">Enter name</i><b class="cr-txt"></b><i class="cr-caret"></i>${PENCIL}</div></div>
         <div class="cr-grp"><h5>Diver</h5><div class="cr-seg"><button data-sex="m">Man</button><button data-sex="f">Woman</button></div><div class="cr-line"><span>Face</span>${pick('face')}</div></div>
@@ -1092,7 +1094,7 @@ export class UI {
     let el = document.getElementById('stations');
     if (!el) {
       el = document.createElement('div'); el.id = 'stations'; el.hidden = true;
-      el.innerHTML = '<div class="st-plate"><h3>The Margaret</h3><div class="st-list"></div><p class="st-hint"></p></div>';
+      el.innerHTML = '<div class="st-plate kit-panel"><h3>The Margaret</h3><div class="st-list"></div><p class="st-hint"></p></div>';
       document.body.appendChild(el);
     }
     const close = () => { el.hidden = true; };
@@ -1727,7 +1729,7 @@ export class UI {
     if (it.kind === 'chest') { // (6.4.0) a chest in the locker: its card, and Open (with room in the locker for all it can give)
       { const col = this.itemCol(P, q, 'Chest'), odds = chestOddsHtml(String(it.id).replace(/^chest_/, '')), cut = col.lastIndexOf('</div>'); body = `<div class="ip-cols one">${cut > 0 ? col.slice(0, cut) + odds + col.slice(cut) : col + odds}</div>`; } acts += `<button data-lk="open:${q.u}">Open</button>`; // (7.4.1, owner) its odds in the card's empty space
       acts += `<button class="bin" data-lk="bin:${q.u}">Throw away</button>`; /* (9.9.0, owner) the bag only throws away: things are sold in a shop */
-      return `<div class="item-pop"><div class="ip-box r-${it.rarity}"><button class="ip-close" aria-label="Close">×</button>${body}<div class="lk-acts">${acts}</div></div></div>`;
+      return `<div class="item-pop"><div class="ip-box kc-card kit-panel r-${it.rarity}"><button class="ip-close" aria-label="Close">×</button>${body}<div class="lk-acts">${acts}</div></div></div>`;
     }
     if (on) {
       body = `<div class="ip-cols one">${this.chargeCol(P, q, 'You have it on')}</div>`;
@@ -1746,9 +1748,11 @@ export class UI {
       // (7.6.49, owner) a tank, suit or fins: what his air would be with it on, everything else as it is
       if (['tank', 'suit', 'fins'].includes(it.kind) && this.h.airWith) { const a0 = this.h.airWith(null), a1 = this.h.airWith(q), f = (v) => (v >= 60 ? `${Math.floor(v / 60)} min ${String(Math.round(v % 60)).padStart(2, '0')} s` : `${Math.round(v)} s`);
         rows += Math.round(a0) === Math.round(a1) ? `<tr class="same"><th>Your air</th><td>${f(a0)}</td><td>${f(a1)}</td></tr>` : `<tr><th>Your air</th><td>${f(a0)}</td><td class="${a1 > a0 ? 'up' : 'down'}">${f(a1)} ${a1 > a0 ? '▲' : '▼'}</td></tr>`; }
-      body = `<div class="ip-cols">${cur ? this.chargeCol(P, curQ, 'Equipped') : `<div class="ip-col empty"><h5>Equipped</h5><p>Nothing in that slot.</p></div>`}<div class="ip-arrow">→</div>${this.chargeCol(P, q, 'Selected')}</div>`
+      // (9.19.0, after VFO's item card) the selected thing alone, in its order: name, kind, picture, figures, divider,
+      // description, skills; a Compare tab hanging from the card's side brings in what he has on, beside it, and the rows
+      body = `<div class="ip-cols kc-cols">${this.chargeCol(P, q, 'Selected')}<div class="ip-cmpcol">${cur ? this.chargeCol(P, curQ, 'Equipped') : `<div class="ip-col empty"><h5>Equipped</h5><p>Nothing in that slot.</p></div>`}</div></div>`
         + (rows ? `<table class="ip-vs"><thead><tr><th></th><td>${cur ? cur.name : '—'}</td><td>${it.name}</td></tr></thead><tbody>${rows}</tbody></table>` : '');
-      if (free && !scr) acts += `<button data-lk="on:${q.u}">Put it on</button>`;
+      if (free && !scr) acts += `<button class="k-main" data-lk="on:${q.u}">Put it on</button>`;
       if (free && scr) for (const n of myth ? [1] : [1, 2, 3]) acts += this.slotBtn(K, n, q, myth ? 'Equip' : SLOT_NAME[n]); // (7.6.71, owner) a scroll into one of the three slots; a Heart only into the mythic slot
       // (7.4.11, owner) three of the same scroll at the same rarity, none of them on: they combine into one of the next rarity
       if (seller && !it.noSell && it.kind === 'ability') acts += `<button class="sell" data-lk="sellscroll:${q.u}">Sell <img class="st-pearl" src="assets/ui/icons/pearl.png" alt="">${scrollSellPearls(q.id).toLocaleString('en-US')}</button>`; /* (7.6.2, owner) scrolls sell for pearls */
@@ -1761,7 +1765,8 @@ export class UI {
     // (7.5.6, owner) a scroll always shows its Combine 3, worn or not: greyed with how many he has until there are three
     if (it.kind === 'ability') { const NX = { rare: 'exotic', exotic: 'legendary', legendary: 'mythical' }[it.rarity], /* (7.4.15) three legendaries make the mythical */ nId = NX && `ab_${it.fam}_${NX}`, have = K0.items.filter((x) => x.id === q.id).length;
       if (nId && ITEMS[nId]) acts += `<button data-lk="combine:${q.id}"${have >= 3 ? '' : ' disabled'}>Combine 3${have >= 3 ? '' : ` (${have}/3)`} → <span style="color:${RARITY[NX].col}">${ITEMS[nId].name}</span></button>`; }
-    return `<div class="item-pop"><div class="ip-box r-${it.rarity}"><button class="ip-close" aria-label="Close">×</button>${body}<div class="lk-acts">${acts}</div></div></div>`;
+    const cmpTab = !on && it.kind !== 'chest' ? `<button class="ip-cmptab${this.cmpOn ? ' on' : ''}" aria-label="Compare">${this.cmpOn ? 'Close' : 'Compare'}</button>` : '';
+    return `<div class="item-pop"><div class="ip-box kc-card kit-panel r-${it.rarity}${this.cmpOn && !on ? ' cmp' : ''}${on ? ' worn' : ''}"><button class="ip-close" aria-label="Close">×</button>${cmpTab}${body}<div class="lk-acts">${acts}</div></div></div>`;
   }
   equipWire(P, g) {
     const root = $('inventory').querySelector('.eq'); if (!root) return;
@@ -1841,7 +1846,7 @@ export class UI {
     box.querySelectorAll('.ip-col').forEach((c) => { const chk = () => { const over = c.scrollHeight > c.clientHeight + 4; c.classList.toggle('more', over); c.classList.toggle('at-end', over && c.scrollTop + c.clientHeight >= c.scrollHeight - 6); };
       requestAnimationFrame(chk); c.addEventListener('scroll', chk, { passive: true }); });
     const pop = box.querySelector('.item-pop:not(.trap-pop)');
-    if (pop) { pop.addEventListener('click', (ev) => { if (ev.target === pop || ev.target.closest('.ip-close')) { this.lkSel = null; this.renderInventory(); } }); }
+    if (pop) { pop.addEventListener('click', (ev) => { if (ev.target.closest('.ip-cmptab')) { this.cmpOn = !this.cmpOn; this.renderInventory(); return; } /* (9.19.0) the Compare tab */ if (ev.target === pop || ev.target.closest('.ip-close')) { this.lkSel = null; this.cmpOn = false; this.renderInventory(); } }); }
     { const sb = root.querySelector('[data-scene]'); if (sb) sb.addEventListener('click', () => { this.scenePick = true; this.lkSel = null; this.renderInventory(); }); } // (7.6.53-54, owner) the scenes, to choose or buy
     { const sp = box.querySelector('.scene-pick'); if (sp) sp.addEventListener('click', (ev) => { const b = ev.target.closest('[data-pickscene]');
       if (b) { const id = b.dataset.pickscene, S = BAG_SCENES[id], own = !S.price || (P.bagScenes || []).includes(id);

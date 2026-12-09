@@ -58,3 +58,13 @@ export function kitPanels(root = document) {
     for (const el of root.querySelectorAll('.kit-panel')) { paintEl(el); if (RO && !el.__kitObs) { el.__kitObs = true; RO.observe(el); } }
   });
 }
+
+// (9.19.0, the kit on every screen) any .kit-panel that appears anywhere gets its frame, without each screen calling for
+// it: one watcher on the page, its work gathered into the next frame
+let AUTO = false;
+export function autoKit() {
+  if (AUTO || typeof MutationObserver !== 'function') return; AUTO = true; let q = false;
+  const run = () => { q = false; kitPanels(document); };
+  new MutationObserver(() => { if (!q) { q = true; requestAnimationFrame(run); } }).observe(document.body, { childList: true, subtree: true });
+  run();
+}

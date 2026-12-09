@@ -1,0 +1,215 @@
+/* (9.19.0, the pass's step 2: "the kit on every screen") the owner's steel kit (assets/ui/kit, baked by tools/bake_kit.py;
+   the frame painted by js/kitframe.js behind every .kit-panel) laid over the screens that still wore the older plates.
+   Loaded last, so it wins over style.css and olive.css. Layouts are kept; only their pieces change. */
+
+/* ---- the item card, after VFO's: name, kind, picture in a sunken well, figures, divider, description, skills; the red
+   button for what it is for; a Compare tab standing on the card's top edge brings in what he has on ---- */
+html body #inventory .item-pop .ip-box.kc-card:not(#_a):not(#_b):not(#_c) { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; width: 540px; max-width: 94vw; max-height: none !important; padding: 44px 46px 32px !important; display: flex; flex-direction: column; overflow: visible !important; }
+html body #inventory .item-pop .ip-box.kc-card.cmp:not(#_a):not(#_b):not(#_c) { width: 1020px; }
+html body #inventory .kc-card .ip-cmpcol, html body #inventory .kc-card .ip-vs, html body #inventory .kc-card .ip-arrow { display: none !important; }
+html body #inventory .kc-card.cmp .ip-cmpcol { display: flex !important; flex: 1 1 0; min-width: 0; }
+html body #inventory .kc-card.cmp .ip-vs { display: table !important; }
+html body #inventory .kc-card .ip-cols:not(#_a) { display: flex !important; gap: 40px; margin: 0 !important; }
+html body #inventory .kc-card .ip-col:not(#_a):not(#_b) { flex: 1 1 0; min-width: 0; height: auto !important; max-height: 500px; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; display: flex !important; flex-direction: column; align-items: center; text-align: center; overflow-y: auto; scrollbar-width: none; }
+html body #inventory .kc-card .ip-col::-webkit-scrollbar { display: none; }
+html body #inventory .kc-card .ip-col.more:not(#_a):not(#_b)::after { content: none !important; display: none !important; }
+html body #inventory .kc-card .ip-col h5:not(#_a) { display: none; }
+html body #inventory .kc-card.cmp .ip-col h5:not(#_a) { display: block; order: 0; margin: 0 0 6px; font: 600 15px/1 'Alegreya SC', serif; letter-spacing: 0.08em; color: #8e8678; }
+html body #inventory .kc-card .ip-col .nm:not(#_a):not(#_b) { order: 1; font: 700 29px/1.1 'Alegreya SC', serif !important; letter-spacing: 0.02em; white-space: normal !important; overflow: visible; text-overflow: clip; text-shadow: 0 1px 3px #000; }
+html body #inventory .kc-card .ip-col .rr:not(#_a):not(#_b) { order: 2; margin-top: 5px; font: 600 16px/1 'Alegreya SC', serif !important; letter-spacing: 0.05em; opacity: 0.95; }
+html body #inventory .kc-card .ip-col > img:not(#_a):not(#_b) { order: 3; width: 86%; height: 168px; flex: none; margin: 12px 0 8px; box-sizing: border-box; object-fit: contain; border: solid transparent; border-width: 16px; border-image: url(../assets/ui/kit/well.webp) 30 fill / 16px stretch; padding: 10px 22px; background: none; }
+html body #inventory .kc-card .ip-col .ip-stats:not(#_a):not(#_b) { order: 4; width: 100%; min-height: 0 !important; display: flex !important; justify-content: space-between; gap: 14px; margin: 2px 0 0; padding: 0 6px; background: none; box-shadow: none; }
+html body #inventory .kc-card .ip-col .ip-st:not(#_a):not(#_b) { display: flex; align-items: baseline; gap: 8px; padding: 0; border: 0; background: none; font: 700 19px/1.25 'Alegreya SC', serif; color: #e6ddce; }
+html body #inventory .kc-card .ip-col .ip-st span:not(#_a) { font: 600 15px/1 'Alegreya SC', serif; color: #a8a090; letter-spacing: 0.03em; }
+html body #inventory .kc-card .ip-col .ip-st b:not(#_a) { font-weight: 700; color: #e6ddce; }
+html body #inventory .kc-card .ip-col .ic-line:not(#_a):not(#_b) { order: 6; width: 100%; height: auto !important; min-height: 0 !important; overflow: visible; margin: 0; text-align: left; font: 500 17px/1.38 'Alegreya SC', serif; color: #d6cebe; }
+html body #inventory .kc-card .ip-col .ic-line::before { content: ''; display: block; height: 20px; margin: 8px -6% 10px; background: url(../assets/ui/kit/divider.webp) center / 100% 100% no-repeat; }
+html body #inventory .kc-card .ip-col .pw-box, html body #inventory .kc-card .ip-col .power { order: 5; }
+html body #inventory .kc-card .ip-col .ip-sks { order: 7; width: 100%; text-align: left; }
+html body #inventory .kc-card .ip-col .lk-set { order: 8; width: 100%; text-align: left; }
+html body #inventory .kc-card .ip-col .ld-box, html body #inventory .kc-card .ip-col .ch-odds { order: 9; width: 100%; }
+html body #inventory .kc-card .ip-col.empty p { margin-top: 60px; font: 500 17px 'Alegreya SC', serif; color: #8e8678; }
+/* the rows compared, under both cards when Compare is open */
+html body #inventory .kc-card .ip-vs:not(#_a):not(#_b) { width: 100%; margin: 14px 0 0; border-collapse: collapse; background: none; font: 600 16px/1.3 'Alegreya SC', serif; color: #d6cebe; }
+html body #inventory .kc-card .ip-vs th, html body #inventory .kc-card .ip-vs td { padding: 4px 8px; border: 0; background: none; text-align: left; }
+html body #inventory .kc-card .ip-vs thead td { font-size: 14px; color: #8e8678; }
+html body #inventory .kc-card .ip-vs tbody tr + tr { border-top: 1px solid rgba(160, 150, 130, 0.14); }
+/* the buttons: the kit's steel; the red one for what the card is for */
+html body #inventory .kc-card .lk-acts:not(#_a):not(#_b) { margin-top: 18px; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+html body #inventory .kc-card .lk-acts > button:not(#_a):not(#_b):not(#_c) { height: 54px; min-width: 168px; padding: 0 6px 2px !important; border: solid transparent !important; border-width: 0 30px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/btn_grey.webp) 0 86 fill / 0 30px stretch !important; background: none !important; box-shadow: none !important; font: 700 21px/1 'Alegreya SC', serif !important; letter-spacing: 0.02em; color: #c8c0b0 !important; text-shadow: 0 1px 2px #000; }
+html body #inventory .kc-card .lk-acts > button:active:not(:disabled):not(#_a):not(#_b) { border-image-source: url(../assets/ui/kit/btn_grey_down.webp) !important; }
+html body #inventory .kc-card .lk-acts > :is(button.k-main, button[data-lk^="open:"], button.slotb, button[data-lk^="on:"]):not(#_a):not(#_b):not(#_c) { border-image-source: url(../assets/ui/kit/btn_red.webp) !important; color: #f2e6d6 !important; }
+html body #inventory .kc-card .lk-acts > :is(button.k-main, button[data-lk^="open:"], button.slotb, button[data-lk^="on:"]):active:not(:disabled):not(#_a):not(#_b):not(#_c) { border-image-source: url(../assets/ui/kit/btn_red_down.webp) !important; }
+html body #inventory .kc-card .lk-acts > button:disabled:not(#_a):not(#_b) { opacity: 0.5; }
+/* the close cross, forged, inside the frame's corner */
+html body #inventory .kc-card .ip-close:not(#_a):not(#_b):not(#_c) { position: absolute; right: 30px; top: 24px; width: 44px; height: 44px; padding: 0; border: 0 !important; border-radius: 0 !important; background: url(../assets/ui/kit/close.webp) center / contain no-repeat !important; box-shadow: none !important; font-size: 0 !important; color: transparent !important; z-index: 3; }
+html body #inventory .kc-card .ip-close:not(#_a)::before, html body #inventory .kc-card .ip-close:not(#_a)::after { content: none !important; }
+/* the Compare tab, standing on the card's top edge as the talk plate's name tab does */
+html body #inventory .kc-card .ip-cmptab:not(#_a):not(#_b) { position: absolute; left: 56px; top: -34px; height: 42px; min-width: 150px; padding: 0 10px 2px; border: solid transparent; border-width: 0 17px; border-image: url(../assets/ui/kit/tab_grey.webp) 0 74 fill / 0 17px stretch; background: none; box-shadow: none; font: 600 17px/1 'Alegreya SC', serif; color: #c4bcac; cursor: pointer; z-index: 2; }
+html body #inventory .kc-card .ip-cmptab.on:not(#_a):not(#_b) { border-image-source: url(../assets/ui/kit/tab_red.webp); color: #f2e6d6; }
+/* a tall card (a scroll with its charges) never runs off the screen: its columns scroll inside the frame; the three slot
+   buttons stay red but smaller, side by side, and the rest drop to the line under them */
+html body #inventory .item-pop .ip-box.kc-card:not(#_a):not(#_b):not(#_c) { max-height: 640px !important; }
+html body #inventory .kc-card .ip-col:not(#_a):not(#_b) { max-height: 420px; }
+html body #inventory .kc-card .lk-acts > button.slotb:not(#_a):not(#_b):not(#_c) { min-width: 128px; height: 48px; font-size: 19px !important; border-width: 0 24px !important; border-image-width: 0 24px !important; }
+html body #inventory .kc-card .lk-acts > :is(button[data-lk^="combine:"], button[data-lk^="sellscroll:"]):not(#_a):not(#_b):not(#_c) { height: 46px; font-size: 18px !important; }
+html body #inventory .kc-card:has(.ld-box) .ip-col > img:not(#_a):not(#_b) { height: 132px; }
+html body #inventory .item-pop .ip-box.kc-card:has(.ld-box):not(.cmp):not(#_a):not(#_b):not(#_c) { width: 620px; padding-top: 40px !important; padding-bottom: 26px !important; }
+html body #inventory .kc-card:has(.ld-box) .ip-col > img:not(#_a):not(#_b) { height: 112px; margin: 8px 0 4px; }
+html body #inventory .kc-card:has(.ld-box) .lk-acts:not(#_a):not(#_b) { margin-top: 10px; gap: 8px 12px; }
+html body #inventory .kc-card .lk-acts > button[data-lk^="sellscroll:"]:not(#_a):not(#_b):not(#_c) { min-width: 120px; }
+html body #inventory .kc-card .lk-acts > button[data-lk^="combine:"]:not(#_a):not(#_b):not(#_c) { font-size: 16px !important; }
+/* the charges' Load and Fill on the kit's grey steel */
+html body #inventory .kc-card .ld-box:not(#_a):not(#_b) { background: none; box-shadow: none; padding: 4px 0 0; }
+html body #inventory .kc-card .ld-btns button:not(#_a):not(#_b):not(#_c) { height: 42px; padding: 0 4px 2px !important; border: solid transparent !important; border-width: 0 24px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/btn_grey.webp) 0 86 fill / 0 24px stretch !important; background: none !important; box-shadow: none !important; font: 700 18px/1 'Alegreya SC', serif !important; color: #c8c0b0 !important; }
+html body #inventory .kc-card .ld-btns button.ld-off:not(#_a):not(#_b) { opacity: 0.55; filter: none; }
+
+/* ---- the bag and the settings: the panel on the kit's frame; inside, sunken wells for the stage, the locker and the
+   figures, the kit's slot for every slot and locker cell, steel tabs, the money box, the forged close ---- */
+html body :is(#settings, #inventory) .set-panel.kit-panel:not(#_a):not(#_b):not(#_c) { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; padding: 40px 46px 34px !important; }
+html body :is(#settings, #inventory) .set-panel.kit-panel:not(#_a)::before, html body :is(#settings, #inventory) .set-panel.kit-panel:not(#_a)::after { content: none !important; display: none !important; }
+html body :is(#settings, #inventory) .set-panel.kit-panel .set-close:not(#_a):not(#_b):not(#_c) { position: absolute; right: 34px; top: 26px; width: 46px; height: 46px; padding: 0; border: 0 !important; border-radius: 0 !important; background: url(../assets/ui/kit/close.webp) center / contain no-repeat !important; box-shadow: none !important; font-size: 0 !important; color: transparent !important; z-index: 4; }
+html body :is(#settings, #inventory) .set-panel.kit-panel .set-close:not(#_a)::before, html body :is(#settings, #inventory) .set-panel.kit-panel .set-close:not(#_a)::after { content: none !important; }
+html body #inventory .kit-panel .cash-plate:not(#_a):not(#_b) { height: 42px; display: inline-flex; align-items: center; gap: 8px; padding: 0 6px 2px; border: solid transparent !important; border-width: 0 26px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/money.webp) 0 86 fill / 0 26px stretch !important; background: none !important; box-shadow: none !important; }
+html body #inventory .kit-panel :is(.eq-stage, .lk-grid, .inv-stats):not(#_a):not(#_b) { border: solid transparent !important; border-width: 16px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/well.webp) 30 fill / 16px stretch !important; background: none !important; box-shadow: none !important; }
+html body #inventory .kit-panel .eq-stage .eq-deep:not(#_a) { border-radius: 0 !important; }
+html body #inventory .kit-panel :is(.eq-slot.sq, .lk-tile):not(#_a):not(#_b):not(#_c) { border: solid transparent !important; border-width: 12px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/slot.webp) 26 fill / 12px stretch !important; background: none !important; box-shadow: none !important; outline: 0 !important; }
+html body #inventory .kit-panel :is(.eq-slot.sq, .lk-tile):not(#_a)::before { content: none !important; }
+html body #inventory .kit-panel .lk-tile.sel:not(#_a):not(#_b) { filter: brightness(1.35) contrast(1.05); } /* the chosen one a little brighter, never a ring */
+html body #inventory .kit-panel .inv-tabs button:not(#_a):not(#_b):not(#_c) { height: 44px; min-width: 132px; padding: 0 8px 2px !important; border: solid transparent !important; border-width: 0 17px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/tab_grey.webp) 0 74 fill / 0 17px stretch !important; background: none !important; box-shadow: none !important; font: 600 18px/1 'Alegreya SC', serif !important; color: #b4ac9c !important; }
+html body #inventory .kit-panel .inv-tabs button.on:not(#_a):not(#_b):not(#_c) { border-image-source: url(../assets/ui/kit/tab_red.webp) !important; color: #f2e6d6 !important; }
+/* settings' rows: flat boards with the kit's grey buttons */
+html body #settings .kit-panel :is(.set-row, .s-row):not(#_a):not(#_b) { background: rgba(255, 255, 255, 0.025) !important; box-shadow: inset 0 -1px 0 rgba(160, 150, 130, 0.12) !important; border: 0 !important; border-radius: 0 !important; }
+/* the rows stay quiet flat boards (the detail is on the frame); only the value chips (Metric, Enter, Normal) are steel */
+html body #settings .kit-panel .set-row:not(#_a):not(#_b):not(#_c) { background: rgba(255, 255, 255, 0.02) !important; border: 0 !important; border-image: none !important; border-radius: 0 !important; box-shadow: inset 0 -1px 0 rgba(160, 150, 130, 0.14) !important; }
+html body #settings .kit-panel .set-row .set-pick:not(#_a):not(#_b):not(#_c) { height: 40px; min-width: 104px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px 2px !important; border: solid transparent !important; border-width: 0 22px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/btn_grey.webp) 0 86 fill / 0 22px stretch !important; background: none !important; box-shadow: none !important; font: 700 16px/1 'Alegreya SC', serif !important; color: #c8c0b0 !important; }
+html body #inventory .kit-panel .eq-stage:not(#_a):not(#_b):not(#_c) { box-sizing: border-box !important; border-width: 9px !important; border-image-width: 9px !important; }
+html body #inventory .kit-panel :is(.lk-grid, .inv-stats):not(#_a):not(#_b):not(#_c) { border-width: 12px !important; border-image-width: 12px !important; }
+html body #inventory .kit-panel :is(.eq-slot.sq, .lk-tile):not(#_a):not(#_b):not(#_c):not(#_d) { border-width: 7px !important; border-image-width: 9px !important; }
+html body #inventory .set-panel.kit-panel:not(#_a):not(#_b):not(#_c):not(#_d) { padding: 28px 44px 24px !important; }
+html body #inventory .kit-panel .inv-tabs:not(#_a) { margin-top: 2px; }
+html body #inventory .kit-panel .eq-scene:not(#_a):not(#_b):not(#_c) { height: 40px; padding: 0 6px 2px !important; border: solid transparent !important; border-width: 0 22px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/btn_grey.webp) 0 86 fill / 0 22px stretch !important; background: none !important; box-shadow: none !important; color: #c8c0b0 !important; }
+
+/* ---- pause, confirm, the store, the daily gift, the station's menu: the kit's frame; the red button for what the card is
+   for, the grey for the rest; steel tabs; every thing on sale in a sunken well; the forged close ---- */
+html body :is(#pause.kit-panel, #confirm .cf-plate.kit-panel, .st-plate.kit-panel):not(#_a):not(#_b):not(#_c) { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; border-image: none !important; }
+html body :is(#pause.kit-panel, #confirm .cf-plate.kit-panel, .st-plate.kit-panel):not(#_a)::before, html body :is(#pause.kit-panel, #confirm .cf-plate.kit-panel, .st-plate.kit-panel):not(#_a)::after { content: none !important; display: none !important; }
+html body #pause.kit-panel:not(#_a):not(#_b):not(#_c) { padding: 34px 40px 30px !important; }
+html body #confirm .cf-plate.kit-panel:not(#_a):not(#_b):not(#_c) { padding: 34px 44px 30px !important; min-width: 420px; }
+html body .st-plate.kit-panel:not(#_a):not(#_b):not(#_c) { padding: 36px 40px 30px !important; }
+/* the buttons */
+html body :is(#pause button:is(#resume, #savequit, .link, .pf-edit), #confirm .cf-acts button, .st-plate.kit-panel .st-card button:not(.st-i), .st-plate.kit-panel .ev-foot button):not(#_a):not(#_b):not(#_c) { height: 50px; min-width: 150px; padding: 0 8px 2px !important; border: solid transparent !important; border-width: 0 28px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/btn_grey.webp) 0 86 fill / 0 28px stretch !important; background: none !important; box-shadow: none !important; font: 700 19px/1 'Alegreya SC', serif !important; color: #c8c0b0 !important; text-shadow: 0 1px 2px #000; text-decoration: none !important; }
+html body :is(#pause #resume, #confirm .cf-yes, .st-plate.kit-panel .ev-foot button:not(:disabled)):not(#_a):not(#_b):not(#_c) { border-image-source: url(../assets/ui/kit/btn_red.webp) !important; color: #f2e6d6 !important; }
+html body :is(#pause button:is(#resume, #savequit, .link, .pf-edit), #confirm .cf-acts button, .st-plate.kit-panel .st-card button:not(.st-i), .st-plate.kit-panel .ev-foot button):active:not(:disabled):not(#_a):not(#_b):not(#_c) { border-image-source: url(../assets/ui/kit/btn_grey_down.webp) !important; }
+html body :is(#pause #resume, #confirm .cf-yes, .st-plate.kit-panel .ev-foot button):active:not(:disabled):not(#_a):not(#_b):not(#_c):not(#_d) { border-image-source: url(../assets/ui/kit/btn_red_down.webp) !important; }
+html body #pause .p-links button:not(#_a):not(#_b):not(#_c) { height: 44px; min-width: 0; font-size: 16px !important; border-width: 0 22px !important; border-image-width: 0 22px !important; }
+html body #pause .pf-edit:not(#_a):not(#_b):not(#_c) { height: 40px; min-width: 0; font-size: 15px !important; border-width: 0 20px !important; border-image-width: 0 20px !important; }
+/* the store's and the gift's tabs and close */
+html body .st-plate.kit-panel .st-tabs button:not(#_a):not(#_b):not(#_c) { height: 42px; padding: 0 6px 2px !important; border: solid transparent !important; border-width: 0 17px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/tab_grey.webp) 0 74 fill / 0 17px stretch !important; background: none !important; box-shadow: none !important; font: 600 16px/1 'Alegreya SC', serif !important; color: #aaa294 !important; }
+html body .st-plate.kit-panel .st-tabs button.on:not(#_a):not(#_b):not(#_c) { border-image-source: url(../assets/ui/kit/tab_red.webp) !important; color: #f2e6d6 !important; }
+html body .st-plate.kit-panel .st-x:not(#_a):not(#_b):not(#_c) { position: absolute; right: 30px; top: 22px; width: 44px; height: 44px; padding: 0; border: 0 !important; border-radius: 0 !important; background: url(../assets/ui/kit/close.webp) center / contain no-repeat !important; box-shadow: none !important; font-size: 0 !important; color: transparent !important; z-index: 4; }
+html body .st-plate.kit-panel .st-x:not(#_a)::before, html body .st-plate.kit-panel .st-x:not(#_a)::after { content: none !important; }
+/* each thing on sale, and each day's gift, in a sunken well */
+html body .st-plate.kit-panel .st-card:not(.empty):not(#_a):not(#_b):not(#_c) { border: solid transparent !important; border-width: 14px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/well.webp) 30 fill / 14px stretch !important; background: none !important; box-shadow: none !important; outline: 0 !important; }
+html body .st-plate.kit-panel .st-card:not(#_a)::before, html body .st-plate.kit-panel .st-card:not(#_a)::after { content: none !important; }
+html body .st-plate.kit-panel .ev-day:not(#_a):not(#_b):not(#_c) { border: solid transparent !important; border-width: 10px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/slot.webp) 26 fill / 10px stretch !important; background: none !important; box-shadow: none !important; outline: 0 !important; }
+html body .st-plate.kit-panel .ev-day.now:not(#_a):not(#_b):not(#_c) { filter: brightness(1.3); }
+html body .st-plate.kit-panel .ev-day.done:not(#_a):not(#_b):not(#_c) { opacity: 0.55; }
+/* the store's seven tabs fit its plate: slimmer steel, smaller type; the plate's own place kept (the kit's relative is its own) */
+html body .store-panel .st-plate.kit-panel .st-tabs:not(#_a):not(#_b) { gap: 2px; margin: 0 40px 8px 150px; flex-wrap: nowrap; }
+html body .store-panel .st-plate.kit-panel .st-tabs button:not(#_a):not(#_b):not(#_c):not(#_d) { height: 34px; padding: 0 2px 2px !important; border-width: 0 11px !important; border-image-width: 0 11px !important; font-size: 13px !important; flex: 1 1 auto; min-width: 0; white-space: nowrap; }
+html body .store-panel .st-plate.kit-panel:not(#_a):not(#_b):not(#_c):not(#_d) { padding: 22px 30px 22px !important; }
+html body .store-panel .st-plate.kit-panel .st-x:not(#_a):not(#_b):not(#_c):not(#_d) { top: 16px; right: 22px; width: 36px; height: 36px; }
+html body .store-panel .st-plate.kit-panel .pet-have:not(#_a):not(#_b):not(#_c) { top: 22px; left: 34px; }
+html body .store-panel .st-plate.kit-panel .st-card button:not(.st-i):not(#_a):not(#_b):not(#_c):not(#_d) { height: 40px; min-width: 0; width: 100%; font-size: 16px !important; border-width: 0 20px !important; border-image-width: 0 20px !important; }
+/* the red outranks the grey on pause and confirm */
+html body :is(#pause button#resume, #confirm .cf-acts button.cf-yes, .st-plate.kit-panel .ev-foot button:not(:disabled)):not(#_a):not(#_b):not(#_c):not(#_d) { border-image-source: url(../assets/ui/kit/btn_red.webp) !important; color: #f2e6d6 !important; }
+html body .store-panel .st-plate.kit-panel .st-card:not(.empty):not(#_a):not(#_b):not(#_c):not(#_d) { box-sizing: border-box !important; border-width: 10px !important; border-image-width: 12px !important; min-width: 0; }
+html body .store-panel .st-plate.kit-panel .st-row:not(#_a):not(#_b) { min-width: 0; }
+html body .store-panel .st-plate.kit-panel .st-tabs:not(#_a):not(#_b):not(#_c) { margin: 0 46px 8px 112px; }
+html body .store-panel .st-plate.kit-panel .st-tabs button :is(img, i, svg):not(#_a) { display: none !important; } /* words only, as the shop's tabs: the icons crowded the steel */
+html body .store-panel .st-plate.kit-panel .st-tabs button:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) { font-size: 14px !important; }
+html body .store-panel .st-plate.kit-panel .st-x:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) { top: 26px; right: 30px; width: 34px; height: 34px; }
+html body .store-panel .st-plate.kit-panel .st-tabs:not(#_a):not(#_b):not(#_c):not(#_d) { margin-right: 74px; }
+html body .st-plate.kit-panel .st-deal:not(#_a):not(#_b) { color: #d8d0bc !important; } /* bone, never gold */
+
+/* ---- the revive card and the chest reveal's card: the kit's frame; Revive and Put on red, Give up grey; the find's card in
+   the item card's order (name, kind, picture in a well, description); the finds each in a well ---- */
+html body :is(#revive .rv-box.kit-panel, #chest .cx-card.kit-panel):not(#_a):not(#_b):not(#_c) { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; border-image: none !important; padding: 36px 42px 30px !important; }
+html body :is(#revive .rv-box.kit-panel, #chest .cx-card.kit-panel):not(#_a)::before, html body :is(#revive .rv-box.kit-panel, #chest .cx-card.kit-panel):not(#_a)::after { content: none !important; }
+html body #revive .rv-acts button:not(#_a):not(#_b):not(#_c) { height: 54px; min-width: 170px; padding: 0 8px 2px !important; border: solid transparent !important; border-width: 0 28px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/btn_grey.webp) 0 86 fill / 0 28px stretch !important; background: none !important; box-shadow: none !important; font: 700 20px/1 'Alegreya SC', serif !important; color: #c8c0b0 !important; }
+html body #revive .rv-acts button.rv-go:not(#_a):not(#_b):not(#_c) { border-image-source: url(../assets/ui/kit/btn_red.webp) !important; color: #f2e6d6 !important; }
+html body #revive .rv-list .rv-fish:not(#_a):not(#_b) { border: solid transparent !important; border-width: 10px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/well.webp) 30 fill / 12px stretch !important; background: none !important; box-shadow: none !important; }
+html body #chest .cx-card .icard:not(#_a) { display: flex; flex-direction: column; align-items: center; text-align: center; }
+html body #chest .cx-card .icard h4:not(#_a) { order: 1; font: 700 28px/1.1 'Alegreya SC', serif !important; margin: 0; }
+html body #chest .cx-card .icard .ic-r:not(#_a) { order: 2; font: 600 16px/1 'Alegreya SC', serif !important; margin: 5px 0 0; }
+html body #chest .cx-card .icard > img:not(#_a):not(#_b) { order: 3; width: 86%; height: 160px; object-fit: contain; margin: 12px 0 8px; box-sizing: border-box; border: solid transparent; border-width: 16px; border-image: url(../assets/ui/kit/well.webp) 30 fill / 16px stretch; padding: 10px 22px; background: none; }
+html body #chest .cx-card .icard > :not(img):not(h4):not(.ic-r):not(#_a) { order: 4; }
+html body #chest .cx-card .icard .ic-line:not(#_a) { text-align: left; font: 500 17px/1.38 'Alegreya SC', serif; color: #d6cebe; }
+html body #chest .cx-card .icard .ic-r + .ic-line::before { content: ''; display: block; height: 20px; margin: 4px -6% 10px; background: url(../assets/ui/kit/divider.webp) center / 100% 100% no-repeat; }
+html body #chest .cx-card .cx-on:not(#_a):not(#_b):not(#_c) { height: 54px; min-width: 170px; padding: 0 8px 2px !important; border: solid transparent !important; border-width: 0 28px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/btn_red.webp) 0 86 fill / 0 28px stretch !important; background: none !important; box-shadow: none !important; font: 700 20px/1 'Alegreya SC', serif !important; color: #f2e6d6 !important; }
+html body #chest :is(.cx-cardx, .cx-take):not(#_a):not(#_b):not(#_c) { width: 46px; height: 46px; padding: 0; border: 0 !important; border-radius: 0 !important; background: url(../assets/ui/kit/close.webp) center / contain no-repeat !important; box-shadow: none !important; font-size: 0 !important; color: transparent !important; }
+html body #chest :is(.cx-cardx, .cx-take):not(#_a)::before, html body #chest :is(.cx-cardx, .cx-take):not(#_a)::after { content: none !important; }
+html body #chest .cx-card .cx-cardx:not(#_a):not(#_b):not(#_c):not(#_d) { position: absolute; right: 28px; top: 22px; z-index: 3; }
+html body #chest .cx-find:not(#_a):not(#_b):not(#_c) { border: solid transparent !important; border-width: 12px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/well.webp) 30 fill / 14px stretch !important; background: none !important; box-shadow: none !important; }
+
+/* ---- the character creator: the kit's frame; Dive / Save red; the choices as steel tabs, the chosen one red; the picks'
+   arrows small grey steel ---- */
+html body #creator .cr-box.kit-panel:not(#_a):not(#_b):not(#_c) { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; border-image: none !important; padding: 34px 40px 30px !important; }
+html body #creator .cr-box.kit-panel:not(#_a)::before, html body #creator .cr-box.kit-panel:not(#_a)::after { content: none !important; }
+html body #creator :is(.cr-seg button, .cr-tabs button):not(#_a):not(#_b):not(#_c) { min-height: 0; height: 42px; padding: 0 6px 2px !important; border: solid transparent !important; border-width: 0 17px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/tab_grey.webp) 0 74 fill / 0 17px stretch !important; background: none !important; box-shadow: none !important; font: 600 17px/1 'Alegreya SC', serif !important; color: #b4ac9c !important; opacity: 1 !important; }
+html body #creator :is(.cr-seg button.on, .cr-tabs button.on):not(#_a):not(#_b):not(#_c) { border-image-source: url(../assets/ui/kit/tab_red.webp) !important; color: #f2e6d6 !important; }
+html body #creator .cr-go:not(#_a):not(#_b):not(#_c) { height: 56px; min-height: 0; padding: 0 8px 2px !important; border: solid transparent !important; border-width: 0 30px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/btn_red.webp) 0 86 fill / 0 30px stretch !important; background: none !important; box-shadow: none !important; font: 700 23px/1 'Alegreya SC', serif !important; color: #f2e6d6 !important; }
+html body #creator .cr-go:active:not(#_a):not(#_b):not(#_c) { border-image-source: url(../assets/ui/kit/btn_red_down.webp) !important; }
+html body #creator :is(.cr-pick button, .cr-skip):not(#_a):not(#_b):not(#_c) { min-height: 0; height: 38px; padding: 0 4px 2px !important; border: solid transparent !important; border-width: 0 16px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/btn_grey.webp) 0 86 fill / 0 16px stretch !important; background: none !important; box-shadow: none !important; font: 700 16px/1 'Alegreya SC', serif !important; color: #c8c0b0 !important; }
+
+/* ---- the sub page, the cave and the trap screen (.shop-main): the kit's frame, the name on the kit's plate, the forged
+   close, the kit's grey buttons and the red for what each is for ---- */
+html body .shop .kit-panel.shop-main:not(#_a):not(#_b):not(#_c) { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; border-image: none !important; }
+html body .shop .kit-panel.shop-main:not(#_a)::before, html body .shop .kit-panel.shop-main:not(#_a)::after { content: none !important; }
+html body .shop .kit-panel.shop-main > header .nameplate:not(#_a):not(#_b) { background: none !important; box-shadow: none !important; border: solid transparent !important; border-width: 0 30px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/btn_grey.webp) 0 86 fill / 0 30px stretch !important; padding: 4px 10px 6px !important; }
+html body .shop .kit-panel.shop-main > header > button[aria-label="Close"]:not(#_a):not(#_b):not(#_c) { width: 44px; height: 44px; padding: 0; border: 0 !important; border-radius: 0 !important; background: url(../assets/ui/kit/close.webp) center / contain no-repeat !important; box-shadow: none !important; font-size: 0 !important; color: transparent !important; }
+html body .shop .kit-panel.shop-main > header > button[aria-label="Close"]:not(#_a)::before, html body .shop .kit-panel.shop-main > header > button[aria-label="Close"]:not(#_a)::after { content: none !important; }
+html body #trapset .kit-panel button:not([aria-label="Close"]):not(#_a):not(#_b):not(#_c) { padding: 0 6px 2px !important; border: solid transparent !important; border-width: 0 20px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/btn_grey.webp) 0 86 fill / 0 20px stretch !important; background: none !important; box-shadow: none !important; font-family: 'Alegreya SC', serif !important; font-weight: 700 !important; color: #c8c0b0 !important; }
+html body #trapset .kit-panel button:is(.ts-set, [data-ts="set"], .primary):not(#_a):not(#_b):not(#_c):not(#_d) { border-image-source: url(../assets/ui/kit/btn_red.webp) !important; color: #f2e6d6 !important; }
+/* ---- (9.20.0) the sub page (the yard's room): a full room in the kit's frame, the close cross inside its top right
+   (it hung at the screen's corner, outside the frame), the specification in the kit's well, the plain steel button, the
+   cash in the money box. The page had been 560 high and its picture column ran off its foot ---- */
+html.touch body #workshop.refit-full .shop-main:not(#ts_a):not(.ts-main):not(#_b) { width: min(1240px, 97vw) !important; height: calc(100vh - 16px) !important; margin-top: 8px; padding: 30px 48px 30px !important; }
+html body #workshop.refit-full .refit-x:not(#_a):not(#_b):not(#_c):not(#_d) { position: fixed !important; top: 34px !important; right: calc((100vw - min(1240px, 97vw)) / 2 + 40px) !important; border-radius: 0 !important; }
+html body #workshop.refit-full .shop-main > header:not(#_a) { padding-right: 72px !important; }
+html body #workshop :is(.yd-sheet, .yd-refit):not(#_a):not(#_b):not(#_c) { border: solid transparent !important; border-width: 16px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/well.webp) 30 fill / 16px stretch !important; background: none !important; box-shadow: none !important; outline: 0 !important; }
+html body #workshop .shop-main .shop-cash:not(#_a):not(#_b) { flex-direction: row; align-items: center; gap: 8px; }
+html body #workshop .shop-main .shop-cash > span:not(#_a):not(#_b) { display: none; }
+html body #workshop .shop-main .shop-cash > b.counter:not(#_a):not(#_b):not(#_c) { height: 44px; display: inline-flex; align-items: center; padding: 0 8px 2px !important; border: solid transparent !important; border-width: 0 26px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/money.webp) 0 86 fill / 0 26px stretch !important; background: none !important; box-shadow: none !important; }
+html body #workshop .yd-plaque:not(#_a):not(#_b):not(#_c):not(#_d) { border: solid transparent !important; border-width: 0 30px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/btn_grey.webp) 0 86 fill / 0 30px stretch !important; background: none !important; box-shadow: none !important; color: #e8e0cc !important; }
+html body #workshop .yd-plaque:not(#_a):active { border-image-source: url(../assets/ui/kit/btn_grey_down.webp) !important; }
+/* (9.20.0) the refits and the list of subs: each refit in a well, its price the red "press me" button (a pale tag stood
+   out of the page), a refit fitted stays plain; the chosen sub shows itself a little brighter, never a ring round it
+   (philosophy 6); the back button plain steel */
+html body #workshop .yd-refit:not(#_a):not(#_b):not(#_c):not(#_d) { border-width: 14px !important; border-image-width: 14px !important; }
+html body #workshop :is(.pay-tag, button.yd-price):not(#_a):not(#_b):not(#_c):not(#_d) { min-height: 40px; padding: 0 6px 2px !important; border: solid transparent !important; border-width: 0 30px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/btn_red.webp) 0 86 fill / 0 30px stretch !important; background: none !important; box-shadow: none !important; color: #f1e6d4 !important; text-shadow: 0 1px 1px rgba(0,0,0,0.7) !important; }
+html body #workshop :is(.pay-tag, button.yd-price):not(#_a):active { border-image-source: url(../assets/ui/kit/btn_red_down.webp) !important; }
+html body #workshop :is(.pay-tag, button.yd-price):disabled:not(#_a):not(#_b):not(#_c):not(#_d) { border-image-source: url(../assets/ui/kit/btn_grey.webp) !important; color: #8f877a !important; }
+html body #workshop .yd-tab:not(#_a):not(#_b):not(#_c):not(#_d) { min-height: 40px; border: solid transparent !important; border-width: 0 30px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/btn_grey.webp) 0 86 fill / 0 30px stretch !important; background: none !important; box-shadow: none !important; color: #e8e0cc !important; }
+html body #workshop .yd-allwrap .yd-card .yd-photo:not(#_a):not(#_b) { box-shadow: 0 6px 14px rgba(0,0,0,0.5) !important; filter: brightness(0.82); }
+html body #workshop .yd-allwrap .yd-card.cur .yd-photo:not(#_a):not(#_b) { box-shadow: 0 6px 14px rgba(0,0,0,0.5) !important; filter: brightness(1.08); }
+/* (9.20.0) the aquarium: its light switches are the kit's tabs (the one on is the red tab), the room's price the red
+   "press me" button, the catch's buttons plain steel */
+html body .gl-lights button:not(#_a):not(#_b):not(#_c):not(#_d) { min-height: 34px; padding: 0 4px 2px !important; border: solid transparent !important; border-width: 0 17px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/tab_grey.webp) 0 74 fill / 0 17px stretch !important; background: none !important; box-shadow: none !important; color: #d8cfbb !important; }
+html body .gl-lights button.on:not(#_a):not(#_b):not(#_c):not(#_d) { border-image-source: url(../assets/ui/kit/tab_red.webp) !important; color: #f1e6d4 !important; }
+html body .gl-room:not(#_a):not(#_b):not(#_c):not(#_d) { min-height: 42px; border: solid transparent !important; border-width: 0 30px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/btn_red.webp) 0 86 fill / 0 30px stretch !important; background: none !important; box-shadow: none !important; color: #f1e6d4 !important; }
+html body .gl-room:disabled:not(#_a):not(#_b):not(#_c):not(#_d) { border-image-source: url(../assets/ui/kit/btn_grey.webp) !important; color: #8f877a !important; }
+html body .gl-catch button:not(.gl-room):not(#_a):not(#_b):not(#_c) { border: solid transparent !important; border-width: 0 30px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/btn_grey.webp) 0 86 fill / 0 30px stretch !important; background: none !important; box-shadow: none !important; color: #e8e0cc !important; }
+/* (9.20.0) the settings gear on the title and the pause card: the kit's slot plate, its wheel bone (it was the olive
+   kit's plate, a blue square once that was retired) */
+html body .gear-btn:not(#_a):not(#_b):not(#_c) { border: solid transparent !important; border-width: 12px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/slot.webp) 26 fill / 12px stretch !important; background: none !important; box-shadow: none !important; }
+/* (9.20.0) the Sell door: "Sell all" is the red "press me" button (it was a long pale plate), a long name wraps to two
+   lines inside its tile rather than be cut short (as the shops' wells, 9.9.2) */
+html body #workshop button.primary.go:not(#_a):not(#_b):not(#_c):not(#_d) { min-height: 46px; border: solid transparent !important; border-width: 0 30px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/btn_red.webp) 0 86 fill / 0 30px stretch !important; background: none !important; box-shadow: none !important; color: #f1e6d4 !important; text-shadow: 0 1px 1px rgba(0,0,0,0.7) !important; }
+html body #workshop button.primary.go:not(#_a):active { border-image-source: url(../assets/ui/kit/btn_red_down.webp) !important; }
+html body #workshop button.primary.go:disabled:not(#_a):not(#_b):not(#_c):not(#_d) { border-image-source: url(../assets/ui/kit/btn_grey.webp) !important; color: #8f877a !important; }
+html body #workshop button.primary.go span:not(#_a):not(#_b) { color: #f1e6d4 !important; }
+html body .shop .sl-tile b:not(#_a):not(#_b):not(#_c) { flex: none; height: auto !important; max-height: none !important; white-space: normal !important; text-overflow: clip !important; overflow: visible !important; line-height: 1.02 !important; text-align: center; }
+html body .shop .sl-tile .sl-pic img:not(#_a) { max-height: 58px; }
+html body #workshop button.primary.go:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) { width: min(100%, 420px); margin-left: auto; margin-right: 0; }
