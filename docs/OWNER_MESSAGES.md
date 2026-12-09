@@ -4599,3 +4599,8 @@ Do u think u can try with the 3d cast net? Anyways how do u feel about doing all
 
 **(after the answer)**  
 We don’t need those last walls I think. Let’s make it only 8 for now. And so u mean next pass u feel confirmdent doing everything except 3?
+
+**(after the mysteries list)**  
+Good ideas, and I’d say use and work effortfully on the mysteries instead of the pyramid.
+
+So no pyramid idea now. So wats your plan everything for next version

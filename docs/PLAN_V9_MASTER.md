@@ -289,3 +289,32 @@ Sunken Sand is lit by its own fires (9.15.5), not left in the dark of its depth.
   (docs/v9_record/mural_pack: per wall a layout mock-up drawn by tools/mural/mockups.py at ChatGPT's sizes, two or three
   public-domain tomb paintings, and the prompt). When his pictures come back: cut each to its wall, write real signs into
   the empty columns, age them alike (flaking, mould spots, damp, cracks), bake into the tunnel, hall and front.
+
+## Part 12. The next pass (9 December 2026)
+Owner: "Good ideas... use and work effortfully on the mysteries instead of the pyramid"; "So no pyramid idea now"; the
+temple keeps eight paintings (the two sea walls dropped). The pass, in order, each step built, tested at both sizes,
+shown and pushed before the next:
+1. **The Cast skill's net in 3D** (docs/BACKLOG.md): a cloth net simulated once and baked as frame sequences (thrown,
+   spinning open, sinking, drawn shut round the catch, in front of and behind the fish); a clip shown before it goes in.
+2. **The kit on every screen** (part 3e): the item card first, in VFO's order; then the bag and locker, pause, confirm
+   questions and notices, the daily gift, the chest reveal, death, revive and Rebirth, the Sell door, the pearl store,
+   the aquarium, the character creator, loading and title. Layouts kept.
+3. **The HUD's small parts** (part 3f): the menu column's tiles, the plate's studs, the banknote icon, the figures.
+4. **The tank room and chamber room** (part 5.2): the catch bags and the trawl net's bag as baked solids, the chambers
+   as steel pressure vessels, the walls' welds, stencils and cable runs; the porthole's olive rim, the navy "?" and the
+   green catch net brought into line.
+5. **The mysteries**, all sixteen, high effort (references for each, modelled or painted, baked, placed): a sealed
+   hatch welded shut from outside on the reef slope; a tally in the Old One's cave, the last group unfinished; names
+   on the hoard's helmets, one the diver's own; a second sealed collar on Station 7; boot prints across the abyssal
+   plain, older ones silted, stopping short of nothing; a diving bell on its side at about 2,000 m, its window cracked
+   from inside; a rope hanging from an old float into the dark, cut; a crushed submarine like the first one, its name
+   painted out; a huge tooth in a wreck's hull; kelp tied in knots along one way through the reef; a child's tin boat on
+   the plain; a ring of small carved stones on the shelf with the door's signs; a light far down in the trench, seen
+   once; a photograph in the cabin (Margaret young, a man's face torn away); signs in the island's sand only at night;
+   a lamp still burning on the floor at 1,500 m with nobody near. Seen, never pointed at; the photograph and the tin boat
+   held up as found things, without words. No pyramid for now.
+6. **The world's smaller items** (part 7): the sea's surface with the weather (chop, rain in the story's storms), light
+   shafts through the kelp, baked distance pictures per water.
+7. **The item repaint begins** (part 6): a clip of the tier effects (unique sheen, exotic lit runes, legendary light
+   from the seams with sky-blue slivers) for the owner; then the 23 legendaries repainted by hand, hieroglyphs cut in.
+   The exotics follow in later passes.
