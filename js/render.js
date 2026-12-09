@@ -315,6 +315,8 @@ export function paintWhaleFall() {
 
   const c = mk(), o = c.getContext('2d'); o.drawImage(cA, 0, 0); o.drawImage(cB, 0, 0); o.drawImage(cC, 0, 0); return c;
 }
+// (9.24.0) the baked distance pictures per water (tools/bake_far.py)
+const FAR_IMG = typeof Image !== 'undefined' ? { shelf: Object.assign(new Image(), { src: 'assets/far/shelf.png' }), twilight: Object.assign(new Image(), { src: 'assets/far/twilight.png' }) } : {};
 function drawWhaleFall(ctx, S, Sy, ppm, F) {
   const c = whalePicture(); if (!c) return; const k = ppm / WK; // m = -1 - WML, the picture's left edge, is F.x - 17 - WML
   ctx.drawImage(c, S(F.x - 17 - WML), Sy(F.y) - WTOP * ppm, c.width * k, c.height * k);
@@ -564,7 +566,9 @@ export class Renderer {
       return false;
     };
     const waveAmp = 0.12 + g.waveBoost * 1.6;
-    const surfY = (x) => Math.sin(x * 0.21 + t * 1.25) * waveAmp * 0.6 + Math.sin(x * 0.53 - t * 1.9) * waveAmp * 0.3 + Math.sin(x * 0.07 + t * 0.6) * waveAmp * 0.5;
+    // (9.24.0, the pass's step 6) in the story's storms the sea chops up: short steep waves ride on the swell
+    const chop = Math.max(0, (g.storm || 0) - 0.15) / 0.85;
+    const surfY = (x) => Math.sin(x * 0.21 + t * 1.25) * waveAmp * 0.6 + Math.sin(x * 0.53 - t * 1.9) * waveAmp * 0.3 + Math.sin(x * 0.07 + t * 0.6) * waveAmp * 0.5 + (chop > 0 ? chop * (-Math.abs(Math.sin(x * 0.95 - t * 2.6)) * 0.22 + Math.sin(x * 2.3 + t * 3.9) * 0.05) : 0);
     g.surfY = surfY;
 
     ctx.save();
@@ -1605,26 +1609,49 @@ export class Renderer {
     if (!g.tunnel) REEF.drawNear(ctx, g, cam, S, Sy, ppm, this.W, this.H, (d) => this.veilFor(d)); /* (9.15.3) not inside the tunnel's rock */ else drawTunnelNear(ctx, g, cam, ppm, this.W, this.H); /* (9.17.1) its own dark foreground */ /* (7.30.0) tall dark shapes close to the screen */
     this.drawSnow(g, S, Sy, ppm, x0, x1, y0, y1);
     // ---- foam on the crests of storm waves ----
+    // (9.24.0) caps of foam broken over each crest's front, small uneven bubbles thinning away from it (a ruled white
+    // line along the crests was the "lines where bubbles belong" look); the streaks down the backs kept. Each cap's bubbles
+    // keep their places from frame to frame (seeded by where the crest stands), so nothing flickers
     if (g.waveBoost > 0.12 && horizon > -60 && horizon < H + 40) {
       const fa = clamp((g.waveBoost - 0.12) * 1.6, 0, 1);
-      ctx.strokeStyle = `rgba(200,210,212,${(0.5 * fa).toFixed(3)})`; ctx.lineWidth = Math.max(1, ppm * 0.07);
-      ctx.beginPath();
-      let prev = null;
-      for (let sx = -10; sx <= W + 20; sx += 8) {
-        const wx = cam.x + (sx - W / 2) / ppm, y = surfY(wx);
-        const crest = y < -waveAmp * 0.55; // only near the tops of the swell
-        if (crest) { const py = Sy(y); if (prev) ctx.lineTo(sx, py); else ctx.moveTo(sx, py); prev = 1; }
-        else prev = null;
-      }
-      ctx.stroke();
+      const step = 0.25, wx0 = Math.floor((cam.x - W / 2 / ppm - 2) / step) * step, wx1 = cam.x + W / 2 / ppm + 2;
+      let prevY = surfY(wx0 - step), y0 = surfY(wx0);
+      for (let wx = wx0; wx <= wx1; wx += step) { const y1 = surfY(wx + step);
+        if (y0 <= prevY && y0 <= y1 && y0 < -waveAmp * 0.45) { // a crest
+          const key = Math.round(wx * 4), n = 11 + (key % 6);
+          for (let k = 0; k < n; k++) { const h1 = Math.sin(key * 12.9898 + k * 78.233) * 43758.5453, r1 = h1 - Math.floor(h1), h2 = Math.sin(key * 39.346 + k * 11.135) * 24634.634, r2 = h2 - Math.floor(h2);
+            const fx = wx + (r1 - 0.35) * 1.1, fy = surfY(fx) + r2 * r2 * 0.18, rr = ppm * (0.02 + 0.045 * (1 - r2) * (0.4 + r1));
+            ctx.fillStyle = `rgba(222,228,226,${(fa * (0.3 + 0.4 * (1 - r2))).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(S(fx), Sy(fy), rr * 1.6, rr, 0, 0, TAU); ctx.fill(); } }
+        prevY = y0; y0 = y1; }
       // streaks of foam trailing down the backs of the waves
-      ctx.fillStyle = `rgba(190,200,204,${(0.25 * fa).toFixed(3)})`;
+      ctx.fillStyle = `rgba(190,200,204,${(0.22 * fa).toFixed(3)})`;
       for (let k = 0; k < 60; k++) {
         const wx = Math.floor(cam.x / 3) * 3 + (k - 30) * 3 + Math.sin(k * 7.1) * 1.2;
         const y = surfY(wx);
         if (y > -waveAmp * 0.2) continue;
-        ctx.fillRect(S(wx), Sy(y) + ppm * (0.15 + Math.abs(Math.sin(k * 3.3)) * 0.6), ppm * (0.6 + Math.abs(Math.sin(k)) * 1.2), Math.max(1, ppm * 0.05));
+        const L = ppm * (0.6 + Math.abs(Math.sin(k)) * 1.2), X = S(wx), Y = Sy(y) + ppm * (0.15 + Math.abs(Math.sin(k * 3.3)) * 0.6), hh = Math.max(1, ppm * 0.045);
+        ctx.beginPath(); ctx.moveTo(X, Y); ctx.quadraticCurveTo(X + L * 0.5, Y - hh, X + L, Y + hh * 0.3); ctx.quadraticCurveTo(X + L * 0.5, Y + hh, X, Y); ctx.fill(); // a tapered streak, not a bar
       }
+    }
+    // ---- (9.24.0) in a storm the sea takes the sky's grey: a wash over the upper water, thinning out by 30 m ----
+    if ((g.storm || 0) > 0.05 && horizon < H) { const sa = clamp(((g.storm || 0) - 0.05) / 0.8, 0, 1), y0 = Math.max(0, horizon), y1 = Math.min(H, horizon + 30 * ppm);
+      if (y1 > y0 - 2 * ppm) { const gw = ctx.createLinearGradient(0, horizon - 1.5 * ppm, 0, horizon + 30 * ppm); gw.addColorStop(0, `rgba(58,66,70,${(0.42 * sa).toFixed(3)})`); gw.addColorStop(1, 'rgba(58,66,70,0)'); ctx.fillStyle = gw;
+        ctx.beginPath(); ctx.moveTo(-10, Sy(surfY(cam.x + (-10 - W / 2) / ppm))); for (let sx = -10; sx <= W + 10; sx += 6) ctx.lineTo(sx, Sy(surfY(cam.x + (sx - W / 2) / ppm))); ctx.lineTo(W + 10, y1); ctx.lineTo(-10, y1); ctx.closePath(); ctx.fill(); } } /* following the surface, so the crests take it too */
+    // ---- (9.24.0) rain in the story's storms: thin slanted streaks falling to the sea, a dimple where each lands, and
+    // under the surface the rings it makes, seen from below. Each drop's place is fixed by its index and the time ----
+    if ((g.storm || 0) > 0.45 && horizon > -40 && horizon < H + 60) {
+      const ra = clamp(((g.storm || 0) - 0.45) / 0.4, 0, 1), N = 90, wind = 0.18, fall = H * 0.9;
+      ctx.save(); ctx.lineCap = 'round';
+      if (horizon > 0) { ctx.strokeStyle = `rgba(196,204,212,${(0.28 * ra).toFixed(3)})`; ctx.lineWidth = Math.max(0.8, ppm * 0.018); ctx.beginPath();
+        for (let k = 0; k < N; k++) { const h = Math.sin(k * 91.7) * 43758.5453, r = h - Math.floor(h), sp = 1.6 + r * 0.6, q = ((t * sp + r * 7.3) % 1), x = ((k * 97.13 + t * 40 * wind) % (W + 80)) - 40, y = -20 + q * fall, L = ppm * (0.5 + r * 0.4);
+          const yb = Math.min(y, horizon + surfY(cam.x + (x - W / 2) / ppm) * ppm - 2); if (yb < y - L) continue; ctx.moveTo(x, yb - L); ctx.lineTo(x + L * wind, Math.min(y, yb)); }
+        ctx.stroke(); }
+      // where drops land: a dimple of short arcs on the waterline, opening and fading
+      ctx.strokeStyle = `rgba(200,210,214,${(0.35 * ra).toFixed(3)})`; ctx.lineWidth = Math.max(0.7, ppm * 0.014);
+      for (let k = 0; k < 34; k++) { const h = Math.sin(k * 57.3) * 24634.634, r = h - Math.floor(h), q = (t * 1.3 + r * 5) % 1, wx = cam.x + ((k * 0.613 + r) % 1 - 0.5) * W / ppm, sy = Sy(surfY(wx)), rad = ppm * (0.05 + 0.25 * q), a = (1 - q) * ra;
+        if (g.world.floorAt(wx) < surfY(wx) + 0.15) continue; ctx.globalAlpha = a; ctx.beginPath(); ctx.ellipse(S(wx), sy - ppm * 0.02, rad, rad * 0.25, 0, Math.PI, TAU); ctx.stroke();
+        if (cam.y < 6) { ctx.globalAlpha = a * 0.6; ctx.beginPath(); ctx.ellipse(S(wx), sy + ppm * 0.08, rad * 0.9, rad * 0.22, 0, 0, Math.PI); ctx.stroke(); } } // and under it, the ring from below
+      ctx.restore();
     }
     // ---- surface underside shimmer ----
     if (horizon > -20 && horizon < H + 20) {
@@ -2930,6 +2957,7 @@ export class Renderer {
   }
 
   drawFar(g, S, Sy, dayEff) {
+    // (9.24.0) FAR_IMG: the baked distance pictures, see below
     const ctx = this.ctx, cam = this.cam, ppm = cam.ppm, W = this.W, H = this.H;
     // (9.3.1, owner: "very blocky and cartoon-like... a flat color... abruptly changes from turquoise to teal to blue") the
     // far seabed is haze now, not a shape: each layer much fainter and with no edge, its outline filled eight times, each a
@@ -2952,6 +2980,23 @@ export class Renderer {
       const step = 15 * ppm * par / HZ;
       for (let h = 0; h < HZ; h++) { const dy = (h + 0.5) * step; ctx.beginPath(); ctx.moveTo(-10, H + 10); for (let i = 0; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1] + dy); ctx.lineTo(W + 20, H + 10); ctx.closePath(); ctx.fill(); }
     }
+    // (9.24.0, the pass's step 6) the baked distance pictures per water (tools/bake_far.py): far silhouettes in the haze, a
+    // shade off the water's colour, laid along the far floor line between the two haze layers: the shelf's coral heads,
+    // fans and outcrops from about 40 m, the twilight slope's broken pinnacles and sea whips from about 200 m; gone where
+    // the far is dark. Tinted once per shade and drawn in upright slices that follow the far floor
+    { const d = cam.y, sm = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+      const wS = sm(25, 60, d) * (1 - sm(200, 280, d)), wT = sm(180, 260, d) * (1 - sm(560, 760, d));
+      for (const [nm, wgt] of [['shelf', wS], ['twilight', wT]]) { if (wgt < 0.02) continue; const im = FAR_IMG[nm]; if (!im || !im.complete || !im.naturalWidth) continue;
+        const base = sampleTable(WATER_ALBEDO, d + 140), col = base.map((v) => v * 0.5), key = nm + col.map((v) => Math.round(v / 4)).join(',');
+        let tc = this.farTint && this.farTint[nm]; if (!tc || tc.key !== key) { const c = (tc && tc.c) || document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = rgbStr(col); x.fillRect(0, 0, c.width, c.height); (this.farTint || (this.farTint = {}))[nm] = tc = { c, key }; }
+        const par = 0.47, k = ppm * par, mPerPx = 0.06, sc = k * mPerPx, sh = tc.c.height * sc, slice = 24;
+        const FL = this.farLayer || (this.farLayer = document.createElement('canvas')), CW = ctx.canvas.width, CH = ctx.canvas.height; if (FL.width !== CW || FL.height !== CH) { FL.width = CW; FL.height = CH; }
+        const fctx = FL.getContext('2d'), tr = ctx.getTransform(); fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, CW, CH); fctx.setTransform(tr); /* the same pixels and transform as the scene */
+        { const ctx = fctx; /* the slices go down opaque on their own layer (overlapping, no seams), the layer once at the haze's strength */
+        for (let sx = -slice; sx < W + slice; sx += slice) { const fx = cam.x + (sx + slice / 2 - W / 2) / k, fd = g.world.floorAt(clamp(Math.min(fx, AREA2.edge), SEA_X0 + 60, WORLD_W)) - 45, sy = H / 2 + (fd - cam.y) * ppm * par;
+          if (sy - sh > H || sy < Sy(0)) continue; const u = ((((cam.x + (sx - W / 2) / k) / mPerPx) % tc.c.width) + tc.c.width) % tc.c.width, uw = slice / sc;
+          if (u + uw <= tc.c.width) ctx.drawImage(tc.c, u, 0, uw, tc.c.height, sx, sy - sh, slice + 1, sh); else { const a1 = tc.c.width - u; ctx.drawImage(tc.c, u, 0, a1, tc.c.height, sx, sy - sh, a1 * sc + 1, sh); ctx.drawImage(tc.c, 0, 0, uw - a1, tc.c.height, sx + a1 * sc, sy - sh, (uw - a1) * sc + 1, sh); } } }
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = (typeof window !== 'undefined' && window.__farDbg ? 1 : 0.42) * wgt; ctx.drawImage(FL, 0, 0); ctx.restore(); } }
   }
 
   // ---------- water between the eye and everything in it ----------
@@ -4863,7 +4908,18 @@ export class Renderer {
     return c;
   }
 
-  drawRays(ctx, S, Sy, ppm, cam, t, rayStrength) {
+  drawRays(ctx, S, Sy, ppm, cam, t, rayStrength, g) {
+    // (9.24.0, the pass's step 6) light through the kelp canopy: where the stalks reach the surface their fronds cover the
+    // water round each one; in the gaps between them the sun comes down in narrow shafts, brighter and longer than the
+    // open water's, each wavering as the canopy moves. Worked out from the stalks in view, so the shafts are where the
+    // gaps really are
+    if (g && g.world && g.world.kelp && cam.y < 60) { const top = Sy(0), cover = [];
+      for (const k of g.world.kelp) { if (k.harvested || k.x < cam.x - cam.w / 2 - 6 || k.x > cam.x + cam.w / 2 + 6 || k.base - k.h > 12) continue; cover.push(k.x + Math.sin(t * 0.55 + k.phase + k.h * 0.12) * k.h * 0.07 + k.lean * k.h); }
+      if (cover.length > 1) { cover.sort((a, b) => a - b);
+        for (let i = 0; i < cover.length - 1; i++) { const gap = cover[i + 1] - cover[i] - 2.2; if (gap < 0.35) continue;
+          const mid = (cover[i] + cover[i + 1]) / 2, hsh = Math.abs(Math.sin(Math.round(cover[i] * 3) * 12.9898)) % 1, len = ppm * (22 + 14 * hsh), w = ppm * Math.min(1.6, gap * 0.45), a = rayStrength * (0.15 + 0.07 * Math.sin(t * 0.7 + i * 1.9)) * (0.6 + 0.4 * hsh);
+          const sx = S(mid), gg = ctx.createLinearGradient(0, top, 0, top + len); gg.addColorStop(0, `rgba(232,240,214,${a.toFixed(3)})`); gg.addColorStop(0.4, `rgba(226,238,216,${(a * 0.45).toFixed(3)})`); gg.addColorStop(1, 'rgba(226,238,216,0)');
+          ctx.fillStyle = gg; ctx.beginPath(); ctx.moveTo(sx - w * 0.5, top); ctx.lineTo(sx + w * 0.5, top); ctx.lineTo(sx + w * 1.1 + len * 0.16, top + len); ctx.lineTo(sx - w * 0.2 + len * 0.16, top + len); ctx.closePath(); ctx.fill(); } } }
     // Each ray belongs to a fixed 9 m cell of the surface; its sway, width and brightness come
     // from that cell's index, so rays slide smoothly past instead of snapping when the camera moves.
     // Cells start well left of the screen because the rays slant to the right as they go down.
@@ -4988,7 +5044,7 @@ export class Renderer {
         if (RC.width !== rw || RC.height !== rh) { RC.width = rw; RC.height = rh; }
         const rctx = RC.getContext('2d');
         rctx.setTransform(1, 0, 0, 1, 0, 0); rctx.globalCompositeOperation = 'source-over'; rctx.clearRect(0, 0, rw, rh); rctx.setTransform(0.25, 0, 0, 0.25, 0, 0); rctx.globalCompositeOperation = 'lighter';
-        this.drawRays(rctx, S, Sy, ppm, cam, t, rayStrength);
+        this.drawRays(rctx, S, Sy, ppm, cam, t, rayStrength, g);
         this.rayCam = { x: cam.x, y: cam.y, ppm };
       }
       const ox = (this.rayCam.x - cam.x) * ppm, oy = (this.rayCam.y - cam.y) * ppm;

@@ -316,6 +316,15 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   **Its skies are baked** (9.4.1; tools/bake_skies.py, assets/sky/deck_overcast.png, deck_storm.png): a grey overcast
   ceiling with lit tops replaces the fair clouds as the weather turns, then a low, dark storm deck; the sky's
   colour greys with them and the day dims (dayEff x (1 - 0.38 storm)), so the sea agrees with the sky.
+- **The sea in a storm, the kelp's light, the far shapes** (9.24.0, the pass's step 6; render.js): in the story's storms
+  the surface chops (short steep waves on the swell, by g.storm), caps of small uneven foam bubbles break over each
+  crest's front (a ruled white line along the crests is gone), rain falls in thin slanted streaks with dimples where
+  drops land and rings seen from below, and the upper water takes the sky's grey (a wash following the surface, gone
+  by 30 m). Under kelp that tops out within 12 m, narrow brighter shafts come down in the gaps between the stands
+  (drawRays, from the stalks in view). The far seabed's haze carries baked distance pictures (tools/bake_far.py,
+  assets/far): the shelf's coral heads, fans and outcrops from about 40 m, the twilight slope's broken pinnacles and
+  sea whips from about 200 m, gone where the far is dark; soft-edged, a shade darker than the water, laid along the
+  far floor line on their own layer (`window.__farDbg` shows them at full strength for tests).
 - **Marine snow** (render.js drawSnow): dust, tiny flakes and rare living drifters, each moving its own way, by depth
   (none above 120 m, densest 300-1,000 m); parted by the diver and the sub (7.17.9).
 

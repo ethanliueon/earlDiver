@@ -2576,3 +2576,21 @@ each quest", "critique and analyze your own image, fix it and reiterate".
     the sprite as the first row solid across 1.4 m, because a single column found a mast.
 - The tin boat can be found from the sub too (the plain is sub country). The cabin's boat photo and fish chart lost
   their fixed slants (9.7.0's rule).
+
+
+## 9.24.0 — the world's smaller items (the pass, step 6)
+- **The storm sea:** surfY gains short steep chop scaled by g.storm.
+  - The foam was a white line stroked along the crests (the rejected "lines where bubbles belong"). It is now caps of
+    small uneven bubbles over each crest's front, seeded by the crest's place so they hold still, plus tapered streaks
+    down the backs.
+  - Rain: streaks above the waterline, dimples where drops land, rings seen from below near the surface.
+  - The water stayed bright turquoise under a black sky, so a grey wash follows the surface into the upper water. The
+    first wash started at a flat line and left the crests bright.
+- **Light through the kelp canopy:** drawRays gains shafts between the stands of kelp whose tops are within 12 m (the
+  stalks at the home reef top out 10-20 m down, so "at the surface" found none). They are narrow, brighter and longer
+  than the open water's; the first strength was too faint.
+- **Baked distance pictures:** tools/bake_far.py bakes two tileable strips, the shelf and the twilight slope, drawn in
+  the far haze layer and crossfaded by depth. There are none deeper: the far there is dark.
+  - The first scale, 0.15 m a pixel, made shapes tens of metres wide; it is now 0.06.
+  - The first draw, in overlapping slices at partial transparency, showed seams; the slices now go opaque onto their
+    own layer, which is composited once.
