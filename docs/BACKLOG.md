@@ -31,3 +31,15 @@ Things the owner has decided in conversation and asked to be kept for later. Not
 - Why not a plain "catch a legendary every day": legendaries are 0.05 % of what is met, about one animal in 2,000, so
   most days it could not be done. A bounty raises the odds in its own area instead.
 
+
+## The Cast skill's net in 3D (owner, 9 December 2026: "I was thinking more of like a 3D effect, because this is now a 2.5D game... put that into writing for later. So Fable can look at that")
+- Now: render.js (g.castNet, about line 1957) draws the thrown net as a flat 2D disc of mesh laid over the screen,
+  flying on a shallow arc, opening to its radius (Cast 1.1 m, Cast+ 1.5 m, Dragnet 2.2 m; abilities.js `cast`) and
+  closing on whatever is in its mouth. It reads as a sticker over the water.
+- Wanted: a real cast net, seen in the game's 2.5D. A cone of knotted mesh with a lead-weighted rim, thrown so it spins
+  and blooms open in perspective (the near rim larger, the far rim behind the fish), sinks with its weights leading,
+  then is drawn shut by its purse line round the catch, the fish seen through the mesh and struggling in it; the
+  Dragnet wider, with floats, closing round a whole group.
+- How (the "made in advance" rule): simulate the net once as cloth (a verlet mesh with weighted rim nodes) and bake
+  the throw, the bloom, the sink and the purse as posed frame sequences (as assets/seq), drawn in front of and behind
+  the caught animals by depth; the only live parts are where it lands and what it holds.
