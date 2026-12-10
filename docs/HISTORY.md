@@ -2732,3 +2732,16 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   and runs down to a bracket bolted to the neck ring, its shadow on the glass; the long highlight floating in the glass
   is now soft light at its rim. The knight's comb was an arc beside the outline with a gap; it is now the shell's own
   raised ridge.
+
+## 9.28.1 — Dave's Haul: nothing hanging on nothing
+- Part of the same survey (the owner's "every asset"): the built places were looked at in place (the Haul, Station 7's
+  tower, the Margaret, the sub). The Haul had the obvious faults; docs/v9_record/haul_before_after_9.28.png.
+  - The airlock trunk was a flat rectangle with a grey bar for its collar; it is now a short cylinder grown out of the
+    hull's end with its weld, a bolted flange seen edge on, the hatch and its wheel.
+  - The string of bulbs along the belly had no string: the wire is now hooked to the hull and sags between the hooks,
+    each bulb in its socket under it.
+  - The glass floats hung in the water on nothing: each hangs by its cord from the net's top line, in an old net bag.
+  - The lamp over the hatch floated above the trunk: it sits on a bracket, under a hood.
+  - The rust ran in bars of one width; it runs in streaks from seams and rivets that taper, each its own length.
+  - The hull's inked edge is now the hull darkening inside its edge; the small "DAVE" board used a monospace font, now
+    the game's one font.
