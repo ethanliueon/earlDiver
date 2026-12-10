@@ -955,15 +955,25 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - Painted from the owner's photograph of a wooden band gun: dull teak, black grip and guard, three rubbers with pale
   wishbones, one barb. One painter for the item's picture, the button's face and the gun in his hand (true size, 0.96 m).
 
-### The legendaries' finish (9.25.0, the pass's step 7; js/tier_fx.js; PLAN_V9_MASTER part 6)
+### The legendaries' finish (9.25.0-9.26.0; js/tier_fx.js; PLAN_V9_MASTER part 6)
 - **Every legendary picture has hieroglyphs cut into it** where a maker would cut them (a net's grip, a fin's foot
   pocket, a tank's body between its straps, a bag's flap, a suit's chest plate, a camera's housing, a helmet's dome),
-  placed by hand per item from its own picture (tier_fx.js LEG_MARKS: 23 items, the 20 legendary pieces of gear and the
-  three legendary helmets), chosen for what they mean for the thing. Each is a groove (filled and stroked, since the
-  font draws its signs as line art), its upper-left wall in shade and its lower-right lip lit, grime breaking it, a faint
-  sky-blue light at its floor; catalog.js pictureOf runs tierFinish on every picture as it is kept. A legendary's sparks
-  are sky blue (gear_art.js sparks, suit_art.js; they were the item's own glow, gold or red) and a legendary net has no
-  halo round it (the light comes from within). The exotics follow in later passes.
+  placed by hand per item from its own picture (tier_fx.js LEG_MARKS: the 20 legendary pieces of gear and the three
+  legendary helmets), chosen for what they mean for the thing. **Faint** (9.26.0, owner: "make heiroglyphs fainter, a
+  faint blue glow"): the item's own surface sunk a shade, a hair-light lip, a faint sky-blue light at the groove's floor
+  with a soft spill; never black or white paint (9.25.0's black grooves read as stamps). catalog.js pictureOf runs
+  tierFinish on every picture as it is kept.
+- **The aura** (9.26.0, owner: "and aura around the item itself"; tier_fx.js auraOf, innerEdge): the item's own
+  silhouette blurred wide and close in sky blue, uneven round it and a little stronger at its signs, and a faint light
+  seeping in at its own edges; never a ring or a halo shape. A legendary is painted alone on a clear canvas and its
+  sweep held back, so the aura lies between them. Its sparks are four small faint sky-blue slivers on its own edges
+  (tier_fx.js edgeSparks); the painters' own scattered sparks are gone (they floated in the empty picture like stars).
+- **The item pass** (9.26.0, owner: "an effortfull pass of every item... disconnection... geometrical shapes or
+  perfect horizontal or circles"): an item is one thing, its parts rooted in each other; no capsule, box, ellipse or
+  ruled line standing for a made or grown shape; outlines wander as the material does; nothing in even rows; no inked
+  outline (the edge darkens inside the shape). Shared tools in gear_art.js: `smoothPath`, `vessel`, `brassNeck`,
+  `boneTube`, and `mottle` (soft uneven blots, never round dots). The legendaries are done (docs/HISTORY.md 9.26.0
+  lists each); the six legendary nets were already real. The exotics come next, then the rest.
 - **The tier effects clip** for the owner: docs/v9_record/clip_tier_effects.mp4 (tools/tier_clip.cjs; the Black Lung at
   each tier: common and rare plain, unique an oily sheen crossing it, exotic its signs lit cornflower with light running
   up their strokes and pinpricks on its edges, legendary the signs in sky blue, light leaking from its own seams and

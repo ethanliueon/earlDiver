@@ -37,8 +37,9 @@ const ell = (c, x, y, rx, ry, rot = 0) => { c.beginPath(); c.ellipse(x, y, rx, r
 function collar(c, hx, hy, u, tone = 'brass') {
   const x = hx - 6.6 * u, base = tone === 'steel' ? ['#8a8e88', '#3a3c38', '#1c1e1c'] : ['#d8b878', '#8a6a34', '#3a2a14'];
   c.fillStyle = rg(c, x + u, hy - 3 * u, 0.5, x, hy, 8 * u, [[0, base[0]], [0.55, base[1]], [1, base[2]]]); ell(c, x, hy, 1.8 * u, 7.8 * u); c.fill();
-  c.strokeStyle = 'rgba(20,14,6,0.7)'; c.lineWidth = 0.4 * u; c.stroke();
-  for (let i = -3; i <= 3; i++) { const yy = hy + i * 2.1 * u; c.fillStyle = tone === 'steel' ? '#b0b4ac' : '#f0d898'; ell(c, x + 0.3 * u, yy, 0.42 * u, 0.42 * u); c.fill(); c.fillStyle = 'rgba(0,0,0,0.5)'; ell(c, x + 0.15 * u, yy + 0.12 * u, 0.25 * u, 0.25 * u); c.fill(); }
+  c.save(); ell(c, x, hy, 1.8 * u, 7.8 * u); c.clip(); c.strokeStyle = 'rgba(20,14,6,0.45)'; c.lineWidth = 0.5 * u; c.stroke(); c.restore(); // (9.26.0) its edge turning away, never an inked line
+  c.strokeStyle = tone === 'steel' ? 'rgba(220,224,214,0.4)' : 'rgba(255,236,180,0.45)'; c.lineWidth = 0.22 * u; c.beginPath(); c.ellipse(x, hy, 1.55 * u, 7.5 * u, 0, -0.2, 1.5); c.stroke(); // the lit lip
+  for (let i = -3; i <= 3; i++) { const yy = hy + i * 2.1 * u + Math.sin(i * 2.3) * 0.12 * u, rr = (0.38 + 0.06 * Math.sin(i * 1.7)) * u; c.fillStyle = 'rgba(0,0,0,0.4)'; ell(c, x + 0.15 * u, yy + 0.12 * u, rr * 1.1, rr * 1.1); c.fill(); c.fillStyle = tone === 'steel' ? (i % 2 ? '#a8aca4' : '#bcc0b6') : (i % 3 ? '#e6c888' : '#c8a868'); ell(c, x + 0.3 * u, yy, rr, rr); c.fill(); c.fillStyle = 'rgba(255,255,240,0.45)'; ell(c, x + 0.42 * u, yy - 0.1 * u, rr * 0.35, rr * 0.3); c.fill(); }
 }
 // a shell's form shading: the light from the front and above (+x, +y), the back of the head in shadow
 function shade(c, hx, hy, u, r, cols) { return rg(c, hx + 2.6 * u, hy + 2.4 * u, 0.5, hx, hy, r, cols); }
@@ -62,18 +63,36 @@ export function drawHelmet(c, id, hx, hy, u, o = {}) {
     if (crab) { const t = o.t || 0, up = 0.5 + 0.5 * Math.sin(t * 0.8); c.lineCap = 'round'; for (const sd of [-1, 1]) { const bx = hx - 5.2 * u + sd * 1.1 * u, by = hy - 5.6 * u; c.strokeStyle = '#7a3420'; c.lineWidth = 0.55 * u; c.beginPath(); c.moveTo(bx, by + 1.6 * u); c.lineTo(bx + sd * 0.4 * u, by - (0.6 + 1.5 * up) * u); c.stroke(); c.fillStyle = '#0a0a08'; ell(c, bx + sd * 0.45 * u, by - (1.0 + 1.5 * up) * u, 0.55 * u, 0.7 * u, sd * 0.3); c.fill(); c.fillStyle = 'rgba(236,230,210,0.7)'; c.fillRect(bx + sd * 0.45 * u - 0.12 * u, by - (1.25 + 1.5 * up) * u, 0.24 * u, 0.24 * u); } } /* the crab, riding behind the bonnet: two eyes on stalks that rise and sink (drawn first, so the copper is in front of them) */
     collar(c, hx, hy, u);
     c.fillStyle = shade(c, hx, hy, u, 9.6 * u, cols); ell(c, hx + 0.4 * u, hy, 8.4 * u, 8.0 * u); c.fill(); // the spun bonnet
-    c.strokeStyle = 'rgba(30,14,6,0.6)'; c.lineWidth = 0.4 * u; c.stroke();
-    c.strokeStyle = 'rgba(40,20,8,0.45)'; c.lineWidth = 0.3 * u; c.beginPath(); c.arc(hx + 0.4 * u, hy, 5.6 * u, -1.9, 1.9); c.stroke(); // its seam
-    for (const [px, py, ar] of [[hx + 1.2 * u, hy - 4.6 * u, 1.5], [hx + 5.4 * u, hy + 1.2 * u, 1.5]]) { c.fillStyle = '#c8a058'; ell(c, px, py, ar * u, ar * u); c.fill(); c.fillStyle = '#10181a'; ell(c, px, py, (ar - 0.45) * u, (ar - 0.45) * u); c.fill(); } // side and top ports
+    // (9.26.0, owner: no perfect circles, no inked outlines) the bonnet's form: a cool bounce in its shadow side, the
+    // collar's shade under it, its edge turning away inside it; the seam a raised band, lit above and shaded below
+    c.save(); ell(c, hx + 0.4 * u, hy, 8.4 * u, 8.0 * u); c.clip();
+    c.fillStyle = rg(c, hx - 5 * u, hy - 5 * u, 0.4, hx - 5 * u, hy - 5 * u, 6 * u, [[0, 'rgba(150,170,170,0.16)'], [1, 'rgba(150,170,170,0)']]); c.fillRect(hx - 10 * u, hy - 10 * u, 20 * u, 20 * u);
+    c.fillStyle = (() => { const g = c.createLinearGradient(hx - 8.2 * u, 0, hx - 5 * u, 0); g.addColorStop(0, 'rgba(10,6,2,0.45)'); g.addColorStop(1, 'rgba(10,6,2,0)'); return g; })(); c.fillRect(hx - 9 * u, hy - 9 * u, 5 * u, 18 * u);
+    c.strokeStyle = 'rgba(20,10,4,0.4)'; c.lineWidth = 0.6 * u; ell(c, hx + 0.4 * u, hy, 8.4 * u, 8.0 * u); c.stroke(); c.restore();
+    c.strokeStyle = 'rgba(30,14,4,0.45)'; c.lineWidth = 0.55 * u; c.beginPath(); c.arc(hx + 0.25 * u, hy, 5.6 * u, -1.9, 1.9); c.stroke(); c.strokeStyle = 'rgba(255,226,170,0.3)'; c.lineWidth = 0.2 * u; c.beginPath(); c.arc(hx + 0.55 * u, hy, 5.6 * u, -1.7, 1.2); c.stroke(); // its seam
+    for (const [px, py, ar] of [[hx + 1.2 * u, hy - 4.6 * u, 1.5], [hx + 5.4 * u, hy + 1.2 * u, 1.5]]) { // side and top ports: a cast bezel standing off the copper, its bolts, the glass sunk in it
+      c.fillStyle = 'rgba(20,10,4,0.4)'; ell(c, px - 0.3 * u, py - 0.25 * u, (ar + 0.15) * u, (ar + 0.1) * u); c.fill();
+      c.fillStyle = rg(c, px + 0.5 * u, py + 0.5 * u, 0.2, px, py, ar * u, [[0, '#ecc884'], [0.6, '#b88a46'], [1, '#6a4a1c']]); ell(c, px, py, ar * u, ar * u * 0.96); c.fill();
+      for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + 0.5 + px * 0.01; c.fillStyle = '#5a3e16'; ell(c, px + Math.cos(a) * (ar - 0.22) * u, py + Math.sin(a) * (ar - 0.22) * u, 0.16 * u, 0.16 * u); c.fill(); }
+      c.fillStyle = rg(c, px - 0.3 * u, py - 0.3 * u, 0.1, px, py, (ar - 0.45) * u, [[0, '#2a3a40'], [0.6, '#0e161a'], [1, '#04080a']]); ell(c, px, py, (ar - 0.45) * u, (ar - 0.48) * u); c.fill();
+      c.strokeStyle = 'rgba(220,236,240,0.35)'; c.lineWidth = 0.15 * u; c.beginPath(); c.arc(px, py, (ar - 0.7) * u, 3.7, 4.6); c.stroke(); }
     { const fx = hx + 1.0 * u, fy = hy + 5.0 * u; c.fillStyle = rg(c, fx + 0.5 * u, fy - 0.5 * u, 0.3, fx, fy, 3.4 * u, [[0, '#f0d090'], [1, '#6a4a1c']]); ell(c, fx, fy, 3.2 * u, 3.0 * u); c.fill(); // the faceplate's brass rim
       c.fillStyle = rg(c, fx - 0.6 * u, fy - 0.8 * u, 0.2, fx, fy, 2.4 * u, [[0, '#3a5060'], [0.5, '#0e1a20'], [1, '#04080a']]); ell(c, fx, fy, 2.3 * u, 2.2 * u); c.fill();
       c.strokeStyle = '#7a5a26'; c.lineWidth = 0.45 * u; for (const k of [-0.9, 0, 0.9]) { c.beginPath(); c.moveTo(fx - 2.1 * u, fy + k * u); c.lineTo(fx + 2.1 * u, fy + k * u); c.stroke(); } // its bars
       c.strokeStyle = 'rgba(220,236,240,0.4)'; c.lineWidth = 0.35 * u; c.beginPath(); c.arc(fx, fy, 1.6 * u, 3.6, 4.5); c.stroke(); }
-    for (let i = 0; i < 9; i++) { const a = -1.2 + i * 0.3, px = hx + 0.4 * u + Math.cos(a) * 7.4 * u, py = hy + Math.sin(a) * 7.0 * u; c.fillStyle = 'rgba(120,150,110,0.25)'; ell(c, px, py, (0.6 + (i % 3) * 0.3) * u, 0.4 * u, a); c.fill(); } // verdigris at the rim
+    { c.save(); ell(c, hx + 0.4 * u, hy, 8.4 * u, 8.0 * u); c.clip(); c.filter = `blur(${Math.max(0.5, 0.35 * u).toFixed(1)}px)`; // (9.26.0) verdigris in patches where water sat: low on the bonnet, along the seam, round the ports; never a row
+      for (const [dx, dy, rx2, ry2, al] of [[-5.6, -3.4, 1.6, 0.8, 0.3], [-6.4, 2.4, 1.2, 0.7, 0.25], [-4.8, 5.8, 1.4, 0.6, 0.22], [-1.8, -5.4, 0.7, 0.5, 0.2], [0.2, 5.2, 0.6, 0.9, 0.18], [3.2, -6.6, 0.8, 0.5, 0.2], [-7.0, -0.6, 0.8, 1.6, 0.28]]) { c.fillStyle = `rgba(110,150,118,${al})`; ell(c, hx + dx * u, hy + dy * u, rx2 * u, ry2 * u, dx * 0.2); c.fill(); }
+      c.filter = 'none'; c.restore(); }
     if (june) { for (const [dx, dy] of [[3, -3], [-1, 4.5], [4.5, -0.5]]) { c.fillStyle = 'rgba(20,10,2,0.25)'; ell(c, hx + dx * u, hy + dy * u, 1.1 * u, 0.7 * u, 0.4); c.fill(); c.strokeStyle = 'rgba(255,230,180,0.25)'; c.lineWidth = 0.25 * u; c.beginPath(); c.arc(hx + dx * u, hy + dy * u, 1 * u, 3.6, 4.6); c.stroke(); } // dents
       // her lamp on the crown: a brass body, a cracked lens, a weak warm light
-      const lx = hx + 8.8 * u, ly = hy + 0.6 * u; c.fillStyle = rg(c, lx + 0.4 * u, ly - 0.6 * u, 0.2, lx, ly, 2.4 * u, [[0, '#e8c888'], [1, '#5a3e18']]); c.beginPath(); c.roundRect(lx - 1.6 * u, ly - 2.2 * u, 3.2 * u, 4.4 * u, 0.8 * u); c.fill();
-      c.fillStyle = 'rgba(255,226,170,0.85)'; ell(c, lx + 0.2 * u, ly + 1.9 * u, 1.3 * u, 0.6 * u); c.fill(); c.strokeStyle = 'rgba(40,24,8,0.8)'; c.lineWidth = 0.2 * u; c.beginPath(); c.moveTo(lx - 0.6 * u, ly + 1.6 * u); c.lineTo(lx + 0.5 * u, ly + 2.3 * u); c.lineTo(lx + 0.9 * u, ly + 1.7 * u); c.stroke(); // the crack
+      const lx = hx + 8.8 * u, ly = hy + 0.6 * u; // (9.26.0) a turned brass lamp: a domed back, two cooling ribs, a bezel and a reflector round a cracked lens (the crack forks, it is never one stroke)
+      c.fillStyle = 'rgba(20,10,2,0.35)'; c.beginPath(); c.ellipse(lx - 1.6 * u, ly + 0.3 * u, 0.8 * u, 2.2 * u, 0, 0, TAU); c.fill();
+      const lg = c.createLinearGradient(lx - 1.7 * u, 0, lx + 1.7 * u, 0); lg.addColorStop(0, '#4a3412'); lg.addColorStop(0.35, '#a07a3a'); lg.addColorStop(0.65, '#e8c888'); lg.addColorStop(1, '#6a4a1c'); c.fillStyle = lg;
+      c.beginPath(); c.moveTo(lx - 1.5 * u, ly - 1.4 * u); c.quadraticCurveTo(lx, ly - 2.6 * u, lx + 1.5 * u, ly - 1.4 * u); c.lineTo(lx + 1.65 * u, ly + 1.7 * u); c.lineTo(lx - 1.65 * u, ly + 1.7 * u); c.closePath(); c.fill();
+      for (const yy of [-0.9, -0.2]) { c.fillStyle = 'rgba(30,18,4,0.5)'; c.fillRect(lx - 1.55 * u, ly + yy * u + 0.18 * u, 3.1 * u, 0.16 * u); c.fillStyle = 'rgba(255,236,190,0.45)'; c.fillRect(lx - 1.5 * u, ly + yy * u, 3.0 * u, 0.14 * u); }
+      c.fillStyle = (() => { const g = c.createLinearGradient(lx - 1.9 * u, 0, lx + 1.9 * u, 0); g.addColorStop(0, '#5a3e16'); g.addColorStop(0.6, '#f0d090'); g.addColorStop(1, '#6a4a1c'); return g; })(); c.beginPath(); c.ellipse(lx, ly + 1.85 * u, 1.9 * u, 0.62 * u, 0, 0, TAU); c.fill(); // the bezel
+      c.fillStyle = 'rgba(255,226,170,0.85)'; ell(c, lx + 0.1 * u, ly + 1.95 * u, 1.4 * u, 0.48 * u); c.fill();
+      c.strokeStyle = 'rgba(40,24,8,0.7)'; c.lineWidth = 0.1 * u; c.beginPath(); c.moveTo(lx - 0.9 * u, ly + 1.75 * u); c.lineTo(lx - 0.2 * u, ly + 2.0 * u); c.lineTo(lx + 0.5 * u, ly + 1.85 * u); c.moveTo(lx - 0.2 * u, ly + 2.0 * u); c.lineTo(lx + 0.1 * u, ly + 2.3 * u); c.moveTo(lx + 0.5 * u, ly + 1.85 * u); c.lineTo(lx + 1.0 * u, ly + 2.05 * u); c.stroke(); // the crack
       return { lx, ly: ly + 2 * u }; }
     if (crab) { for (let i = 0; i < 11; i++) { const a2 = -2.6 + i * 0.5, px = hx + 0.4 * u + Math.cos(a2) * (3 + (i * 37 % 40) / 10) * u, py = hy + Math.sin(a2) * (3 + (i * 53 % 38) / 10) * u; c.fillStyle = `rgba(${92 + (i % 3) * 14},${132 + (i % 4) * 8},${104},0.32)`; ell(c, px, py, (0.8 + (i % 3) * 0.5) * u, (0.5 + (i % 2) * 0.3) * u, a2); c.fill(); } c.fillStyle = '#8a3c24'; c.beginPath(); c.moveTo(hx - 6.6 * u, hy + 5.2 * u); c.quadraticCurveTo(hx - 8.4 * u, hy + 4.2 * u, hx - 8.0 * u, hy + 6.2 * u); c.quadraticCurveTo(hx - 7.4 * u, hy + 5.6 * u, hx - 6.6 * u, hy + 5.2 * u); c.fill(); } /* more verdigris, in patches; a claw's tip on the collar behind */
     lampBox(c, hx + 7.8 * u, hy + 1.8 * u, u, o.lampCol);
@@ -94,47 +113,109 @@ export function drawHelmet(c, id, hx, hy, u, o = {}) {
     c.fillStyle = 'rgba(80,40,20,0.3)'; for (let i = 0; i < 6; i++) { ell(c, hx - 3 * u + i * 1.6 * u, hy - 6 * u + (i % 2) * 1.2 * u, 0.5 * u, 1.1 * u, 0.5); c.fill(); } // rust weeping from the seams
     lampBox(c, hx + 6.6 * u, hy - 1.2 * u, u, o.lampCol);
     return { lx: hx + 6.6 * u, ly: hy - 1.2 * u }; }
-  if (id === 'h_angel') {
+  if (id === 'h_angel') { // (9.26.0, owner: the halo floated, the wing was a flat fan, the slit a ruled box, the shell a
+    // perfect circle with an inked outline) the halo is carried on two brass stays from the crown; the wing grows from a
+    // riveted mount on the shell, feathers each with a shaft and a ragged tip; the slit follows the shell round; the
+    // enamel is crazed and chipped, lit at its rim, never outlined
     collar(c, hx, hy, u);
-    // the wings first, behind the shell: swept back from the temple, layered plates like feathers, pale
-    for (let k = 0; k < 5; k++) { const len = (9 - k * 1.1) * u, root = [hx + 2.6 * u - k * 0.9 * u, hy - 4.6 * u], a = Math.PI + 0.75 - k * 0.12;
-      const tip = [root[0] + Math.cos(a) * len * -0.25 + len * 0.55, root[1] - len * 0.9];
-      c.fillStyle = `rgba(${226 - k * 14},${220 - k * 14},${204 - k * 14},0.95)`; c.beginPath(); c.moveTo(root[0], root[1]); c.quadraticCurveTo(root[0] + len * 0.6, root[1] - len * 0.35, tip[0], tip[1]); c.quadraticCurveTo(root[0] + len * 0.05, root[1] - len * 0.55, root[0] - 1.2 * u, root[1] - 0.4 * u); c.closePath(); c.fill();
-      c.strokeStyle = 'rgba(90,84,70,0.55)'; c.lineWidth = 0.25 * u; c.stroke(); }
-    c.fillStyle = shade(c, hx, hy, u, 10 * u, [[0, '#f4efe2'], [0.45, '#c8c0aa'], [1, '#5c574a']]); ell(c, hx + 0.6 * u, hy + 0.4 * u, 8.4 * u, 8.2 * u); c.fill(); // the enamel shell
-    c.strokeStyle = 'rgba(60,54,42,0.5)'; c.lineWidth = 0.35 * u; c.stroke();
-    c.fillStyle = '#0c1014'; c.beginPath(); c.moveTo(hx + 2.4 * u, hy + 8.4 * u); c.lineTo(hx + 1.9 * u, hy + 3.2 * u); c.lineTo(hx + 0.9 * u, hy + 3.2 * u); c.lineTo(hx + 1.3 * u, hy + 8.3 * u); c.closePath(); c.fill(); // the narrow visor: one slit across the face
-    c.strokeStyle = 'rgba(200,220,226,0.35)'; c.lineWidth = 0.25 * u; c.beginPath(); c.moveTo(hx + 1.85 * u, hy + 3.6 * u); c.lineTo(hx + 2.2 * u, hy + 7.6 * u); c.stroke();
-    c.strokeStyle = 'rgba(150,120,70,0.7)'; c.lineWidth = 0.35 * u; c.beginPath(); c.arc(hx + 0.6 * u, hy + 0.4 * u, 7.4 * u, -1.6, 1.0); c.stroke(); // a thin gilt line round it
-    // the halo: a worn brass ring above the crown, seen nearly edge on, set with small lights that breathe
-    const zx = hx + 11.2 * u; c.strokeStyle = '#8a6c34'; c.lineWidth = 0.6 * u; ell(c, zx, hy + 0.4 * u, 1.2 * u, 6.4 * u); c.stroke(); c.strokeStyle = 'rgba(240,220,170,0.4)'; c.lineWidth = 0.25 * u; c.beginPath(); c.ellipse(zx, hy + 0.4 * u, 1.2 * u, 6.4 * u, 0, 3.6, 5.6); c.stroke();
-    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, b = 0.55 + 0.45 * Math.sin(t * 1.3 + i * 1.7); c.fillStyle = `rgba(250,244,226,${(0.55 + 0.45 * b).toFixed(3)})`; ell(c, zx + Math.cos(a) * 1.2 * u, hy + 0.4 * u + Math.sin(a) * 6.4 * u, 0.22 * u, 0.22 * u); c.fill(); }
+    const zx = hx + 11.4 * u, zy = hy + 0.6 * u, RX = 1.25 * u, RY = 6.2 * u, tilt = -0.06;
+    const ring = (a0, a1, back) => { for (let i = 0; i < 18; i++) { const p0 = a0 + (a1 - a0) * i / 18, p1 = a0 + (a1 - a0) * (i + 1) / 18, wv = 0.62 + 0.18 * Math.sin(p0 * 5 + 1.3) + 0.1 * Math.sin(p0 * 11);
+      const lit = 0.5 + 0.5 * Math.cos(p0 - 3.9); c.strokeStyle = back ? `rgb(${70 + lit * 40 | 0},${54 + lit * 30 | 0},${26 + lit * 14 | 0})` : `rgb(${120 + lit * 110 | 0},${92 + lit * 92 | 0},${46 + lit * 60 | 0})`; c.lineWidth = wv * u; c.lineCap = 'round'; c.beginPath(); c.ellipse(zx, zy, RX, RY, tilt, p0, p1 + 0.01); c.stroke(); } };
+    ring(Math.PI, TAU, true); // the halo's far side, behind the stays
+    // the wing: behind the shell, from a mount on its back
+    const wr = [hx + 3.0 * u, hy - 5.8 * u], F = [[9.6, 0.70], [8.9, 0.56], [8.0, 0.44], [6.9, 0.33], [5.9, 0.22], [4.6, 0.12]];
+    F.forEach(([L, a], k) => { const len = L * u * 1.08, ph = 0.22 + a * 1.0, ox = wr[0] - k * 0.5 * u, oy = wr[1] + k * 0.35 * u;
+      const dx = Math.sin(ph), dy = -Math.cos(ph), nx = Math.cos(ph), ny = Math.sin(ph); // along the feather (back and up) and across it (toward its leading edge)
+      const tx = ox + dx * len, ty = oy + dy * len, wd = len * (0.2 - k * 0.012);
+      const vane = (o = 0) => { c.beginPath(); c.moveTo(ox + nx * 0.4 * u + o, oy + ny * 0.4 * u + o); c.quadraticCurveTo(ox + dx * len * 0.5 + nx * wd * 0.55 + o, oy + dy * len * 0.5 + ny * wd * 0.55 + o, tx + o, ty + o);
+        c.lineTo(tx - nx * wd * 0.12 - dx * wd * 0.15 + o, ty - ny * wd * 0.12 - dy * wd * 0.15 + o); c.lineTo(tx - nx * wd * 0.3 - dx * wd * 0.1 + o, ty - ny * wd * 0.3 - dy * wd * 0.1 + o); /* a notch worn in its tip */
+        c.quadraticCurveTo(ox + dx * len * 0.45 - nx * wd * 0.6 + o, oy + dy * len * 0.45 - ny * wd * 0.6 + o, ox - nx * 0.5 * u + o, oy - ny * 0.5 * u + o); c.closePath(); };
+      const sh = 226 - k * 12; c.fillStyle = 'rgba(0,0,0,0.22)'; vane(0.5 * u); c.fill(); // the shadow it casts on the one below
+      const g = c.createLinearGradient(ox - nx * wd, oy - ny * wd, ox + nx * wd, oy + ny * wd); g.addColorStop(0, `rgb(${sh - 54},${sh - 56},${sh - 62})`); g.addColorStop(0.55, `rgb(${sh},${sh - 4},${sh - 18})`); g.addColorStop(1, `rgb(${sh - 16},${sh - 20},${sh - 30})`); c.fillStyle = g; vane(); c.fill();
+      c.save(); vane(); c.clip(); c.strokeStyle = 'rgba(80,72,58,0.25)'; c.lineWidth = 0.1 * u; for (let j = 1; j < 9; j++) { const uu = j / 9, bx = ox + dx * len * uu, by = oy + dy * len * uu; c.beginPath(); c.moveTo(bx, by); c.lineTo(bx - nx * wd * 0.7 + dx * wd * 0.5, by - ny * wd * 0.7 + dy * wd * 0.5); c.moveTo(bx, by); c.lineTo(bx + nx * wd * 0.5 + dx * wd * 0.4, by + ny * wd * 0.5 + dy * wd * 0.4); c.stroke(); } c.restore(); // its barbs, slanting out to the tip
+      c.strokeStyle = 'rgba(250,246,232,0.6)'; c.lineWidth = 0.16 * u; c.beginPath(); c.moveTo(ox, oy); c.quadraticCurveTo(ox + dx * len * 0.5 + nx * wd * 0.1, oy + dy * len * 0.5 + ny * wd * 0.1, tx - dx * wd * 0.2, ty - dy * wd * 0.2); c.stroke(); }); // its shaft
+    { c.fillStyle = rg(c, wr[0] + 0.6 * u, wr[1] + 0.4 * u, 0.3, wr[0], wr[1], 2.4 * u, [[0, '#e6c886'], [0.6, '#9a7638'], [1, '#4a3416']]); c.beginPath(); c.moveTo(wr[0] - 2.2 * u, wr[1] - 0.6 * u); c.quadraticCurveTo(wr[0], wr[1] - 2.0 * u, wr[0] + 2.0 * u, wr[1] - 0.2 * u); c.quadraticCurveTo(wr[0] + 1.2 * u, wr[1] + 1.8 * u, wr[0] - 0.6 * u, wr[1] + 1.6 * u); c.closePath(); c.fill(); // the wing's mount, a brass shoe on the shell
+      for (const [dx, dy] of [[-1.2, 0.2], [0.9, -0.6], [0.3, 0.9]]) { c.fillStyle = '#f0d898'; ell(c, wr[0] + dx * u, wr[1] + dy * u, 0.26 * u, 0.26 * u); c.fill(); c.fillStyle = 'rgba(0,0,0,0.45)'; ell(c, wr[0] + dx * u - 0.08 * u, wr[1] + dy * u + 0.1 * u, 0.16 * u, 0.16 * u); c.fill(); } }
+    // the shell: a little fuller at the crown than a ball, enamel over brass
+    const sh = new Path2D(); { const pts = []; for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, r = 8.3 + 0.35 * Math.cos(a) + 0.12 * Math.sin(a * 3 + 0.4); pts.push([hx + 0.6 * u + Math.cos(a) * r * u, hy + 0.4 * u + Math.sin(a) * (r - 0.15) * u]); }
+      sh.moveTo(pts[0][0], pts[0][1]); for (let i = 0; i < 24; i++) { const p0 = pts[(i + 23) % 24], p1 = pts[i], p2 = pts[(i + 1) % 24], p3 = pts[(i + 2) % 24]; sh.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]); } sh.closePath(); }
+    c.fillStyle = shade(c, hx, hy, u, 10 * u, [[0, '#f6f1e4'], [0.42, '#cfc7b0'], [0.85, '#6e685a'], [1, '#4a463c']]); c.fill(sh);
+    c.save(); c.clip(sh);
+    c.fillStyle = rg(c, hx - 6 * u, hy - 4 * u, 0.5, hx - 6 * u, hy - 4 * u, 6 * u, [[0, 'rgba(180,200,210,0.22)'], [1, 'rgba(180,200,210,0)']]); c.fillRect(hx - 12 * u, hy - 12 * u, 24 * u, 24 * u); // cool light bounced into its shadow side
+    c.fillStyle = (() => { const g = c.createLinearGradient(hx - 8.4 * u, 0, hx - 4.6 * u, 0); g.addColorStop(0, 'rgba(20,16,10,0.4)'); g.addColorStop(1, 'rgba(20,16,10,0)'); return g; })(); c.fillRect(hx - 9 * u, hy - 9 * u, 5 * u, 18 * u); // the shade the collar makes under it, soft
+    c.strokeStyle = 'rgba(90,80,62,0.22)'; c.lineWidth = 0.1 * u; for (const [x0, y0, x1, y1] of [[4.6, -5.2, 2.2, -3.0], [2.2, -3.0, 2.8, -0.6], [2.2, -3.0, -0.4, -2.2], [-3.2, 4.4, -1.0, 6.2], [-1.0, 6.2, 0.2, 5.2], [5.2, 3.0, 6.6, 1.2]]) { c.beginPath(); c.moveTo(hx + x0 * u, hy + y0 * u); c.lineTo(hx + x1 * u, hy + y1 * u); c.stroke(); } // the enamel crazed
+    for (const [dx, dy, rr] of [[-5.6, -5.0, 0.7], [7.4, -3.2, 0.45], [-6.4, 5.4, 0.55]]) { c.fillStyle = '#7a5a2a'; c.beginPath(); c.ellipse(hx + dx * u, hy + dy * u, rr * u, rr * 0.7 * u, dx * 0.3, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,240,200,0.35)'; c.beginPath(); c.ellipse(hx + dx * u + 0.12 * u, hy + dy * u - 0.1 * u, rr * 0.5 * u, rr * 0.3 * u, 0, 0, TAU); c.fill(); } // chips to the brass
+    c.restore();
+    c.strokeStyle = 'rgba(30,26,20,0.35)'; c.lineWidth = 0.3 * u; c.save(); c.clip(sh); c.stroke(sh); c.restore(); // its edge turning away, inside it
+    { c.strokeStyle = 'rgba(160,126,70,0.75)'; c.lineWidth = 0.3 * u; for (const [a0, a1] of [[-1.62, -1.1], [-1.0, -0.2], [-0.05, 0.55], [0.66, 1.02]]) { c.beginPath(); c.arc(hx + 0.6 * u, hy + 0.4 * u, 7.35 * u, a0, a1); c.stroke(); } } // the gilt line, worn through in places
+    // the slit: a narrow band across the face, bent round the shell, tapering at its ends; its lower lip catches light
+    { const y0 = hy + 3.0 * u, y1 = hy + 8.5 * u, xm = hx + 1.55 * u, bow = 0.55 * u, slit = (dx) => { c.beginPath(); c.moveTo(xm + 0.1 * u + dx, y0); c.quadraticCurveTo(xm + 0.55 * u + bow + dx, (y0 + y1) / 2, xm + 0.9 * u + dx, y1); c.quadraticCurveTo(xm + 0.0 * u + bow + dx, (y0 + y1) / 2 + 0.2 * u, xm - 0.3 * u + dx, y0 + 0.4 * u); c.closePath(); };
+      c.fillStyle = 'rgba(40,34,26,0.35)'; slit(0.35 * u); c.fill(); c.fillStyle = '#0a0d10'; slit(0); c.fill();
+      c.strokeStyle = 'rgba(250,244,228,0.6)'; c.lineWidth = 0.18 * u; c.beginPath(); c.moveTo(xm - 0.35 * u, y0 + 0.7 * u); c.quadraticCurveTo(xm - 0.05 * u + bow, (y0 + y1) / 2 + 0.3 * u, xm + 0.4 * u, y1 - 0.2 * u); c.stroke();
+      c.strokeStyle = 'rgba(170,200,214,0.3)'; c.lineWidth = 0.14 * u; c.beginPath(); c.moveTo(xm + 0.3 * u, y0 + 1.2 * u); c.quadraticCurveTo(xm + 0.45 * u + bow, (y0 + y1) / 2, xm + 0.7 * u, y1 - 1.4 * u); c.stroke(); } // the glass deep inside it
+    // the stays carrying the halo from the crown
+    for (const sy of [-3.4, 3.6]) { const bx = hx + 7.9 * u + (sy < 0 ? -0.2 * u : 0), by = hy + sy * u, ex = zx - 0.2 * u, ey = zy + sy * 1.55 * u;
+      c.fillStyle = '#6a4e22'; ell(c, bx, by, 0.55 * u, 0.42 * u); c.fill(); c.strokeStyle = '#7a5c2a'; c.lineWidth = 0.42 * u; c.lineCap = 'round'; c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx + 1.6 * u, by + sy * 0.12 * u, ex, ey); c.stroke();
+      c.strokeStyle = 'rgba(250,226,170,0.55)'; c.lineWidth = 0.14 * u; c.beginPath(); c.moveTo(bx + 0.2 * u, by - 0.15 * u); c.quadraticCurveTo(bx + 1.6 * u, by + sy * 0.12 * u - 0.15 * u, ex, ey - 0.15 * u); c.stroke(); }
+    ring(0, Math.PI, false); // its near side, in front of the stays
+    for (const [a, sz, ph] of [[0.35, 0.24, 0.3], [1.05, 0.2, 1.9], [1.7, 0.27, 4.1], [2.6, 0.18, 2.6]]) { const b = 0.55 + 0.45 * Math.sin(t * 1.3 + ph), px = zx + Math.cos(a) * RX, py = zy + Math.sin(a) * RY; c.fillStyle = '#3a2a12'; ell(c, px, py, sz * 1.5 * u, sz * 1.5 * u); c.fill(); c.fillStyle = `rgba(236,244,240,${(0.5 + 0.45 * b).toFixed(3)})`; ell(c, px, py, sz * u, sz * u); c.fill(); } // its set lights, in their cups, few and uneven
     lampBox(c, hx + 7.4 * u, hy + 2.8 * u, u, o.lampCol);
     return { lx: hx + 7.4 * u, ly: hy + 2.8 * u }; }
-  if (id === 'h_abyss') {
+  if (id === 'h_abyss') { // (9.26.0, owner: a perfect black ball with arcs on it) an anglerfish's skull made a helmet: a
+    // heavy brow ridge over the port, a crest down the back, overlapping plates over the crown each with its lit edge
+    // and the shadow it casts, the jaw guard's teeth; the lure a tapering stalk in joints, its bulb a lumpy esca with
+    // filaments, the light in it
     collar(c, hx, hy, u, 'steel');
-    // the skull: black plates, a heavy brow, a jaw guard of ridged teeth across the chin
-    c.fillStyle = shade(c, hx, hy, u, 10 * u, [[0, '#5a605a'], [0.45, '#2a2e2a'], [1, '#0a0c0a']]); ell(c, hx + 0.4 * u, hy, 8.6 * u, 8.2 * u); c.fill();
-    c.strokeStyle = 'rgba(0,0,0,0.7)'; c.lineWidth = 0.4 * u; c.stroke();
-    for (let k = 0; k < 4; k++) { c.strokeStyle = 'rgba(120,128,116,0.35)'; c.lineWidth = 0.35 * u; c.beginPath(); c.arc(hx + 0.4 * u, hy, (7.6 - k * 1.5) * u, -2.0 + k * 0.1, -0.4 - k * 0.05); c.stroke(); } // plate edges over the crown
-    c.fillStyle = '#1a1e1a'; c.beginPath(); c.moveTo(hx + 7.4 * u, hy + 1.2 * u); c.quadraticCurveTo(hx + 7.8 * u, hy + 5 * u, hx + 5.6 * u, hy + 6.6 * u); c.lineTo(hx + 4.6 * u, hy + 4.2 * u); c.closePath(); c.fill(); // the brow over the port
-    { const fx = hx + 2.8 * u, fy = hy + 5.4 * u; c.fillStyle = 'rgba(20,40,34,0.95)'; ell(c, fx, fy, 2.0 * u, 1.4 * u, -0.6); c.fill(); c.strokeStyle = 'rgba(160,200,170,0.25)'; c.lineWidth = 0.25 * u; c.beginPath(); c.ellipse(fx, fy, 1.5 * u, 0.9 * u, -0.6, 3.6, 4.8); c.stroke(); } // a dark port
-    c.fillStyle = '#121412'; c.beginPath(); c.moveTo(hx - 3 * u, hy + 7.2 * u); c.quadraticCurveTo(hx + 0.4 * u, hy + 9.6 * u, hx + 1.6 * u, hy + 8.4 * u); c.lineTo(hx - 2.4 * u, hy + 5.8 * u); c.closePath(); c.fill(); // the jaw guard
-    for (let i = 0; i < 6; i++) { const px = hx - 2.4 * u + i * 0.72 * u, py = hy + 7.0 * u + i * 0.32 * u; c.fillStyle = '#c8c4b0'; c.beginPath(); c.moveTo(px, py); c.lineTo(px + 0.25 * u, py - 1.2 * u); c.lineTo(px + 0.5 * u, py); c.closePath(); c.fill(); } // its teeth, few and rooted on it
-    for (let i = 0; i < 5; i++) { const a = -2.3 + i * 0.32; c.fillStyle = '#3a3e38'; c.beginPath(); const bx = hx + 0.4 * u + Math.cos(a) * 8.4 * u, by = hy + Math.sin(a) * 8.0 * u; c.moveTo(bx, by); c.lineTo(bx + Math.cos(a) * 1.6 * u, by + Math.sin(a) * 1.6 * u); c.lineTo(bx + Math.cos(a + 0.2) * 0.6 * u, by + Math.sin(a + 0.2) * 0.6 * u); c.closePath(); c.fill(); } // short spines on the back plates
-    // the lure: a stalk from the crown, bowed forward, its bulb holding a pale light
-    const sx = hx + 7.6 * u, sy = hy - 0.8 * u, ex = hx + 12.6 * u, ey = hy + 6.4 * u; c.strokeStyle = '#2a2e2a'; c.lineWidth = 0.55 * u; c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(hx + 13.6 * u, hy + 0.4 * u, ex, ey); c.stroke();
-    const br = 0.6 + 0.4 * Math.sin(t * 1.1); c.fillStyle = `rgba(214,232,200,${(0.7 + 0.3 * br).toFixed(3)})`; ell(c, ex, ey, 0.75 * u, 0.75 * u); c.fill();
+    const sk = new Path2D(); { const pts = []; for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; let r = 8.4 + 0.25 * Math.sin(a * 3 + 0.6);
+        r += 0.9 * Math.exp(-((a - 0.55) ** 2) / 0.05); // the brow ridge, up and forward
+        r += 0.55 * Math.exp(-((a + 1.5) ** 2) / 0.12); // the crest at the back of the crown
+        pts.push([hx + 0.4 * u + Math.cos(a) * r * u, hy + Math.sin(a) * (r - 0.3) * u]); }
+      sk.moveTo(pts[0][0], pts[0][1]); for (let i = 0; i < 28; i++) { const p0 = pts[(i + 27) % 28], p1 = pts[i], p2 = pts[(i + 1) % 28], p3 = pts[(i + 2) % 28]; sk.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]); } sk.closePath(); }
+    // spines along the back, each its own length, rooted in the plate
+    for (const [a, l] of [[-2.55, 1.2], [-2.25, 1.9], [-1.95, 1.5], [-1.6, 2.2], [-1.28, 1.4], [-0.98, 0.9]]) { const r = 8.5 * u, bx = hx + 0.4 * u + Math.cos(a) * r, by = hy + Math.sin(a) * (r - 0.3 * u); c.fillStyle = '#2e322e'; c.beginPath(); c.moveTo(bx - Math.sin(a) * 0.45 * u, by + Math.cos(a) * 0.45 * u); c.quadraticCurveTo(bx + Math.cos(a) * l * 0.6 * u, by + Math.sin(a) * l * 0.6 * u, bx + Math.cos(a - 0.25) * l * u, by + Math.sin(a - 0.25) * l * u); c.lineTo(bx + Math.sin(a) * 0.4 * u, by - Math.cos(a) * 0.4 * u); c.closePath(); c.fill(); }
+    c.fillStyle = shade(c, hx, hy, u, 10.5 * u, [[0, '#5e645c'], [0.4, '#2c302c'], [1, '#0a0c0a']]); c.fill(sk);
+    c.save(); c.clip(sk);
+    // the plates over the crown: each a curved edge, lit on its upper lip, casting its shadow onto the next
+    for (const [r0, a0, a1, wob] of [[7.2, -2.3, -0.3, 0.3], [5.8, -2.15, -0.55, -0.25], [4.3, -2.0, -0.8, 0.2], [2.9, -1.8, -1.05, -0.15]]) {
+      const edge = new Path2D(); for (let i = 0; i <= 20; i++) { const a = a0 + (a1 - a0) * i / 20, r = (r0 + wob * Math.sin(i * 0.45) + 0.08 * Math.sin(i * 1.3)) * u, px = hx + 0.4 * u + Math.cos(a) * r, py = hy + Math.sin(a) * r; i ? edge.lineTo(px, py) : edge.moveTo(px, py); }
+      c.save(); c.translate(-0.45 * u, 0); c.strokeStyle = 'rgba(0,0,0,0.5)'; c.lineWidth = 0.7 * u; c.filter = `blur(${Math.max(0.5, 0.25 * u).toFixed(1)}px)`; c.stroke(edge); c.filter = 'none'; c.restore();
+      c.strokeStyle = 'rgba(150,160,146,0.42)'; c.lineWidth = 0.22 * u; c.stroke(edge); }
+    for (let i = 0; i < 9; i++) { const a = -2.6 + (i * 0.618 % 1) * 3.2, r = (2 + (i * 0.37 % 1) * 6) * u; c.fillStyle = `rgba(${i % 3 ? '0,0,0' : '150,160,150'},${i % 3 ? 0.25 : 0.12})`; c.beginPath(); c.ellipse(hx + 0.4 * u + Math.cos(a) * r, hy + Math.sin(a) * r, (0.15 + (i % 4) * 0.06) * u, (0.1 + (i % 3) * 0.05) * u, a, 0, TAU); c.fill(); } // pits in the bone
+    c.strokeStyle = 'rgba(0,0,0,0.5)'; c.lineWidth = 0.5 * u; c.stroke(sk); // its edge turning away
+    c.restore();
+    c.strokeStyle = 'rgba(170,184,170,0.28)'; c.lineWidth = 0.22 * u; c.beginPath(); c.arc(hx + 0.4 * u, hy, 8.5 * u, -2.2, -0.9); c.stroke(); // the light along the crown
+    // the brow over the port, and the port in its socket, a lid of skin over its top
+    c.fillStyle = '#161a16'; c.beginPath(); c.moveTo(hx + 7.6 * u, hy + 1.0 * u); c.quadraticCurveTo(hx + 8.6 * u, hy + 4.8 * u, hx + 5.6 * u, hy + 6.8 * u); c.quadraticCurveTo(hx + 5.6 * u, hy + 5.0 * u, hx + 4.4 * u, hy + 4.0 * u); c.quadraticCurveTo(hx + 6.0 * u, hy + 3.0 * u, hx + 7.6 * u, hy + 1.0 * u); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(150,164,150,0.35)'; c.lineWidth = 0.2 * u; c.beginPath(); c.moveTo(hx + 7.7 * u, hy + 1.3 * u); c.quadraticCurveTo(hx + 8.5 * u, hy + 4.6 * u, hx + 5.9 * u, hy + 6.6 * u); c.stroke();
+    { const fx = hx + 2.9 * u, fy = hy + 5.3 * u; c.fillStyle = '#060807'; c.beginPath(); c.ellipse(fx, fy, 2.4 * u, 1.8 * u, -0.6, 0, TAU); c.fill(); // the socket
+      c.fillStyle = rg(c, fx - 0.4 * u, fy - 0.6 * u, 0.2, fx, fy, 2 * u, [[0, 'rgba(60,96,80,0.95)'], [0.6, 'rgba(18,40,32,0.95)'], [1, 'rgba(6,14,10,0.95)']]); c.beginPath(); c.ellipse(fx, fy, 1.95 * u, 1.35 * u, -0.6, 0, TAU); c.fill();
+      c.fillStyle = '#121612'; c.beginPath(); c.ellipse(fx + 0.4 * u, fy - 0.3 * u, 2.1 * u, 1.5 * u, -0.6, -0.9, 1.4); c.closePath(); c.fill(); // the lid
+      c.strokeStyle = 'rgba(200,230,210,0.35)'; c.lineWidth = 0.2 * u; c.beginPath(); c.ellipse(fx - 0.2 * u, fy, 1.4 * u, 0.85 * u, -0.6, 3.5, 4.6); c.stroke(); }
+    c.fillStyle = '#121412'; c.beginPath(); c.moveTo(hx - 3 * u, hy + 7.2 * u); c.quadraticCurveTo(hx + 0.4 * u, hy + 9.8 * u, hx + 1.8 * u, hy + 8.4 * u); c.quadraticCurveTo(hx + 0.2 * u, hy + 6.4 * u, hx - 2.4 * u, hy + 5.8 * u); c.closePath(); c.fill(); // the jaw guard
+    for (const [i, l] of [[0, 1.0], [1, 1.35], [2, 1.15], [3, 1.5], [4, 1.1], [5, 0.8]]) { const px = hx - 2.4 * u + i * 0.72 * u, py = hy + 7.0 * u + i * 0.32 * u; c.fillStyle = (() => { const g = c.createLinearGradient(px, py, px + 0.5 * u, py - l * u); g.addColorStop(0, '#8a8670'); g.addColorStop(1, '#e0dcc8'); return g; })(); c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(px + 0.1 * u, py - l * 0.6 * u, px + 0.3 * u, py - l * u); c.quadraticCurveTo(px + 0.35 * u, py - l * 0.5 * u, px + 0.55 * u, py); c.closePath(); c.fill(); } // its teeth, few, rooted, each its own
+    // the lure: a stalk in joints, thinning toward its end, bowed forward; the esca a lumpy bulb with filaments, lit
+    const sx = hx + 7.9 * u, sy = hy - 0.6 * u, ex = hx + 12.4 * u, ey = hy + 6.6 * u, cxq = hx + 14.0 * u, cyq = hy + 0.2 * u, q = (t2) => [(1 - t2) * (1 - t2) * sx + 2 * (1 - t2) * t2 * cxq + t2 * t2 * ex, (1 - t2) * (1 - t2) * sy + 2 * (1 - t2) * t2 * cyq + t2 * t2 * ey];
+    c.lineCap = 'round'; for (let i = 0; i < 12; i++) { const [x0, y0] = q(i / 12), [x1, y1] = q((i + 1) / 12); c.strokeStyle = '#2a2e2a'; c.lineWidth = (0.75 - i * 0.035) * u; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); if (i % 3 === 2) { c.fillStyle = '#3c423c'; ell(c, x1, y1, (0.42 - i * 0.015) * u, (0.42 - i * 0.015) * u); c.fill(); } }
+    { const [x0, y0] = q(0.05), [x1, y1] = q(0.9); c.strokeStyle = 'rgba(160,176,160,0.3)'; c.lineWidth = 0.15 * u; c.beginPath(); c.moveTo(x0 + 0.2 * u, y0); c.quadraticCurveTo(cxq + 0.2 * u, cyq, x1 + 0.2 * u, y1); c.stroke(); }
+    const br = 0.6 + 0.4 * Math.sin(t * 1.1);
+    for (const [a, l] of [[0.6, 1.4], [1.3, 1.0], [2.1, 1.6], [2.7, 0.9]]) { c.strokeStyle = `rgba(150,170,150,0.55)`; c.lineWidth = 0.12 * u; c.beginPath(); c.moveTo(ex, ey); c.quadraticCurveTo(ex + Math.cos(a) * l * 0.6 * u + 0.3 * u, ey + Math.sin(a) * l * 0.6 * u, ex + Math.cos(a) * l * u, ey + Math.sin(a) * l * u); c.stroke(); } // the esca's filaments
+    c.fillStyle = '#3a423a'; c.beginPath(); c.ellipse(ex - 0.1 * u, ey - 0.15 * u, 0.95 * u, 0.85 * u, 0.4, 0, TAU); c.fill(); // its skin
+    c.fillStyle = `rgba(214,236,214,${(0.65 + 0.3 * br).toFixed(3)})`; c.beginPath(); c.ellipse(ex + 0.15 * u, ey + 0.2 * u, 0.62 * u, 0.5 * u, 0.4, 0, TAU); c.fill(); // the light in it, showing through its open end
+    c.fillStyle = 'rgba(255,255,250,0.85)'; c.beginPath(); c.ellipse(ex + 0.25 * u, ey + 0.25 * u, 0.22 * u, 0.16 * u, 0.4, 0, TAU); c.fill();
     return { lx: ex, ly: ey }; }
   return null;
 }
 // a small lamp clipped to a helmet (the diver's own head lamp, moved onto the helmet)
-function lampBox(c, x, y, u, col) { // a small lamp clamped to the helmet: a steel can seen from the side, its lens toward his front (+y), a band and a screw
-  const g = c.createLinearGradient(x - 1.4 * u, 0, x + 1.4 * u, 0); g.addColorStop(0, '#1c1e20'); g.addColorStop(0.45, '#5a5e60'); g.addColorStop(1, '#202224');
-  c.fillStyle = g; c.beginPath(); c.moveTo(x - 1.2 * u, y - 1.8 * u); c.lineTo(x + 1.2 * u, y - 1.8 * u); c.lineTo(x + 1.4 * u, y + 1.6 * u); c.lineTo(x - 1.4 * u, y + 1.6 * u); c.closePath(); c.fill();
-  c.fillStyle = 'rgba(10,10,10,0.6)'; c.fillRect(x - 1.3 * u, y - 0.4 * u, 2.6 * u, 0.35 * u); // its band
-  c.fillStyle = col || '#3a4448'; c.beginPath(); c.ellipse(x, y + 1.6 * u, 1.4 * u, 0.5 * u, 0, 0, Math.PI * 2); c.fill(); // the lens, edge on
-  c.strokeStyle = 'rgba(230,234,228,0.45)'; c.lineWidth = 0.25 * u; c.beginPath(); c.moveTo(x - 0.9 * u, y - 1.6 * u); c.lineTo(x - 1.0 * u, y + 1.4 * u); c.stroke(); }
+function lampBox(c, x, y, u, col) { // a small lamp clamped to the helmet: (9.26.0) a turned steel can, its back domed, a raised band, a bezel round the lens toward his front (+y), held by a strap that bends round the shell
+  c.strokeStyle = '#4a4640'; c.lineWidth = 0.32 * u; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 1.3 * u, y - 0.4 * u); c.quadraticCurveTo(x - 1.9 * u, y + 0.2 * u, x - 2.0 * u, y + 1.2 * u); c.stroke(); // the strap down onto the shell
+  const g = c.createLinearGradient(x - 1.4 * u, 0, x + 1.4 * u, 0); g.addColorStop(0, '#16181a'); g.addColorStop(0.3, '#3a3e40'); g.addColorStop(0.62, '#7a7e7c'); g.addColorStop(1, '#26282a');
+  c.fillStyle = g; c.beginPath(); c.moveTo(x - 1.2 * u, y - 1.3 * u); c.quadraticCurveTo(x, y - 2.3 * u, x + 1.2 * u, y - 1.3 * u); c.lineTo(x + 1.35 * u, y + 1.3 * u); c.lineTo(x - 1.35 * u, y + 1.3 * u); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(0,0,0,0.45)'; c.beginPath(); c.moveTo(x - 1.3 * u, y - 0.55 * u); c.lineTo(x + 1.3 * u, y - 0.55 * u); c.lineTo(x + 1.32 * u, y - 0.2 * u); c.lineTo(x - 1.32 * u, y - 0.2 * u); c.closePath(); c.fill(); // the band's shadow
+  c.strokeStyle = 'rgba(200,204,198,0.45)'; c.lineWidth = 0.14 * u; c.beginPath(); c.moveTo(x - 1.25 * u, y - 0.6 * u); c.lineTo(x + 1.25 * u, y - 0.6 * u); c.stroke(); // its lit edge
+  const bz = c.createLinearGradient(x - 1.6 * u, 0, x + 1.6 * u, 0); bz.addColorStop(0, '#2a2c2c'); bz.addColorStop(0.6, '#9a9c96'); bz.addColorStop(1, '#3a3c3c'); c.fillStyle = bz; c.beginPath(); c.ellipse(x, y + 1.45 * u, 1.6 * u, 0.6 * u, 0, 0, Math.PI * 2); c.fill(); // the bezel
+  c.fillStyle = col || '#3a4448'; c.beginPath(); c.ellipse(x, y + 1.6 * u, 1.25 * u, 0.42 * u, 0, 0, Math.PI * 2); c.fill(); // the lens, edge on
+  c.fillStyle = 'rgba(240,244,236,0.5)'; c.beginPath(); c.ellipse(x + 0.45 * u, y + 1.5 * u, 0.35 * u, 0.12 * u, 0, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = 'rgba(230,234,228,0.4)'; c.lineWidth = 0.2 * u; c.beginPath(); c.moveTo(x + 0.55 * u, y - 1.5 * u); c.quadraticCurveTo(x + 0.8 * u, y, x + 0.75 * u, y + 1.1 * u); c.stroke(); }
 
 // the helmet's picture for the bag and the shop: stood upright, its face to the right, on a soft contact shadow
 export function drawHelmetPicture(c, id, w, h, zoom = 1) { // (7.38.0) zoom: the tab's icon shows the helmet filling its box

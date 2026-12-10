@@ -4607,3 +4607,9 @@ So no pyramid idea now. So wats your plan everything for next version
 
 **(the go for the pass)**  
 Yes do everything, take screenshots and stuff and critique your own work taking a step back and all that for each one. Please go ahead and do all that. Do not stop unless you are done or I stop u
+
+**(9.25.0, with two pictures: the Stomach's left end, the seraph helm's black signs)**  
+no, i can barely see those legendary items heiroglyphs. i also want you to do an effortfull pass of every item in the game look for things like this where thieres disconnection and fix it, look for geometrical shapes or perfect hroizontal or circles and fix that etc. make items look less composited and more special, amke heiroglyphs fainter, a faint blue glow, and aura around the item itself. thoguhts?
+
+**(after the plan)**  
+continue

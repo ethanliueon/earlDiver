@@ -237,7 +237,10 @@ const LEG_PAL = {
   oldskin: ['#5a4a34', '#b8a27a', '#3a2e20', '#7a6a4a', '#2a2a26'], // horn and old bone
 };
 const onFig = (f) => { x.save(); x.globalCompositeOperation = 'source-atop'; f(); x.restore(); };
-const flank = (n, x0, y0, x1, y1, f) => { for (let i = 0; i < n; i++) { const u = i / (n - 1); f(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, i); } };
+// (9.26.0, owner: "look for... perfect rows") along a flank, in uneven groups: each a little off the line, the gaps
+// between groups wider, now and then one missing, as an animal's organs and pores sit, never a ruled row
+const flank = (n, x0, y0, x1, y1, f) => { let sd = Math.round(x0 * 7 + y0 * 3 + n); const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); let u = r() * 0.04, i = 0; const L = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / L, ny = (x1 - x0) / L;
+  while (u <= 1 && i < n * 2) { const g = 2 + Math.floor(r() * 3); for (let j = 0; j < g && u <= 1; j++) { if (r() > 0.12) { const off = (r() - 0.5) * 7 + Math.sin(u * 5) * 4; f(x0 + (x1 - x0) * u + nx * off, y0 + (y1 - y0) * u + ny * off, i); } i++; u += (0.6 + r() * 0.5) / n; } u += (0.6 + r() * 0.9) / n; } };
 const LEG_SKIN = {
   // the hagfish: a row of slime pores down each flank and leg, and the hide wet with its mucus
   hagmantle: () => onFig(() => {
@@ -253,14 +256,18 @@ const LEG_SKIN = {
   }),
   // the deep's own skin: rows of photophores, as the fish down there wear, each a pale pinpoint in a soft halo
   abyssalhide: () => onFig(() => {
-    const ph = (px, py, i) => { const r = i % 3 === 0 ? 3 : 2.2, g = x.createRadialGradient(px, py, 0, px, py, r * 4); g.addColorStop(0, 'rgba(214,222,206,0.95)'); g.addColorStop(0.3, 'rgba(150,170,164,0.4)'); g.addColorStop(1, 'rgba(150,170,164,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, r * 4, 0, TAU); x.fill(); };
+    const ph = (px, py, i) => { const big = (i * 7) % 5 === 0, r = big ? 3.2 : 2 + ((i * 13) % 7) / 7, lit = (i * 11) % 6 !== 0; // (9.26.0) each a dark cup with a pinprick of light in it, never a soft disc; a few dark
+      x.fillStyle = 'rgba(6,8,10,0.7)'; x.beginPath(); x.ellipse(px, py, r * 1.5, r * 1.1, 0.3, 0, TAU); x.fill(); x.fillStyle = 'rgba(190,200,196,0.18)'; x.beginPath(); x.ellipse(px - r * 0.3, py + r * 0.7, r * 1.1, r * 0.35, 0.3, 0, TAU); x.fill();
+      if (!lit) return; const g = x.createRadialGradient(px, py, 0, px, py, r * 3); g.addColorStop(0, 'rgba(200,214,210,0.35)'); g.addColorStop(1, 'rgba(150,170,164,0)'); x.fillStyle = g; x.beginPath(); x.ellipse(px, py, r * 3, r * 2.4, 0.3, 0, TAU); x.fill();
+      x.fillStyle = 'rgba(236,244,240,0.95)'; x.beginPath(); x.moveTo(px - r * 0.7, py); x.lineTo(px, py - r * 0.28); x.lineTo(px + r * 0.7, py); x.lineTo(px, py + r * 0.28); x.closePath(); x.fill(); };
     flank(12, 458, 270, 452, 500, ph); flank(10, 446, 560, 440, 790, ph); flank(9, 318, 262, 326, 470, ph); flank(7, 488, 250, 486, 460, ph); flank(6, 340, 548, 344, 760, ph);
     x.strokeStyle = 'rgba(120,130,140,0.1)'; x.lineWidth = 14; x.filter = 'blur(6px)'; x.beginPath(); x.moveTo(330, 210); x.bezierCurveTo(320, 320, 340, 420, 344, 520); x.stroke(); x.filter = 'none'; // a dull sheen
   }),
   // what the Old One shed: overlapping scales of horn over the plates, barnacles grown in the joints
   oldskin: () => onFig(() => {
     let sd = 991; const rr = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-    for (let yy = 262; yy < 830; yy += 11) for (let xx = 270 + ((yy / 11) % 2) * 8; xx < 530; xx += 16) { x.strokeStyle = 'rgba(30,22,12,0.32)'; x.lineWidth = 1.4; x.beginPath(); x.arc(xx, yy, 8, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke(); x.strokeStyle = 'rgba(220,200,160,0.14)'; x.lineWidth = 1; x.beginPath(); x.arc(xx, yy - 2, 8, 0.25 * Math.PI, 0.75 * Math.PI); x.stroke(); }
+    for (let yy = 262; yy < 830; yy += 10 + rr() * 3) for (let xx = 270 + rr() * 10; xx < 530; xx += 13 + rr() * 6) { if (rr() < 0.08) continue; const sz = 6 + rr() * 4, px = xx + (rr() - 0.5) * 3, py = yy + (rr() - 0.5) * 3, tw = (rr() - 0.5) * 0.4; // (9.26.0) scales each their own size and set, never a grid
+      x.strokeStyle = `rgba(30,22,12,${(0.22 + rr() * 0.16).toFixed(2)})`; x.lineWidth = 1.2 + rr() * 0.6; x.beginPath(); x.ellipse(px, py, sz, sz * 0.8, tw, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke(); x.strokeStyle = `rgba(220,200,160,${(0.08 + rr() * 0.1).toFixed(2)})`; x.lineWidth = 1; x.beginPath(); x.ellipse(px, py - 2, sz, sz * 0.8, tw, 0.25 * Math.PI, 0.75 * Math.PI); x.stroke(); }
     const barn = (bx, by, r) => { x.fillStyle = 'rgba(0,0,0,0.35)'; x.beginPath(); x.ellipse(bx + 1, by + 2, r * 1.1, r * 0.8, 0, 0, TAU); x.fill(); const g = x.createRadialGradient(bx - r * 0.3, by - r * 0.3, 0, bx, by, r); g.addColorStop(0, '#d8ccb0'); g.addColorStop(1, '#7a6c54'); x.fillStyle = g; x.beginPath(); x.ellipse(bx, by, r, r * 0.75, 0, 0, TAU); x.fill(); x.fillStyle = '#2a2218'; x.beginPath(); x.ellipse(bx, by - r * 0.1, r * 0.32, r * 0.2, 0, 0, TAU); x.fill(); };
     for (const [cx, cy, n] of [[330, 300, 5], [470, 330, 4], [440, 600, 4], [350, 690, 3], [300, 470, 3]]) for (let i = 0; i < n; i++) barn(cx + (rr() - 0.5) * 30, cy + (rr() - 0.5) * 26, 3 + rr() * 4);
   }),
@@ -313,7 +320,7 @@ const counterlung = (col, acc) => (X, clip) => { x.save(); x.strokeStyle = 'rgba
   x.strokeStyle = mix('#3a3a36', acc, 0.2); x.lineWidth = 7; x.beginPath(); x.moveTo(X(440), 310); x.bezierCurveTo(X(470), 280, X(440), 220, X(410), 196); x.stroke(); x.restore(); };
 function patch(X, acc) { x.save(); x.translate(X(352), 286); x.rotate(-0.04); x.fillStyle = mix(acc, '#3a3226', 0.35); x.beginPath(); x.roundRect(-16, -11, 32, 22, 3); x.fill(); x.strokeStyle = mix(acc, '#fff', 0.25); x.lineWidth = 1.2; x.setLineDash([2, 1.6]); x.strokeRect(-13, -8, 26, 16); x.setLineDash([]); x.restore(); } // a maker's patch, stitched on, nothing written
 function glowSeams(X, acc) { x.save(); x.globalCompositeOperation = 'source-atop'; x.strokeStyle = mix(acc, '#fff4dc', 0.55); x.lineWidth = 2.4; x.shadowColor = mix(acc, '#fff4dc', 0.4); x.shadowBlur = 12; for (const pts of [[[304, 252], [344, 264], [400, 264], [450, 248]], [[462, 540], [458, 620], [452, 720], [450, 790]], [[460, 316], [480, 326], [500, 328], [510, 322]]]) { x.beginPath(); x.moveTo(X(pts[0][0]), pts[0][1]); x.bezierCurveTo(X(pts[1][0]), pts[1][1], X(pts[2][0]), pts[2][1], X(pts[3][0]), pts[3][1]); x.stroke(); } x.restore(); }
-const sparks = (acc) => (X) => { x.save(); x.globalCompositeOperation = 'lighter'; const lt = [190, 228, 246]; /* (9.25.0) the legendary's sky blue, never the suit's own colour */ for (let i = 0; i < 9; i++) glint(x, X(300 + rnd() * 220), 190 + rnd() * 600, 4 + rnd() * 6, 0.45 + rnd() * 0.5, (rnd() - 0.5) * 0.5, lt); x.restore(); }; // (6.0.10) glints, as every legendary
+const sparks = (acc) => (X) => { void acc; void X; }; /* (9.26.0) the sparks are set on the suit's own edges by tier_fx.js tierFinish (scattered, they floated off it) */ // (6.0.10) glints, as every legendary
 
 // one suit drawn on the 800 x 900 page and cut out to its figure; kept for the pictures made from it (a few dozen at most)
 const figCache = new Map(); let pageC = null;

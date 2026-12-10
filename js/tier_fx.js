@@ -43,29 +43,67 @@ export const LEG_MARKS = {
 
 let LIT = SKY; const sky = (a) => `rgba(${LIT[0]},${LIT[1]},${LIT[2]},${a})`;
 
-// one sign cut into what is under it: drawn only where the item is (its own pixels), never on the background
-function cutSign(ctx, W, H, m, lit) {
-  const ch = HG[m.n]; if (!ch) return;
-  const fs = Math.max(8, m.s * H), cx = m.x * W, cy = m.y * H, off = Math.max(0.6, fs * 0.05);
+// one sign cut into what is under it (9.26.0, owner: "make heiroglyphs fainter, a faint blue glow"): the item's own
+// surface sunk a shade (a thin dark wash, so a brass grip's groove is darker brass, a black tank's darker black), its
+// lower-right lip a hair lighter, and at its floor a faint sky-blue light that is what the eye finds first. Never black
+// or white paint on top (9.25.0's black grooves read as stamps). Drawn only where the item is, never on its background.
+function signLayer(W, H, m, fs, dx, dy, col, blur) {
+  const L = document.createElement('canvas'); L.width = W; L.height = H; const x = L.getContext('2d'); if (blur) x.filter = `blur(${blur}px)`;
+  x.save(); x.translate(m.x * W + dx, m.y * H + dy); x.rotate(m.r || 0); x.font = `${fs}px Hiero`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = col; x.fillText(HG[m.n], 0, 0); x.strokeStyle = col; x.lineWidth = Math.max(0.8, fs * 0.04); x.lineJoin = 'round'; x.strokeText(HG[m.n], 0, 0); x.restore(); /* filled and stroked: the font draws its signs as line art */
+  return L;
+}
+function cutSign(ctx, W, H, m, lit, mask) {
+  if (!HG[m.n]) return;
+  const fs = Math.max(8, m.s * H), cx = m.x * W, cy = m.y * H, off = Math.max(0.5, fs * 0.035);
   const L = document.createElement('canvas'); L.width = W; L.height = H; const x = L.getContext('2d');
-  const sign = (dx, dy, col) => { x.save(); x.translate(cx + dx, cy + dy); x.rotate(m.r || 0); x.font = `${fs}px Hiero`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(ch, 0, 0); x.strokeStyle = col; x.lineWidth = Math.max(0.8, fs * 0.045); x.lineJoin = 'round'; x.strokeText(ch, 0, 0); x.restore(); }; /* filled and stroked: the font draws its signs as line art, so the cut is given a groove's width */
-  sign(off, off, 'rgba(236,230,212,0.55)');      // the lip of the groove's lower-right wall, catching the light
-  sign(0, 0, 'rgba(18,15,12,0.82)');              // the groove, its floor in shade
-  sign(-off * 0.5, -off * 0.5, 'rgba(4,3,2,0.45)'); // its upper-left wall, deepest
-  if (lit) { x.save(); x.globalCompositeOperation = 'lighter'; sign(0, 0, sky(0.16)); x.restore(); } // a faint light from inside: a glow at the groove's floor, never a lamp
-  // grime in the groove: broken here and there
-  x.save(); x.globalCompositeOperation = 'destination-out'; let sd = Math.round(cx * 7 + cy * 13); const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 6; i++) { x.fillStyle = `rgba(0,0,0,${(0.25 + rnd() * 0.35).toFixed(2)})`; x.beginPath(); x.arc(cx + (rnd() - 0.5) * fs * 0.8, cy + (rnd() - 0.5) * fs * 0.9, fs * (0.05 + rnd() * 0.08), 0, Math.PI * 2); x.fill(); }
+  x.drawImage(signLayer(W, H, m, fs, off, off, 'rgba(255,250,236,0.16)'), 0, 0);   // the lip catching the light, barely
+  x.drawImage(signLayer(W, H, m, fs, 0, 0, 'rgba(10,8,6,0.3)'), 0, 0);            // the groove: the surface a shade down
+  x.drawImage(signLayer(W, H, m, fs, -off * 0.5, -off * 0.5, 'rgba(10,8,6,0.14)'), 0, 0); // its upper-left wall
+  // worn: the cut is broken here and there by grime and wear
+  x.save(); x.globalCompositeOperation = 'destination-out'; let sd = Math.round(cx * 7 + cy * 13) || 7; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 7; i++) { x.fillStyle = `rgba(0,0,0,${(0.2 + rnd() * 0.4).toFixed(2)})`; x.beginPath(); x.ellipse(cx + (rnd() - 0.5) * fs * 0.8, cy + (rnd() - 0.5) * fs * 0.9, fs * (0.04 + rnd() * 0.08), fs * (0.03 + rnd() * 0.05), rnd() * 3, 0, Math.PI * 2); x.fill(); }
   x.restore();
-  // only on the item: on a plain picture (its corners clear) the cut is kept where the picture is solid; on a picture
-  // with its sweep behind it the sign's hand-placed spot, on a solid part, keeps it on the item
-  const plain = (() => { try { return ctx.getImageData(1, 1, 1, 1).data[3] < 10; } catch (e) { return false; } })();
-  if (plain) { x.save(); x.globalCompositeOperation = 'destination-in'; x.drawImage(ctx.canvas, 0, 0, W, H); x.restore(); }
+  if (mask) { x.globalCompositeOperation = 'destination-in'; x.drawImage(mask, 0, 0); }
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(L, 0, 0); ctx.restore();
-  if (lit) { // the light from the groove spills a little onto the surface round it, nothing more
-    const g = document.createElement('canvas'); g.width = W; g.height = H; const gx = g.getContext('2d'); gx.filter = `blur(${Math.max(1, fs * 0.12)}px)`; gx.save(); gx.translate(cx, cy); gx.rotate(m.r || 0); gx.font = `${fs}px Hiero`; gx.textAlign = 'center'; gx.textBaseline = 'middle'; gx.fillStyle = sky(0.32); gx.fillText(ch, 0, 0); gx.restore();
-    gx.filter = 'none'; if (plain) { gx.globalCompositeOperation = 'destination-in'; gx.drawImage(ctx.canvas, 0, 0, W, H); }
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35; ctx.drawImage(g, 0, 0); ctx.restore(); }
+  if (!lit) return;
+  // the light at the groove's floor, and its faint spill onto the surface round it
+  const G = document.createElement('canvas'); G.width = W; G.height = H; const gx = G.getContext('2d');
+  gx.drawImage(signLayer(W, H, m, fs * 0.98, 0, 0, sky(0.26), 0), 0, 0);   // the floor's own light, faint
+  gx.drawImage(signLayer(W, H, m, fs, 0, 0, sky(0.6), Math.max(1.2, fs * 0.09)), 0, 0); // the glow off it, soft
+  gx.globalAlpha = 0.7; gx.drawImage(signLayer(W, H, m, fs, 0, 0, sky(0.5), Math.max(2, fs * 0.28)), 0, 0); gx.globalAlpha = 1;
+  if (mask) { gx.globalCompositeOperation = 'destination-in'; gx.drawImage(mask, 0, 0); }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.32; ctx.drawImage(G, 0, 0); ctx.restore();
+}
+
+// soft uneven blotches (0.35-1), for a light that is never the same strength all round
+function blotches(W, H, seed) {
+  const n = document.createElement('canvas'); n.width = 9; n.height = 7; const x = n.getContext('2d'); let sd = seed || 11; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  for (let j = 0; j < 7; j++) for (let i = 0; i < 9; i++) { x.fillStyle = `rgba(0,0,0,${(0.35 + rnd() * 0.65).toFixed(2)})`; x.fillRect(i, j, 1, 1); }
+  const B = document.createElement('canvas'); B.width = W; B.height = H; const b = B.getContext('2d'); b.imageSmoothingEnabled = true; b.imageSmoothingQuality = 'high'; b.drawImage(n, 0, 0, W, H); return B;
+}
+
+// (9.26.0, owner: "a faint blue glow, and aura around the item itself") the aura: the item's own silhouette, blurred
+// wide and close, in the legendary's sky blue, uneven round it (stronger where its signs are), never a ring or a halo
+// shape; and a faint light seeping in at its own edges, as if from inside. Returns the light behind the item.
+function auraOf(item, W, H, marks, seed) {
+  const S = Math.min(W, H);
+  const solid = document.createElement('canvas'); solid.width = W; solid.height = H; const so = solid.getContext('2d');
+  so.drawImage(item, 0, 0); so.globalCompositeOperation = 'source-in'; so.fillStyle = sky(1); so.fillRect(0, 0, W, H);
+  const A = document.createElement('canvas'); A.width = W; A.height = H; const a = A.getContext('2d');
+  a.filter = `blur(${(S * 0.07).toFixed(1)}px)`; a.globalAlpha = 0.55; a.drawImage(solid, 0, 0);
+  a.filter = `blur(${(S * 0.022).toFixed(1)}px)`; a.globalAlpha = 0.45; a.drawImage(solid, 0, 0);
+  a.filter = 'none'; a.globalAlpha = 1;
+  a.globalCompositeOperation = 'destination-in'; a.drawImage(blotches(W, H, seed), 0, 0);
+  a.globalCompositeOperation = 'source-over';
+  for (const m of marks || []) { const r = m.s * H * 1.6, g = a.createRadialGradient(m.x * W, m.y * H, 0, m.x * W, m.y * H, r); g.addColorStop(0, sky(0.22)); g.addColorStop(1, sky(0)); a.fillStyle = g; a.fillRect(m.x * W - r, m.y * H - r, r * 2, r * 2); }
+  return A;
+}
+function innerEdge(item, W, H, seed) { // light seeping in along the item's own edge, inside it
+  const S = Math.min(W, H), E = document.createElement('canvas'); E.width = W; E.height = H; const e = E.getContext('2d');
+  e.fillStyle = sky(1); e.fillRect(0, 0, W, H); e.globalCompositeOperation = 'destination-out'; e.filter = `blur(${(S * 0.012).toFixed(1)}px)`; e.drawImage(item, 0, 0); e.filter = 'none';
+  e.globalCompositeOperation = 'destination-in'; e.drawImage(item, 0, 0); e.drawImage(blotches(W, H, seed * 3 + 1), 0, 0);
+  return E;
 }
 
 // sky-blue slivers on the item's own edges: read from its pixels, so they follow its shape
@@ -76,16 +114,30 @@ export function edgeSparks(ctx, W, H, seed, n = 9) {
   if (!pts.length) return; let sd = seed; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
   const lt = [Math.round(SKY[0] * 0.7 + 255 * 0.3), Math.round(SKY[1] * 0.7 + 255 * 0.3), Math.round(SKY[2] * 0.7 + 255 * 0.3)];
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < n; i++) { const [px, py] = pts[Math.floor(rnd() * pts.length)]; glint(ctx, px, py, Math.max(3, H * (0.018 + rnd() * 0.02)), 0.5 + rnd() * 0.4, (rnd() - 0.5) * 0.5, lt); }
+  for (let i = 0; i < n; i++) { const [px, py] = pts[Math.floor(rnd() * pts.length)]; glint(ctx, px, py, Math.max(2.5, H * (0.012 + rnd() * 0.014)), 0.28 + rnd() * 0.3, (rnd() - 0.5) * 0.5, lt); } /* (9.26.0) few, small and faint: a glint caught on an edge, never a camera's flash */
   ctx.restore();
 }
 
 // the cut alone, in a given light (the tier clip uses it for exotic as well): col [r, g, b] or null for no light
-export function cutMarks(ctx, W, H, marks, col) { const keep = LIT; if (col) LIT = col; for (const m of marks) cutSign(ctx, W, H, m, !!col); LIT = keep; }
+export function cutMarks(ctx, W, H, marks, col) { const keep = LIT; if (col) LIT = col; const mask = itemMask(ctx, W, H); for (const m of marks) cutSign(ctx, W, H, m, !!col, mask); LIT = keep; }
+function itemMask(ctx, W, H) { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(ctx.canvas, 0, 0, W, H); return c; }
 
-// called by pictureOf once an item's picture is painted (plain or on its sweep): the legendaries' finish
-export function tierFinish(ctx, W, H, kind, v) {
-  const id = v && typeof v === 'object' ? v.id : v; const rar = v && typeof v === 'object' ? v.rarity : null;
-  const marks = LEG_MARKS[id]; if (!marks && rar !== 'legendary') return;
-  if (marks) for (const m of marks) cutSign(ctx, W, H, m, true);
+export const isLegendary = (v) => { const id = v && typeof v === 'object' ? v.id : v; return !!LEG_MARKS[id] || (v && typeof v === 'object' && v.rarity === 'legendary'); };
+
+// called by pictureOf once an item's picture is painted: the legendaries' finish. The item was painted alone on a
+// clear canvas (pictureOf holds its sweep back as `back`), so its own pixels give the cut's mask and the aura's shape;
+// then the sweep, the aura and the item are laid together.
+export function tierFinish(ctx, W, H, kind, v, back) {
+  if (!isLegendary(v)) return;
+  const id = v && typeof v === 'object' ? v.id : v, marks = LEG_MARKS[id] || [];
+  let seed = 7; for (const ch of String(id)) seed = (seed * 31 + ch.charCodeAt(0)) % 2147483647;
+  const item = itemMask(ctx, W, H);
+  const ix = item.getContext('2d'); for (const m of marks) cutSign(ix, W, H, m, true, itemMask(ix, W, H));
+  { const ie = innerEdge(item, W, H, seed); ix.save(); ix.globalCompositeOperation = 'screen'; ix.globalAlpha = 0.28; ix.drawImage(ie, 0, 0); ix.restore(); }
+  edgeSparks(ix, W, H, seed, 4); // (9.26.0) sparks on its own edges, never floating in the picture's empty water
+  const aura = auraOf(item, W, H, marks, seed);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H);
+  if (back) { ctx.drawImage(back, 0, 0); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.9; ctx.drawImage(aura, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+  else ctx.drawImage(aura, 0, 0);
+  ctx.drawImage(item, 0, 0); ctx.restore();
 }

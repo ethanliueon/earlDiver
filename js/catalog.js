@@ -4,7 +4,7 @@
 // for and what changes against what he has on, a wishlist, a cart and one checkout), each with its own name,
 // colours and stock (its specialties). Bought things go into the locker, to be put on in the inventory (B).
 // Gear can be sold back wherever there is a shop. The old one has no website (see main.js / render.js).
-import { tierFinish } from './tier_fx.js'; // (9.25.0)
+import { tierFinish, isLegendary } from './tier_fx.js'; // (9.25.0)
 import { ITEMS, ITEMS_OF, kitOf, ownsItem, worn as wornItem, RARITY, isOn, sellValue, LOCKER, lockerFree } from './items.js';
 import { drawScroll3 } from './scrolls.js';
 import { TRAPS, SUPPLIES, supplyMax, money, moneyExact, owns, kit } from './economy.js';
@@ -228,8 +228,12 @@ export function pictureOf(kind, v, w, h, plain = false) {
     const key = kind + ':' + (v && v.id ? v.id : v) + ':' + w + 'x' + h + (plain ? 'p' : '') + (v && v.sat != null ? ':s' + v.sat : ''); // (7.6.26) a scroll's charges in its picture
     if (PICS.has(key)) return PICS.get(key);
     const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
-    { const keep = c.toDataURL.bind(c); c.toDataURL = (...a) => { tierFinish(ctx, w, h, kind, v); return keep(...a); }; } /* (9.25.0) the legendaries' finish (tier_fx.js), on every branch's picture as it is kept */
-    if (!plain) { // (5.15.1) a photographer's sweep, not a flat gradient: light pooled from the upper left, the floor darker, a fine grain
+    // (9.25.0) the legendaries' finish (tier_fx.js), on every branch's picture as it is kept; (9.26.0) a legendary is
+    // painted alone on a clear canvas and its sweep held back (`back`), so its aura can be laid between the two
+    const leg = isLegendary(kind === 'helmet' && typeof v === 'string' ? v : v); let back = null, bx = ctx;
+    if (leg && !plain) { back = document.createElement('canvas'); back.width = w; back.height = h; bx = back.getContext('2d'); }
+    { const keep = c.toDataURL.bind(c); c.toDataURL = (...a) => { tierFinish(ctx, w, h, kind, v, back); return keep(...a); }; }
+    if (!plain) { const ctx = bx; // (5.15.1) a photographer's sweep, not a flat gradient: light pooled from the upper left, the floor darker, a fine grain
       ctx.fillStyle = '#c4d0d5'; ctx.fillRect(0, 0, w, h);
       const pool = ctx.createRadialGradient(w * 0.32, h * 0.12, 2, w * 0.42, h * 0.38, w * 0.78); pool.addColorStop(0, 'rgba(248,250,246,0.75)'); pool.addColorStop(0.55, 'rgba(220,228,228,0.2)'); pool.addColorStop(1, 'rgba(120,136,144,0.35)'); ctx.fillStyle = pool; ctx.fillRect(0, 0, w, h);
       const fl = ctx.createLinearGradient(0, h * 0.62, 0, h); fl.addColorStop(0, 'rgba(90,104,112,0)'); fl.addColorStop(1, 'rgba(90,104,112,0.32)'); ctx.fillStyle = fl; ctx.fillRect(0, h * 0.62, w, h * 0.38);

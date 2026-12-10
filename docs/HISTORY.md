@@ -2617,3 +2617,42 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   - The moving effects wait on the owner's word before they go into the game.
 - **References:** no hieroglyph alphabet was chosen by the owner; the game's own signs (js/hiero.js) are used, as
   step 7 of the plan says.
+
+## 9.26.0 — the legendaries' aura, fainter signs, and their painters repainted (the item pass, batch 1)
+- **Owner:** "i can barely see those legendary items heiroglyphs... make heiroglyphs fainter, a faint blue glow, and
+  aura around the item itself"; an effortful pass of every item for disconnections, perfect circles and horizontals,
+  things looking composited. Plan agreed ("continue"): the aura as a silhouette glow plus light from the signs,
+  legendaries first, then the exotics, then the rest.
+- **The signs (tier_fx.js cutSign):** 9.25.0's black groove and pale lip read as stamps. Now the item's own surface sunk a
+  shade (a thin dark wash), a hair-light lower lip, and a faint sky-blue light at the groove's floor with a soft spill:
+  what the eye finds is the glow, not paint.
+- **The aura (tier_fx.js auraOf, innerEdge):** the item's own silhouette blurred wide and close in sky blue, uneven
+  round it (soft blotches), a little stronger at its signs; a faint light seeping in at its own edges. Never a ring.
+  catalog.js pictureOf paints a legendary alone on a clear canvas with its sweep held back, so the aura lies between.
+  Every picture in the game is drawn plain (on the dark wells), where the aura shows; on the old pale sweep it hardly
+  shows, which is right.
+- **Sparks:** the painters' sparks were scattered over the picture's rectangle and floated in the empty water like
+  stars. They are now four small faint slivers on the item's own edges (tier_fx.js edgeSparks).
+- **Shared painters (gear_art.js):** `mottle` paints soft uneven blots (it drew round dots), `shade` no longer inks an
+  outline (the edge darkens inside the shape), and new helpers `smoothPath` (an outline through points), `vessel` (a
+  forking tapered blood vessel), `brassNeck` (a turned brass neck and valve) and `boneTube`.
+- **Repainted:** the Stomach (a real stomach's J in one skin, gullet tied off under a ruff, far end sewn, vessels from
+  both curves, a carved bone toggle; it was a triangle stuck on an ellipse with ruled stripes and polka dots); Whalefall
+  (two lengths of rib bone, waisted and knobbed, lashed with turns of rope, brass valves; they were capsules and boxes);
+  Ventheart (the spout a lumpy chimney, cracks that wander and fork, a brass valve; the cracks were evenly spaced
+  zigzags); the Brood Pouch (ridged rings with knobs each its own size, a pursed slit, a ringed tail); the Black Lung
+  (lumpy lobes, straps lying over them, cast buckles, the hose a ringed tube, it was a row of dots); the flashlight-fish
+  camera (a lumpy shell housing in growth lines, bone arms in joints, kidney-shaped organs under lids); the barreleye
+  camera (sutures wander, the grip shaped to a hand); the Oarcrest (rays fan and curve, a few filaments trail); the
+  Pinions (fingers of tapering bone with knuckles and wire turns, a scalloped skin; it was a ruled grid); every legend
+  fin's foot opening; the Abyssal Hide's photophores in uneven groups as dark cups with pinpricks (suit_art.js flank,
+  which also moves the Hag Mantle's pores); the Forgotten Armour's scales each their own size.
+- **Helmets (helmets.js; the same painter draws them on the diver):** the seraph helm's halo is carried on two brass
+  stays (it floated), its wing grows from a riveted brass shoe in fanned feathers with shafts and worn tips, the slit
+  follows the shell round, the enamel is crazed and chipped, no outline; the abyssal skull has a brow ridge and a crest,
+  overlapping plates each lit on its edge, a socketed port with a lid, a jointed lure with a lumpy esca; the copper
+  bonnet (copper dress, lamp helm, the crab's house) has cast bezels on its ports, verdigris in patches where water sat
+  (it was a row of leaves round the rim), no outline; June's lamp is a turned brass lamp with a forked crack (it read as
+  a "7"); every helmet's lamp is a turned can on a strap, and the neck ring's bolts differ.
+- **Left as they are:** the six legendary nets (real hoops and knotted mesh already); the Eel-skin Purse.
+- **Next:** the exotics (about 115), their aura colour to be settled (cornflower, the exotic's blue, is the likely one).
