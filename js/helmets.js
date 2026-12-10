@@ -59,13 +59,17 @@ export function drawHelmet(c, id, hx, hy, u, o = {}) {
     c.fillStyle = 'rgba(240,246,240,0.16)'; c.beginPath(); c.ellipse(gx + 4.2 * u, hy + 2.6 * u, 3.6 * u, 1.6 * u, 0.9, 0, TAU); c.fill(); // a window's reflection, bent with the glass
     c.fillStyle = 'rgba(240,246,240,0.1)'; c.beginPath(); c.ellipse(gx - 5.6 * u, hy - 3.6 * u, 1.6 * u, 0.6 * u, 0.7, 0, TAU); c.fill();
     c.restore();
-    c.strokeStyle = 'rgba(236,244,238,0.5)'; c.lineWidth = 0.55 * u; c.beginPath(); c.arc(gx, hy, 8.3 * u, -0.2, 0.75); c.stroke(); // the glass's long highlight, along its lit rim
-    c.strokeStyle = 'rgba(236,244,238,0.2)'; c.lineWidth = 0.35 * u; c.beginPath(); c.arc(gx, hy, 8.3 * u, 0.95, 1.25); c.stroke();
+    c.save(); ell(c, gx, hy, 9.2 * u, 9.0 * u); c.clip(); c.filter = `blur(${Math.max(0.5, 0.35 * u).toFixed(1)}px)`; c.strokeStyle = 'rgba(236,244,238,0.45)'; c.lineWidth = 0.9 * u; c.beginPath(); c.arc(gx, hy, 8.7 * u, -0.15, 0.8); c.stroke(); c.filter = 'none'; c.restore(); // (9.28.0) the light along its lit rim, soft and inside the glass (it was a hard line floating in it)
     c.fillStyle = 'rgba(250,252,246,0.7)'; ell(c, hx + 6.0 * u, hy + 3.6 * u, 0.8 * u, 0.4 * u, 0.6); c.fill(); // a hard glint
     // the lamp's band: from the neck ring over the back of the dome to the crown, a strip of steel bent round the glass
-    c.strokeStyle = '#2e3234'; c.lineWidth = 0.75 * u; c.lineCap = 'round'; c.beginPath(); c.arc(gx, hy, 9.25 * u, -2.2, 0.32); c.stroke();
-    c.strokeStyle = 'rgba(210,216,212,0.35)'; c.lineWidth = 0.2 * u; c.beginPath(); c.arc(gx, hy, 9.5 * u, -1.6, 0.2); c.stroke();
-    for (const a of [-1.9, -0.8]) { c.fillStyle = '#8a8e88'; ell(c, gx + Math.cos(a) * 9.25 * u, hy + Math.sin(a) * 9.25 * u, 0.3 * u, 0.3 * u); c.fill(); } // its screws
+    // (9.28.0, owner: "floating lines, unattached things") the band lies on the glass (it ran just outside it) and goes
+    // down into the neck ring, where a bracket bolts it on; its shadow falls on the glass beside it
+    const bA0 = -2.62, bA1 = 0.3, bR = 9.05 * u;
+    c.save(); ell(c, gx, hy, 9.2 * u, 9.0 * u); c.clip(); c.strokeStyle = 'rgba(0,0,0,0.25)'; c.lineWidth = 0.9 * u; c.beginPath(); c.arc(gx, hy, bR - 0.6 * u, bA0 + 0.1, bA1); c.stroke(); c.restore(); // its shadow on the glass
+    c.strokeStyle = '#2e3234'; c.lineWidth = 0.75 * u; c.lineCap = 'butt'; c.beginPath(); c.arc(gx, hy, bR, bA0, bA1); c.stroke();
+    c.strokeStyle = 'rgba(210,216,212,0.4)'; c.lineWidth = 0.18 * u; c.beginPath(); c.arc(gx, hy, bR + 0.22 * u, -1.7, 0.15); c.stroke(); // its lit edge
+    { const fx = gx + Math.cos(bA0) * bR, fy = hy + Math.sin(bA0) * bR; c.fillStyle = rg(c, fx + 0.3 * u, fy - 0.3 * u, 0.2, fx, fy, 1.4 * u, [[0, '#a0a49e'], [1, '#2a2c2a']]); c.beginPath(); c.moveTo(fx - 1.6 * u, fy - 0.7 * u); c.lineTo(fx + 0.6 * u, fy - 0.9 * u); c.lineTo(fx + 0.8 * u, fy + 0.9 * u); c.lineTo(fx - 1.6 * u, fy + 0.8 * u); c.closePath(); c.fill(); c.fillStyle = '#c8ccc4'; ell(c, fx - 0.6 * u, fy, 0.28 * u, 0.28 * u); c.fill(); } // the bracket bolted to the neck ring
+    for (const a of [-1.9, -0.8]) { const px = gx + Math.cos(a) * bR, py = hy + Math.sin(a) * bR; c.fillStyle = '#8a8e88'; ell(c, px, py, 0.26 * u, 0.26 * u); c.fill(); c.fillStyle = 'rgba(255,255,255,0.4)'; ell(c, px + 0.08 * u, py - 0.06 * u, 0.1 * u, 0.1 * u); c.fill(); } // its screws
     lampBox(c, hx + 9.2 * u, hy + 2.6 * u, u, o.lampCol);
     return { lx: hx + 9.2 * u, ly: hy + 2.6 * u }; }
   if (id === 'h_copper' || id === 'h_june' || id === 'h_crab') {
@@ -117,8 +121,10 @@ export function drawHelmet(c, id, hx, hy, u, o = {}) {
     c.strokeStyle = 'rgba(14,16,14,0.55)'; c.lineWidth = 0.35 * u; c.beginPath(); c.moveTo(hx + 7.8 * u, hy + 2.6 * u); c.bezierCurveTo(hx + 4 * u, hy + 3.2 * u, hx - 1 * u, hy + 3.6 * u, hx - 4.6 * u, hy + 3.4 * u); c.stroke(); // the visor's edge
     c.fillStyle = '#060707'; c.beginPath(); c.moveTo(hx + 2.6 * u, hy + 9.6 * u); c.lineTo(hx + 2.1 * u, hy + 3.9 * u); c.lineTo(hx + 1.5 * u, hy + 3.9 * u); c.lineTo(hx + 1.9 * u, hy + 9.4 * u); c.closePath(); c.fill(); // the eye slit
     c.fillStyle = 'rgba(6,7,7,0.9)'; for (let i = 0; i < 4; i++) { ell(c, hx - 1.4 * u - i * 0.9 * u, hy + 6.6 * u - i * 0.3 * u, 0.28 * u, 0.28 * u); c.fill(); } // breaths
-    c.strokeStyle = 'rgba(40,42,40,0.9)'; c.lineWidth = 0.9 * u; c.beginPath(); c.moveTo(hx - 3.6 * u, hy - 8.2 * u); c.bezierCurveTo(hx + 3 * u, hy - 9.6 * u, hx + 9.6 * u, hy - 4.6 * u, hx + 9.2 * u, hy + 1.2 * u); c.stroke(); // the comb
-    c.strokeStyle = 'rgba(220,226,216,0.5)'; c.lineWidth = 0.35 * u; c.beginPath(); c.moveTo(hx - 3.2 * u, hy - 8.4 * u); c.bezierCurveTo(hx + 3 * u, hy - 9.6 * u, hx + 9.4 * u, hy - 4.8 * u, hx + 9 * u, hy + 0.8 * u); c.stroke();
+    // (9.28.0, owner: "floating lines") the comb is the skull's own ridge: raised along its outline, half in it, lit on
+    // its crest (it was an arc drawn beside the outline, with a gap)
+    const comb = (o) => { c.beginPath(); c.moveTo(hx - 4.4 * u, hy - 7.3 * u + o); c.bezierCurveTo(hx + 2 * u, hy - 9.6 * u + o, hx + 9 * u, hy - 5 * u + o, hx + 8.6 * u, hy + 0.4 * u + o); };
+    c.lineCap = 'round'; comb(0.25 * u); c.strokeStyle = 'rgba(20,22,20,0.5)'; c.lineWidth = 1.0 * u; c.stroke(); comb(0); c.strokeStyle = '#6a6e68'; c.lineWidth = 0.8 * u; c.stroke(); comb(-0.22 * u); c.strokeStyle = 'rgba(230,234,226,0.55)'; c.lineWidth = 0.22 * u; c.stroke();
     for (const [a, rr, tone] of [[-2.42, 0.34, '#b8bcb0'], [-2.0, 0.3, '#a8aca2'], [-1.63, 0.33, '#c0c4b8'], [-1.18, 0.28, '#9ea298'], [-0.82, 0.32, '#b4b8ac'], [-0.4, 0.3, '#a4a89e'], [0.02, 0.27, '#b0b4a8']]) { const px = hx + 0.8 * u + Math.cos(a) * 6.6 * u, py = hy + Math.sin(a) * 6.4 * u; c.fillStyle = 'rgba(0,0,0,0.35)'; ell(c, px + 0.08 * u, py + 0.1 * u, rr * 1.1 * u, rr * 1.1 * u); c.fill(); c.fillStyle = tone; ell(c, px, py, rr * u, rr * u); c.fill(); } // rivets, each its own
     c.save(); c.clip(sk); c.filter = `blur(${Math.max(0.4, 0.2 * u).toFixed(1)}px)`; for (const [px, py, l] of [[-2.6, -6.0, 2.2], [-0.4, -5.2, 1.4], [1.4, -6.6, 2.8], [3.6, -5.4, 1.2]]) { c.fillStyle = 'rgba(96,46,22,0.32)'; c.beginPath(); c.moveTo(hx + px * u - 0.25 * u, hy + py * u); c.quadraticCurveTo(hx + (px - l * 0.5) * u, hy + (py + 0.2) * u, hx + (px - l) * u, hy + (py + 0.5) * u); c.lineTo(hx + (px - l) * u, hy + (py + 0.9) * u); c.quadraticCurveTo(hx + (px - l * 0.5) * u, hy + (py + 0.6) * u, hx + px * u + 0.25 * u, hy + (py + 0.3) * u); c.closePath(); c.fill(); } c.filter = 'none'; c.restore(); // rust weeping from the rivets down the steel, each streak its own length
     lampBox(c, hx + 6.6 * u, hy - 1.2 * u, u, o.lampCol);

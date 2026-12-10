@@ -2688,3 +2688,47 @@ each quest", "critique and analyze your own image, fix it and reiterate".
     differ, and rust weeps from them in streaks of their own length (it was a row of blots).
 - **Left as they are:** nets (real hoops and knotted mesh), suits (already seamed and worn; the chain suits' mail is
   regular because mail is), chests, the Squid Gun.
+
+## 9.28.0 — every animal looked over for geometric faults and loose parts; the obvious ones fixed one by one
+- **Owner:** "i dont exatly see realistic looking 3ds, and flaoting lines, unattached things"; then "try your best. try to
+  look into every asset in the game right now looking for these obvious geomterical probelms and detachements... do not
+  make a script pass over a bundle of things. this will require a bit of careful work".
+- **The survey:** all 527 animals rendered through the game's own renderer, 20 to a sheet, each looked at; the obvious
+  faults listed and each zoomed before it was touched. docs/v9_record/animals_before_after_9.28.png shows every fix.
+- **Fixed, each in its own painter:**
+  - Queen and French Angelfish: the long tips of the back and belly fins started in open water past the fin (a gap);
+    they now grow out of the fin's rear (a3d_paint.js trail).
+  - Threadfin, Foureye, Raccoon and Banded Butterflyfish: two sets of ruled straight lines crossed in a grid and ran on
+    into the fins; now lines along the scale rows meeting at the flank's middle in forward-pointing chevrons, bowed, on
+    the body only (a3d_paint.js chevrons; paintButterfly exposes its BODY).
+  - Giant and Warty Frogfish: the walking hand was six identical bars in a row (a comb); now fingers splayed from the
+    wrist, each its own length and bend (the 7.32.1 frogfish painter; the earlier one it replaces is untouched).
+  - Giant Hatchetfish: its belly windows were near white and evenly spaced and read as teeth; now dark violet glass in
+    uneven groups.
+  - Silvered Mirrorfish: its flank was a stained-glass diagram of contrasting polygons; the plates' tones are now near
+    one another, their joints faint, stretched along the body, with a mirror's band of light.
+  - Red Pencil Urchin: the pale ring near each spine's tip was two full circles laid on top; now one band across the
+    spine bowed with its roundness.
+  - The jellies' oral arms (Lion's Mane, Big Red Jelly, Moon, Sea Nettles, Fried Egg, Barrel, Mauve Stinger, Compass):
+    each began as a thread at the rim (a gap under the bell) and its width was stepped by a fast wave (blocks); now thick
+    at the root under the bell, narrowing smoothly, folded, with a frilled paler edge. Their posed sequences re-baked
+    (tools/bake_seq.cjs 171,172,173,399,400,401,402,404,475).
+  - Monkfish: nine and ten identical spikes at one spacing; now needles of very different lengths at uneven gaps, curving
+    back into the mouth.
+  - Deepstaria: a ruled honeycomb; now an uneven net of cells, looser toward the rim, with the main canals (re-baked).
+  - Australian Box Jellyfish: two bundles of straight parallel lines from the rim; now a pedalium at each corner and
+    tentacles that spread, sway and thin (re-baked).
+  - Orange and Giant Siphonophore: swimming bells drawn as rows of rings; now clear rounded bells, two alternating rows,
+    overlapping, their openings at the back (a3d_paint.js nectoBells).
+  - The Gulper Eel (legend): its three tail lamps were dark rings with a light inside, hoops on threads; each now swells
+    out of its whip.
+  - Giant Salp: nine identical brackets with the barrel cleared to nothing; now bands each their own lean and spacing,
+    in a barrel with a visible rim.
+  - Red Flabby Whalefish: seventeen identical pores at one spacing; now each its own size and set, unevenly spaced.
+- **Looked at and left:** what is real anatomy and only looks regular (the footballfish's spines, the lumpsucker's
+  tubercle rows, the zebra moray's rings, the eagle ray's rings, the abalone's pores, the bigfin squid's hanging arms,
+  which the owner asked for in 7.24.0), and the Lovely Hatchetfish, the painting held up as the standard.
+- **Helmets:** the glass bubble's lamp band ran just outside the glass and stopped in the air; it now lies on the glass
+  and runs down to a bracket bolted to the neck ring, its shadow on the glass; the long highlight floating in the glass
+  is now soft light at its rim. The knight's comb was an arc beside the outline with a gap; it is now the shell's own
+  raised ridge.

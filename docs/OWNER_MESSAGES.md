@@ -4616,3 +4616,9 @@ continue
 
 **(after 9.26.0)**  
 yes fainter cornflower aura for exotics, go ahead
+
+**(after 9.27.0, with a picture of the bubble and knight helmets old and new)**  
+right i dont exatly see realistic looking 3ds, and flaoting lines, unattached things. perhaps you need reference photos for this. thoughts?
+
+**(after the answer)**  
+ok ur right it would be hard, but i want you to try your best. try to look into every asset in the game right now looking for these obvious geomterical probelms and detachements and come back with screenshots of your fixes (assets referring to fishes, items etc. do not make a script pass over a bundle of things. this will require a bit of careful work

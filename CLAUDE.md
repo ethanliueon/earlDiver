@@ -975,6 +975,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   `boneTube`, `wrapBand` (a band round a cylinder) and `mottle` (soft uneven blots, never round dots). The legendaries
   are done (docs/HISTORY.md 9.26.0); the shared painters the exotics and every other rarity use (tanks, bags, cameras,
   fins, the bubble and knight helmets) are done (9.27.0). Nets, suits and chests were already real.
+- **Animals too** (9.28.0, owner: "every asset... fishes, items"): all 527 were looked at on sheets through the game's
+  renderer and the obvious geometric faults and loose parts fixed painter by painter (docs/HISTORY.md 9.28.0 lists
+  them; docs/v9_record/animals_before_after_9.28.png): a fin's drawn-out tip grows from the fin, markings follow scale
+  rows and stay on the body, a light row is grouped and never reads as teeth, an arm or tentacle is thickest at its root
+  where it joins. A painter with a posed sequence (jellies, octopus, crabs) needs tools/bake_seq.cjs re-run after.
 - **Exotics have the aura too** (9.27.0, owner: "yes fainter cornflower aura for exotics"; tier_fx.js tierOf): in
   cornflower (#84a0ff), about half the legendary's strength, with no signs and no sparks: the glow climbs with the
   rarity.
