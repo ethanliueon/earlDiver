@@ -102,7 +102,7 @@ function oneFin(x, S, C, k, far) {
   // the blade's outline, top view a little foreshortened: rails bow out slightly; the tip square, rounded or split
   const edge = (side) => { const sgn = side; x.lineTo(rootX + L * 0.35, sgn * (r0 + (r1 - r0) * (0.35 + flare))); x.quadraticCurveTo(rootX + L * 0.8, sgn * (r1 * (1 + flare * 0.2)), tipX - (S.square ? 6 : 30), sgn * r1); };
   const blade = () => { x.beginPath(); x.moveTo(rootX, -r0); edge(-1);
-    if (S.square) { x.lineTo(tipX, -r1 * 0.95); x.lineTo(tipX, r1 * 0.95); }
+    if (S.square) { x.quadraticCurveTo(tipX + 2, -r1 * 0.99, tipX, -r1 * 0.86); x.quadraticCurveTo(tipX + 9, 0, tipX, r1 * 0.86); x.quadraticCurveTo(tipX + 2, r1 * 0.99, tipX - 6, r1 * 0.98); } // (9.27.0) the square tip bowed a little and its corners eased, never ruled
     else if (S.split) { x.quadraticCurveTo(tipX + 14, -r1 * 0.75, tipX, -r1 * 0.1); x.lineTo(rootX + L * 0.55, -4); x.lineTo(rootX + L * 0.55, 4); x.lineTo(tipX, r1 * 0.1); x.quadraticCurveTo(tipX + 14, r1 * 0.75, tipX - 30, r1); }
     else x.quadraticCurveTo(tipX + 26, 0, tipX - 30, r1);
     x.lineTo(rootX + L * 0.35, r0 + (r1 - r0) * (0.35 + flare)); x.lineTo(rootX, r0); x.closePath(); };
@@ -113,23 +113,26 @@ function oneFin(x, S, C, k, far) {
   if (S.carbon) { x.strokeStyle = 'rgba(255,255,255,0.05)'; x.lineWidth = 3; for (let i = -40; i < 60; i++) { x.beginPath(); x.moveTo(rootX + i * 14, -r1); x.lineTo(rootX + i * 14 + r1 * 2, r1); x.stroke(); } } // the weave
   // ribs along the blade (a raised line with its lit side up); the rails thicker and catching the light
   for (const yy of S.split ? [-r0 * 0.55, r0 * 0.55] : [-r0 * 0.5, 0, r0 * 0.5]) { if (S.carbon) break; x.strokeStyle = 'rgba(0,0,0,0.45)'; x.lineWidth = 7; x.beginPath(); x.moveTo(rootX + 10, yy); x.quadraticCurveTo(rootX + L * 0.5, yy * 1.45, tipX - 60, yy * 1.7); x.stroke(); x.strokeStyle = rgba('#ffffff', 0.1); x.lineWidth = 3; x.beginPath(); x.moveTo(rootX + 10, yy - 4); x.quadraticCurveTo(rootX + L * 0.5, yy * 1.45 - 4, tipX - 60, yy * 1.7 - 4); x.stroke(); }
-  if (S.vents) for (let i = 0; i < 3; i++) { const vx = rootX + 50 + i * 54; x.fillStyle = 'rgba(8,9,10,0.9)'; x.beginPath(); x.roundRect(vx, -r0 * 0.62, 30, r0 * 1.24, 12); x.fill(); x.strokeStyle = 'rgba(255,255,255,0.12)'; x.lineWidth = 2; x.beginPath(); x.moveTo(vx + 2, -r0 * 0.62 + 6); x.lineTo(vx + 28, -r0 * 0.62 + 6); x.stroke(); }
+  if (S.vents) for (let i = 0; i < 3; i++) { const vx = rootX + 50 + i * 54, h2 = r0 * (0.62 - i * 0.04); // (9.27.0) moulded vents: each a slot narrowing at its ends, slanting with the water's flow, its far wall lit
+    const slot = (o) => { x.save(); x.translate(vx + 13 + o, 0); x.rotate(0.12); x.beginPath(); x.roundRect(-11, -h2, 22 - i * 1.5, h2 * 2, 10); x.restore(); };
+    x.fillStyle = 'rgba(255,255,255,0.1)'; slot(2.5); x.fill(); x.fillStyle = 'rgba(8,9,10,0.85)'; slot(0); x.fill(); x.fillStyle = 'rgba(255,255,255,0.07)'; x.save(); x.translate(vx + 13, 0); x.rotate(0.12); x.beginPath(); x.roundRect(2, -h2 + 6, 6, h2 * 2 - 12, 3); x.fill(); x.restore(); }
+  blade(); x.strokeStyle = 'rgba(0,0,0,0.45)'; x.lineWidth = 10; x.filter = 'blur(2px)'; x.stroke(); x.filter = 'none'; // its edge turning away, inside it
   x.restore();
-  x.save(); blade(); x.strokeStyle = 'rgba(0,0,0,0.55)'; x.lineWidth = 6; x.stroke(); x.restore();
   x.save(); x.strokeStyle = rgba('#ffffff', 0.18); x.lineWidth = 4; x.beginPath(); x.moveTo(rootX + 8, -r0 + 4); edge(-1); x.stroke(); x.restore(); // the upper rail catches the light
   // rarity's work: a stripe down both rails (Uncommon up), wider and with a fine second line (Rare up)
   if (k >= 1) { x.save(); blade(); x.clip(); x.strokeStyle = C.acc; x.lineWidth = k >= 2 ? 10 : 7; for (const sg of [-1, 1]) { x.beginPath(); x.moveTo(rootX + 4, sg * (r0 - 12)); x.lineTo(rootX + L * 0.35, sg * (r0 + (r1 - r0) * (0.35 + flare) - 12)); x.quadraticCurveTo(rootX + L * 0.8, sg * (r1 * (1 + flare * 0.2) - 12), tipX - 40, sg * (r1 - 12)); x.stroke(); } x.restore(); }
   // the foot pocket: a moulded shoe, its opening dark, a spring strap round the heel with its buckle
   const pocket = () => { x.beginPath(); x.moveTo(rootX + 30, -r0 - 6); x.bezierCurveTo(rootX - 60, -r0 - 18, 70, -r0 - 4, 46, -26); x.bezierCurveTo(36, -8, 36, 8, 46, 26); x.bezierCurveTo(70, r0 + 4, rootX - 60, r0 + 18, rootX + 30, r0 + 6); x.closePath(); };
   x.save(); pocket(); x.fillStyle = mix(C.body, '#000', 0.12); x.fill(); x.clip(); x.fillStyle = lin(x, 0, -r0 - 18, 0, r0 + 18, [[0, 'rgba(255,255,255,0.16)'], [0.5, 'rgba(255,255,255,0)'], [1, 'rgba(0,0,0,0.5)']]); x.fillRect(0, -200, 400, 400); x.restore();
-  x.save(); pocket(); x.strokeStyle = 'rgba(0,0,0,0.6)'; x.lineWidth = 6; x.stroke(); x.restore();
-  x.fillStyle = 'rgba(6,6,7,0.92)'; x.beginPath(); x.ellipse(118, -2, 58, r0 * 0.5, 0, 0, TAU); x.fill(); // the foot opening
-  x.strokeStyle = rgba('#ffffff', 0.14); x.lineWidth = 3; x.beginPath(); x.ellipse(118, -2, 62, r0 * 0.56, 0, Math.PI * 1.05, Math.PI * 1.95); x.stroke();
-  if (k >= 3) { x.save(); pocket(); x.clip(); x.setLineDash([7, 6]); x.strokeStyle = rgba(mix(C.acc, '#e8d8b0', 0.5), 0.8); x.lineWidth = 2.5; x.beginPath(); x.ellipse(150, 0, 130, r0 + 2, 0, 0, TAU); x.stroke(); x.restore(); } // stitched
+  x.save(); pocket(); x.clip(); pocket(); x.strokeStyle = 'rgba(0,0,0,0.45)'; x.lineWidth = 9; x.filter = 'blur(2px)'; x.stroke(); x.filter = 'none'; x.restore(); // (9.27.0) never an inked outline
+  const opening = () => { x.beginPath(); x.moveTo(62, -r0 * 0.1); x.bezierCurveTo(60, -r0 * 0.52, 120, -r0 * 0.56, 168, -r0 * 0.28); x.quadraticCurveTo(184, -4, 166, r0 * 0.22); x.bezierCurveTo(122, r0 * 0.48, 62, r0 * 0.46, 62, -r0 * 0.1); x.closePath(); }; // the foot's opening, round at the heel, a little narrower at the toe
+  x.fillStyle = 'rgba(6,6,7,0.92)'; opening(); x.fill();
+  x.strokeStyle = rgba('#ffffff', 0.14); x.lineWidth = 3; x.beginPath(); x.moveTo(70, 10); x.bezierCurveTo(84, r0 * 0.5, 156, r0 * 0.44, 172, 0); x.stroke(); // its lower lip lit
+  if (k >= 3) { x.save(); pocket(); x.clip(); x.setLineDash([7, 6]); x.strokeStyle = rgba(mix(C.acc, '#e8d8b0', 0.5), 0.8); x.lineWidth = 2.5; x.beginPath(); x.moveTo(rootX + 18, -r0 + 4); x.bezierCurveTo(rootX - 70, -r0 - 6, 76, -r0 + 8, 56, -24); x.moveTo(rootX + 18, r0 - 4); x.bezierCurveTo(rootX - 70, r0 + 6, 76, r0 - 8, 56, 24); x.stroke(); x.setLineDash([]); x.restore(); } // stitched along the shoe's own edge
   const metal = k >= 2 ? (k >= 3 ? ['#b8955a', '#6e5428'] : ['#b8bcbc', '#5a5e60']) : ['#3a3c3e', '#1a1b1c'];
   x.strokeStyle = mix(C.body, '#000', 0.3); x.lineWidth = 16; x.lineCap = 'round'; x.beginPath(); x.moveTo(70, -r0 + 6); x.bezierCurveTo(-10, -r0 + 10, -10, r0 - 10, 70, r0 - 6); x.stroke(); // the heel strap
   x.strokeStyle = rgba('#ffffff', 0.12); x.lineWidth = 4; x.beginPath(); x.moveTo(66, -r0 + 2); x.bezierCurveTo(-6, -r0 + 6, -6, 0, 0, 10); x.stroke();
-  x.fillStyle = lin(x, 64, -r0 - 6, 92, -r0 + 22, [[0, metal[0]], [1, metal[1]]]); x.beginPath(); x.roundRect(62, -r0 - 6, 34, 26, 5); x.fill(); x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = 2; x.stroke(); // the buckle
+  x.fillStyle = lin(x, 64, -r0 - 6, 92, -r0 + 22, [[0, metal[0]], [1, metal[1]]]); x.beginPath(); x.moveTo(64, -r0 - 2); x.quadraticCurveTo(78, -r0 - 10, 96, -r0 - 4); x.lineTo(94, -r0 + 18); x.quadraticCurveTo(78, -r0 + 24, 62, -r0 + 18); x.closePath(); x.fill(); x.fillStyle = 'rgba(0,0,0,0.4)'; x.beginPath(); x.moveTo(70, -r0 + 4); x.lineTo(88, -r0 + 2); x.lineTo(88, -r0 + 9); x.lineTo(70, -r0 + 11); x.closePath(); x.fill(); // (9.27.0) the buckle, a moulded quick-release, its slot
   if (!far && C.E && C.E.label) { x.save(); blade(); x.clip(); x.font = '600 34px "Alegreya SC", "Arial Narrow", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; if (x.letterSpacing !== undefined) x.letterSpacing = '3px';
     x.fillStyle = 'rgba(0,0,0,0.35)'; x.fillText(C.E.label, rootX + L * 0.5, 2); x.fillStyle = 'rgba(255,255,255,0.13)'; x.fillText(C.E.label, rootX + L * 0.5, 0); x.restore(); } // (5.15.4) the name moulded into the rubber
   if (far) { x.save(); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(10,12,14,0.32)'; x.fillRect(-100, -300, 1400, 600); x.restore(); }
@@ -159,8 +162,9 @@ function box(x, X, Y, w, h, d, cols) { // front face (X..X+w, Y..Y+h), the side 
   x.fillStyle = cols.side; x.beginPath(); x.moveTo(X + w, Y + 6); x.lineTo(X + w + dx, Y + dy + 6); x.lineTo(X + w + dx, Y + h + dy - 6); x.lineTo(X + w, Y + h - 6); x.closePath(); x.fill();
   x.fillStyle = cols.front; x.beginPath(); x.roundRect(X, Y, w, h, 10); x.fill();
   x.fillStyle = lin(x, 0, Y, 0, Y + h, [[0, 'rgba(255,255,255,0.14)'], [0.4, 'rgba(255,255,255,0)'], [1, 'rgba(0,0,0,0.35)']]); x.beginPath(); x.roundRect(X, Y, w, h, 10); x.fill();
-  x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = 4; x.beginPath(); x.roundRect(X, Y, w, h, 10); x.stroke();
+  x.save(); x.beginPath(); x.roundRect(X, Y, w, h, 10); x.clip(); x.strokeStyle = 'rgba(0,0,0,0.45)'; x.lineWidth = 8; x.filter = 'blur(2px)'; x.stroke(); x.filter = 'none'; x.restore(); // (9.27.0) its edge turning away, never inked
   x.strokeStyle = 'rgba(255,255,255,0.22)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(X + 8, Y + 2); x.lineTo(X + w - 8, Y + 2); x.stroke();
+  x.strokeStyle = 'rgba(255,255,255,0.14)'; x.lineWidth = 2; x.beginPath(); x.moveTo(X + w + 1, Y + 8); x.lineTo(X + w + d * 0.85 - 2, Y - d * 0.5 + 8); x.stroke(); // the lit edge where front meets top and side
 }
 function port(x, cx, cy, r, ring, glass, dome, sq = 0.88) { // a round lens port; (6.2.0) sq: how round it looks (0.88 nearly face-on, ~0.3 seen edge-on at a tube's end)
   const k = sq / 0.88;
@@ -210,7 +214,7 @@ export function drawCam3(ctx, w, h, def) {
     } else if (arch === 'macro') { // a small body and, in front, a long snout of a port, ringed, a focus light on top
       const bw = 230 * var1, bh = 190 * var2, X = W / 2 + 40, Y = H / 2 - bh / 2;
       const sl = 210 * var1, sr = 56 * var2; x.fillStyle = lin(x, 0, H / 2 - sr, 0, H / 2 + sr, [[0, '#6a6e70'], [0.35, '#3a3c3e'], [1, '#121314']]); x.beginPath(); x.roundRect(X - sl, H / 2 - sr, sl + 20, sr * 2, 12); x.fill();
-      for (let k2 = 1; k2 < 5; k2++) { x.fillStyle = 'rgba(0,0,0,0.4)'; x.fillRect(X - sl + k2 * sl / 5, H / 2 - sr, 5, sr * 2); x.fillStyle = 'rgba(255,255,255,0.12)'; x.fillRect(X - sl + k2 * sl / 5 - 2, H / 2 - sr, 2, sr * 2); }
+      for (let k2 = 1; k2 < 5; k2++) wrapBand(x, X - sl + k2 * sl / 5, H / 2, sr, 6, ['#5a5e60', '#2a2c2e', '#0e0f10'], 1); // (9.27.0) the snout's grip rings, wrapping it
       port(x, X - sl, H / 2, sr * 0.9, metal, ['#2e3a3c', '#0c1214'], false, 0.34); // (6.2.0) the snout's port seen from the side: an oval
       body(X, Y, bw, bh, 22, clear ? rgba(C.body, 0.9) : C.body); x.fillStyle = 'rgba(20,22,24,0.6)'; x.beginPath(); x.roundRect(X + 24, Y + 26, bw - 48, bh - 52, 12); x.fill();
       x.fillStyle = lin(x, 0, Y - 50, 0, Y, [[0, '#4a4c4e'], [1, '#1a1b1c']]); x.beginPath(); x.roundRect(X + bw * 0.3, Y - 46, 50, 50, 8); x.fill(); halo(x, X + bw * 0.3 + 25, Y - 40, 30, '#f0ead0', 0.5); x.fillStyle = '#f4efd8'; x.beginPath(); x.arc(X + bw * 0.3 + 25, Y - 40, 10, 0, TAU); x.fill();
@@ -218,7 +222,9 @@ export function drawCam3(ctx, w, h, def) {
       const L = 560 * var1, R = 92 * var2, X = W / 2 - L / 2 + 30, cy = H / 2 + 10;
       x.fillStyle = lin(x, 0, cy - R, 0, cy + R, [[0, mix(C.body, '#fff', 0.15)], [0.3, C.body], [0.8, mix(C.body, '#000', 0.5)], [1, mix(C.body, '#000', 0.7)]]); x.beginPath(); x.roundRect(X, cy - R, L, R * 2, 18); x.fill();
       mottle(x, () => { x.beginPath(); x.roundRect(X, cy - R, L, R * 2, 18); }, ['rgba(255,255,255,0.03)', 'rgba(0,0,0,0.15)'], 200, 1, 4);
-      for (const rx2 of [X + L * 0.3, X + L * 0.62]) { x.fillStyle = 'rgba(0,0,0,0.45)'; x.fillRect(rx2, cy - R, 8, R * 2); x.fillStyle = 'rgba(255,255,255,0.08)'; x.fillRect(rx2 - 2, cy - R, 2, R * 2); }
+      x.save(); x.beginPath(); x.roundRect(X, cy - R, L, R * 2, 18); x.clip(); x.filter = 'blur(3px)'; x.strokeStyle = 'rgba(255,255,255,0.14)'; x.lineWidth = 8; x.beginPath(); x.moveTo(X + 40, cy - R * 0.62); x.lineTo(X + L * 0.5, cy - R * 0.64); x.moveTo(X + L * 0.56, cy - R * 0.64); x.lineTo(X + L - 30, cy - R * 0.6); x.stroke(); x.filter = 'none';
+      x.beginPath(); x.roundRect(X, cy - R, L, R * 2, 18); x.strokeStyle = 'rgba(0,0,0,0.4)'; x.lineWidth = 6; x.filter = 'blur(2px)'; x.stroke(); x.filter = 'none'; x.restore(); // (9.27.0) a sheen along its top, its edge turning away
+      for (const rx2 of [X + L * 0.3, X + L * 0.62]) wrapBand(x, rx2, cy, R, 10, [mix(C.body, '#fff', 0.1), mix(C.body, '#000', 0.35), mix(C.body, '#000', 0.6)], 2); // its joints, bands round the tube
       for (const hx of [X + L * 0.25, X + L * 0.6]) { x.strokeStyle = '#1a1b1c'; x.lineWidth = 14; x.lineCap = 'round'; x.beginPath(); x.moveTo(hx, cy - R); x.quadraticCurveTo(hx + 50, cy - R - 70, hx + 100, cy - R); x.stroke(); }
       x.fillStyle = lin(x, 0, cy - R, 0, cy + R, [[0, '#3a3c3e'], [1, '#0e0f10']]); x.beginPath(); x.roundRect(X + L - 10, cy - R + 10, 40, R * 2 - 20, 10); x.fill();
       x.fillStyle = mix(C.body, '#000', 0.3); x.beginPath(); x.ellipse(X, cy, R * 0.32, R, 0, 0, TAU); x.fill(); port(x, X - 4, cy, R * 0.86, E ? E.metal : '#2a2c2e', ['#1c2a2a', '#08100f'], false, 0.32); /* (6.2.0) the tube's end port, edge-on */
@@ -226,7 +232,7 @@ export function drawCam3(ctx, w, h, def) {
         eraMark(x, E, X + L * 0.46, cy + R * 0.45, 24, 0, C.body); }
     }
     if (E && arch === 'macro') eraMark(x, E, W / 2 + 40 + 115 * var1, H / 2 + 60 * var2, 18, 0, C.body);
-    if (k >= 3) { x.strokeStyle = rgba(C.acc, 0.8); x.lineWidth = 3; x.beginPath(); x.moveTo(W * 0.2, H * 0.8); x.lineTo(W * 0.8, H * 0.8); x.stroke(); }
+    // (9.27.0, owner's item pass) the ruled line drawn under every exotic here (a stand-in for a brass bead) is gone
     if (k >= 4 && !def.coin) sparks(x, W, H, C.acc, 11 + (hv % 97));
   }); return true; }
   fitted(ctx, w, h, (x, W, H) => {
@@ -260,20 +266,33 @@ export function drawCam3(ctx, w, h, def) {
 // (5.12.8) Cylinders laid on their side, valve to the right: a round body lit from the top, the domed shoulder, a pillar
 // valve with its handwheel, a rubber boot on the base. A twin set rides on a manifold, a sidemount pair is strapped one
 // behind the other, a rebreather is its compact unit with two small bottles and its hoses.
+// (9.27.0, owner's item pass: no ruled boxes, no inked outlines) a cylinder lying on its side, lit from above: its
+// shoulder domed into the neck, its edge turning away inside it, a soft sheen along the top broken by scuffs, the
+// rubber boot ribbed and following the base's curve, a band that wraps it, and a turned valve
+function wrapBand(x, cx, Y, R, w, cols, over = 2) { // a band round a cylinder: edges bowed a little with its roundness, standing a hair proud of it
+  const bow = R * 0.07; x.fillStyle = lin(x, 0, Y - R, 0, Y + R, [[0, cols[0]], [0.45, cols[1]], [1, cols[2]]]);
+  x.beginPath(); x.moveTo(cx, Y - R - over); x.lineTo(cx + w, Y - R - over); x.quadraticCurveTo(cx + w + bow, Y, cx + w, Y + R + over); x.lineTo(cx, Y + R + over); x.quadraticCurveTo(cx + bow, Y, cx, Y - R - over); x.closePath(); x.fill();
+  x.strokeStyle = 'rgba(255,255,255,0.18)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(cx + 1.5, Y - R + 2); x.quadraticCurveTo(cx + bow + 1.5, Y - R * 0.4, cx + 2, Y - R * 0.1); x.stroke();
+  x.fillStyle = 'rgba(0,0,0,0.22)'; x.beginPath(); x.moveTo(cx + w, Y - R); x.quadraticCurveTo(cx + w + bow, Y, cx + w, Y + R); x.lineTo(cx + w + 3, Y + R); x.quadraticCurveTo(cx + w + bow + 3, Y, cx + w + 3, Y - R); x.closePath(); x.fill(); // its shadow on the cylinder
+}
 function cylinder(x, X, Y, L, R, body, band, valve, k) {
-  x.fillStyle = 'rgba(0,0,0,0.25)'; x.beginPath(); x.ellipse(X + L / 2, Y + R + 6, L / 2, 8, 0, 0, TAU); x.fill();
-  const g = lin(x, 0, Y - R, 0, Y + R, [[0, mix(body[1], '#fff', 0.25)], [0.18, body[0]], [0.42, body[1]], [0.8, body[2]], [1, mix(body[2], '#000', 0.4)]]);
-  x.fillStyle = g; x.beginPath(); x.moveTo(X + R * 0.4, Y - R); x.lineTo(X + L - R * 0.9, Y - R); x.bezierCurveTo(X + L, Y - R, X + L + R * 0.25, Y - R * 0.45, X + L + R * 0.3, Y);
-  x.bezierCurveTo(X + L + R * 0.25, Y + R * 0.45, X + L, Y + R, X + L - R * 0.9, Y + R); x.lineTo(X + R * 0.4, Y + R); x.quadraticCurveTo(X, Y + R, X, Y); x.quadraticCurveTo(X, Y - R, X + R * 0.4, Y - R); x.fill();
-  x.strokeStyle = 'rgba(0,0,0,0.45)'; x.lineWidth = 3; x.stroke();
-  x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 3; x.beginPath(); x.moveTo(X + R * 0.5, Y - R * 0.62); x.lineTo(X + L - R, Y - R * 0.62); x.stroke(); // a long highlight
-  // the rubber boot on the base, the band (rarity's colour from Uncommon), the valve
-  x.fillStyle = lin(x, 0, Y - R, 0, Y + R, [[0, '#3a3a38'], [0.4, '#1c1c1b'], [1, '#0a0a0a']]); x.beginPath(); x.roundRect(X - 4, Y - R - 2, R * 0.55, R * 2 + 4, 10); x.fill();
-  if (band) { x.fillStyle = lin(x, 0, Y - R, 0, Y + R, [[0, mix(band, '#fff', 0.2)], [0.5, band], [1, mix(band, '#000', 0.45)]]); x.fillRect(X + L * 0.62, Y - R, L * 0.05, R * 2); }
-  const vx = X + L + R * 0.28;
-  x.fillStyle = lin(x, 0, Y - R * 0.3, 0, Y + R * 0.3, [[0, mix(valve, '#fff', 0.45)], [0.5, valve], [1, mix(valve, '#000', 0.5)]]); x.beginPath(); x.roundRect(vx, Y - R * 0.26, R * 0.55, R * 0.52, 6); x.fill();
-  x.fillStyle = lin(x, 0, Y - R * 0.6, 0, Y + R * 0.6, [[0, '#3a3c3e'], [1, '#101112']]); x.beginPath(); x.roundRect(vx + R * 0.5, Y - R * 0.62, R * 0.28, R * 1.24, 8); x.fill(); // the handwheel, edge-on
-  for (let i = -2; i <= 2; i++) { x.strokeStyle = 'rgba(255,255,255,0.12)'; x.lineWidth = 2; x.beginPath(); x.moveTo(vx + R * 0.52, Y + i * R * 0.22); x.lineTo(vx + R * 0.76, Y + i * R * 0.22); x.stroke(); }
+  x.save(); x.filter = 'blur(6px)'; x.fillStyle = 'rgba(0,0,0,0.25)'; x.beginPath(); x.ellipse(X + L / 2, Y + R + 6, L / 2, 8, 0, 0, TAU); x.fill(); x.restore();
+  const outline = () => { x.beginPath(); x.moveTo(X + R * 0.4, Y - R); x.lineTo(X + L - R * 0.9, Y - R); x.bezierCurveTo(X + L, Y - R, X + L + R * 0.25, Y - R * 0.45, X + L + R * 0.3, Y);
+    x.bezierCurveTo(X + L + R * 0.25, Y + R * 0.45, X + L, Y + R, X + L - R * 0.9, Y + R); x.lineTo(X + R * 0.4, Y + R); x.quadraticCurveTo(X, Y + R, X, Y); x.quadraticCurveTo(X, Y - R, X + R * 0.4, Y - R); x.closePath(); };
+  x.fillStyle = lin(x, 0, Y - R, 0, Y + R, [[0, mix(body[1], '#fff', 0.2)], [0.16, body[0]], [0.42, body[1]], [0.8, body[2]], [1, mix(body[2], '#000', 0.4)]]); outline(); x.fill();
+  x.save(); outline(); x.clip();
+  { const g = x.createRadialGradient(X + L - R * 0.55, Y - R * 0.3, R * 0.1, X + L - R * 0.55, Y, R * 1.2); g.addColorStop(0, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(X + L - R * 1.6, Y - R, R * 2, R * 2); } // the shoulder's dome catching the light
+  x.strokeStyle = 'rgba(0,0,0,0.18)'; x.lineWidth = 2; x.beginPath(); x.moveTo(X + L - R * 0.9, Y - R); x.quadraticCurveTo(X + L - R * 0.72, Y, X + L - R * 0.9, Y + R); x.stroke(); // where the shoulder begins
+  x.filter = 'blur(3px)'; x.strokeStyle = 'rgba(255,255,255,0.32)'; x.lineWidth = 7; x.beginPath(); x.moveTo(X + R * 0.6, Y - R * 0.6); x.lineTo(X + L * 0.38, Y - R * 0.62); x.moveTo(X + L * 0.44, Y - R * 0.62); x.lineTo(X + L - R * 1.1, Y - R * 0.58); x.stroke(); x.filter = 'none'; // the sheen along its top, broken
+  let sd = Math.round(X * 3 + Y * 7 + L); const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 14; i++) { const px = X + R * 0.5 + r() * (L - R), py = Y - R * 0.9 + r() * R * 1.8, l = 6 + r() * 26; x.strokeStyle = `rgba(${r() < 0.5 ? '255,255,255' : '0,0,0'},${(0.06 + r() * 0.1).toFixed(2)})`; x.lineWidth = 1; x.beginPath(); x.moveTo(px, py); x.lineTo(px + l, py + (r() - 0.5) * 4); x.stroke(); } // scuffs
+  outline(); x.strokeStyle = 'rgba(0,0,0,0.42)'; x.lineWidth = 5; x.filter = 'blur(1.5px)'; x.stroke(); x.filter = 'none'; // its edge turning away, inside it
+  x.restore();
+  // the rubber boot on the base: its end following the base's curve, ribbed
+  const bw = R * 0.55; x.fillStyle = lin(x, 0, Y - R, 0, Y + R, [[0, '#3e3e3c'], [0.35, '#222221'], [1, '#0a0a0a']]); x.beginPath(); x.moveTo(X - 4 + R * 0.3, Y - R - 2); x.lineTo(X - 4 + bw, Y - R - 2); x.quadraticCurveTo(X - 4 + bw + R * 0.08, Y, X - 4 + bw, Y + R + 2); x.lineTo(X - 4 + R * 0.3, Y + R + 2); x.quadraticCurveTo(X - 6, Y + R, X - 6, Y); x.quadraticCurveTo(X - 6, Y - R, X - 4 + R * 0.3, Y - R - 2); x.closePath(); x.fill();
+  for (let i = 1; i < 4; i++) { const bx = X - 4 + R * 0.12 + i * bw * 0.22; x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = 2; x.beginPath(); x.moveTo(bx, Y - R * 0.96); x.quadraticCurveTo(bx + R * 0.05, Y, bx, Y + R * 0.96); x.stroke(); x.strokeStyle = 'rgba(255,255,255,0.08)'; x.beginPath(); x.moveTo(bx - 2, Y - R * 0.9); x.quadraticCurveTo(bx + R * 0.05 - 2, Y, bx - 2, Y + R * 0.9); x.stroke(); }
+  if (band) wrapBand(x, X + L * 0.62, Y, R, L * 0.05, [mix(band, '#fff', 0.2), band, mix(band, '#000', 0.45)], 1);
+  brassNeck(x, X + L + R * 0.26, Y, R * 0.36, [mix(valve, '#fff', 0.4), valve, mix(valve, '#000', 0.5)]);
   // (5.15.4) the old eras: a riveted ring at the base and the shoulder; a copper flask is also seamed along its length
   // and carried in leather straps with brass buckles
   const E = CYL_ERA; if (E && E.era !== 'postwar') {
@@ -281,9 +300,10 @@ function cylinder(x, X, Y, L, R, body, band, valve, k) {
     ring(X + R * 0.75); ring(X + L - R * 1.05);
     if (E.era === 'victorian') { x.strokeStyle = 'rgba(30,14,6,0.5)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(X + R * 0.8, Y + R * 0.12); x.lineTo(X + L - R * 1.1, Y + R * 0.12); x.stroke();
       const pts = []; for (let px = X + R * 1.1; px < X + L - R * 1.2; px += R * 0.42) pts.push([px, Y + R * 0.12, 0.9]); rivetRow(x, pts, Math.max(2, R * 0.04), '#b07850');
-      for (const fx2 of [0.3, 0.62]) { const sx = X + L * fx2; x.fillStyle = lin(x, 0, Y - R, 0, Y + R, [[0, mix(E.leather, '#fff', 0.2)], [0.5, E.leather], [1, mix(E.leather, '#000', 0.5)]]); x.fillRect(sx, Y - R - 1, R * 0.32, R * 2 + 2);
-        x.setLineDash([5, 4]); x.strokeStyle = 'rgba(220,200,160,0.4)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(sx + 4, Y - R); x.lineTo(sx + 4, Y + R); x.moveTo(sx + R * 0.32 - 4, Y - R); x.lineTo(sx + R * 0.32 - 4, Y + R); x.stroke(); x.setLineDash([]);
-        x.fillStyle = lin(x, sx - 4, 0, sx + R * 0.36, 0, [[0, mix(E.metal, '#fff', 0.3)], [1, mix(E.metal, '#000', 0.4)]]); x.fillRect(sx - 3, Y - R * 0.28, R * 0.38, R * 0.36); x.fillStyle = mix(E.leather, '#000', 0.4); x.fillRect(sx + R * 0.06, Y - R * 0.18, R * 0.2, R * 0.16); } }
+      for (const fx2 of [0.3, 0.62]) { const sx = X + L * fx2, bw2 = R * 0.32; wrapBand(x, sx, Y, R, bw2, [mix(E.leather, '#fff', 0.2), E.leather, mix(E.leather, '#000', 0.5)]); // (9.27.0) the strap wraps it
+        x.setLineDash([5, 4]); x.strokeStyle = 'rgba(220,200,160,0.4)'; x.lineWidth = 1.5; for (const o of [4, bw2 - 4]) { x.beginPath(); x.moveTo(sx + o, Y - R); x.quadraticCurveTo(sx + o + R * 0.07, Y, sx + o, Y + R); x.stroke(); } x.setLineDash([]);
+        const by = Y - R * 0.12; x.fillStyle = lin(x, sx - 4, by - R * 0.2, sx + bw2, by + R * 0.2, [[0, mix(E.metal, '#fff', 0.35)], [0.5, E.metal], [1, mix(E.metal, '#000', 0.45)]]); x.beginPath(); x.roundRect(sx - 4, by - R * 0.2, bw2 + 8, R * 0.4, R * 0.1); x.fill(); // the buckle, its corners round
+        x.fillStyle = mix(E.leather, '#000', 0.35); x.beginPath(); x.roundRect(sx + 2, by - R * 0.11, bw2 - 4, R * 0.22, R * 0.05); x.fill(); x.strokeStyle = mix(E.metal, '#fff', 0.2); x.lineWidth = 2.5; x.beginPath(); x.moveTo(sx, by); x.lineTo(sx + bw2 * 0.7, by - 1); x.stroke(); } }
   }
 }
 function tankColours(def) {
@@ -301,15 +321,25 @@ export function drawTank3(ctx, w, h, def) {
   fitted(ctx, w, h, (x, W, H) => {
     const big = (def.air || 20) > 90, L = big ? 640 : 560, R = big ? 70 : 62, X = W / 2 - L / 2 - 40;
     if (arch === 'twin') { cylinder(x, X + 20, H / 2 - R * 0.9, L, R * 0.9, C.body, band, valve, k); cylinder(x, X, H / 2 + R * 0.95, L, R * 0.9, C.body, band, valve, k);
-      x.fillStyle = valve; x.fillRect(X + L + R * 0.6, H / 2 - R * 0.9, 18, R * 1.85); x.strokeStyle = 'rgba(0,0,0,0.4)'; x.lineWidth = 2; x.strokeRect(X + L + R * 0.6, H / 2 - R * 0.9, 18, R * 1.85); // the manifold
-      for (const yy of [H / 2 - R * 0.9, H / 2 + R * 0.95]) { x.fillStyle = '#2a2a28'; x.fillRect(X + L * 0.28, yy - R * 0.92, 22, R * 1.84); x.fillRect(X + L * 0.55, yy - R * 0.92, 22, R * 1.84); } } // the bands
+      { const mx = X + L + R * 0.5, y0 = H / 2 - R * 0.9, y1 = H / 2 + R * 0.95; x.lineCap = 'round'; x.strokeStyle = mix(valve, '#000', 0.5); x.lineWidth = 16; x.beginPath(); x.moveTo(mx, y0); x.bezierCurveTo(mx + 34, y0 + 10, mx + 34, y1 - 10, mx + 6, y1); x.stroke(); // (9.27.0) the manifold, a bent pipe from valve to valve, never a box
+        x.strokeStyle = valve; x.lineWidth = 11; x.stroke(); x.strokeStyle = mix(valve, '#fff', 0.4); x.lineWidth = 3; x.beginPath(); x.moveTo(mx + 2, y0 - 3); x.bezierCurveTo(mx + 32, y0 + 6, mx + 32, y1 - 14, mx + 6, y1 - 5); x.stroke();
+        const cx2 = mx + 26, cy2 = (y0 + y1) / 2; x.fillStyle = lin(x, cx2 - 12, cy2 - 16, cx2 + 12, cy2 + 16, [[0, mix(valve, '#fff', 0.4)], [1, mix(valve, '#000', 0.5)]]); x.beginPath(); x.roundRect(cx2 - 12, cy2 - 16, 24, 32, 7); x.fill(); } // the isolator in its middle
+      for (const [xx, yy] of [[X + 20, H / 2 - R * 0.9], [X, H / 2 + R * 0.95]]) for (const f of [0.28, 0.55]) wrapBand(x, xx + L * f, yy, R * 0.9, 20, ['#4a4a46', '#2a2a28', '#121211']); } // the bands round each
     else if (arch === 'side') { cylinder(x, X + 60, H / 2 - R * 0.75, L, R * 0.85, C.body, band, valve, k); cylinder(x, X, H / 2 + R * 0.85, L, R * 0.85, C.body, band, valve, k);
-      for (const [xx, yy] of [[X + 60, H / 2 - R * 0.75], [X, H / 2 + R * 0.85]]) { x.fillStyle = '#1a1a19'; x.fillRect(xx + L * 0.2, yy - R * 0.9, 14, R * 1.8); x.fillRect(xx + L * 0.7, yy - R * 0.9, 14, R * 1.8); } } // bungees
+      for (const [xx, yy] of [[X + 60, H / 2 - R * 0.75], [X, H / 2 + R * 0.85]]) for (const f of [0.2, 0.7]) { const bx = xx + L * f; x.lineCap = 'round'; x.strokeStyle = '#0e0e0d'; x.lineWidth = 9; x.beginPath(); x.moveTo(bx, yy - R * 0.92); x.quadraticCurveTo(bx + 9, yy, bx + 2, yy + R * 0.92); x.stroke(); x.strokeStyle = 'rgba(255,255,255,0.12)'; x.lineWidth = 2; x.beginPath(); x.moveTo(bx - 2, yy - R * 0.85); x.quadraticCurveTo(bx + 6, yy - R * 0.2, bx + 3, yy); x.stroke(); } } // (9.27.0) bungee cords bending round each cylinder
     else if (arch === 'rebreather') { // the unit: a moulded case, two small bottles beside it, the loop's hoses
       cylinder(x, X + 360, H / 2 + 70, 300, 40, C.body.map((c) => mix(c, '#8a9296', 0.3)), band, valve, k); cylinder(x, X + 360, H / 2 - 70, 300, 40, C.body.map((c) => mix(c, '#8a9296', 0.3)), band, valve, k);
-      x.fillStyle = lin(x, 0, H / 2 - 120, 0, H / 2 + 120, [[0, mix(C.body[0], '#fff', 0.1)], [0.5, C.body[1]], [1, C.body[2]]]); x.beginPath(); x.roundRect(X, H / 2 - 120, 330, 240, 28); x.fill(); x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = 4; x.stroke();
-      x.strokeStyle = 'rgba(255,255,255,0.18)'; x.lineWidth = 3; x.beginPath(); x.moveTo(X + 20, H / 2 - 116); x.lineTo(X + 310, H / 2 - 116); x.stroke();
-      x.fillStyle = 'rgba(0,0,0,0.35)'; x.beginPath(); x.roundRect(X + 40, H / 2 - 70, 250, 26, 8); x.fill(); x.beginPath(); x.roundRect(X + 40, H / 2 + 40, 250, 26, 8); x.fill(); // the lid's seams
+      // (9.27.0, owner's item pass: the case was a ruled box with two bars, its bottles not joined to it) a moulded case,
+      // its corners rounded and its faces bulging a little, the lid's seam running round it with two latches; hoses from
+      // its side to each bottle's valve
+      const cy0 = H / 2, case_ = () => smoothPath(x, [[X + 14, cy0 - 118], [X + 165, cy0 - 126], [X + 316, cy0 - 118], [X + 334, cy0 - 60], [X + 334, cy0 + 60], [X + 316, cy0 + 118], [X + 165, cy0 + 124], [X + 14, cy0 + 118], [X - 4, cy0 + 60], [X - 4, cy0 - 60]]);
+      for (const by of [cy0 - 70, cy0 + 70]) { x.lineCap = 'round'; x.strokeStyle = '#141414'; x.lineWidth = 12; x.beginPath(); x.moveTo(X + 326, cy0 + (by < cy0 ? -30 : 30)); x.bezierCurveTo(X + 380, cy0 + (by < cy0 ? -30 : 30), X + 640, by + (by < cy0 ? -60 : 60), X + 676, by); x.stroke(); x.strokeStyle = 'rgba(255,255,255,0.1)'; x.lineWidth = 3; x.stroke(); } // the hoses, round behind the bottles to their valves
+      x.save(); x.filter = 'blur(8px)'; x.fillStyle = 'rgba(0,0,0,0.3)'; x.translate(4, 10); case_(); x.fill(); x.restore();
+      x.fillStyle = lin(x, 0, cy0 - 124, 0, cy0 + 124, [[0, mix(C.body[0], '#fff', 0.14)], [0.45, C.body[1]], [1, C.body[2]]]); case_(); x.fill();
+      x.save(); case_(); x.clip(); { const g = x.createRadialGradient(X + 120, cy0 - 70, 10, X + 140, cy0 - 40, 220); g.addColorStop(0, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(X - 10, cy0 - 130, 350, 260); }
+      case_(); x.strokeStyle = 'rgba(0,0,0,0.45)'; x.lineWidth = 6; x.filter = 'blur(2px)'; x.stroke(); x.filter = 'none'; x.restore();
+      x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = 3; x.beginPath(); x.moveTo(X - 2, cy0 - 36); x.bezierCurveTo(X + 100, cy0 - 42, X + 230, cy0 - 42, X + 332, cy0 - 34); x.stroke(); x.strokeStyle = 'rgba(255,255,255,0.14)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(X, cy0 - 39); x.bezierCurveTo(X + 100, cy0 - 45, X + 230, cy0 - 45, X + 330, cy0 - 37); x.stroke(); // the lid's seam
+      for (const lx of [X + 60, X + 250]) { x.fillStyle = lin(x, lx - 14, cy0 - 56, lx + 14, cy0 - 20, [[0, '#9a9c98'], [1, '#2a2c2a']]); x.beginPath(); x.roundRect(lx - 14, cy0 - 56, 28, 34, 6); x.fill(); x.fillStyle = 'rgba(0,0,0,0.5)'; x.beginPath(); x.roundRect(lx - 8, cy0 - 46, 16, 8, 3); x.fill(); } // the latches
       x.strokeStyle = '#111'; x.lineWidth = 18; x.lineCap = 'round'; x.beginPath(); x.moveTo(X + 80, H / 2 - 120); x.bezierCurveTo(X + 60, H / 2 - 190, X + 260, H / 2 - 200, X + 250, H / 2 - 120); x.stroke(); // the breathing loop
       x.strokeStyle = 'rgba(255,255,255,0.1)'; x.lineWidth = 5; x.stroke(); }
     else cylinder(x, X, H / 2, L, R, C.body, band, valve, k);
@@ -344,29 +374,45 @@ export function drawBag3(ctx, w, h, def) {
       const bw = 520, bh = 230;
       x.fillStyle = mix(C.body, '#fff', 0.15); x.beginPath(); x.moveTo(-bw / 2 + 20, -bh / 2); x.lineTo(bw / 2 - 20, -bh / 2); x.lineTo(bw / 2 + 50, -bh / 2 - 40); x.lineTo(-bw / 2 + 90, -bh / 2 - 40); x.closePath(); x.fill();
       x.fillStyle = mix(C.body, '#000', 0.35); x.beginPath(); x.moveTo(bw / 2, -bh / 2 + 10); x.lineTo(bw / 2 + 70, -bh / 2 - 30); x.lineTo(bw / 2 + 70, bh / 2 - 40); x.lineTo(bw / 2, bh / 2); x.closePath(); x.fill();
-      x.fillStyle = lin(x, 0, -bh / 2, 0, bh / 2, [[0, mix(C.body, '#fff', 0.08)], [1, mix(C.body, '#000', 0.3)]]); x.beginPath(); x.roundRect(-bw / 2, -bh / 2, bw, bh, 16); x.fill(); x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = 4; x.stroke();
-      x.fillStyle = 'rgba(14,18,20,0.7)'; x.beginPath(); x.roundRect(-bw / 2 + 40, -bh / 2 + 50, bw - 80, bh - 100, 8); x.fill();
-      const n = Math.max(2, Math.min(6, Math.round((def.slots || 4) / 2))); for (let i = 1; i < n; i++) { const xx = -bw / 2 + 40 + (bw - 80) * i / n; x.fillStyle = 'rgba(200,210,200,0.25)'; x.fillRect(xx - 3, -bh / 2 + 50, 6, bh - 100); } // the dividers
-      x.fillStyle = 'rgba(230,236,230,0.16)'; x.beginPath(); x.moveTo(-bw / 2 + 50, -bh / 2 + 56); x.lineTo(-bw / 2 + 140, -bh / 2 + 56); x.lineTo(-bw / 2 + 90, bh / 2 - 56); x.lineTo(-bw / 2 + 50, bh / 2 - 56); x.fill(); // glare on the window
-      for (const lx of [-bw / 2 + 60, bw / 2 - 100]) { x.fillStyle = metal; x.beginPath(); x.roundRect(lx, -bh / 2 - 8, 40, 26, 5); x.fill(); x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = 2; x.stroke(); }
-      x.strokeStyle = '#1a1b1c'; x.lineWidth = 16; x.lineCap = 'round'; x.beginPath(); x.moveTo(-70, -bh / 2 - 30); x.quadraticCurveTo(0, -bh / 2 - 90, 70, -bh / 2 - 30); x.stroke();
-      if (k >= 1) { x.fillStyle = C.acc; x.fillRect(-bw / 2, bh / 2 - 26, bw, 10); }
+      // (9.27.0, owner's item pass: its front was a dark window crossed by bars, a radio more than a case) a specimen case:
+      // its front a row of compartment lids, each a little sunk, with a finger notch and a brass card holder; the edges
+      // worn pale, corner caps of metal, a webbing strap round it, a leather handle on D-rings
+      const face = () => { x.beginPath(); x.roundRect(-bw / 2, -bh / 2, bw, bh, 14); };
+      x.fillStyle = lin(x, 0, -bh / 2, 0, bh / 2, [[0, mix(C.body, '#fff', 0.1)], [0.6, C.body], [1, mix(C.body, '#000', 0.32)]]); face(); x.fill();
+      x.save(); face(); x.clip(); face(); x.strokeStyle = 'rgba(0,0,0,0.45)'; x.lineWidth = 8; x.filter = 'blur(2px)'; x.stroke(); x.filter = 'none'; x.restore();
+      x.strokeStyle = rgba(mix(C.body, '#fff', 0.45), 0.5); x.lineWidth = 2; x.beginPath(); x.moveTo(-bw / 2 + 14, -bh / 2 + 1.5); x.lineTo(bw / 2 - 14, -bh / 2 + 1.5); x.stroke(); // the top edge worn pale
+      const n = Math.max(2, Math.min(6, Math.round((def.slots || 4) / 2))), pw = (bw - 70) / n;
+      for (let i = 0; i < n; i++) { const px = -bw / 2 + 35 + i * pw, py = -bh / 2 + 36, ph = bh - 84;
+        x.fillStyle = 'rgba(0,0,0,0.3)'; x.beginPath(); x.roundRect(px + 4, py, pw - 8, ph, 6); x.fill(); // the recess
+        x.fillStyle = lin(x, 0, py, 0, py + ph, [[0, mix(C.body, '#000', 0.12)], [1, mix(C.body, '#000', 0.3)]]); x.beginPath(); x.roundRect(px + 7, py + 3, pw - 14, ph - 6, 5); x.fill(); // the lid
+        x.strokeStyle = rgba(mix(C.body, '#fff', 0.4), 0.35); x.lineWidth = 1.5; x.beginPath(); x.moveTo(px + 10, py + ph - 4); x.lineTo(px + pw - 10, py + ph - 4); x.stroke(); // its lower edge catching the light
+        x.fillStyle = 'rgba(0,0,0,0.5)'; x.beginPath(); x.ellipse(px + pw / 2, py + ph - 3, 13, 9, 0, Math.PI, TAU); x.fill(); // the finger notch
+        const cx2 = px + pw / 2, cy2 = py + 26; x.fillStyle = lin(x, cx2 - 18, cy2 - 8, cx2 + 18, cy2 + 8, [[0, mix(metal, '#fff', 0.35)], [1, mix(metal, '#000', 0.4)]]); x.beginPath(); x.roundRect(cx2 - 18, cy2 - 9, 36, 18, 3); x.fill();
+        x.fillStyle = '#d8ceb4'; x.beginPath(); x.roundRect(cx2 - 13, cy2 - 5, 26, 10, 1.5); x.fill(); x.strokeStyle = 'rgba(60,50,30,0.5)'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx2 - 9, cy2 - 1); x.lineTo(cx2 + 4 + (i % 3) * 2, cy2 - 1); x.stroke(); } // its card holder, a word pencilled on the card
+      for (const [cxx, cyy, sx, sy] of [[-bw / 2, -bh / 2, 1, 1], [bw / 2, -bh / 2, -1, 1], [-bw / 2, bh / 2, 1, -1], [bw / 2, bh / 2, -1, -1]]) { x.fillStyle = lin(x, cxx, cyy, cxx + sx * 30, cyy + sy * 30, [[0, mix(metal, '#fff', 0.3)], [1, mix(metal, '#000', 0.45)]]); x.beginPath(); x.moveTo(cxx + sx * 2, cyy + sy * 30); x.quadraticCurveTo(cxx, cyy, cxx + sx * 30, cyy + sy * 2); x.lineTo(cxx + sx * 30, cyy + sy * 10); x.quadraticCurveTo(cxx + sx * 10, cyy + sy * 10, cxx + sx * 10, cyy + sy * 30); x.closePath(); x.fill(); } // corner caps
+      for (const lx of [-bw / 2 + 60, bw / 2 - 100]) { x.fillStyle = lin(x, lx, -bh / 2 - 8, lx + 40, -bh / 2 + 18, [[0, mix(metal, '#fff', 0.35)], [1, mix(metal, '#000', 0.45)]]); x.beginPath(); x.moveTo(lx + 4, -bh / 2 - 8); x.lineTo(lx + 36, -bh / 2 - 8); x.quadraticCurveTo(lx + 40, -bh / 2 + 6, lx + 30, -bh / 2 + 18); x.lineTo(lx + 10, -bh / 2 + 18); x.quadraticCurveTo(lx, -bh / 2 + 6, lx + 4, -bh / 2 - 8); x.closePath(); x.fill(); x.fillStyle = 'rgba(0,0,0,0.45)'; x.beginPath(); x.ellipse(lx + 20, -bh / 2 + 8, 5, 3.5, 0, 0, TAU); x.fill(); } // the latches, cast, their hasps over the lid's edge
+      for (const sx of [-70, 70]) { x.strokeStyle = mix(metal, '#000', 0.2); x.lineWidth = 4; x.beginPath(); x.ellipse(sx, -bh / 2 - 26, 8, 6, 0, Math.PI, TAU); x.stroke(); } // the handle's D-rings
+      x.strokeStyle = '#2a1e14'; x.lineWidth = 16; x.lineCap = 'round'; x.beginPath(); x.moveTo(-66, -bh / 2 - 30); x.bezierCurveTo(-56, -bh / 2 - 86, 56, -bh / 2 - 86, 66, -bh / 2 - 30); x.stroke(); x.strokeStyle = 'rgba(255,230,190,0.16)'; x.lineWidth = 4; x.beginPath(); x.moveTo(-58, -bh / 2 - 40); x.bezierCurveTo(-46, -bh / 2 - 86, 46, -bh / 2 - 86, 56, -bh / 2 - 44); x.stroke(); // the leather handle
+      if (k >= 1) { x.fillStyle = lin(x, 0, bh / 2 - 30, 0, bh / 2 - 14, [[0, mix(C.acc, '#fff', 0.2)], [1, mix(C.acc, '#000', 0.35)]]); x.beginPath(); x.moveTo(-bw / 2 - 2, bh / 2 - 30); x.lineTo(bw / 2, bh / 2 - 30); x.lineTo(bw / 2 + 70, bh / 2 - 68); x.lineTo(bw / 2 + 70, bh / 2 - 54); x.lineTo(bw / 2, bh / 2 - 16); x.lineTo(-bw / 2 - 2, bh / 2 - 16); x.closePath(); x.fill(); } // a webbing strap, round onto the side
     } else { // a mesh sack on its side, the opening to the left
       const L = arch === 'large' ? 560 : 500, R = arch === 'large' ? 120 : 100, light = arch === 'light';
       const sack = () => { x.beginPath(); x.moveTo(-L / 2 + 40, -R * 0.75); x.bezierCurveTo(-L / 2 + 160, -R * 1.15, L / 2 - 120, -R * 1.05, L / 2, -R * 0.15); x.quadraticCurveTo(L / 2 + 14, 0, L / 2, R * 0.15); x.bezierCurveTo(L / 2 - 120, R * 1.05, -L / 2 + 160, R * 1.15, -L / 2 + 40, R * 0.75); x.closePath(); };
       x.save(); sack(); x.fillStyle = rgba(C.body, light ? 0.55 : 0.85); x.fill(); x.clip();
       x.fillStyle = lin(x, 0, -R, 0, R, [[0, 'rgba(255,255,255,0.18)'], [0.45, 'rgba(255,255,255,0)'], [1, 'rgba(0,0,0,0.45)']]); x.fillRect(-L, -R * 1.4, L * 2, R * 2.8);
       const step = light ? 14 : 22; x.lineWidth = light ? 1.6 : 2.6; // the diamond weave, darker where the mesh turns away
-      for (let i = -40; i < 40; i++) { for (const sg of [1, -1]) { x.strokeStyle = 'rgba(10,12,10,0.55)'; x.beginPath(); x.moveTo(-L / 2 + i * step, -R * 1.2); x.lineTo(-L / 2 + i * step + sg * R * 1.6, R * 1.2); x.stroke(); x.strokeStyle = rgba(C.acc, 0.25); x.beginPath(); x.moveTo(-L / 2 + i * step + 1, -R * 1.2 - 1); x.lineTo(-L / 2 + i * step + sg * R * 1.6 + 1, R * 1.2 - 1); x.stroke(); } }
-      x.restore(); x.save(); sack(); x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = 4; x.stroke(); x.restore();
+      // (9.27.0) the weave curves round the bulge (a line across a round sack bows), each thread a little off true
+      for (let i = -40; i < 40; i++) { for (const sg of [1, -1]) { const x0 = -L / 2 + i * step + Math.sin(i * 1.7) * 1.5, x1 = x0 + sg * R * 1.6, bow = sg * R * 0.28; x.strokeStyle = 'rgba(10,12,10,0.55)'; x.beginPath(); x.moveTo(x0, -R * 1.2); x.quadraticCurveTo((x0 + x1) / 2 - bow, 0, x1, R * 1.2); x.stroke(); x.strokeStyle = rgba(C.acc, 0.25); x.beginPath(); x.moveTo(x0 + 1, -R * 1.2 - 1); x.quadraticCurveTo((x0 + x1) / 2 - bow + 1, -1, x1 + 1, R * 1.2 - 1); x.stroke(); } }
+      sack(); x.strokeStyle = 'rgba(0,0,0,0.45)'; x.lineWidth = 8; x.filter = 'blur(2px)'; x.stroke(); x.filter = 'none';
+      x.restore();
       if (arch === 'large') { // the hard collar with its spring flap
         x.fillStyle = lin(x, -L / 2, 0, -L / 2 + 70, 0, [[0, '#2a2c2e'], [0.5, '#4a4e50'], [1, '#1a1b1c']]); x.beginPath(); x.ellipse(-L / 2 + 40, 0, 34, R * 0.82, 0, 0, TAU); x.fill();
         x.fillStyle = 'rgba(6,6,6,0.85)'; x.beginPath(); x.ellipse(-L / 2 + 36, 0, 18, R * 0.62, 0, 0, TAU); x.fill();
-        x.fillStyle = metal; x.beginPath(); x.roundRect(-L / 2 + 10, -R * 0.9, 50, 16, 5); x.fill(); }
+        x.strokeStyle = 'rgba(255,255,255,0.22)'; x.lineWidth = 3; x.beginPath(); x.ellipse(-L / 2 + 40, 0, 32, R * 0.8, 0, Math.PI * 0.95, Math.PI * 1.55); x.stroke(); // the collar's lit rim
+        x.fillStyle = lin(x, -L / 2 + 10, -R * 0.9, -L / 2 + 60, -R * 0.9 + 16, [[0, mix(metal, '#fff', 0.35)], [1, mix(metal, '#000', 0.4)]]); x.beginPath(); x.moveTo(-L / 2 + 12, -R * 0.82); x.quadraticCurveTo(-L / 2 + 34, -R * 0.98, -L / 2 + 60, -R * 0.86); x.lineTo(-L / 2 + 58, -R * 0.74); x.quadraticCurveTo(-L / 2 + 34, -R * 0.84, -L / 2 + 14, -R * 0.7); x.closePath(); x.fill(); } // the spring flap's hinge, bent round the collar
       else { // the drawstring gathered at the opening
         x.fillStyle = rgba(C.body, 0.95); x.beginPath(); x.ellipse(-L / 2 + 40, 0, 16, R * 0.7, 0, 0, TAU); x.fill();
         x.strokeStyle = mix(C.acc, '#d8d0b8', 0.4); x.lineWidth = 6; x.beginPath(); x.moveTo(-L / 2 + 40, -R * 0.6); x.bezierCurveTo(-L / 2 - 40, -R * 0.4, -L / 2 - 50, R * 0.5, -L / 2 - 10, R * 0.9); x.stroke();
-        x.fillStyle = metal; x.beginPath(); x.roundRect(-L / 2 - 26, R * 0.78, 30, 22, 6); x.fill(); } // the toggle
+        x.fillStyle = lin(x, -L / 2 - 26, R * 0.78, -L / 2 + 4, R * 0.78 + 26, [[0, mix(metal, '#fff', 0.35)], [1, mix(metal, '#000', 0.45)]]); x.beginPath(); x.moveTo(-L / 2 - 22, R * 0.76); x.quadraticCurveTo(-L / 2 - 10, R * 0.7, -L / 2 + 2, R * 0.78); x.lineTo(-L / 2, R * 1.0); x.quadraticCurveTo(-L / 2 - 12, R * 1.08, -L / 2 - 24, R * 0.98); x.closePath(); x.fill(); x.fillStyle = 'rgba(0,0,0,0.5)'; x.beginPath(); x.ellipse(-L / 2 - 11, R * 0.88, 4, 3, 0, 0, TAU); x.fill(); } // (9.27.0) the cord lock, its barrel and hole
       x.strokeStyle = '#1a1b1c'; x.lineWidth = 14; x.lineCap = 'round'; x.beginPath(); x.moveTo(-L / 2 + 120, -R * 0.95); x.quadraticCurveTo(-L / 2 + 190, -R * 1.6, -L / 2 + 270, -R * 1.0); x.stroke(); // the handle loop
       x.strokeStyle = 'rgba(255,255,255,0.12)'; x.lineWidth = 4; x.stroke();
       if (k >= 1) { x.save(); sack(); x.clip(); x.strokeStyle = C.acc; x.lineWidth = k >= 2 ? 12 : 8; x.beginPath(); x.moveTo(-L / 2 + 60, -R * 0.9); x.bezierCurveTo(-L / 2 + 80, -R * 0.3, -L / 2 + 80, R * 0.3, -L / 2 + 60, R * 0.9); x.stroke(); x.restore(); } // a webbing band

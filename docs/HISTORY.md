@@ -2656,3 +2656,35 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   a "7"); every helmet's lamp is a turned can on a strap, and the neck ring's bolts differ.
 - **Left as they are:** the six legendary nets (real hoops and knotted mesh already); the Eel-skin Purse.
 - **Next:** the exotics (about 115), their aura colour to be settled (cornflower, the exotic's blue, is the likely one).
+
+## 9.27.0 — the exotics' cornflower aura; the shared gear painters repainted (the item pass, batch 2)
+- **Owner:** "yes fainter cornflower aura for exotics, go ahead".
+- **The aura (tier_fx.js tierOf):** an exotic gets the legendary's aura in its own cornflower (#84a0ff), about half as
+  strong (0.55), with a fainter light at its edges, no signs and no sparks: the glow climbs with the rarity. Helmets,
+  asked for by id alone, take their rarity from helmets.js HELMET_BY_ID. A legendary or exotic is painted alone on a
+  clear canvas with its sweep held back (catalog.js pictureOf), as 9.26.0 did for the legendaries.
+- **The exotics are drawn by shared painters** (by kind and arch, with their expedition's era), so the fixes went into
+  those painters and reach every rarity that uses them:
+  - **Tanks (gear_art.js cylinder):** no inked outline; the shoulder domed and lit; the sheen along the top soft and
+    broken; scuffs; a ribbed rubber boot following the base's curve; bands that wrap (`wrapBand`, edges bowed with the
+    roundness, a shadow on the cylinder); a turned brass valve (`brassNeck`) where there were two boxes. The twin
+    manifold is a bent pipe with its isolator (it was a ruled box), sidemount bungees bend round each cylinder, and the
+    rebreather is a moulded case with a lid seam and latches whose hoses run to its bottles' valves (the bottles were
+    not joined to it). The old eras' leather straps wrap too, with cast buckles.
+  - **Bags:** the divided case had a dark window crossed by bars (a radio more than a case): it is now a specimen case
+    whose front is a row of sunk compartment lids with finger notches and pencilled card holders, metal corner caps,
+    cast latches, a leather handle on D-rings and a webbing strap round onto its side. The mesh sacks' weave bows round
+    the bulge, their outline darkens inside instead of being inked, the collar's rim is lit, its flap's hinge bent round
+    it, and the cord lock is a shaped barrel (it was a box).
+  - **Cameras:** the ruled line drawn under every exotic camera (a stand-in for a brass bead) is gone; the tube
+    housing has a soft sheen and bands that wrap; the macro snout's grip rings wrap; the housed box has no inked
+    outline and a lit edge where its faces meet.
+  - **Fins:** no inked outlines; the square tip bowed and its corners eased; jet vents are moulded slots, slanted with
+    the flow, their far walls lit (black boxes, then pointed slots that read as teeth); the foot opening is round at the
+    heel and narrower at the toe, its lower lip lit (an ellipse); the stitching follows the shoe's own edge; the buckle
+    is a moulded quick-release.
+  - **Helmets:** the glass bubble is thick acrylic, darker and tinted at its rim, with bent reflections; its lamp rides
+    on a steel band clamped over the dome (it hung inside the glass). The knight's helm has no inked outline, its rivets
+    differ, and rust weeps from them in streaks of their own length (it was a row of blots).
+- **Left as they are:** nets (real hoops and knotted mesh), suits (already seamed and worn; the chain suits' mail is
+  regular because mail is), chests, the Squid Gun.

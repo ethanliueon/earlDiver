@@ -11,8 +11,10 @@
 // protection, endurance; a camera, a lamp: the eye, the sun).
 import { HG } from './hiero.js';
 import { glint } from './scrolls.js';
+import { HELMET_BY_ID } from './helmets.js'; // (9.27.0) a helmet's picture is asked for by its id alone
 
 export const SKY = [150, 212, 240];
+export const CORNFLOWER = [132, 160, 255]; // (9.27.0) the exotic's own blue (item_data.js RARITY)
 // x, y: the sign's middle as a fraction of the picture; s: its height as a fraction of the picture's height; r: its turn
 // (radians: the sign follows the part it is cut into, a grip's line, a blade's root); n: the sign's name (js/hiero.js)
 export const LEG_MARKS = {
@@ -122,22 +124,28 @@ export function edgeSparks(ctx, W, H, seed, n = 9) {
 export function cutMarks(ctx, W, H, marks, col) { const keep = LIT; if (col) LIT = col; const mask = itemMask(ctx, W, H); for (const m of marks) cutSign(ctx, W, H, m, !!col, mask); LIT = keep; }
 function itemMask(ctx, W, H) { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(ctx.canvas, 0, 0, W, H); return c; }
 
-export const isLegendary = (v) => { const id = v && typeof v === 'object' ? v.id : v; return !!LEG_MARKS[id] || (v && typeof v === 'object' && v.rarity === 'legendary'); };
+const rarOf = (v) => (v && typeof v === 'object' ? v.rarity : HELMET_BY_ID[v] ? HELMET_BY_ID[v].rarity : null);
+export const isLegendary = (v) => { const id = v && typeof v === 'object' ? v.id : v; return !!LEG_MARKS[id] || rarOf(v) === 'legendary'; };
+// (9.27.0, owner: "yes fainter cornflower aura for exotics") an exotic gets the aura too, in cornflower and fainter, with
+// no signs and no sparks: the glow itself climbs with the rarity
+export const tierOf = (v) => (isLegendary(v) ? 'legendary' : rarOf(v) === 'exotic' ? 'exotic' : null);
 
-// called by pictureOf once an item's picture is painted: the legendaries' finish. The item was painted alone on a
-// clear canvas (pictureOf holds its sweep back as `back`), so its own pixels give the cut's mask and the aura's shape;
-// then the sweep, the aura and the item are laid together.
+// called by pictureOf once an item's picture is painted: the tier's finish. The item was painted alone on a clear
+// canvas (pictureOf holds its sweep back as `back`), so its own pixels give the cut's mask and the aura's shape; then
+// the sweep, the aura and the item are laid together.
 export function tierFinish(ctx, W, H, kind, v, back) {
-  if (!isLegendary(v)) return;
-  const id = v && typeof v === 'object' ? v.id : v, marks = LEG_MARKS[id] || [];
+  const tier = tierOf(v); if (!tier) return;
+  const id = v && typeof v === 'object' ? v.id : v, leg = tier === 'legendary', marks = leg ? LEG_MARKS[id] || [] : [];
   let seed = 7; for (const ch of String(id)) seed = (seed * 31 + ch.charCodeAt(0)) % 2147483647;
+  const keep = LIT; LIT = leg ? SKY : CORNFLOWER;
   const item = itemMask(ctx, W, H);
   const ix = item.getContext('2d'); for (const m of marks) cutSign(ix, W, H, m, true, itemMask(ix, W, H));
-  { const ie = innerEdge(item, W, H, seed); ix.save(); ix.globalCompositeOperation = 'screen'; ix.globalAlpha = 0.28; ix.drawImage(ie, 0, 0); ix.restore(); }
-  edgeSparks(ix, W, H, seed, 4); // (9.26.0) sparks on its own edges, never floating in the picture's empty water
-  const aura = auraOf(item, W, H, marks, seed);
+  { const ie = innerEdge(item, W, H, seed); ix.save(); ix.globalCompositeOperation = 'screen'; ix.globalAlpha = leg ? 0.28 : 0.14; ix.drawImage(ie, 0, 0); ix.restore(); }
+  if (leg) edgeSparks(ix, W, H, seed, 4); // (9.26.0) sparks on its own edges, never floating in the picture's empty water
+  const aura = auraOf(item, W, H, marks, seed), k = leg ? 1 : 0.55;
+  LIT = keep;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H);
-  if (back) { ctx.drawImage(back, 0, 0); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.9; ctx.drawImage(aura, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
-  else ctx.drawImage(aura, 0, 0);
+  if (back) { ctx.drawImage(back, 0, 0); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.9 * k; ctx.drawImage(aura, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+  else { ctx.globalAlpha = k; ctx.drawImage(aura, 0, 0); ctx.globalAlpha = 1; }
   ctx.drawImage(item, 0, 0); ctx.restore();
 }

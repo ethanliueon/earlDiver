@@ -4,7 +4,7 @@
 // for and what changes against what he has on, a wishlist, a cart and one checkout), each with its own name,
 // colours and stock (its specialties). Bought things go into the locker, to be put on in the inventory (B).
 // Gear can be sold back wherever there is a shop. The old one has no website (see main.js / render.js).
-import { tierFinish, isLegendary } from './tier_fx.js'; // (9.25.0)
+import { tierFinish, tierOf } from './tier_fx.js'; // (9.25.0)
 import { ITEMS, ITEMS_OF, kitOf, ownsItem, worn as wornItem, RARITY, isOn, sellValue, LOCKER, lockerFree } from './items.js';
 import { drawScroll3 } from './scrolls.js';
 import { TRAPS, SUPPLIES, supplyMax, money, moneyExact, owns, kit } from './economy.js';
@@ -230,7 +230,7 @@ export function pictureOf(kind, v, w, h, plain = false) {
     const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
     // (9.25.0) the legendaries' finish (tier_fx.js), on every branch's picture as it is kept; (9.26.0) a legendary is
     // painted alone on a clear canvas and its sweep held back (`back`), so its aura can be laid between the two
-    const leg = isLegendary(kind === 'helmet' && typeof v === 'string' ? v : v); let back = null, bx = ctx;
+    const leg = !!tierOf(v); let back = null, bx = ctx; /* (9.27.0) exotics too */
     if (leg && !plain) { back = document.createElement('canvas'); back.width = w; back.height = h; bx = back.getContext('2d'); }
     { const keep = c.toDataURL.bind(c); c.toDataURL = (...a) => { tierFinish(ctx, w, h, kind, v, back); return keep(...a); }; }
     if (!plain) { const ctx = bx; // (5.15.1) a photographer's sweep, not a flat gradient: light pooled from the upper left, the floor darker, a fine grain

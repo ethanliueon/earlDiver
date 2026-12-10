@@ -1,6 +1,6 @@
 # Hatchetfish — Deep Sea Survival
 
-Version 9.26.0 (shown on the home screen and in the pause menu; see `js/version.js`).
+Version 9.27.0 (shown on the home screen and in the pause menu; see `js/version.js`).
 
 A 2D ocean diving and survival horror game for phones, played sideways. There is no computer version (the last desktop
 build is the branch `desktop-4.25.5`).

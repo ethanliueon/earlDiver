@@ -955,7 +955,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - Painted from the owner's photograph of a wooden band gun: dull teak, black grip and guard, three rubbers with pale
   wishbones, one barb. One painter for the item's picture, the button's face and the gun in his hand (true size, 0.96 m).
 
-### The legendaries' finish (9.25.0-9.26.0; js/tier_fx.js; PLAN_V9_MASTER part 6)
+### The legendaries' and exotics' finish (9.25.0-9.27.0; js/tier_fx.js; PLAN_V9_MASTER part 6)
 - **Every legendary picture has hieroglyphs cut into it** where a maker would cut them (a net's grip, a fin's foot
   pocket, a tank's body between its straps, a bag's flap, a suit's chest plate, a camera's housing, a helmet's dome),
   placed by hand per item from its own picture (tier_fx.js LEG_MARKS: the 20 legendary pieces of gear and the three
@@ -972,8 +972,12 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   perfect horizontal or circles"): an item is one thing, its parts rooted in each other; no capsule, box, ellipse or
   ruled line standing for a made or grown shape; outlines wander as the material does; nothing in even rows; no inked
   outline (the edge darkens inside the shape). Shared tools in gear_art.js: `smoothPath`, `vessel`, `brassNeck`,
-  `boneTube`, and `mottle` (soft uneven blots, never round dots). The legendaries are done (docs/HISTORY.md 9.26.0
-  lists each); the six legendary nets were already real. The exotics come next, then the rest.
+  `boneTube`, `wrapBand` (a band round a cylinder) and `mottle` (soft uneven blots, never round dots). The legendaries
+  are done (docs/HISTORY.md 9.26.0); the shared painters the exotics and every other rarity use (tanks, bags, cameras,
+  fins, the bubble and knight helmets) are done (9.27.0). Nets, suits and chests were already real.
+- **Exotics have the aura too** (9.27.0, owner: "yes fainter cornflower aura for exotics"; tier_fx.js tierOf): in
+  cornflower (#84a0ff), about half the legendary's strength, with no signs and no sparks: the glow climbs with the
+  rarity.
 - **The tier effects clip** for the owner: docs/v9_record/clip_tier_effects.mp4 (tools/tier_clip.cjs; the Black Lung at
   each tier: common and rare plain, unique an oily sheen crossing it, exotic its signs lit cornflower with light running
   up their strokes and pinpricks on its edges, legendary the signs in sky blue, light leaking from its own seams and

@@ -4613,3 +4613,6 @@ no, i can barely see those legendary items heiroglyphs. i also want you to do an
 
 **(after the plan)**  
 continue
+
+**(after 9.26.0)**  
+yes fainter cornflower aura for exotics, go ahead
