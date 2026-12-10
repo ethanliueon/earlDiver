@@ -4637,3 +4637,6 @@ id like you do give me a docx
 
 **(after it was sent again)**  
 not just this, a docx containing every single line in the game
+
+**(after EVERY_LINE.docx, with a picture of the download card for ORIGINS_REVISED.docx)**  
+please always give me docx in chat like this

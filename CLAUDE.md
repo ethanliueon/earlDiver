@@ -114,6 +114,8 @@ It is strictly a phone game, played sideways; there is no computer version (the 
 - **If a change he asks for would be a step back, say so** ("Don't just blindly follow me"). Before undoing or replacing
   anything on his word, lay old and new side by side, judge each by itself, and say which is better.
 - **When he says something looks off, find the exact cause** and name it in a sentence, then offer the small precise fix.
+- **A document goes in the chat as a download card** (owner, 10 December 2026: "please always give me docx in chat
+  like this"): every .docx (or other file for him) is sent with SendUserFile, display attach, never only a path or link.
 - **Show, don't claim.** Screenshots along the way (phone viewport, touch); for anything that moves, look at a sequence of
   frames. Clips are mp4 (ffmpeg), never dithered GIFs (dither reads as snow in the dark).
 - **Art must meet the bar on the first try.** Look at it in a screenshot and critique it harshly before showing it.
