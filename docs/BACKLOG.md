@@ -23,10 +23,10 @@ Things the owner has decided in conversation and asked to be kept for later. Not
   something else, if you accept you get a second marker on your map indicating you now can choose between 2 things").
   The Drowned Order, the Listeners and the others are **interceptions** inside Origins: they stop the diver on the way to
   a step; accepting puts a second mark on the chart (and the radar, and the Log), and he chooses which to follow.
-  Proposed, waiting on his answers: tied to fixed steps (four to six over the 37), a detour of one to three steps that
-  hands him back to the main line; refusing remembered. Open questions: whether the two stay open or one closes the
-  other; what a detour gives; who intercepts; whether the Listeners' daily listening, the bounties and the daily Log
-  quests stay. (The old "side content after the main quest" plan is gone.)
+  Answered (owner, 10 December 2026): going to one closes the other; a detour gives money, pearls, items and truths;
+  the Drowned Order and the Listeners intercept, the Academy unsure; "it happens where it makes sense"; bounties and the
+  daily Log quests stay (bounties later). The revised storyline with six interceptions is docs/ORIGINS_REVISED.docx
+  (scratchpad story/make.js wrote it): waiting on his reading and his answers to its Part D before anything is built.
 - The hearstone: its own slot at the top of the bag, never sold or dropped, rarity "???" in grey and black, its own typeface.
 - Part 2 is "The Hunt for Kade", in the Second World: a future update.
 

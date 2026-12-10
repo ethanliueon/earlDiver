@@ -4628,3 +4628,6 @@ ok, so now what is left to do
 
 **(after the list)**  
 there is never going to be a side quest. there will only be one storyline "origins" and drowned order etc just intercepts you as you are going to qesust and try to pull you away or do something else, if you accept you get a second marker on your map indicating you now can choose between 2 things
+
+**(after the proposal on interceptions)**  
+yes going to one closes the other. whats in it? money pearls, items, truths etc.drowned orders, listenrs sure, the academy idk. it happens where it makes sense. yes bounties and daily log quests stay. well implement bounties later. for now, please make reviesed, you best effort at making or improving a storyline and give me docx for the final version. ask questions if you do
