@@ -235,7 +235,7 @@ for (const [k, L] of Object.entries(byKind)) {
 // ---------------------------------------------------------------- Part 6: the journal
 H1('Part 6. The journal');
 P('Every animal: its name, its line, and the longer words under the aquarium. Things rooted to the floor are scenery and not in the journal; they are listed last.', { color: MUTE });
-const credit = /\s(no rights reserved|some rights reserved|©|\(c\)|CC[ -]?BY|CC0|public domain|no known copyright|Wikimedia|iNaturalist|photo by|▪|NOAA)/i;
+const credit = /\s(no rights reserved|some rights reserved|©|\(c\)|CC[ -]?BY|CC0|public domain|no known copyright|Wikimedia|iNaturalist|photo by|▪|■|NOAA)/i;
 const clean = (t) => { if (!t) return ''; const i = t.search(credit); if (i > 0) { t = t.slice(0, i); const j = t.lastIndexOf('.'); if (j > 0) t = t.slice(0, j + 1); } return t.trim(); };
 const ani = D.species.filter((s) => !s.decor), dec = D.species.filter((s) => s.decor);
 for (const [title, L] of [['Animals', ani], ['Scenery (not in the journal)', dec]]) {
