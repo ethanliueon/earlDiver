@@ -18,9 +18,15 @@ Things the owner has decided in conversation and asked to be kept for later. Not
 - The crab's helmet as a legendary reward; chart marks given by people; the map opening with the story (the western
   water, then the trench, then the far wall and the Old One).
 - The Squid Gun 2000 is a quest item (Dave lends it and takes it back). Whether Dave sells it is decided later.
-- Side content, after the main quest plays through: the Drowned Order's jobs (ghosts in a sunken ship; whatever they ask
-  for happens anyway, for another reason, and they take the credit); the Listeners' tents (listen with them up to five
-  times a day for a small reward: cash, pearls, a chest, rarely a scroll).
+- **No side quests, ever** (owner, 10 December 2026: "there is never going to be a side quest. there will only be one
+  storyline 'origins' and drowned order etc just intercepts you as you are going to quest and try to pull you away or do
+  something else, if you accept you get a second marker on your map indicating you now can choose between 2 things").
+  The Drowned Order, the Listeners and the others are **interceptions** inside Origins: they stop the diver on the way to
+  a step; accepting puts a second mark on the chart (and the radar, and the Log), and he chooses which to follow.
+  Proposed, waiting on his answers: tied to fixed steps (four to six over the 37), a detour of one to three steps that
+  hands him back to the main line; refusing remembered. Open questions: whether the two stay open or one closes the
+  other; what a detour gives; who intercepts; whether the Listeners' daily listening, the bounties and the daily Log
+  quests stay. (The old "side content after the main quest" plan is gone.)
 - The hearstone: its own slot at the top of the bag, never sold or dropped, rarity "???" in grey and black, its own typeface.
 - Part 2 is "The Hunt for Kade", in the Second World: a future update.
 

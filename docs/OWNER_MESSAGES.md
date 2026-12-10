@@ -4622,3 +4622,9 @@ right i dont exatly see realistic looking 3ds, and flaoting lines, unattached th
 
 **(after the answer)**  
 ok ur right it would be hard, but i want you to try your best. try to look into every asset in the game right now looking for these obvious geomterical probelms and detachements and come back with screenshots of your fixes (assets referring to fishes, items etc. do not make a script pass over a bundle of things. this will require a bit of careful work
+
+**(after 9.28.1)**  
+ok, so now what is left to do
+
+**(after the list)**  
+there is never going to be a side quest. there will only be one storyline "origins" and drowned order etc just intercepts you as you are going to qesust and try to pull you away or do something else, if you accept you get a second marker on your map indicating you now can choose between 2 things
