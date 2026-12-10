@@ -4631,3 +4631,9 @@ there is never going to be a side quest. there will only be one storyline "origi
 
 **(after the proposal on interceptions)**  
 yes going to one closes the other. whats in it? money pearls, items, truths etc.drowned orders, listenrs sure, the academy idk. it happens where it makes sense. yes bounties and daily log quests stay. well implement bounties later. for now, please make reviesed, you best effort at making or improving a storyline and give me docx for the final version. ask questions if you do
+
+**(after the revised storyline)**  
+id like you do give me a docx
+
+**(after it was sent again)**  
+not just this, a docx containing every single line in the game
