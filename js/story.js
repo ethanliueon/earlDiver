@@ -1,4 +1,6 @@
 import { glyphs } from './hiero.js'; // (9.12.1)
+// (9.29.0, owner) the revised script (js/story_v2.js) is played with ?story2 until the owner has read it
+const V2 = typeof location !== 'undefined' && /[?&]story2\b/.test(location.search || '') ? await import('./story_v2.js') : null;
 // (8.2.0, owner) The main quest, "Origins" (docs/ORIGINS_SCRIPT.md: the world, the people, every line). It replaces
 // "Margaret's Lost Friend" (7.37.0). As a real mobile game tells it: the people live in places and the diver goes to them.
 // The Log shows one thing to do at a time. A step is TAKEN from its giver (a red "!" over them: their talk, with the
@@ -17,7 +19,7 @@ export const PEOPLE = {
   margaret: { name: 'Margaret', k: 'm' }, ossie: { name: 'Ossie', k: 'o' }, kade: { name: 'Victor Kade', k: 'k' }, ellis: { name: 'Ellis', k: 'e' },
   finn: { name: 'Finn', k: 'f' }, june: { name: 'June', k: 'j' }, pryce: { name: 'Pryce', k: 'p' }, dave: { name: 'Dave', k: 'd' },
   crab: { name: 'The crab', k: 'c' }, listener: { name: 'The old Listener', k: 'l' }, oldone: { name: 'The Old One', k: 'x' }, you: { name: '', k: 'y' },
-  sid: { name: 'Sid', k: 'h' }, ansel: { name: 'Ansel', k: 't' }, parker: { name: 'Parker', k: 'q' }, /* (8.9.0, owner) the money behind Kade: he owns the boats and pays the divers; he speaks twice */ /* (8.5.0) a Hunter and one of the Academy's, in the squid fights */
+  ...(V2 ? V2.PEOPLE_V2 : {}), sid: { name: 'Sid', k: 'h' }, ansel: { name: 'Ansel', k: 't' }, parker: { name: 'Parker', k: 'q' }, /* (8.9.0, owner) the money behind Kade: he owns the boats and pays the divers; he speaks twice */ /* (8.5.0) a Hunter and one of the Academy's, in the squid fights */
 };
 export const WHO = Object.fromEntries(Object.entries(PEOPLE).map(([id, p]) => [p.k, id]));
 export const CHAPTERS = {}; // the player sees no parts
@@ -31,7 +33,7 @@ const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
 // coherency") every line written again as people really talk: whole sentences of mixed length that follow from the line
 // before, each person's way of talking felt now and then rather than in every sentence (docs/ORIGINS_VOICE.md). What
 // happens in the story, every choice and every flag is unchanged.
-export const STORY = [
+const STORY_1 = [
   // ---- Margaret (the reef; the thing is not in the world yet)
   { id: 'o_meet', giver: 'margaret', on: 'none', back: null, text: 'Speak to the diver under the boat', help: 'Straight down the anchor chain: a steel hut on the sand.',
     intro: [N("A woman is working by lamplight at the door of a round hut in the kelp."), m("Do you mind? You're right in my light, and it's the only lamp I've got down here."), m("So you're the one who answered the notice. I'd pictured somebody a bit bigger, but you'll have to do."), y('...', "I'm the one they sent."),
@@ -239,7 +241,7 @@ export const STORY = [
   { id: 'o_after', on: 'none', back: null, text: 'Go after Finn', help: 'The Hunt for Kade arrives in a future update.', after: 'part2' },
 ];
 // what is said between the steps, by events (js/origins.js plays them)
-export const SCENES = {
+const SCENES_1 = {
   // (8.5.0, owner) the squid fights: a shout at the push, and a few words after, whichever way it went
   fightPush: [['h', "They're breaking! Push on!"]],
   ridgeWon: [['h', "That's the ridge cleared."], ['h', "You can shoot, I'll give you that."], y('...', 'Is it always like this?'), ['h', "No. It's getting worse."]],
@@ -284,14 +286,16 @@ export const SCENES = {
   crabEnd: [N("The crab climbs out of its helmet and pushes it across the sand to you."), N("Then it climbs up onto your tank and settles there."), T("It wants me to take it.")],
 };
 // a visit with nothing new: one line, the next each time
-export const IDLE = {
+const IDLE_1 = {
   margaret: ["Don't stand there dripping on my pots.", "You still owe me $100,000,000, by the way.", "The slate hasn't changed since you last looked.", "I've got work to do, even if you haven't."],
   kade: ["Always a pleasure, [name].", "You look tired. The good kind of tired, I hope."], finn: ["Still here. Obviously!", "Got any news? Any news at all?"],
   june: ["Mind the winch.", "Your sub's where you left it."], pryce: ["Mind the glass, please!", "On the hour. Always on the hour."], dave: ["Shut the hatch behind you!", "Don't touch that!"], crab: ['It pulls its eyes in.'], listener: ["She's quiet today."], ossie: ["I've paid the mooring!", "Lovely day for staying dry."],
 };
 // (9.7.0, owner: "appear word by word, like how a natural person would say it... a bit faster") how quickly each person
 // speaks, as a multiple of the time a word takes (ui.js wordsIn): Finn and Dave quick, Kade unhurried, the old slow
-export const PACE = { m: 1.05, o: 0.95, k: 1.12, e: 1.08, f: 0.85, j: 1.05, p: 0.92, d: 0.88, c: 1.25, l: 1.3, x: 1.45, y: 1, h: 0.95, t: 0.95, q: 1.2 };
+const PACE_1 = { m: 1.05, o: 0.95, k: 1.12, e: 1.08, f: 0.85, j: 1.05, p: 0.92, d: 0.88, c: 1.25, l: 1.3, x: 1.45, y: 1, h: 0.95, t: 0.95, q: 1.2 };
+export const STORY = V2 ? V2.STORY : STORY_1, SCENES = V2 ? V2.SCENES : SCENES_1, IDLE = V2 ? V2.IDLE : IDLE_1;
+export const PACE = { ...PACE_1, ...(V2 ? V2.PACE_V2 : {}) };
 export const STORY_IDS = new Set(STORY.map((s) => s.id));
 export const storyStep = (id) => STORY.find((s) => s.id === id);
 export const storyOf = (P) => { const s = P.story || (P.story = {}); if (!s.taken) s.taken = {}; return s; };

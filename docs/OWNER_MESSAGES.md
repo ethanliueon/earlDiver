@@ -4662,3 +4662,9 @@ right, its been a long time so far, and now i want you to analyze my feedback fo
 - (on "No.") "#: will need more lines here depending on options - please notice how my changes made it feel more conversational? Please make that the case."
 - (on "Still, a deal's a deal. That's $750.") "#: “YES, YES!!! Ok fine, since you were so helpful I’ll lower your debt to $750.”"
 - (on the reply "$500?") "#: Always, at least 2 options: “ask for 500” “Ok, deal”"
+
+**(15 December 2026, during the dialogue rewrite)**  
+yes ok, go ahead with your best take on the revised game dialogue, adding lines or adding scenes whatever or cutting, doing whatever you need to make it feel better
+
+**(the same day)**  
+lets briefly pause now, we are going to run out of credits. Due date insnt today, well continue tomorrow

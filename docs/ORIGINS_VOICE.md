@@ -1,4 +1,4 @@
-# How the people in Origins talk (version 9.7.0; the owner's rules for whoever writes the lines)
+# How the people in Origins talk (versions 9.7.0 and 9.29.0; the owner's rules for whoever writes the lines)
 
 The owner (9.7): "you don't talk in sentences. You're talking periods, you're talking structures... Characters need
 their personality, but don't overdo them... They should speak like normal people still... don't make them show in every
@@ -6,6 +6,36 @@ single sentence... Disregard all lines... relook at every single line and think 
 important thing." The 8.3 rules (one clipped statement a plate, a turn in a line made into a second plate, ellipses
 rationed per scene, no neat closing lines) made everybody sound like a telegram; they are gone. The old wording is in
 docs/HISTORY.md (8.3.2, 8.3.6).
+
+## The 9.29 rules: talk, not statements (owner, 15 December 2026, his notes on the first two steps)
+His notes are in docs/OWNER_MESSAGES.md and docs/v9_record/every_line_owner_notes_1.pdf ("please notice how my changes
+made it feel more conversational? Please make that the case."). The revised script, js/story_v2.js, is written to them.
+- **Join thoughts as speech does, with few full stops** ("too many periods"): "Catch a few, sell a few, then bring me the
+  money. It's gonna take you a while, but I'm sure you'll get the hang of it." The 9.7 script averaged under six words
+  a sentence.
+- **A line hooks onto the one before**: "Either way...", "Oh, and one more thing...", "Let's just say...", "Not quite,
+  because...". After a reply, the next line answers it.
+- **Every reply point has two replies or more** ("should always be at least 2 options"), and each is an attitude, not a
+  number to haggle with: "I ain't paying that!" / "$1000?!" / "We didn't agree on that...", "Ok, deal", "ok, fine".
+- **Each reply gets its own answer** ("will need more lines here depending on options"), one to three beats, before the
+  talk goes on: y(['Reply', m("its answer")], ...). Silence ("...", "*say nothing*") is a reply and gets its own answer.
+- **Say the reason out loud**: "You've owed me money for a long time now, so interest has accumulated." Mystery is kept
+  for the big secrets (the word, the stone, what the thing is), never for what to do or why.
+- **Cut filler**: a line that is only there to sound like a character ("You're right in my light") goes.
+- **Plain modern words**, casual where the person is: "buy stuff", "gonna", "wanna", "ain't" (the diver's defiant
+  replies and Dave carry the most of it); one shouted word may be in capitals in a spoken line ("ACTUALLY"), rarely,
+  the one exception to "nothing in all capitals".
+- **Margaret is a charming con**: warm, encouraging, greedy ("you'll do just fine", "YES, YES!!!"), so the
+  $100,000,000 slate lands as a betrayal.
+- **The warmth drains as the story darkens**: Act 1 is chatty and funny, Ossie's death takes the jokes out of Margaret,
+  the Station is polite menace, after Finn the lines get shorter, and by the cage people say almost nothing. The Old
+  One, the narration and the diver's thoughts stay spare throughout.
+- **Back before a step is done, a visit is a talk of its own** (his "I'm selling some things at the hut, wanna take a
+  look?" with Sure / Leave / Pay $1,000, and "Nice try. Come back when you ACTUALLY have $1,000"): a step's `visit`
+  beats, which may open the shop (['A', 'shop', key]) or pay a cash step there and then (['A', 'pay', [beats]]).
+- **No middle dots**, anywhere.
+- Still: at most two rows of type on the small phone (`node tools/tests/talkfit.cjs 667 375 v2`); a longer thought is two
+  plates by the same speaker.
 
 ## 0. Clarity first (owner, 9.12)
 - Write every line from what the player can see and already knows, then reread it as somebody who knows nothing else:

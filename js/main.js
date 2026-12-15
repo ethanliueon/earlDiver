@@ -2649,16 +2649,24 @@ function converse(beats, done) {
   const next = () => {
     if (i >= B.length) { done && done(); return; }
     if (B[i][0] === 'E') { const ms = storyBeat(B[i][1]); i++; setTimeout(next, ms || 0); return; } /* (9.12.2) a moment in the world between plates */
+    // (9.29.0, owner: the talk is the interface) ['A', 'shop', key] ends the talk and opens that shop; ['A', 'pay', [beats]]
+    // hands in the cash step now if he has the money (its outro plays), else says the beats ("Nice try...")
+    if (B[i][0] === 'A') { const a = B[i]; i++;
+      if (a[1] === 'shop') { i = B.length; done && done(); ui.toggleCatalog(true, a[2] || 'bayside'); return; }
+      if (a[1] === 'pay') { const Nw = storyNow(); if (Nw && Nw.story.taken[Nw.m.id] && Nw.S.mainProg >= (Nw.m.need || 0)) { i = B.length; done && done(); const L = val(Nw.m.outro, Nw.story), go = () => storyHandIn(Nw.m); if (L && L.length) converse(L, go); else go(); return; }
+        if (Array.isArray(a[2])) B.splice(i, 0, ...a[2]); }
+      next(); return; }
     let who = null, lines = [];
     // (9.12.1) 'N' narration, 'T' the diver's thought, 'G' the Old One in hieroglyphs: ['G', what he understands, the signs]
     const faceOf = (bt) => (bt[0] === 'G' ? '' : bt[2] || ''); const glyphs = [];
-    let face = ''; while (i < B.length && B[i][0] !== 'y' && B[i][0] !== 'y!' && B[i][0] !== 'y?' && B[i][0] !== 'E' && (who === null || (B[i][0] === who && faceOf(B[i]) === face))) { who = B[i][0]; face = faceOf(B[i]); lines.push(withName(B[i][1])); glyphs.push(B[i][0] === 'G' ? B[i][2] || '' : ''); i++; } /* (8.3.3) a change of face starts a new plate */
-    if (who === null) { who = (B.slice(i + 1).find((b) => b[0] !== 'y' && b[0] !== 'y!' && b[0] !== 'y?' && b[0] !== 'E') || [])[0] || 'y'; lines = ['...']; }
+    let face = ''; while (i < B.length && B[i][0] !== 'y' && B[i][0] !== 'y!' && B[i][0] !== 'y?' && B[i][0] !== 'E' && B[i][0] !== 'A' && (who === null || (B[i][0] === who && faceOf(B[i]) === face))) { who = B[i][0]; face = faceOf(B[i]); lines.push(withName(B[i][1])); glyphs.push(B[i][0] === 'G' ? B[i][2] || '' : ''); i++; } /* (8.3.3) a change of face starts a new plate */
+    if (who === null) { who = (B.slice(i + 1).find((b) => b[0] !== 'y' && b[0] !== 'y!' && b[0] !== 'y?' && b[0] !== 'E' && b[0] !== 'A') || [])[0] || 'y'; lines = ['...']; }
     let acts = [['Go on', next]];
     // (9.12.2, owner: "pointless options... makes the player feel like they have choices") 'y?': the second reply
     // leaves; the talk ends there, unfinished, and plays again from the start on the next visit
     if (i < B.length && B[i][0] === 'y?') { const r = B[i]; i++; acts = [[withName(r[1]), next], [withName(r[2]), () => { g.talkWho = null; }]]; }
-    else if (i < B.length && (B[i][0] === 'y' || B[i][0] === 'y!')) { const r = B[i]; i++; acts = r[0] === 'y' ? r.slice(1, 4).map((t) => [withName(t), next]) : r.slice(1, 4).map(([t, flag, v, red]) => [withName(t), () => { story[flag] = v; next(); }, red === 'red']); } /* (8.3.3) up to three replies; one that cannot be taken back is marked red */
+    else if (i < B.length && (B[i][0] === 'y' || B[i][0] === 'y!')) { const r = B[i]; i++; acts = r[0] === 'y' ? r.slice(1, 4).map((t) => (Array.isArray(t) ? [withName(t[0]), () => { B.splice(i, 0, ...t.slice(1)); next(); }] : [withName(t), next])) /* (9.29.0, owner: "will need more lines here depending on options") a reply may carry its own answer, said before the talk goes on */
+        : r.slice(1, 4).map(([t, flag, v, red, then]) => [withName(t), () => { story[flag] = v; if (Array.isArray(then)) B.splice(i, 0, ...then); next(); }, red === 'red']); } /* (8.3.3) up to three replies; one that cannot be taken back is marked red */
     else if (i >= B.length) acts = [['Go on', next]];
     const kind = who === 'N' ? 'narrate' : who === 'T' ? 'think' : who === 'G' ? 'glyph' : null;
     const id = who === 'G' ? 'oldone' : who === 'N' || who === 'T' ? 'y' : WHO[who] || who, W = who === 'T' ? { name: (profile && profile.name) || 'You' } : who === 'N' ? { name: '' } : PEOPLE[id] || { name: '' };
@@ -2674,6 +2682,7 @@ function storyAt(who) {
   const ready = story.taken[m.id] && S.mainProg >= m.need, back = val(m.back, story);
   if (ready && back === who) { const go = () => storyHandIn(m), lines = val(m.outro, story); if (lines && lines.length) converse(lines, go); else go(); return true; } // a job handed back
   if (!story.taken[m.id] && m.giver === who) { converse(val(m.intro, story), () => storyTake(m)); return true; } // a job to take
+  if (story.taken[m.id] && !ready && m.visit && (back === who || (!back && m.giver === who))) { converse(val(m.visit, story)); return true; } // (9.29.0, owner) back before it is done: a talk of its own (her shop, paying, a hint)
   const idle = IDLE[who]; if (!idle) return false; // nothing for him: one line, the next each time
   story.idleN = (story.idleN || 0) + 1; say(withName(idle[story.idleN % idle.length]), placer(g.world, '@' + who) || 'earl'); return who !== 'kade' && who !== 'dave';
 }
