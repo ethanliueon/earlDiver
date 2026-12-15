@@ -2745,3 +2745,10 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   - The rust ran in bars of one width; it runs in streaks from seams and rivets that taper, each its own length.
   - The hull's inked edge is now the hull darkening inside its edge; the small "DAVE" board used a monospace font, now
     the game's one font.
+
+## 9.29.0 (15 December 2026): Origins rewritten in the owner's voice
+- The owner annotated EVERY_LINE.pdf's first two steps in red (docs/OWNER_MESSAGES.md): too many full stops, lines that
+  ignore the reply, single replies, filler. He asked for "your best take on the revised game dialogue". js/story_v2.js
+  rewrites every line to the new rules (docs/ORIGINS_VOICE.md), same steps and flags; played with ?story2 until he has
+  read docs/ORIGINS_DIALOGUE_V2.docx. The talk player now gives each reply its own answer, plays a step's `visit`, and
+  opens a shop or takes a payment from a talk. Tests: talkfit v2 673 lines, none over two rows; talkbranch; phone both sizes.

@@ -799,6 +799,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **Story pictures are seen through the water** (8.3.1; origins.js sea): each underwater picture gets the reef's depth
   veil (render.js veilFor), a little thicker, kept per depth band; their lamps are at 85 %. Nothing in the story is drawn
   at full contrast at depth.
+- **The revised script, in the owner's voice** (9.29.0, owner; his red notes in docs/v9_record/every_line_owner_notes_1.pdf;
+  docs/ORIGINS_VOICE.md "The 9.29 rules"): js/story_v2.js, every line written again (talk, not statements; lines hooked
+  onto the one before; two replies or more at every reply point, each with its own answer; reasons said out loud;
+  Margaret a charming con; the warmth draining as the story darkens; the interceptions I1-I5 written as scenes, not yet
+  played). Played only with **?story2** (js/story.js picks it) until the owner has read docs/ORIGINS_DIALOGUE_V2.docx
+  (tools/story/script_v2_docx.cjs). The talk player takes a reply's own answer (`y(['Reply', beat...])`, a `y!` entry's
+  fifth item), a step's `visit` talk when he comes back before it is done, ['A', 'shop', key] and ['A', 'pay', [beats]]
+  (main.js converse, storyAt); tools/tests/talkbranch.cjs plays them; talkfit takes `v2`.
 - **People talk in real sentences, coherence first** (9.7.0, owner: "you don't talk in sentences... Disregard all
   lines... relook at every single line and think about coherency"; docs/ORIGINS_VOICE.md): every line follows from the
   one before; whole sentences of mixed length joined as speech joins them; each person's way of talking felt now and
