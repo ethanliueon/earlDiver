@@ -4640,3 +4640,25 @@ not just this, a docx containing every single line in the game
 
 **(after EVERY_LINE.docx, with a picture of the download card for ORIGINS_REVISED.docx)**  
 please always give me docx in chat like this
+
+**(15 December 2026, with EVERY_LINE.pdf annotated in red; kept as docs/v9_record/every_line_owner_notes_1.pdf)**  
+right, its been a long time so far, and now i want you to analyze my feedback for the early parts and talk about how the rest of the dialogue can be improved
+
+*His notes in the PDF, word for word (all on pages 1-3), each after the line it was written against:*
+
+- (page 1) "#: writing in red represent my annotations"
+- (on the Log line "... · From Margaret") "#: never use middle dots"
+- (on "Do you mind? You're right in my light, and it's the only lamp I've got down here.") "#: you’re in my light is a pretty dumb line, maybe cut this one"
+- (on "So you're the one who answered the notice. I'd pictured somebody a bit bigger, but you'll have to do.") "#: “...but you’ll do just fine”"
+- (on "That gear you're wearing came out of my locker. The tank, the fins, all of it.") "#: “Either way, that gear you’re wearing…”"
+- (on "Catch a few, sell them, bring me the money. You'll get the hang of it.") "#: too many periods. “Catch a few, sell a few, then bring me the money. It’s gonna take you a while but I’m sure you’ll get the hang of it”"
+- (on "One more thing. Trade at the hut's door all you like, but the inside is off limits.") "#: “Oh, and one more thing. Buy stuff all you want at the hut, but the inside is off limits.”"
+- (on the reply "What's in it?") "#: should always be at least 2 options; “What’s in it?” “ok, fine”"
+- (on "Nothing that's any of your business. It's off limits.") "#: “Nothing that’s any of your business. Oh, and one more thing…” “Try not to get into trouble around here, it’s dangerous.”"
+- (on step 2's "When it is brought back:") "#: “if diver returns to talk to her before its over, she says: “I’m selling some things at the hunt, wanna take a look?” *player: “sure” “leave” “pay $1000”" and "#: if does not have 1000; “Nice try. Come back when you ACTUALLY have $1000”"
+- (on "Not quite. That was the gear. You've had it a good while now, and there's interest on that.") "#: “Not quite, because that was just the gear. You’ve owed me money for a long time now, so interest has accumulated.”"
+- (on "Call it another $1,000.") "#: “Let’s just say… it’s another $1000”"
+- (on the replies "$500?" / "$1,000?") "#: player chooses: “I ain’t paying that!” “$1000?!” “We didn’t agree on that…”"
+- (on "No.") "#: will need more lines here depending on options - please notice how my changes made it feel more conversational? Please make that the case."
+- (on "Still, a deal's a deal. That's $750.") "#: “YES, YES!!! Ok fine, since you were so helpful I’ll lower your debt to $750.”"
+- (on the reply "$500?") "#: Always, at least 2 options: “ask for 500” “Ok, deal”"
