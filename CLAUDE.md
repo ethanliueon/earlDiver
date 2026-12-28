@@ -3,6 +3,9 @@
 The game is **Hatchetfish — Deep Sea Survival** (formerly Earl the Diver; the repository and its links keep the old name).
 Earl stays the default diver's name. Read this before any change, including the small ones. It is the owner's design
 philosophy and working rules, agreed in conversation. Then, as needed:
+- `docs/V10_ANSWERS.md`: the owner's answers of 28 December 2026 (the world, the story, the look, the rules he
+  corrected): the brief for version 10, and it wins over older documents where they differ. `docs/PLAN_V10.md` is the
+  plan built from it, with what was done, what fell short and what was decided for him along the way.
 - `docs/PLAN_V9_MASTER.md`: the one plan for version 9 (everything agreed and what comes next, in order); it wins over
   older plans. It stops at 9 December 2026; what was decided after is in docs/BACKLOG.md and docs/HISTORY.md.
 - `docs/V9_RECORD.md`: every instruction, decision and picture from the owner's version 9 conversation; read it before
@@ -54,11 +57,14 @@ It is strictly a phone game, played sideways; there is no computer version (the 
    capitals stand taller (9.7-9.8), its figures lining (tools/font_lining.py), served from assets/fonts. The only other
    writing: the Old One's hieroglyphs (assets/fonts hiero), what a character wrote by hand in pencil strokes (ui.js
    HAND), and the world's own painted signs and stencils, which keep their capitals; a shouted word in a talk may be in
-   capitals (9.29). *Agreed and not built* (PLAN_V9_MASTER 3b, STYLE_GUIDE 6): long dialogue, descriptions and notes
-   in Alegreya's ordinary letters, small capitals kept for names, titles, labels and figures. Ask before building it.
+   capitals (9.29). **Speech is in ordinary letters** (10.0.0, owner, after Vampire's Fall; assets/fonts Alegreya,
+   css/fonts.css): what people say, narration, thoughts, descriptions and notes are in Alegreya's ordinary upper and
+   lower case; names, item names, titles, labels and figures keep the small capitals.
 2. **One mood, one palette.** Deep blue-black, warm grey worn steel, bone, deep water, rust. Olive, bronze and brass
    are retired (9.2.0). No bright gold, nothing cheerful; yellow and gold read the same on a phone: avoid both.
-   **Colour means something, and only this**: deep red (#c8222b) is danger and nothing else, never orange; blue living
+   **Colour means something, and only this**: deep red (#c8222b) is danger and the dark side of the story, used rarely,
+   and it may be a button's colour as in Vampire's Fall (10.0.0, owner: "red means danger and nothing else" was "kind
+   of wrong"); never orange; words in talks and quests are bone white or this red and no other colour; blue living
    light is power; a rarity's colour (grey, green, purple, then one blue brightening: cornflower, sky blue, starlight)
    goes on the thing itself (an item's name, a coin's trim, its sparks), never on a label or a panel. Every plain
    button is one worn metal. Panels, cards and menus are the talk plate's design: deep blue-black boards in warm grey
@@ -171,6 +177,11 @@ It is strictly a phone game, played sideways; there is no computer version (the 
   the whole screen, edge to edge, easing in softly round its target; no bright gold; the highlighted thing stays readable;
   the action arc keeps its four places; every panel answers real taps inside the turned frame; words about a thing are
   written beside it in the scene, the banner keeps quests, warnings and the tutorial's line.
+- **Version 10's story tests** (tools/tests; each takes `PORT`): `beach.cjs W H out` plays the opening on the beach
+  by taps ("reached the welcome card"); `blockade.cjs W H out [run]` plays the blockade ("caught", or "got clear" with
+  `run`); `storywalk.cjs` walks every step on three paths ("walked every path to the end"); `talkfit.cjs 667 375 v2`.
+  A test that taps the creator's Skip waits for it to stop sliding first (it was tapped off-screen and the game never
+  started: the null-profile crash in stageAt was the tests' own doing).
 - After code cleanups: ESLint for undefined names, every import resolved, the paintings' fingerprint, the old build served
   beside the new and compared.
 - **The pass's harness** (9.29.2): `node tools/tests/pass.cjs W H outdir batch.cjs [query]` starts a diver, skips the
@@ -317,6 +328,13 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   lesson (7.6.82). It ends with the first sub trip. Skipping it marks every taught-once lesson done.
 
 ### The diver, light and water
+- **Walls are walls** (10.0.0, owner; render.js beamVis, visAt, waterClip): the lamp's light, its haze and the specks in
+  it stop at rock (41 rays walked through the ground and the boulders, 0.8 m into the stone so a face is lit, nothing
+  behind it); every skill's effect is cut along the real ground; the pressure bubble's rim stops at rock, flattening
+  along a wall and pinching in a corner. Not in the temple's rooms, which are cut inside the rock.
+- **150 m by day is a deep blue** (10.0.0, owner; render.js ambientAt: the daylight's fall is exp(-depth / 92), it was
+  70 and black by 150 m). The far seabed's baked distance pictures are laid in slices sheared to the far floor's slope
+  (they stepped, "a grid in the water").
 - He is drawn as a 1.6-1.7 m diver (util.js EARL_SIZE 1.4); animals a little larger than life (render.js fishDrawLen).
   The view is 19-22 m across in the water, 32 m in the sub (7.11.2).
 - **The lamp**: one colour at every depth (9.7.0, owner: it was white at 1,300 m and blue at 1,900 m; dread turned it
@@ -411,6 +429,32 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   nothing per frame. They stand out past the ground's edge by up to about a metre and are scenery: he passes in front.
   Rules learnt: a plate drawn to a point is a thorn; lumps shaded as balls read as bubbles; a ruled step reads as a
   drawing-office block (knock the corners off, let every edge wander). Run the bake after changing its painter.
+- **Rock is built, never smudged** (10.0.0, owner: the temple's rock edges looked "like you got a finger and just
+  smudge it on a white window"; tools/rock): stone is modelled as solids (jointed limestone, columnar basalt, dressed
+  masonry), fractured, settled and rendered lit with hard alpha, the same for a given seed (`talus`, `boulder`,
+  `broken_wall`, `niche`, `passage` hewn along an outline, `recess`; sheet: `python3 tools/rock/sheet.py`). **A wall
+  ends only two ways: it breaks (a real fractured edge with its own shade) or the light stops reaching it and it goes
+  to black. Never soft, never see-through.** The temple's tunnel and hall outlines, lamp pockets, roof fall, shaft
+  niche, fallen block and foreground heaps are built with it (tunnel.json and hall.json unchanged); a foreground heap
+  is solid and sinks below the diver instead of fading. Lessons: blocks cracked right at a cut fray the outline; a
+  noisy fade into dark reads as smoke (fade by distance only); regular joints read as a laid wall. Not yet converted:
+  the temple front, the doorway below the Haul, cliffs, boulders, the silt drift, sherds and jars.
+- **Station 7 is modelled and baked** (10.0.0, owner: "too geometric"; tools/solids.py, tools/bake_station.py,
+  assets/station/station.webp, js/station_draw.js): pressure modules, a sphere, tanks, pipe runs, a jacket on the
+  tower, flaked paint, growth in colonies; seen through the depth's veil and cut off along the real ground
+  (drawStation's last argument `{veil, floor}`). Its places, windows and Kade at the glass are unchanged.
+- **Dave's Haul is the squid hunters' camp, modelled and baked** (10.0.0, owner: it "looks jolly and flat and yellow
+  and bright"; tools/bake_haul.py, assets/haul, js/haul.js): a salvaged pressure hull on cribbing patched with welded
+  plate, an old observation bell under a net, a drying line of Humboldt squid (baked apart, they swing), a giant squid
+  lashed along the roof under the hand-brushed sign, the airlock trunk turned to the viewer, a board of band guns,
+  crates and floats; deep growth in colonies, no seaweed; bone work lamps, never amber, nothing blinks. Place, door
+  (main.js nearDave) and Dave's round are unchanged. The bake prints its numbers; js/haul.js HAUL must match after a
+  re-bake. Lessons: noise for a hull's bump reads as fur (few discrete dents); rust thresholded from blobby noise
+  reads as camouflage (let it run from seams); thin things on open rails read as a fence (give them a back board).
+  Its hardware was modelled from memory (Commons refused requests that day): to be checked against photographs.
+- **The Margaret is modelled and baked** (10.0.0; tools/bake_margaret.py, assets/boat, earl_draw.js drawBoat,
+  BOAT_STACK, drawBoatLit): a slate-hulled work boat as one lit solid, her deck gear and wheelhouse part of her; the
+  white and red boat painted in code is gone (the title screen still shows the old one).
 - **Station 7's docking collar** (9.3.0, owner: it "looked very cheap"; tools/bake_collar.py, assets/station/collar.png):
   a real solid rendered once by a small ray-caster and baked, never flat shapes: trunk out of the dome turned toward the
   viewer, bolted flange, hatch with hinge, dogs and handwheel, tube struts to the dome, a caged lamp whose glass is a small
@@ -504,6 +548,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **The radar is 500 m** (7.35.0); the thing's red dot always shows on it.
 
 ### Skills (abilities.js, docs/PLAN_SKILLS.md)
+- **The cast's hieroglyphs are carved and lit from within** (10.0.0, owner: they "look like white marker";
+  skillcast.js cutOf): each sign is cut once into a cached picture (a body filled from the font's line art, chipped
+  edges, a dark floor, a shadowed upper wall and a pale lower lip) with a soft glow of its own shape breathing inside
+  it; the row sits in the middle of the screen. The tiers' colours and counts are as below.
 - **Three slots, three buttons**: bag slot n is kit key `ability` / `ability2` / `ability3`; slot 1 alone takes a Heart
   (mythical). Each slot keeps its own timers (`P.abilReadyAt`, `…2`, `…3`) and running state (`g.abil`, `…2`, `…3`); a
   button's action runs through `withSlot(g, P, K, n, fn)`, which swaps that slot's state onto slot 1's places, so every rule
@@ -619,7 +667,37 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   has said lag is not the concern for now (7.27.0); `?fps` shows where a frame's time goes.
 
 ### The story: Origins (8.2.0; docs/ORIGINS_SCRIPT.md, docs/ORIGINS_VOICE.md)
-- **"Origins"** replaces "Margaret's Lost Friend" after the tutorial: 37 steps, one at a time, two endings, about
+- **Version 10's Origins** (10.0.0, owner; docs/V10_ANSWERS.md; the words are js/story_script.js, the only script:
+  the 8.2 script is in docs/history and `?story2` is gone): 48 steps, written in plain conversational American, "explain
+  before you allude". **Nobody leaves this sea**: boats sail in by accident and none sail out; the way out is past the
+  island's beach to the Second Sea, which is named and never described (Part 2). It opens **shipwrecked on the beach**
+  (main.js beachStart, beachOpen, beachTick; SCENES.beach, beachAfter): he lies washed up at the island's western
+  waterline, Margaret sits on the sand above him in her dive suit, he gets up as she talks, she gives him the net and
+  the first lesson is opening the bag and putting it on; then the tutorial as before (tests skip it under `?noshell`
+  unless `&beach`; `node tools/tests/beach.cjs W H out` plays it by taps). Margaret teaches "wakeling" once, plainly,
+  after Ossie dies; June is a retired one and it runs in families; Kade wants out of this sea and needs a wakeling;
+  only Parker calls him Victor. Dave wants a live hatchetfish for bait (o_bait); the Listeners are deciphering a voice
+  on the radio (o_sounds, o_voice, o_answer). Selling the word pays $5,000,000; Margaret's old way costs $100,000 or the
+  three stones. A step that finishes where it happens plays its `outro` there (narration and his thought, saying where
+  to go next). `node tools/tests/storywalk.cjs` walks every step on three paths; talkfit measures every line.
+- **The blockade** (10.0.0, owner; js/blockade.js, tools/tests/blockade.cjs): on o_blocked, west of the Station
+  (origins.js BLOCK_X), Kade treads water in the middle of ten of his crew, each in different real gear, with his seven
+  boats lit round them, at whatever depth he arrives. Within 36 m the world holds and the view leaves him for the ring
+  (`g.camPan.free`: a story view that may go any distance; render.js); he overhears them, the view comes back to him
+  ("..."), Kade has turned; a short talk ends on "Get him." and six of them come, fast at first and then at nine tenths
+  of the best pace he has shown: caught, it fades and he is thrown back east of the line; 125 m clear, he has got away.
+  Either way `story.blockSeen` is set and the step ends. Afterwards, coming within 13 m of the line starts the chase
+  again without a word. The two guards and "Not past us." of 9.15 are gone.
+- **The Old One never speaks and never writes** (10.0.0, owner; origins.js caveGood, render.js `g.oldAct`): in its
+  scene the view goes to its face in the rock; its eye brightens on him, one plate reads "*unintelligible*", its lure
+  lifts, swings east and goes still, his thought says what that means, its eye closes and the chart takes its mark.
+  The hieroglyph lines of 9.12.1 are no longer used in the story.
+- **Finn's death is seen** (10.0.0, owner; origins.js `g.finnFall`): at the lip after him, the view drops over the edge
+  to a small lamp falling into the trench, turning over; something crosses it and there is no lamp. **A crewman leaves
+  the Listener's tent** as he comes up the beach for the door (npc `crewT`, `walkTo`). **The temple is the one safe
+  place** (templeTick): inside the tunnel the thing loses him and after 8 s the mark washes off; the first time in the
+  hall two plates say so (SCENES.templeEnter, `profile.templeSeen`).
+- **"Origins" as first built** (8.2.0) replaced "Margaret's Lost Friend" after the tutorial: two endings, about
   17-20 hours with the grind between. The words are js/story.js (STORY, SCENES, PEOPLE), written to the voice rules in
   docs/ORIGINS_VOICE.md (real spoken sentences, coherent first, figures for money and depths, no jargon, a
   ten-year-old can follow it; "he died", never "taken"). The world's own names: the Hunters, the Academy, the
@@ -753,8 +831,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **The crab's house** (8.6.1; helmets.js `h_crab`, exotic, 300 health, never sold): when the story is over the crab on
   its ledge gives him its helmet when he comes to it (main.js, `crabGave`); worn, its eyes come up behind the bonnet.
 - **Not built yet** (docs/BACKLOG.md): chart marks from people, the map opening with the story, rooms inside the Station
-  and the Academy, the Station crew's banded helmets; the interceptions of the revised Origins (written as scenes in js/story_v2.js, not
-  built); bounties; Part 2, "The Hunt for Kade".
+  and the Academy, the Station crew's banded helmets; bounties; Part 2, "The Hunt for Kade".
 - A level-up never shows over a talk or a card. A speaker with no painting gets the empty plate, never the last face.
 - **The story's places are painted pictures** (8.2.1; js/origins_art.js, each painted once and kept): Margaret's hut is a
   spherical pod in a cradle on skids (the owner's photograph: belt band, round door with a lever, bolted porthole, lamps
@@ -823,14 +900,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **Story pictures are seen through the water** (8.3.1; origins.js sea): each underwater picture gets the reef's depth
   veil (render.js veilFor), a little thicker, kept per depth band; their lamps are at 85 %. Nothing in the story is drawn
   at full contrast at depth.
-- **The revised script, in the owner's voice** (9.29.0, owner; his red notes in docs/v9_record/every_line_owner_notes_1.pdf;
-  docs/ORIGINS_VOICE.md "The 9.29 rules"): js/story_v2.js, every line written again (talk, not statements; lines hooked
-  onto the one before; two replies or more at every reply point, each with its own answer; reasons said out loud;
-  Margaret a charming con; the warmth draining as the story darkens; the interceptions I1-I5 written as scenes, not yet
-  played). Played only with **?story2** (js/story.js picks it) until the owner has read docs/ORIGINS_DIALOGUE_V2.docx
-  (tools/story/script_v2_docx.cjs). The talk player takes a reply's own answer (`y(['Reply', beat...])`, a `y!` entry's
-  fifth item), a step's `visit` talk when he comes back before it is done, ['A', 'shop', key] and ['A', 'pay', [beats]]
-  (main.js converse, storyAt); tools/tests/talkbranch.cjs plays them; talkfit takes `v2`.
+- **The talk player** (9.29.0; main.js converse, storyAt): a reply has its own answer (`y(['Reply', beat...])`, a `y!`
+  entry's fifth item); a step's `visit` talk plays when he comes back before it is done; ['A', 'shop', key] and
+  ['A', 'pay', [beats]] open a shop or take a payment from a talk; tools/tests/talkbranch.cjs plays them. Two replies
+  or more at every reply point, each with its own answer. (The 9.29 script and its unbuilt interceptions were replaced
+  by version 10's; docs/HISTORY.md.)
 - **People talk in real sentences, coherence first** (9.7.0, owner: "you don't talk in sentences... Disregard all
   lines... relook at every single line and think about coherency"; docs/ORIGINS_VOICE.md): every line follows from the
   one before; whole sentences of mixed length joined as speech joins them; each person's way of talking felt now and
@@ -860,7 +934,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **The talk plate's parts keep their places** (8.3.3, owner; reference Vampire's Fall): replies are tabs hung on the
   plate's foot in three fixed slots filled from the right (one, two or three, each the same size, long ones in smaller
   type); the name is on its own tab standing on the top edge beside the bust; the plate is one height for every line.
-  **Red means danger and nothing else, and it is in the words** (9.12.6, owner: "the text boxes will not be
+  **Red is in the words** (9.12.6, owner: "the text boxes will not be
   different... white text... deep, deep red", after VFO): every plate, name tab and reply looks the same whoever speaks
   (there are two sides in the story, but no side colours); a threat (a beat's `'r'`, or Kade's second face) is said in
   deep blood-red words (#c8222b), and a reply that cannot be taken back has deep red words (#d0242d) on the ordinary

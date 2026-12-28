@@ -106,3 +106,41 @@ made it feel more conversational? Please make that the case."). The revised scri
   no contractions.
 - **Parker**: almost nothing, cold.
 - Dave's note keeps his own run-on: "Come to the Haul, and don't bring anybody. D."
+
+
+## The version 10 rules (owner, 28 December 2026; docs/V10_ANSWERS.md wins over everything above)
+- **Plain conversational American.** No dry British idiom anywhere: no "Mind the wall", "Course you will", "I'd as
+  soon", "splendid", "for my sins", "I should think", "for ages", "lads", "mum", "cross" for angry. Informal as speech
+  ("gonna", "wanna", "okay", "yeah"), never as texting.
+- **Explain before you allude.** If the player does not know a thing, whoever knows it says it plainly first, starting
+  from themselves ("I used to be one of you"), with the reason out loud. No line whose job is to carry a plot fact in a
+  clever shape. Mystery is only for what nobody in the world knows (what the thing is, what the Second Sea is like).
+- **Wakeling is the one word.** Taught once, plainly, by Margaret after Ossie dies ("Some people die in this sea and
+  wake up again. People here call them wakelings, and you're one."). After that mostly "one of you", "like you". Never
+  "the sea gives back" or the like.
+- **The Second Sea is named, never described.** Nobody alive has seen it.
+- **Nobody claims something the player may not have done.** A line about following Ossie, or about a death, plays
+  only on the branch where it happened. Everyone's "the next morning" is the same morning.
+- **Write what the screen shows.** Kade is at his window with a speaker on the glass, Dave at his airlock, the
+  Listeners at their tent. Nobody is "inside".
+- **Who talks how, felt lightly:** Margaret is the owner's corrected Margaret: loud, charming, selling; one capital
+  word when excited; "one more thing" at most once a talk; not a wakeling, and says so; the jokes leave after Ossie.
+  Ossie nervous, warm ("honest", "you're a good kid"). Kade smooth and formal, few contractions and none at the end,
+  says the diver's name, never loud, says plainly that he wants out of this sea; everyone calls him "Kade" or
+  "Mr. Kade". Parker is the only one who says "Victor": two or three short lines, and Kade answers "...Yes." and "Of
+  course."; nobody explains him. Ellis few words, level, sorry. Finn quick, warm, exclamation marks, "Mr. Kade";
+  frightened and shorter after the lip. June plain and tired; hard things in short flat sentences, in order. Pryce
+  formal, no contractions when on his dignity, never British fussy. Dave loud and rough ("ain't", "'em", "gonna"); Sid
+  carries the Southern colour ("y'all", "breakin'"), a word or two. The Listeners are engineers: "I don't guess, I
+  measure."
+- **The Hunters say why they hunt:** squid kill divers, there are too many, they taste good, it is their life. The
+  Academy's excuse is the hatchetfish.
+- **The Old One never speaks and never writes.** At most one plate, `*unintelligible*`; then narration of what it
+  does, the diver's thought of what that means, and the chart taking a mark.
+- **A step that finishes where it happens may have an outro**: narration and the diver's thought at the place, saying
+  where to go next when no person is there to say it.
+- **Money:** selling the word pays $5,000,000. A "pay instead" price is about 30 to 60 minutes of income where it is
+  asked (the old way: $100,000).
+- Still in force: at most two rows of type at 667 x 375; two or more replies at every reply point, each with its own
+  answer; figures for money and depths; a ten-year-old can follow it; "he died", never "taken"; never "she" or "her"
+  for a thing.
