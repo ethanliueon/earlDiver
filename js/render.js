@@ -511,14 +511,14 @@ export class Renderer {
     if (g.helm) { tx = BOAT.x + 3 * Math.cos(BOAT.yaw || 0) + clamp(g.boatV || 0, -5, 5) * 1.6; ty = -2.5; } // at the wheel: the whole Margaret and the sub in her cradle, looking a little ahead the way she goes
     if (lk > 0 && g.legend && g.legend.c) { const q = 0.35 * lk; tx = lerp(tx, g.legend.c.x, q); ty = lerp(ty, g.legend.c.y, q); this.legendAt = g.legend.c; }
     if (this.talkK > 0.002 && this.talkAt && Math.hypot(this.talkAt.x - e.x, this.talkAt.y - e.y) < 14) { const q = 0.5 * this.talkK; tx = lerp(tx, this.talkAt.x, q); ty = lerp(ty, this.talkAt.y, q) + cam.h * 0.13 * this.talkK; }
-    { const Pn = g.camPan; this.panK = lerp(this.panK || 0, Pn && g.mode === 'play' ? 1 : 0, 1 - Math.exp(-dt * 1.3)); if (Pn) this.panAt = { x: Pn.x, y: Pn.y }; if (this.panK > 0.002 && this.panAt) { tx = lerp(tx, this.panAt.x, this.panK); ty = lerp(ty, this.panAt.y, this.panK); } } /* (8.6.0) the story may turn the view to something (Kade's fleet at the buoy), eased there and back */
+    { const Pn = g.camPan; this.panK = lerp(this.panK || 0, Pn && g.mode === 'play' ? 1 : 0, 1 - Math.exp(-dt * 1.3)); if (Pn) { this.panAt = { x: Pn.x, y: Pn.y }; this.panFree = !!Pn.free; } if (this.panK > 0.002 && this.panAt) { tx = lerp(tx, this.panAt.x, this.panK); ty = lerp(ty, this.panAt.y, this.panK); } } /* (8.6.0) the story may turn the view to something (Kade's fleet at the buoy), eased there and back */
     if (ob > 0 && g.obsFx) { const O = g.obsFx, ox = O.c ? O.c.x : O.x, oy = O.c ? O.c.y : O.y, q = 0.55 * ob; tx = lerp(tx, ox, q); ty = lerp(ty, oy, q); }
     // (7.9.1, owner) the view leans toward the water: by the floor or a wall the ground never fills more than about a fifth
     // of the screen (it showed half of it, a big cut through the seabed). Up: the view is kept high enough that the floor
     // under him (the deepest of it close by, so a wall beside him never lifts the view) sits at most a fifth of the screen
     // from its bottom. Sideways: the view moves away from the side the ground fills, in proportion. Both through the same
     // easing as the rest of the camera, so it glides; he is allowed a little lower on the screen for it (below)
-    if (g.mode === 'play' && !g.helm && !(lk > 0)) {
+    if (g.mode === 'play' && !g.helm && !(lk > 0) && !(this.panFree && g.camPan && (this.panK || 0) > 0.3) /* (10.0.0) a free story view is not held to the ground under him */) {
       const Wd = g.world, GROUND = 0.2, near = e.inSub ? 4 : 1.6;
       const under = Math.max(Wd.floorAt(e.x - near), Wd.floorAt(e.x), Wd.floorAt(e.x + near));
       ty = Math.min(ty, under - (0.5 - GROUND) * cam.h);
@@ -530,7 +530,7 @@ export class Renderer {
     if (Math.hypot(cam.x - tx, cam.y - ty) > 80) { cam.x = tx; cam.y = ty; }
     const k = 1 - Math.exp(-dt * (g.mode === 'menu' ? 0.6 : 3));
     cam.x = lerp(cam.x, tx, k); cam.y = lerp(cam.y, ty, k);
-    if (g.mode === 'play' && !g.helm && !(lk > 0)) { const mX = cam.w * 0.25, mY = cam.h * 0.25; cam.x = clamp(cam.x, e.x - mX, e.x + mX); cam.y = clamp(cam.y, Math.max(e.y, -1e9) - cam.h * 0.3, e.y + mY); } // (7.6.26) // (7.9.1) he may sit a little lower, for the view's lean off the floor
+    if (g.mode === 'play' && !g.helm && !(lk > 0)) { const fr = this.panFree && this.panAt ? (this.panK || 0) : 0 /* (10.0.0) a story view marked `free` may leave him altogether (the blockade's ring, 60 m off) and comes back as it eases out */, mX = cam.w * 0.25 + fr * Math.abs(this.panAt ? this.panAt.x - e.x : 0), mY = cam.h * 0.25 + fr * Math.abs(this.panAt ? this.panAt.y - e.y : 0); cam.x = clamp(cam.x, e.x - mX, e.x + mX); cam.y = clamp(cam.y, Math.max(e.y, -1e9) - cam.h * 0.3 - (mY - cam.h * 0.25), e.y + mY); } // (7.6.26) // (7.9.1) he may sit a little lower, for the view's lean off the floor
     cam.x = clamp(cam.x, SEA_X0 + cam.w / 2 - 20, WORLD_W - cam.w / 2 + 25);
   }
 

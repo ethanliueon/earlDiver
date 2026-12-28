@@ -286,7 +286,7 @@ export function originsTick(g, P, m, st, dt, A) {
   // the Station's watch: two of its crew swim a beat round it, one high and one low, lamps on, stopping to look about
   { const s0 = PL.station, sx = s0.x, sy = s0.y; if (st.end == null && !st.ambT && Math.abs(me.x - sx) < 140 && Math.abs(me.y - sy) < 120) { npc(g, 'watch', { kind: 'crew', x: sx - 24, y: sy - 16, lamp: true, sp: 1.1, set: { patrol: [[sx - 26, sy - 16, 4], [sx - 8, sy - 24, 2], [sx + 14, sy - 22, 3], [sx + 30, sy - 12, 5], [sx + 12, sy - 20, 2], [sx - 10, sy - 26, 3]] } }); npc(g, 'watch2', { kind: 'crew', x: sx + 26, y: sy + 6, lamp: true, sp: 1.0, set: { patrol: [[sx + 28, sy + 4, 5], [sx + 30, sy - 10, 3], [sx + 22, sy + 12, 4], [sx + 34, sy + 2, 3]] } }); }
     else { npcGone(g, 'watch'); npcGone(g, 'watch2'); } }
-  blockade(g, st, m, me, PL, A, dt); // (9.15.0) Kade's guards west of the Station, while the tunnel chain runs
+  npcGone(g, 'guard1'); npcGone(g, 'guard2'); /* (10.0.0) the two guards and "Not past us." are replaced by Kade's ring and the chase (js/blockade.js) */
   templeTick(g, P, m, st, dt, A); // (9.16.0) the doorway, the tunnel and the temple's gateway: their own tick, run after the story ends too
   if (!m || !st.taken[m.id]) return; const ev = m.event;
   // (9.15.0) Margaret's errand: three carved stones on the old reef wall, each picked up where it lies

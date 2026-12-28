@@ -31,7 +31,7 @@ const N_CREW = CREW.length, CHASERS = [0, 2, 4, 5, 7, 8];
 // [metres from the ring's middle, metres above or below it, size, which way it faces]: boats at different depths and
 // distances, bows inward, none level with another
 const BOATS = [[-13, -5.2, 1, 1], [15, -7.6, 0.86, -1], [-22, 2.4, 0.8, 1], [21, 4.6, 0.82, -1], [-9, 9.4, 0.76, 1], [8, 11.6, 0.74, -1], [-30, -9.5, 0.66, 1]];
-const ringAt = (B, i, r = 1) => { const a = (i / N_CREW) * Math.PI * 2 + 0.3; return [B.cx + Math.cos(a) * 5.6 * r, B.cy + Math.sin(a) * 3.1 * r]; };
+const ringAt = (B, i, r = 1) => { const a = (i / N_CREW) * Math.PI * 2 + 0.3 + Math.sin(i * 7.31) * 0.2, q = 1 + Math.sin(i * 4.17 + 1) * 0.2; /* an uneven ring: people treading water, never a ruled ellipse */ return [B.cx + Math.cos(a) * 5.6 * r * q, B.cy + Math.sin(a) * 3.1 * r * q]; };
 
 function clear(g) { for (let i = 0; i < N_CREW; i++) npcGone(g, 'bk' + i); npcGone(g, 'kadeB'); if (g.fleet && g.fleet.blk) g.fleet = null; if (g.camPan && g.camPan.blk) g.camPan = null; g.blk = null; g.chase = false; }
 
@@ -49,19 +49,22 @@ export function blockadeTick(g, P, m, st, dt, A) {
     npc(g, 'kadeB', { kind: 'kade', x: cx, y: B.cy + 0.2, lamp: true, sp: 1.6, hold: true, face: 1, set: { tx: cx, ty: B.cy + 0.2 } });
   }
   B.t += dt; if (B.grace > 0) B.grace -= dt;
+  if (B.ph === 0) { // until he is close they are wherever he will meet them: at his depth, clear of the slope
+    let cy = Math.max(120, Math.min(1500, me.y)); for (const dx of [-34, -18, 0, 18]) cy = Math.min(cy, W.floorAt(B.cx + dx) - 26); cy = Math.max(40, cy);
+    if (Math.abs(cy - B.cy) > 0.5) { const d = cy - B.cy; B.cy = cy; g.fleet.y0 = cy; for (let i = 0; i < N_CREW; i++) { const n = npc(g, 'bk' + i); if (n) { n.y += d; n.ty += d; } } const kd = npc(g, 'kadeB'); if (kd) { kd.y += d; kd.ty += d; } } }
   const kade = npc(g, 'kadeB'), talkOpen = () => g.frozen;
   // the ring treads water: each a little about their place, turned to the middle; Kade turns slowly from one to another
   if (B.ph < 4 || B.ph === 5) { for (let i = 0; i < N_CREW; i++) { const n = npc(g, 'bk' + i); if (!n || n.chasing) continue; const [x, y] = ringAt(B, i, 1 + 0.04 * Math.sin(g.time * 0.5 + i * 1.9)); n.tx = x; n.ty = y + Math.sin(g.time * 0.7 + i * 2.3) * 0.18; n.hold = Math.hypot(n.x - x, n.y - y) < 0.5; n.go = !n.hold; if (n.hold) n.face = x < B.cx ? 1 : -1; }
     if (kade && B.ph < 2) kade.face = Math.sin(g.time * 0.35) > 0 ? 1 : -1; }
   const dLine = me.x - BLOCK_X;
   // 0: he comes down the west side and sees lamps ahead
-  if (B.ph === 0 && m.id === 'o_blocked' && !st.blockSeen && dLine < 46 && dLine > -4 && Math.abs(me.y - B.cy) < 90 && !g.storyScene && !talkOpen()) {
-    B.ph = 1; B.t = 0; g.storyScene = true; g.camPan = { blk: true, x: B.cx + 3, y: B.cy + 1, wide: 1.7 }; }
+  if (B.ph === 0 && m.id === 'o_blocked' && !st.blockSeen && dLine < 36 && dLine > -4 && Math.abs(me.y - B.cy) < 90 && !g.storyScene && !talkOpen()) {
+    B.ph = 1; B.t = 0; g.storyScene = true; g.camPan = { blk: true, free: true, x: B.cx + 3, y: B.cy + 1, wide: 1.7 }; }
   if (B.ph >= 1 && B.ph < 4) { me.vx *= Math.max(0, 1 - dt * 5); me.vy *= Math.max(0, 1 - dt * 5); if (g.entity) { g.entity.attn = 0; } } /* he hangs where he is and watches */
-  if (B.ph === 1 && B.t > 2.6) { B.ph = 1.5; A.talk(SCENES.blockadeRing, () => { B.ph = 2; B.t = 0; g.camPan = { blk: true, x: me.x - 1.5, y: me.y }; }); }
+  if (B.ph === 1 && B.t > 2.6) { B.ph = 1.5; A.talk(SCENES.blockadeRing, () => { B.ph = 2; B.t = 0; g.camPan = { blk: true, free: true, x: me.x - 1.5, y: me.y }; }); }
   // 2: back to him, a beat, and over again: Kade has turned
   if (B.ph === 2 && B.t > 1.1 && !B.dots) { B.dots = true; A.say('...', e); }
-  if (B.ph === 2 && B.t > 2.9) { B.ph = 2.5; B.t = 0; g.camPan = { blk: true, x: B.cx + 5, y: B.cy + 0.5, wide: 1.35 }; if (kade) kade.face = 1; for (let i = 0; i < N_CREW; i++) { const n = npc(g, 'bk' + i); if (n) n.look1 = true; } }
+  if (B.ph === 2 && B.t > 2.9) { B.ph = 2.5; B.t = 0; g.camPan = { blk: true, free: true, x: B.cx + 5, y: B.cy + 0.5, wide: 1.35 }; if (kade) kade.face = 1; for (let i = 0; i < N_CREW; i++) { const n = npc(g, 'bk' + i); if (n) n.look1 = true; } }
   if (B.ph === 2.5 && B.t > 1.5) { B.ph = 3; A.talk(SCENES.blockadeSeen, () => { B.ph = 3.5; B.t = 0; }); }
   if (B.ph === 3.5 && B.t > 0.9) { B.ph = 3.8; A.talk(SCENES.blockadeSlip, () => { B.ph = 4; B.t = 0; B.top = 0; B.said = false; g.storyScene = false; g.chase = true; g.camPan = null; }); }
   // 5: after it has happened once, coming close to the line starts it again, without a word
@@ -69,12 +72,12 @@ export function blockadeTick(g, P, m, st, dt, A) {
   // 4: the chase. Six of the ring come at nine tenths of the best pace he has shown, so a straight run gets clear and a
   // hesitation does not; they fan out a little so they do not arrive as one
   if (B.ph === 4) { const sp0 = Math.hypot(me.vx || 0, me.vy || 0); B.top = Math.max(B.top, sp0, e.inSub ? 3 : 1.7);
-    let near = 1e9; CHASERS.forEach((ci, k) => { const n = npc(g, 'bk' + ci); if (!n) return; n.chasing = true; n.hold = false; n.go = false; n.sp = B.top * (0.9 + 0.03 * (k % 3)) + Math.min(0.5, B.t * 0.02); const fan = (k - 2.5) * 0.5; n.tx = me.x; n.ty = me.y + fan * Math.min(1, Math.hypot(n.x - me.x, n.y - me.y) / 6); near = Math.min(near, Math.hypot(n.x - me.x, n.y - me.y)); });
+    let near = 1e9; CHASERS.forEach((ci, k) => { const n = npc(g, 'bk' + ci); if (!n) return; n.chasing = true; n.hold = false; n.go = false; { const dn = Math.hypot(n.x - me.x, n.y - me.y); n.sp = B.top * (dn > 11 ? 1.7 : 0.9 + 0.03 * (k % 3)) + Math.min(0.5, B.t * 0.02); } /* they close fast from the ring, then it is a race he wins only by not stopping */ const fan = (k - 2.5) * 0.5; n.tx = me.x; n.ty = me.y + fan * Math.min(1, Math.hypot(n.x - me.x, n.y - me.y) / 6); near = Math.min(near, Math.hypot(n.x - me.x, n.y - me.y)); });
     if (g.entity) g.entity.attn = 0;
     const far = Math.hypot(me.x - B.cx, me.y - B.cy);
     if (near < (e.inSub ? 3.2 : 1.3) && !B.fading && B.t > 0.6) { B.fading = true; g.storyScene = true;
-      A.fade(() => { const x = BLOCK_X + 64, y = Math.min(me.y, W.floorAt(x) - 6); me.x = x; me.y = Math.max(8, y); me.vx = me.vy = 0; if (e.inSub) { e.x = me.x; e.y = me.y; } endChase(g, B, st, A); B.grace = 12; g.storyScene = false; if (!B.again) A.talk(SCENES.chaseCaught, () => {}); }); }
-    else if (far > 150 && !B.fading) { const again = B.again; endChase(g, B, st, A); B.grace = 6; if (!again) A.talk(SCENES.chaseClear, () => {}); } }
+      A.fade(() => { const x = BLOCK_X + 64, y = Math.min(me.y, W.floorAt(x) - 6); me.x = x; me.y = Math.max(8, y); me.vx = me.vy = 0; if (e.inSub) { e.x = me.x; e.y = me.y; } endChase(g, B, st, A); B.how = 'caught'; B.grace = 12; g.storyScene = false; if (!B.again) A.talk(SCENES.chaseCaught, () => {}); }); }
+    else if (far > 125 && !B.fading) { const again = B.again; endChase(g, B, st, A); B.how = 'clear'; B.grace = 6; if (!again) A.talk(SCENES.chaseClear, () => {}); } }
 }
 function endChase(g, B, st, A) { g.chase = false; B.ph = 5; B.t = 0; B.fading = false; B.again = false;
   CHASERS.forEach((ci) => { const n = npc(g, 'bk' + ci); if (n) { n.chasing = false; n.sp = 2.4; const [x, y] = ringAt(B, ci); if (Math.hypot(n.x - x, n.y - y) > 60) { n.x = x; n.y = y; n.vx = n.vy = 0; } } });
