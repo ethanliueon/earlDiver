@@ -3963,20 +3963,21 @@ export class Renderer {
       // (9.13.6, owner: "only its face and eyes show, its body in the rock") the legend's own drawing, larger, set back so
       // its jaws stay over the table, and the cave's wall over everything behind its eye (tools/bake_oldone_rock.py)
       const OX = -2.3, sp = SPECIES_BY_ID[100], L = 17 * ppm, bob = Math.sin(t * 0.35) * 0.25, fx = S(ANGLER.x + OX), fy = Sy(ANGLER.y + bob);
+      const OA = g.oldAct || {}, OK = this.oldK || (this.oldK = { lift: 0, close: 0, look: 0 }); for (const q of ['lift', 'close', 'look']) OK[q] += ((OA[q] || 0) - OK[q]) * 0.035; /* (10.0.0, owner) it never speaks: in the story its eye fixes on him, its lure lifts and points, its eye closes (g.oldAct, eased here) */
       ctx.save(); ctx.translate(fx, fy); ctx.scale(-1, 1);
       const r = drawSpecies(ctx, sp, L, t * 0.25, 0.1, 0);
       ctx.restore();
       { // its eye: now and then a slow blink, a lid of its own dark skin coming down over the light and lifting again
-        const ph = (t + 3.1) % 13.5, k = ph < 0.22 ? ph / 0.22 : ph < 0.36 ? 1 : ph < 0.66 ? 1 - (ph - 0.36) / 0.3 : 0;
+        const ph = (t + 3.1) % 13.5, k = Math.max(OK.close, OK.look > 0.05 ? 0 : ph < 0.22 ? ph / 0.22 : ph < 0.36 ? 1 : ph < 0.66 ? 1 - (ph - 0.36) / 0.3 : 0);
         if (k > 0) { const ex = fx + 0.2855 * L, ey = fy - 0.1715 * L, er = 0.036 * L; ctx.save(); ctx.beginPath(); ctx.ellipse(ex, ey, er, er, 0, 0, TAU); ctx.clip();
           ctx.fillStyle = '#15110e'; ctx.beginPath(); ctx.ellipse(ex, ey - er + er * 2 * k - er, er * 1.1, er * 1.05, 0, 0, TAU); ctx.fill(); ctx.restore(); } }
       { const im = OLD_ROCK; if (im.complete && im.naturalWidth) ctx.drawImage(veiled(this, im, ANGLER.y), fx - 0.66 * L, Sy(ANGLER.y) - 0.95 * L, 1.56 * L, 1.61 * L); }
-      (this.origLights || (this.origLights = [])).push({ x: fx + 0.2855 * L, y: fy - 0.1715 * L, r: 9 * ppm, col: [150, 196, 214], a: 0.42 }); /* (9.13.6) its eye's glow lights the face and the lip of stone round it */
+      (this.origLights || (this.origLights = [])).push({ x: fx + 0.2855 * L, y: fy - 0.1715 * L, r: (9 + 3 * OK.look) * ppm, col: [150, 196, 214], a: (0.42 + 0.3 * OK.look) * (1 - 0.85 * OK.close) }); /* (9.13.6) its eye's glow lights the face and the lip of stone round it */
       if (r && r[0]) {
         // (6.1.4) her lure trails out on a long thin stalk and hangs at the cave's mouth over the west end of her table,
         // swaying slowly, so its light is the first thing seen coming in, and it lights what she has laid out
         const hx = ANGLER.x + OX + r[0][0] / ppm * -1, hy = ANGLER.y + bob + r[0][1] / ppm, sw = Math.sin(t * 0.4) * 0.5, sw2 = Math.sin(t * 0.27 + 1) * 0.3;
-        const ex = LURE.x + sw, ey = LURE.y + sw2;
+        const ex = LURE.x + sw * (1 - OK.lift) + OK.lift * 2.4, ey = LURE.y + sw2 * (1 - OK.lift) - OK.lift * 3.1; /* lifted, it swings east and up and goes still */
         ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(18,16,14,0.9)'; ctx.lineWidth = Math.max(1.2, 0.14 * ppm);
         ctx.beginPath(); ctx.moveTo(S(hx), Sy(hy)); ctx.bezierCurveTo(S(hx + 4), Sy(hy - 5), S(ex - 3), Sy(ey - 8), S(ex), Sy(ey - 0.4)); ctx.stroke();
         ctx.strokeStyle = 'rgba(150,200,210,0.18)'; ctx.lineWidth = Math.max(0.6, 0.05 * ppm); ctx.stroke(); // a wet sheen along it
