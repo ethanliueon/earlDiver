@@ -214,6 +214,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   banner sits centred in the gap between plate and depth and wraps rather than run under either (7.10.4). The left menu
   column starts folded and sits only just clear of the Dynamic Island (7.34.1). Lines about a thing are said beside it in
   the scene (main.js `say`), no line to their owner.
+- **Small fixes of the pass** (10.0.0): a lesson's line waits while the sub page or the aquarium is open (main.js);
+  the level-up stands in the upper third, clear of him; the depth figure rolls one figure at a time (hud.js: two
+  half-figures had overlapped mid-roll); scrolls are never in a shop's cash Sell list (catalog.js).
 - **The HUD and cards** (9.7.0, owner): a small card (the Old One's thing, the daily gift, a trap) never puts the
   HUD away: the profile plate stays, and the mark's eye is part of it, shown and hidden with it (never left alone over a
   card). Only rooms (bag, journal, shops, tank room, chart, settings) put it away (ui.anyOpen 'cards'). The eye is drawn only while the plate is (9.9.1). Banners
@@ -452,6 +455,16 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   re-bake. Lessons: noise for a hull's bump reads as fur (few discrete dents); rust thresholded from blobby noise
   reads as camouflage (let it run from seams); thin things on open rails read as a fence (give them a back board).
   Its hardware was modelled from memory (Commons refused requests that day): to be checked against photographs.
+- **The island is baked** (10.0.0, owner; tools/bake_isle.py, assets/isle; render.js isleArt, paintIsleSand,
+  drawIsland): the palm is a painted trunk and separate fronds that sway about their own roots; the sand is a painted
+  strip of pale coral sand hung from the real ground, damp toward the water, shaded by the hour in eight steps (pale
+  sand glared at night); wrack, husked nuts, shells, driftwood and a fallen frond lie bedded in it. References are
+  named in the bake. Lessons: fronds from one point read as a star (spiral the pivots); a thing's bedding is a small
+  firm mound in the sand's own colour, never a soft patch; things spaced evenly up a slope read as a fence.
+- **The cabin's desk set is the boat's echo sounder** (10.0.0; js/cabin_art.js; it was a shop website's screen, and
+  shops are places since 9.9): a worn steel case with a wordless dull-green trace of the seabed and fish arches. The
+  fish chart (the game's own shelf fish on a foxed plate), the galley cabinet, the fuse panel and the life jacket are
+  painted once each at the cabin's scale and kept; layout and hot spots unchanged.
 - **The Margaret is modelled and baked** (10.0.0; tools/bake_margaret.py, assets/boat, earl_draw.js drawBoat,
   BOAT_STACK, drawBoatLit): a slate-hulled work boat as one lit solid, her deck gear and wheelhouse part of her; the
   white and red boat painted in code is gone (the title screen still shows the old one).

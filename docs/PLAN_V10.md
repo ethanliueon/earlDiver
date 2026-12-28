@@ -126,6 +126,14 @@ Not fixed unless marked; for the owner to rule on.
 - The Margaret reads as a clean render: little wear below the waterline, a small SELL sign.
 - A test shot of the surface by day showed a bright turquoise sea (given to the water work).
 - The ring's ten crew tread water in the same pose.
+- "LEVEL" and "NEW AREA" are in spaced capitals (nothing in all capitals, 9.8).
+- The sub page shows a padlock on undiscovered subs (a padlock is only for what is locked behind something).
+- The aquarium (room and cabin tank): flat sand, a half-ellipse rock, straight strokes for weed. The cabin's boat
+  photo, mugs, kettle, lamp, stove, extinguisher and radio are still simple shapes.
+- The sea at the island's beach is a flat bright cyan band; the huts' drifted sand stays pale at night; the seabed
+  near the island shows a regular dotted tile; the night signs in the sand want re-checking on the shaded sand.
+- The ghost diver ahead of the sub could not be reproduced in seven tries; most likely a story companion left by the
+  pass's own placing. Nothing changed.
 - The fleet's cut pictures still carry a blue shadow fringe under keels (the player's copies are clean).
 - Refit fittings (bottles, hoppers, the quiet shroud) no longer show on the player's sub; the name painted on a
   picture's hull is flat and reads as pasted on two boats; mid-turn the sub is a plain steel round; the HUD's sub coin
