@@ -223,3 +223,9 @@ html body #quests :is(button[data-q^="claim"], button[data-q^="ach|"]):not(#_a):
 html body #quests :is(.qs-refresh, .qs-buy):not(#_a):active { border-image-source: url(../assets/ui/kit/btn_grey_down.webp) !important; }
 /* (9.20.0) the tank rooms' "?": the kit's slot plate with a bone figure (it was a navy square) */
 html body .tr-help-btn:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) { border: solid transparent !important; border-width: 12px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/slot.webp) 26 fill / 12px stretch !important; background: none !important; box-shadow: none !important; color: #e8dfca !important; font-weight: 700 !important; }
+
+/* (10.0.0, owner: speech in ordinary letters; names, labels and figures keep the small capitals, as Vampire's Fall's
+   text boxes do) what people say, the narration, his own thoughts and his replies are in Alegreya's upper and lower
+   case, so a shouted word in real capitals stands out; the name tab stays Alegreya SC */
+html body #storytalk .tk-line:not(#_a), html body #storytalk .tk-acts button:not(#_a), html body #found .fd-cap:not(#_a) { font-family: 'Alegreya', 'Alegreya SC', Georgia, serif; font-variant-numeric: lining-nums; }
+html body #storytalk .tk-line:not(#_a) { font-size: 31px; line-height: 1.3; letter-spacing: 0; }
