@@ -7,8 +7,8 @@
 #                 snapped off), faded painted bands, silt in its belly
 #   jar_stand.png a squat storage jar standing, its rim chipped, a cracked lid beside it
 #   sherds.png    a scatter of broken pottery and chips of plaster in the silt
-#   block.png     a dressed block fallen from the roof, one face still carrying a strip of the painted frieze
-#   near_rock.png a dark mass of broken rock for the foreground: out of focus, a faint rim where the fires catch it
+#   block.png     a dressed block fallen from the roof; (10.0.0) a solid from tools/rock, its corners broken (the frieze strip is gone)
+#   near_heap.png (10.0.0) a heap of fallen basalt blocks for the foreground, built as solids and lit (tools/rock talus): sharp, opaque
 # References: storage jars and amphorae from Deir el-Medina and Amarna (Wikimedia Commons, "Ancient Egyptian amphora",
 # "Storage jar Amarna"); silt drifts in flooded tombs (photographs of KV63 and the flooded Osireion at Abydos).
 # Usage: python3 tools/bake_temple_dressing.py -> assets/temple/dress/*.png
@@ -106,41 +106,21 @@ for k in range(26):
     col[mk] = c * 0.75; col[top_half] = c * 1.05; alpha[mk] = 1
 save('sherds', col, ndimage.gaussian_filter(alpha, 0.6))
 
-# ---- a fallen block, lying a little tilted, its top a thin lit strip, the corners knocked off, one face still carrying a
-# faded strip of the painted frieze (1.3 x 0.6 m)
-PPM = 160; W, H = 240, 130; rng = np.random.default_rng(31)
-u = np.arange(W) / PPM; v = np.arange(H) / PPM; U, V = np.meshgrid(u, v)
-tilt = -0.06; Vt = V - tilt * (U - 0.7)
-blk = (U > 0.06) & (U < 1.4) & (Vt > 0.1) & (Vt < 0.78)
-for cx, cy, sx, sy in ((0.06, 0.1, 1, 1), (1.4, 0.1, -1, 1), (0.06, 0.78, 1, -1), (1.4, 0.78, -1, -1)):
-    k = rng.uniform(0.05, 0.12); blk &= ~((sx * (U - cx) + sy * (Vt - cy)) < k)     # every corner knocked off
-blk &= ~((U > 0.9) & (Vt < 0.1 + 0.18 * ER.noise(U.shape, PPM, 0.08, 33, 2)) & (U - 0.9 > (Vt - 0.1) * 2.5))   # a broken bite out of the top
-topf = blk & (Vt < 0.17)
-wear = ER.noise(U.shape, PPM, 0.1, 32, 3)
-col = np.where(topf[..., None], STONE * 1.0, STONE * 0.74) * (0.88 + 0.2 * wear[..., None])
-frieze = blk & (Vt > 0.3) & (Vt < 0.44)
-cols = [np.array(c, float) for c in ((70, 110, 92), (160, 70, 50), (60, 96, 140), (196, 160, 80))]
-for i in range(13):
-    m = frieze & (U > 0.12 + i * 0.1) & (U < 0.19 + i * 0.1) & (wear > 0.4)
-    col = np.where(m[..., None], col * 0.55 + cols[i % 4] * 0.45, col)
-col = col * (1 - 0.35 * np.clip((Vt - 0.6) / 0.18, 0, 1))[..., None]
-save('block', col, ndimage.gaussian_filter(blk.astype(float), 0.6))
-
-# ---- (9.17.1) the foreground, out of focus: a low lumpy heap of rubble rising from below (7 m x 3 m) and a ragged lip of rock
-# hanging from above (8 m x 2.5 m); nearly black, a faint warm rim where the fires catch their edges; blurred hard (near the eye)
-def nearmass(name, Wm, Hm, below, seed):
-    PPM = 40; W, H = int(Wm * PPM), int(Hm * PPM); rng = np.random.default_rng(seed)
-    x = np.arange(W) / PPM
-    prof = np.zeros(W)
-    for k in range(int(Wm * 1.3)):   # lumps: boulders of mixed size
-        c = rng.uniform(0.6, Wm - 0.6); r = rng.uniform(0.4, 1.3); hgt = rng.uniform(0.5, 1.0) * Hm * (1 - abs(c - Wm / 2) / (Wm / 2)) ** 0.5
-        prof = np.maximum(prof, hgt * np.sqrt(np.clip(1 - ((x - c) / r) ** 2, 0, 1)))
-    prof += 0.06 * (ER.noise((1, W), PPM, 0.3, seed, 3)[0] - 0.5)
-    yy = np.arange(H)[:, None] / PPM; m = (Hm - yy) < prof[None, :] if below else yy < prof[None, :]
-    col = np.zeros((H, W, 3)) + np.array([14, 15, 18.0]) * (0.8 + 0.5 * ER.noise((H, W), PPM, 0.6, seed + 1, 3))[..., None]
-    edge = ndimage.binary_dilation(~m, iterations=3) & m
-    col = col + np.array([70, 54, 40.0]) * ndimage.gaussian_filter(edge.astype(float), 1.5)[..., None] * (0.35 if below else 0.2)
-    if not below: m = m[::1]
-    save(name, col, ndimage.gaussian_filter(m.astype(float), 4.0))
-nearmass('near_heap', 7.0, 3.0, True, 41)
-nearmass('near_lip', 8.0, 2.5, False, 42)
+# ---- (10.0.0, owner: shapes "like you got a finger and just smudge it") a fallen block, built as a solid by tools/rock:
+# a dressed stone broken from the roof, its corners knocked off by flat breaks, a smaller piece and chips beside it,
+# each face with its own shade; hard-edged (it was a rotated rectangle with a blurred alpha). 1.5 x 0.8 m.
+import rock
+PPM = 160; rng = np.random.default_rng(31); sc = rock.Scene(0, 0, 1.5, 0.8, PPM, 2, ('masonry',))
+big = rock.fragment(rng, 1.15, squared=1.0); big.move(R=rock.rot(0.12, -0.25, -0.07), about=(0, 0, 0)); v = big.verts(); big.move(t=(0.72 - v[:, 0].mean(), 0.74 - v[:, 1].max(), -0.5)); sc.add(big)
+sc.add_all(rock.settle(rng, 0.05, 1.45, 0.74, 14, (0.04, 0.2), 0.9, 0.4, 2, 0.2, -0.05, squared=0.5))
+res = sc.render(silt=0.3, seed=31); save('block', res['rgb'], res['a'])
+# ---- (10.0.0, owner: "the dark rubble heaps... like you got a finger and just smudge it on a white window") the foreground
+# heap is a real one, built by tools/rock: angular blocks of the seamount's basalt, many sizes, each dropped and left to
+# slide until the slope holds it. It stands between the eye and the fires, so it is lit from behind and above: its tops
+# catch the light, its near faces are in their own shade (dark, never black, never blurred), and its outline is the
+# blocks' own. 7 m x 3 m at 80 px to the metre (js/tunnel.js DPPM); the game's light map does the rest. The lip of
+# rock that hung from above (near_lip) is not drawn by the game and is no longer baked.
+arr = rock.talus(w=7.0, h=3.0, kind='basalt', seed=41, ppm=80, n=80, size=(0.16, 1.1), light=rock.BACKLIGHT, silt=0.3, lanes=5, bank=False, amb=0.42, dif=0.85)
+assert arr[:4, :, 3].max() == 0 and arr[:, :4, 3].max() == 0 and arr[:, -4:, 3].max() == 0, 'the heap must end inside its picture'
+col = ER.water(arr[..., :3].astype(float), 0.12)
+Image.fromarray(np.dstack([np.clip(col, 0, 255), arr[..., 3]]).astype(np.uint8), 'RGBA').save(f'{OUT}/near_heap.png'); print('near_heap', arr.shape[1], arr.shape[0])

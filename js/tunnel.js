@@ -53,7 +53,7 @@ const TDRIFT = [[11.4, 34.2], [35.6, 50.2], [50.6, 56.4], [63.6, 68], [72.2, 109
 const TPROPS = [['sherds', 15.5, 1.3], ['jar_lying', 22.3, 1.3], ['jar_stand', 30.2, 1.3], ['jar_stand', 37.4, 1.3], ['block', 41.2, 1.4], ['sherds', 44.2, 1.3],
   ['jar_lying', 47.8, 1.3], ['block', 77.5, 1.4], ['sherds', 85.5, 1.3], ['jar_stand', 93.4, 1.2], ['jar_lying', 101.2, 1.3]];
 const HPROPS = [['jar_stand', 8.4, 1.4], ['sherds', 13.2, 1.5], ['block', 20.4, 1.6], ['jar_lying', 25.6, 1.4], ['sherds', 30.2, 1.3]];
-const DPPM = { drift: 100, jar_lying: 160, jar_stand: 160, sherds: 160, block: 160, near_heap: 40, near_lip: 40 };
+const DPPM = { drift: 100, jar_lying: 160, jar_stand: 160, sherds: 160, block: 160, near_heap: 80 };   /* (10.0.0) the foreground heap is a built solid now, baked sharp at 80 px to the metre */
 const DP = (k) => pic(`dress/${k}.png`);
 function drawProp(R, ctx, k, x, fy, sc, S, Sy, ppm) { const im = DP(k); if (!im.complete || !im.naturalWidth) return;
   const s = ppm / DPPM[k] * sc, w = im.width * s, h = im.height * s, X = S(x); if (X + w < 0 || X - w > R.W) return;
@@ -64,16 +64,19 @@ function drawDrift(R, ctx, fyAt, x0, x1, S, Sy, ppm) { const im = DP('drift'); i
     if (X > R.W || X + wM * ppm < 0) continue; const f0 = fyAt(x + 0.01), f1 = fyAt(xe - 0.01), slope = (Sy(f1) - Sy(f0)) / (wM * ppm);
     ctx.save(); ctx.transform(k, slope * k, 0, k, X, Sy(f0) - top * k); ctx.drawImage(im, 0, 0, wM * 100, im.height, 0, 0, wM * 100, im.height); ctx.restore(); } }
 // (9.17.1) the dark foreground: masses of broken rock between the eye and the wall, passing a third faster than the wall as he
-// swims (they are nearer), out of focus; one from the roof and one from the floor in turn, and never over him
+// swims (they are nearer); (10.0.0) each a built heap of angular blocks (tools/rock, tools/bake_temple_dressing.py), sharp, lit
+// by the light map, and never over him
 export function drawTunnelNear(ctx, g, cam, ppm, Wpx, Hpx) {
-  const T = g.tunnel; if (!T) return; const heap = DP('near_heap'), lip = DP('near_lip'); if (!heap.complete || !heap.naturalWidth || !lip.complete || !lip.naturalWidth) return;
+  const T = g.tunnel; if (!T) return; const heap = DP('near_heap'); if (!heap.complete || !heap.naturalWidth) return;
   const e = g.earl, par = 1.35, step = T.kind === 'hall' ? 9 : 11, ex = (e.x - cam.x) * ppm + Wpx / 2, ey = (e.y - cam.y) * ppm + Hpx / 2;
   for (let i = 0, x = T.xW + 5; x < T.xE - 2; x += step, i++) {
     if (i % 2) continue;   // (9.17.1) only heaps from below: a lip hanging from above read as black smoke
-    const im = heap, k = ppm * par / 40, w = im.width * k, h = im.height * k, X = (x - cam.x) * ppm * par + Wpx / 2;
+    const im = heap, k = ppm * par / DPPM.near_heap, w = im.width * k, h = im.height * k, X = (x - cam.x) * ppm * par + Wpx / 2;
     if (X + w / 2 < 0 || X - w / 2 > Wpx) continue;
-    const Y = Hpx - h * 0.62, over = Math.abs(X - ex) < w * 0.5 && ey > Y;
-    ctx.save(); ctx.globalAlpha = over ? 0.3 : 0.95; ctx.drawImage(im, X - w / 2, Y, w, h); ctx.restore(); }
+    // (10.0.0, owner: stone is "never soft, never see-through") a heap is solid always. Where it would stand over him it
+    // sinks instead, as far as keeps his fins clear, eased by how nearly he is behind it, so it never jumps (it went to 30 % see-through before)
+    const Y0 = Hpx - h * 0.62, near = Math.max(0, 1 - Math.abs(X - ex) / (w * 0.6)), ease = near * near * (3 - 2 * near), Y = Y0 + ease * Math.max(0, ey + ppm * 0.7 - Y0);
+    ctx.drawImage(im, X - w / 2, Y, w, h); }
 }
 const TMURALS = [['01_corridor_procession', 11.2, 7.5], ['02_corridor_sunboat', 18.7, 7.5], ['03_corridor_fields', 26.2, 7.5], ['04_chamber_gods', 36.6, 11.25],
   ['03_corridor_fields', 73.0, 7.5], ['01_corridor_procession', 80.5, 7.5], ['02_corridor_sunboat', 88.0, 7.5], ['03_corridor_fields', 95.5, 7.5]];   /* (9.17.0) the two sea walls wait for the owner's pictures */

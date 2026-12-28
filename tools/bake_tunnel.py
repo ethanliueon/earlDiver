@@ -60,37 +60,30 @@ def roof_fn(s):
     return r
 F = floor_fn(SS); R = roof_fn(SS); FS = smooth_floor(SS)
 inside = (YY < F) & (YY > R)
-# (9.17.3, owner: "the rock beside it is just cut out... its just the shape and realism of it... kind of blocky") no ruled
-# line in the cut: the passage's outline is smoothed so every corner, lintel and step nosing is worn round, then pushed in
-# and out unevenly (more along the roof, where the rock was broken out, with a few bites gone from it), so floor, roof,
-# steps and domes wander as hewn rock does. The game's swimming shape (tunnel.json) keeps the plain lines: the change is
-# under 0.3 m and he keeps 0.42 m from them.
-sd = (ndimage.distance_transform_edt(inside) - ndimage.distance_transform_edt(~inside)) / PPM
-sd = ndimage.gaussian_filter(sd, 0.14 * PPM)
-roofside = np.clip((F - YY) / np.maximum(F - R, 0.5), 0, 1)                                   # 0 at the floor, 1 at the roof
-wob = 0.11 * (noise((NY, NX), PPM, 0.9, 91, 3) - 0.5) * 2 + 0.045 * (noise((NY, NX), PPM, 0.18, 92, 2) - 0.5) * 2
-bites = np.clip((noise((NY, NX), PPM, 0.7, 93, 3) - 0.66) * 3.5, 0, 1) * roofside ** 3 * 0.32  # pieces broken from the roof
-inside = sd + wob * (0.5 + roofside) + bites > 0
-dist_out = ndimage.distance_transform_edt(~inside) / PPM                                     # metres from the passage
-# ---- the rock in section: the seamount's rock in beds, as the game's own ground is drawn inside (render.js groundDark):
-# layers of uneven thickness that wander, swell and pinch out, each its own shade, their partings broken here and there,
-# a few long fractures across them; dark, so it stays behind the passage (crazy-paving blocks and ruled columns failed)
-warp = 1.6 * (noise((NY, NX), PPM, 14.0, 3, 3) - 0.5) + 1.1 * (noise((NY, NX), PPM, 4.0, 20, 3) - 0.5) + 0.25 * (noise((NY, NX), PPM, 0.8, 21, 2) - 0.5)   # (9.17.3, owner: "blocky") beds that bend and pinch, never ruled stripes
-bedv = YY + warp + 0.04 * SS
-edges = np.cumsum(np.concatenate([[Y0 - 3], rng.uniform(0.8, 3.2, 120)]))
-bi = np.clip(np.searchsorted(edges, bedv) - 1, 0, len(edges) - 2); b0, b1 = edges[bi], edges[bi + 1]
-ub = (bedv - b0) / (b1 - b0)
-seam = 1 - 0.3 * (1 - np.clip(np.minimum(ub, 1 - ub) * (b1 - b0) / 0.06, 0, 1)) * np.clip((noise((NY, NX), PPM, 2.5, 4, 3) - 0.42) / 0.12, 0, 1)   # partings faint and broken
-tone = rng.uniform(0.86, 1.1, len(edges))[bi] * (0.82 + 0.36 * noise((NY, NX), PPM, 3.0, 22, 3))   # mottled within a bed, so none reads as a stripe
-frac = np.zeros((NY, NX)); fi = Image.new('L', (NX, NY), 0); fd = ImageDraw.Draw(fi)
+# (10.0.0, owner: the rock's edges "like you got a finger and just smudge it on a white window": an outline pushed about by
+# noise and blurred; "make your own game engine, even") The rock round the passage is built as solids by tools/rock: the
+# seamount's rock cut into blocks by its beds and joints, the passage hewn out of them in flat chisel faces that lean
+# back and take their own shade (the roof's dark, the floor's lit), pieces gone where the roof fell, and the fall itself
+# a heap of angular blocks settled on the floor. The picture's outline is the hewn rock's own; the shape the game swims
+# in (tunnel.json) is unchanged, and the rock never stands inside it. ONE STANDARD FOR HOW A WALL ENDS: it breaks, or the
+# light stops reaching it and it goes to black; never soft, never see-through (this picture is solid from edge to edge).
+import rock
+cut = (YY < base_floor(SS)) & (YY > R)                                                      # the passage as it was cut: the fall's heap lies in it
+XB = (np.arange(NX) + 0.5) / PPM                                                             # the builder's x runs with the picture's columns (west at the left)
+loose = np.clip(1 - np.abs(SS - 60) / 5.0, 0, 1) * (YY < F - 1.0)                             # the roof over the fall: shattered, slipped, pieces gone
+loose = np.maximum(loose, np.clip((noise((NY, NX), PPM, 5.0, 93, 2) - 0.68) * 5, 0, 1) * 0.6).astype(np.float32)
+hr = np.random.default_rng(571)
+gx_ = lambda xb: base_floor(S1 - np.asarray(xb, float)) - Y0
+heap = rock.settle(hr, S1 - RUBBLE[1] - 0.6, S1 - RUBBLE[0] + 0.6, gx_, 80, (0.14, 0.7), S1 - 60, 2.1, 2, 0.22, -0.06, squared=0.25, tone=(0.9, 1.25))
+heap += rock.settle(hr, S1 - RUBBLE[1] - 0.6, S1 - RUBBLE[0] + 0.6, gx_, 90, (0.04, 0.14), S1 - 60, 2.4, 2, 0.22, -0.06, power=1.0)
+RK = rock.passage(cut, 0.0, 0.0, PPM, 'basalt', 57, depth=0.55, reach=7.5, loose=loose, extra=heap, silt=0.22, facet=(0.3, 1.0))
+sdist = RK['sd']; wallm = RK['wall']                                                         # metres from the passage; where the caller's wall may show
+dist_out = np.clip(sdist, 0, None)
+# the old rock's random draws, kept so the carved figures behind the paintings stay where they were
+rng.uniform(0.8, 3.2, 120)
 for _ in range(170):
-    x0 = rng.uniform(S0, S1); y0 = rng.uniform(Y0, Y1); a0 = rng.uniform(1.0, 2.1); pts = []
-    for k in range(int(rng.uniform(8, 30))): pts.append(((S1 - x0) * PPM, (y0 - Y0) * PPM)); x0 += np.cos(a0) * 0.25 + rng.normal(0, 0.05); y0 += np.sin(a0) * 0.25
-    fd.line(pts, fill=255, width=1)
-frac = ndimage.gaussian_filter(np.asarray(fi) / 255.0, 0.7)
-rockH = 0.08 * noise((NY, NX), PPM, 1.6, 5, 4) + 0.025 * noise((NY, NX), PPM, 0.22, 6, 2) - 0.04 * (1 - seam) - 0.05 * frac + 0.04 * np.sin(ub * np.pi)
-cutband = np.clip(1 - dist_out / 0.6, 0, 1) * (~inside)                                      # the cutters' broken edge round the passage
-rockH += cutband * 0.1 * (noise((NY, NX), PPM, 0.3, 7, 3) - 0.5)
+    rng.uniform(S0, S1); rng.uniform(Y0, Y1); rng.uniform(1.0, 2.1)
+    for k in range(int(rng.uniform(8, 30))): rng.normal(0, 0.05)
 # ---- the passage's back wall: plaster on the rock, registers and a frieze above the floor's line, carved and painted
 v = YY - FS                                                                                   # metres above the passage's line (negative is up)
 car = Carver((NY, NX))
@@ -130,31 +123,28 @@ for _ in range(26):
     if len(pts) > 1: dc.line(pts, fill=255, width=2)
 cracks = np.asarray(ci_) / 255.0
 wallH -= 0.03 * cracks * (1 - plaster_gone)
-H = np.where(inside, wallH, rockH - 0.15)
+H = wallH
 # ---- light and colour
 dif, n = shade(H, PPM, 1.1)
 occ = ao(H, PPM, 5.0, 0.3)
 plaster = STONE * (0.88 + 0.16 * noise((NY, NX), PPM, 3.0, 13, 3))[..., None] * (0.94 + 0.08 * wear)[..., None]
-rockc = BASALT * tone[..., None] * (0.82 + 0.25 * noise((NY, NX), PPM, 2.5, 14, 3))[..., None] * (0.62 + 0.38 * seam)[..., None] * (1 - 0.3 * frac)[..., None]
 behind = STONE * 0.84 * (0.88 + 0.22 * noise((NY, NX), PPM, 0.4, 19, 3))[..., None]           # the rough cut stone under the plaster: darker, not black
-col = np.where(inside[..., None], plaster * (1 - plaster_gone[..., None]) + behind * plaster_gone[..., None], rockc)
-col = np.where(inside[..., None], paint_over(col, fig, pidx, wear), col)
+col = plaster * (1 - plaster_gone[..., None]) + behind * plaster_gone[..., None]              # (10.0.0) the wall runs on behind the rock's broken edge (a band of another colour there drew the true outline as a ruled line)
+col = np.where(cut[..., None], paint_over(col, fig, pidx, wear), col)
 col = col * (1 - 0.18 * (np.dstack([lines] * 3) > 0.3))
 stain = np.clip((noise((NY, NX), PPM, 0.5, 15, 2) - 0.55) * 4, 0, 1) * np.clip(np.sin(SS * 3.1 + 0.4 * noise((NY, NX), PPM, 1, 16, 2) * 6) * 0.5 + 0.5, 0, 1) ** 6
 col = col * (1 - 0.1 * (stain * inside)[..., None])                                         # mineral streaks run down from the roof
 damp = np.clip(1 - (F - YY) / 1.2, 0, 1) * inside; col = col * (1 - 0.22 * damp[..., None])   # damp and dirt low on the walls
 col = col * (0.42 + 0.7 * dif)[..., None] * occ[..., None]
-silt = (inside & (F - YY < 0.25 + 0.15 * noise((NY, NX), PPM, 0.8, 17, 2))).astype(float)
+silt = (inside & (base_floor(SS) - YY < 0.25 + 0.15 * noise((NY, NX), PPM, 0.8, 17, 2))).astype(float)
 col = col * (1 - 0.6 * silt[..., None]) + np.array([128, 124, 114]) * 0.6 * silt[..., None]
-# the pockets: lit from within (their stone the palest here), a smudge of soot over the flame, a carved rim, a ledge and bowl
+# the pockets: lit from within (their stone the palest here), a smudge of soot over the flame, a ledge and bowl; (10.0.0) its mouth is the rock's own hewn edge (tools/rock), no drawn rim
 FIRES = []
 for (pc, pw, ph) in POCKETS:
     fl = float(smooth_floor(np.array([pc]))[0]); rbase = fl - (7.5 if 35.4 < pc < 49 else 5.0); top = rbase - ph
     dome = inside & (np.abs(SS - pc) < pw / 2) & (YY < rbase)
     soot = np.exp(-(((SS - pc) / 0.45) ** 2) - (((YY - (top + 0.25)) / 0.35) ** 2)) * dome
     col = col * (1 - 0.35 * soot[..., None])
-    rim = (~inside) & (np.abs(SS - pc) < pw / 2 + 0.15) & (dist_out < 0.16) & (YY < rbase + 0.1)
-    col = np.where(rim[..., None], col * 0.6 + np.array([150, 148, 142]) * 0.4, col)
     led = (np.abs(SS - pc) < 0.5) & (YY > rbase - 0.66) & (YY < rbase - 0.54)
     col = np.where(led[..., None], np.array([118, 116, 110.0]), col)
     bowl = (np.abs(SS - pc) < 0.22 - 0.5 * np.clip(YY - (rbase - 0.78), 0, 0.2)) & (YY > rbase - 0.78) & (YY < rbase - 0.66)
@@ -162,26 +152,29 @@ for (pc, pw, ph) in POCKETS:
     FIRES.append({'s': pc, 'y': round(rbase - 0.78, 3), 'wy': round(rbase - 0.42, 3), 'half': round(pw / 2 * 0.86, 3), 'big': 1.0 if pw < 4 else 1.3})
 # a lamp in a niche halfway down the shaft's far wall
 nx_, ny_ = 70.0, 11.6
-niche = (np.abs(SS - nx_) < 0.32) & (YY > ny_ - 0.75) & (YY < ny_) & inside
-col = np.where(niche[..., None], col * 0.45, col)
+# (10.0.0) the niche is cut into the wall (tools/rock recess): chisel faces leaning in, its back in their shadow (it was a dark rectangle)
+nm = (np.abs(SS - nx_) < 0.34) & (YY > ny_ - 0.8) & (YY < ny_) & ((YY > ny_ - 0.62) | (((SS - nx_) / 0.34) ** 2 + ((YY - (ny_ - 0.62)) / 0.18) ** 2 < 1))
+nj, ni = np.nonzero(nm); j0, j1, i0, i1 = nj.min() - 40, nj.max() + 40, ni.min() - 40, ni.max() + 40
+ncol = np.zeros((NY, NX, 3)); na = np.zeros((NY, NX)); ncol[j0:j1, i0:i1], na[j0:j1, i0:i1] = rock.recess(nm[j0:j1, i0:i1], i0 / PPM, j0 / PPM, PPM, 'limestone', 77, depth=0.32)
 FIRES.append({'s': nx_, 'y': ny_ - 0.05, 'big': 0.7})
 STANDS = [1.6, 13.0, 24.0, 39.0, 46.0, 53.2, 76.0, 90.0, 105.0]   # (9.17.1) two in the gallery: it was the one dark stretch
 for st in STANDS: FIRES.append({'s': st, 'y': round(float(floor_fn(np.array([st]))[0]) - 1.88, 3), 'big': 2.0, 'stand': 1})
-# fallen blocks on the mound: dressed stones broken from the roof, lying anyhow
-blk = np.zeros((NY, NX), bool); bf = np.zeros((NY, NX))
-for _ in range(16):
-    c = rng.uniform(RUBBLE[0] + 0.5, RUBBLE[1] - 0.5); w = rng.uniform(0.5, 1.2); h = rng.uniform(0.35, 0.7); a = rng.uniform(-0.5, 0.5)
-    fy = float(floor_fn(np.array([c]))[0]) + rng.uniform(-0.1, 0.25)
-    u_ = (SS - c) * np.cos(a) + (YY - (fy - h / 2)) * np.sin(a); w_ = -(SS - c) * np.sin(a) + (YY - (fy - h / 2)) * np.cos(a)
-    b = (np.abs(u_) < w / 2) & (np.abs(w_) < h / 2) & (np.abs(u_) + np.abs(w_) < w / 2 + h / 2 - 0.08)
-    blk |= b; bf = np.where(b, np.where(w_ < -h / 2 + 0.08, 1.2, np.where(u_ < 0, 1.0, 0.8)), bf)
-col = np.where(blk[..., None], STONE * 0.85 * bf[..., None] * (0.9 + 0.15 * wear[..., None]), col)
+# (10.0.0) the rock's shadow and recess shade fall on the wall behind it; then the rock itself, and the niche
+col = col * (0.5 + 0.5 * RK['shade'])[..., None]                                             # (the wall is lit by the fires in front of it: the rock's shadow on it is a shade, not a black band)
+col = np.where(na[..., None] > 0.5, ncol * 0.9, col)
+ra = RK['a'][..., None]; col = RK['rgb'] * ra + col * (1 - ra)
 col = water(col, 0.14)
-# alpha: the passage and its blocks solid; the rock solid near it, fading into the dark within 5-7 m
-alpha = np.where(inside | blk, 1.0, np.clip(1 - (dist_out - 4.0 - 2.5 * noise((NY, NX), PPM, 2.0, 94, 3)) / 3.0, 0, 1))   # (9.17.3) the rock fades into the dark raggedly, never along an outline
-alpha = np.where((SS < -6) | (SS > LEN + 6), alpha * np.clip(1 - (np.maximum(-6 - SS, SS - LEN - 6)) / 3, 0, 1), alpha)
-img = np.dstack([np.clip(col, 0, 255), np.clip(alpha, 0, 1) * 255]).astype(np.uint8)
-Image.fromarray(img, 'RGBA').save('assets/temple/tunnel.webp', quality=86, method=6)
+# (10.0.0) how the rock ends: the light stops. Solid everywhere; from 4-7 m out it darkens to the fill the game lays
+# under the picture (js/tunnel.js, rgb 9 11 14), unevenly, so there is no edge to see and nothing to see through.
+FILL = np.array([9, 11, 14.0])
+far = np.clip((sdist - 1.5) / 5.0, 0, 1)                                                     # by distance alone: a noisy fade read as smoke lying on the rock
+far = np.maximum(far, np.clip((np.maximum(-6 - SS, SS - LEN - 6)) / 3, 0, 1)); far = far * far * (3 - 2 * far)
+col = col * (1 - far[..., None]) + FILL * far[..., None]
+img = np.dstack([np.clip(col, 0, 255), np.full((NY, NX), 255.0)]).astype(np.uint8)
+Image.fromarray(img, 'RGBA').save('assets/temple/tunnel.webp', quality=88, method=6)
+# how far the fall's heap stands from the floor the game holds him on (it should stay near it)
+hm = (RK['z'] > -0.5) & (RK['a'] > 0.5) & (YY < base_floor(SS)) & (YY > R + 0.3); sel = (s > 57) & (s < 63) & hm.any(0)
+top = np.argmax(hm, axis=0) / PPM + Y0; print('heap top above the game floor (m, negative is above): min %.2f mean %.2f' % (float((top - floor_fn(s))[sel].min()), float((top - floor_fn(s))[sel].mean())))
 # the shape for the game: floor and roof every 0.25 m from the east end, and the fires
 ss = np.arange(0, LEN + 0.001, 0.25)
 json.dump({'len': LEN, 'step': 0.25, 'floor': [round(float(v), 3) for v in floor_fn(ss)], 'roof': [round(float(v), 3) for v in roof_fn(ss)],
