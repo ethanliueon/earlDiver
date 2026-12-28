@@ -3378,7 +3378,7 @@ function update(dt) {
     if (g.firstDive && g.earl && !g.earl.inSub && g.earl.o2Max) g.earl.o2 = Math.max(g.earl.o2, g.earl.o2Max * 0.25);
     afterTips(dt); // (4.6.0)
     g.autosaveT = (g.autosaveT || 0) + dt; if (g.autosaveT > 10 && profile && !g.kill) { g.autosaveT = 0; syncProfile(); saveProfile(profile); } // (4.12.6) the dive saved every 10 s
-    lessons(); tutDragGhost(); // (4.7.0). (7.6.70) the ghost hand again after the lessons, which may want it
+    lessons(); if (g.lesson && g.tut && g.tut.text && (shown('workshop') || shown('gallery'))) g.tut.text = null; /* (10.0.0, owner) a lesson's line is a banner too: over the sub page or the aquarium it waits out of sight ("A better sub is for sale", "The Б-7М: $550" ran over their tabs); its lit price tag says it there. The tank room and the bag keep theirs: the lesson is in them */ tutDragGhost(); // (4.7.0). (7.6.70) the ghost hand again after the lessons, which may want it
     // (6.5.1) at the surface or aboard, the camera loads from the spare film
     if (profile && owns(profile, 'camera') && (g.aboard || g.earl.y < 1.2) && !g.earl.inSub) { const sh = gear(profile, 'cam').shots, sp = (profile.spare && profile.spare.film) || 0, need = sh - (g.items.film || 0); if (need > 0 && sp > 0) { const n = Math.min(need, sp); g.items.film = (g.items.film || 0) + n; profile.spare.film = sp - n; } }
     const dl = g.frozen ? Object.assign([], { events: [] }) : updateSpecimens(g, dt); // (4.7.0) frozen: nothing suffers

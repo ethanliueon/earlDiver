@@ -2,9 +2,9 @@
 // A small working boat's cabin seen from the side: varnished tongue-and-groove panelling, deck beams and
 // pipes overhead, a bunk under the porthole, a galley corner (a gimballed stove with a kettle, mugs and
 // jars behind a fiddle rail), a brass clock and barometer, oilskins on a hook, a life jacket, a fire
-// extinguisher, a fuse panel, a fish chart and a photo of the boat; and on a desk the old computer where
-// the catalog lives. Earl walks it with A / D, in his boots and without his tank; F (or E) at the desk
-// opens the catalog; at the door he goes back out on deck.
+// extinguisher, a fuse panel, a fish chart and a photo of the boat; and on a desk the boat's old echo
+// sounder (10.0.0: it was the computer the catalog lived on; shops are places now, 9.9.0). He walks it in his
+// boots and without his tank; at the door he goes back out on deck.
 // The light (2.4.2): the room is drawn plain, then a light map multiplies over it: the swinging lamp's warm
 // pool, cool daylight from the porthole and round the door, the green of the screen and the desk lamp, dark
 // corners everywhere else. Things on the walls cast soft shadows away from the lamp, so they swing with
@@ -16,6 +16,7 @@ import { clamp, TAU } from './util.js';
 import { drawSpecies } from './creatures_draw.js';
 import { drawAs } from './a3d.js'; // (8.0.0) the cabin's tank shows the new paintings
 import { SPECIES_BY_ID } from './species.js';
+import { chartPic, sounderPic, cabinetPic, jacketPic, fusePic } from './cabin_art.js'; // (10.0.0, owner) the cabin's flat things, painted once each
 
 // positions across the room, in screen widths: the room is wider than the screen (2.5.0) and the view
 // follows him. Left of 1.0 is the cabin as it was; to the right, the front of the wheelhouse: the radio,
@@ -148,6 +149,7 @@ export class Cabin {
     const roll = Math.sin(t * 0.55) * 0.012; // the boat's slow roll: things that hang swing with it
     const dayK = this.h.daylight ? this.h.daylight() : 1;
     this.textures(W, H, ceil, floor, k);
+    const u = Math.round(k * dpr * 50) / 50; /* (10.0.0) the scale the cabin's kept pictures are painted at (cabin_art.js) */
     // the lamp first: everything's shadow is cast away from it
     const lx0 = X(0.56), lx = lx0 + Math.sin(t * 0.55 + 0.5) * 9 * k, ly = ceil + 62 * k;
     const lx2 = X(1.2) + Math.sin(t * 0.55 + 1.2) * 7 * k; // a second lamp over the wheel
@@ -301,9 +303,7 @@ export class Cabin {
     ctx.strokeStyle = brass(0, shelfY - 11 * k, 0, shelfY - 9 * k); ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.moveTo(gx0, shelfY - 10 * k); ctx.lineTo(gx1, shelfY - 10 * k); ctx.stroke(); // the fiddle rail
     const sx = (gx0 + gx1) / 2, stoveTop = floor - RH * 0.3;
     shadow(sx, stoveTop + 40 * k, 16, 0.5);
-    const cg = ctx.createLinearGradient(gx0, 0, gx1, 0); cg.addColorStop(0, '#383c40'); cg.addColorStop(0.5, '#2e3236'); cg.addColorStop(1, '#202326');
-    ctx.fillStyle = cg; ctx.fillRect(gx0 + 4 * k, stoveTop, gx1 - gx0 - 8 * k, floor - stoveTop); noShadow(); // the galley cabinet
-    for (const ddx of [gx0 + 12 * k, sx + 4 * k]) { const dw0 = (gx1 - gx0) / 2 - 16 * k, dh0 = floor - stoveTop - 24 * k; ctx.fillStyle = '#363a3e'; ctx.fillRect(ddx, stoveTop + 14 * k, dw0, dh0); ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(ddx, stoveTop + 14 * k, dw0, 2); ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(ddx, stoveTop + 14 * k + dh0 - 1.5, dw0, 1.5); }
+    { const cw = (gx1 - gx0 - 8 * k) / k, chh = (floor - stoveTop) / k, C = cabinetPic(u, cw, chh); ctx.drawImage(C.c, gx0 + 4 * k, stoveTop, cw * k, chh * k); noShadow(); } /* (10.0.0, owner) the galley cabinet: painted steel doors, chipped and rust-run (cabin_art.js); it was a grey rectangle with two paler ones */
     contact(sx, floor + 4 * k, (gx1 - gx0) * 0.6, 12 * k, 0.6);
     ctx.save(); ctx.translate(sx, stoveTop); ctx.rotate(-roll * 2); // the stove swings level on its gimbals
     const stg = ctx.createLinearGradient(0, -16 * k, 0, 0); stg.addColorStop(0, '#d4d8dc'); stg.addColorStop(1, '#868a8e');
@@ -319,16 +319,7 @@ export class Cabin {
     ctx.strokeStyle = '#1e1e1e'; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.moveTo(-34 * k, kb - 13 * k); ctx.quadraticCurveTo(-23 * k, kb - 34 * k, -12 * k, kb - 13 * k); ctx.stroke();
     ctx.restore();
     // ---------- the fish chart, pinned up over the desk ----------
-    ctx.save(); ctx.translate(X(0.665), ceil + RH * 0.24); /* (9.23.0) straight: no fixed tilts */
-    shadow(X(0.665), ceil + RH * 0.24, 8, 0.5);
-    ctx.fillStyle = '#e0d8c0'; ctx.beginPath(); ctx.moveTo(-58 * k, -40 * k); ctx.lineTo(58 * k, -40 * k); ctx.lineTo(58 * k, 36 * k); ctx.quadraticCurveTo(50 * k, 42 * k, 40 * k, 40 * k); ctx.lineTo(-58 * k, 40 * k); ctx.closePath(); ctx.fill(); noShadow(); // a corner curling off the wall
-    const pa = ctx.createLinearGradient(0, -40 * k, 0, 40 * k); pa.addColorStop(0, 'rgba(120,90,40,0.05)'); pa.addColorStop(1, 'rgba(120,90,40,0.2)'); ctx.fillStyle = pa; ctx.fillRect(-58 * k, -40 * k, 116 * k, 80 * k);
-    ctx.fillStyle = '#3a3226'; ctx.font = `${Math.round(8 * k)}px "IBM Plex Mono", monospace`; ctx.textAlign = 'center'; ctx.fillText('FISHES OF THE SHELF', 0, -28 * k);
-    const fcols = ['#5a7a8a', '#c86a3a', '#7a8a5a', '#a85a6a', '#5a6a9a', '#c8a050'];
-    for (let i = 0; i < 6; i++) { const fx = -36 * k + (i % 3) * 36 * k, fy = -8 * k + Math.floor(i / 3) * 26 * k; ctx.fillStyle = fcols[i]; ctx.beginPath(); ctx.ellipse(fx, fy, 12 * k, 5 * k, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(fx + 11 * k, fy); ctx.lineTo(fx + 18 * k, fy - 5 * k); ctx.lineTo(fx + 18 * k, fy + 5 * k); ctx.fill(); }
-    ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.beginPath(); ctx.moveTo(58 * k, 36 * k); ctx.quadraticCurveTo(50 * k, 42 * k, 40 * k, 40 * k); ctx.lineTo(56 * k, 30 * k); ctx.fill();
-    ctx.fillStyle = '#b83a2a'; ctx.beginPath(); ctx.arc(-54 * k, -36 * k, 2.5 * k, 0, TAU); ctx.arc(54 * k, -36 * k, 2.5 * k, 0, TAU); ctx.fill();
-    ctx.restore();
+    { const C = chartPic(u, t); shadow(X(0.665), ceil + RH * 0.24, 8, 0.5); ctx.drawImage(C.c, X(0.665) - 62 * k, ceil + RH * 0.24 - 44 * k, C.w * k, C.h * k); noShadow(); } /* (10.0.0, owner) an old printed plate, foxed, with six of the game's own shelf fish (cabin_art.js); straight (9.23.0: no fixed tilts). It was six coloured ellipses with triangle tails */
     // ---------- the desk and the computer: a beige CRT glowing green, a keyboard, a mug, a desk lamp ----------
     const kx = X(ROOM.desk), dTop = floor - RH * 0.34, on = this.near() === 'desk';
     shadow(kx, dTop + 40 * k, 16, 0.5);
@@ -340,22 +331,24 @@ export class Cabin {
     for (let i = 0; i < 3; i++) { const yy = dTop + 24 * k + i * 30 * k; ctx.fillStyle = '#3a2410'; ctx.fillRect(kx - 106 * k, yy, 58 * k, 24 * k); ctx.fillStyle = 'rgba(8,4,0,0.45)'; ctx.fillRect(kx - 106 * k, yy, 58 * k, 2); ctx.fillStyle = 'rgba(255,222,176,0.08)'; ctx.fillRect(kx - 106 * k, yy + 22.5 * k, 58 * k, 1.5); ctx.fillStyle = brass(0, yy + 10 * k, 0, yy + 13 * k); ctx.fillRect(kx - 80 * k, yy + 10 * k, 8 * k, 3 * k); }
     contact(kx - 77 * k, floor + 4 * k, 60 * k, 10 * k, 0.6); contact(kx + 110 * k, floor + 4 * k, 18 * k, 6 * k, 0.5);
     contact(kx, dTop, 70 * k, 5 * k, 0.55);
-    shadow(kx, dTop - 50 * k, 14, 0.55);
-    const crt = ctx.createLinearGradient(kx - 58 * k, 0, kx + 58 * k, 0); crt.addColorStop(0, '#e0d6ba'); crt.addColorStop(0.6, '#cfc4a4'); crt.addColorStop(1, '#a89c7c');
-    ctx.fillStyle = crt; ctx.beginPath(); ctx.roundRect(kx - 58 * k, dTop - 100 * k, 116 * k, 96 * k, 6 * k); ctx.fill(); noShadow();
-    ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(kx - 54 * k, dTop - 99 * k, 108 * k, 1.5);
-    ctx.fillStyle = '#b4a888'; ctx.fillRect(kx - 30 * k, dTop - 6 * k, 60 * k, 6 * k);
-    ctx.fillStyle = '#8a7e60'; ctx.beginPath(); ctx.roundRect(kx - 49 * k, dTop - 93 * k, 98 * k, 74 * k, 9 * k); ctx.fill(); // the bezel's recess
-    const scr = ctx.createRadialGradient(kx, dTop - 56 * k, 8 * k, kx, dTop - 56 * k, 60 * k); scr.addColorStop(0, on ? '#0e3a22' : '#0c2c1a'); scr.addColorStop(1, '#03100a');
-    ctx.fillStyle = scr; ctx.beginPath(); ctx.roundRect(kx - 46 * k, dTop - 90 * k, 92 * k, 68 * k, 8 * k); ctx.fill();
-    const flick = 0.92 + Math.sin(t * 31) * 0.03;
-    ctx.fillStyle = `rgba(110,255,150,${(on ? 0.95 : 0.7) * flick})`; ctx.font = `${Math.round(10 * k)}px "IBM Plex Mono", monospace`; ctx.textAlign = 'left';
-    ctx.shadowColor = 'rgba(110,255,150,0.6)'; ctx.shadowBlur = 5 * k;
-    ctx.fillText('BAYSIDE MARINE', kx - 38 * k, dTop - 72 * k); ctx.fillText('SUPPLY', kx - 38 * k, dTop - 58 * k); ctx.fillText('>_' + (Math.floor(t * 2) % 2 ? '' : '█'), kx - 38 * k, dTop - 40 * k);
-    noShadow();
-    ctx.fillStyle = 'rgba(0,0,0,0.18)'; for (let y = dTop - 90 * k; y < dTop - 22 * k; y += 3) ctx.fillRect(kx - 46 * k, y, 92 * k, 1); // scan lines
-    ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.beginPath(); ctx.ellipse(kx - 18 * k, dTop - 78 * k, 26 * k, 8 * k, -0.25, 0, TAU); ctx.fill(); // the curve of the glass
-    ctx.fillStyle = '#c0b494'; ctx.fillRect(kx - 52 * k, dTop - 9 * k, 84 * k, 7 * k); ctx.fillStyle = 'rgba(0,0,0,0.25)'; for (let i = 0; i < 12; i++) ctx.fillRect(kx - 50 * k + i * 6.8 * k, dTop - 7 * k, 5 * k, 1.2); // the keyboard
+    // (10.0.0, owner: shops are places now, the desk's set is furniture) an old echo sounder (its case is cabin_art.js
+    // sounderPic), and on its tube the one thing a boat's set shows: the water under her. A dull green trace drawn live:
+    // the surface's line at the top, the seabed's echo wandering across as the paper of a sounder would, thick and
+    // fading downward, a few fish arches over it, all creeping left. No words. (It showed the shop's website's name.)
+    { const SP = sounderPic(u), px0 = kx - 62 * k, py0 = dTop - 104.4 * k; shadow(kx, dTop - 50 * k, 14, 0.55); ctx.drawImage(SP.c, px0, py0, SP.w * k, SP.h * k); noShadow();
+      const [gxu, gyu, gwu, ghu] = SP.glass, gx = px0 + gxu * k, gy = py0 + gyu * k, gw = gwu * k, gh = ghu * k, flick = 0.9 + Math.sin(t * 31) * 0.03 + Math.sin(t * 7.3) * 0.02, sc = t * 0.035;
+      ctx.save(); ctx.beginPath(); ctx.roundRect(gx, gy, gw, gh, 9 * k); ctx.clip();
+      const scr = ctx.createRadialGradient(gx + gw / 2, gy + gh / 2, 6 * k, gx + gw / 2, gy + gh / 2, 62 * k); scr.addColorStop(0, '#0a2416'); scr.addColorStop(1, '#020a06'); ctx.fillStyle = scr; ctx.fillRect(gx, gy, gw, gh);
+      const bed = (f) => { const s2 = f * 3.1 + sc * 3.1; return 0.6 + 0.13 * Math.sin(s2 * 1.3) + 0.06 * Math.sin(s2 * 3.1 + 1) + 0.025 * Math.sin(s2 * 8.3 + 2) + 0.012 * Math.sin(s2 * 21); };
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.shadowColor = 'rgba(110,255,150,0.5)'; ctx.shadowBlur = 4 * k;
+      for (const [dy, a, lw] of [[0, 0.85, 1.5], [3.5, 0.3, 2.6], [8, 0.13, 4.5]]) { ctx.strokeStyle = `rgba(120,235,150,${(a * flick).toFixed(3)})`; ctx.lineWidth = lw * k; ctx.beginPath(); for (let i = 0; i <= 44; i++) { const f = i / 44, y = gy + gh * bed(f) + dy * k + Math.sin(i * 12.7 + dy) * 0.5 * k; i ? ctx.lineTo(gx + gw * f, y) : ctx.moveTo(gx + gw * f, y); } ctx.stroke(); } /* the bottom's echo: a bright edge and its tail under it */
+      ctx.strokeStyle = `rgba(120,235,150,${(0.5 * flick).toFixed(3)})`; ctx.lineWidth = 1.2 * k; ctx.beginPath(); for (let i = 0; i <= 30; i++) { const f = i / 30, y = gy + 8 * k + Math.sin(i * 5.1 + sc * 40) * 0.5 * k; i ? ctx.lineTo(gx + gw * f, y) : ctx.moveTo(gx + gw * f, y); } ctx.stroke(); /* the surface */
+      ctx.lineWidth = 1.1 * k; for (const [f0, d0, r0] of [[0.18, 0.3, 4.5], [0.47, 0.42, 3.4], [0.52, 0.38, 2.8], [0.83, 0.26, 4]]) { const f = ((f0 - sc) % 1 + 1) % 1, cx = gx + gw * f, cy = gy + gh * d0; ctx.strokeStyle = `rgba(120,235,150,${(0.5 * flick * Math.min(1, f * 8, (1 - f) * 8)).toFixed(3)})`; ctx.beginPath(); ctx.moveTo(cx - r0 * k, cy + r0 * 0.7 * k); ctx.quadraticCurveTo(cx, cy - r0 * 0.9 * k, cx + r0 * k, cy + r0 * 0.7 * k); ctx.stroke(); } /* fish, as a sounder draws them: small arches */
+      noShadow(); ctx.fillStyle = `rgba(120,235,150,${(0.3 * flick).toFixed(3)})`; for (let i = 0; i < 5; i++) ctx.fillRect(gx + 3 * k, gy + gh * (0.2 + i * 0.17), (i % 2 ? 2.5 : 4.5) * k, Math.max(1, 0.7 * k)); /* the depth scale's ticks */
+      ctx.fillStyle = 'rgba(0,0,0,0.16)'; for (let y = gy; y < gy + gh; y += 3) ctx.fillRect(gx, y, gw, 1);
+      { const vg = ctx.createRadialGradient(gx + gw / 2, gy + gh / 2, gh * 0.45, gx + gw / 2, gy + gh / 2, gw * 0.72); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)'); ctx.fillStyle = vg; ctx.fillRect(gx, gy, gw, gh); }
+      ctx.fillStyle = 'rgba(255,255,255,0.055)'; ctx.beginPath(); ctx.ellipse(gx + gw * 0.3, gy + gh * 0.2, 26 * k, 7 * k, -0.22, 0, TAU); ctx.fill(); /* the curve of the glass */
+      ctx.restore(); }
     shadow(kx + 64 * k, dTop - 8 * k, 5, 0.5);
     const mg = ctx.createLinearGradient(kx + 58 * k, 0, kx + 71 * k, 0); mg.addColorStop(0, '#f4ecdc'); mg.addColorStop(1, '#b8b0a0');
     ctx.fillStyle = mg; ctx.fillRect(kx + 58 * k, dTop - 16 * k, 13 * k, 16 * k); noShadow();
@@ -368,18 +361,11 @@ export class Cabin {
     // ---------- the right-hand bulkhead: a fuse panel, a life jacket, a fire extinguisher ----------
     const rx = X(0.868); // (2.6.8: moved along for the aquarium)
     shadow(rx, ceil + RH * 0.2, 8, 0.55);
-    const fpg = ctx.createLinearGradient(rx - 26 * k, 0, rx + 26 * k, 0); fpg.addColorStop(0, '#5a5e62'); fpg.addColorStop(1, '#383c40');
-    ctx.fillStyle = fpg; ctx.fillRect(rx - 26 * k, ceil + RH * 0.16, 52 * k, 70 * k); noShadow();
-    ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(rx - 26 * k, ceil + RH * 0.16, 52 * k, 1.5);
-    ctx.fillStyle = '#22262a'; for (let i = 0; i < 6; i++) ctx.fillRect(rx - 18 * k + (i % 3) * 13 * k, ceil + RH * 0.16 + 10 * k + Math.floor(i / 3) * 26 * k, 8 * k, 16 * k);
-    ctx.fillStyle = '#7ad890'; ctx.fillRect(rx + 16 * k, ceil + RH * 0.16 + 6 * k, 4 * k, 4 * k);
+    { const F = fusePic(u), fx0 = rx - 28 * k, fy0 = ceil + RH * 0.16 - 2 * k; ctx.drawImage(F.c, fx0, fy0, F.w * k, F.h * k); noShadow(); /* (10.0.0, owner) a pressed steel box with porcelain fuse carriers (cabin_art.js); it was a grey rectangle with six dark ones */
+      const lx3 = fx0 + (F.lamp[0] + 2) * k, ly3 = fy0 + (F.lamp[1] + 2) * k, lg = ctx.createRadialGradient(lx3, ly3, 0, lx3, ly3, 5 * k); lg.addColorStop(0, 'rgba(122,216,144,0.55)'); lg.addColorStop(1, 'rgba(122,216,144,0)'); ctx.fillStyle = lg; ctx.fillRect(lx3 - 5 * k, ly3 - 5 * k, 10 * k, 10 * k); ctx.fillStyle = '#9be8ae'; ctx.beginPath(); ctx.arc(lx3, ly3, 1.5 * k, 0, TAU); ctx.fill(); }
     ctx.save(); ctx.translate(rx, ceil + RH * 0.42); ctx.rotate(roll * 2);
     shadow(rx, ceil + RH * 0.5, 12, 0.55);
-    ctx.fillStyle = '#e0602a'; ctx.beginPath(); ctx.roundRect(-24 * k, 0, 48 * k, 74 * k, 10 * k); ctx.fill(); noShadow();
-    const ljg = ctx.createLinearGradient(-24 * k, 0, 24 * k, 0); ljg.addColorStop(0, 'rgba(255,220,180,0.12)'); ljg.addColorStop(0.5, 'rgba(0,0,0,0)'); ljg.addColorStop(1, 'rgba(60,10,0,0.35)');
-    ctx.fillStyle = ljg; ctx.beginPath(); ctx.roundRect(-24 * k, 0, 48 * k, 74 * k, 10 * k); ctx.fill();
-    ctx.fillStyle = '#b8401a'; ctx.fillRect(-2 * k, 4 * k, 4 * k, 66 * k);
-    ctx.fillStyle = '#d8d4ca'; ctx.fillRect(-24 * k, 26 * k, 48 * k, 5 * k); ctx.fillRect(-24 * k, 48 * k, 48 * k, 5 * k);
+    { const J = jacketPic(u); ctx.drawImage(J.c, -28 * k, -3 * k, J.w * k, J.h * k); noShadow(); } /* (10.0.0, owner) an old kapok jacket, quilted, faded and grimed (cabin_art.js); it was an orange rounded rectangle with two stripes */
     ctx.restore();
     const fx2 = X(0.843), fTop = floor - 110 * k; // (2.6.8: moved along for the aquarium)
     shadow(fx2, fTop + 40 * k, 10, 0.55);

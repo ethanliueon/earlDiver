@@ -984,7 +984,7 @@ e.inSub ? [
         if (v >= this.dShown + 1.12 || v < this.dShown - 0.12) { this.dGap = nowT - (this.dT || 0); this.dPrev = this.dShown; this.dShown = Math.floor(v); this.dT = nowT; this.dDir = this.dShown > this.dPrev ? 1 : -1; }
         // (7.34.1, owner) the roll never outlasts the time between changes: a quarter second at most, 70 % of the gap since the
         // last change, and none at all when the figure changes faster than every 0.15 s (a sinking sub: it just counts)
-        const rollMs = Math.min(260, 0.7 * (this.dGap || 1e9)), k = this.dPrev == null || rollMs < 105 ? 1 : clamp((nowT - (this.dT || 0)) / rollMs, 0, 1), ek = k * k * (3 - 2 * k);
+        const rollMs = Math.min(260, 0.7 * (this.dGap || 1e9)), k = this.dPrev == null || rollMs < 105 ? 1 : clamp((nowT - (this.dT || 0)) / rollMs, 0, 1);
         const nd = Math.max(4, String(this.dShown).length, this.dPrev == null ? 0 : String(this.dPrev).length); /* (7.8.0) five figures in the second sea */ ctx.save(); ctx.beginPath(); ctx.rect(xr - nd * dwOf(ctx) - 8 * s, base - lh - 4 * s, nd * dwOf(ctx) + 12 * s, lh + 6 * s); ctx.clip(); ctx.translate(xr, 0); ctx.scale(0.94, 1); ctx.translate(-xr, 0); /* (7.10.0) narrowed toward its right edge */
         // (6.5.1) an odometer: each digit in its own fixed-width place from the right, and only a digit that changed rolls
         // (down as he goes deeper, up as he rises) while the rest stand still; a new leading digit fades in at the left
@@ -995,8 +995,12 @@ e.inSub ? [
             // the old one out as the new one comes in (the half-faded pair drawn over each other read as a glitch)
             const asc = this.dAsc || (this.dAsc = ctx.measureText('8').actualBoundingBoxAscent || lh * 0.82), trav = asc + 6 * s; /* the window exactly a figure tall */
             ctx.save(); ctx.beginPath(); ctx.rect(cx2 - cw * 0.6, base - asc - 1 * s, cw * 1.2, asc + 2 * s); ctx.clip(); ctx.globalAlpha = 1;
-            if (b) ctx.fillText(b, cx2, base - this.dDir * trav * ek);
-            if (a) ctx.fillText(a, cx2, base + this.dDir * trav * (1 - ek));
+            // (10.0.0, owner) one figure in a place at any moment: the old one slides a little way out and fades in the first
+            // part of the roll, then the new one comes the rest of the way in. Rolled as a pair, half of each showed in the
+            // window mid-roll, and a still caught them as two digits on top of each other ("1502" with a 4 and a 2)
+            { const h1 = 0.45, sl = trav * 0.42;
+              if (k < h1) { if (b) { const u = k / h1; ctx.globalAlpha = 1 - u * u; ctx.fillText(b, cx2, base - this.dDir * sl * u); } }
+              else if (a) { const u = (k - h1) / (1 - h1), eu = u * (2 - u); ctx.globalAlpha = eu; ctx.fillText(a, cx2, base + this.dDir * sl * (1 - eu)); } }
             ctx.restore(); }
           ctx.globalAlpha = 1; ctx.textAlign = 'right'; }
         if (k >= 1) this.dPrev = null;

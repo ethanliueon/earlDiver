@@ -400,6 +400,18 @@ function bakeWreck2() {
   x.globalCompositeOperation = 'source-atop'; const dg = x.createLinearGradient(0, 100, 0, 180); dg.addColorStop(0, 'rgba(150,142,120,0.35)'); dg.addColorStop(1, 'rgba(150,142,120,0)'); x.fillStyle = dg; x.fillRect(0, 60, W, 140);
   return c;
 }
+// (10.0.0, owner) the island's baked pictures (tools/bake_isle.py): loaded once, the first time the island is drawn
+let ISLE_ART = null;
+function isleArt() {
+  if (ISLE_ART) return ISLE_ART;
+  const A = ISLE_ART = { ok: false, sandOk: false, tinted: {}, lvl: -1, hook: null }; let n = 0; const one = () => { if (++n === 5) A.ok = true; };
+  for (const k of ['palm_trunk', 'palm_parts', 'things']) { const im = new Image(); im.onload = one; im.src = `assets/isle/${k}.png`; A[k] = im; }
+  { const im = new Image(); im.onload = () => { A.sandOk = true; A.hook && A.hook(); }; im.src = 'assets/isle/sand.png'; A.sand = im; }
+  fetch('assets/isle/palm.json').then((r) => r.json()).then((j) => { A.palmJ = j; one(); }).catch(() => {});
+  fetch('assets/isle/things.json').then((r) => r.json()).then((j) => { A.thingsJ = j; one(); }).catch(() => {});
+  return A;
+}
+
 export class Renderer {
   constructor(canvas) {
     this.c = canvas; this.ctx = canvas.getContext('2d');
@@ -2806,12 +2818,35 @@ export class Renderer {
     if (storm > 0.02) this.clouds.drawDecks(ctx, W, horizon, this.H * 0.85, t, this.cam.x, this.cam.ppm, mixRgb(ctint, [120, 122, 132], 0.5 + 0.3 * aStorm), Math.max(0.12, dayEff * (1 - 0.55 * aStorm)), aOver, aStorm);
   }
 
+  // (10.0.0, owner: the island's sand "looks flat and cartoon") the island's sand is a painted strip (assets/isle/sand.png,
+  // tools/bake_isle.py: 16 m that tiles sideways, its top row the surface): a pale lit crust, dry sand under it laid in
+  // thin wandering beds, grains, buried shell and pebbles, giving way to the ground beneath toward its foot. Laid along
+  // the beach in upright strips two pixels wide, each hung from the ground's own line, so it follows every rise; it fades
+  // out under water down the west beach, where the seabed's own sand takes over. Toward the water's level the sand
+  // darkens, damp then wet, over two thirds of a metre with no line across it (stepped bands cut a slab through the
+  // island; wetness by the beach's height alone drew an upright edge down through the sand). Called while the floor is clipped to the ground, baked with it.
+  // (It was one flat gradient by height with the seabed's dotted tile over it: a grid of dots on a tan wedge.)
+  paintIsleSand(g, ctx, S, Sy, ppm, x0, x1) {
+    const A = isleArt(); A.hook = () => { if (this.floorCache) this.floorCache.ppm = 0; }; if (!A.sandOk) return;
+    const xa = Math.max(x0, ISLE.x0 - 16), xb = Math.min(x1, AREA2_OPEN ? ISLE.x1 + 3 : WORLD_W + 80); if (xb <= xa) return;
+    const im = A.sand, SP = 64, k = ppm / SP, sw = 2, s0 = S(0), fl = (x) => g.world.floorAt(x);
+    const wetG = ctx.createLinearGradient(0, Sy(-0.62), 0, Sy(0.3)); wetG.addColorStop(0, 'rgba(192,180,160,0)'); wetG.addColorStop(0.45, 'rgba(192,180,160,0.5)'); wetG.addColorStop(1, 'rgba(192,180,160,1)'); /* the sand darkens as it nears the water's level, over two thirds of a metre: damp, then wet, no line anywhere */
+    const lvl = Math.round(Math.max(0.18, g.dayEff ?? 1) * 8) / 8, dusk = lvl < 1 ? rgbStr(mixRgb([64, 72, 98], [255, 255, 255], lvl)) : null; this.isleSandLvl = lvl; /* (10.0.0) pale sand glared under a night sky: it takes the hour's shade, in eight steps; drawIsland asks for the floor's picture again when the step changes */
+    ctx.save();
+    for (let sx = Math.floor(S(xa)); sx < S(xb); sx += sw) { const wx = (sx - s0) / ppm, fy = fl(wx), al = 1 - smoothstep(0.15, 1.5, fy); if (al <= 0.01) continue;
+      const u = ((wx * SP) % im.width + im.width) % im.width, uw = Math.min(sw / k, im.width - u);
+      ctx.globalAlpha = al; ctx.drawImage(im, u, 0, uw, im.height, sx, Sy(fy) - 1, sw, im.height * k + 1);
+      ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = wetG; ctx.fillRect(sx, Sy(fy) - 1, sw, im.height * k + 1); if (dusk) { ctx.fillStyle = dusk; ctx.fillRect(sx, Sy(fy) - 1, sw, im.height * k + 1); } ctx.globalCompositeOperation = 'source-over'; }
+    ctx.restore();
+  }
+
   // (7.4.17, owner) the coconut island: one coconut palm leaning out over the water, its trunk ringed with old leaf
   // scars, a crown of long drooping fronds stirring in the wind, a cluster of coconuts under it; tufts of dune grass on
   // the sand, a few shells and a fallen coconut. Painted by hand in the game's muted colours, lit by the day
   drawIsland(g, ctx, S, Sy, ppm, t, dayEff) {
     const W = g.world, day = Math.max(0.18, dayEff ?? 1), tint = (rgb) => rgbStr(mixRgb([18, 20, 22], rgb, day));
     const px = ISLE.palm, gy = W.floorAt(px), wind = Math.sin(t * 0.7) * 0.5 + Math.sin(t * 1.9) * 0.2;
+    if (this.isleSandLvl !== undefined && this.isleSandLvl !== Math.round(day * 8) / 8 && this.floorCache) this.floorCache.ppm = 0; /* (10.0.0) the sand's shade follows the hour (paintIsleSand) */
     ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     // (7.4.28, owner) dune grass in clumps, painted once into a few sprites (no per-blade work each frame): tapered blades
     // from a dark olive base to sun-bleached straw tips, the odd dry one and a seed stalk, a soft shadow on the sand under
@@ -2834,39 +2869,27 @@ export class Renderer {
         for (let c2 = 0; c2 < nIn; c2++) { const x = gx + (c2 - nIn / 2) * 0.45 + Math.sin(gI * 3 + c2 * 1.7) * 0.15, y = W.floorAt(x); if (y > -0.4) continue;
           const spr = SPR[(gI * 3 + c2) % SPR.length], sc = (0.75 + ((gI * 7 + c2 * 3) % 5) * 0.09) * k, gust = Math.max(0, Math.sin(t * 0.9 - x * 0.45)) ** 3 * 0.35, sway = wind * 0.08 + gust;
           ctx.save(); ctx.translate(S(x), Sy(y + 0.03)); ctx.transform(1, 0, -sway, 1, 0, 0); ctx.drawImage(spr, -80 * sc, -124 * sc, 160 * sc, 130 * sc); ctx.restore(); } } }
-    // shells and a fallen coconut on the sand
-    for (const [sx, r] of [[ISLE.x0 + 5.2, 0.06], [ISLE.x0 + 9.7, 0.05], [ISLE.x0 + 13.1, 0.07]]) { const y = W.floorAt(sx); ctx.fillStyle = tint([232, 222, 200]); ctx.beginPath(); ctx.ellipse(S(sx), Sy(y - r * 0.4), r * ppm, r * 0.6 * ppm, 0.2, Math.PI, TAU); ctx.fill(); }
-    { const cx = px - 2.2, cy = W.floorAt(cx) - 0.12; ctx.fillStyle = tint([96, 70, 42]); ctx.beginPath(); ctx.ellipse(S(cx), Sy(cy), 0.15 * ppm, 0.12 * ppm, 0.3, 0, TAU); ctx.fill(); ctx.fillStyle = tint([130, 98, 62]); ctx.beginPath(); ctx.ellipse(S(cx - 0.04), Sy(cy - 0.04), 0.07 * ppm, 0.05 * ppm, 0.3, 0, TAU); ctx.fill(); }
-    // the trunk: rooted in the sand, curving up and leaning out to the left (over the water), ringed
-    const H = 7.2, lean = -2.6, top = { x: px + lean + wind * 0.08, y: gy - H };
-    const pt = (u) => { const x = px + lean * u * u + wind * 0.08 * u * u, y = gy - H * u; return [x, y]; };
-    const n = 26;
-    for (let i = 0; i < n; i++) { const [xa, ya] = pt(i / n), [xb, yb] = pt((i + 1) / n), w = (0.34 - 0.12 * i / n) * ppm;
-      ctx.strokeStyle = tint(i % 2 ? [118, 104, 84] : [104, 92, 74]); ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(S(xa), Sy(ya)); ctx.lineTo(S(xb), Sy(yb)); ctx.stroke();
-      ctx.strokeStyle = tint([70, 60, 48]); ctx.lineWidth = Math.max(1, ppm * 0.03); ctx.beginPath(); const [xm, ym] = pt((i + 0.5) / n); ctx.moveTo(S(xm) - w * 0.48, Sy(ym) + w * 0.12); ctx.lineTo(S(xm) + w * 0.48, Sy(ym) - w * 0.12); ctx.stroke(); }
-    ctx.strokeStyle = tint([150, 136, 110]); ctx.lineWidth = Math.max(1, ppm * 0.05); ctx.beginPath(); for (let i = 0; i <= n; i++) { const [x, y] = pt(i / n); i ? ctx.lineTo(S(x) - (0.12 - 0.04 * i / n) * ppm, Sy(y)) : ctx.moveTo(S(x) - 0.12 * ppm, Sy(y)); } ctx.stroke(); // the lit side
-    // the base flares into the sand
-    ctx.fillStyle = tint([104, 92, 74]); ctx.beginPath(); ctx.ellipse(S(px), Sy(gy - 0.05), 0.42 * ppm, 0.14 * ppm, 0, 0, TAU); ctx.fill();
-    // the coconuts, under the crown
-    for (const [dx, dy] of [[0.12, 0.25], [-0.15, 0.3], [0.02, 0.42], [0.25, 0.4]]) { ctx.fillStyle = tint([92, 74, 40]); ctx.beginPath(); ctx.arc(S(top.x + dx), Sy(top.y + dy), 0.17 * ppm, 0, TAU); ctx.fill(); ctx.fillStyle = tint([140, 118, 64]); ctx.beginPath(); ctx.arc(S(top.x + dx - 0.05), Sy(top.y + dy - 0.05), 0.06 * ppm, 0, TAU); ctx.fill(); }
-    // two dead fronds hanging down against the trunk, brown and ragged
-    for (const [sd, ln] of [[-1, 2.4], [1, 2.0]]) { ctx.strokeStyle = tint([110, 90, 58]); ctx.lineWidth = Math.max(1, ppm * 0.05); const bx = top.x + sd * 0.15, by = top.y + 0.3;
-      ctx.beginPath(); ctx.moveTo(S(bx), Sy(by)); ctx.quadraticCurveTo(S(bx + sd * 0.6), Sy(by + 0.5), S(bx + sd * 0.35 + wind * 0.05), Sy(by + ln)); ctx.stroke();
-      for (let i = 2; i < 12; i++) { const u = i / 12, x = bx + sd * (0.6 * 2 * u * (1 - u) + 0.35 * u * u), y = by + 0.5 * 2 * u * (1 - u) + ln * u * u; ctx.strokeStyle = tint(i % 2 ? [128, 104, 66] : [98, 80, 52]); ctx.lineWidth = Math.max(1, ppm * 0.03); ctx.beginPath(); ctx.moveTo(S(x), Sy(y)); ctx.lineTo(S(x - sd * 0.25), Sy(y + 0.35)); ctx.stroke(); } }
-    // the fronds: long arching midribs that droop at the ends, each lined both sides with many long, narrow leaflets
-    // hanging down from it (painted as tapered strokes, two greens, the far side darker), stirring in the wind
-    const fronds = [-2.95, -2.55, -2.1, -1.7, -1.25, -0.8, -0.35, 0.1, 0.55, 1.0, 1.45, 1.9, 2.35, 2.8];
-    const order = fronds.map((a, i) => [a, i]).sort((p1, p2) => (p1[1] % 2) - (p2[1] % 2)); // the far ones first
-    for (const [a00, f] of order) {
-      const far = f % 2 === 1, a0 = a00 + wind * 0.08 * (1 + (f % 3) * 0.3), len = 3.6 + ((f * 5) % 4) * 0.4, sag = 1.1 + Math.abs(Math.cos(a0)) * 0.9;
-      const P = []; for (let i = 0; i <= 20; i++) { const u = i / 20; P.push([top.x + Math.sin(a0) * len * u, top.y - Math.cos(a0) * len * u * 0.5 + sag * u * u + Math.sin(t * 1.3 + f + u * 3) * 0.07 * u]); }
-      const g0 = far ? [64, 80, 44] : [86, 104, 56], g1 = far ? [74, 90, 50] : [104, 120, 64];
-      for (let i = 2; i < 20; i++) { const u = i / 20, [x, y] = P[i], [xn, yn] = P[i + 1], ang = Math.atan2(yn - y, xn - x), ll = 0.95 * Math.sin(Math.PI * Math.min(1, u * 1.1)) + 0.15;
-        for (const sd of [-1, 1]) { const la = ang + sd * 0.95, dx = Math.cos(la) * ll, dy = Math.abs(Math.sin(la)) * ll * 0.6 + ll * 0.55; // the leaflets hang: their tips fall
-          ctx.strokeStyle = tint(sd > 0 ? g0 : g1); ctx.lineWidth = Math.max(1, ppm * 0.07 * (1 - u * 0.5));
-          ctx.beginPath(); ctx.moveTo(S(x), Sy(y)); ctx.quadraticCurveTo(S(x + dx * 0.6), Sy(y + dy * 0.2), S(x + dx), Sy(y + dy)); ctx.stroke(); } }
-      ctx.strokeStyle = tint(far ? [96, 96, 60] : [130, 128, 80]); for (let i = 0; i < 20; i++) { ctx.lineWidth = Math.max(1, ppm * 0.09 * (1 - i / 24)); ctx.beginPath(); ctx.moveTo(S(P[i][0]), Sy(P[i][1])); ctx.lineTo(S(P[i + 1][0]), Sy(P[i + 1][1])); ctx.stroke(); }
-    }
+    // (10.0.0, owner: the palm and sand "look flat and cartoon") the palm and what lies on the sand are pictures made in
+    // advance (tools/bake_isle.py, assets/isle; its references are named there). The trunk is one picture, rooted in a
+    // low heap of sand; every frond is its own piece, turned about its root on the stem's head, so each stirs by itself
+    // in the wind (the hanging ones swing most) and a gust runs through the crown; the nut clusters hang among them.
+    // It was painted here in strokes: a striped pole, fronds as combs, nuts as discs, shells as half ellipses.
+    const A = isleArt(); if (!A.ok) { ctx.restore(); return; }
+    const lvl = Math.round(day * 8) / 8; if (A.lvl !== lvl) { A.lvl = lvl; A.tinted = {}; }
+    const pic = (key) => { if (lvl >= 1) return A[key]; let c = A.tinted[key]; if (!c) { const im = A[key]; c = A.tinted[key] = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = `rgba(18,20,22,${(1 - lvl).toFixed(3)})`; x.fillRect(0, 0, c.width, c.height); } return c; }; /* darkened with the day, once a level, as the dune grass is */
+    // what lies on the sand, each bedded along the beach's own slope: the tide's line of dry weed, a barnacled nut and
+    // driftwood on the west beach; shells; under the palm a fallen frond, an old nut and one sprouting
+    { const T = A.thingsJ, TP = pic('things'), kt = ppm / T.ppm;
+      for (const [name, tx] of [['wrack', ISLE.x0 + 1.55], ['nut', ISLE.x0 + 1.15], ['whelk', ISLE.x0 + 2.25], ['wrack2', ISLE.x0 + 2.9], ['chip', ISLE.x0 + 4.3], ['wood', ISLE.x0 + 6.4], ['cockle', ISLE.x0 + 9.7], ['chip', ISLE.x0 + 13.1], ['nut2', px + 1.5], ['frond', px + 3.2], ['sprout', px + 7.4], ['cockle', px + 9.6]]) {
+        const m = T.things[name], wM = m.w / T.ppm, x0t = tx - wM / 2, x1t = tx + wM / 2; if (S(x1t) < -20 || S(x0t) > this.W + 20) continue;
+        const ya = W.floorAt(x0t + wM * 0.2), yb = W.floorAt(x1t - wM * 0.2), sl = Math.atan2(yb - ya, wM * 0.6);
+        ctx.save(); ctx.translate(S(tx), Sy(W.floorAt(tx))); ctx.rotate(sl); ctx.drawImage(TP, m.x, m.y, m.w, m.h, -m.w / 2 * kt, -m.gy * kt, m.w * kt, m.h * kt); ctx.restore(); } }
+    { const P = A.palmJ, k = ppm / P.ppm, TR = pic('palm_trunk'), PT = pic('palm_parts'), hx = px + P.top[0], hy = gy + P.top[1]; let trunk = false;
+      const gust = Math.max(0, Math.sin(t * 0.9 - px * 0.45)) ** 3;
+      for (const m of P.parts) { /* in their order: the far fronds, the dead ones, the trunk, then the near ones */
+        if (m.order >= 0 && !trunk) { trunk = true; ctx.drawImage(TR, S(px) - P.trunk.px * k, Sy(gy) - P.trunk.py * k, P.trunk.w * k, P.trunk.h * k); }
+        const sway = (wind * 0.035 + Math.sin(t * 1.3 + m.order * 1.7) * 0.014 + gust * 0.05 * Math.sin(t * 2.6 + m.order)) * m.sway;
+        ctx.save(); ctx.translate(S(hx + m.ox), Sy(hy + m.oy)); ctx.rotate(m.a + sway); ctx.drawImage(PT, m.x, m.y, m.w, m.h, -m.px * k, -m.py * k, m.w * k, m.h * k); ctx.restore(); } }
     ctx.restore();
   }
 
@@ -3310,6 +3333,7 @@ export class Renderer {
     // abyss as ice, instead of the sand and silt of the first sea
     if (x0 < SEA_X0 + 12) this.paintCliff(g, ctx, S, Sy, ppm, x0, x1, W, H); // (7.9.20, owner) the west headland, painted last so the seabed's shading never dims the sunlit stone
     if (V) this.groundDark(g, ctx, S, Sy, ppm, x0, x1, step, W, H, mixRgb(c, [34, 34, 32], 0.5)); if (beds) beds();
+    if (x1 > ISLE.x0 - 16) this.paintIsleSand(g, ctx, S, Sy, ppm, x0, x1); // (10.0.0, owner) the island's painted sand, last, over the seabed's dots and bands
     ctx.restore();
     // (8.8.0, owner) the cliffs' painted faces and the ledges' noses, over the ground and out past its ruled edge (baked with it)
     if (!drawCliffs(ctx, g.world, S, Sy, ppm, x0, x1, c, () => { if (this.floorCache) this.floorCache.ppm = 0; }) && this.floorCache) this.cliffWait = true;
