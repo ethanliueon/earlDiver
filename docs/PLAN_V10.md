@@ -103,6 +103,8 @@ Marks: [ ] to do, [~] in hand, [x] done, [!] done but falls short (say how at th
   12, the support boat, the research vessel, the boring-head boat, the ochre cargo boat, the long-range explorer); the
   research vessel and the explorer are also Kade's. The two small round boats were left out: too short for the hull's
   holes. The yard's names ("Titanium research") no longer match some looks: rename, or re-order, at his word.
+- Layout: Coins folded into the Pearls page (five tabs, not six); the daily gift's countdown sits in its greyed Claim;
+  day 7 is no wider than the rest; the chart lost its own cream paper and is ink on the book's page.
 - Skill effects are cut along the floor's line only; boulders standing on it do not cut them (the lamp's light does
   respect boulders).
 
@@ -126,6 +128,12 @@ Not fixed unless marked; for the owner to rule on.
 - The Margaret reads as a clean render: little wear below the waterline, a small SELL sign.
 - A test shot of the surface by day showed a bright turquoise sea (given to the water work).
 - The ring's ten crew tread water in the same pose.
+- The sub page's depth ruler has a yellow "300 m" tag; its refit row is cut by the room's foot; the buying lesson's
+  banner and glove draw over the sub page when he has the cash.
+- The Pets tab is a wall of identical "Unknown" cards, its second row cut by the panel.
+- The item card's Compare tab overlaps the bag's slots behind it; the journal's empty right page repeats the left's
+  sentence; the chart's edge fade pales the labels at its far left and right, and the seamount crosses the spine.
+- The aquarium still has an empty band on its right between the lights and the catch column.
 - "LEVEL" and "NEW AREA" are in spaced capitals (nothing in all capitals, 9.8).
 - The sub page shows a padlock on undiscovered subs (a padlock is only for what is locked behind something).
 - The aquarium (room and cabin tank): flat sand, a half-ellipse rock, straight strokes for weed. The cabin's boat

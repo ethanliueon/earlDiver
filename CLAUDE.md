@@ -241,6 +241,17 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   Places and sizes never moved (owner: "the structure is right"). **Tapping an animal observes it**: any
   animal on the screen that can be seen (in daylight, in a lamp's light, or by its own light when near), at any depth (8.0.0). Every tappable thing has the same press
   (sinks, brightens, a soft ring from the fingertip, a short vibration). One red "!" everywhere (coins.js `drawBang`).
+- **The layout pass** (10.0.0, owner; css/kit2.css `@layer v10`, the last block: every new layout rule goes there,
+  each `!important`, and wins over the older chains; needs Safari 15.4). Sizes: a question card 480 wide; a panel
+  640 x 616 (settings, profile); a board 760 x 318 at zoom 1.32 (the store's pages, the daily gift); rooms full
+  screen. The daily gift's Claim is under the day in hand, which is 1.75 times the others' width; waiting, the greyed
+  button carries the time. The profile is the settings panel's size, its version at the foot. A locker slot's picture
+  runs 5 px past the slot each side, and the rarity's corner runs along two edges and seeps faintly in (an item's own
+  slot only). The quest note's reward and Claim are centred at its foot. The book's side tabs are three hand-cut
+  cloth strips, no two alike (tools/bake_booktab10.py). The pearl store has five tabs: Coins is on the Pearls page
+  (shelf.js bankHtml); helmets are one sliding row; a scroll's description is never cut. The chart has no paper or
+  box of its own: ink on the book's page, thinning at a wandering edge (chart.js edge). The aquarium's tanks are 70 %
+  of the screen's height, with no words over the water. Not done: one size for every small card (revive, chest, trap).
 - **Settings' switches are the owner's** (9.13.3; tools/bake_settings_kit.py cuts his sheet owner_kit_settings into
   assets/ui/kit/set_*.png: the switch on and off, the two check boxes, the slider's track empty and full): on, the
   knob right and its red light lit; off, the knob left; the two cross over softly.
