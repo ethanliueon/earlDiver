@@ -232,6 +232,10 @@ export function templeTick(g, P, m, st, dt, A) {
   // (9.15.3) the tunnel (js/tunnel.js): its west end fades out into the temple's water at the trench's mouth, its east end back
   // out at the doorway; from the temple, swimming into the wall where it comes out takes him back in. Anything that takes
   // him far from it (a death, the sub, the boat) ends it.
+  // (10.0.0, owner: "the only warm place in the deep where the thing can't really get you... the mark fades") inside the
+  // temple (the passage and the hall) the thing cannot come: it loses him, a hunt breaks off, and after eight seconds in
+  // the fires' light the mark goes, quietly (the eye on the plate closes; no words). Pressure and air stay real.
+  if (g.tunnel) { const ent = g.entity; g.templeIn = (g.templeIn || 0) + dt; if (ent) { ent.attn = 0; if ((ent.state === 'hunt' || ent.state === 'stalk') && !ent.flee) ent.flee = { t: 0 }; if (ent.marked && g.templeIn > 8) { ent.marked = false; g.markWashFx = { t: 0 }; } } } else g.templeIn = 0;
   if (g.tunnel) { const T = g.tunnel, mvx = g.lastMove ? g.lastMove.x : 0;
     // (9.15.4) in the hall a room's camera: level with its middle, a little wider, following him along it, so its fires and
     // its colossi are in the picture (from the floor the fires were above a view 10 m high)

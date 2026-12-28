@@ -42,6 +42,51 @@ function sliver(ctx, x, y, a, len, w) {
   const c = Math.cos(a), s = Math.sin(a);
   ctx.beginPath(); ctx.moveTo(x + c * len, y + s * len); ctx.lineTo(x - s * w, y + c * w); ctx.lineTo(x - c * len * 0.25, y - s * len * 0.25); ctx.lineTo(x + s * w, y - c * w); ctx.closePath(); ctx.fill();
 }
+// (10.0.0, owner: they "look like white marker: make them ancient, carved, lit from within with a faint glow, in the
+// middle of the screen") a sign is cut, not written: built once per sign, size and tier as two small pictures. The
+// cut: the sign's own shape with its edges chipped (old stone), its floor dark, a shadow under its upper left edge and
+// a worn pale lip along its lower right, as a cut lit from the upper left. The light: the floor's glow, strongest down
+// the middle of each stroke and gone at its walls, and a faint spill outside. The cast lays the cut and breathes the
+// light over it. (The stroked text with a white core it replaces was the marker.)
+const CUT = new Map();
+function cutOf(ch, sz, col) {
+  const key = ch + sz + col.join(); let C = CUT.get(key); if (C) return C;
+  const pad = Math.ceil(sz * 0.5), w = Math.ceil(sz * 1.5) + pad * 2, h = Math.ceil(sz * 1.3) + pad * 2, cx = w / 2, cy = h / 2;
+  const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const tint = (src, css) => { const c = mk(), x = c.getContext('2d'); x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = css; x.fillRect(0, 0, w, h); return c; };
+  // the sign's shape, its edges bitten: small uneven chips taken out along it (placed by the sign's own code, so a sign always wears the same)
+  const M = mk(), m = M.getContext('2d'); m.font = `400 ${sz}px Hiero`; m.textAlign = 'center'; m.textBaseline = 'middle'; m.fillStyle = '#fff'; m.fillText(ch, cx, cy);
+  // the sign's whole body: the font draws most signs as outlines, and a cut sign is a sunk shape, so everything the
+  // outline shuts in is filled (what a flood from the picture's border cannot reach)
+  const B = mk(); { const x = B.getContext('2d'), id = m.getImageData(0, 0, w, h), px = id.data, seen = new Uint8Array(w * h), st = [];
+    for (let i = 0; i < w; i++) st.push(i, i + (h - 1) * w); for (let j = 0; j < h; j++) st.push(j * w, j * w + w - 1);
+    while (st.length) { const i = st.pop(); if (seen[i] || px[i * 4 + 3] > 40) continue; seen[i] = 1; const xx = i % w; if (xx > 0) st.push(i - 1); if (xx < w - 1) st.push(i + 1); if (i >= w) st.push(i - w); if (i < w * (h - 1)) st.push(i + w); }
+    for (let i = 0; i < w * h; i++) { const a = seen[i] ? 0 : 255; px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 255; px[i * 4 + 3] = Math.max(a ? 255 : 0, seen[i] ? 0 : px[i * 4 + 3]); }
+    x.putImageData(id, 0, 0); }
+  { let sd = (ch.codePointAt(0) || 7) * 2654435761 % 4294967296; const rnd = () => (sd = (sd * 1664525 + 1013904223) % 4294967296) / 4294967296;
+    const bx = B.getContext('2d'); m.globalCompositeOperation = bx.globalCompositeOperation = 'destination-out'; const n = Math.round(46 + sz * 0.5);
+    for (let q = 0; q < n; q++) { const x = cx + (rnd() - 0.5) * sz * 1.2, y = cy + (rnd() - 0.5) * sz * 1.1, r = sz * (0.006 + 0.016 * rnd() * rnd()), a0 = rnd() * 6.3;
+      m.beginPath(); for (let v = 0; v < 5; v++) { const a = a0 + v * 1.257, rr = r * (0.5 + rnd()); m[v ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rr * 1.6, y + Math.sin(a) * rr); } m.closePath(); m.fill(); }
+    m.globalCompositeOperation = bx.globalCompositeOperation = 'source-over'; }
+  const [r, g2, b] = col, d = Math.max(1, sz * 0.022);
+  const cut = mk(), k = cut.getContext('2d');
+  k.globalAlpha = 0.9; k.drawImage(tint(B, `rgb(${Math.round(r * 0.07 + 3)},${Math.round(g2 * 0.09 + 6)},${Math.round(b * 0.13 + 11)})`), 0, 0);            /* the floor, in the dark */
+  { const sh = mk(), x = sh.getContext('2d'); x.drawImage(B, 0, 0); x.globalCompositeOperation = 'destination-out'; x.drawImage(B, d * 2.2, d * 2.2); k.globalAlpha = 0.85; k.drawImage(tint(sh, 'rgb(0,1,3)'), 0, 0); } /* the upper left wall's shadow on the floor: the part of the body a copy moved down and right does not cover */
+  { const lip = mk(), x = lip.getContext('2d'); x.drawImage(B, 0, 0); x.globalCompositeOperation = 'destination-out'; x.drawImage(B, -d * 1.1, -d * 1.1); k.globalAlpha = 0.62; k.drawImage(tint(lip, `rgb(${Math.round(r * 0.5 + 96)},${Math.round(g2 * 0.5 + 94)},${Math.round(b * 0.5 + 88)})`), 0, 0); } /* the lower right wall, which the light catches: worn pale */
+  { const up = mk(), x = up.getContext('2d'); x.drawImage(B, -d * 0.8, -d * 0.8); x.globalCompositeOperation = 'destination-out'; x.drawImage(B, 0, 0); k.globalAlpha = 0.45; k.drawImage(tint(up, 'rgb(0,2,5)'), 0, 0); } /* the dark arris above the cut, upper left, outside */
+  { const det = mk(), x = det.getContext('2d'); x.drawImage(M, d * 0.6, d * 0.6); x.globalCompositeOperation = 'destination-in'; x.drawImage(B, 0, 0); k.globalAlpha = 0.3; k.drawImage(tint(det, `rgb(${Math.round(r * 0.4 + 60)},${Math.round(g2 * 0.4 + 60)},${Math.round(b * 0.4 + 60)})`), 0, 0); } /* the sign's own lines, fine cuts in the floor, their lower right edges just caught */
+  k.globalAlpha = 1;
+  /* a soft copy of the body, by drawing it small and back up twice (no canvas filter on iPhone Safari; a shadow thrown from a copy off the canvas is culled) */
+  const blurB = (rad, css) => { const f = Math.max(2, rad / 1.6), sw = Math.max(4, Math.round(w / f)), shh = Math.max(4, Math.round(h / f)), a1 = document.createElement('canvas'), a2 = document.createElement('canvas'); a1.width = a2.width = sw; a1.height = a2.height = shh;
+    a1.getContext('2d').drawImage(tint(B, css), 0, 0, sw, shh); const x2 = a2.getContext('2d'); x2.globalAlpha = 0.25; for (const [ox, oy] of [[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]]) x2.drawImage(a1, ox, oy);
+    const c = mk(), x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(a2, 0, 0, w, h); return c; };
+  const glow = mk(), q = glow.getContext('2d');
+  /* lit from within: light lies on the floor, strongest in the body's middle and lost toward its walls; the fine lines burn a little brighter; a faint spill over the edge */
+  { const core = blurB(sz * 0.09, `rgb(${r},${g2},${b})`), x = core.getContext('2d'); x.globalCompositeOperation = 'destination-in'; x.drawImage(B, 0, 0); q.globalAlpha = 0.7; q.drawImage(core, 0, 0); }
+  q.globalAlpha = 0.5; q.drawImage(tint(M, `rgb(${Math.round(r * 0.6 + 100)},${Math.round(g2 * 0.6 + 100)},${Math.round(b * 0.6 + 100)})`), 0, 0);
+  { const sp = blurB(sz * 0.22, `rgb(${r},${g2},${b})`), x = sp.getContext('2d'); x.globalCompositeOperation = 'destination-out'; x.drawImage(B, 0, 0); q.globalAlpha = 0.5; q.drawImage(sp, 0, 0); }
+  C = { cut, glow, w, h }; CUT.set(key, C); if (CUT.size > 60) CUT.delete(CUT.keys().next().value); return C;
+}
 // drawn on the HUD's canvas under everything else on it. cast: { t0, signs, tier } while heating; brk: the same after
 // the skill fired (its signs breaking); now: g.time
 export function drawCast(ctx, W, H, cast, brk, now) {
@@ -52,26 +97,22 @@ export function drawCast(ctx, W, H, cast, brk, now) {
   const dk = 0.34 * ease(Math.min(1, heat / 0.45)) * (1 - ease(out / 1.6));
   if (dk > 0.005) { ctx.fillStyle = `rgba(4,8,14,${dk.toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
   if (out >= 1) return;
-  const [r, g2, b] = TIER_COL[C.tier] || TIER_COL.rare, sz = Math.round(H * (SIZE[C.tier] || 0.1)), n = C.signs.length, ord = rowOrder(n);
-  const gap = Math.min(sz * 1.5, (W * 0.72) / Math.max(1, n - 1)), cy = H * 0.33 - sz * 0.25;
+  const col = TIER_COL[C.tier] || TIER_COL.rare, [r, g2, b] = col, sz = Math.round(H * (SIZE[C.tier] || 0.1)), n = C.signs.length, ord = rowOrder(n);
+  const gap = Math.min(sz * 1.5, (W * 0.72) / Math.max(1, n - 1)), cy = H * 0.5;                    /* (10.0.0, owner) in the middle of the screen */
   // the row's places, centred as a whole (never lopsided), the family's sign in the middle place (or next to it)
   const order = [...ord].sort((p, q) => p - q), place = (i) => W / 2 + (order.indexOf(ord[i]) - (n - 1) / 2) * gap;
-  ctx.save(); ctx.font = `400 ${sz}px Hiero`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.save();
   for (let i = 0; i < n; i++) {
     const x = place(i), ch = HG[C.signs[i]] || '';
     const lt = t - 0.1 - Math.abs(ord[i]) * 0.14;                               // the middle one first, then outward
     let a = ease(lt / 0.4); if (a <= 0) continue;
-    const beat = 0.82 + 0.18 * Math.sin(Math.max(0, lt) * 6.2 - 1.2);           // two slow pulses over the cast
-    let k = 0.94 + 0.06 * beat;
+    const beat = 0.62 + 0.38 * (0.5 + 0.5 * Math.sin(Math.max(0, lt) * 6.2 - 1.2));  // the light breathes twice over the cast; the cut stays
+    let k = 1;
     if (brk) { a *= 1 - ease(out); k *= 1 + 0.32 * ease(out); }
-    const top = C.tier === 'mythical' || C.tier === 'legendary', lw = Math.max(1.5, sz * 0.045);
+    const P = cutOf(ch, sz, col), top = C.tier === 'mythical' || C.tier === 'legendary';
     ctx.save(); ctx.translate(x, cy); ctx.scale(k, k);
-    // light cut into the dark: a wide soft halo of the tier's colour, a heavy stroke, then a brighter thin core
-    ctx.shadowColor = `rgba(${r},${g2},${b},${(0.7 * a * beat).toFixed(3)})`; ctx.shadowBlur = sz * (top ? 0.42 : 0.3);
-    ctx.strokeStyle = `rgba(${r},${g2},${b},${(0.55 * a * beat).toFixed(3)})`; ctx.lineWidth = lw * 1.9; ctx.strokeText(ch, 0, 0);
-    ctx.shadowBlur = sz * 0.08; ctx.strokeStyle = `rgba(${r},${g2},${b},${(0.95 * a * beat).toFixed(3)})`; ctx.lineWidth = lw; ctx.strokeText(ch, 0, 0);
-    ctx.fillStyle = `rgba(${r},${g2},${b},${(0.95 * a * beat).toFixed(3)})`; ctx.fillText(ch, 0, 0);
-    ctx.shadowBlur = 0; ctx.strokeStyle = `rgba(255,255,255,${(0.35 * a * beat * (top ? 1 : 0.6)).toFixed(3)})`; ctx.lineWidth = lw * 0.35; ctx.strokeText(ch, 0, 0);
+    ctx.globalAlpha = a; ctx.drawImage(P.cut, -P.w / 2, -P.h / 2);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, a * beat * ease(lt / 0.9) * (top ? 1 : 0.8)); ctx.drawImage(P.glow, -P.w / 2, -P.h / 2);
     ctx.restore();
     // breaking: thin slivers thrown out of the sign, fading
     if (brk && out < 1) { const m = 7 + (C.tier === 'mythical' ? 5 : 0); ctx.fillStyle = `rgba(${r},${g2},${b},${(0.8 * (1 - out)).toFixed(3)})`;

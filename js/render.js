@@ -113,7 +113,7 @@ export function dayCycle(t) {
 
 export function ambientAt(depth, dayLight) {
   if (depth < 0) return Math.sqrt(dayLight);
-  return Math.sqrt(dayLight * Math.exp(-depth / 70)); // (7.9.23, owner) the light falls twice as fast with depth as before: 100 m now looks as 200 m did, 200 m as 400 m
+  return Math.sqrt(dayLight * Math.exp(-depth / 92)); // (7.9.23, owner) the light falls twice as fast with depth as before; (10.0.0, owner: "150 m by day should be deep blue") a little slower again: 150 m is a deep blue by day, 300 m is night
 }
 
 // how many soft layers a lamp beam is built from (more = smoother edge)
@@ -2993,9 +2993,10 @@ export class Renderer {
         const FL = this.farLayer || (this.farLayer = document.createElement('canvas')), CW = ctx.canvas.width, CH = ctx.canvas.height; if (FL.width !== CW || FL.height !== CH) { FL.width = CW; FL.height = CH; }
         const fctx = FL.getContext('2d'), tr = ctx.getTransform(); fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, CW, CH); fctx.setTransform(tr); /* the same pixels and transform as the scene */
         { const ctx = fctx; /* the slices go down opaque on their own layer (overlapping, no seams), the layer once at the haze's strength */
-        for (let sx = -slice; sx < W + slice; sx += slice) { const fx = cam.x + (sx + slice / 2 - W / 2) / k, fd = g.world.floorAt(clamp(Math.min(fx, AREA2.edge), SEA_X0 + 60, WORLD_W)) - 45, sy = H / 2 + (fd - cam.y) * ppm * par;
+        const fdAt = (sxp) => { const fx = cam.x + (sxp - W / 2) / k; return H / 2 + (g.world.floorAt(clamp(Math.min(fx, AREA2.edge), SEA_X0 + 60, WORLD_W)) - 45 - cam.y) * ppm * par; }; /* (10.0.0, owner: a staircase in the water) each slice is sheared to the far floor's slope across it, its foot running on from its neighbour's: upright slices each stood at one height, so on a slope the pictures' solid feet made steps */
+        for (let sx = -slice; sx < W + slice; sx += slice) { const sy0 = fdAt(sx), sy1 = fdAt(sx + slice), sy = Math.max(sy0, sy1);
           if (sy - sh > H || sy < Sy(0)) continue; const u = ((((cam.x + (sx - W / 2) / k) / mPerPx) % tc.c.width) + tc.c.width) % tc.c.width, uw = slice / sc;
-          if (u + uw <= tc.c.width) ctx.drawImage(tc.c, u, 0, uw, tc.c.height, sx, sy - sh, slice + 1, sh); else { const a1 = tc.c.width - u; ctx.drawImage(tc.c, u, 0, a1, tc.c.height, sx, sy - sh, a1 * sc + 1, sh); ctx.drawImage(tc.c, 0, 0, uw - a1, tc.c.height, sx + a1 * sc, sy - sh, (uw - a1) * sc + 1, sh); } } }
+          if (u + uw <= tc.c.width) { ctx.save(); ctx.transform(1, (sy1 - sy0) / slice, 0, 1, sx, sy0); ctx.drawImage(tc.c, u, 0, uw + 2 / sc, tc.c.height, 0, -sh, slice + 2, sh); ctx.fillStyle = rgbStr(col); ctx.fillRect(0, -4, slice + 2, H); ctx.restore(); } /* two pixels over its neighbour (a sheared edge left a hairline), and the ground goes on down under its foot */ else { const a1 = tc.c.width - u; ctx.save(); ctx.transform(1, (sy1 - sy0) / slice, 0, 1, sx, sy0); ctx.drawImage(tc.c, u, 0, a1, tc.c.height, 0, -sh, a1 * sc + 1, sh); ctx.drawImage(tc.c, 0, 0, uw - a1, tc.c.height, a1 * sc, -sh, (uw - a1) * sc + 2, sh); ctx.fillStyle = rgbStr(col); ctx.fillRect(0, -4, slice + 2, H); ctx.restore(); } } }
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = (typeof window !== 'undefined' && window.__farDbg ? 1 : 0.42) * wgt; ctx.drawImage(FL, 0, 0); ctx.restore(); } }
   }
 
