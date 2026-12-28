@@ -9,77 +9,94 @@ Marks: [ ] to do, [~] in hand, [x] done, [!] done but falls short (say how at th
 
 ## 1. The record
 - [x] The owner's answers written down (docs/V10_ANSWERS.md)
-- [ ] CLAUDE.md: "what the game is", the red rule, words in the world, walls end by breaking or by dark, the voice
+- [x] CLAUDE.md: "what the game is", the red rule, words in the world, walls end by breaking or by dark, the voice
       rules, links only when asked, wakeling, the two sources; docs/ORIGINS_VOICE.md the new voice rules
-- [ ] docs/HISTORY.md 10.0.0
+- [x] docs/HISTORY.md 10.0.0
 
 ## 2. Clear fixes (the pass's bugs)
-- [ ] Chart heading: the desktop wording out
-- [ ] Banners wait while the sub page or the aquarium is open
-- [ ] The cabin computer's old shop website
-- [ ] Finn's shop: the portrait file's name; the shop's name once Finn is gone (the Station's store)
-- [ ] The scroll shelf's descriptions cut with "..."
-- [ ] The level number over the diver in the level-up
-- [ ] The depth figure's overlapping digits while it rolls
-- [ ] The ghost diver ahead of the sub (find out if real)
-- [ ] The grid in the water (find the cause)
-- [ ] Dave's Sell side pricing scrolls in cash
-- [ ] Kade pays $5,000,000; Margaret's way $100,000
-- [ ] The round halo at the lamp's head: find the cause, fix
+- [x] Chart heading: the desktop wording out
+- [x] Banners wait while the sub page or the aquarium is open
+- [x] The cabin computer's old shop website
+- [x] Finn's shop: the portrait file's name; the shop's name once Finn is gone (the Station's store)
+- [x] The scroll shelf's descriptions cut with "..."
+- [x] The level number over the diver in the level-up
+- [x] The depth figure's overlapping digits while it rolls
+- [!] The ghost diver ahead of the sub (find out if real)
+- [!] The grid in the water (find the cause)
+- [x] Dave's Sell side pricing scrolls in cash
+- [x] Kade pays $5,000,000; Margaret's way $100,000
+- [!] The round halo at the lamp's head: find the cause, fix
 
 ## 3. The script (js/story.js becomes the revised script)
-- [ ] story_v2 becomes the only script; the old one to docs/history; ?story2 gone
-- [ ] Speech in ordinary letters on the talk plate (names, labels, figures keep small capitals); talkfit re-measured
-- [ ] Voice pass, person by person: Margaret (his corrected lines the model), Dave and the Hunters, Finn, June, Kade,
+- [x] story_v2 becomes the only script; the old one to docs/history; ?story2 gone
+- [x] Speech in ordinary letters on the talk plate (names, labels, figures keep small capitals); talkfit re-measured
+- [x] Voice pass, person by person: Margaret (his corrected lines the model), Dave and the Hunters, Finn, June, Kade,
       Parker, Pryce and Ansel, Ellis, the Listener; explain before allude; "wakeling" rare; no British
-- [ ] The opening on the beach (lines)
-- [ ] "Nobody leaves", said in the first talk
-- [ ] June's door: retired, the family, Finn never told
-- [ ] Finn's death given its moment; the Second Sea named, never described
-- [ ] Kade wants out; "Victor" only from Parker; Parker's introduction
-- [ ] The blockade chain in six steps (lines)
-- [ ] The Hunters' reasons; the hatchetfish bait errand; the Academy's excuse; Ansel and Dave's scene
-- [ ] The Old One without words
-- [ ] The Listeners and the voice on the radio (new steps)
-- [ ] Branch errors (Ossie not followed; "$500?"; "I told you not to let him go alone")
-- [ ] tools/tests: talkfit, talkbranch green; the script's document written again (version 3)
+- [x] The opening on the beach (lines)
+- [x] "Nobody leaves", said in the first talk
+- [x] June's door: retired, the family, Finn never told
+- [x] Finn's death given its moment; the Second Sea named, never described
+- [x] Kade wants out; "Victor" only from Parker; Parker's introduction
+- [x] The blockade chain in six steps (lines)
+- [x] The Hunters' reasons; the hatchetfish bait errand; the Academy's excuse; Ansel and Dave's scene
+- [x] The Old One without words
+- [x] The Listeners and the voice on the radio (new steps)
+- [x] Branch errors (Ossie not followed; "$500?"; "I told you not to let him go alone")
+- [x] tools/tests: talkfit, talkbranch green; the script's document written again (version 3)
 
 ## 4. The story's new scenes (built)
-- [ ] The beach: waking, Margaret sitting by him in her suit, the wreckage, the bag lesson, then the tutorial
-- [ ] The blockade: seven boats, the ring of crew in real gear, the view's drag, the slip, the chase, thrown back
-- [ ] The Listener's tent with a crewman leaving
-- [ ] The Old One's eye and lure acting; the chart's mark
-- [ ] The temple: the thing kept out, the mark fading inside
-- [ ] Finn at the lip (his lamp going down, the radar empty)
-- [ ] Fish and growth round every structure
+- [!] The beach: waking, Margaret sitting by him in her suit, the wreckage, the bag lesson, then the tutorial
+- [!] The blockade: seven boats, the ring of crew in real gear, the view's drag, the slip, the chase, thrown back
+- [x] The Listener's tent with a crewman leaving
+- [x] The Old One's eye and lure acting; the chart's mark
+- [x] The temple: the thing kept out, the mark fading inside
+- [x] Finn at the lip (his lamp going down, the radar empty)
+- [!] Fish and growth round every structure
 
 ## 5. Walls and rock
-- [ ] The rock builder (tools/rock): fractured solids, lit, baked; one test piece judged before use
-- [ ] The standard: a wall ends by breaking or by dark; the temple's edges, niches and heaps redone with it
-- [ ] The lamp's light stops at rock
-- [ ] Skill effects and the bubble respect walls
-- [ ] The skill's hieroglyphs: carved, lit from within, centred
+- [x] The rock builder (tools/rock): fractured solids, lit, baked; one test piece judged before use
+- [!] The standard: a wall ends by breaking or by dark; the temple's edges, niches and heaps redone with it
+- [x] The lamp's light stops at rock
+- [!] Skill effects and the bubble respect walls
+- [x] The skill's hieroglyphs: carved, lit from within, centred
 
 ## 6. The water
-- [ ] The surface: muted, murky in places, rays going down into the dark (a test picture first)
-- [ ] 150 m by day a very deep blue
-- [ ] Living specks in the beam; far flashes; life gathering when he stays still
+- [x] The surface: muted, murky in places, rays going down into the dark (a test picture first)
+- [x] 150 m by day a very deep blue
+- [x] Living specks in the beam; far flashes; life gathering when he stays still
 
 ## 7. The places
-- [ ] The Station (modelled, baked)
-- [ ] Dave's Haul (a salvage-built hunters' camp)
-- [ ] The island: palm, sand
-- [ ] The Margaret (boat)
-- [ ] The cabin
-- [ ] The player's subs from the owner's sheet
+- [!] The Station (modelled, baked)
+- [!] Dave's Haul (a salvage-built hunters' camp)
+- [x] The island: palm, sand
+- [!] The Margaret (boat)
+- [!] The cabin
+- [!] The player's subs from the owner's sheet
 
 ## 8. The layout pass
-- [ ] One grid, fixed pop-up sizes, shared edges and margins
-- [ ] The daily gift; the profile; the pearl store's tabs; the shipyard page; the aquarium
-- [ ] The journal's tabs; the quest note's Claim; the chart redrawn
-- [ ] The locker: bigger things, the rarity wash in the slot
+- [!] One grid, fixed pop-up sizes, shared edges and margins
+- [!] The daily gift; the profile; the pearl store's tabs; the shipyard page; the aquarium
+- [x] The journal's tabs; the quest note's Claim; the chart redrawn
+- [x] The locker: bigger things, the rarity wash in the slot
 - [ ] Words carried by things in the world (bag count, shop names, name plates)
-- [ ] The creator tidied
+- [!] The creator tidied
+
+## Where the marked steps fall short ([!])
+- The ghost diver: not reproduced, nothing changed. The grid in the water: the far pictures' steps are fixed, but a
+  faint grid is still seen at about 36 m over the old reef. The round halo: cause not found.
+- The beach: no wreckage is drawn on the sand, and Margaret sits in the diver's own body pose, not a painted figure.
+- The blockade: the ring's crew share one pose; the chase was verified by its numbers and end states, less by eye.
+- Fish and growth round every structure: not built as placed life. Life now gathers round a diver who stays put
+  anywhere, and each baked place has its own growth; schools kept round the Station, the Haul and the wreck are to do.
+- Walls: the temple's tunnel, hall, niches and heaps are rebuilt; the temple front, the doorway below the Haul, the
+  cliffs and the boulders are not. Skill effects are cut by the floor, not by boulders.
+- Station, Haul, Margaret: modelled and baked, but each still reads a little as a clean render; the Haul's hardware
+  was modelled without photographs; the yard barge beside the Margaret is still the old flat painting.
+- The cabin: five things repainted (sounder, chart, cabinet, fuse panel, jacket); the rest of its furniture is as it
+  was. The player's subs: his pictures, without refit fittings, a turning propeller or a real front view.
+- Layout: sizes are standard for question cards, panels and boards only; "too dark and navy" panels and bare name
+  plates were not taken on; the creator had one row fixed; the sub page is still dense.
+- Not started: words carried by things in the world (bag count, shop names, name plates).
 
 ## Decisions made for the owner along the way
 - The beach lesson is the net alone: his tank and fins "washed up with him" (one item to put on teaches the bag; three
@@ -128,6 +145,12 @@ Not fixed unless marked; for the owner to rule on.
 - The Margaret reads as a clean render: little wear below the waterline, a small SELL sign.
 - A test shot of the surface by day showed a bright turquoise sea (given to the water work).
 - The ring's ten crew tread water in the same pose.
+- The round halo at the lamp's head (pass picture 11_zoom_40m_900m) could not be made to appear again in about ten
+  set-ups; its cause is not found. The lens's own round spill was reshaped along the beam, which may or may not be it.
+- A hard vertical seam in lamp-lit water near x 3,560-4,410 at 1,300-1,400 m; lamp-lit rock at point blank there is
+  a flat pale slab with ruled joints; a ruled dark line marks the canyon's cliff edge; the anchor chain at 60 m is a
+  plain dark line; a faint grid in the water at about 36 m over the old reef.
+- Staying still in the deep with the lamp lit (to let life gather) also lets the thing notice him: fair, but said.
 - The sub page's depth ruler has a yellow "300 m" tag; its refit row is cut by the room's foot; the buying lesson's
   banner and glove draw over the sub page when he has the cash.
 - The Pets tab is a wall of identical "Unknown" cards, its second row cut by the panel.

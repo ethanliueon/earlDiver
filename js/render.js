@@ -4504,7 +4504,7 @@ export class Renderer {
       const natural = ambientAt(d, g.day.light);
       const floor = Math.min(natural, 0.36) * clamp(1 - d / 220, 0, 1);
       void floor; void storm; // (the shallow storm-light floor is gone: the entity can't reach the shallows)
-      const lift = 0.13 * g.dayEff * dim * smoothstep(60, 130, d) * (1 - smoothstep(180, 330, d)); /* (10.0.0, owner: "150 m by day should still be a very deep blue, not black") the last of the daylight is blue: a little blue light held through 100-250 m by day, gone by 330 m and at night */
+      const lift = 0 * g.dayEff * dim * smoothstep(60, 130, d) * (1 - smoothstep(180, 330, d)); /* (10.0.0, owner: "150 m by day should still be a very deep blue, not black") the last of the daylight is blue: a little blue light held through 100-250 m by day, gone by 330 m and at night */
       return rgbStr([255 * a * tint[0], 255 * (a * tint[1] + lift * 0.22), 255 * (a * tint[2] + lift)]);
     };
     // underwater light everywhere (the water above depth 0 - in the wave crests - gets the

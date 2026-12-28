@@ -346,6 +346,18 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   it stop at rock (41 rays walked through the ground and the boulders, 0.8 m into the stone so a face is lit, nothing
   behind it); every skill's effect is cut along the real ground; the pressure bubble's rim stops at rock, flattening
   along a wall and pinching in a corner. Not in the temple's rooms, which are cut inside the rock.
+- **The surface is muted and falls into the dark** (10.0.0, owner: "muted, never tropical, murky in places,
+  mysterious"; render.js WATER_ALBEDO, drawRays, raySprite, drawMurk, murkTile): grey-teal water, soft uneven shafts
+  from prepared sprites that start under the waterline and die downward (never ruled wedges, no bright head), a murk
+  picture made once and slid past, and over deep water the foot of the screen going blue-black; over shallow floor it
+  stays bright. A tile laid in pieces meets on whole pixels and fades at its edges (a cut cloud was a ruled line).
+- **The beam catches living specks** (10.0.0; render.js motes): rare, each on its own clock, hanging then darting with
+  a flash; a third glow blue. Pinpricks and a hair of a streak, never a blob. **Far flashes read and cannot be
+  reached** (farLights): they hold against the lit lamp's eye setting, come on fast and die slowly, one in ten a small
+  shoal; never within 5 m of him on screen or in his beam. **Life gathers round a diver who stays put** (fauna.js
+  gatherStep; `g.fauna.noGather` set in render.js farLights): from 45-70 s a few ordinary animals of that water swim in
+  (at most 8) and up to 6 glowing ones draw nearer below 200 m; it lets go when he moves; never in story scenes,
+  talks, the tutorial, aboard or under dread. The lens's spill lies along the beam, not a round patch.
 - **150 m by day is a deep blue** (10.0.0, owner; render.js ambientAt: the daylight's fall is exp(-depth / 92), it was
   70 and black by 150 m). The far seabed's baked distance pictures are laid in slices sheared to the far floor's slope
   (they stepped, "a grid in the water").

@@ -2814,3 +2814,17 @@ ticked; shortfalls and decisions for him listed there). What changed, and the ru
 - **Tests.** beach.cjs, blockade.cjs, storywalk.cjs; talkfit, pass and phone take PORT. A test tapping the creator's
   Skip while it slid in missed it and never started the game: that was the cause of a null-profile crash seen only
   in tests.
+- **The water's look and life.** The surface was a bright tropical turquoise with ruled wedge rays; it is grey-teal
+  with soft shafts, murk and a dark foot over deep water. Living specks in the beam, far flashes that hold against the
+  lamp's eye setting (they had been cut to a tenth and "could not be seen"), and life gathering round a still diver.
+- **The island and the cabin.** The palm was a striped curve with comb fronds and disc nuts, the sand a flat tan fill
+  that glared at night; both are baked from photographs' study (tools/bake_isle.py). The cabin's desk screen read
+  "BAYSIDE MARINE SUPPLY", a shop website from before shops were places: it is the boat's echo sounder.
+- **The player's subs** were painted in code in yellow, white and orange-red; they are the owner's sheet's pictures.
+- **The layout pass.** The daily gift's Claim was at the panel's corner with dead space; the profile a small card;
+  the chart a cream box with a border on the book's page; the book's three tabs one capsule repeated; the pearl store
+  had six tabs (Coins is now on the Pearls page); helmets wrapped to a row that could not be reached.
+- **Small fixes of the pass**: a lesson's line over the sub page and aquarium, the level-up over the diver, the depth
+  figure's overlapping digits, scrolls priced in cash at Dave's.
+- Left undone and listed for the owner in docs/PLAN_V10.md: placed life round structures, words carried by things in
+  the world, the rest of the rock, one size for every small card, and the halo's cause.
