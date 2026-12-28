@@ -59,14 +59,13 @@ roof = np.full(U.shape, -HT)
 for dc in DOMES:
     d = np.abs(U - dc) / (DW / 2); roof = np.minimum(roof, np.where(d < 1, -HT - DH * np.sqrt(np.clip(1 - d ** 2, 0, 1)) ** 0.8, -HT))
 inside = (U > 0) & (U < LEN) & (V < 0) & (V > roof)
-# (9.17.3, owner: "blocky") the hall's outline worn and broken as the tunnel's: corners rounded, the roof and the ends
-# wandering, bites gone from the roof; the floor line stays (the silt covers it)
-sd = (ndimage.distance_transform_edt(inside) - ndimage.distance_transform_edt(~inside)) / PPM
-sd = ndimage.gaussian_filter(sd, 0.18 * PPM); up = np.clip(-V / HT, 0, 1)
-wob = 0.14 * (ER.noise(U.shape, PPM, 1.0, 95, 3) - 0.5) * 2 + 0.05 * (ER.noise(U.shape, PPM, 0.2, 96, 2) - 0.5) * 2
-bites = np.clip((ER.noise(U.shape, PPM, 0.8, 97, 3) - 0.64) * 3.5, 0, 1) * up ** 3 * 0.4
-inside = ((sd + wob * (0.4 + up) + bites) > 0) & (V < 0)
-dist_out = ndimage.distance_transform_edt(~inside) / PPM
+# (10.0.0, owner: the rock's edges "like you got a finger and just smudge it on a white window") the rock round the hall
+# is built as solids by tools/rock, as the tunnel's is: jointed blocks hewn along the hall's true outline in flat chisel
+# faces with their own shade, the domes cut the same way. How it ends: the light stops (solid to the picture's edge,
+# darkening to the game's fill); never soft, never see-through. The floor line stays (the silt covers it).
+import rock
+RK = rock.passage(inside, 0.0, 0.0, PPM, 'basalt', 41, depth=0.6, reach=7.5, silt=0.15, facet=(0.3, 1.0))
+dist_out = np.clip(RK['sd'], 0, None)
 rockH, rockC = ER.rock_beds(U, V, PPM, rng, U0, U1, V0, V1)
 bh, btone = ER.blocks(U, V, PPM, rng)
 car = ER.Carver(U.shape); colx = lambda u: (u - U0) * PPM; rowy = lambda v: (v - V0) * PPM
@@ -86,19 +85,18 @@ wear = ER.noise(U.shape, PPM, 0.35, 10, 3); fine = ER.noise(U.shape, PPM, 0.06, 
 spall = np.clip((ER.noise(U.shape, PPM, 2.5, 8, 4) + 0.2 * np.clip(1 - (-V) / 1.6, 0, 1) - 0.72) * 9, 0, 1)
 wallH = 0.004 * fine + 0.01 * wear + bh + reliefH - 0.02 * lines + 0.015 * feather
 wallH = wallH * (1 - spall) + spall * (-0.03 + 0.04 * ER.noise(U.shape, PPM, 0.3, 12, 3))
-H = np.where(inside, wallH, rockH - 0.15)
+H = wallH
 dif, n = ER.shade(H, PPM, 1.1); occ = ER.ao(H, PPM, 5.0, 0.3)
 stone = ER.STONE * (0.9 + 0.14 * ER.noise(U.shape, PPM, 3.0, 13, 3))[..., None] * btone[..., None] * (0.95 + 0.07 * wear)[..., None]
-col = np.where(inside[..., None], stone * (1 - 0.12 * spall[..., None]), rockC)
+col = stone * (1 - 0.12 * spall[..., None])                                                # (10.0.0) the wall runs on behind the rock's broken edge (a band of another colour there drew the true outline as a ruled line)
 col = np.where(inside[..., None], ER.paint_over(col, fig, pidx, wear), col)
 col = col * (1 - 0.15 * (np.dstack([lines] * 3) > 0.3))
 damp = np.clip(1 - (-V) / 1.4, 0, 1) * inside; col = col * (1 - 0.22 * damp[..., None])
 col = col * (0.42 + 0.7 * dif)[..., None] * occ[..., None]
 silt = (inside & (-V < 0.3 + 0.15 * ER.noise(U.shape, PPM, 0.8, 17, 2))).astype(float)
 col = col * (1 - 0.6 * silt[..., None]) + np.array([128, 124, 114]) * 0.6 * silt[..., None]
-for dc in DOMES:   # each dome lit from within by its fire: pale stone, a smudge of soot, a carved rim, the ledge and bowl
+for dc in DOMES:   # each dome lit from within by its fire: pale stone, a smudge of soot, the ledge and bowl; (10.0.0) its mouth is the rock's own hewn edge (tools/rock), no drawn rim
     top = -HT - DH; soot = np.exp(-(((U - dc) / 0.6) ** 2) - (((V - (top + 0.3)) / 0.45) ** 2)) * inside; col = col * (1 - 0.35 * soot[..., None])
-    rim = (~inside) & (np.abs(U - dc) < DW / 2 + 0.15) & (dist_out < 0.18) & (V < -HT + 0.1); col = np.where(rim[..., None], col * 0.6 + np.array([150, 148, 142]) * 0.4, col)
     led = (np.abs(U - dc) < 0.8) & (V > -HT - 0.66) & (V < -HT - 0.5); col = np.where(led[..., None], np.array([118, 116, 110.0]), col)
     bowl = (np.abs(U - dc) < 0.36 - 0.5 * np.clip(V - (-HT - 0.84), 0, 0.2)) & (V > -HT - 0.84) & (V < -HT - 0.66); col = np.where(bowl[..., None], np.array([70, 66, 60.0]), col)
 for (dcx, dhw, dht) in ((2.2, 1.7, 8.0), (LEN - 1.6, 1.1, 4.0)):   # the doorways, each in its dressed frame with a lit reveal
@@ -108,9 +106,12 @@ for (dcx, dhw, dht) in ((2.2, 1.7, 8.0), (LEN - 1.6, 1.1, 4.0)):   # the doorway
     op = (np.abs(U - dcx) < dhw) & (V > -dht) & (V < 0); rv = op & (U > dcx + dhw - 0.3)
     inner = np.dstack([10 + 0 * U, 12 + 0 * U, 15 + 0 * U]) + (14 * np.clip(1 - (U - (dcx - dhw)) / (2 * dhw), 0, 1) * np.clip((V + dht) / dht, 0, 1))[..., None]
     col = np.where(op[..., None], np.where(rv[..., None], np.array([44, 44, 44]) * (0.6 + 0.4 * np.clip((V + dht) / dht, 0, 1))[..., None], inner), col)
+col = col * (0.5 + 0.5 * RK['shade'])[..., None]                                          # (10.0.0) the rock's shade on the wall behind it, then the rock
+ra = RK['a'][..., None]; col = RK['rgb'] * ra + col * (1 - ra)
 col = ER.water(col, 0.14)
-alpha = np.where(inside, 1.0, np.clip(1 - (dist_out - 3.5 - 2.5 * ER.noise(U.shape, PPM, 2.0, 98, 3)) / 3.0, 0, 1))
-Image.fromarray(np.dstack([np.clip(col, 0, 255), np.clip(alpha, 0, 1) * 255]).astype(np.uint8), 'RGBA').save('assets/temple/hall.webp', quality=86, method=6)
+far = np.clip((RK['sd'] - 1.5) / 5.0, 0, 1); far = far * far * (3 - 2 * far)                  # the light stops: to the fill js/tunnel.js lays under the picture
+col = col * (1 - far[..., None]) + np.array([9, 11, 14.0]) * far[..., None]
+Image.fromarray(np.dstack([np.clip(col, 0, 255), np.full(U.shape, 255.0)]).astype(np.uint8), 'RGBA').save('assets/temple/hall.webp', quality=88, method=6)
 json.dump({'ppm': PPM, 'u0': U0, 'v0': V0}, open('assets/temple/hall.json', 'w'))
 print('hall', NX, NY)
 
