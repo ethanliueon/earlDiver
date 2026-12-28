@@ -624,6 +624,42 @@ export class Fauna {
       if (q < 1) { const o = (1 - q) * Math.min(1, dt * 4); c.x += nx * o * rx; c.y += ny * o * ry; }
       else if (h.far) { const d = Math.hypot(dx, dy); if (d < h.far) { const k = 1 - d / h.far; ax += Math.sign(dx || 1) * 2.2 * k; ay += 0.9 * k; } } }
     return [ax, ay]; }
+  // (10.0.0, owner: "common fish and living light gather when he stays in one place about a minute") The open water is
+  // empty by design; staying put is answered. He counts as staying while he keeps within 4 m of where the count began
+  // (a swell, a turn or a slow drift does not break it; swimming off starts it again there). After 45 s the gathering eases in, whole
+  // by 70 s (gatherK 0..1). While it holds, every 5-9 s one arrival:
+  //  - an ordinary animal of that water (common or uncommon, 0.9 m or less, never a hunter, a stinger or a home-keeper),
+  //    alone or two or three of a schooling kind, swims in from beyond the screen's edge: at most 5 arrivals and 8 animals;
+  //  - below 200 m, the nearest of the loose glowing animals already about within 45 m (the glimmer crowd: real,
+  //    catchable, each with its own living light) turns his way: at most 6. So the points of light in the dark draw in.
+  // They are steered in update (c.gather). When he moves off the pull lets go and the marks are cleared: nothing vanishes,
+  // each swims on as any other. Never while the thing presses (dread), and never in the story's scenes, a talk (the sea is
+  // held then anyway), the tutorial, aboard or ashore: render.js farLights sets noGather each frame, and nothing gathers
+  // until it has said so.
+  gatherStep(dt, cam, earl, dread, night) {
+    const rng = this.rng, W = this.W, G = this.gath || (this.gath = { x: earl.x, y: earl.y, still: 0, k: 0, next: 0, made: 0 });
+    const ok = this.noGather === false && dt > 0 && dread < 0.25 && earl.y > 3 && Math.abs(earl.x - cam.x) < cam.w && Math.abs(earl.y - cam.y) < cam.h;
+    if (!ok || dist(earl.x, earl.y, G.x, G.y) > 4) { G.x = earl.x; G.y = earl.y; G.still = 0; } else { G.still += dt; const dx = earl.x - G.x, dy = earl.y - G.y, d = Math.hypot(dx, dy), st = Math.min(d, 0.15 * dt); if (d > 0.01) { G.x += dx / d * st; G.y += dy / d * st; } } /* (the place itself follows him at a creep, 0.15 m/s, so sinking a little or riding the swell for minutes never breaks it; swimming does within seconds) */
+    const want = smoothstep(45, 70, G.still);
+    G.k += (want - G.k) * Math.min(1, dt * (want > G.k ? 0.5 : 0.8)); this.gatherK = G.k;
+    if (G.still < 45) { if (G.k < 0.02 && G.made) { for (const c of this.list) if (c.gather) c.gather = 0; G.made = 0; } return; }
+    G.next -= dt; if (G.next > 0) return; G.next = rng.range(5, 9);
+    let have = 0, lights = 0; for (const c of this.list) if (c.gather && !c.dead) { if (c.glimmer) lights++; else have++; }
+    const mark = (c) => { c.gather = 1; c.gA = rng() * 6.283; c.gU = rng(); G.made = G.made || 1; };
+    if (earl.y > 200 && lights < 6) { let best = null, bd = 45; for (const c of this.list) if (c.glimmer && !c.gather && !c.dead && !c.predator && !c.prey && c.len <= 0.9) { const d = dist(c.x, c.y, earl.x, earl.y); if (d < bd && d > 9) { bd = d; best = c; } } if (best) mark(best); }
+    if (have >= 8 || G.made > 5) return;
+    const side = rng() < 0.5 ? -1 : 1, x = clamp(cam.x + side * (cam.w / 2 + rng.range(2, 6)), SEA_X0 + 3, 4960), fl = W.floorAt(x); if (fl < 3.5) return;
+    const y = clamp(earl.y + rng.range(-0.35, 0.35) * cam.h, 1.5, fl - 1.5);
+    let tot = 0; const pool = [];
+    for (const s of SWIMMERS) { if (HOME[s.id] || PREDATORS.has(s.id) || DEEP_HUNTERS.has(s.v.s) || s.len > 0.9 || /jelly|manowar|siphon|squid|shark|comb/.test(s.v.s) || (OFFSHORE.has(s.id) && fl < 90)) continue;
+      const r0 = rarityOf(s); if (!r0 || !(r0.i <= 1) || !inRec(s, y) || !habitatOk(s, x, y, W) || !climateOk(s.id, x)) continue;
+      const w = weightOf(s) * this.depthPref(s, x, y, night); if (w > 0.05) { pool.push(s, w); tot += w; } }
+    if (!pool.length) return;
+    let r = rng() * tot, sp = pool[0]; for (let i = 0; i < pool.length; i += 2) { r -= pool[i + 1]; if (r <= 0) { sp = pool[i]; break; } }
+    const n = clamp(Math.round((sp.v.sch || 1) * rng.range(0.2, 0.45)), 1, y > 1000 ? 2 : 3), gid = this.groupId++, k = Math.max(1, sp.len * 0.7);
+    for (let i = 0; i < n && have + i < 8; i++) { const ox = rng.range(-1, 1) * (0.6 + n * 0.2) * k, oy = rng.range(-1, 1) * (0.4 + n * 0.1) * k, f = this.makeFish(sp, x + ox, clamp(y + oy, 0.8, W.floorAt(x + ox) - 0.5), -side, gid, i === 0); mark(f); this.list.push(f); }
+    G.made++;
+  }
   update(dt, cam, earl, entity, dread, time, night = false) {
     const W = this.W, rng = this.rng;
     this.night = night;
@@ -642,6 +678,7 @@ export class Fauna {
     // (lanternfish, hatchetfish, firefly squid, dragonfish, viperfish...), each one real and catchable
     this.glimT = (this.glimT || 0) - dt;
     if (this.glimT <= 0) { this.glimT = this.list.length < 120 ? 0.12 : 0.4; this.spawnGlimmer(cam, night); } // (3.0.22: quicker while the water is empty)
+    this.gatherStep(dt, cam, earl, dread, night); // (10.0.0, owner) life gathers round a diver who stays put
     if (this.baitT <= 0) {
       this.baitT = 0.6;
       if (this.schools.size < this.baitTarget(cam.y, dread)) this.trySpawnBait(cam, night);
@@ -883,6 +920,13 @@ export class Fauna {
           const R = c.rk || (c.rk = (rarityOf(c.sp) || {}).id || 'common'), mx = earl.x, my = earl.y /* (in the sub he is where she is) */, dm = dist(c.x, c.y, mx, my);
           if ((R === 'exotic' || R === 'legendary') && dm < 50 && dm > (earl.inSub ? 6 : 1.6)) { ax += (mx - c.x) / dm * 1.6; ay += (my - c.y) / dm * 1.2; }
         }
+        // (10.0.0, owner) one of the gathered (gatherStep): drawn gently toward its own place on a loose ring round where he
+        // waits, a place that itself creeps slowly round, so they mill about him; the ring lies outside the distance at which
+        // it would take fright (wider with his lamp lit, wider still round the sub). The pull is as strong as the gathering
+        // (gatherK), so when he swims off it lets go over a second or two and each goes its own way
+        if (c.gather && this.gatherK > 0.01 && !(c.fleeT > 0) && !c.photoFlee) { const G = this.gath, R = (earl.inSub ? 7.5 : earl.lampOn ? 6.2 : 3.2) + c.len * 0.6 + c.gU * 3.2, a = c.gA + time * 0.045 * (c.gU > 0.5 ? 1 : -1);
+          const tx = G.x + Math.cos(a) * R, ty = Math.min(Math.max(1.2, G.y + Math.sin(a) * R * 0.82), W.floorAt(tx) - 0.8), dx = tx - c.x, dy = ty - c.y, dm = Math.hypot(dx, dy) + 0.01, pull = Math.min(1, dm / 3) * this.gatherK;
+          ax += dx / dm * 1.4 * pull; ay += dy / dm * 1.0 * pull; }
       }
       if (c.startle > 0) c.startle -= dt;
       // (5.7.3) back to version 4: no tiring in a chase. Kept only the daze after a net's miss (the tutorial's second
