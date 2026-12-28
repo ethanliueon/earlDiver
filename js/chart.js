@@ -54,6 +54,9 @@ export class Chart {
     const g = this.h.getGame(); this.floor = [];
     for (let m = SEA_X0; m <= SEA_X1; m += 5) this.floor.push(Math.max(0, Math.min(DEPTH, g.world.floorAt(m)))); /* (7.8.0) the first sea, west wall to the island */
     this.list();
+    // (10.0.0) the plate takes the shape of its place on the page, so all of it shows with the markers' line under it (it was
+    // one fixed shape, taller than the page: its foot and the list ran off the book)
+    { const w = this.cv.parentElement, cw = w.clientWidth, ch = w.clientHeight; if (cw > 80 && ch > 80) { const hh = Math.max(340, Math.min(640, Math.round(this.cv.width * ch / cw))); if (Math.abs(hh - this.cv.height) > 2) this.cv.height = hh; } }
     const loop = () => { if (this.el.hidden) return; this.draw(); this.raf = requestAnimationFrame(loop); }; loop();
   }
   // metres to the canvas and back: the whole width of the sea, the depth to 5,200 m
@@ -134,7 +137,7 @@ export class Chart {
     const x = this.cv.getContext('2d'), { W, H, X, Y, top } = this.geo, t = performance.now() / 1000;
     // (9.2.0) the chart is engraved on the book's own paper (chart.js plate, made once): the water hatched in blue-black
     // ink, closer with depth; the seabed cut in sepia, its relief in lines along the top; the zones named in ink
-    x.drawImage(this.plate(), 0, 0);
+    x.clearRect(0, 0, W, H); x.drawImage(this.plate(), 0, 0);
     // the deepest he has been: a dashed rust line
     const deep = Math.max(P.deepest || 0, g.earl.maxDepth || 0);
     x.font = '600 13px "Alegreya SC", "Arial Narrow", sans-serif'; x.textBaseline = 'alphabetic';
@@ -184,6 +187,25 @@ export class Chart {
     const at = this.el.querySelector('.ch-at');
     if (!at.classList.contains('warn')) at.textContent = this.hover ? (this.hover.rock ? 'rock' : `${Math.round(this.hover.y).toLocaleString()} m deep`) : `You: ${Math.round(Math.max(0, e.y)).toLocaleString()} m deep`;
     if (this.hover && !this.hover.rock) { x.strokeStyle = 'rgba(40,32,22,0.3)'; x.beginPath(); x.moveTo(X(this.hover.x), top); x.lineTo(X(this.hover.x), H); x.moveTo(0, Y(this.hover.y)); x.lineTo(W, Y(this.hover.y)); x.stroke(); }
+    // (10.0.0, owner: the chart was "an odd yellow box with a border") no frame is drawn round it and it has no edge:
+    // the engraving thins out into the page it is printed on, as a vignette plate does (edge(), a worn outline, made once)
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(this.edge(), 0, 0); x.globalCompositeOperation = 'source-over';
+  }
+  // the vignette's shape: the whole plate less a margin that wanders a little (a seeded hand, the same every time),
+  // laid down in steps so the ink fades over about 26 px instead of stopping at a line
+  edge() {
+    const W = this.cv.width, H = this.cv.height, key = W + 'x' + H; if (this._edge && this._edgeKey === key) return this._edge;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    let sd = 11; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647), ph = [rnd() * 6, rnd() * 6, rnd() * 6, rnd() * 6];
+    const wob = (u, k) => Math.sin(u * 0.021 + ph[k]) * 3.2 + Math.sin(u * 0.057 + ph[(k + 1) % 4] * 2) * 1.8 + Math.sin(u * 0.13 + ph[(k + 2) % 4]) * 0.9;
+    const STEPS = 13; x.fillStyle = '#000';
+    for (let i = 0; i < STEPS; i++) { const m = 3 + i * 2; x.globalAlpha = 1 / (STEPS - i); x.beginPath();
+      for (let u = m; u <= W - m; u += 6) x[u === m ? 'moveTo' : 'lineTo'](u, m + wob(u, 0));
+      for (let v = m; v <= H - m; v += 6) x.lineTo(W - m + wob(v, 1), v);
+      for (let u = W - m; u >= m; u -= 6) x.lineTo(u, H - m + wob(u, 2));
+      for (let v = H - m; v >= m; v -= 6) x.lineTo(m + wob(v, 3), v);
+      x.closePath(); x.fill(); }
+    this._edge = c; this._edgeKey = key; return c;
   }
   // (9.2.0) the engraved plate, made once per opening (the sea's floor does not change): paper the book's own colour,
   // the water as close hatching in blue-black ink (wider apart in the light, packed in the deep, each line wavering a
@@ -195,8 +217,9 @@ export class Chart {
     if (this._plate && this._plateKey === key) return this._plate;
     const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
     let sd = 7; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-    x.fillStyle = PAPER; x.fillRect(0, 0, W, H);
-    for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${rnd() < 0.5 ? '120,96,60' : '255,250,236'},${(0.04 + rnd() * 0.07).toFixed(3)})`; x.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 2, 1 + rnd() * 1.5); } // the paper's tooth
+    // (10.0.0, owner: "an odd yellow box") the plate has no paper of its own: it is ink and tint on the book's page, which
+    // shows through it, spine and all (it had laid a sheet of its own colour over both pages)
+    for (let i = 0; i < 1300; i++) { x.fillStyle = `rgba(120,96,60,${(0.04 + rnd() * 0.07).toFixed(3)})`; x.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 2, 1 + rnd() * 1.5); } // the paper's tooth
     // the water: horizontal lines, apart by 6 px at the surface and 2.2 px in the abyss, darker going down
     const y0 = Y(0); let yy = y0 + 2;
     x.lineWidth = 0.8;
@@ -206,7 +229,7 @@ export class Chart {
       for (let px = 0; px <= W; px += 8) { const py = yy + Math.sin(px * 0.021 + ph) * am; if (px) x.lineTo(px, py); else x.moveTo(px, py); } x.stroke(); yy += gap; }
     // the seabed: the paper again under it, then hatched
     const bed = () => { x.beginPath(); x.moveTo(0, H); for (let i = 0; i < this.floor.length; i++) x.lineTo(X(SEA_X0 + i * 5), Y(this.floor[i])); x.lineTo(W, H); x.closePath(); };
-    bed(); x.fillStyle = PAPER; x.fill();
+    x.globalCompositeOperation = 'destination-out'; bed(); x.fillStyle = '#000'; x.fill(); x.globalCompositeOperation = 'source-over'; /* the water's lines cut away where the rock is: the page again */
     x.save(); bed(); x.clip();
     x.fillStyle = 'rgba(150,116,72,0.26)'; x.fillRect(0, 0, W, H); // the hand-tint on the rock, umber
     x.strokeStyle = 'rgba(52,38,24,0.5)'; x.lineWidth = 0.75;

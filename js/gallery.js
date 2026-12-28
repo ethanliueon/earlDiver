@@ -63,7 +63,7 @@ export class Gallery {
     const W = window.innerWidth, H = window.innerHeight;
     // (4.0.0) two tanks side by side: the open display tank, and the pressurised one for the deep (the right-hand
     // column holds the catch, to put in)
-    const y = H * 0.14, h = H * 0.68;
+    const y = H * 0.15, h = H * 0.7; // (10.0.0, owner: "empty space below") the tanks are taller: their stands are short and the plates sit just over the deck
     return { W, H, rows: [
       { wing: { id: 'open', name: 'Open display' }, x: W * 0.04, y, w: W * 0.345, h },
       { wing: { id: 'press', name: 'Pressure display' }, x: W * 0.415, y, w: W * 0.345, h }, // (4.0.1) the same size as the open tank
@@ -288,7 +288,7 @@ export class Gallery {
         ctx.restore();
         if (k === this.open) { const el = this.over.querySelector('.gl-tag'); if (el) { el.style.left = `${clamp(a.sx + L * 0.35, 150, G.W - 150)}px`; el.style.top = `${a.sy + 30 > G.H - 220 ? a.sy - 230 : a.sy - L * 0.25 + 30}px`; } } // (4.5.0) the tag follows its fish
         if (d.famous && !dead) { ctx.fillStyle = '#f0d070'; ctx.font = '10px serif'; ctx.textAlign = 'center'; ctx.fillText('★', a.sx, a.sy - L * 0.32 - 4); }
-        if (d.name) { ctx.fillStyle = 'rgba(230,236,230,0.75)'; ctx.font = '12px "Alegreya SC", "Arial Narrow", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(d.name, a.sx, a.sy + L * 0.32 + 12); }
+        if (d.name) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 1; ctx.fillStyle = 'rgba(238,232,214,0.95)'; ctx.font = '600 14px "Alegreya SC", "Arial Narrow", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(d.name, a.sx, a.sy + L * 0.32 + 14); ctx.restore(); } /* (10.0.0, owner: "words over the tank unreadable") a name is bone with a dark edge under it, readable on the lit water (it was 12 px at three quarters strength) */
       });
       if (!press) { ctx.save(); ctx.translate(r.x, r.y); tankRays(ctx, r.w, r.h, 0.5); ctx.restore(); } /* (7.17.1) the shafts fall across the animals too */
       if (!press && light.tint) { ctx.fillStyle = light.tint; ctx.fillRect(r.x, r.y, r.w, r.h); }
@@ -296,9 +296,10 @@ export class Gallery {
       ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(r.x, r.y, r.w, 5);
       ctx.restore();
       if (press) this.pressFrame(ctx, r, shown.length); else this.glassFrame(ctx, r);
-      if (!shown.length) { ctx.fillStyle = 'rgba(220,226,222,0.35)'; ctx.font = '15px "Alegreya SC", "Arial Narrow", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(press ? 'Empty: for animals that live below 500 m' : 'Empty', r.x + r.w / 2, r.y + r.h * 0.45); }
+      // (10.0.0, owner: "words over the tank unreadable") nothing is written over the water: an empty tank is plainly
+      // empty, and what the pressure tank is for is on its plate below, with its name
       // the plate under each tank
-      paintedText(ctx, press ? 'PRESSURE DISPLAY' : 'OPEN DISPLAY', r.x + r.w / 2, base + 40, 15, { col: 'rgba(214,220,212,1)', alpha: 0.75, align: 'center' });
+      paintedText(ctx, press ? 'PRESSURE DISPLAY, BELOW 500 M' : 'OPEN DISPLAY', r.x + r.w / 2, base + 40, 15, { col: 'rgba(214,220,212,1)', alpha: 0.82, align: 'center' });
     }
     // hearts, when petted
     this.hearts = this.hearts.filter((h) => (h.t += dt) < 1.4);

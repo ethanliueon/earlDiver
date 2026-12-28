@@ -71,7 +71,7 @@ export function testHtml(P, items) {
     <div class="tt-row"><b>Reset</b><button data-test="reset|lessons">Lessons</button><button data-test="reset|tutorial">Tutorial</button><button data-test="reset|board">First board</button></div></div></div>`;
 }
 // (7.3.9, owner) the shop's tabs: chests (for cash), pets (for pearls), and Test (behind ?dev)
-export const shopTabs = (on, test, P) => (P ? `<div class="pet-have"><img class="st-pearl" src="assets/ui/icons/pearl.png" alt=""><b>${Math.floor(P.pearls || 0).toLocaleString('en-US')}</b></div>` : '') + `<div class="st-tabs">${[['shop', 'Chests'], ['scrolls', 'Scrolls'], ['pets', 'Pets'], ['helmets', 'Helmets'], ['coins', 'Coins'], ['pearls', 'Pearls'], ...(test ? [['test', 'Test']] : [])] /* (7.6.2, owner) the pearl pages */.map(([k, n]) => `<button${k === on ? ' class="on"' : ''} data-tab="${k}">${k === 'test' ? '' : `<i class="st-ti" style="background-image:var(--ti-${k})"></i>`}<span>${n}</span></button>`).join('')}</div>`; // (7.6.74, owner) folder tabs of the panel's steel, each with its painted picture (ui.js tabIcons)
+export const shopTabs = (on, test, P) => (P ? `<div class="pet-have"><img class="st-pearl" src="assets/ui/icons/pearl.png" alt=""><b>${Math.floor(P.pearls || 0).toLocaleString('en-US')}</b></div>` : '') + `<div class="st-tabs">${[['shop', 'Chests'], ['scrolls', 'Scrolls'], ['pets', 'Pets'], ['helmets', 'Helmets'], /* (10.0.0, owner: "too many tabs") Coins is on the Pearls page now (shelf.js bankHtml) */ ['pearls', 'Pearls'], ...(test ? [['test', 'Test']] : [])] /* (7.6.2, owner) the pearl pages */.map(([k, n]) => `<button${k === on ? ' class="on"' : ''} data-tab="${k}">${k === 'test' ? '' : `<i class="st-ti" style="background-image:var(--ti-${k})"></i>`}<span>${n}</span></button>`).join('')}</div>`; // (7.6.74, owner) folder tabs of the panel's steel, each with its painted picture (ui.js tabIcons)
 // (7.4.14, owner) the pets, for pearls: every kind in petshop.js, by tier (7.6.2: exotic 400, legendary 1,000, mythical 2,500). A kind
 // shows once one of its species has been caught; until then a dark outline and "Catch one to unlock". Owned: its stars
 // (one a level) and Take out / With you. Bought: asked first, then it comes out with him
@@ -99,13 +99,16 @@ export function storeHtml(P, test = false) {
   return `<div class="st-plate kit-panel st-shopplate"><button class="st-x" aria-label="Close">×</button>${shopTabs('shop', test, P)}<div class="st-row">${STANDARD.map((k) => card(k, false)).join('')}${card(dealNow(), true)}</div></div>`;
 }
 // Events: the daily gift, seven days in a row
-// (6.5.0) today's gift and its Claim button pulse slowly; once claimed, the next day's button is greyed with the time
-// left until it can be claimed beside it. A tap on any day shows what it is (a chest, its odds)
+// (6.5.0) today's gift and its Claim button pulse slowly; once claimed, the next day's button is greyed and carries the
+// time left until it can be claimed (10.0.0: on the button, under its day). A tap on any day shows what it is (a chest, its odds)
 export function eventsHtml(P, coinPic, glowPic, picOf, cashPic) {
   const st = calState(P), W = calWeek(P);
   const days = W.map((r, i) => {
     const done = i < st.day, now = i === st.day, pic = r.k === 'chest' ? chestPicture(CHESTS[r.v].look, 120, 90) : r.k === 'coin' ? coinPic : r.k === 'glow' ? (r.adv && picOf ? picOf('supply', 'glowAdv') : glowPic) : r.k === 'trap' && picOf ? picOf('trap', r.v) : r.k === 'cash' ? cashPic || null : null; // (7.3.0) the painted notes, not a "$"
-    return `<button class="ev-day${done ? ' done' : ''}${now && st.ready ? ' now' : ''}${now && !st.ready ? ' next' : ''}${i === 6 ? ' big' : ''}" data-evday="${i}"${r.k === 'chest' ? ` data-rates="${r.v}"` : ''}><span class="ev-n">Day ${i + 1}</span>${pic ? `<img src="${pic}" alt="">` : '<i class="ev-cash">$</i>'}<span class="ev-g">${giftName(r)}</span><span class="ev-p"><img src="assets/ui/icons/pearl.png" alt="">${giftPearls(i)}</span>${done ? '<i class="ev-tick">✓</i>' : ''}</button>`;
+    const box = `<button class="ev-day${done ? ' done' : ''}${now && st.ready ? ' now' : ''}${now && !st.ready ? ' next' : ''}" data-evday="${i}"${r.k === 'chest' ? ` data-rates="${r.v}"` : ''}><span class="ev-n">Day ${i + 1}</span>${pic ? `<img src="${pic}" alt="">` : '<i class="ev-cash">$</i>'}<span class="ev-g">${giftName(r)}</span><span class="ev-p"><img src="assets/ui/icons/pearl.png" alt="">${giftPearls(i)}</span>${done ? '<i class="ev-tick">✓</i>' : ''}</button>`;
+    // (10.0.0, owner) "Claim directly under the day's box, the day about to be claimed larger than those to come, no
+    // dead space": the day in hand is a wider column, its box over its own Claim; waiting, the greyed button carries the clock
+    return now ? `<div class="ev-col">${box}${st.ready ? '<button class="ev-claim" data-ev="claim">Claim</button>' : `<button class="ev-claim" disabled><span class="ev-wait">${hms(giftWait(P))}</span></button>`}</div>` : box;
   }).join('');
-  return `<div class="st-plate kit-panel ev"><button class="st-x" aria-label="Close">×</button><h2>Daily gift</h2><div class="ev-row">${days}</div><div class="ev-foot">${st.ready ? `<button class="ev-claim" data-ev="claim">Claim day ${st.day + 1}</button>` : `<span class="ev-wait">${hms(giftWait(P))}</span><button class="ev-claim" disabled>Claim day ${st.day + 1}</button>`}</div></div>`;
+  return `<div class="st-plate kit-panel ev"><button class="st-x" aria-label="Close">×</button><h2>Daily gift</h2><div class="ev-row">${days}</div></div>`;
 }

@@ -229,3 +229,165 @@ html body .tr-help-btn:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) { border: so
    case, so a shouted word in real capitals stands out; the name tab stays Alegreya SC */
 html body #storytalk .tk-line:not(#_a), html body #storytalk .tk-acts button:not(#_a), html body #found .fd-cap:not(#_a) { font-family: 'Alegreya', 'Alegreya SC', Georgia, serif; font-variant-numeric: lining-nums; }
 html body #storytalk .tk-line:not(#_a) { font-size: 31px; line-height: 1.3; letter-spacing: 0; }
+/* ==== (10.0.0, owner) the layout pass: one grid ====
+   His words: "text overlapping or too near corners; rectangles starting and ending at different places on one line;
+   pop-ups of all sizes... panels should grow when cramped; sizes standard." Structure and places stay; this only tidies.
+   The page is laid out 700 px high on every phone (index.html), so these sizes are of that stage:
+     card  480 wide (a question: confirm, no room)
+     panel 640 x 616 (settings, the profile)
+     board 1003 x 420 (the store's pages, the daily gift: 760 x 318 at their zoom of 1.32)
+     rooms keep the screen (bag, book, shops, chart).
+   A head is one line: the title at the left inset, the close cross at the right inset, level with each other.
+   Everything here sits in a cascade layer: an !important rule in a layer wins over every unlayered !important rule
+   whatever its weight, so these few plain selectors settle the piles of :not(#_a) above without adding to them. */
+@layer v10 {
+  /* ---- the daily gift: the board's size; seven days on one line, all starting and ending together; the day in hand is
+     the wide column, its box over its own Claim (owner: "Claim directly under the day's box, the day about to be
+     claimed larger than those to come, no dead space") */
+  #events .st-plate.ev { zoom: 1.32 !important; width: 760px !important; height: 318px !important; max-height: none !important; box-sizing: border-box !important; padding: 22px 30px 26px !important; display: flex !important; flex-direction: column !important; }
+  #events .ev h2 { margin: 0 0 8px !important; height: 34px !important; font: 600 20px/34px 'Alegreya SC', serif !important; text-align: left !important; color: #efe8d2 !important; }
+  #events .ev .st-x { top: 22px !important; right: 30px !important; width: 34px !important; height: 34px !important; }
+  #events .ev-row { flex: 1 1 auto !important; min-height: 0 !important; display: flex !important; gap: 6px !important; margin: 0 !important; }
+  #events .ev-row > .ev-day { flex: 1 1 0 !important; }
+  #events .ev-col { flex: 1.75 1 0 !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; gap: 6px !important; }
+  #events .ev-col > .ev-day { flex: 1 1 auto !important; min-height: 0 !important; }
+  #events .ev-day { min-width: 0 !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 5px !important; padding: 6px 0 5px !important; margin: 0 !important; }
+  /* each box reads the same way down: the day at its head, the pearls at its foot, the thing and its name between (a name is given two lines whether it needs them or not, so the pictures of one row stand level) */
+  #events .ev-day .ev-n { margin-bottom: auto !important; }
+  #events .ev-day .ev-p { margin-top: auto !important; }
+  #events .ev-day .ev-g { min-height: 2.24em !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; }
+  #events .ev-day img { width: 100% !important; height: 50px !important; object-fit: contain !important; }
+  #events .ev-col .ev-day > img { height: 74px !important; }
+  #events .ev-day .ev-n { font: 600 10px/1 'Alegreya SC', serif !important; letter-spacing: 0.1em !important; color: #a6a094 !important; }
+  #events .ev-day .ev-g { font: 500 11.5px/1.12 'Alegreya SC', serif !important; color: #e6ddce !important; padding: 0 2px !important; }
+  #events .ev-col .ev-day .ev-g { font-size: 14px !important; }
+  #events .ev-day .ev-p img { width: 12px !important; height: 12px !important; }
+  #events .ev-day .ev-tick { right: 2px !important; top: 0 !important; font-size: 12px !important; }
+  #events .ev-claim { flex: 0 0 auto !important; width: 100% !important; min-width: 0 !important; height: 40px !important; margin: 0 !important; padding: 0 4px 2px !important; border: solid transparent !important; border-width: 0 20px !important; border-radius: 0 !important; border-image: url(../assets/ui/kit/btn_red.webp) 0 86 fill / 0 20px stretch !important; background: none !important; box-shadow: none !important; font: 600 17px/1 'Alegreya SC', serif !important; letter-spacing: 0.04em !important; color: #f2e6d6 !important; }
+  #events .ev-claim:active:not(:disabled) { border-image-source: url(../assets/ui/kit/btn_red_down.webp) !important; }
+  #events .ev-claim:disabled { border-image-source: url(../assets/ui/kit/btn_grey.webp) !important; color: #b9b1a3 !important; filter: none !important; opacity: 1 !important; animation: none !important; }
+  #events .ev-claim .ev-wait { white-space: nowrap !important; font: 600 13px/1 'Alegreya SC', serif !important; color: inherit !important; padding: 0 !important; font-variant-numeric: tabular-nums lining-nums !important; }
+  /* ---- the profile (owner: "all rectangles, off-centre, too small, the version number by the title: make it the
+     settings panel's size"): the panel's size and insets are the settings'; the name is the title at the left inset and
+     the gear stands where the settings' close does; one left edge and one right edge for everything under them; the
+     portrait is large; the version is small at the foot, out of the title's way */
+  #pause.kit-panel { width: 640px !important; max-width: 94vw !important; height: 616px !important; max-height: calc(100vh - 16px) !important; box-sizing: border-box !important; padding: 36px 46px 26px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; text-align: left !important; overflow: visible !important; }
+  #pause[hidden] { display: none !important; }
+  #pause .pf-title { display: block !important; margin: 0 60px 0 0 !important; padding: 0 !important; height: 46px !important; font: 700 30px/46px 'Alegreya SC', serif !important; letter-spacing: 0.02em !important; color: #efe8d2 !important; text-align: left !important; white-space: nowrap !important; overflow: hidden !important; background: none !important; border: 0 !important; box-shadow: none !important; text-shadow: none !important; }
+  #pause .p-gear { position: absolute !important; right: 34px !important; top: 36px !important; width: 46px !important; height: 46px !important; margin: 0 !important; }
+  #pause .pf-head { display: flex !important; align-items: stretch !important; gap: 28px !important; margin: 0 !important; max-width: none !important; }
+  #pause .pf-face { width: 200px !important; height: 200px !important; flex: none !important; }
+  #pause .pf-info { flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 10px !important; }
+  #pause .pf-rank { font: 600 24px/1.1 'Alegreya SC', serif !important; color: #ece4cc !important; }
+  #pause .pf-xp { height: 8px !important; margin: 2px 0 0 !important; }
+  #pause .pf-xpn { font: 500 16px/1.1 'Alegreya SC', serif !important; color: rgba(230, 221, 206, 0.72) !important; }
+  #pause .pf-xpn b { color: #ece4cc !important; margin-right: 6px !important; }
+  #pause .pf-edit { align-self: stretch !important; height: 46px !important; min-height: 0 !important; margin: 10px 0 0 !important; font-size: 17px !important; }
+  #pause #resume { width: 100% !important; height: 62px !important; min-height: 0 !important; margin: 0 !important; font-size: 22px !important; }
+  #pause #savequit { width: 100% !important; height: 52px !important; min-height: 0 !important; margin: 0 !important; font-size: 18px !important; }
+  #pause .p-links { display: flex !important; gap: 12px !important; margin: 0 !important; }
+  #pause .p-links button { flex: 1 1 0 !important; height: 48px !important; min-height: 0 !important; margin: 0 !important; white-space: nowrap !important; font-size: 16px !important; }
+  #pause .pause-version { position: static !important; order: 9 !important; margin: 0 !important; text-align: center !important; font: 500 11px/1 'Alegreya SC', serif !important; letter-spacing: 0.08em !important; color: rgba(230, 221, 206, 0.38) !important; }
+  /* ---- the locker's slots (owner: "things in slots a little bigger; the rarity corner's colour runs a little along the
+     slot's edges and seeps faintly into the slot", on an item's own slot only): the picture fills its slot; the corner
+     tab keeps its place and its colour thins out along the two edges that meet there and fades into the slot's floor */
+  #inventory .inv-right .lk-tile:not(.empty) img { width: calc(100% + 10px) !important; max-width: none !important; height: auto !important; margin: 0 -5px !important; }
+  #inventory .inv-right .lk-tile:not(.empty)::after { content: '' !important; display: block !important; position: absolute !important; inset: -4px !important; width: auto !important; height: auto !important; border: 0 !important; border-radius: 0 !important; opacity: 1 !important; pointer-events: none !important;
+    background:
+      linear-gradient(315deg, var(--rc) 0 8px, transparent 8.6px),
+      linear-gradient(270deg, var(--rc), transparent 70%) right bottom / 100% 1.5px no-repeat,
+      linear-gradient(0deg, var(--rc), transparent 70%) right bottom / 1.5px 100% no-repeat,
+      radial-gradient(115% 115% at 100% 100%, color-mix(in srgb, var(--rc) 26%, transparent), transparent 66%) !important; }
+  /* ---- the Log's note (owner: "the quest note's Claim oddly placed"): the papyrus keeps one width and never falls
+     under one height, so it does not jump about as the list is tapped; it reads top to bottom on one axis:
+     what it is, its words, then at its foot what it pays, the picture and its name side by side, and Claim centred
+     under that (it had hung at the right edge under a name that had drifted off its picture) */
+  #quests .qs-pg.r.note { display: flex !important; align-items: flex-start !important; justify-content: center !important; padding-top: 74px !important; padding-bottom: 6px !important; box-sizing: border-box !important; }
+  #quests .qs-note { width: 88% !important; height: auto !important; min-height: 300px !important; box-sizing: border-box !important; display: flex !important; flex-direction: column !important; gap: 8px !important; }
+  #quests .qs-note .qn-pay { margin-top: auto !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 18px !important; flex-wrap: wrap !important; }
+  #quests .qs-note .qs-gift { display: inline-flex !important; flex-direction: row !important; align-items: center !important; gap: 10px !important; }
+  #quests .qs-note .qs-gift img { width: 84px !important; height: 50px !important; object-fit: contain !important; }
+  #quests .qs-note .qs-gift em { font: 600 15px/1.1 'Alegreya SC', serif !important; font-style: normal !important; }
+  #quests .qs-note > button { align-self: center !important; min-width: 210px !important; margin: 4px 0 2px !important; }
+  /* ---- the store's pages: every card of a row is one column whose button stands on the card's foot, so the buttons of a
+     row are level whatever is written above them (a helmet's two-line name had pushed its price down) */
+  #store .st-shopplate .st-row > .st-card { display: flex !important; flex-direction: column !important; align-items: center !important; min-height: 0 !important; }
+  #store .st-shopplate .st-row > .st-card > button:not(.st-i) { margin-top: auto !important; flex: none !important; } /* (not :last-child: a legendary card has its sparks' canvas after the button) */
+  /* the scroll shelf (owner: "never cut text: fit it"): what a scroll does is written out whole; the picture gives up
+     height to a long line, never the words (they had ended in "...") */
+  #store .st-shelf .sh-card > img:not(.st-pearl) { flex: 0 1 78px !important; height: auto !important; min-height: 30px !important; width: 100% !important; object-fit: contain !important; }
+  #store .st-shelf .sh-card > :is(b, small) { flex: none !important; }
+  #store .st-shelf .sh-card .sh-line { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; flex: none !important; margin: 3px 0 4px !important; font: 400 11px/1.18 'Alegreya SC', serif !important; }
+  /* the Pearls page (owner: "the pearl store too many tabs"): the packs down the left half, cash for pearls on the
+     right, both halves starting and ending on the same lines */
+  #store .st-bank .bk-cols { flex: 1 1 auto !important; min-height: 0 !important; display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+  #store .st-bank .bk-packs { display: flex !important; flex-direction: column !important; gap: 6px !important; min-height: 0 !important; }
+  #store .st-bank .pk-card { flex: 1 1 0 !important; min-height: 0 !important; width: auto !important; height: auto !important; box-sizing: border-box !important; display: grid !important; grid-template-columns: 84px 1fr 104px !important; grid-template-rows: 1fr 1fr !important; align-items: center !important; column-gap: 10px !important; padding: 0 4px !important; text-align: left !important; }
+  #store .st-bank .pk-card img.pk-pic { grid-row: 1 / span 2 !important; width: 84px !important; height: 50px !important; object-fit: contain !important; }
+  #store .st-bank :is(.pk-card, .co-card) b { align-self: end !important; font: 600 19px/1 'Alegreya SC', serif !important; color: #efe8d2 !important; }
+  #store .st-bank :is(.pk-card, .co-card) small { align-self: start !important; font: 600 11px/1.2 'Alegreya SC', serif !important; letter-spacing: 0.08em !important; color: rgba(228, 219, 204, 0.6) !important; }
+  #store .st-bank .pk-card button { grid-column: 3 !important; grid-row: 1 / span 2 !important; width: 104px !important; min-width: 0 !important; height: 38px !important; margin: 0 !important; }
+  #store .st-bank .bk-coins { display: grid !important; grid-template-columns: 1fr 1fr !important; grid-template-rows: 1fr 1fr !important; gap: 6px !important; min-height: 0 !important; }
+  #store .st-bank .co-card { min-height: 0 !important; box-sizing: border-box !important; display: grid !important; grid-template-columns: 62px 1fr !important; grid-template-rows: 1fr 1fr auto !important; align-items: center !important; column-gap: 8px !important; row-gap: 0 !important; padding: 0 2px !important; text-align: left !important; }
+  #store .st-bank .co-card > img:not(.st-pearl) { grid-row: 1 / span 2 !important; width: 62px !important; max-width: none !important; height: 40px !important; object-fit: contain !important; }
+  #store .st-bank .co-card button { grid-column: 1 / span 2 !important; width: 100% !important; min-width: 0 !important; height: 34px !important; margin: 0 !important; }
+  /* the scrolls have the room: the restock card says little and is the narrow one */
+  #store .st-shelf .st-row:not(.st-slide) { grid-template-columns: 1fr 1fr 1fr 0.62fr !important; }
+  #store .st-shelf .sh-rest .sh-stack { zoom: 0.72 !important; margin-top: 14px !important; }
+  /* the helmets: one row that slides sideways, four and a part in view so the cut one says there are more (six had
+     wrapped into a second row below the plate's foot, out of reach) */
+  #store .st-shelf .st-row.st-slide { display: grid !important; grid-template-columns: none !important; grid-auto-flow: column !important; grid-auto-columns: calc((100% - 40px) / 4.35) !important; overflow-x: auto !important; overflow-y: hidden !important; overscroll-behavior: contain !important; scrollbar-width: none !important; }
+  #store .st-shelf .st-row.st-slide::-webkit-scrollbar { display: none !important; }
+  /* ---- the aquarium (owner: "words over the tank unreadable, empty space below"): the catch column starts and ends
+     on the tanks' own lines (gallery.js geometry: 15 % to 85 % of the height); "Room for" stands on its foot, level
+     with the tanks' base, instead of hanging under the first words with the column empty below it */
+  .gallery .gl-catch { top: 15vh !important; height: 70vh !important; max-height: none !important; box-sizing: border-box !important; }
+  .gallery .gl-catch .gl-room { margin-top: auto !important; flex: none !important; }
+  .gallery .gl-catch h4 { margin: 0 0 2px !important; }
+  /* ---- the shipyard's sub page (owner: "a jumble"): the head is one line (the plate, the cash and the close share a
+     middle); in "All submersibles" every card shows whole, its photograph, name, sheet and price inside the well (they
+     were taller than the well, so the row slid and cut the photographs' tops off), and the line about the pressure
+     chambers, the same on every card, is left to the sub's own page */
+  #workshop.refit-full .shop-main > header { align-items: center !important; }
+  #workshop.refit-full .refit-x { top: 49px !important; }
+  #workshop.refit-full #shop-body { padding: 18px 26px 18px !important; }
+  #workshop .yd-allwrap .yd-grid { flex: 1 1 auto !important; min-height: 0 !important; margin: 0 !important; padding: 4px 4px 4px !important; gap: 22px !important; align-items: flex-start !important; }
+  #workshop .yd-allwrap .yd-card { flex: 0 0 246px !important; }
+  #workshop .yd-allwrap .yd-card .ys-note { display: none !important; }
+  #workshop .yd-allwrap .yd-card h4 { margin: 7px 2px 0 !important; }
+  #workshop .yd-allwrap .yd-card .yd-sheet { margin: 5px 0 0 !important; }
+  #workshop .yd-allwrap .yd-card .yd-foot { margin-top: 0 !important; padding: 8px 0 0 !important; }
+  /* a sub not yet found: where it is to be discovered goes at the card's foot, where a found sub has its price, so the
+     sheets of one row stand level (two lines of it had pushed the locked sheet down) */
+  #workshop .yd-allwrap .yd-card.unknown .yd-disc { order: 3 !important; margin: 4px 2px 0 !important; }
+  /* ---- the book's side tabs (owner: "the journal's tabs geometric"): three hand-cut strips of bookcloth, no two alike
+     (tools/bake_booktab10.py), in place of one capsule with a ruled row of dashes used three times */
+  #booktabs button:nth-child(1):not(.on) { background-image: url(../assets/ui/book/tab10_off_1.png) !important; }
+  #booktabs button:nth-child(2):not(.on) { background-image: url(../assets/ui/book/tab10_off_2.png) !important; }
+  #booktabs button:nth-child(3):not(.on) { background-image: url(../assets/ui/book/tab10_off_3.png) !important; }
+  #booktabs button:nth-child(1).on { background-image: url(../assets/ui/book/tab10_on_1.png) !important; }
+  #booktabs button:nth-child(2).on { background-image: url(../assets/ui/book/tab10_on_2.png) !important; }
+  #booktabs button:nth-child(3).on { background-image: url(../assets/ui/book/tab10_on_3.png) !important; }
+  /* ---- the chart (owner: "an odd yellow box with a border"): no frame, no rounded box, no inner shadow: the engraving
+     is printed on the page and thins out into it (chart.js edge); it fills the room between the head and the markers'
+     line, all of it on the page (it had been one fixed shape, taller than the book) */
+  #chart .ch-panel { display: flex !important; flex-direction: column !important; box-sizing: border-box !important; overflow: visible !important; }
+  #chart[hidden] .ch-panel { display: none !important; }
+  #chart .ch-panel > header { flex: none !important; margin-bottom: 4px !important; }
+  #chart .ch-wrap { flex: 1 1 auto !important; min-height: 0 !important; position: relative !important; }
+  #chart .ch-map { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; }
+  #chart .ch-panel > footer { flex: none !important; margin-top: 4px !important; min-height: 30px !important; align-items: center !important; }
+  #chart .ch-at, #chart .ch-none { color: rgba(44, 34, 20, 0.82) !important; font: 500 14px/1.2 'Alegreya SC', serif !important; padding: 0 !important; }
+  #chart .ch-at.warn { color: #8a1c20 !important; }
+  /* ---- a question (confirm, no room): the card's width is one size; its two answers share the line evenly and are
+     never broken over two lines ("Keep looking" had wrapped inside its button) */
+  #confirm .cf-plate { width: 480px !important; max-width: 94vw !important; box-sizing: border-box !important; padding: 30px 36px 28px !important; }
+  #confirm .cf-acts { display: flex !important; gap: 12px !important; margin: 0 !important; }
+  #confirm .cf-acts button { flex: 1 1 0 !important; min-width: 0 !important; white-space: nowrap !important; margin: 0 !important; }
+  #confirm .cf-title { margin: 0 0 8px !important; }
+  #confirm .cf-body { margin: 0 0 20px !important; }
+  /* ---- the creator, tidied (owner: it "may be tidied"): every control starts on one line, 80 px in, with its name in
+     the column before it; Skin was the one row whose swatches began at the panel's edge under a heading */
+  #creator .cr-grp:has(> .cr-skins:not(.cr-sm)) { display: grid !important; grid-template-columns: 70px 1fr !important; align-items: center !important; gap: 10px !important; }
+  #creator .cr-grp:has(> .cr-skins:not(.cr-sm)) > h5 { margin: 0 !important; padding: 0 !important; border: 0 !important; font: 600 14px/1 'Alegreya SC', serif !important; letter-spacing: 0.08em !important; color: #b8ae94 !important; }
+}
