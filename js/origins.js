@@ -125,7 +125,7 @@ function npcStep(g, dt) {
   if (!g.npcs) return; const e = g.earl, PLr = placesOf(g.world);
   for (const n of g.npcs.values()) { roundStep(g, n, dt, PLr);
     if (n.dry) { // (8.3.7, owner: "look at how we're making the player walk") people on a deck or the sand walk as he does there: a steady pace, the step's phase by the ground covered, its strength eased in and out
-      const dxw = (n.tx ?? n.x) - n.x, mv = n.go && Math.abs(dxw) > 0.06 ? Math.sign(dxw) : 0, pace = 0.75; n.x += mv * Math.min(pace * dt, Math.abs(dxw)); if (mv) n.face = mv;
+      const dxw = (n.tx ?? n.x) - n.x, mv = (n.go || n.walkTo) && Math.abs(dxw) > 0.06 ? Math.sign(dxw) : 0, pace = n.walkTo ? 1.05 : 0.75; /* (10.0.0) `walkTo`: somebody with no round who simply walks to a place (the crewman leaving the tent) */ n.x += mv * Math.min(pace * dt, Math.abs(dxw)); if (mv) n.face = mv;
       n.walkK = (n.walkK || 0) + ((mv ? 1 : 0) - (n.walkK || 0)) * (1 - Math.exp(-dt * (mv ? 8 : 6))); if (mv || n.walkK > 0.05) n.step = (n.step || 0) + dt * pace * 3.4;
       if (n.kind === 'june') n.y = (n.atYard ? -1.86 + Math.sin(g.time * 0.9) * 0.05 /* the barge's deck, riding the swell with it */ : g.world.floorAt(n.x) - 0.86) - Math.abs(Math.sin(n.step || 0)) * 0.03 * n.walkK; /* on the sand, which slopes; Ossie's deck is level */
       n.vx = n.vy = 0; n.v = 0; continue; }
@@ -270,6 +270,11 @@ export function originsTick(g, P, m, st, dt, A) {
     const x0 = home ? PL['@june'].x : yx - 2, y0 = home ? g.world.floorAt(x0) - 0.86 : -1.86;
     if (was && !!was.atYard === home) { was.x = x0; was.y = y0; was.tx = x0; was.ty = y0; was.home = null; } /* moved between them out of sight */
     const n = npc(g, 'june', { kind: 'june', x: x0, y: y0, face: -1, set: { hold: true, dry: true } }); n.atYard = !home; }
+  // (10.0.0, owner) Kade got to the old Listener first: as he comes up the beach for the door, one of the crew is walking
+  // away from the tent, down the sand past him and into the water, and does not look at him
+  { let tm = npc(g, 'crewT'); const W0 = g.world;
+    if (m.id === 'o_listen' && !st.tentMan && !tm && Math.abs(e.x - RADIO_X) < 15 && e.y < 2) { st.tentMan = 1; const x0 = RADIO_X - 1.6; tm = npc(g, 'crewT', { kind: 'crew', x: x0, y: W0.floorAt(x0) - 0.86, face: -1, set: { dry: true, hold: false, noRound: true, walkTo: true, tx: ISLE.x0 - 6 } }); }
+    if (tm) { tm.go = true; tm.tx = ISLE.x0 - 6; tm.y = Math.min(W0.floorAt(tm.x) - 0.86, 0.5); if (tm.x < ISLE.x0 - 4) npcGone(g, 'crewT'); } }
   { const dq = PL['@dave']; if (st.end == null && !npc(g, 'idave')) npc(g, 'dave', { kind: 'dave', x: dq.x, y: dq.y, face: 1, set: { hold: true } }); else npcGone(g, 'dave'); } /* (8.3.8) Dave is outside his Haul, at work, unless he has come to meet the diver himself */
   if (!st.ruins) npc(g, 'pryce', { kind: 'pryce', x: PL['@pryce'].x, y: PL['@pryce'].y, set: { hold: true } }); else npcGone(g, 'pryce');
   // (8.3.8, owner) the Academy's students in its domes while it stands: each at their own room's work, walking between two
