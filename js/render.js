@@ -21,11 +21,7 @@ import { drawSpecies, squidState } from './creatures_draw.js';
 import * as A3D from './a3d.js';
 import * as REEF from './reef.js';
 import { SPECIES } from './species.js';
-<<<<<<< HEAD
-import { drawEarl, drawSub, drawBoat, drawBoatRadar, drawBoatLit, boatPicReady, BOAT_STACK, markOf, SUB_MARKS, boatRock } from './earl_draw.js';
-=======
-import { drawEarl, drawSub, drawBoat, drawBoatRadar, markOf, SUB_MARKS, boatRock, subEye, drawSubBow, subBelly } from './earl_draw.js';
->>>>>>> worktree-agent-a7b67a7fa6c5cd44b
+import { drawEarl, drawSub, drawBoat, drawBoatRadar, drawBoatLit, boatPicReady, BOAT_STACK, markOf, SUB_MARKS, boatRock, subEye, drawSubBow, subBelly } from './earl_draw.js';
 import { keeperPicture } from './keeper_art.js';
 import { drawMonster, drawMonsterLights, drawMonsterShape, drawMonsterRim, MONSTER_LEN } from './monster_draw.js';
 import { sleeperState } from './sleeper_draw.js';
