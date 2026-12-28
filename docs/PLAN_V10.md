@@ -82,7 +82,43 @@ Marks: [ ] to do, [~] in hand, [x] done, [!] done but falls short (say how at th
 - [ ] The creator tidied
 
 ## Decisions made for the owner along the way
-(each one line, with the reason; filled in as the work goes)
+- The beach lesson is the net alone: his tank and fins "washed up with him" (one item to put on teaches the bag; three
+  would be a chore). Margaret says so in her lines.
+- The shipwreck is his first death: he drowned and woke on the sand, which Margaret only explains after Ossie dies.
+- The beach offers no food on screen; the line about a plate of fish was cut because nothing showed it.
+- The blockade sits west of the Station at whatever depth he arrives, not at 1,500 m: nobody can reach 1,500 m at that
+  point of the story without the sub, and a ring of swimmers reads best where he swims.
+- The chase can be won (125 m clear) as well as lost; both end the step. Afterwards the line still starts a chase.
+- On the "Kade sent me." path Kade makes June say the word (the script helper's choice, so Margaret is not the only
+  one who knows it). Please confirm or strike.
+- The 9.29 interceptions (I1-I5) were dropped, not built: his answers replaced them with the bait errand and the
+  Listeners' voice.
+- Only Parker says "Victor", but the name tab still reads "Victor Kade": a tab is a label, not speech. Easy to change.
+- The Old One's scene keeps one plate, "*unintelligible*" (his word), and no hieroglyphs anywhere in the story.
+- Finn's death is a lamp falling and going out, never a body or the thing itself.
+- The pressure bubble pushes him off a wall only gently (visual first): a hard push fought the stick.
+- Dave's Haul's hardware was modelled from memory: Wikimedia refused requests on the day. To be checked against
+  photographs.
+- Skill effects are cut along the floor's line only; boulders standing on it do not cut them (the lamp's light does
+  respect boulders).
 
 ## Seen along the way (unrelated faults against the philosophy)
-(fixed on the spot or listed for the owner)
+Not fixed unless marked; for the owner to rule on.
+- The yard barge is still flat code painting with a red hull, beside a modelled Margaret.
+- The depth veil has a hard edge beside both hulls at the waterline.
+- A yellow cylinder under the Б-7 sub's picture; the boat's smoke puffs are plain circles (rule 3: never a circle).
+- Night windows on the Margaret are amber (the palette has no amber; bone or the kit's teal?).
+- The Station's dock light is amber in render.js ([255,200,110]); the Station really stands at about 285-318 m while
+  the script says 300 m (fine) and older notes say otherwise.
+- The Station's tower lattice is too regular; its anemones are blobs; no silt banked at its feet; the bell and cage
+  beside it are still flat paintings.
+- Dave wears an orange and copper suit and the h_copper helmet: brass and orange are retired colours.
+- A 'musicbox' sound plays near Dave: jolly, against his camp's new look.
+- Dave's gun board is unreadable at game size; his lamps' pools on the ground are soft discs.
+- The rock builder's stone reads in places as laid plates; hewn edges can look comb-toothed. The temple front, the
+  doorway below the Haul, the cliffs and boulders are not yet built with it; the temple's silt tile shows seams, its
+  sherds are flat, its jars blurred, lamp ledges ruled, the hall's side doorways plain rectangles, brazier stands clean.
+- The loading screen's tip is a sentence spoken to the player (rule 9).
+- The Margaret reads as a clean render: little wear below the waterline, a small SELL sign.
+- A test shot of the surface by day showed a bright turquoise sea (given to the water work).
+- The ring's ten crew tread water in the same pose.
