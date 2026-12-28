@@ -533,7 +533,7 @@ export const SCENES = {
   // ---- (10.0.0, owner) the opening, on the island's beach. `beach` plays when he wakes; the engine then gives the gear and
   // plays its bag lesson (open the bag, put it on); `beachAfter` plays when the gear is on. Then the tutorial to the boat.
   beach: [N("You wake up face down on a beach. Your boat is gone, and so is everything that was on it."),
-    N("A woman in a dive suit is sitting in the sand beside you, with a tin plate of grilled fish."),
+    N("A woman in a dive suit is sitting in the sand beside you."),
     m("Oh good, you're awake! I pulled you out of the surf this morning, you and about half a boat."),
     m("I'm Margaret. Here, eat something, it's FRESH. I caught it myself."),
     y(['Where am I?', m("Good question! It's a sea, there's an island in it, and you're on the island. That's about all anybody knows.")],
@@ -543,9 +543,9 @@ export const SCENES = {
     m("You can sail into this sea just fine. Nobody has ever sailed back out, and believe me, people have tried."),
     m("Unfortunately for you, you're one of us."),
     y(['There has to be a way out.', m("Everybody says that the first day. If you ever find one, you come tell me first!")], ['*say nothing*', m("Yeah. It takes a minute to sink in. Take your time.")]),
-    m("But hey, here's the GOOD news! The fish around here are worth real money, and I've got a spare set of gear."),
-    m("A tank, fins, a net, all of it. Go on, take it, it's yours!")],
-  beachAfter: [m("Look at that, it fits! You look like a real diver already."),
+    m("But hey, here's the GOOD news! The fish around here are worth real money."), m("And your tank and fins washed up right along with you."),
+    m("All you're missing is a net, and I've got a spare. Go on, take it, it's yours!")],
+  beachAfter: [m("There you go! You look like a real diver already."),
     y(['Thanks.', m("Oh, don't mention it! Really. Don't.")], ['Why are you helping me?', m("Because you looked like you needed it! And I'm a very nice person, ask anybody.")]),
     m("See that boat out there? That's the Margaret, and it's mine. I live under it now, so you go ahead and use it."),
     m("There's a door at the stern that buys fish."), m("What you sell there goes on my slate, I take my little cut, and the rest is yours."),
