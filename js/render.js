@@ -57,8 +57,8 @@ if (typeof Image !== 'undefined') for (const k of ['cast', 'drag']) { NETIMG[k] 
 // next, green by about 100 m; below that only blue, deep blue at 100 m and nearly dark by 200 m (it stayed blue-green and
 // bright far too deep: 200 m looked like 100 m should)
 const WATER_ALBEDO = [
-  [0, [74, 166, 192]], [15, [46, 134, 176]], [60, [24, 80, 140]], [125, [12, 42, 92]], [250, [7, 24, 58]], [500, [4, 14, 34]], [1000, [3, 9, 22]],
-]; // (7.10.7, owner) no darker below 1,000 m: past where daylight ends the water a lamp lights is the same at every depth (it was still darkening to 3,000 m, so the beam looked weaker the deeper he went)
+  [0, [80, 144, 158]], [15, [48, 114, 144]], [60, [22, 72, 128]], [125, [13, 46, 106]], [250, [7, 25, 62]], [500, [4, 14, 34]], [1000, [3, 9, 22]],
+]; // (10.0.0, owner: the surface "muted, never tropical"; "150 m by day should still be a very deep blue, not black") the top of the table greyer and less green (it was a tropical turquoise, 74,166,192), the 125-250 m blues a little fuller // (7.10.7, owner) no darker below 1,000 m: past where daylight ends the water a lamp lights is the same at every depth (it was still darkening to 3,000 m, so the beam looked weaker the deeper he went)
 const LIGHT_TINT = [
   [0, [1.0, 1.0, 1.0]], [10, [0.75, 0.97, 1.0]], [30, [0.5, 0.86, 1.0]], [80, [0.3, 0.62, 1.0]], [150, [0.22, 0.45, 0.95]], [600, [0.18, 0.36, 0.85]],
 ];
@@ -647,6 +647,7 @@ export class Renderer {
     // slow murk: soft clouds of silt and plankton hanging in the water, drifting past slower than
     // the foreground (they are farther off), so the water is never one flat colour
     if (topY < H) {
+      this.drawMurk(ctx, g, ppm, t, topY); /* (10.0.0, owner) murk in places, and the dark below */
       ctx.save(); ctx.beginPath(); ctx.rect(0, Math.max(0, topY + ppm), W, H); ctx.clip();
       { const o = this.drift('murk', cam, ppm, 0.55); this.texture(ctx, 'murk', 70, 0.28 + 0.12 * smoothstep(20, 400, cam.y), 'soft-light', W / 2 - o.x + this.flow('murk', t, ppm) * 0.25, H / 2 - o.y); } // (6.5.1) moved by how far the camera moved, not its place times the zoom
       ctx.restore();
@@ -2611,20 +2612,29 @@ export class Renderer {
   // a second and is gone (real deep water is full of this). Each is a far animal that is never drawn, standing in its own
   // place on a far plane (it scrolls at half the camera's pace), dark nearly all the time, with its own clock; its points
   // light one after another when it has more than one. Blue, pinpricks (the organs' own drawing), never over the seabed.
+  // (10.0.0, owner: "far faint blue flashes that can never be caught") They were there and could not be seen: with his lamp lit
+  // the eye's setting cut each to a tenth. Now a far flash holds against the eye as a legend's lights do (still only a point
+  // of faint light), comes on quickly and dies slowly as a real flash does, and one far animal in ten is a small shoal that
+  // goes off together, a handful of points scattering. Never frequent (about one somewhere on the screen every five
+  // seconds). Never reachable: the far plane slides off at half his pace as he swims at one, none lights within 5 m of him
+  // on the screen (easing in to 11 m), and none in his beam, which would put it in reach of his light.
   farLights(g, ppm, t, out) {
+    if (g.fauna) g.fauna.noGather = !!(g.mode !== 'play' || g.storyScene || g.frozen || g.tut || g.lesson || g.tutFreeze || g.fight || g.fading || g.aboard || g.ashore || g.cabin || g.tunnel || g.prisoner); /* (10.0.0) fauna.js gather: nothing gathers in the story's scenes, a talk, the tutorial or out of the water (the renderer sees the game's state every frame; fauna.update is not handed it) */
     const cam = this.cam, depth = cam ? cam.y : 0; if (!cam || g.mode !== 'play' || g.aboard || depth < 220) return;
     const sm = (a, b, x) => { const q = clamp((x - a) / (b - a), 0, 1); return q * q * (3 - 2 * q); }, dens = sm(220, 420, depth) * (1 - 0.45 * sm(2600, 4200, depth));
     const P = 0.5, fp = ppm * 0.6, cell = 7, W = this.W, H = this.H, cx = cam.x * P, cy = cam.y * P, hw = W / 2 / fp + 1.5, hh = H / 2 / fp + 1.5;
     const hash = (i, j, k) => { let h = (i * 374761393 + j * 668265263 + k * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+    const e = g.earl, m0 = e.inSub && g.sub ? g.sub : e, ex = W / 2 + (m0.x - cam.x) * ppm, ey = H / 2 + (m0.y - cam.y) * ppm, keep = (e.inSub ? 2 : 1) * ppm;
     for (let i = Math.floor((cx - hw) / cell); i <= Math.floor((cx + hw) / cell); i++) for (let j = Math.floor((cy - hh) / cell); j <= Math.floor((cy + hh) / cell); j++) {
-      if (hash(i, j, 1) > 0.24 * dens) continue;
-      const per = 7 + hash(i, j, 2) * 16, ph = (t + hash(i, j, 3) * per) % per, n = 1 + Math.floor(hash(i, j, 4) * hash(i, j, 5) * 4.5), dur = 0.5 + hash(i, j, 6) * 0.9;
-      if (ph > dur + n * 0.14) continue; // dark
-      const qx = (i + 0.15 + hash(i, j, 7) * 0.7) * cell + Math.sin(t * 0.11 + i) * 0.4, qy = (j + 0.15 + hash(i, j, 8) * 0.7) * cell + Math.cos(t * 0.09 + j) * 0.3, ang = hash(i, j, 9) * 6.283, len = 0.25 + hash(i, j, 10) * 0.9, top = 0.35 + hash(i, j, 11) * 0.5;
-      for (let m = 0; m < n; m++) { const q = (ph - m * 0.14) / dur; if (q <= 0 || q >= 1) continue; const u = n > 1 ? (m / (n - 1) - 0.5) * len * (0.8 + hash(i, j, 20 + m) * 0.4) : 0;
-        const sx = W / 2 + (qx + Math.cos(ang) * u - cx) * fp, sy = H / 2 + (qy + Math.sin(ang) * u - cy) * fp; if (sx < 0 || sx > W || sy < 0 || sy > H) continue;
+      if (hash(i, j, 1) > 0.27 * dens) continue;
+      const shoal = hash(i, j, 12) < 0.1, per = (8 + hash(i, j, 2) * 17) * (shoal ? 2.2 : 1), ph = (t + hash(i, j, 3) * per) % per, n = shoal ? 5 + Math.floor(hash(i, j, 4) * 4) : 1 + Math.floor(hash(i, j, 4) * hash(i, j, 5) * 4.5), gap = shoal ? 0.07 : 0.14, dur = 0.55 + hash(i, j, 6) * 0.9;
+      if (ph > dur + n * gap) continue; // dark
+      const qx = (i + 0.15 + hash(i, j, 7) * 0.7) * cell + Math.sin(t * 0.11 + i) * 0.4, qy = (j + 0.15 + hash(i, j, 8) * 0.7) * cell + Math.cos(t * 0.09 + j) * 0.3, ang = hash(i, j, 9) * 6.283, len = (0.25 + hash(i, j, 10) * 0.9) * (shoal ? 1.8 : 1), top = 0.34 + hash(i, j, 11) * 0.42;
+      for (let m = 0; m < n; m++) { const q = (ph - m * gap) / dur; if (q <= 0 || q >= 1) continue; const u = n > 1 ? (m / (n - 1) - 0.5) * len * (0.8 + hash(i, j, 20 + m) * 0.4) : 0, v = shoal ? (hash(i, j, 40 + m) - 0.5) * 0.9 * (1 + 0.5 * q) : 0; // (a shoal's points lie off the line too, and drift apart as they fade)
+        const sx = W / 2 + (qx + Math.cos(ang) * u - Math.sin(ang) * v - cx) * fp, sy = H / 2 + (qy + Math.sin(ang) * u + Math.cos(ang) * v - cy) * fp; if (sx < 0 || sx > W || sy < 0 || sy > H) continue;
         const wx = cam.x + (sx - W / 2) / ppm, wy = cam.y + (sy - H / 2) / ppm; if (wy > g.world.floorAt(clamp(wx, 0, WORLD_W - 1)) - 0.6) continue;
-        out.push([sx, sy, top * Math.sin(Math.PI * q) * dens, 0.4, [120, 176, 255]]); } }
+        const near = sm(5 * keep, 11 * keep, Math.hypot(sx - ex, sy - ey)), beam = 1 - Math.min(1, this.litAt(sx, sy) * 2.5), env = q < 0.14 ? q / 0.14 : Math.pow(1 - (q - 0.14) / 0.86, 1.7), lv = top * env * dens * near * beam;
+        if (lv > 0.02) out.push([sx, sy, lv, shoal ? 0.34 : 0.42, [120, 176, 255], 1]); } }
   }
   drawBgAnimals(g, ppm, t) {
     const ctx = this.ctx, cam = this.cam, W = this.W, H = this.H, L = this.bgA || (this.bgA = []), dt = Math.min(0.1, Math.max(0, t - (this.bgT ?? t))); this.bgT = t;
@@ -4494,7 +4504,8 @@ export class Renderer {
       const natural = ambientAt(d, g.day.light);
       const floor = Math.min(natural, 0.36) * clamp(1 - d / 220, 0, 1);
       void floor; void storm; // (the shallow storm-light floor is gone: the entity can't reach the shallows)
-      return rgbStr([255 * a * tint[0], 255 * a * tint[1], 255 * a * tint[2]]);
+      const lift = 0.13 * g.dayEff * dim * smoothstep(60, 130, d) * (1 - smoothstep(180, 330, d)); /* (10.0.0, owner: "150 m by day should still be a very deep blue, not black") the last of the daylight is blue: a little blue light held through 100-250 m by day, gone by 330 m and at night */
+      return rgbStr([255 * a * tint[0], 255 * (a * tint[1] + lift * 0.22), 255 * (a * tint[2] + lift)]);
     };
     // underwater light everywhere (the water above depth 0 - in the wave crests - gets the
     // surface light), then the sky is painted back to full light exactly above the moving wave line
@@ -4593,7 +4604,9 @@ export class Renderer {
         cone(bx, by, ang, rng + bk, 0.2 * (e.nightSet ? 1.2 : 1) * (1 + 1.2 * sv), beamCol, 0.95 * TORCH * flick * (1 - 0.3 * sv), bk / (rng + bk), 1); // (the Night Shift set: half as far again)
         cone(bx, by, ang, 7.5 * ppm + bk, 0.1, mixRgb(beamCol, [236, 240, 238], 0.35), 0.5 * TORCH * flick * (1 - 0.5 * sv), bk / (7.5 * ppm + bk), 0.6); }
       if (sv > 0.05) cone(head.x, head.y, ang, 12 * ppm, 0.32 * (1 + 2.6 * sv), mixRgb(beamCol, [196, 210, 220], 0.5), 0.4 * sv * TORCH * flick);
-      { const fx2 = head.x + Math.cos(ang) * 0.9 * ppm, fy2 = head.y + Math.sin(ang) * 0.9 * ppm; radial(fx2, fy2, 0.9 * ppm, beamCol, 0.10 * TORCH * flick * (1 - 0.8 * beamDay)); lamps.push({ x: fx2, y: fy2, r: 1.5 * ppm, a: 0.14 * TORCH * flick }); } bodyLight(0.52 * TORCH * flick, true); /* (7.9.17) his own lamp's light, thrown back by the water, still shows him faintly as before; low and wide, so it is never a ball */ // (7.9.17, owner) the light only leaves the front of the lamp: a small soft spill where the beam begins, in front of the lens (was a 3.2 m pool round his head that lit behind him too)
+      { const fx2 = head.x + Math.cos(ang) * 0.9 * ppm, fy2 = head.y + Math.sin(ang) * 0.9 * ppm; { /* (10.0.0, owner: the round halo at his head "too geometric and perfect") the lens's spill was the one round patch of light still drawn at his head (0.9 m across, just ahead of it). It lies along the beam now, long and narrow from the lens to about 3 m out, falling away on a bell with no rim: part of the beam, never a circle. (The disc in the pass's picture at 903 m could not be made to appear again; this is the only round light left there) */ const sa2 = 0.10 * TORCH * flick * (1 - 0.8 * beamDay), sr = 0.9 * ppm; if (sa2 > 0.02) visR.push(fx2, fy2, sr);
+        l.save(); l.translate((head.x + Math.cos(ang) * 1.45 * ppm) * k, (head.y + Math.sin(ang) * 1.45 * ppm) * k); l.rotate(ang); l.scale(1.7, 0.58); const sg = l.createRadialGradient(0, 0, 0, 0, 0, sr * k); for (let i = 0; i <= 6; i++) { const u = i / 6; sg.addColorStop(u, rgbStr(beamCol, sa2 * Math.exp(-2.6 * u * u) * (1 - u * u))); } l.fillStyle = sg; l.beginPath(); l.arc(0, 0, sr * k, 0, TAU); l.fill(); l.restore(); }
+        lamps.push({ x: fx2, y: fy2, r: 1.5 * ppm, a: 0.14 * TORCH * flick }); } bodyLight(0.52 * TORCH * flick, true); /* (7.9.17) his own lamp's light, thrown back by the water, still shows him faintly as before; low and wide, so it is never a ball */ // (7.9.17, owner) the light only leaves the front of the lamp: a small soft spill where the beam begins, in front of the lens (was a 3.2 m pool round his head that lit behind him too)
     }
     // (5.17.1) each dropped glow stick lights the water round itself, where it was let go (warm amber, about 8 m across);
     // the last 8 s it dies down, and it fades with the thing's dark like every light but his lamp
@@ -4830,24 +4843,74 @@ export class Renderer {
           const mid = (cover[i] + cover[i + 1]) / 2, hsh = Math.abs(Math.sin(Math.round(cover[i] * 3) * 12.9898)) % 1, len = ppm * (22 + 14 * hsh), w = ppm * Math.min(1.6, gap * 0.45), a = rayStrength * (0.15 + 0.07 * Math.sin(t * 0.7 + i * 1.9)) * (0.6 + 0.4 * hsh);
           const sx = S(mid), gg = ctx.createLinearGradient(0, top, 0, top + len); gg.addColorStop(0, `rgba(232,240,214,${a.toFixed(3)})`); gg.addColorStop(0.4, `rgba(226,238,216,${(a * 0.45).toFixed(3)})`); gg.addColorStop(1, 'rgba(226,238,216,0)');
           ctx.fillStyle = gg; ctx.beginPath(); ctx.moveTo(sx - w * 0.5, top); ctx.lineTo(sx + w * 0.5, top); ctx.lineTo(sx + w * 1.1 + len * 0.16, top + len); ctx.lineTo(sx - w * 0.2 + len * 0.16, top + len); ctx.closePath(); ctx.fill(); } } }
-    // Each ray belongs to a fixed 9 m cell of the surface; its sway, width and brightness come
-    // from that cell's index, so rays slide smoothly past instead of snapping when the camera moves.
-    // Cells start well left of the screen because the rays slant to the right as they go down.
-    const k0 = Math.floor((cam.x - cam.w / 2 - 16) / 9), k1 = Math.ceil((cam.x + cam.w / 2 + 4) / 9);
-    for (let k = k0; k <= k1; k++) {
-      const h = ((k * 7919) % 3 + 3) % 3;
-      const wx = k * 9 + Math.sin(t * 0.13 + k * 2.1) * 3;
-      const top = Sy(0), w = ppm * (1.5 + h), len = ppm * 70;
-      const sx = S(wx);
-      const a = rayStrength * (0.04 + 0.03 * Math.sin(t * 0.3 + k * 1.3)) * (0.5 + 0.5 * ((k * 4271) % 5) / 4); // (7.0.0) uneven: some faint, some clearer
-      for (const [wm, am] of [[2.2, 0.3], [1.4, 0.35], [0.7, 0.35]]) {
-        const gg = ctx.createLinearGradient(0, top, 0, top + len);
-        gg.addColorStop(0, `rgba(226,238,226,${(a * am).toFixed(3)})`); gg.addColorStop(0.35, `rgba(226,238,226,${(a * am * 0.45).toFixed(3)})`); gg.addColorStop(1, 'rgba(226,238,226,0)'); // brightest just under the surface, gone well before 70 m
-        ctx.fillStyle = gg;
-        const ww = w * wm;
-        ctx.beginPath(); ctx.moveTo(sx - ww, top); ctx.lineTo(sx + ww, top); ctx.lineTo(sx + ww * 2 + w + len * 0.18, top + len); ctx.lineTo(sx - ww + len * 0.18, top + len); ctx.closePath(); ctx.fill();
-      }
-    }
+    // (10.0.0, owner: "the light rays at the surface look awkward now"; "the water fading into darkness with rays of light")
+    // They were hard-edged quads, one every 9 m, all of one slant and widening into wedges. Now each shaft is a soft picture
+    // made once (raySprite: bright just under the surface, its sides feathered, finer strands inside it, widening a little and
+    // dying away long before its foot), and the sea's surface is cut into 5 m cells that hold none, one or two of them:
+    // so they come in loose groups with dark water between, each its own width, length (half die within 26 m, a few go
+    // down 60) and strength, each brightening and fading slowly on its own clock as the swell above focuses and loses it.
+    // All lean the same way (one sun), a hair apart. Under the story's overcast and storm they all but go.
+    const SPR = this.raySprite(), top = Sy(0), storm = (g && g.storm) || 0, kS = rayStrength * (1 - 0.85 * storm); if (kS <= 0.01) return;
+    const hsh = (i, n) => { const v = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); };
+    const CELL = 5, c0 = Math.floor((cam.x - cam.w / 2 - 22) / CELL), c1 = Math.ceil((cam.x + cam.w / 2 + 6) / CELL);
+    for (let c = c0; c <= c1; c++) { const grp = 0.5 + 0.5 * Math.sin(c * 0.37 + 1.3) * Math.sin(c * 0.11 + 4.1), n = hsh(c, 1) < 0.12 + 0.62 * grp ? (hsh(c, 2) < 0.35 * grp ? 2 : 1) : 0; // (the groups: a slow uneven wave along the surface says where shafts are likely)
+      for (let m = 0; m < n; m++) { const q = c * 3 + m, h1 = hsh(q, 3), h2 = hsh(q, 4), h3 = hsh(q, 5), h4 = hsh(q, 6);
+        const len = (13 + 50 * h1 * h1) * ppm, wid = (1.6 + 6.5 * h2 * h2) * (0.6 + 0.4 * len / (60 * ppm)) * ppm; // a long shaft is a broad one
+        const live = 0.5 + 0.5 * Math.sin(t * (0.21 + 0.3 * h3) + h4 * 40) * Math.sin(t * (0.083 + 0.11 * h4) + h3 * 17), a = kS * (0.42 + 0.66 * h3 * h3) * (0.35 + 0.65 * live) * (0.5 + 0.5 * grp);
+        if (a < 0.012) continue;
+        const wx = (c + 0.1 + 0.8 * hsh(q, 7)) * CELL + Math.sin(t * 0.11 + q * 2.1) * 0.9;
+        ctx.save(); ctx.translate(S(wx), g && g.surfY ? Sy(g.surfY(wx)) : top); ctx.rotate(-(0.16 + 0.05 * (h4 - 0.5))); ctx.globalAlpha = Math.min(1, a);
+        ctx.drawImage(SPR[q & 3 ? (q & 1) : 2], -wid / 2, 0.12 * ppm, wid, len); /* (it begins just under the waterline: nothing of it stands in the air) */ ctx.restore(); } }
+    ctx.globalAlpha = 1;
+  }
+  // (10.0.0) a shaft of sunlight, made once in three patterns: 64 x 256, pointing down. Across it a soft bell (no edge) broken
+  // into two or three finer strands; along it a quick rise under the surface and a long fall to nothing; it widens from a
+  // third of its width at the top to all of it at the foot. Muted: the sea's own pale grey-green, never white
+  raySprite() {
+    if (this.rayS) return this.rayS;
+    const out = [];
+    for (let v = 0; v < 3; v++) { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d'), im = x.createImageData(64, 256), d = im.data;
+      const st = [0.9 + v * 0.7, 2.3 + v * 1.1, 4.1 - v * 0.6], ph = [v * 1.7, 0.6 + v * 2.9, 2.2 + v];
+      for (let j = 0; j < 256; j++) { const f = j / 255, vert = 0.8 * Math.pow(Math.min(1, f / 0.1), 1.5) * Math.exp(-2.3 * f) * Math.pow(1 - f, 0.8), hw = 32 * (0.42 + 0.58 * Math.pow(f, 0.85)); /* (it comes up softly under the surface and has no bright head) */
+        for (let i = 0; i < 64; i++) { const u = (i + 0.5 - 32) / hw; if (u <= -1 || u >= 1) continue; const bell = (1 - u * u) * (1 - u * u), strand = 0.62 + 0.2 * Math.sin(u * 3.1 * st[0] + ph[0]) + 0.12 * Math.sin(u * 3.1 * st[1] + ph[1]) + 0.06 * Math.sin(u * 3.1 * st[2] + ph[2]);
+          const o = (j * 64 + i) * 4; d[o] = 172; d[o + 1] = 200; d[o + 2] = 192; d[o + 3] = Math.round(255 * vert * bell * strand); } }
+      x.putImageData(im, 0, 0); out.push(c); }
+    return (this.rayS = out);
+  }
+  // (10.0.0, owner: the surface "muted, never tropical, murky in places, mysterious: the water fading into darkness";
+  // "thalassophobia") Two things laid over the water's own colour, before anything swims in it, so the light map and
+  // everything else fall on them as on water:
+  //  - murk: one picture made once (murkTile, 160 m of sea by 110 m of depth, repeating along the sea), of dim grey-green
+  //    clouds lying in uneven layers and a few paler veils of silt; the screen shows a small part of it, sliding past a
+  //    little slower than the scene and drifting with a slow set. One or two image draws a frame, on phones too (the
+  //    soft-light murk texture never ran on a phone, so the water there was one flat colour). Gone by 130 m.
+  //  - the dark below: where there is no seabed under the view the lower half of the screen falls away toward blue-black,
+  //    easing in as the floor drops out of sight and out again over ground; it thins out with depth, where the water is
+  //    dark already.
+  drawMurk(ctx, g, ppm, t, topY) {
+    const cam = this.cam, W = this.W, H = this.H, depth = Math.max(0, cam.y), k = 1 - smoothstep(70, 130, depth);
+    if (k > 0.01) { const T = this.murkTile(), PX = 160, PY = 110, par = 0.8, vw = W / ppm, vh = H / ppm;
+      const wx0 = cam.x * par + t * 0.1 - vw / 2, wy0 = cam.y * par + (cam.y < 0 ? cam.y * (1 - par) : 0) - vh / 2; // (above the surface the picture keeps to the waterline)
+      let sy = wy0 / PY * T.height, sh = vh / PY * T.height, dy = 0, dh = H; if (sy < 0) { dy = -sy / sh * H; dh = H - dy; sh += sy; sy = 0; } if (sy + sh > T.height) { dh *= (T.height - sy) / sh; sh = T.height - sy; }
+      if (sh > 0.5 && dh > 1) { ctx.globalAlpha = k; const sw = vw / PX * T.width; let sx = ((wx0 / PX * T.width) % T.width + T.width) % T.width, dx = 0;
+        while (dx < W - 0.5) { const part = Math.min(sw - dx / W * sw, T.width - sx), x1 = Math.min(W, Math.round(dx + part / sw * W)); if (x1 <= dx) break; ctx.drawImage(T, sx, sy, (x1 - dx) / W * sw, sh, dx, dy, x1 - dx, dh); dx = x1; sx = 0; } /* (the pieces meet on a whole pixel: overlapped by half a pixel, the join showed as a thin dark line down the water) */
+        ctx.globalAlpha = 1; } }
+    { const fl = g.world.floorAt(clamp(cam.x, 0, WORLD_W - 1)), want = g.mode === 'play' && !g.aboard ? clamp((fl - (cam.y + cam.h / 2) - 4) / 30, 0, 1) : 0, dt = clamp(t - (this.belowT ?? t), 0, 0.1); this.belowT = t;
+      const b = this.belowK = (this.belowK || 0) + (want - (this.belowK || 0)) * Math.min(1, dt * 1.2), a = 0.62 * b * (1 - smoothstep(45, 150, depth));
+      if (a > 0.01) { const y0 = Math.max(topY, H * 0.28), gr = ctx.createLinearGradient(0, y0, 0, H); gr.addColorStop(0, 'rgba(3,10,24,0)'); gr.addColorStop(0.45, `rgba(3,10,24,${(a * 0.22).toFixed(3)})`); gr.addColorStop(0.8, `rgba(3,10,24,${(a * 0.7).toFixed(3)})`); gr.addColorStop(1, `rgba(3,10,24,${a.toFixed(3)})`);
+        ctx.fillStyle = gr; ctx.fillRect(0, y0, W, H - y0); } }
+  }
+  murkTile() {
+    if (this.murkT) return this.murkT;
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'); let sd = 9173; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    // each cloud is three to five soft lobes run together along a slightly tilted line (never one oval), drawn three times across so the picture repeats
+    const cloud = (cx, cy, len, thick, col, a) => { const n = 3 + Math.floor(r() * 3), tilt = (r() - 0.5) * 0.25;
+      for (let i = 0; i < n; i++) { const u = (i / (n - 1) - 0.5) * len * (0.8 + r() * 0.4), lx = cx + u, ly = cy + u * tilt + (r() - 0.5) * thick * 0.7, rx = len * (0.22 + r() * 0.2), ry = thick * (0.5 + r() * 0.7), al = a * (0.5 + r() * 0.5);
+        for (const off of [-512, 0, 512]) { x.save(); x.translate(lx + off, ly); x.scale(rx, ry); const gg = x.createRadialGradient(0, 0, 0, 0, 0, 1); gg.addColorStop(0, `rgba(${col},${al.toFixed(3)})`); gg.addColorStop(0.55, `rgba(${col},${(al * 0.5).toFixed(3)})`); gg.addColorStop(1, `rgba(${col},0)`); x.fillStyle = gg; x.fillRect(-1, -1, 2, 2); x.restore(); } } };
+    for (let i = 0; i < 26; i++) { const lay = [26, 58, 96, 140, 190][Math.floor(r() * 5)], cy = lay + (r() - 0.5) * 34; cloud(r() * 512, cy, 60 + r() * 150, 7 + r() * 16, '16,38,44', 0.28 + r() * 0.3); } // the dim clouds, in loose layers (no nearer the surface than about 5 m)
+    for (let i = 0; i < 9; i++) cloud(r() * 512, 30 + r() * 150, 50 + r() * 120, 6 + r() * 10, '150,170,150', 0.06 + r() * 0.08); // paler veils of silt and plankton
+    { x.globalCompositeOperation = 'destination-in'; const fg = x.createLinearGradient(0, 0, 0, 256); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(0.14, 'rgba(0,0,0,1)'); fg.addColorStop(0.86, 'rgba(0,0,0,1)'); fg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = fg; x.fillRect(0, 0, 512, 256); } // (its top and foot fade out: a cloud cut off by the picture's edge was a ruled line across the water a metre under the surface)
+    return (this.murkT = c);
   }
 
   // (7.0.2) the deep readable without lifting the dark. Drawn after the light, added on (lighter):
@@ -5003,6 +5066,26 @@ export class Renderer {
         const sz = Math.max(0.8, ppm * (0.012 + h2 * 0.016)); // (7.11.3, owner) tiny, as in deep footage
         ctx.fillRect(S(px), Sy(py), sz, sz);
       }
+      // (10.0.0, owner: "specks in the beam that are alive (not snow: they dart and dazzle), some glowing") Besides the snow,
+      // a few living things the beam catches: copepods and the like. Rare (one cell of water in seven or so, 2.6 m cells),
+      // each on its own clock: it hangs a second or three with the smallest tremble, then darts a short way (a fifth of a
+      // second, easing out) to its next place, and as it turns the light flashes off it. About a third make their own blue
+      // light: those wink when they jump and show even at the beam's soft edge. A sharp point and, while it darts, a hair of
+      // a streak behind it; never a blob. No memory kept: places come from the cell and the count of its jumps
+      { const CL = 2.6, dn = 0.09 + 0.07 * clamp((cam.y - 30) / 250, 0, 1), hs = (p0, q0, r0) => { const v = Math.sin(p0 * 127.1 + q0 * 311.7 + r0 * 74.7) * 43758.5453; return v - Math.floor(v); };
+        const a0 = Math.floor((wx - rm) / CL) - 1, a1 = Math.ceil((wx + rm) / CL) + 1, b0 = Math.floor(Math.max(0.5, wy - rm) / CL) - 1, b1 = Math.ceil((wy + rm) / CL) + 1;
+        for (let i = a0; i <= a1; i++) for (let j = b0; j <= b1; j++) { const h = hs(i, j, 1); if (h > dn) continue;
+          const hb = hs(i, j, 2), per = 1.3 + hb * 2.6, tt = t / per + h * 90, n = Math.floor(tt), sec = (tt - n) * per, u = Math.min(1, sec / 0.2), ez = 1 - (1 - u) * (1 - u) * (1 - u);
+          const x0 = hs(i + n * 0.37, j, 3), y0 = hs(i, j + n * 0.37, 4), x1 = hs(i + (n + 1) * 0.37, j, 3), y1 = hs(i, j + (n + 1) * 0.37, 4); // where it was, where it is going
+          const px = (i + 0.5) * CL + ((x0 + (x1 - x0) * ez) - 0.5) * 2.4 + Math.sin(t * 6.3 + h * 50) * 0.012, py = (j + 0.5) * CL + ((y0 + (y1 - y0) * ez) - 0.5) * 1.8 + Math.cos(t * 5.1 + hb * 50) * 0.012;
+          const dx = px - wx, dy = py - wy, d = Math.hypot(dx, dy); if (d > rm || d < 0.4) continue;
+          const c = (dx * ca + dy * sa) / d; if (c < cosS) continue;
+          const glow = hb > 0.66, edge = Math.min(1, (c - cosS) / (1 - cosS) * 3), fall = 1 - d / rm, flash = Math.exp(-sec / 0.28), wink = Math.pow(Math.max(0, Math.sin(t * (1.1 + h * 9) + hb * 40)), 14);
+          const al = Math.min(1, a * (glow ? Math.max(edge, 0.45) : edge) * (0.35 + 0.65 * fall) * (0.5 + 1.5 * flash + (glow ? 1.1 : 0.6) * wink)); if (al < 0.03) continue;
+          const cc = glow ? [132, 190, 255] : [232, 238, 228], X = S(px), Y = Sy(py), sz = Math.max(1, ppm * 0.02);
+          if (u < 1) { const lx = (x1 - x0) * 2.4 * (1 - ez) * ppm * 0.5, ly = (y1 - y0) * 1.8 * (1 - ez) * ppm * 0.5; ctx.strokeStyle = rgbStr(cc, al * 0.45); ctx.lineWidth = Math.max(0.6, sz * 0.5); ctx.beginPath(); ctx.moveTo(X + sz / 2 - lx, Y + sz / 2 - ly); ctx.lineTo(X + sz / 2, Y + sz / 2); ctx.stroke(); }
+          ctx.fillStyle = rgbStr(cc, al); ctx.fillRect(X, Y, sz, sz);
+          if (glow && flash + wink > 0.5) { ctx.fillStyle = rgbStr([220, 236, 255], Math.min(1, al * 0.9)); ctx.fillRect(X + sz * 0.25, Y + sz * 0.25, sz * 0.5, sz * 0.5); } } }
     };
     // halos and glares: soft round sprites made once per colour, scaled and faded per use
     const halo = (x, y, r, col, a) => {
