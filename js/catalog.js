@@ -180,7 +180,7 @@ export class Catalog {
   }
   list() {
     const P = this.h.getProfile();
-    if (this.mode === 'sell') return kitOf(P).items.filter((q) => !isOn(P, q) && ITEMS[q.id] && !ITEMS[q.id].free && !ITEMS[q.id].noSell).map((q) => { const it = ITEMS[q.id];
+    if (this.mode === 'sell') return kitOf(P).items.filter((q) => !isOn(P, q) && ITEMS[q.id] && !ITEMS[q.id].free && !ITEMS[q.id].noSell && ITEMS[q.id].kind !== 'ability' /* (10.0.0, owner) scrolls sell for pearls, from the bag: a shop's cash Sell side does not list them (Dave priced Sprint at $750 and a Heart in millions) */).map((q) => { const it = ITEMS[q.id];
       return { key: 'sellgear:' + q.u, sell: true, it, sk: q.sk || [], kind: it.kind, name: it.name, price: sellValue(q), rarity: it.rarity, desc: it.desc || it.line, pic: [it.kind, it] }; });
     if (this.tab === 'you') return this.forYou();
     return (TAB_CATS[this.tab] || [this.tab]).flatMap((c) => this.entries(c).slice().sort((a, b) => a.price - b.price)); /* each kind together, cheapest first */
