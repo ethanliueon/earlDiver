@@ -2752,3 +2752,23 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   rewrites every line to the new rules (docs/ORIGINS_VOICE.md), same steps and flags; played with ?story2 until he has
   read docs/ORIGINS_DIALOGUE_V2.docx. The talk player now gives each reply its own answer, plays a step's `visit`, and
   opens a shop or takes a payment from a talk. Tests: talkfit v2 673 lines, none over two rows; talkbranch; phone both sizes.
+
+## 9.29.1 (28 December 2026): the rulebook tidied (CLAUDE.md only; nothing in the game changed)
+- The philosophy at the top still described the game before version 9 while "Current state" described the game after
+  it. Brought into line, the old wording kept here:
+  - Point 1 was "Made by hand, never generated", with brass among the materials. The owner's own pictures (some made
+    with an image tool) are now the game's art, so it reads "nothing may look generated" and says how his pictures are
+    treated. It also said Alegreya SC "for every word, dialogue too" while STYLE_GUIDE section 6 and PLAN_V9_MASTER 3b
+    say long dialogue and descriptions go in Alegreya's ordinary letters: that was agreed and never built (only
+    Alegreya SC is in assets/fonts). The rulebook now says what is true and that the other is agreed, not built.
+  - Point 2 was "Olive, bronze, bone, deep water, rust. No cyan (the rarity blues and the living light are the owner's
+    own exception)... avoid both unless truly earned... Every plain button is one worn grey-brown", followed by a
+    sentence retiring olive and brass. Now the steel palette and what each colour means.
+  - Point 3 said legendaries "give off sparks wherever they are shown"; point 4 "red '!' badges"; point 8 that a card
+    never hides the HUD (rooms do); the story was "about 10 hours (docs/PLAN_STORY.md)".
+- Stale notes corrected against the code: the crab's house is 300 health and has no red "!" (it was "150 health",
+  "has a red '!'"); second faces for Ellis, June and Pryce are the owner's pictures (it said stand-ins); the talk plate
+  has no oxblood plate or board (retired in 9.12.6, still described in the 8.3 note); tests live in tools/tests (the
+  scratchpad's lab/ benches named in four places were lost with their containers); modules are checked with
+  `node --input-type=module --check < file.js`.
+- The opening list of documents is one a line, and says PLAN_V9_MASTER stops at 9 December.

@@ -2,10 +2,18 @@
 
 The game is **Hatchetfish — Deep Sea Survival** (formerly Earl the Diver; the repository and its links keep the old name).
 Earl stays the default diver's name. Read this before any change, including the small ones. It is the owner's design
-philosophy and working rules, agreed in conversation. Then, as needed: `docs/ARCHITECTURE.md` (where things are in the
-code), **`docs/PLAN_V9_MASTER.md` (the one plan for version 9: everything agreed and what comes next, in order; it wins over older plans)**, **`docs/V9_RECORD.md` (version 9: every instruction, decision and picture from the owner's conversation, the
-accurate source after any context compression: read it before any version 9 work)**, **`docs/OWNER_MESSAGES.md` (every message the owner has written, word for word, in order: the last word on what he said)**, **`docs/STYLE_GUIDE.md` (how the game should look: cohesion, microdetail, the kit, colour meanings, rarities, type; read before drawing any panel, button, icon or effect)**, `docs/HISTORY.md` (every decision in the order it was made, with its reasons: look there before changing something
-that seems arbitrary), `docs/ONBOARDING.pdf` (a picture guide), and the plans (`docs/PLAN_*.md`).
+philosophy and working rules, agreed in conversation. Then, as needed:
+- `docs/PLAN_V9_MASTER.md`: the one plan for version 9 (everything agreed and what comes next, in order); it wins over
+  older plans. It stops at 9 December 2026; what was decided after is in docs/BACKLOG.md and docs/HISTORY.md.
+- `docs/V9_RECORD.md`: every instruction, decision and picture from the owner's version 9 conversation; read it before
+  any version 9 work.
+- `docs/OWNER_MESSAGES.md`: every message the owner has written, word for word, in order: the last word on what he said.
+- `docs/STYLE_GUIDE.md`: how the game should look (cohesion, microdetail, the kit, colour meanings, rarities, type);
+  read before drawing any panel, button, icon or effect.
+- `docs/HISTORY.md`: every decision in the order it was made, with its reasons: look there before changing something
+  that seems arbitrary.
+- `docs/ARCHITECTURE.md` (where things are in the code), `docs/ONBOARDING.pdf` (a picture guide), the plans
+  (`docs/PLAN_*.md`).
 
 ## What the game is
 
@@ -32,26 +40,35 @@ It is strictly a phone game, played sideways; there is no computer version (the 
   a limit on what the game may become. **Pay to win is fine and wanted**: pearls are a fuel spent every day, not a rare
   premium; never argue against a design for being pay to win.
 - Story in the background, gritty, not wholesome: a villain, people who use you, short lines in characters' voices, paced
-  by the grind, about 10 hours, cheap to build (docs/PLAN_STORY.md). Nothing paid for (the revive) carries lore.
+  by the grind, cheap to build (this became Origins: about 17-20 hours with the grind; see the story below). Nothing paid for (the revive) carries lore.
 
 ## The philosophy (the owner's, in his words where possible)
 
-1. **Made by hand, never generated.** Nothing may look AI-made, coded, app-like or clip-art. Rejected before: gradients
-   and plain rectangles standing in for objects, handwriting fonts, generic symbols on things, lines where bubbles belong,
-   shiny "treasure" looks. Things look painted, worn, used: matte paper, cloth-bound board, weathered steel, brass. If it
-   looks like a default, it is wrong. One font: Alegreya SC, for every word, dialogue too (9.0.0, owner), never in all capitals (mixed case, so
-   real capitals stand taller; owner, 9.7), its figures lining (tools/font_lining.py), served from assets/fonts.
-2. **One mood, one palette.** Olive, bronze, bone, deep water, rust. No cyan (the rarity blues and the living light are the owner's own exception), no bright gold, nothing cheerful. Yellow and
-   gold read the same on a phone: avoid both unless truly earned. Colour means something: rarity colour goes on the thing
-   itself (a coin's face, an item's name, its sparks), never on a state or a label. Every plain button is one worn
-   grey-brown. Panels, cards and menus are the talk plate's design (9.2.0): deep blue-black boards in warm grey worn
-   metal, bone words; olive and brass are retired; the journal is the one book. Ask whether a colour says anything the
-   thing does not already say; if not, leave it out.
-3. **Detail is a reward.** Higher rarity = more intricate, then glow and particles at the top (legendaries give off
-   sparks wherever they are shown, drawn inside each picture's own frame). Never enlarge something so it reads more
+1. **Made by hand: nothing may look generated.** Nothing may look AI-made, coded, app-like or clip-art. Rejected before:
+   gradients and plain rectangles standing in for objects, handwriting fonts, generic symbols on things, lines where
+   bubbles belong, shiny "treasure" looks, anything set at a fixed tilt. Things look painted, worn, used: matte paper,
+   cloth-bound board, weathered steel. If it looks like a default, it is wrong. **The owner's own pictures are the game's
+   art** (his portraits, talk plate, steel kit, submarines, painted walls, some made with an image tool): they are cut,
+   graded and fitted, never redrawn, and a picture of his that "looks kind of generated" (his words, walls 09 and 10)
+   stays out. **One face: Alegreya SC**, for every word (9.0.0, owner), in mixed case and never all capitals, so real
+   capitals stand taller (9.7-9.8), its figures lining (tools/font_lining.py), served from assets/fonts. The only other
+   writing: the Old One's hieroglyphs (assets/fonts hiero), what a character wrote by hand in pencil strokes (ui.js
+   HAND), and the world's own painted signs and stencils, which keep their capitals; a shouted word in a talk may be in
+   capitals (9.29). *Agreed and not built* (PLAN_V9_MASTER 3b, STYLE_GUIDE 6): long dialogue, descriptions and notes
+   in Alegreya's ordinary letters, small capitals kept for names, titles, labels and figures. Ask before building it.
+2. **One mood, one palette.** Deep blue-black, warm grey worn steel, bone, deep water, rust. Olive, bronze and brass
+   are retired (9.2.0). No bright gold, nothing cheerful; yellow and gold read the same on a phone: avoid both.
+   **Colour means something, and only this**: deep red (#c8222b) is danger and nothing else, never orange; blue living
+   light is power; a rarity's colour (grey, green, purple, then one blue brightening: cornflower, sky blue, starlight)
+   goes on the thing itself (an item's name, a coin's trim, its sparks), never on a label or a panel. Every plain
+   button is one worn metal. Panels, cards and menus are the talk plate's design: deep blue-black boards in warm grey
+   worn metal, bone words; the journal is the one book. Ask whether a colour says anything the thing does not already
+   say; if not, leave it out.
+3. **Detail is a reward.** Higher rarity = more intricate, then a faint aura and a few sparks at the top (a legendary's
+   are four small faint sky-blue slivers on its own edges, never gold; see "The legendaries' and exotics' finish"). Never enlarge something so it reads more
    easily: small details are for whoever looks. A spark is a thin tapered sliver, a speck of living light a sharp
    pinprick: never a plain circle or soft blob (7.4.24).
-4. **A real game, not a web page.** Real mobile games are the reference: red "!" badges, the stick bottom left, an arc of
+4. **A real game, not a web page.** Real mobile games are the reference: one red "!" on things and menus (never over a person), the stick bottom left, an arc of
    action buttons bottom right. A symbol means what it says (a padlock only on what is locked behind something; an empty
    slot is a bare socket). Ask "what would a real game do here?"
 5. **Nothing left to guessing.** A new player on a phone always knows what to do next, guided in the world (chevrons on
@@ -62,8 +79,8 @@ It is strictly a phone game, played sideways; there is no computer version (the 
    abrupt: every effect eases in and fades out. Earl makes no sound and never speaks aloud, with two exceptions: his short replies in the story's talks (8.2.0), and after Rebirth he
    thinks "What happened? I'm still here.", written beside him.
 8. **Order on screen.** One axis, even spacing, nothing overlapping, no lopsided panels or dead space, nothing important
-   in a screen's very corner. Line things up with the edges and their neighbours, and check the pixels. A card or dialogue
-   fits round the HUD; it never makes it vanish. Check at 844 x 390 and 667 x 375, in the thing's real place in the game.
+   in a screen's very corner. Line things up with the edges and their neighbours, and check the pixels. A small card or a
+   talk fits round the HUD and never makes it vanish; only rooms (bag, book, shops, chart, settings) put it away. Check at 844 x 390 and 667 x 375, in the thing's real place in the game.
 9. **The game shows; it does not talk.** Labels and cards are terse names and figures ("Rare 9 %"), never sentences as if
    someone were speaking. Only the world's own voices (Dave, the shop's copy, quest notes) speak in sentences. Item
    descriptions are plain and factual, like a museum label. Nothing is "she" or "her". Never "Earl" to the player: the
@@ -149,12 +166,13 @@ It is strictly a phone game, played sideways; there is no computer version (the 
 - **Don't break anything:** after a change, `node tools/tests/phone.cjs 844 390 <out>` and `667 375` must print "reached
   the sub trip" and "errors: []" (serve the game at localhost:8765 first: `python3 -m http.server 8765`). After any
   line of the story changes, `node tools/tests/talkfit.cjs 667 375` measures every line on the real talk plate: none
-  over two rows (9.12.0; the scratchpad's benches were lost with a container, so tests live in tools/tests). Near the tutorial or the HUD, also the tutorial checklist: the spotlight's dark covers
+  over two rows (9.12.0). **Tests live in tools/tests**: a scratchpad is lost with its container, so a bench worth
+  keeping is committed there. Near the tutorial or the HUD, also the tutorial checklist: the spotlight's dark covers
   the whole screen, edge to edge, easing in softly round its target; no bright gold; the highlighted thing stays readable;
   the action arc keeps its four places; every panel answers real taps inside the turned frame; words about a thing are
   written beside it in the scene, the banner keeps quests, warnings and the tutorial's line.
 - After code cleanups: ESLint for undefined names, every import resolved, the paintings' fingerprint, the old build served
-  beside the new and compared (the scratchpad's lab/ benches: impcheck, fingerprint, oldnew, tour).
+  beside the new and compared.
 - **A full screenshot pass** (when asked): play the whole game by screenshots at both sizes, with Earl placed through
   `window.__earl` as if he had played there (title, saves, deck, cabin, shop, bag, every depth band, sub and tank room,
   the station, Dave, the Old One, journal, quests, chart, settings, pause, the thing in every state, death and Rebirth,
@@ -717,7 +735,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   Never draw a beam as shapes on the picture. At the surface by day nothing is lit.
 - The story may turn the view (`g.camPan`, eased), put the screen to black and back (`A.fade`), and hold a level-up
   until its set piece is over (`g.storyScene`, `g.fight`, `g.fading`).
-- **Check modules with the scratchpad's lab/chk.sh**, never `node --check file.js`: on a .js file it passes module
+- **Check modules as modules** (`node --input-type=module --check < file.js`), never `node --check file.js`: on a .js file it passes module
   syntax errors silently here (a leftover line stopped the game loading and four checks had said nothing).
 - **The hearstone is a fish's ear stone, grown huge** (8.6.1, the owner's photograph of two otoliths on a palm;
   origins_art.js stoneArt): porcelain white, a long leaf with knobs and a notch at its upper end, lobes down one side,
@@ -727,10 +745,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **The Old One's cave has its hoard** (8.6.1; origins_art.js hoardArt): a hanging mass of basalt columns with broken
   ends, and the things off the dead strung from it on cords (helmets, boots, a lamp, a float, a logbook), each turning a
   little; deep behind, the one pinprick of its lure. The Old One itself is not drawn there.
-- **The crab's house** (8.6.1; helmets.js `h_crab`, exotic, 150 health, never sold): when the story is over the crab on
-  its ledge has a red "!" and gives him its helmet ("Take the house. I'll ride."); worn, its eyes come up behind the bonnet.
+- **The crab's house** (8.6.1; helmets.js `h_crab`, exotic, 300 health, never sold): when the story is over the crab on
+  its ledge gives him its helmet when he comes to it (main.js, `crabGave`); worn, its eyes come up behind the bonnet.
 - **Not built yet** (docs/BACKLOG.md): chart marks from people, the map opening with the story, rooms inside the Station
-  and the Academy, the Station crew's banded helmets, second faces for Ellis, June and Pryce (stand-ins are in).
+  and the Academy, the Station crew's banded helmets; the interceptions of the revised Origins (written as scenes in js/story_v2.js, not
+  built); bounties; Part 2, "The Hunt for Kade".
 - A level-up never shows over a talk or a card. A speaker with no painting gets the empty plate, never the last face.
 - **The story's places are painted pictures** (8.2.1; js/origins_art.js, each painted once and kept): Margaret's hut is a
   spherical pod in a cradle on skids (the owner's photograph: belt band, round door with a lever, bolted porthole, lamps
@@ -767,14 +786,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   glow stick's (white, a little blue) at about a tenth of its power: 10 m of light for a job, 5.5 m for somebody only waiting, lifted and swung slowly when he is within 30 m; stood by the crab's
   helmet; hung at the Station's collar for Kade. Kept modest on purpose. Side jobs, when there are any, are to use
   something of the world too (a diver's slate was the owner's lean), never a sign or a float.
-- **The story has its own panels, never the menu's olive plate** (8.3.0-8.3.1, owner; reference Vampire's Fall): a talk
+- **The story's talk plate** (8.3.0-8.3.1, owner; reference Vampire's Fall): a talk
   is a plate across the foot of the screen, **the owner's own painted plate** (9.0.0; his sheet tools/ui_src/talk_parts.webp,
   cut and toned by tools/bake_talk.py into assets/ui/talk): a worn warm-grey metal frame with kelp-root corners, the
   board deep blue-black and solid, its texture calm in the middle, the name tab and replies solid too, a soft shadow
   under it (9.12.3-9.12.4, owner); the name on its painted name plate
-  standing on the top edge, which grows with the name; replies on the painted reply plates hung on the foot (danger: the
-  oxblood plate; pressed: the sunk one); the "more" mark the forged arrowhead. A threat is said on the oxblood board
-  (`danger`). (It was painted in code before, ui.js talkFrame and talkTab, now gone: "random parts lit up".) The speaker's
+  standing on the top edge, which grows with the name; replies on the painted reply plates hung on the foot (pressed: the
+  sunk one); the "more" mark the forged arrowhead. A threat is in deep red words on the same board (see "Red means
+  danger" below). (It was painted in code before, ui.js talkFrame and talkTab, now gone: "random parts lit up".) The speaker's
   bust stands at its left end with the text starting at the bust's own edge and its foot falling away into the plate.
   **The plate tells the story** (9.12.1, owner, after VFO; story.js N, T, G): narration in the second person (no bust,
   no name tab), the diver's own thoughts (the diver's name on the tab, the words dimmer, no quotation marks), and the
@@ -811,7 +830,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   lines... relook at every single line and think about coherency"; docs/ORIGINS_VOICE.md): every line follows from the
   one before; whole sentences of mixed length joined as speech joins them; each person's way of talking felt now and
   then, never in every sentence (Dave may be abrasive). A plate is at most two rows of type on the smaller phone; a
-  longer thought is two plates by the same speaker (lab/talkfit.cjs measures every line on the real plate). The draft
+  longer thought is two plates by the same speaker (tools/tests/talkfit.cjs measures every line on the real plate). The draft
   for the owner's own rewrite is docs/DIALOGUE_DRAFT.md, written from story.js by tools/dialogue_script.mjs (run it
   after changing a line). (The 8.3 rules, one clipped statement a plate, are in docs/HISTORY.md.)
 - **Lines arrive word by word** (9.7.0, owner: "like how a natural person would say it... a bit faster", never letter
@@ -883,8 +902,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   the water for 55 m. While he drives his own sub only its hull counts, so its trawl still meets what it is after.
 - **The cage hangs in open water** (8.3.3, owner): x 4100, 666 m, between the canyon's buoy and the cold seep's, no rock
   within 400 m and 1,700 m of water under it.
-- Tests: the scratchpad's lab/story.cjs plays the whole quest by `window.__earl` (main, claim, place, quest, gun,
-  storyAt); arguments: root, shot prefix, good|dark.
+- The whole quest can be played by a test through `window.__earl` (main, claim, place, quest, gun, storyAt); the
+  bench that did it was lost with a container and is to be written again in tools/tests when needed.
 - **Status effects are on the health bar only** (hud_plate.js statusFx; no words or symbols): poison green with bubbles
   rising, bleeding dark with drops falling from it, stunned greyed with a dull band crossing it, dragged with streaks
   pulled along it.
