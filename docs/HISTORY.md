@@ -2777,3 +2777,40 @@ each quest", "critique and analyze your own image, fix it and reiterate".
 - The owner asked for a pass over everything, harshly judged, and a reading of the revised script, as questions to be
   answered one by one. tools/tests/pass.cjs is the harness; docs/PASS_REPORT_9.29.docx holds 122 numbered points
   (28 questions, 12 bugs, 82 comments). Nothing was fixed: the points wait on his answers.
+
+## 10.0.0 (28 December 2026): one full version from the owner's answers
+The owner answered the pass's 28 questions by voice (docs/V10_ANSWERS.md), asked for "a full version next time", and
+gave the go to work alone through a written plan (docs/PLAN_V10.md: each step made, criticised, looked at whole,
+ticked; shortfalls and decisions for him listed there). What changed, and the rules replaced:
+- **The script.** js/story_v2.js became the only script (js/story_script.js); the 8.2 script went to
+  docs/history/story_1_9.29.js and `?story2` is gone. Then every line was written again to his answers: plain
+  conversational American, "explain before you allude" (he could not follow lines that carried a fact in a clever
+  shape), the world's own premise said in the first talk (nobody leaves this sea; the Second Sea beyond the island is
+  named and never described), 48 steps (were 43 in 9.29, 37 in 8.2). New: the beach opening, Dave's hatchetfish
+  errand, the Listeners' voice on the radio, a step's outro at the place it ends. The 9.29 interceptions (I1-I5) were
+  dropped unbuilt. Kade pays $5,000,000 (was $500,000); the old way $100,000 (was $300,000). The old rule "the
+  revised script plays only with ?story2 until the owner has read it" is retired: he said he will not review it.
+- **Speech in ordinary letters.** "Agreed and not built" since 9.7: Alegreya's upper and lower case for what is said,
+  thought, narrated and described; small capitals stay for names, labels and figures.
+- **The red rule, corrected by the owner.** It read "deep red is danger and nothing else"; he called that "kind of
+  wrong": red is danger and the story's dark side, used rarely, and may be a button's colour as in Vampire's Fall.
+- **The story's new scenes.** Shipwrecked on the beach with Margaret sat beside him (the first lesson is the bag);
+  the blockade as a scene (Kade in a ring of ten crew and seven lit boats, the view leaving the diver for them, the
+  overheard talk, "Get him.", a chase that can be lost or won; the two guards and "Not past us." of 9.15 retired);
+  the Old One acting without a word or a sign (9.12.1's hieroglyph line with its translation retired: he wanted
+  nothing written, the plate's "*unintelligible*" kept at his word); Finn's lamp seen falling from the lip; a crewman
+  walking away from the Listener's tent; the temple as the one place the thing cannot follow.
+- **Walls are walls.** The lamp's light, haze and specks stop at rock; skill effects are cut along the ground; the
+  pressure bubble's rim stops at rock and eases him off it. tools/rock builds stone as fractured lit solids; the rule
+  it serves is his: a wall ends by breaking or by going dark, never soft or see-through (the temple's smudged edges,
+  "like you got a finger and just smudge it on a white window").
+- **The skill cast's signs** are carved and lit from within, in the middle of the screen (they were flat pale glyphs
+  in the upper middle: "white marker").
+- **The water.** 150 m by day is a deep blue (daylight fell as exp(-d/70) and was black there; now 92). The far
+  seabed's pictures are sheared to the slope in slices (their steps were the pass's "grid in the water").
+- **The places.** Station 7, Dave's Haul and the Margaret are modelled as solids, lit and baked (tools/solids.py,
+  bake_station.py, bake_haul.py, bake_margaret.py); the code-painted ones are gone. Dave's Haul had been "jolly and
+  flat and yellow and bright"; it is a hunters' camp now.
+- **Tests.** beach.cjs, blockade.cjs, storywalk.cjs; talkfit, pass and phone take PORT. A test tapping the creator's
+  Skip while it slid in missed it and never started the game: that was the cause of a null-profile crash seen only
+  in tests.
