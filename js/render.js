@@ -3940,7 +3940,7 @@ export class Renderer {
     // man who lives down here: a net strung out to dry, glass floats, crates, a drum, an anchor, a tyre.
     // (3.0.0) the research station on the seamount's summit (station_draw.js)
     const St = W.station;
-    if (St && inView(St.x, St.y - 18, 34)) { ctx.save(); drawStation(ctx, (dx) => S(St.x + dx), (dy) => Sy(St.y + dy), ppm, t, true, g.kadeWin || null); ctx.restore(); }
+    if (St && inView(St.x, St.y - 18, 34)) { ctx.save(); drawStation(ctx, (dx) => S(St.x + dx), (dy) => Sy(St.y + dy), ppm, t, true, g.kadeWin || null, { veil: this.veilFor(St.y - STATION_TOP), floor: (dx) => g.world.floorAt(St.x + dx) - St.y } /* (10.0.0) seen through its water, cut off along the real ground */); ctx.restore(); }
     const Dv = W.dave;
     if (Dv && inView(Dv.x, Dv.y - 4, 26)) {
       const X = (dx) => S(Dv.x + dx), Y = (dy) => Sy(Dv.y + dy), m = ppm;
