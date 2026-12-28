@@ -1413,28 +1413,28 @@ const OPENING = ['A notice on a harbour wall: diver wanted, gear provided.', 'No
 // is the net alone, because the game always keeps a tank, fins and a suit on him.
 const BEACH_ON = typeof location === 'undefined' || !/[?&]noshell/.test(location.search) || /[?&]beach/.test(location.search); /* the tests (?noshell) start on the deck as before, unless they ask for the beach */
 function beachStart() {
-  const P = profile, e = g.earl, K = kitOf(P), W = g.world; let x = ISLE.top0 - 0.4; while (x > ISLE.x0 && W.floorAt(x - 2.2) > 0.3) x += 0.25; /* dry sand for both of them */
-  g.aboard = null; g.cabin = false; e.inSub = false; e.x = x; e.facing = -1; e.vx = e.vy = 0;
+  const P = profile, e = g.earl, K = kitOf(P), W = g.world; let x = ISLE.x0; while (x < ISLE.top0 - 2.2 && W.floorAt(x) > -0.5) x += 0.1; /* washed up at the water's edge, she a little up the sand */
+  g.aboard = null; g.cabin = false; e.inSub = false; e.x = x; e.facing = 1; e.vx = e.vy = 0;
   g.ashore = { walk: 0, step: 0, hop: 0, wade: 0, saidT: 0, lie: 1 }; placeAshore();
   g.beach = { ph: 'wake', t: 0, net: K.on.net || null }; K.on.net = null; syncProfile();
-  const mx = e.x - 1.75; originsNpc(g, 'margaretB', { kind: 'margaret', x: mx, y: W.floorAt(mx) - 0.47, face: 1, set: { dry: true, sit: true, hold: true, noRound: true } });
-  if (renderer.cam) { renderer.cam.x = e.x - 1; renderer.cam.y = e.y - 1; }
+  const mx = e.x + 1.75; originsNpc(g, 'margaretB', { kind: 'margaret', x: mx, y: W.floorAt(mx) - 0.3, face: -1, set: { dry: true, sit: true, hold: true, noRound: true } });
+  if (renderer.cam) { renderer.cam.x = e.x + 0.9; renderer.cam.y = e.y + 0.6; }
 }
 function beachOpen() {
   const B = g.beach; if (!B) { tutorWelcome(); return; }
-  g.camPan = { x: g.earl.x - 0.9, y: g.earl.y - 0.9 };
+  g.camPan = { x: g.earl.x + 0.9, y: g.earl.y + 1.15, wide: 0.6 }; /* in close on the two of them, clear of the plate */
   ui.opening([], () => { setTimeout(() => { if (!g.beach) return; g.beach.t0 = g.time; converse(SCENES_T.beach, () => { const B2 = g.beach; if (!B2) return; B2.ph = 'net'; g.camPan = null; const q = B2.net && kitOf(profile).items.find((it) => it.u === B2.net); if (q) ui.showGains([{ kind: 'item', id: q.id, how: 'Given' }], true); }); }, 2300); });
 }
 function beachTick(dt) {
   const B = g.beach, P = profile; if (!B || !P) return; const A = g.ashore, n = originsNpc(g, 'margaretB');
-  if (n) { n.y = g.world.floorAt(n.x) - 0.47; n.face = g.earl.x >= n.x ? 1 : -1; }
+  if (n) { n.y = g.world.floorAt(n.x) - 0.3; n.face = g.earl.x >= n.x ? 1 : -1; }
   if (A && A.lie > 0 && B.t0 != null && g.time - B.t0 > 4.2) A.lie = Math.max(0, A.lie - dt / 1.3); /* he gets up as she starts talking */
   if (B.ph === 'net') { const K = kitOf(P), invO = shown('inventory');
     if (A) A.lie = Math.max(0, (A.lie || 0) - dt / 1.3);
     if (K.on.net && !invO && !shown('gainfx')) { B.ph = 'after'; g.lesson = null; g.tut = null; syncProfile(); saveProfile(P); setTimeout(() => converse(SCENES_T.beachAfter, () => { g.beach = null; P.beachDone = true; saveProfile(P); setTimeout(tutorWelcome, 900); }), 500); }
     else if (shown('gainfx')) { /* her gift's card first */ }
     else if (!invO) lessonSet('Open your bag', { key: 'b', say: 'Open your bag' });
-    else if (!K.on.net) lessonSet('Put the net on', { sel: [`#inventory .lk-tile[data-u="${B.net}"]`] });
+    else if (!K.on.net) lessonSet('Put the net on', { sel: [document.querySelector('#inventory .item-pop .lk-acts button') ? '#inventory .item-pop .lk-acts button' : `#inventory .lk-tile[data-u="${B.net}"]`] });
     else lessonSet('Close the bag', { sel: ['#inventory .inv-close'] }); }
   if (!g.beach && n && Math.abs(g.earl.x - n.x) > 60) originsNpcGone(g, 'margaretB');
 }

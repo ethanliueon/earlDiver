@@ -15,7 +15,7 @@ const W = +process.argv[2], H = +process.argv[3], OUT = process.argv[4]; require
   await wait(1600); /* (10.0.0) the creator slides in: its Skip is tapped once it has stopped */
   const skip = await p.evaluate(() => { const b2 = [...document.querySelectorAll('button')].find((x) => /^\s*skip/i.test(x.textContent) && x.offsetParent); if (!b2) return null; const q = b2.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; });
   if (skip) await tap(skip[0], skip[1]);
-  await wait(2500); await shot('b00-black'); await wait(3600); await shot('b01-waking'); await wait(2400);
+  await wait(2500); await shot('b00-black'); await wait(2600); await shot('b01-waking'); await wait(1500); await shot('b01b-waking'); await wait(1800);
   const talkOpen = () => p.evaluate(() => { const t = document.getElementById('storytalk'); return !!(t && !t.hidden); });
   const card = () => p.evaluate(() => { const y = document.querySelector('#confirm .cf-yes'); return !!(y && y.offsetParent); });
   let n = 0, ok = false;
@@ -24,8 +24,8 @@ const W = +process.argv[2], H = +process.argv[3], OUT = process.argv[4]; require
     if (await talkOpen()) { if (n < 26 && (n % 2 === 0 || n < 6)) await shot('b' + String(2 + n).padStart(2, '0') + '-talk'); n++; const r = await at('#storytalk .tk-acts button'); if (r) await tap(r[0], r[1]); else await tap(W / 2, H * 0.3); await wait(450); await tap(W / 2, H * 0.3); await wait(1300); continue; }
     const st = await p.evaluate(() => { const g = window.__earl.g, sh = (id) => { const el = document.getElementById(id); return !!el && !el.hidden; }; return { ph: g.beach && g.beach.ph, gain: sh('gainfx'), inv: sh('inventory'), net: g.beach && g.beach.net, on: !!(window.__earl.profile && window.__earl.profile.kit && window.__earl.profile.kit.on && window.__earl.profile.kit.on.net), mode: g.mode }; });
     if (st.gain) { await shot('b40-gift'); await tap(W / 2, H / 2); await wait(900); await tapEl('#gainfx button'); await wait(900); continue; }
-    if (st.ph === 'net' && !st.inv) { await wait(700); await shot('b41-openbag'); if (!(await tapEl('#hud-bag, [data-act="bag"], #bagbtn'))) await p.keyboard.press('b'); await wait(1200); continue; }
-    if (st.ph === 'net' && st.inv && !st.on) { await shot('b42-puton'); await tapEl(`#inventory .lk-tile[data-u="${st.net}"]`); await wait(800); await shot('b43-card'); await tapEl('#inventory [data-equip], #inventory .kc-card button, #itemcard button'); await wait(1000); continue; }
+    if (st.ph === 'net' && !st.inv) { await wait(700); await shot('b41-openbag'); { const r = await p.evaluate(() => { const h = (window.__hudHots || []).find((q) => q.key === 'b'); return h ? [h.x + h.w / 2, h.y + h.h / 2] : null; }); if (r) await tap(r[0], r[1]); else console.log('no bag button'); } await wait(1200); continue; }
+    if (st.ph === 'net' && st.inv && !st.on) { await shot('b42-puton'); await tapEl(`#inventory .lk-tile[data-u="${st.net}"]`); await wait(800); await shot('b43-card'); { const bs = await p.evaluate(() => [...document.querySelectorAll('button')].filter((x) => x.offsetParent && /put it on|put on|wear|equip/i.test(x.textContent)).map((x) => { const q = x.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2, x.textContent.trim()]; })); if (bs[0]) await tap(bs[0][0], bs[0][1]); else console.log('no put-on button'); } await wait(1000); continue; }
     if (st.ph === 'net' && st.inv && st.on) { await shot('b44-worn'); await tapEl('#inventory .inv-close'); await wait(1200); continue; }
     await wait(700);
   }

@@ -118,7 +118,7 @@ export function drawEarl(ctx, L, kick, moving, lampCol, rim, gear) {
     if (!near && gear && gear.land) thighA -= 0.09; // (4.0.0) standing, the far foot a little ahead: both boots show
     if (!near && !(gear && (gear.land || gear.walk != null || gear.climb != null))) thighA += 0.05; // and both fins in the water
     if (gear && gear.stance) { thighA += near ? -0.13 * gear.stance : 0.11 * gear.stance; bend += (near ? 0.05 : 0.12) * gear.stance; } // (7.38.0, owner) on the bag's stand the legs a little apart, the near one forward, the far knee softer: standing at ease, not a post
-    if (gear && gear.sit) { thighA = Math.PI - (near ? 1.42 : 1.2); bend = near ? 1.25 : 0.75; } /* (10.0.0) sat on the sand (Margaret on the beach): thighs out in front, the near knee drawn up, the far leg easier */
+    if (gear && gear.sit) { thighA = Math.PI - (near ? 2.1 : 1.72); bend = near ? 1.8 : 1.15; } /* (10.0.0) sat on the sand (Margaret on the beach): hips on the ground, the near knee drawn up with its foot on the sand, the far leg easier */
     const shinA = thighA + bend;
     const hx = hipX, hy = near ? 1.6 * u : -1.2 * u;
     const [kx, ky] = at(hx, hy, thighA, 25 * u);
