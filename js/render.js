@@ -5,6 +5,7 @@
 import { makeGLLight } from './gl_light.js'; // (9.14.0)
 import { drawTemple, veiled, drawStones, drawDoor, drawDoorLiving } from './temple.js'; // (9.13.4)
 import { drawMysteries, drawMysteryLiving } from './mysteries.js'; // (9.23.0) the sixteen mysteries
+import { drawHaul, HAUL } from './haul.js'; // (10.0.0) Dave's Haul, baked
 import { HG } from './hiero.js'; // (9.15.2) the door's signs
 import { drawTunnel, drawTunnelLiving, drawFacade, drawFacadeLiving, drawTunnelNear } from './tunnel.js'; // (9.15.3, 9.15.4)
 const OLD_ROCK = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: 'assets/oldone/rock.png' }) : null; // (9.13.6) the Old One's wall
@@ -3934,151 +3935,12 @@ export class Renderer {
       }
       ctx.restore();
     }
-    // (2.7.0) Dave's Haul: a diver's habitat on its terrace, ~1,200 m down the seamount. A yellow pressure
-    // cylinder on four legs, lit portholes (Dave passes behind one now and then), the airlock and its docking
-    // collar at the east end, a hand-painted sign on the roof, a mast with a red beacon, and the junk of a
-    // man who lives down here: a net strung out to dry, glass floats, crates, a drum, an anchor, a tyre.
     // (3.0.0) the research station on the seamount's summit (station_draw.js)
     const St = W.station;
     if (St && inView(St.x, St.y - 18, 34)) { ctx.save(); drawStation(ctx, (dx) => S(St.x + dx), (dy) => Sy(St.y + dy), ppm, t, true, g.kadeWin || null, { veil: this.veilFor(St.y - STATION_TOP), floor: (dx) => g.world.floorAt(St.x + dx) - St.y } /* (10.0.0) seen through its water, cut off along the real ground */); ctx.restore(); }
-    const Dv = W.dave;
-    if (Dv && inView(Dv.x, Dv.y - 4, 26)) {
-      const X = (dx) => S(Dv.x + dx), Y = (dy) => Sy(Dv.y + dy), m = ppm;
-      const cy = -3.1, R = 1.8, x0 = -5, x1 = 5; // the hull: its axis 3.1 m above the terrace
-      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      // the cable up the slope, and the mooring chain
-      ctx.strokeStyle = '#141414'; ctx.lineWidth = Math.max(1.5, m * 0.08);
-      ctx.beginPath(); ctx.moveTo(X(x0), Y(cy + 0.5)); ctx.quadraticCurveTo(X(-9), Y(-0.2), X(-14), Sy(W.floorAt(Dv.x - 14)) - m * 0.1); ctx.lineTo(X(-26), Sy(W.floorAt(Dv.x - 26)) - m * 0.1); ctx.stroke();
-      // the legs and their feet
-      ctx.strokeStyle = '#3a3a36'; ctx.lineWidth = Math.max(2, m * 0.22);
-      for (const lx of [-3.8, -1.6, 1.6, 3.8]) { ctx.beginPath(); ctx.moveTo(X(lx), Y(cy + R * 0.7)); ctx.lineTo(X(lx + Math.sign(lx) * 0.5), Y(0)); ctx.stroke(); ctx.fillStyle = '#2a2a26'; ctx.fillRect(X(lx + Math.sign(lx) * 0.5) - m * 0.35, Y(0) - m * 0.12, m * 0.7, m * 0.18); }
-      // the mast, and its beacon
-      ctx.strokeStyle = '#2e2e2a'; ctx.lineWidth = Math.max(1.5, m * 0.1); ctx.beginPath(); ctx.moveTo(X(-3.2), Y(cy - R)); ctx.lineTo(X(-3.2), Y(cy - R - 4.2)); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(X(-3.9), Y(cy - R - 3.3)); ctx.lineTo(X(-2.5), Y(cy - R - 3.3)); ctx.stroke();
-      const blink = 0.5 + 0.5 * Math.sin(t * 1.1); // (6.8.3) a slow dim swell, never a blink
-      ctx.fillStyle = `rgba(${150 + 60 * blink | 0},${50 + 18 * blink | 0},${36 + 10 * blink | 0},0.95)`; ctx.beginPath(); ctx.arc(X(-3.2), Y(cy - R - 4.3), Math.max(2, m * 0.16), 0, TAU); ctx.fill();
-      // the hull: a yellow cylinder, rounded ends, rust run down from every seam
-      const hg = ctx.createLinearGradient(0, Y(cy - R), 0, Y(cy + R));
-      hg.addColorStop(0, '#4a3418'); hg.addColorStop(0.1, '#8a6436'); hg.addColorStop(0.27, '#a47a44'); hg.addColorStop(0.5, '#7a5629'); hg.addColorStop(0.82, '#3e2a12'); hg.addColorStop(1, '#22170a'); /* (6.7.2) old ochre paint, faded and grimed; (6.8.3) turned: a lit band along its upper third, the underside in shadow */
-      ctx.fillStyle = hg; ctx.beginPath(); ctx.roundRect(X(x0), Y(cy - R), (x1 - x0) * m, R * 2 * m, R * m); ctx.fill();
-      ctx.save(); ctx.beginPath(); ctx.roundRect(X(x0), Y(cy - R), (x1 - x0) * m, R * 2 * m, R * m); ctx.clip();
-      ctx.fillStyle = 'rgba(96,40,14,0.45)';
-      for (let k = 0; k < 16; k++) { const rx = (k % 3 === 0 ? [-2.6, 0, 2.6][k % 3 === 0 ? (k / 3) % 3 | 0 : 0] + 0.16 : x0 + 0.6 + ((k * 2.37) % (x1 - x0 - 1.2))), ry = cy - R + 0.25 + ((k * 0.61) % 1.4), len = 0.5 + ((k * 0.73) % 1.5), w = (0.05 + ((k * 0.37) % 0.08)) * m, dr = ((k * 0.29) % 0.2) - 0.1; // (9.28.0, owner: "geometrical") rust runs down from seams and rivets in streaks that start wide and thin out, each its own length and lean; they were bars of one width
-        ctx.beginPath(); ctx.moveTo(X(rx) - w * 0.5, Y(ry)); ctx.quadraticCurveTo(X(rx + dr * 0.3) - w * 0.3, Y(ry + len * 0.5), X(rx + dr), Y(ry + len)); ctx.quadraticCurveTo(X(rx + dr * 0.3) + w * 0.3, Y(ry + len * 0.5), X(rx) + w * 0.5, Y(ry)); ctx.closePath(); ctx.fill(); }
-      ctx.strokeStyle = 'rgba(40,24,6,0.55)'; ctx.lineWidth = Math.max(1, m * 0.07);
-      for (const rx of [-2.6, 0, 2.6]) { ctx.beginPath(); ctx.moveTo(X(rx), Y(cy - R)); ctx.lineTo(X(rx), Y(cy + R)); ctx.stroke(); } // the ring seams
-      ctx.fillStyle = 'rgba(255,236,200,0.1)'; ctx.fillRect(X(x0), Y(cy - R * 0.72), (x1 - x0) * m, m * 0.22); // the dull shine along its top
-      // (6.8.3) the domed ends darker toward their edge, rivet lines along the seams, grime settled on the underside
-      for (const [ex, dir] of [[x0 + R, -1], [x1 - R, 1]]) { const eg = ctx.createLinearGradient(X(ex), 0, X(ex + dir * R), 0); eg.addColorStop(0, 'rgba(0,0,0,0)'); eg.addColorStop(1, 'rgba(16,10,4,0.55)'); ctx.fillStyle = eg; ctx.fillRect(Math.min(X(ex), X(ex + dir * R)), Y(cy - R), R * m, 2 * R * m); }
-      ctx.fillStyle = 'rgba(40,24,8,0.7)'; for (const rx of [-2.6, 0, 2.6]) for (let ry = cy - R + 0.3; ry < cy + R - 0.2; ry += 0.4) { ctx.beginPath(); ctx.arc(X(rx + 0.14), Y(ry), Math.max(0.6, m * 0.04), 0, TAU); ctx.fill(); }
-      { const ug = ctx.createLinearGradient(0, Y(cy + R * 0.3), 0, Y(cy + R)); ug.addColorStop(0, 'rgba(28,30,18,0)'); ug.addColorStop(1, 'rgba(28,30,18,0.6)'); ctx.fillStyle = ug; ctx.fillRect(X(x0), Y(cy), (x1 - x0) * m, R * m); }
-      ctx.restore();
-      ctx.save(); ctx.beginPath(); ctx.roundRect(X(x0), Y(cy - R), (x1 - x0) * m, R * 2 * m, R * m); ctx.clip(); ctx.strokeStyle = 'rgba(18,12,6,0.6)'; ctx.lineWidth = Math.max(2, m * 0.16); ctx.stroke(); ctx.restore(); // (9.28.0) its edge darkening as it turns away, inside it, never an inked line
-      // the portholes: warm light from inside, and now and then his head going past
-      const dave = Math.sin(t * 0.21) * 0.5 + 0.5; // where he is in his hut (0 west .. 1 east)
-      for (const px of [-2.0, 0.8]) {
-        const pr = 0.62, wx = X(px), wy = Y(cy - 0.25);
-        { const gl = ctx.createRadialGradient(wx - m * 0.12, wy - m * 0.12, 0, wx, wy, pr * m); gl.addColorStop(0, 'rgba(228,190,126,0.95)'); gl.addColorStop(1, 'rgba(150,104,52,0.95)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(wx, wy, pr * m, 0, TAU); ctx.fill(); } // (6.8.3) lamplight, warm and dim, brighter at its heart
-        const hx = -3 + dave * 6.2; // his head and shoulders, when he passes this window
-        if (Math.abs(hx - px) < 0.9) { ctx.save(); ctx.beginPath(); ctx.arc(wx, wy, pr * m, 0, TAU); ctx.clip(); ctx.fillStyle = 'rgba(60,34,14,0.85)'; ctx.beginPath(); ctx.arc(X(hx), wy + m * 0.05, m * 0.26, 0, TAU); ctx.fill(); ctx.fillRect(X(hx) - m * 0.45, wy + m * 0.28, m * 0.9, m * 0.5); ctx.restore(); }
-        { const rg2 = ctx.createLinearGradient(0, wy - pr * m, 0, wy + pr * m); rg2.addColorStop(0, '#8a7a56'); rg2.addColorStop(0.5, '#5a4c34'); rg2.addColorStop(1, '#2e261a'); ctx.strokeStyle = rg2; ctx.lineWidth = Math.max(1.5, m * 0.16); ctx.beginPath(); ctx.arc(wx, wy, pr * m, 0, TAU); ctx.stroke(); } // (6.8.3) a brass rim, lit from above
-        ctx.strokeStyle = 'rgba(240,226,190,0.32)'; ctx.lineWidth = Math.max(1, m * 0.05); ctx.beginPath(); ctx.arc(wx, wy, pr * m * 0.7, Math.PI * 1.1, Math.PI * 1.45); ctx.stroke(); // the glass's reflection
-      }
-      // the airlock: a short trunk at the east end, its hatch and the docking collar
-      // (9.28.0, owner: "geometrical... unattached") the trunk a short cylinder grown out of the hull's end (it was a flat
-      // rectangle and a grey bar), lit along its top, a welded seam where it meets the hull; the collar a bolted flange
-      // seen edge on, thicker than the trunk; the hatch's wheel in it
-      { const tR = 1.05, tx0 = x1 - 0.7, tx1 = x1 + 0.92, tg = ctx.createLinearGradient(0, Y(cy - tR), 0, Y(cy + tR)); tg.addColorStop(0, '#4a3418'); tg.addColorStop(0.18, '#8a6436'); tg.addColorStop(0.5, '#6a4a24'); tg.addColorStop(1, '#22170a');
-        ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(X(tx0), Y(cy - tR)); ctx.lineTo(X(tx1), Y(cy - tR)); ctx.lineTo(X(tx1), Y(cy + tR)); ctx.lineTo(X(tx0), Y(cy + tR)); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = 'rgba(30,20,8,0.7)'; ctx.lineWidth = Math.max(1, m * 0.09); ctx.beginPath(); ctx.ellipse(X(x1 - 0.05), Y(cy), m * 0.22, tR * m, 0, -Math.PI / 2, Math.PI / 2); ctx.stroke(); // the weld round its root
-        ctx.fillStyle = 'rgba(255,236,200,0.1)'; ctx.fillRect(X(tx0), Y(cy - tR * 0.75), (tx1 - tx0) * m, m * 0.16);
-        const fg = ctx.createLinearGradient(0, Y(cy - 1.45), 0, Y(cy + 1.45)); fg.addColorStop(0, '#2a2a26'); fg.addColorStop(0.2, '#7a7a70'); fg.addColorStop(0.55, '#4a4a44'); fg.addColorStop(1, '#1a1a18');
-        ctx.fillStyle = fg; ctx.beginPath(); ctx.ellipse(X(tx1 + 0.16), Y(cy), m * 0.3, m * 1.45, 0, 0, TAU); ctx.fill(); // the flange
-        ctx.fillStyle = '#5a5a52'; ctx.beginPath(); ctx.ellipse(X(tx1 + 0.24), Y(cy), m * 0.16, m * 1.12, 0, 0, TAU); ctx.fill(); // the hatch
-        ctx.fillStyle = 'rgba(210,210,196,0.7)'; for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; ctx.beginPath(); ctx.arc(X(tx1 + 0.16 + Math.cos(a) * 0.24), Y(cy + Math.sin(a) * 1.3), Math.max(0.7, m * 0.045), 0, TAU); ctx.fill(); } // its bolts
-        ctx.strokeStyle = '#8a8a80'; ctx.lineWidth = Math.max(1, m * 0.07); ctx.beginPath(); ctx.ellipse(X(tx1 + 0.3), Y(cy), m * 0.08, m * 0.5, 0, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(X(tx1 + 0.3), Y(cy - 0.5)); ctx.lineTo(X(tx1 + 0.3), Y(cy + 0.5)); ctx.stroke(); } // the hatch's wheel, edge on
-      ctx.strokeStyle = '#2a2418'; ctx.lineWidth = Math.max(1, m * 0.07); ctx.beginPath(); ctx.moveTo(X(x1 + 0.2), Y(cy - 1.04)); ctx.lineTo(X(x1 + 0.2), Y(cy - 1.3)); ctx.lineTo(X(x1 + 0.35), Y(cy - 1.36)); ctx.stroke(); /* (9.28.0) the lamp on its bracket from the trunk (it floated above it) */
-      ctx.fillStyle = '#3a3224'; ctx.beginPath(); ctx.arc(X(x1 + 0.35), Y(cy - 1.45), Math.max(2, m * 0.17), Math.PI * 1.05, Math.PI * 1.95); ctx.fill(); // its hood
-      ctx.fillStyle = 'rgba(255,214,140,0.9)'; ctx.beginPath(); ctx.arc(X(x1 + 0.35), Y(cy - 1.42), Math.max(1.5, m * 0.12), 0, TAU); ctx.fill(); // the lamp over the hatch
-      // the sign on the roof: a plank on two posts, hand-painted
-      const sx0 = X(-1.6), sy0 = Y(cy - R - 1.9), sw = 4.6 * m, sh = 1.15 * m;
-      ctx.strokeStyle = '#3a2a18'; ctx.lineWidth = Math.max(1.5, m * 0.1);
-      for (const q of [0.15, 0.85]) { ctx.beginPath(); ctx.moveTo(sx0 + sw * q, sy0 + sh); ctx.lineTo(sx0 + sw * q, Y(cy - R + 0.1)); ctx.stroke(); }
-      ctx.fillStyle = '#6e4e2c'; ctx.beginPath(); ctx.moveTo(sx0, sy0 + m * 0.05); ctx.lineTo(sx0 + sw, sy0 - m * 0.08); ctx.lineTo(sx0 + sw, sy0 + sh - m * 0.04); ctx.lineTo(sx0, sy0 + sh); ctx.fill();
-      if (m > 5) {
-        ctx.fillStyle = '#e2d4b0'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.font = `700 ${Math.round(m * 0.56)}px "Alegreya SC", sans-serif`; ctx.fillText("DAVE'S HAUL", sx0 + sw / 2, sy0 + sh * 0.42); // (6.7.2) the game's own type, hand-painted cream
-        ctx.fillStyle = '#b8503c'; ctx.font = `700 ${Math.round(m * 0.3)}px "Alegreya SC", sans-serif`; ctx.fillText('OPEN', sx0 + sw / 2, sy0 + sh * 0.84);
-        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-      }
-      // the junk: a net strung from the mast to a post, glass floats, crates, a drum, an anchor, a tyre
-      ctx.strokeStyle = 'rgba(150,150,120,0.55)'; ctx.lineWidth = 1;
-      const nx0 = -3.2, ny0 = cy - R - 2.8, nx1 = -8.5, ny1 = -2.6;
-      for (let k = 0; k <= 8; k++) { const q = k / 8; ctx.beginPath(); ctx.moveTo(X(nx0 + (nx1 - nx0) * q), Y(ny0 + (ny1 - ny0) * q)); ctx.lineTo(X(nx0 + (nx1 - nx0) * q - 0.3), Y(ny0 + (ny1 - ny0) * q + 1.6 + Math.sin(q * Math.PI) * 0.8 + Math.sin(t * 0.6 + k) * 0.08)); ctx.stroke(); }
-      ctx.beginPath(); for (let k = 0; k <= 8; k++) { const q = k / 8; const xx = X(nx0 + (nx1 - nx0) * q - 0.3), yy = Y(ny0 + (ny1 - ny0) * q + 1.6 + Math.sin(q * Math.PI) * 0.8); k ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke();
-      ctx.strokeStyle = '#2e2e2a'; ctx.lineWidth = Math.max(1.5, m * 0.12); ctx.beginPath(); ctx.moveTo(X(nx1), Y(0)); ctx.lineTo(X(nx1), Y(ny1 - 0.2)); ctx.stroke();
-      ctx.strokeStyle = 'rgba(40,40,36,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(nx0), Y(ny0)); ctx.lineTo(X(nx1), Y(ny1)); ctx.stroke();
-      for (const [fx, fy, c] of [[-4.6, ny0 + 0.9, [140, 76, 44]], [-6.2, ny0 + 1.6, [78, 92, 62]], [-7.6, ny1 - 0.1, [140, 76, 44]]]) { // (6.8.3) old glass floats, faded: rust and bottle green, shaded round
-        const fxp = X(fx), fyp = Y(fy + 0.5), fg = ctx.createRadialGradient(fxp - m * 0.1, fyp - m * 0.12, m * 0.02, fxp, fyp, m * 0.32); fg.addColorStop(0, `rgb(${c[0] * 1.35 | 0},${c[1] * 1.35 | 0},${c[2] * 1.35 | 0})`); fg.addColorStop(0.6, `rgb(${c[0]},${c[1]},${c[2]})`); fg.addColorStop(1, `rgb(${c[0] * 0.35 | 0},${c[1] * 0.35 | 0},${c[2] * 0.35 | 0})`);
-        const q = (fx - nx0) / (nx1 - nx0), ly = ny0 + (ny1 - ny0) * q; ctx.strokeStyle = 'rgba(150,150,120,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(fx), Y(ly)); ctx.quadraticCurveTo(X(fx + 0.06), Y((ly + fy + 0.2) / 2), X(fx), Y(fy + 0.18)); ctx.stroke(); // (9.28.0, owner: "unattached things") each float hangs from the net's top line by its cord (they hung in the water on nothing)
-        ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(fxp, fyp, m * 0.32, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(30,26,20,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(fxp, fyp, m * 0.32, m * 0.1, 0, 0, TAU); ctx.stroke();
-        ctx.strokeStyle = 'rgba(120,110,86,0.6)'; for (const a of [-0.9, -0.3, 0.3, 0.9]) { ctx.beginPath(); ctx.moveTo(fxp, fyp - m * 0.32); ctx.quadraticCurveTo(fxp + Math.sin(a) * m * 0.42, fyp + m * 0.02, fxp + Math.sin(a) * m * 0.1, fyp + m * 0.3); ctx.stroke(); } } // the old net bag round it
-      // (6.8.3) the crates: planks, a lit top edge, the side away from the light darker; the drum turned and rusted
-      const crate = (cx2, cy2, cw, ch, base) => { const [a, b, c] = base; const cg = ctx.createLinearGradient(X(cx2), 0, X(cx2 + cw), 0); cg.addColorStop(0, `rgb(${a * 1.2 | 0},${b * 1.2 | 0},${c * 1.2 | 0})`); cg.addColorStop(1, `rgb(${a * 0.6 | 0},${b * 0.6 | 0},${c * 0.6 | 0})`);
-        ctx.fillStyle = cg; ctx.fillRect(X(cx2), Y(cy2), cw * m, ch * m); ctx.strokeStyle = 'rgba(20,12,6,0.55)'; ctx.lineWidth = 1; for (let k = 1; k < 3; k++) { ctx.beginPath(); ctx.moveTo(X(cx2), Y(cy2 + ch * k / 3)); ctx.lineTo(X(cx2 + cw), Y(cy2 + ch * k / 3)); ctx.stroke(); }
-        ctx.strokeStyle = 'rgba(214,190,150,0.3)'; ctx.beginPath(); ctx.moveTo(X(cx2), Y(cy2)); ctx.lineTo(X(cx2 + cw), Y(cy2)); ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.strokeRect(X(cx2), Y(cy2), cw * m, ch * m); };
-      crate(6.8, -0.9, 1.1, 0.9, [90, 64, 38]); crate(7.2, -1.6, 0.9, 0.7, [74, 52, 32]);
-      { const dg = ctx.createLinearGradient(X(-6.4), 0, X(-5.6), 0); dg.addColorStop(0, '#5a4a36'); dg.addColorStop(0.35, '#7a6448'); dg.addColorStop(1, '#2a2218'); ctx.fillStyle = dg; ctx.fillRect(X(-6.4), Y(-1.2), m * 0.8, m * 1.2);
-        ctx.fillStyle = 'rgba(20,14,8,0.5)'; for (const ry of [-0.85, -0.4]) ctx.fillRect(X(-6.4), Y(ry), m * 0.8, Math.max(1, m * 0.07)); ctx.fillStyle = 'rgba(110,56,28,0.45)'; ctx.fillRect(X(-6.1), Y(-1.2), m * 0.12, m * 0.9); } // a drum
-      ctx.strokeStyle = '#3a342c'; ctx.lineWidth = Math.max(1.5, m * 0.14); // the anchor, on its side
-      ctx.beginPath(); ctx.moveTo(X(8.6), Y(-0.15)); ctx.lineTo(X(10.4), Y(-0.15)); ctx.moveTo(X(8.6), Y(-0.15)); ctx.quadraticCurveTo(X(8.2), Y(-0.9), X(8.8), Y(-1.2)); ctx.moveTo(X(10.4), Y(-0.15)); ctx.lineTo(X(10.6), Y(-0.8)); ctx.stroke();
-      ctx.strokeStyle = '#161616'; ctx.lineWidth = Math.max(2, m * 0.2); ctx.beginPath(); ctx.ellipse(X(-1.2), Y(-0.25), m * 0.7, m * 0.22, 0, 0, TAU); ctx.stroke(); // a tyre
-      // (3.0.0) more of Dave's life: the things a man accumulates living down here alone
-      // a vent pipe off the roof, the heater's warm water trickling up as bubbles
-      ctx.strokeStyle = '#3a3a34'; ctx.lineWidth = Math.max(1.5, m * 0.14); ctx.beginPath(); ctx.moveTo(X(2.4), Y(cy - R + 0.1)); ctx.lineTo(X(2.4), Y(cy - R - 1.1)); ctx.lineTo(X(2.9), Y(cy - R - 1.4)); ctx.stroke();
-      ctx.fillStyle = 'rgba(210,230,235,0.5)';
-      for (let k = 0; k < 5; k++) { const ph = (t * 0.35 + k / 5) % 1; ctx.beginPath(); ctx.arc(X(2.95 + Math.sin(ph * 9 + k) * 0.15), Y(cy - R - 1.5 - ph * 5), Math.max(0.8, m * (0.05 + 0.06 * ph)), 0, TAU); ctx.fill(); }
-      // a TV dish bolted to the roof at the east end, bent, pointing at nothing
-      ctx.save(); ctx.translate(X(3.7), Y(cy - R - 0.5)); ctx.rotate(-0.5);
-      ctx.fillStyle = '#b8b4a6'; ctx.beginPath(); ctx.ellipse(0, 0, m * 0.55, m * 0.2, 0, Math.PI, TAU); ctx.fill();
-      ctx.strokeStyle = '#5a5a52'; ctx.lineWidth = Math.max(1, m * 0.05); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -m * 0.55); ctx.stroke(); ctx.restore();
-      ctx.strokeStyle = '#4a4a44'; ctx.lineWidth = Math.max(1, m * 0.07); ctx.beginPath(); ctx.moveTo(X(3.7), Y(cy - R - 0.3)); ctx.lineTo(X(3.7), Y(cy - R + 0.1)); ctx.stroke();
-      // his spare wetsuit and a towel hung on the net line to "dry"
-      // (6.9.1) cloth on the line, not a flat shape: folds shaded across it (light, dark, light), a ragged hem swaying
-      const hang = (hx, hy, w, h, col) => { const sw2 = Math.sin(t * 0.7 + hx) * 0.08, xa = X(hx - w / 2), xb = X(hx + w / 2);
-        const fg = ctx.createLinearGradient(xa, 0, xb, 0); fg.addColorStop(0, col); fg.addColorStop(0.3, 'rgba(0,0,0,0)'); fg.addColorStop(0.5, 'rgba(0,0,0,0)'); fg.addColorStop(1, col);
-        ctx.beginPath(); ctx.moveTo(xa, Y(hy)); ctx.lineTo(xb, Y(hy)); ctx.lineTo(X(hx + w / 2 + sw2), Y(hy + h));
-        for (let k = 5; k >= 0; k--) ctx.lineTo(X(hx - w / 2 + sw2 + w * k / 5), Y(hy + h - (k % 2) * 0.07)); ctx.closePath();
-        ctx.fillStyle = col; ctx.fill(); ctx.save(); ctx.clip();
-        for (let k = 0; k < 3; k++) { const fx2 = X(hx - w / 2 + w * (0.2 + k * 0.3) + sw2 * 0.5), gg2 = ctx.createLinearGradient(fx2 - m * w * 0.12, 0, fx2 + m * w * 0.12, 0); gg2.addColorStop(0, 'rgba(255,240,220,0.12)'); gg2.addColorStop(0.5, 'rgba(0,0,0,0.3)'); gg2.addColorStop(1, 'rgba(255,240,220,0)'); ctx.fillStyle = gg2; ctx.fillRect(fx2 - m * w * 0.12, Y(hy), m * w * 0.24, h * m + 4); }
-        const dg2 = ctx.createLinearGradient(0, Y(hy), 0, Y(hy + h)); dg2.addColorStop(0, 'rgba(0,0,0,0)'); dg2.addColorStop(1, 'rgba(10,8,6,0.35)'); ctx.fillStyle = dg2; ctx.fillRect(xa - 4, Y(hy), xb - xa + 8, h * m + 4); ctx.restore(); };
-      const lineY = (x) => ny0 + (ny1 - ny0) * ((x - nx0) / (nx1 - nx0));
-      hang(-5.4, lineY(-5.4), 0.7, 1.7, '#16181a'); ctx.fillStyle = '#16181a'; ctx.fillRect(X(-5.75), Y(lineY(-5.4) + 0.15), m * 0.7 * 0.32, m * 0.9); // the suit, an arm hanging down
-      hang(-7.0, lineY(-7.0), 0.55, 0.9, '#7e3e2c'); /* (6.9.1) faded */ ctx.fillStyle = 'rgba(240,220,180,0.6)'; ctx.fillRect(X(-7.27), Y(lineY(-7.0) + 0.35), m * 0.55, m * 0.08); // a striped towel
-      // an old brass diving helmet on the crates, and a bucket of kelp he keeps "for the colour"
-      const hx2 = X(7.65), hy2 = Y(-2.05), hr = m * 0.42;
-      const bg2 = ctx.createRadialGradient(hx2 - hr * 0.3, hy2 - hr * 0.3, hr * 0.1, hx2, hy2, hr); bg2.addColorStop(0, '#d8b060'); bg2.addColorStop(1, '#6a4c18');
-      ctx.fillStyle = bg2; ctx.beginPath(); ctx.arc(hx2, hy2, hr, 0, TAU); ctx.fill();
-      ctx.fillStyle = 'rgba(40,50,46,0.85)'; ctx.beginPath(); ctx.arc(hx2 + hr * 0.25, hy2, hr * 0.42, 0, TAU); ctx.fill();
-      ctx.strokeStyle = '#8a6a2a'; ctx.lineWidth = Math.max(1, m * 0.06); ctx.beginPath(); ctx.arc(hx2 + hr * 0.25, hy2, hr * 0.42, 0, TAU); ctx.stroke();
-      ctx.fillStyle = '#7a5a20'; ctx.fillRect(hx2 - hr * 0.8, hy2 + hr * 0.75, hr * 1.6, hr * 0.3); // its breastplate rim
-      ctx.fillStyle = '#5a6a6a'; ctx.beginPath(); ctx.moveTo(X(5.2), Y(-0.75)); ctx.lineTo(X(5.9), Y(-0.75)); ctx.lineTo(X(5.8), Y(0)); ctx.lineTo(X(5.3), Y(0)); ctx.closePath(); ctx.fill(); // the bucket
-      ctx.strokeStyle = '#5a7a3a'; ctx.lineWidth = Math.max(1, m * 0.07);
-      for (let k = 0; k < 4; k++) { const bx = 5.35 + k * 0.14; ctx.beginPath(); ctx.moveTo(X(bx), Y(-0.75)); ctx.quadraticCurveTo(X(bx + Math.sin(t * 0.8 + k) * 0.3), Y(-1.6), X(bx + Math.sin(t * 0.6 + k * 2) * 0.4), Y(-2.2 - k * 0.15)); ctx.stroke(); }
-      // a lifebuoy on a hook by the hatch, and his name stencilled on a box under it
-      ctx.strokeStyle = '#e06a3a'; ctx.lineWidth = Math.max(1.5, m * 0.16); ctx.beginPath(); ctx.arc(X(4.2), Y(cy + 0.5), m * 0.42, 0, TAU); ctx.stroke();
-      ctx.strokeStyle = '#f0e8d8'; ctx.lineWidth = Math.max(1.5, m * 0.16); for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(X(4.2), Y(cy + 0.5), m * 0.42, k * Math.PI / 2, k * Math.PI / 2 + 0.35); ctx.stroke(); }
-      if (m > 6) { ctx.fillStyle = '#3e3424'; ctx.fillRect(X(3.4), Y(-0.85), m * 1.3, m * 0.85); ctx.fillStyle = '#d8c8a0'; ctx.font = `700 ${Math.round(m * 0.3)}px "Alegreya SC", serif`; ctx.textAlign = 'center'; ctx.fillText('DAVE', X(4.05), Y(-0.3)); /* (9.28.0) the game's one font */ ctx.textAlign = 'left'; }
-      // a string of little bulbs along the hull's belly, one of them dead
-      // (9.28.0, owner: "unattached things") the bulbs hang on their wire: it is hooked to the belly every few metres and sags
-      // between the hooks, each bulb in a small socket under it (they hung in the water on nothing)
-      { const hooks = [x0 + 0.5, x0 + 2.6, x0 + 4.9, x0 + 7.1, x0 + 9.4], hy = (xx) => cy + Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, Math.abs(xx) - (x1 - R)) / R, 2))) * R * 0.98, wire = (xx) => { let i = 0; while (i < hooks.length - 2 && xx > hooks[i + 1]) i++; const a = hooks[i], b = hooks[i + 1], q = (xx - a) / (b - a); return hy(a) + (hy(b) - hy(a)) * q + Math.sin(q * Math.PI) * 0.32; };
-        ctx.strokeStyle = 'rgba(20,16,10,0.85)'; ctx.lineWidth = Math.max(1, m * 0.035); ctx.beginPath(); for (let xx = hooks[0]; xx <= hooks[hooks.length - 1] + 0.001; xx += 0.15) { const yy = wire(xx); xx === hooks[0] ? ctx.moveTo(X(xx), Y(yy)) : ctx.lineTo(X(xx), Y(yy)); } ctx.stroke();
-        for (const hx2 of hooks) { ctx.fillStyle = '#2a2418'; ctx.beginPath(); ctx.arc(X(hx2), Y(hy(hx2)), Math.max(1, m * 0.05), 0, TAU); ctx.fill(); } // the hooks
-        for (let k = 0; k < 9; k++) { const bx = x0 + 0.95 + k * 1.03, wy = wire(bx), by = wy + 0.14; ctx.fillStyle = '#1e1a12'; ctx.fillRect(X(bx) - m * 0.035, Y(wy), m * 0.07, m * 0.09); // its socket
-          ctx.fillStyle = k === 5 ? '#4a4030' : `rgba(255,${200 + (k % 3) * 15},120,${(0.75 + 0.25 * Math.sin(t * 2 + k)).toFixed(2)})`; ctx.beginPath(); ctx.ellipse(X(bx), Y(by), Math.max(1, m * 0.07), Math.max(1, m * 0.09), 0, 0, TAU); ctx.fill(); } }
-      ctx.restore();
-    }
+    // (10.0.0, owner) Dave's Haul, the squid hunters' camp on its terrace: one baked solid picture (js/haul.js,
+    // tools/bake_haul.py); it was a mustard boiler painted here in flat shapes, with a life ring and a string of bulbs
+    if (W.dave && inView(W.dave.x, W.dave.y - 4, 26)) drawHaul(this, ctx, g, S, Sy, ppm, t);
     // the canyon's current: silt streaming down and out toward the deep
     const cx = (CANYON.x0 + CANYON.x1) / 2;
     if (inView(cx, this.cam.y, 80) && this.cam.y > CANYON.top - 40) {
@@ -4807,14 +4669,15 @@ export class Renderer {
         radial(S(Sn.x - 5.5), sy2, 8 * ppm, [210, 235, 232], 0.3); radial(S(Sn.x + 4.6), sy2, 7 * ppm, [210, 235, 232], 0.28); radial(sx2, sy2, 5 * ppm, [170, 220, 215], 0.3);
         radial(S(Sn.x + 10), Sy(Sn.y - STATION_TOP - 3.2), 4 * ppm, [255, 200, 110], 0.5); lamps.push({ x: sx2, y: sy2, r: 10 * ppm, a: 0.5 });
       } }
-    // (2.7.0) Dave's hut: warm portholes, the lamp over the hatch, the sign's lamp, the mast's red beacon
+    // (10.0.0, owner: "jolly and flat and yellow and bright") Dave's Haul's own lights, each where the baked picture has
+    // its glass (js/haul.js HAUL): the two windows and the four caged work lamps (over the catch, the sign, the hatch
+    // and the gun rack), bone white with a little warmth, never amber; the mast's red blink is gone (red is danger, and nothing blinks)
     const Dh = g.world.dave;
     if (Dh) { const hx = S(Dh.x), hy = Sy(Dh.y - 3.3);
       if (hx > -600 && hx < this.W + 600 && hy > -600 && hy < this.H + 600) {
-        radial(S(Dh.x - 2), hy, 7 * ppm, [255, 200, 120], 0.75); radial(S(Dh.x + 0.8), hy, 7 * ppm, [255, 200, 120], 0.75); lamps.push({ x: S(Dh.x - 0.6), y: hy, r: 8 * ppm, a: 0.5 });
-        radial(S(Dh.x + 5.35), Sy(Dh.y - 4.5), 5 * ppm, [255, 214, 140], 0.6);
-        radial(S(Dh.x + 0.7), Sy(Dh.y - 8.5), 4.5 * ppm, [255, 230, 180], 0.45);
-        if ((g.time || 0) % 2.4 < 0.25) radial(S(Dh.x - 3.2), Sy(Dh.y - 9.2), 4 * ppm, [255, 70, 50], 0.6);
+        for (const [px, py] of HAUL.ports) radial(S(Dh.x + px), Sy(Dh.y - py), 6 * ppm, [232, 224, 200], 0.62);
+        lamps.push({ x: S(Dh.x - 0.6), y: hy, r: 8 * ppm, a: 0.5 });
+        for (const [lx, ly, kx, ky] of HAUL.lamps) { radial(S(Dh.x + lx + kx * 1.6), Sy(Dh.y - ly - ky * 1.6), 6.6 * ppm, [228, 226, 212], 0.4); radial(S(Dh.x + lx), Sy(Dh.y - ly), 1.2 * ppm, [228, 226, 212], 0.5); } /* each throws its pool where it looks, and its glass shows */
       } }
     // (5.15.5) each landmark lights its own water: within about 50 m the dark lifts to roughly the 350 m level (Dave's
     // warm, the station cool white), fading smoothly to nothing at the edge so it can be seen from further off; the old
@@ -4822,7 +4685,7 @@ export class Renderer {
     const pool = (wx, wy, R, col, a) => { const x = S(wx), y = Sy(wy), r = R * ppm; if (x < -r || x > this.W + r || y < -r || y > this.H + r) return;
       const gg = l.createRadialGradient(x * k, y * k, 0, x * k, y * k, r * k); gg.addColorStop(0, rgbStr(col, a)); gg.addColorStop(0.4, rgbStr(col, a * 0.8)); gg.addColorStop(0.75, rgbStr(col, a * 0.32)); gg.addColorStop(1, rgbStr(col, 0));
       l.fillStyle = gg; l.beginPath(); l.arc(x * k, y * k, r * k, 0, TAU); l.fill(); visR.push(x, y, r * 0.6); };
-    if (Dh) pool(Dh.x, Dh.y - 4, 50, [255, 214, 165], 0.42);
+    if (Dh) pool(Dh.x, Dh.y - 4, 50, [220, 218, 206], 0.3); /* (10.0.0) bone, not amber, and a little less: its own lamps light it */
     if (Sn) pool(Sn.x, Sn.y - STATION_TOP, 50, [205, 228, 226], 0.42);
     pool(CAVE.x + 14, CAVE.y, 50, [150, 178, 190], 0.2);
     for (const lt of g.world.lanterns) {
@@ -5033,7 +4896,7 @@ export class Renderer {
         const gg = ctx.createRadialGradient(x, y, 0, x, y, r); gg.addColorStop(0, rgbStr(col, a)); gg.addColorStop(0.4, rgbStr(col, a * 0.6)); gg.addColorStop(0.8, rgbStr(col, a * 0.15)); gg.addColorStop(1, rgbStr(col, 0));
         ctx.fillStyle = gg; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
       const Dh = g.world.dave, Sn = g.world.station;
-      if (Dh) haze(Dh.x, Dh.y - 4, 50, [70, 66, 52], 0.5);
+      if (Dh) haze(Dh.x, Dh.y - 4, 50, [58, 60, 58], 0.46); /* (10.0.0) a grey haze: it was olive-brown */
       if (Sn && Sn.y > 250 && !(g.profile && g.profile.story && g.profile.story.ended)) haze(Sn.x, Sn.y - STATION_TOP, 50, [50, 70, 74], 0.45); /* (7.37.0) dark after the story ends */
       haze(CAVE.x + 14, CAVE.y, 50, [34, 48, 54], 0.4);
       // (7.0.0) the deep places show themselves faintly, each in its own light: the vents' mouths a dull warm heat, the
