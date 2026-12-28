@@ -16,7 +16,7 @@ const outP = process.argv[2] || 'docs/ORIGINS_DIALOGUE_V2.docx';
   const H2 = (t) => out.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun({ text: t })] }));
   const BUL = (children) => out.push(new Paragraph({ numbering: { reference: 'dots', level: 0 }, spacing: { after: 40 }, children }));
   const NAME = Object.fromEntries(Object.values(S1.PEOPLE).map((p) => [p.k, p.name || 'You']));
-  Object.assign(NAME, { h: 'Sid (Hunter)', t: 'Ansel (Academy)', x: 'The Old One', y: 'You', w: 'Nell (Listener)', z: 'The Drowned Order' });
+  Object.assign(NAME, { h: 'Sid (Hunter)', t: 'Ansel (Academy)', x: 'The Old One', y: 'You', w: 'Nell (Listener)', z: 'The Drowned Order', u: 'Station diver', v: 'Station diver (2)' });
   const PERSON = { margaret: 'Margaret', ossie: 'Ossie', kade: 'Victor Kade', finn: 'Finn', june: 'June', pryce: 'Pryce', dave: 'Dave', crab: 'the crab', listener: 'the old Listener' };
 
   // one beat, at an indent; a reply point lists each reply with its own answer under it
@@ -53,9 +53,9 @@ const outP = process.argv[2] || 'docs/ORIGINS_DIALOGUE_V2.docx';
   const variants = (v) => { if (typeof v !== 'function') return v ? [['', v]] : []; const seen = new Set(), L = []; for (const [lab, st] of VARS) { let bs; try { bs = v({ taken: {}, deepest: 1234, ...st }); } catch (e) { continue; } const key = JSON.stringify(bs); if (!bs || !bs.length || seen.has(key)) continue; seen.add(key); L.push([lab, bs]); } return L; };
 
   const SCENE_AT = { o_ohno: ['ossieDrop', 'ossieDive'], o_feed: ['intercept', 'interceptNo'], o_gun: ['fightPush', 'ridgeWon', 'ridgeLost'], o_together: ['i3Offer', 'i3Wreck', 'finnDown', 'finnMarker'],
-    o_favour: ['i1Offer', 'i1Tent'], o_ruins: ['note'], o_crate2: ['i4Offer', 'i4Night'], o_defend: ['haulWon', 'haulLost'], o_blocked: ['i5Offer', 'i5Door'], o_bigone: ['fightPush', 'mouthWon', 'mouthLost'],
+    o_favour: ['i1Offer', 'i1Tent'], o_ruins: ['note'], o_crate2: ['i4Offer', 'i4Night'], o_defend: ['haulWon', 'haulLost'], o_blocked: ['blockadeRing', 'blockadeSeen', 'blockadeSlip', 'chaseCaught', 'chaseClear'], o_meet: ['beach', 'beachAfter'], o_push: ['templeEnter'], o_marker: [], o_bigone: ['fightPush', 'mouthWon', 'mouthLost'],
     o_ambush: ['ambush', 'ambushNo'], o_oldone: ['caveOne'], o_buoy: ['stoneSay', 'surface', 'surfacePaid'], o_cage: ['cage', 'cageAlone', 'betrayed'], o_after: ['crabEnd'] };
-  const SCENE_WHEN = { ossieDrop: 'when the log goes over', ossieDive: 'Ossie’s dive', intercept: 'Dave stops him with the crate (I2, built)', interceptNo: 'if he says no to Dave', fightPush: 'in a squid fight, the push',
+  const SCENE_WHEN = { beach: 'before anything: waking on the beach (new in 10.0.0)', beachAfter: 'once the net is on', blockadeRing: 'the view on Kade’s ring, before he is seen (new)', blockadeSeen: 'Kade has turned', blockadeSlip: 'the slip, and “Get him.”', chaseCaught: 'if they catch him', chaseClear: 'if he gets clear', templeEnter: 'the first time in the temple’s hall', ossieDrop: 'when the log goes over', ossieDive: 'Ossie’s dive', intercept: 'Dave stops him with the crate (I2, built)', interceptNo: 'if he says no to Dave', fightPush: 'in a squid fight, the push',
     ridgeWon: 'the ridge, if he lasts', ridgeLost: 'the ridge, if he goes down', finnDown: 'the dive with Finn', finnMarker: 'at the marker', note: 'Dave’s note on the Academy’s door', haulWon: 'the Haul, if he lasts', haulLost: 'the Haul, if he goes down',
     mouthWon: 'the mouth, if he lasts', mouthLost: 'the mouth, if he goes down', ambush: 'the ambush', ambushNo: 'if he refuses Ellis', caveOne: 'in the Old One’s cave', stoneSay: 'taking the stone', surface: 'the fleet', surfacePaid: 'the fleet, if he sold the word',
     cage: 'the cage, with Margaret', cageAlone: 'alone in the cage', betrayed: 'if he sold the word and lied', crabEnd: 'the crab, after the story',
@@ -96,7 +96,7 @@ const outP = process.argv[2] || 'docs/ORIGINS_DIALOGUE_V2.docx';
     if (meta) P(meta, { italics: true, color: MUTE, size: 18, keepNext: true });
     for (const [lab, bs] of variants(s.intro)) { label('When it is taken' + (lab ? ', ' + lab : '') + ':'); bs.forEach((b) => beat(b, 300)); }
     for (const [lab, bs] of variants(s.visit)) { label('If he comes back before it is done' + (lab ? ', ' + lab : '') + ':'); bs.forEach((b) => beat(b, 300)); }
-    for (const sc of SCENE_AT[s.id] || []) { if (!V.SCENES[sc]) continue; const isNew = /^i\d/.test(sc); label('Scene: ' + SCENE_WHEN[sc], isNew ? NEWF : undefined); V.SCENES[sc].forEach((b) => beat(b, 300, isNew ? NEWF : undefined)); }
+    for (const sc of SCENE_AT[s.id] || []) { if (!V.SCENES[sc]) continue; const isNew = /^i\d|^beach|^blockade|^chase|^templeEnter/.test(sc); label('Scene: ' + SCENE_WHEN[sc], isNew ? NEWF : undefined); V.SCENES[sc].forEach((b) => beat(b, 300, isNew ? NEWF : undefined)); }
     for (const [lab, bs] of variants(s.outro)) { label('When it is brought back' + (lab ? ', ' + lab : '') + ':'); bs.forEach((b) => beat(b, 300)); }
   }
   H2('A visit with nothing new');
