@@ -1923,6 +1923,7 @@ export class Renderer {
       ctx.restore();
     }
     // ================= POST =================
+    ctx.save(); this.waterClip(ctx, S, Sy, g); /* (10.0.0, owner: "skill effects do not pass through walls") every skill's effect is drawn in the water only: cut along the real ground */
     // (5.9.0) abilities, seen. Sprint: streaks of water rushing past him while he moves (more of them, and brighter, at
     // each tier; Riptide's gold, with a warm aura and the edges of sight pulsing) and the faintest judder. Vigor: a pale
     // arc in the water where the net now reaches. Flare: light round him. Echo: a ring going out. Bulwark: a shimmer
@@ -2133,7 +2134,8 @@ export class Renderer {
       const open = Math.min(1, F.t / 0.55), ease = 1 - Math.pow(1 - open, 3), over = open < 1 ? 1 + Math.sin(open * Math.PI) * 0.12 : 1;
       const close = F.end > 0 ? Math.min(1, F.end / 0.9) : 0, shut = close > 0 ? Math.pow(1 - close, 2.2) : 1;
       const sc = ease * over * shut, R0 = [2.2, 3.0, 3.8, 4.6][TI] * ppm * (1.08 - 0.32 * k), ry = 1, R = R0 * sc; // (7.4.22, owner) Hadal Heart the largest at 4.6 m; the nearer the limit, the more the water closes it in
-      const sp = 1 + 2.5 * dk, rimR = (a) => R * (1 + (0.011 * Math.sin(a * 3 + tt * 0.9 * sp + 1.3) + 0.008 * Math.sin(a * 5 - tt * 0.7 * sp + 0.4) + 0.008 * Math.sin(a * 7 - tt * 1.7 * sp) + 0.005 * Math.sin(a * 13 + tt * 2.9 * sp) + 0.016 * dk * Math.sin(a * 19 + tt * 2.6) + 0.01 * dk * Math.sin(a * 31 - tt * 3.4)) * (0.9 + 1.8 * dk) - (0.03 + 0.07 * dk) * Math.pow(Math.max(0, -Math.sin(a)), 2) * (0.6 + 0.2 * TI)); /* always shifting; past 80 % warping and shuddering */ // an uneven edge, flattened from above where the weight is; near the limit it warps and shudders
+      const sp = 1 + 2.5 * dk, rimFree = (a) => R * (1 + (0.011 * Math.sin(a * 3 + tt * 0.9 * sp + 1.3) + 0.008 * Math.sin(a * 5 - tt * 0.7 * sp + 0.4) + 0.008 * Math.sin(a * 7 - tt * 1.7 * sp) + 0.005 * Math.sin(a * 13 + tt * 2.9 * sp) + 0.016 * dk * Math.sin(a * 19 + tt * 2.6) + 0.01 * dk * Math.sin(a * 31 - tt * 3.4)) * (0.9 + 1.8 * dk) - (0.03 + 0.07 * dk) * Math.pow(Math.max(0, -Math.sin(a)), 2) * (0.6 + 0.2 * TI)); /* always shifting; past 80 % warping and shuddering */ // an uneven edge, flattened from above where the weight is; near the limit it warps and shudders
+      const VW = e.inSub ? null : this.beamVis(g, S, Sy, ppm, mx, my, 0, Math.PI, R * 1.25, 0), rimR = (a) => { const r = rimFree(a); if (!VW || !VW.cut) return r; let b = a % TAU; if (b > Math.PI) b -= TAU; else if (b < -Math.PI) b += TAU; return Math.max(0.5 * ppm, Math.min(r, this.visAt(VW, b) + 0.1 * ppm)); }; /* (10.0.0, owner: "the bubble presses against a wall, squeezes in a corner") its rim stops at rock: flattened along a wall, pinched in a corner */
       const ring = (f, scl = 1) => { ctx.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU, r = f(a) * scl; i ? ctx.lineTo(mx + Math.cos(a) * r, my + Math.sin(a) * r * ry) : ctx.moveTo(mx + Math.cos(a) * r, my + Math.sin(a) * r * ry); } ctx.closePath(); };
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
       if (R > 2) {
@@ -2265,6 +2267,7 @@ export class Renderer {
     if (g.mode === 'play' && g.echoAt != null && g.time - g.echoAt < 1.6) { const k = (g.time - g.echoAt) / 1.6, e = g.earl, m = e.inSub ? g.sub : e; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = `rgba(150,230,214,${(0.6 * (1 - k)).toFixed(3)})`; ctx.lineWidth = 3 * (1 - k) + 1; ctx.beginPath(); ctx.arc(S(m.x), Sy(m.y), k * Math.max(this.W, this.H) * 0.7, 0, TAU); ctx.stroke(); ctx.restore(); }
     if (g.mode === 'play' && g.subGuardT > 0) { const sx0 = S(g.sub.x), sy0 = Sy(g.sub.y), q = 0.5 + 0.5 * Math.sin(g.time * 6); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = `rgba(200,224,240,${(0.3 + 0.25 * q).toFixed(3)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(sx0, sy0 - ppm * 0.6, ppm * 5.2, ppm * 2.6, 0, 0, TAU); ctx.stroke(); ctx.restore(); }
     if (g.tideFx) { const k = Math.min(1, g.tideFx.t / 1.2) * Math.min(1, (4.2 - g.tideFx.t) / 1); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(40,110,200,${(0.55 * k).toFixed(3)})`; ctx.fillRect(0, 0, this.W, this.H); ctx.globalCompositeOperation = 'source-over'; ctx.restore(); /* (7.6.7) no drawn rings: the burst carries them */ if (fx) fx.redTint = (fx.redTint || 0) * (1 - k); }
+    ctx.restore(); /* the water clip of the skills' effects ends */
     // (5.7.0) the title's dive: once it is deep, a long shape passes slowly under the view, and if nothing is touched
     // for a while, a red eye opens in the dark at the lower right and watches
     if (g.mode === 'menu') {
@@ -4401,6 +4404,11 @@ export class Renderer {
   // height a metre) and the boulders and ledges standing on it, from the lens outward. A ray goes 0.8 m into the stone
   // so the face it lands on is lit, and no further. Screen pixels; kept for the frame (the light map and the haze ask
   // for the same beam). Not in the tunnel (its rock is a picture, lit by its own baked light).
+  // (10.0.0, owner) clip to the water: everything above the ground line across the screen (rock outcrops standing on it
+  // are not cut, only the ground itself). Not in the temple's rooms, which are cut inside the rock.
+  waterClip(ctx, S, Sy, g) { const W = g && g.world; if (!W || !W.floorAt || g.mode !== 'play' || g.tunnel || g.hall) return;
+    const w = this.W, h = this.H, x0 = S(0), ppm = this.cam.ppm; ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(w + 10, -10);
+    for (let sx = w + 10; sx >= -10; sx -= 8) ctx.lineTo(sx, Math.min(h + 10, Sy(W.floorAt((sx - x0) / ppm)) + 2)); ctx.closePath(); ctx.clip(); }
   beamVis(g, S, Sy, ppm, x, y, ang, half, range, st = 0) {
     const W = g && g.world; if (!W || !W.floorAt || g.tunnel || g.hall) return null;
     const key = `${Math.round(x)},${Math.round(y)},${ang.toFixed(3)},${half.toFixed(3)},${Math.round(range)}`, C = (this._vis && this._visT === g.time) ? this._vis : (this._visT = g.time, this._vis = new Map());
