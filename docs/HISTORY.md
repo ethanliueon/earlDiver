@@ -2772,3 +2772,8 @@ each quest", "critique and analyze your own image, fix it and reiterate".
   scratchpad's lab/ benches named in four places were lost with their containers); modules are checked with
   `node --input-type=module --check < file.js`.
 - The opening list of documents is one a line, and says PLAN_V9_MASTER stops at 9 December.
+
+## 9.29.2 (28 December 2026): a full screenshot pass and a reading of ?story2 (a report; nothing in the game changed)
+- The owner asked for a pass over everything, harshly judged, and a reading of the revised script, as questions to be
+  answered one by one. tools/tests/pass.cjs is the harness; docs/PASS_REPORT_9.29.docx holds 122 numbered points
+  (28 questions, 12 bugs, 82 comments). Nothing was fixed: the points wait on his answers.

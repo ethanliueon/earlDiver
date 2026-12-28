@@ -173,6 +173,11 @@ It is strictly a phone game, played sideways; there is no computer version (the 
   written beside it in the scene, the banner keeps quests, warnings and the tutorial's line.
 - After code cleanups: ESLint for undefined names, every import resolved, the paintings' fingerprint, the old build served
   beside the new and compared.
+- **The pass's harness** (9.29.2): `node tools/tests/pass.cjs W H outdir batch.cjs [query]` starts a diver, skips the
+  lessons and runs a batch of named steps (code run in the page, a wait, a screenshot each). The pass of 28 December
+  2026 and its 122 points for the owner are docs/PASS_REPORT_9.29.docx (tools/workbook/pass_report.py; its sheets in
+  docs/v9_record/pass_9_29). A level-up or a death during a batch holds every later shot: give no experience, and keep
+  the thing far off unless it is the subject.
 - **A full screenshot pass** (when asked): play the whole game by screenshots at both sizes, with Earl placed through
   `window.__earl` as if he had played there (title, saves, deck, cabin, shop, bag, every depth band, sub and tank room,
   the station, Dave, the Old One, journal, quests, chart, settings, pause, the thing in every state, death and Rebirth,
