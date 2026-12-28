@@ -2917,6 +2917,8 @@ function tickAbility(dt) {
   { const PA = firstW('press'), PS = PA === A ? S : PA === A2 ? S2 : S3; const pm = PA ? PA.press : 1, pb = PA && PA.beyond ? PA.beyond : 0; e.pressMul = pm; e.pressBeyond = pb; g.sub.pressMul = 1; g.sub.pressBeyond = 0; // (7.4.22) the diver's suit only
     if (pm > 1) { const base = e.pressBase || 300, d = e.y; g.pressK = clamp((d - base) / (base * (pm - 1)), 0, 1); }
     if (pm > 1 && !g.pressFx && !PA.heat) { g.pressFx = { t: 0, end: 0, tier: PA.tier, def: PA }; if (audio.ready) { audio.thud && audio.thud(0.6); audio.creak && audio.creak(0.5); } } // it opens: a deep thud, the hull's creak
+    if (g.pressFx && !g.pressFx.end && !g.earl.inSub && !g.tunnel && !g.frozen) { const e2 = g.earl, Wd = g.world, d = Wd.floorAt(e2.x) - e2.y, wl = e2.y - Wd.floorAt(e2.x - 1.1), wr = e2.y - Wd.floorAt(e2.x + 1.1); /* (10.0.0, owner: the bubble "presses against a wall... and eases him away") pressed water has room to be: a gentle push off the floor within a metre, and off a wall standing beside him */
+      if (d < 1.1) e2.vy -= (1.1 - d) * 2.4 * dt; if (wl > 0.2) e2.vx += Math.min(1, wl) * 1.6 * dt; if (wr > 0.2) e2.vx -= Math.min(1, wr) * 1.6 * dt; }
     if (g.pressFx) { const F = g.pressFx; F.t += dt; if (pm > 1 && !PA.heat) { F.tier = PA.tier; F.def = PA; F.left = PS.activeT; } else { if (!F.end && audio.ready && audio.groan) audio.groan(0.3); F.end += dt; if (F.end > 1.2) g.pressFx = null; } } } // it is crushed back: the pressure's groan
   // (7.6.0, owner) Dauntless gives air back early in its run (2/3/5/10 % a second for 10/15/20/30 s); beside a mythical's
   // +50 % the stronger rate wins, never the two together
