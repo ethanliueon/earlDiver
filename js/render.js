@@ -15,7 +15,7 @@ import { drawOrigins } from './origins.js'; // (8.2.0)
 import { drawCliffs } from './cliff.js'; // (8.8.0)
 import { X0 as SEA_X0 } from './mapx.js';
 import { UPRIGHT, STAND } from './fauna.js';
-import { clamp, lerp, smoothstep, sampleTable, rgbStr, TAU, fbm1, hexToRgb, mixRgb, EARL_SIZE } from './util.js';
+import { clamp, lerp, smoothstep, sampleTable, rgbStr, TAU, fbm1, hexToRgb, mixRgb, EARL_SIZE, pointInPoly } from './util.js';
 import { drawSpecies, squidState } from './creatures_draw.js';
 import * as A3D from './a3d.js';
 import * as REEF from './reef.js';
@@ -4563,6 +4563,24 @@ export class Renderer {
       this.light2dNow = mg > mc * 1.1; this.lightMode = this.light2dNow ? '2d' : 'gpu'; this.lightTimes = [mg, mc]; return; }
     (this.light2dNow ? T.cpu : T.gpu).push(ms); this.light2dNow = useCpu;
   }
+  // (10.0.0, owner: "when you point a flashlight at a wall, it shouldn't be able to light up the rock behind it... the walls
+  // should literally look like walls") how far a beam gets before rock, by angle: rays walked through the ground (one
+  // height a metre) and the boulders and ledges standing on it, from the lens outward. A ray goes 0.8 m into the stone
+  // so the face it lands on is lit, and no further. Screen pixels; kept for the frame (the light map and the haze ask
+  // for the same beam). Not in the tunnel (its rock is a picture, lit by its own baked light).
+  beamVis(g, S, Sy, ppm, x, y, ang, half, range, st = 0) {
+    const W = g && g.world; if (!W || !W.floorAt || g.tunnel || g.hall) return null;
+    const key = `${Math.round(x)},${Math.round(y)},${ang.toFixed(3)},${half.toFixed(3)},${Math.round(range)}`, C = (this._vis && this._visT === g.time) ? this._vis : (this._visT = g.time, this._vis = new Map());
+    if (C.has(key)) return C.get(key);
+    const x0 = S(0), y0 = Sy(0), wx = (x - x0) / ppm, wy = (y - y0) / ppm, R = range / ppm, N = 41, out = { a0: ang - half, da: 2 * half / (N - 1), r: new Float32Array(N), cut: false };
+    const rocks = (W.rocks || []).filter((rk) => rk.x1 > wx - R && rk.x0 < wx + R && rk.y1 > wy - R && rk.y0 < wy + R);
+    for (let i = 0; i < N; i++) { const a = out.a0 + i * out.da, cx = Math.cos(a), cy = Math.sin(a); let d = Math.max(0.3, st * R), hit = -1;
+      for (; d < R; d += 0.4) { const px = wx + cx * d, py = wy + cy * d; if (py >= W.floorAt(px)) { hit = d; break; } let inR = false; for (const rk of rocks) if (px > rk.x0 && px < rk.x1 && py > rk.y0 && py < rk.y1 && pointInPoly(px, py, rk.poly)) { inR = true; break; } if (inR) { hit = d; break; } }
+      if (hit >= 0) { let lo = Math.max(0, hit - 0.4), hi = hit; for (let q = 0; q < 4; q++) { const md = (lo + hi) / 2, px = wx + cx * md, py = wy + cy * md; let inside = py >= W.floorAt(px); if (!inside) for (const rk of rocks) if (px > rk.x0 && px < rk.x1 && py > rk.y0 && py < rk.y1 && pointInPoly(px, py, rk.poly)) { inside = true; break; } if (inside) hi = md; else lo = md; } out.r[i] = Math.min(R, hi + 0.8) * ppm; out.cut = true; }
+      else out.r[i] = range; }
+    if (out.cut) { const r2 = Float32Array.from(out.r); for (let i = 1; i < N - 1; i++) out.r[i] = Math.min(r2[i], (r2[i - 1] + r2[i] * 2 + r2[i + 1]) / 4 + 0.15 * ppm); } /* a shadow's edge a little soft, never a notch a pixel wide */
+    C.set(key, out); return out; }
+  visAt(V, a) { const f = Math.min(V.r.length - 1.001, Math.max(0, (a - V.a0) / V.da)), i = Math.floor(f); return V.r[i] + (V.r[i + 1] - V.r[i]) * (f - i); }
   buildLightmap(g, S, Sy, ppm, head, subLamps, glowPts, horizon, surfY) {
     // (5.3) the light is soft by nature: half the screen's resolution, and a quarter in lite mode (it is stretched
     // with smoothing over the picture, so it reads the same, at a quarter of the fill)
@@ -4674,11 +4692,14 @@ export class Renderer {
       gg.addColorStop(1, rgbStr(WATER_LIT, 0));
       l.fillStyle = gg;
       const NF = fine || FEATHER;
+      const V = this.beamVis(g, S, Sy, ppm, x, y, ang, spread * 2.02, range, st);
       for (let i = 0; i < NF; i++) {
         const sm = 0.3 + 1.7 * (i / (NF - 1));
         l.globalAlpha = 1 / NF;
         l.beginPath(); l.moveTo(x * k, y * k);
-        l.arc(x * k, y * k, range * k, ang - spread * sm, ang + spread * sm); l.closePath(); l.fill();
+        if (V && V.cut) { const a0 = ang - spread * sm, a1 = ang + spread * sm, M = 14; for (let q = 0; q <= M; q++) { const aa = a0 + (a1 - a0) * q / M, rr = this.visAt(V, aa); l.lineTo((x + Math.cos(aa) * rr) * k, (y + Math.sin(aa) * rr) * k); } } /* (10.0.0) the beam stops at rock */
+        else l.arc(x * k, y * k, range * k, ang - spread * sm, ang + spread * sm);
+        l.closePath(); l.fill();
       }
       l.globalAlpha = 1;
     };
@@ -5080,7 +5101,8 @@ export class Renderer {
       a *= (1 + 1.5 * ((this.lampGain || 1) - 1)) * (1.35 - 1.2 * (this.beamDay || 0)); // (7.14.0) in dark water the beam's own scattered light is seen at the adapted eye's strength; (7.24.0) a third stronger in the dark, nearly gone in bright water
       if (a <= 0.002) return;
       const c = this.coneSprite(col, spread, st, fine);
-      ctx.save(); ctx.translate(x, y); ctx.rotate(ang); const k = range / 256; ctx.scale(k, k);
+      ctx.save(); { const V = this.beamVis(g, S, Sy, ppm, x, y, ang, spread * 2.02, range, st); if (V && V.cut) { ctx.beginPath(); ctx.moveTo(x, y); for (let q = 0; q < V.r.length; q++) { const aa = V.a0 + q * V.da; ctx.lineTo(x + Math.cos(aa) * V.r[q], y + Math.sin(aa) * V.r[q]); } ctx.closePath(); ctx.clip(); } } /* (10.0.0) no haze behind a wall */
+      ctx.translate(x, y); ctx.rotate(ang); const k = range / 256; ctx.scale(k, k);
       ctx.globalAlpha = Math.min(1, a); ctx.drawImage(c, -256, -256); ctx.restore();
     };
     const motes = (x, y, ang, range, spread, col, a) => {
@@ -5100,6 +5122,7 @@ export class Renderer {
         const py = j * cell + ((h2 * cell + t * 0.04 * (0.4 + h)) % cell);
         const dx = (px - wx), dy = (py - wy), d = Math.hypot(dx, dy);
         if (d > rm || d < 0.3) continue;
+        if (g.world && !g.tunnel && py >= g.world.floorAt(px)) continue; /* (10.0.0) no specks inside the rock */
         const c = (dx * ca + dy * sa) / d;
         if (c < cosS) continue;
         const edge = (c - cosS) / (1 - cosS);

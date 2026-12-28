@@ -137,7 +137,7 @@ export class Catalog {
     const P = this.h.getProfile(), st = (P && P.story) || {};
     const src = this.id === 'bayside' ? (st.margaretGone ? '' : 'assets/people/margaret.png') : this.id === 'station' ? (st.finnGone ? '' : 'assets/people/tomas_b.png') : this.h.daveFace ? this.h.daveFace() : '';
     const im = this.root.querySelector('.sp-face img'); this.root.querySelector('.sp-face').classList.toggle('empty', !src); if (src) im.src = src; else im.removeAttribute('src');
-    this.root.querySelector('.sp-name b').textContent = this.look.name;
+    this.root.querySelector('.sp-name b').textContent = this.id === 'station' && st.finnGone ? 'Station 7' /* (10.0.0) once Finn is dead the shop is no longer his */ : this.look.name;
     this.render(); kitPanels(this.root);
   }
   cart() { return this.carts[this.id] || (this.carts[this.id] = []); }
