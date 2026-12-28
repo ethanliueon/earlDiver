@@ -8,7 +8,7 @@ const W = +(process.argv[2] || 667), H = +(process.argv[3] || 375), V2 = process
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await (await b.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true })).newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-  await p.goto('http://localhost:8765/?noshell'); await p.waitForFunction(() => window.__earl && window.__earl.ui, null, { timeout: 90000 }); await p.waitForTimeout(2500);
+  await p.goto('http://localhost:' + (process.env.PORT || 8765) + '/?noshell'); await p.waitForFunction(() => window.__earl && window.__earl.ui, null, { timeout: 90000 }); await p.waitForTimeout(2500);
   const res = await p.evaluate(async (V2) => {
     const S = await import(V2 ? '/js/story_script.js' : '/js/story.js'); const ui = window.__earl.ui;
     const states = [{}, { followed: true }, { followed: false }, { sold: true }, { margaretGone: true }, { lied: true }, { kadeSent: true }, { fedDave: true }, { deepest: 1234 }, { feedTo: 'dave' }, { i1: 'tent', i3: 'wreck', i4: 'night', i5: 'door' }, { stepDeaths: 2 }, { askHow: 'kade', sold: true }];

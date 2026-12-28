@@ -53,7 +53,7 @@ export function placesOf(W) {
 // trench's mouth until he is through the doorway: two of the crew wait at the line at his depth, lamps on, and he stops
 // there (he and his sub); the first time, that is the step ("turned back"). Never in a fight or a story scene.
 export const BLOCK_X = 3509;
-const BLOCK_STEPS = new Set(['o_blocked', 'o_oldway', 'o_waypay', 'o_stones', 'o_door', 'o_read', 'o_guardian', 'o_kadeno', 'o_listen', 'o_push']);
+const BLOCK_STEPS = new Set(['o_blocked', 'o_listen', 'o_oldway', 'o_waypay', 'o_stones', 'o_door', 'o_push']); /* (10.0.0, owner) the chain is six steps: o_read, o_guardian and o_kadeno are gone */
 function blockade(g, st, m, me, PL, A, dt) {
   const on = m && BLOCK_STEPS.has(m.id) && (m.id !== 'o_blocked' || st.taken[m.id]) && !st.doorOpen && !st.turnedBackDone;
   const nearL = on && Math.abs(me.x - BLOCK_X) < 70 && me.y < 1900;
@@ -261,7 +261,8 @@ export function originsTick(g, P, m, st, dt, A) {
   if (!st.thingOn && ent) { ent.marked = false; ent.attn = 0; if (Math.hypot(ent.x - me.x, ent.y - me.y) < 900) ent.placeFar(me, 2600); }
   // who stands where
   if (!st.ossieGone) npc(g, 'ossie', { kind: 'ossie', x: PL['@ossie'].x, y: PL['@ossie'].y + 0.16 /* his boots on the deck, behind the bulwark's rail (8.3.7: they hung over the hull's side) */, set: { hold: !st.ossieDive, dry: !st.ossieDive } }); else npcGone(g, 'ossie');
-  if (!st.finnGone && !st.finnWith) npc(g, 'finn', { kind: 'finn', x: PL['@finn'].x, y: PL['@finn'].y, set: { hold: true, tx: PL['@finn'].x, ty: PL['@finn'].y } }); else if (st.finnGone) npcGone(g, 'finn');
+  { const away = st.finnGone || !!st.taken.o_marker; /* (10.0.0, owner: Finn's death has its moment) once Kade has sent him down alone he is not on the landing: he is found, too late, at the lip */
+    if (!away && !st.finnWith) npc(g, 'finn', { kind: 'finn', x: PL['@finn'].x, y: PL['@finn'].y, set: { hold: true, tx: PL['@finn'].x, ty: PL['@finn'].y } }); else if (away) npcGone(g, 'finn'); }
   if (!st.margaretGone && !st.cageT) npc(g, 'margaret', { kind: 'margaret', x: PL['@margaret'].x, y: PL['@margaret'].y, face: -1, set: { hold: true } });
   { /* (9.13.5, owner: "June keeps the shipyard from the start") on the yard's barge, on deck, unless the story wants her at home on the island (Finn's favour, the news, the ending) */
     const home = (m && (m.id === 'o_favour' || m.id === 'o_telljune')) || st.end != null, yx = yardX(), was = npc(g, 'june');
@@ -395,7 +396,7 @@ export function originsAfter(g, st, what, A) {
 // who is within reach to speak to (a person with a place in the water; the island's two are met by walking to them)
 export function nearPerson(g, st) {
   const PL = placesOf(g.world), e = g.earl; if (e.inSub || g.aboard || g.ashore) return null; let best = null, bd = 1e9;
-  for (const who of ['margaret', 'ossie', 'finn', 'pryce', 'crab']) { if ((who === 'margaret' && (st.margaretGone || st.cageT)) || (who === 'ossie' && (st.ossieGone || st.ossieDive)) || (who === 'finn' && (st.finnGone || st.finnWith)) || (who === 'pryce' && st.ruins)) continue;
+  for (const who of ['margaret', 'ossie', 'finn', 'pryce', 'crab']) { if ((who === 'margaret' && (st.margaretGone || st.cageT)) || (who === 'ossie' && (st.ossieGone || st.ossieDive)) || (who === 'finn' && (st.finnGone || st.finnWith || (st.taken && st.taken.o_marker) /* (10.0.0) sent down alone */)) || (who === 'pryce' && st.ruins)) continue;
     const q = PL['@' + who], d = who === 'ossie' ? Math.hypot(e.x - q.x, Math.max(0, e.y - 1.5)) - 5 : Math.hypot(e.x - q.x, e.y - q.y); if (d < 3.6 && d < bd) { bd = d; best = { who, x: q.x, y: q.y }; } }
   return best;
 }

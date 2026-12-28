@@ -51,6 +51,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const ok = await p.evaluate(async () => { const E = window.__earl, P = E.profile, Qm = await import('/js/quests.js'), S = Qm.Q(P); const i = Qm.MAIN.findIndex((m) => m.id === 'o_1000'); if (i < 0) return 'no step';
     S.main = i; S.mainProg = 0; const st = P.story || (P.story = {}); st.taken = { o_meet: true, o_1000: true }; P.cash = 1200; E.quest('cash', 0); return S.mainProg; });
   log.push('mainProg after cash: ' + ok);
+  await p.waitForFunction(() => { const P = window.__earl.profile; return P && P.quests && P.quests.mainProg >= 1000; }, null, { timeout: 8000 }).catch(() => log.push('the cash was never counted')); /* (10.0.0) the purse is read once a second (quests.js questTick): wait for it, the press came too early on a slow machine */
   await p.evaluate(() => window.__earl.storyAt('margaret')); L = await until(log); await press(2);
   const paid = await line(); log.push(`after Pay with $1,200: ${paid && paid.text}`); await p.screenshot({ path: `${out}/visit_paid.png` });
   console.log(log.join('\n')); console.log('errors:', JSON.stringify(errs)); await b.close();
