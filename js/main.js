@@ -41,6 +41,8 @@ import { STATION_COLLAR } from './station_draw.js';
 import { oldStock, overTable, leftOf, nearLure } from './oldone.js';
 import { STORY_IDS, storyOf, storyPlace, giverPlace, PEOPLE, WHO, IDLE, val, setPlacer, SCENES as SCENES_T, PACE } from './story.js'; // (8.2.0) Origins
 import { placer, placesOf, originsTick, templeTick, originsAfter, nearPerson, gunTap, storyHulls, JUNE_X, wave as originsWave } from './origins.js'; setPlacer(placer);
+import { npc as originsNpc, npcGone as originsNpcGone } from './origins.js';
+import { blockadeTick } from './blockade.js'; // (10.0.0) the blockade at the trench's mouth
 import { CHESTS } from './chests.js';
 import { giveRolled, wornInst, putOn2, equipScroll, slotKey, bagSlotOf, fixMythSlot, SLOT_HOOK, SLOT_KEYS } from './items.js';
 // (7.6.71) when two skill slots trade scrolls, their running states trade too
@@ -1311,6 +1313,7 @@ function lessons() {
   // frame's lessons do (a notice that returned early used to drop it: the net took anything and closed after 8 s)
   if (P && P.lessonTrawl && P.lessonTrawl !== 'done' && e.inSub && !sub.imploded) { g.tutVig = 1; const J0 = g.lessonJelly; if (J0 && (P.lessonTrawl === 'drop' || P.lessonTrawl === 'tow') && !J0.netted) g.trawlOnly = J0; }
   if (!P || g.mode !== 'play' || P.tut === 'on' || g.kill || sub.imploded) { lessonHold(false); return; }
+  if (g.beach) { beachTick(g.realDt || 1 / 60); if (g.beach && g.beach.ph === 'net') return; } /* (10.0.0) the beach's bag lesson */
   const tankO = !!(ui.tankOpen && ui.tankOpen()), invO = shown('inventory'), TR = ui.tankRoom;
   // (7.6.23, owner) a short tour of the tank room, once: the tank, the hatch to the pressure chambers, the floor where a
   // trawl's catch lands, the bag on its hook. Each a card beside the part it is about; OK moves on. True while it runs
@@ -1401,6 +1404,40 @@ function lessons() {
 }
 // (9.12.9) the opening's three lines: who you are and why you are here, in the game's plain second person
 const OPENING = ['A notice on a harbour wall: diver wanted, gear provided.', 'Nobody else answered it.', 'The boat is called the Margaret.'];
+// (10.0.0, owner: "he wakes on the beach, shipwrecked, nothing to his name. Margaret is beside him... she gives him gear;
+// a short lesson (open the bag, put it on)... then the real tutorial to the boat") The opening. A new diver is on the
+// island's west sand, face down, in what he washed up in; Margaret sits beside him in her dive suit (a body of the
+// story's, origins.js `sit`). The black lifts, SCENES.beach plays (he gets up as she starts talking), she hands him the
+// net (it is the one thing a diver can be without: the tank, fins and suit are on him under the talk), the bag lesson
+// has him put it on, SCENES.beachAfter plays, and the tutorial's card comes up. Decision made for the owner: the lesson
+// is the net alone, because the game always keeps a tank, fins and a suit on him.
+const BEACH_ON = typeof location === 'undefined' || !/[?&]noshell/.test(location.search) || /[?&]beach/.test(location.search); /* the tests (?noshell) start on the deck as before, unless they ask for the beach */
+function beachStart() {
+  const P = profile, e = g.earl, K = kitOf(P), W = g.world; let x = ISLE.top0 - 0.4; while (x > ISLE.x0 && W.floorAt(x - 2.2) > 0.3) x += 0.25; /* dry sand for both of them */
+  g.aboard = null; g.cabin = false; e.inSub = false; e.x = x; e.facing = -1; e.vx = e.vy = 0;
+  g.ashore = { walk: 0, step: 0, hop: 0, wade: 0, saidT: 0, lie: 1 }; placeAshore();
+  g.beach = { ph: 'wake', t: 0, net: K.on.net || null }; K.on.net = null; syncProfile();
+  const mx = e.x - 1.75; originsNpc(g, 'margaretB', { kind: 'margaret', x: mx, y: W.floorAt(mx) - 0.47, face: 1, set: { dry: true, sit: true, hold: true, noRound: true } });
+  if (renderer.cam) { renderer.cam.x = e.x - 1; renderer.cam.y = e.y - 1; }
+}
+function beachOpen() {
+  const B = g.beach; if (!B) { tutorWelcome(); return; }
+  g.camPan = { x: g.earl.x - 0.9, y: g.earl.y - 0.9 };
+  ui.opening([], () => { setTimeout(() => { if (!g.beach) return; g.beach.t0 = g.time; converse(SCENES_T.beach, () => { const B2 = g.beach; if (!B2) return; B2.ph = 'net'; g.camPan = null; const q = B2.net && kitOf(profile).items.find((it) => it.u === B2.net); if (q) ui.showGains([{ kind: 'item', id: q.id, how: 'Given' }], true); }); }, 2300); });
+}
+function beachTick(dt) {
+  const B = g.beach, P = profile; if (!B || !P) return; const A = g.ashore, n = originsNpc(g, 'margaretB');
+  if (n) { n.y = g.world.floorAt(n.x) - 0.47; n.face = g.earl.x >= n.x ? 1 : -1; }
+  if (A && A.lie > 0 && B.t0 != null && g.time - B.t0 > 4.2) A.lie = Math.max(0, A.lie - dt / 1.3); /* he gets up as she starts talking */
+  if (B.ph === 'net') { const K = kitOf(P), invO = shown('inventory');
+    if (A) A.lie = Math.max(0, (A.lie || 0) - dt / 1.3);
+    if (K.on.net && !invO && !shown('gainfx')) { B.ph = 'after'; g.lesson = null; g.tut = null; syncProfile(); saveProfile(P); setTimeout(() => converse(SCENES_T.beachAfter, () => { g.beach = null; P.beachDone = true; saveProfile(P); setTimeout(tutorWelcome, 900); }), 500); }
+    else if (shown('gainfx')) { /* her gift's card first */ }
+    else if (!invO) lessonSet('Open your bag', { key: 'b', say: 'Open your bag' });
+    else if (!K.on.net) lessonSet('Put the net on', { sel: [`#inventory .lk-tile[data-u="${B.net}"]`] });
+    else lessonSet('Close the bag', { sel: ['#inventory .inv-close'] }); }
+  if (!g.beach && n && Math.abs(g.earl.x - n.x) > 60) originsNpcGone(g, 'margaretB');
+}
 function tutorWelcome() {
   const P = profile; if (!P || P.tut) return;
   ui.confirmModal = true; // (5.5) answered with Start or Skip only (a tap beside it no longer dismisses it undecided), the game held still meanwhile
@@ -1676,6 +1713,7 @@ function startRun() {
   profile.runs = (profile.runs || 0) + 1; saveProfile(profile);
   g = newGame('play');
   boardDeck(false, true); // a dive starts on deck, at the top of the stern ladder
+  if (fresh && !profile.tut && BEACH_ON && SCENES_T.beach) beachStart(); /* (10.0.0, owner) a new diver wakes on the island's beach */
   resumeDive(profile); // (4.12.6) unless a dive was under way when the page closed
   hud.toasts = [];
   ui.showGame();
@@ -1683,7 +1721,7 @@ function startRun() {
   if (fresh && !profile.tut) { // (4.2.0) a new game: the welcome, and the choice to skip. (7.6.67, owner) one second after the game is actually on the screen (the title and loading gone)
     const shown = () => { const ids = ['title', 'loading', 'slots', 'creator']; return g && g.mode === 'play' && ids.every((id) => { const el = document.getElementById(id); if (!el || el.hidden) return true; const cs = getComputedStyle(el); return cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05; }); };
     // (9.12.9, owner) the opening first: black, three lines, then the view comes down out of the sky onto the Margaret
-    const open = () => { const B = boatDock(); g.camPan = { x: B - 4, y: -26, wide: 1.25 }; ui.opening(OPENING, () => { setTimeout(() => { g.camPan = null; }, 300); setTimeout(tutorWelcome, 3400); }); };
+    const open = () => { if (BEACH_ON && SCENES_T.beach) { beachOpen(); return; } const B = boatDock(); g.camPan = { x: B - 4, y: -26, wide: 1.25 }; ui.opening(OPENING, () => { setTimeout(() => { g.camPan = null; }, 300); setTimeout(tutorWelcome, 3400); }); };
     const wait = () => (shown() ? setTimeout(open, 300) : setTimeout(wait, 100)); setTimeout(wait, 100); }
 }
 
@@ -1848,7 +1886,7 @@ function ashoreInput(dt, mv) {
     else if (e.x > ISLE.x0 - 6 && e.y < 2.2 && (mv.x || 0) > 0.3 && W.floorAt(e.x + 1.2) < 0.75) { g.ashore = { walk: 0, step: 0, hop: 0, wade: 0.6, saidT: 0 }; e.facing = 1; audio.ready && audio.splash && audio.splash(0.4); }
     return;
   }
-  const A = g.ashore, walk = ui.anyOpen() ? 0 : Math.sign(Math.abs(mv.x || 0) > 0.2 ? mv.x : 0), pace = walk && mv.sprint ? ISLE_RUN : ISLE_WALK;
+  const A = g.ashore, walk = ui.anyOpen() || (g.beach && (g.beach.ph === 'wake' || ui.storyTalkOpen())) ? 0 : Math.sign(Math.abs(mv.x || 0) > 0.2 ? mv.x : 0), pace = walk && mv.sprint ? ISLE_RUN : ISLE_WALK;
   A.saidT = Math.max(0, A.saidT - dt);
   let nx = e.x + walk * pace * dt;
   // (7.9.9, owner) the radio box at the island's end: no further, whatever he has done (the second sea waits for its update)
@@ -1914,7 +1952,8 @@ function placeAshore() {
   const e = g.earl, A = g.ashore, ground = g.world.floorAt(e.x), hk = A.hop ? 1 - A.hop / 0.55 : 0;
   const stand = ground - 0.85 - Math.abs(Math.sin(A.step || 0)) * 0.03 * (A.walk || 0) - Math.sin(hk * Math.PI) * 0.45;
   e.y = A.wade > 0 ? lerp(stand, e.y, A.wade / 0.6) : stand; // up out of the water over half a second
-  e.vx = e.vy = 0; e.angle = -Math.PI / 2; e.speedNow = 0; e.o2 = e.o2Max; e.atSurface = true;
+  const lie = A.lie || 0; if (lie > 0) e.y = lerp(stand, ground - 0.2, lie); /* (10.0.0) the beach: face down on the sand, then getting up */
+  e.vx = e.vy = 0; e.angle = -Math.PI / 2 * (1 - lie) - 0.06 * lie; e.speedNow = 0; e.o2 = e.o2Max; e.atSurface = true;
 }
 function deckInput(dt, mv) {
   const e = g.earl;
@@ -2728,6 +2767,7 @@ function storyTick() {
   g.storyGoal = at ? { x: at.x, y: at.y, who } : (m.mark && !ready && placer(W, m.mark)) || null; /* (8.7.0, owner) where the main story wants him next: its person, or the place a step sends him to. The chart shows it with the main story's compass; the radar with a bone tick */
   if (ready && !back && !g.handingIn && !ui.storyTalkOpen()) { g.handingIn = true; setTimeout(() => { g.handingIn = false; const N2 = storyNow(); if (N2 && N2.m.id === m.id) storyHandIn(m); }, 400); }
   originsTick(g, P, m, story, g.realDt || 1 / 60, ORIG);
+  if (SCENES_T.blockadeRing) blockadeTick(g, P, m, story, g.realDt || 1 / 60, ORIG); /* (10.0.0) the blockade at the trench's mouth: js/blockade.js */
   if (story.gun && !story.gunGot) { story.gunGot = true; const K = kitOf(P); let q = K.items.find((x) => x.id === 'squidgun'); if (!q) { q = mkItem('squidgun'); q.isNew = true; K.items.push(q); } K.on.net = q.u; g.toolSel = 'net'; hud.toast('Squid Gun 2000', 'big'); saveProfile(P); } /* (8.4.0, owner) lent for the first fight and never asked back: it goes into his hand in the net's place (the net he had is in the locker) */
   g.storyNear = ui.storyTalkOpen() ? null : nearPerson(g, story);
   // the island's two are met by walking up to them

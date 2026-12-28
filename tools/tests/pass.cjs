@@ -17,6 +17,7 @@ require('fs').mkdirSync(OUT, { recursive: true });
   await tap(W / 2, H / 2); await wait(1500); if (BATCH.boot) await shot('01-slots');
   for (let k = 0; k < 4 && !(await p.evaluate(() => [...document.querySelectorAll('button')].some((x) => /^\s*skip/i.test(x.textContent) && x.offsetParent))); k++) { await tapEl('#slots .slot'); await wait(1800); }
   if (BATCH.boot) await shot('02-creator');
+  await wait(1600); /* (10.0.0) the creator slides in: its Skip is tapped once it has stopped */
   const skip = await p.evaluate(() => { const b2 = [...document.querySelectorAll('button')].find((x) => /^\s*skip/i.test(x.textContent) && x.offsetParent); if (!b2) return null; const q = b2.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; });
   if (skip) await tap(skip[0], skip[1]); await wait(3500);
   for (let k = 0; k < 12; k++) { const on = await p.evaluate(() => { const o = document.getElementById('opening'); return !!(o && !o.hidden && !o.classList.contains('lift')); }); if (!on && k > 2) break; if (on) { if (BATCH.boot) await shot('03-opening' + k); await tap(W / 2, H / 2); } await wait(1400); }
