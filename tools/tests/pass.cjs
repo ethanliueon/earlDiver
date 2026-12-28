@@ -12,7 +12,7 @@ require('fs').mkdirSync(OUT, { recursive: true });
   const wait = (ms) => p.waitForTimeout(ms), tap = (x, y) => p.touchscreen.tap(Math.round(x), Math.round(y));
   const shot = (n) => p.screenshot({ path: `${OUT}/${n}.png` });
   const tapEl = async (sel) => { const r = await p.evaluate((s) => { const el = [...document.querySelectorAll(s)].find((e) => e.offsetParent || e.getClientRects().length); if (!el) return null; const q = el.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, sel); if (!r) return false; await tap(r[0], r[1]); return true; };
-  await p.goto('http://localhost:8765/?noshell' + (Q ? '&' + Q : '')); await p.waitForFunction(() => window.__earl && window.__earl.g, null, { timeout: 60000 }); await wait(3000);
+  await p.goto('http://localhost:' + (process.env.PORT || 8765) + '/?noshell' + (Q ? '&' + Q : '')); await p.waitForFunction(() => window.__earl && window.__earl.g, null, { timeout: 60000 }); await wait(3000);
   if (BATCH.boot) { await shot('00-title'); }
   await tap(W / 2, H / 2); await wait(1500); if (BATCH.boot) await shot('01-slots');
   for (let k = 0; k < 4 && !(await p.evaluate(() => [...document.querySelectorAll('button')].some((x) => /^\s*skip/i.test(x.textContent) && x.offsetParent))); k++) { await tapEl('#slots .slot'); await wait(1800); }

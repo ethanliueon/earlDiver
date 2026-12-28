@@ -17,7 +17,7 @@ require('fs').mkdirSync(OUT, { recursive: true });
   const keyWords = () => E(() => { const re = /\b[Pp]ress(?:ing)? (?:[A-Z]|[0-9]|Esc|Space|Shift)\b|\bClick|\bclick|\((?:[A-Z]|Esc|Space|Shift)\)|\bEsc\b|right mouse|\bShift\b|\bkeyboard\b/; const out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const el = n.parentElement; if (!el || el.closest('script,style,[hidden]') || !el.getClientRects().length) continue; if (re.test(n.nodeValue)) out.push(n.nodeValue.trim().slice(0, 80)); } return out; });
   const bad = new Set();
   const check = async () => { for (const t of await keyWords()) bad.add(t); };
-  await p.goto('http://localhost:8765/?noshell'); await p.waitForFunction(() => window.__earl && window.__earl.g, null, { timeout: 60000 }); await wait(3000);
+  await p.goto('http://localhost:' + (process.env.PORT || 8765) + '/?noshell'); await p.waitForFunction(() => window.__earl && window.__earl.g, null, { timeout: 60000 }); await wait(3000);
   await shot('title'); await check();
   await tapAt(W / 2, H / 2); await wait(1200); await shot('slots'); await check();
   await wait(1500);

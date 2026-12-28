@@ -8,7 +8,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const b = await chromium.launch();
   const p = await (await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-  await p.goto('http://localhost:8765/?noshell&story2'); await p.waitForFunction(() => window.__earl && window.__earl.g, null, { timeout: 90000 }); await wait(3000);
+  await p.goto('http://localhost:' + (process.env.PORT || 8765) + '/?noshell&story2'); await p.waitForFunction(() => window.__earl && window.__earl.g, null, { timeout: 90000 }); await wait(3000);
   // into play as a player would: the title, a save, skip the tutorial, the opening's lines, the welcome card
   const tapAt = (x, y) => p.touchscreen.tap(Math.round(x), Math.round(y));
   const tapEl = async (sel) => { const r = await p.evaluate((s) => { const el = [...document.querySelectorAll(s)].find((e) => e.offsetParent || e.getClientRects().length); if (!el) return null; const q = el.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, sel); if (r) await tapAt(r[0], r[1]); return !!r; };

@@ -20,7 +20,7 @@ const SCENES = [
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await (await b.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true })).newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'warning' && /gl light/.test(m.text())) errs.push(m.text()); });
-  await p.goto('http://localhost:8765/?noshell'); await p.waitForFunction(() => window.__earl && window.__earl.g, null, { timeout: 90000 }); await p.waitForTimeout(2500);
+  await p.goto('http://localhost:' + (process.env.PORT || 8765) + '/?noshell'); await p.waitForFunction(() => window.__earl && window.__earl.g, null, { timeout: 90000 }); await p.waitForTimeout(2500);
   // into a dive the way the screenshot tool does (title, a save slot, skip the tutorial, the opening, the welcome)
   const E = (fn, a) => p.evaluate(fn, a), wait = (ms) => p.waitForTimeout(ms);
   await p.touchscreen.tap(W / 2 | 0, H / 2 | 0); await wait(2500);
