@@ -20,7 +20,7 @@ export class Chart {
   constructor(h) {
     this.h = h; // { getGame, getProfile, save, follow(marker|null), following() }
     const el = this.el = document.createElement('section'); el.id = 'chart'; el.hidden = true;
-    el.innerHTML = `<div class="ch-panel"><header><div class="ch-plate"><h2>Chart</h2></div><span class="ch-hint">Click the sea to set a marker (K)</span><button class="ch-close" aria-label="Close">×</button></header>
+    el.innerHTML = `<div class="ch-panel"><header><div class="ch-plate"><h2>Chart</h2></div><span class="ch-hint">Tap the sea to set a marker</span><button class="ch-close" aria-label="Close">×</button></header>
       <div class="ch-wrap"><canvas class="ch-map" width="1040" height="560"></canvas><div class="ch-edit" hidden></div></div>
       <footer><span class="ch-at"></span><div class="ch-list"></div></footer></div>`;
     document.body.appendChild(el);

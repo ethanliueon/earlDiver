@@ -1,4 +1,4 @@
-// (9.29.0, owner) builds docs/ORIGINS_DIALOGUE_V2.docx from js/story_v2.js: the revised Origins, every line, every
+// (9.29.0, owner) builds docs/ORIGINS_DIALOGUE_V2.docx from js/story_script.js: the revised Origins, every line, every
 // reply with its own answer, the visits and the new interception scenes, for the owner to read and annotate in red.
 // node tools/story/script_v2_docx.cjs <out.docx>
 const fs = require('fs');
@@ -6,7 +6,7 @@ const { Document, Packer, Paragraph, TextRun, HeadingLevel, ShadingType, BorderS
 const outP = process.argv[2] || 'docs/ORIGINS_DIALOGUE_V2.docx';
 
 (async () => {
-  const V = await import('../../js/story_v2.js'), S1 = await import('../../js/story.js');
+  const V = await import('../../js/story_script.js'), S1 = await import('../../js/story.js');
   const FONT = 'Georgia', INK = '222222', MUTE = '6B6B6B', RED = 'A3242B', NEWF = 'F1E8D6', RULE = 'BFB6A3', REPLY = '4A5A6A';
   const out = [];
   const tr = (text, o = {}) => new TextRun({ text, font: FONT, size: o.size || 21, color: o.color || INK, bold: o.bold, italics: o.italics });
