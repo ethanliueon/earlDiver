@@ -2,15 +2,14 @@
 # plate, the oldest art in the game) The Margaret as a real small working boat, modelled as solids, lit and baked once
 # (the method of tools/bake_collar.py, bake_hatch.py, bake_chamber.py), never drawn as flat shapes.
 #
-# References (looked at before modelling; downloaded to a scratch folder, never into the game). Wikimedia Commons:
-#   "Diving support boat Svärdet in the South Harbor, Lysekil 1 / 2" (a small steel dive tender: dark hull, pale house,
-#     tyre fenders on rope, pipe ladder over the side, the clutter of a working deck);
-#   "Old Fishing Trawler (3520416076)" and "The Old Boat of Caol 26" (how old paint fails on a hull: rust weeping from
-#     every scupper and fitting, chalked topsides, the weed and slime line, a boot-top that sags);
+# References. NOT SEEN: these Wikimedia Commons pictures were found by name in its categories (Dive boats, Fishing
+# trawlers, Fishing boats of Scotland, Trawlers in the United Kingdom), but the image server refused every download from
+# the build machine (HTTP 429), so she is modelled from what such boats are known to carry, not from a picture looked
+# at. They are the ones to check her against (or the owner's own pictures of a boat he likes) before she is called done:
+#   "Diving support boat Svärdet in the South Harbor, Lysekil 1 / 2" (a small steel dive tender);
+#   "Old Fishing Trawler (3520416076)" and "The Old Boat of Caol 26" (how old paint fails on a hull);
 #   "Fishing boat leaving Mingary Pier", "Fishing boat off Gourock", "Fishing boat, Sound of Luing" and "A fishing
-#     trawler returns to Exmouth" (geograph.org.uk; small trawlers in profile: the raked stem and flared bow, the sheer,
-#     the wheelhouse aft of amidships with its overhanging roof, the mast with its yard and radar, the stack, the stern
-#     gallows);
+#     trawler returns to Exmouth" (geograph.org.uk; small trawlers in profile);
 #   "Aquanaut Explorer, 1987" (a dive boat's stern frame and winch).
 #
 # The plan, in steps:
