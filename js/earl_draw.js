@@ -485,9 +485,227 @@ export const SUB_MARKS = [
 export const hullName = (M, name) => (M.named ? String(name || 'EARL').toUpperCase().slice(0, 12) : M.number);
 export const markOf = (rated) => SUB_MARKS.findIndex((m) => rated < m.upTo);
 
+// the manipulator arm: heavier, longer-jawed and with bigger rams as it is upgraded. (10.0.0) Its own routine, so the
+// painted hull and the owner's pictures carry the same arm: (sx, sy) is its shoulder on the hull
+function subArm(ctx, u, t, arm, look, sx, sy, sleek, tiRim, steel) {
+  const reach = look.reach || 0, jaw = look.jaw || 0, hyd = look.hyd || 0;
+  let open = 0.25 + 0.15 * Math.sin(t * 0.6);
+  let ex = sx + 8 * u, ey = sy + 4 * u, wx = ex + 7 * u, wy = ey - 2.5 * u;
+  if (arm && arm.ext > 0) {
+    const k = arm.ext * arm.ext * (3 - 2 * arm.ext);
+    wx = wx + (arm.lx - wx) * k; wy = wy + (arm.ly - wy) * k;
+    const D = Math.hypot(wx - sx, wy - sy), l = Math.max(8 * u, D * 0.56);
+    const mx = (sx + wx) / 2, my = (sy + wy) / 2, h = Math.sqrt(Math.max(0, l * l - (D / 2) * (D / 2)));
+    const nx = -(wy - sy) / (D || 1), ny = (wx - sx) / (D || 1);
+    ex = mx + nx * h; ey = my + ny * h;
+    open = arm.closed ? 0.04 : 0.5;
+  }
+  const fa = Math.atan2(wy - ey, wx - ex);
+  const armCol = steel ? '#4c4e4e' /* (10.0.0) the pictures' own dark worn steel */ : sleek ? (tiRim ? '#c8ccd0' : '#e0e2dc') : '#3e4338';
+  ctx.strokeStyle = armCol; ctx.lineCap = 'round';
+  ctx.lineWidth = (2.2 + reach * 0.06) * u; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+  ctx.lineWidth = (1.6 + reach * 0.05) * u; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(wx, wy); ctx.stroke();
+  for (const [ax, ay, bx, by] of [[sx, sy, ex, ey], [ex, ey, wx, wy]]) {
+    const a = Math.atan2(by - ay, bx - ax), off = (1.3 + hyd * 0.05) * u, px = -Math.sin(a) * off, py = Math.cos(a) * off;
+    ctx.strokeStyle = steel ? '#1c1d1e' : '#1e211b'; ctx.lineWidth = (0.9 + hyd * 0.06) * u;
+    ctx.beginPath(); ctx.moveTo(ax + px, ay + py); ctx.lineTo(ax + px + (bx - ax) * 0.5, ay + py + (by - ay) * 0.5); ctx.stroke();
+    ctx.strokeStyle = hyd >= 5 ? '#e4eaf0' : '#a8aea4'; ctx.lineWidth = (0.45 + hyd * 0.03) * u;
+    ctx.beginPath(); ctx.moveTo(ax + px + (bx - ax) * 0.5, ay + py + (by - ay) * 0.5); ctx.lineTo(ax + px + (bx - ax) * 0.85, ay + py + (by - ay) * 0.85); ctx.stroke();
+  }
+  ctx.fillStyle = sleek ? '#2e3236' : '#2a2e26'; for (const [jx, jy] of [[sx, sy], [ex, ey]]) { ctx.beginPath(); ctx.arc(jx, jy, (1.4 + reach * 0.04) * u, 0, TAU); ctx.fill(); }
+  if (arm && arm.sp) {
+    const fl = Math.max(3 * u, Math.min(arm.len / 0.09, 14) * u);
+    ctx.save(); ctx.translate(wx + Math.cos(fa) * 3 * u, wy + Math.sin(fa) * 3 * u); ctx.rotate(fa + Math.PI / 2 + Math.sin(t * 20) * 0.25);
+    drawSpecies(ctx, arm.sp, fl, t * 3, 1, 0);
+    ctx.restore();
+  }
+  // the claw: two jointed fingers, longer with each jaw upgrade
+  const f1 = 3 * (1 + jaw * 0.05), f2 = 2.4 * (1 + jaw * 0.05);
+  ctx.strokeStyle = steel ? '#6a6c6c' : sleek ? '#7a7e82' : '#555a4c'; ctx.lineWidth = (0.8 + jaw * 0.04) * u;
+  for (const sgn of [-1, 1]) {
+    const a1 = fa + sgn * open * 1.1, a2 = fa - sgn * open * 0.5;
+    const kx = wx + Math.cos(a1) * f1 * u, ky = wy + Math.sin(a1) * f1 * u;
+    ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(kx, ky); ctx.lineTo(kx + Math.cos(a2) * f2 * u, ky + Math.sin(a2) * f2 * u); ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+}
+
+// one hole in her plating (10.0.0: its own routine, for the painted hull and the owner's pictures alike), centred at (cx, cy)
+function subPatch(ctx, u, t, q, cx, cy) {
+  const r = q.r * u;
+  let sd = q.seed; const rnd = () => ((sd = (sd * 16807 + 11) % 2147483647) / 2147483647);
+  ctx.save();
+  // the dent: a dark, uneven hollow with a dull rim of bent plate
+  ctx.beginPath();
+  for (let k = 0; k < 9; k++) { const a = k / 9 * TAU, rr = r * (0.7 + rnd() * 0.45); k ? ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.75) : ctx.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.75); }
+  ctx.closePath();
+  const dg = ctx.createRadialGradient(cx - r * 0.2, cy - r * 0.2, 0, cx, cy, r);
+  dg.addColorStop(0, 'rgba(8,10,10,0.85)'); dg.addColorStop(0.65, 'rgba(40,36,30,0.75)'); dg.addColorStop(1, 'rgba(110,70,40,0.35)');
+  ctx.fillStyle = dg; ctx.fill();
+  ctx.strokeStyle = 'rgba(200,190,170,0.35)'; ctx.lineWidth = Math.max(0.5, 0.35 * u); ctx.stroke();
+  // cracks running out from it
+  ctx.strokeStyle = 'rgba(10,10,10,0.75)'; ctx.lineWidth = Math.max(0.5, 0.25 * u); ctx.beginPath();
+  for (let k = 0; k < 4; k++) { const a = rnd() * TAU; let x = cx + Math.cos(a) * r * 0.8, y = cy + Math.sin(a) * r * 0.6; ctx.moveTo(x, y); for (let j = 0; j < 3; j++) { x += Math.cos(a + (rnd() - 0.5) * 1.2) * r * 0.5; y += Math.sin(a + (rnd() - 0.5) * 1.2) * r * 0.4; ctx.lineTo(x, y); } }
+  ctx.stroke();
+  // rust bleeding down from it
+  ctx.fillStyle = 'rgba(140,72,34,0.35)'; ctx.beginPath(); ctx.ellipse(cx + r * 0.2, cy + r * 0.9, r * 0.35, r * 0.7, 0.1, 0, TAU); ctx.fill();
+  // a thin thread of bubbles leaking out and up
+  ctx.fillStyle = 'rgba(210,235,245,0.7)';
+  ctx.beginPath(); // (4.5.0) one path for the thread
+  for (let k = 0; k < 4; k++) { const ph = ((t * 0.9 + k / 4 + q.seed) % 1); ctx.arc(cx + Math.sin(ph * 9 + k) * u * 0.8, cy - r * 0.6 - ph * 14 * u, (0.35 + 0.35 * (1 - ph)) * u, 0, TAU); ctx.closePath(); }
+  ctx.fill();
+  ctx.restore();
+}
+
+// (10.0.0, owner: the player's subs "(his sheet's unused boats)" are on the list of things to improve; the ones painted
+// in code "were not really 3D looking") The player's own submarines are the owner's pictures, as the story's fleet has
+// been since 8.9.2: one side view of his sheet for each sub the yard sells, cut by tools/cut_subs.py into assets/subs
+// (bow to the right). The painting in code below is only the stand-in until a picture has loaded.
+//   f: the file; L: her length in metres as drawn (the sheet's own proportions; long enough that the holes the game
+//   puts in her plating, 4 m either side of her middle, land on steel); ox, oy: where the picture's middle sits from
+//   the sub's own point, in metres. The rest are places on the picture, in its own pixels: a, b the lenses of the
+//   forward lamp and the lower one (the beams and their glare start there), arm the claw's shoulder under her, ports
+//   the glass [x, y, r] (lit warm from inside with the lamps; fogged and crazed past her rating), nm where her number
+//   or her name is stencilled [x, y, letter height, dark paint?], st the small warm lamp at her stern, turned: a second picture whose figures are turned
+//   over beforehand, so that mirrored (she faces the other way) they read true.
+const SUB_PICS = [
+  { f: 'plain', st: [70, 120], L: 9.6, ox: 0, oy: -0.6, a: [987, 36], b: [987, 211], arm: [800, 232], ports: [], nm: [330, 114, 44] }, /* Б-7: the plain riveted cylinder, the crudest boat on the sheet */
+  { f: 'grey2', st: [66, 12], L: 9.4, ox: 0, oy: -0.6, a: [962, 125], b: [962, 127], arm: [690, 252], ports: [[535, 125, 50], [760, 125, 50]], nm: [320, 150, 40] }, /* Б-7М: the grey boat with two big windows (the refit: "grey paint, bigger ports") */
+  { f: 'attack', st: [72, 135], turned: 'attackm', L: 7.6, ox: 0, oy: -1.2, a: [551, 180], b: [460, 272], arm: [400, 286], ports: [[533, 180, 33]] }, /* the work boat: the compact boat, her own 12 kept */
+  { f: 'support', st: [312, 12], L: 9.0, ox: -0.9, oy: -0.7, a: [668, 128], b: [742, 222], arm: [640, 288], ports: [[665, 180, 25]], nm: [470, 112, 24] }, /* heavy work: the support boat with her derrick aft */
+  { f: 'research', st: [30, 190], L: 8.4, ox: 0, oy: -0.9, a: [669, 205], b: [654, 311], arm: [440, 318], ports: [[489, 210, 29], [389, 210, 29], [287, 210, 29], [186, 210, 29]], nm: [330, 150, 30] }, /* research: the research vessel (Kade's fleet has one too) */
+  { f: 'mining', st: [22, 150], L: 9.0, ox: 0, oy: -0.75, a: [520, 84], b: [497, 236], arm: [430, 258], ports: [], nm: [332, 118, 24] }, /* deep research: the boat with the boring head */
+  { f: 'cargo', st: [45, 190], L: 9.4, ox: 0, oy: -1.2, a: [727, 200], b: [714, 262], arm: [592, 308], ports: [[716, 200, 27], [150, 190, 19]], nm: [400, 140, 32, 1] }, /* titanium: the big ochre boat with her sample lockers */
+  { f: 'explorer', st: [22, 215], L: 9.4, ox: 0, oy: -1.2, a: [711, 205], b: [691, 325], arm: [506, 334], ports: [[538, 225, 32], [429, 225, 32], [320, 225, 32], [211, 225, 32]], nm: [385, 160, 28] }, /* full depth: the long-range explorer (Kade's fleet has one too) */
+];
+const SUBIMG = {};
+function subImg(f) {
+  let R = SUBIMG[f]; if (R) return R.ok ? R : null;
+  if (typeof Image === 'undefined') return null;
+  R = SUBIMG[f] = { im: new Image(), ok: false, veils: new Map(), names: new Map() };
+  R.im.onload = () => {
+    R.w = R.im.naturalWidth; R.h = R.im.naturalHeight;
+    // her outline at a small size, to ask where her steel is (a hole must lie on plating, a weep on her edge)
+    const mw = 240, mh = Math.max(2, Math.round(mw * R.h / R.w)), c = document.createElement('canvas'); c.width = mw; c.height = mh;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(R.im, 0, 0, mw, mh);
+    const d = x.getImageData(0, 0, mw, mh).data; R.mw = mw; R.mh = mh; R.mask = new Uint8Array(mw * mh); for (let i = 0; i < mw * mh; i++) R.mask[i] = d[i * 4 + 3] > 200 ? 1 : 0;
+    R.ok = true;
+  };
+  R.im.src = `assets/subs/${f}.webp`;
+  return null;
+}
+if (typeof Image !== 'undefined') for (const D of SUB_PICS) { subImg(D.f); if (D.turned) subImg(D.turned); }
+const subSolid = (R, px, py) => { const i = Math.round(px / R.w * R.mw), j = Math.round(py / R.h * R.mh); return i >= 0 && j >= 0 && i < R.mw && j < R.mh && R.mask[j * R.mw + i] === 1; };
+// her picture's spec, once it has loaded (null: the painted stand-in is drawn)
+export function subPicOf(look) { const D = SUB_PICS[clamp((look && look.mark) | 0, 0, SUB_PICS.length - 1)]; return D && subImg(D.f) ? D : null; }
+// how far above her own point the crane's cable meets her back, in metres (the painted hull's lifting eye was 2.6 m up)
+export function subEye(look) {
+  const D = subPicOf(look); if (!D) return 2.6; const R = SUBIMG[D.f], sc = D.L / R.w, px = R.w / 2 - D.ox / sc;
+  for (let py = 0; py < R.h; py += 2) if (subSolid(R, px, py)) return -((py - R.h / 2) * sc + D.oy) - 0.04;
+  return 2.6;
+}
+// how far below her own point her keel is, `x` metres ahead of her middle (the trawl's cables leave her there); null
+// for the painted hull, whose belly hatch is where the game has always had it
+export function subBelly(look, x) {
+  const D = subPicOf(look); if (!D) return null; const R = SUBIMG[D.f], sc = D.L / R.w, px = R.w / 2 + (x - D.ox) / sc;
+  for (let py = R.h - 1; py > 0; py -= 2) if (subSolid(R, px, py)) return (py - R.h / 2) * sc + D.oy;
+  return null;
+}
+// the picture seen through the water it is in: the depth's veil laid over it (render.js veilFor, as the story's
+// pictures get in origins.js `sea`, a little lighter: this one is the player's own and is looked at all the time)
+function subVeiled(R, V) {
+  if (!V || !(V.a > 0)) return R.im; let c = R.veils.get(V.band); if (c) return c;
+  c = document.createElement('canvas'); c.width = R.w; c.height = R.h; const x = c.getContext('2d'); x.drawImage(R.im, 0, 0); x.globalCompositeOperation = 'source-atop';
+  x.fillStyle = `rgba(${V.col[0] | 0},${V.col[1] | 0},${V.col[2] | 0},${Math.min(0.5, V.a * 1.05 + 0.04).toFixed(3)})`; x.fillRect(0, 0, R.w, R.h);
+  x.fillStyle = 'rgba(6,12,16,0.1)'; x.fillRect(0, 0, R.w, R.h);
+  R.veils.set(V.band, c); if (R.veils.size > 3) R.veils.delete(R.veils.keys().next().value); return c;
+}
+// her number or her name, painted on: worn pale paint (dark on the ochre boat), chipped away in specks, made once for
+// each name and kept
+function subStencil(R, text, hpx, dark) {
+  const key = text + ':' + hpx + ':' + (dark ? 1 : 0); let c = R.names.get(key); if (c) return c;
+  c = document.createElement('canvas'); const x0 = c.getContext('2d'), font = `700 ${hpx}px "Arial Narrow", "Helvetica Neue", Arial, sans-serif`; x0.font = font;
+  const tw = Math.ceil(x0.measureText(text).width + hpx * 0.14 * text.length) + 6; c.width = tw; c.height = Math.ceil(hpx * 1.3);
+  const x = c.getContext('2d'); x.font = font; x.textBaseline = 'middle'; x.fillStyle = dark ? 'rgb(38,34,26)' : 'rgb(196,194,184)';
+  let cx = 3; for (const ch of text) { x.fillText(ch, cx, c.height / 2); cx += x.measureText(ch).width + hpx * 0.14; }
+  x.globalCompositeOperation = 'destination-out';
+  let sd = 7 + text.length * 131; const rnd = () => ((sd = (sd * 16807 + 11) % 2147483647) / 2147483647);
+  for (let k = 0; k < tw * 0.3; k++) { x.globalAlpha = 0.3 + rnd() * 0.6; const r = hpx * (0.015 + rnd() * rnd() * 0.06); x.beginPath(); x.ellipse(rnd() * tw, rnd() * c.height, r, r * (0.5 + rnd()), rnd() * 3, 0, TAU); x.fill(); } /* chipped */
+  R.names.set(key, c); if (R.names.size > 4) R.names.delete(R.names.keys().next().value); return c;
+}
+function drawSubPic(ctx, Lp, t, stress, lights, arm, look, D, M) {
+  const u = Lp / 100, m = Lp / 9, flip = ctx.getTransform().a < 0, R = (flip && D.turned && subImg(D.turned)) || SUBIMG[D.f];
+  const sc = D.L * m / R.w, X = (px) => (px - R.w / 2) * sc + D.ox * m, Y = (py) => (py - R.h / 2) * sc + D.oy * m;
+  // the claw first: its shoulder is under her, behind the near side of the hull
+  subArm(ctx, u, t, arm, look, X(D.arm[0]), Y(D.arm[1]), false, false, true);
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(subVeiled(R, look.veil), X(0), Y(0), R.w * sc, R.h * sc); ctx.restore();
+  // her number, or the name he gave her: never mirrored, whichever way she faces
+  if (D.nm) {
+    const nm = hullName(M, look.name), hp = Math.round(nm.length > 7 ? D.nm[2] * 7 / nm.length : D.nm[2]), c = subStencil(R, nm, hp * 2, D.nm[3]);
+    ctx.save(); ctx.translate(X(D.nm[0]), Y(D.nm[1])); if (flip) ctx.scale(-1, 1); ctx.globalAlpha *= D.nm[3] ? 0.55 : 0.5;
+    ctx.drawImage(c, -c.width / 4 * sc, -c.height / 4 * sc, c.width / 2 * sc, c.height / 2 * sc); ctx.restore();
+  }
+  const ports = D.ports.map(([x, y, r]) => [X(x), Y(y), r * sc]);
+  if (lights) {
+    // the cabin's light in her glass, and the two lenses lit
+    for (const [px, py, pr] of ports) { const g = ctx.createRadialGradient(px, py, 0, px, py, pr); g.addColorStop(0, 'rgba(255,222,160,0.34)'); g.addColorStop(0.7, 'rgba(240,190,120,0.2)'); g.addColorStop(1, 'rgba(230,170,100,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, pr, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = '#f4f7ff'; for (const q of [D.a, D.b]) { ctx.beginPath(); ctx.ellipse(X(q[0]), Y(q[1]), 0.55 * u, 0.95 * u, 0, 0, TAU); ctx.fill(); }
+  }
+  // past her rating: the glass fogs and crazes, and water weeps in thin jets from her seams (as on the painted hull)
+  if (stress > 0.03) {
+    for (const [px, py, pr] of ports) {
+      ctx.fillStyle = `rgba(205,215,220,${(0.1 + stress * 0.32).toFixed(3)})`; ctx.beginPath(); ctx.arc(px, py, pr * 0.82, 0, TAU); ctx.fill();
+      if (stress > 0.35) {
+        ctx.strokeStyle = `rgba(18,22,24,${((stress - 0.35) * 0.9).toFixed(3)})`; ctx.lineWidth = Math.max(0.5, 0.18 * u);
+        for (let k = 0, nn = 2 + Math.floor(stress * 5); k < nn; k++) { const a = k * 2.3 + 0.4, r0 = pr * 0.8, r1 = pr * (0.25 + 0.3 * ((k * 0.37) % 1));
+          ctx.beginPath(); ctx.moveTo(px + Math.cos(a) * r0, py + Math.sin(a) * r0); ctx.lineTo(px + Math.cos(a + 0.25) * (r0 + r1) / 2, py + Math.sin(a + 0.25) * (r0 + r1) / 2); ctx.lineTo(px + Math.cos(a - 0.1) * r1, py + Math.sin(a - 0.1) * r1); ctx.stroke(); }
+      }
+    }
+    // four seams on her edge: the top and the keel, a third of the way in from either end
+    const leaks = []; for (const [fx, up] of [[0.34, 1], [0.66, 0], [0.6, 1], [0.4, 0]]) { const px = R.w * fx; for (let k = 0; k < R.h; k += 2) { const py = up ? k : R.h - 1 - k; if (subSolid(R, px, py)) { leaks.push([X(px), Y(py), up ? 0.3 : -0.25, up ? -1 : 1]); break; } } }
+    const nLeak = Math.min(leaks.length, Math.ceil(stress * leaks.length));
+    for (let k = 0; k < nLeak; k++) {
+      const [lx, ly, dx, dy] = leaks[k], nl = Math.hypot(dx, dy), ux = dx / nl, uy = dy / nl;
+      const len = (2 + stress * 5) * u * (0.8 + 0.2 * Math.sin(t * 17 + k * 3)), w = (0.4 + stress * 1.2) * u;
+      const jg = ctx.createLinearGradient(lx, ly, lx + ux * len, ly + uy * len);
+      jg.addColorStop(0, `rgba(215,228,235,${(0.35 * stress + 0.1).toFixed(3)})`); jg.addColorStop(1, 'rgba(215,228,235,0)');
+      ctx.fillStyle = jg; ctx.beginPath(); ctx.moveTo(lx - uy * w * 0.15, ly + ux * w * 0.15);
+      ctx.lineTo(lx + ux * len - uy * w, ly + uy * len + ux * w); ctx.lineTo(lx + ux * len + uy * w, ly + uy * len - ux * w); ctx.lineTo(lx + uy * w * 0.15, ly - ux * w * 0.15); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = `rgba(210,230,240,${(0.25 + stress * 0.35).toFixed(3)})`; ctx.lineWidth = Math.max(0.5, 0.15 * u);
+      for (let b = 0; b < 3; b++) { const q = (t * 0.9 + b / 3 + k * 0.31) % 1; ctx.beginPath(); ctx.arc(lx + ux * len * 0.6 + Math.sin(q * 9 + b) * u, ly + uy * len * 0.6 - q * 9 * u, (0.25 + q * 0.4) * u, 0, TAU); ctx.stroke(); }
+    }
+  }
+  // the holes: where the game put them (he swims to that spot to mend one), moved the little it takes to lie on her steel
+  for (const q of look.patches || []) {
+    let cx = q.u * u, cy = q.v * u; const inv = (x, y) => [(x - D.ox * m) / sc + R.w / 2, (y - D.oy * m) / sc + R.h / 2];
+    let [px, py] = inv(cx, cy); const r = q.r * u / sc * 0.7, on = (x, y) => subSolid(R, x, y) && subSolid(R, x - r, y) && subSolid(R, x + r, y) && subSolid(R, x, y - r * 0.7) && subSolid(R, x, y + r * 0.7);
+    if (!on(px, py)) { const tx = R.w / 2, ty = R.h * 0.55; for (let k = 1; k <= 24; k++) { const f = k / 24, x1 = px + (tx - px) * f * (Math.abs(py - ty) < R.h * 0.2 ? 1 : 0.25), y1 = py + (ty - py) * f; if (on(x1, y1)) { px = x1; py = y1; break; } } cx = X(px); cy = Y(py); }
+    subPatch(ctx, u, t, q, cx, cy);
+  }
+  return { lampA: [X(D.a[0]), Y(D.a[1])], lampB: [X(D.b[0]), Y(D.b[1])], lampC: null, ports, stern: [X(D.st[0]), Y(D.st[1])] };
+}
+// (10.0.0) mid-turn she is seen nearly bow-on: for a picture boat, a plain round of her own dark steel where her hull
+// is (the painted hull's green round and its sphere belong to the stand-in), her bow glass and her lamp in it
+export function drawSubBow(ctx, bx, by, Lp, lights, look) {
+  const D = subPicOf(look); if (!D) return false; const R = SUBIMG[D.f], m = Lp / 9, sc = D.L * m / R.w;
+  let y0 = 0, y1 = R.h - 1; const px = R.w * 0.6; while (y0 < R.h && !subSolid(R, px, y0)) y0 += 2; while (y1 > 0 && !subSolid(R, px, y1)) y1 -= 2;
+  const cy = by + ((y0 + y1) / 2 - R.h / 2) * sc + D.oy * m, r = Math.max(0.6 * m, (y1 - y0) / 2 * sc), ochre = D.f === 'cargo';
+  const hg = ctx.createRadialGradient(bx - r * 0.35, cy - r * 0.45, r * 0.08, bx, cy, r);
+  hg.addColorStop(0, ochre ? '#a08348' : '#7c8080'); hg.addColorStop(0.6, ochre ? '#6e5a30' : '#4c5052'); hg.addColorStop(1, '#1c1e20');
+  ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(bx, cy, r * 0.96, r, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(14,16,18,0.55)'; ctx.lineWidth = Math.max(1, r * 0.035); ctx.beginPath(); ctx.arc(bx, cy, r * 0.7, 0, TAU); ctx.stroke(); /* the bow plate's seam, and its rivets */
+  ctx.fillStyle = 'rgba(16,18,20,0.6)'; for (let k = 0; k < 10; k++) { const a = k / 10 * TAU + 0.2; ctx.beginPath(); ctx.arc(bx + Math.cos(a) * r * 0.82, cy + Math.sin(a) * r * 0.84, Math.max(0.6, r * 0.03), 0, TAU); ctx.fill(); }
+  const pr = r * 0.24, pg = ctx.createRadialGradient(bx - pr * 0.3, cy - pr * 0.35, pr * 0.1, bx, cy, pr); pg.addColorStop(0, lights ? '#b89a62' : '#3a4a54'); pg.addColorStop(1, lights ? '#4a3c22' : '#10181e');
+  ctx.fillStyle = '#17191b'; ctx.beginPath(); ctx.arc(bx, cy, pr * 1.35, 0, TAU); ctx.fill(); ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(bx, cy, pr, 0, TAU); ctx.fill();
+  if (lights) { ctx.fillStyle = '#f4f8ff'; ctx.beginPath(); ctx.ellipse(bx + r * 0.5, cy - r * 0.55, r * 0.07, r * 0.09, 0, 0, TAU); ctx.fill(); }
+  return true;
+}
+
 export function drawSub(ctx, Lp, t, stress, lights, arm, look = {}) {
   const u = Lp / 100;
   const mk = clamp(look.mark | 0, 0, SUB_MARKS.length - 1), M = SUB_MARKS[mk];
+  { const D = subPicOf(look); if (D) return drawSubPic(ctx, Lp, t, stress, lights, arm, look, D, M); } /* (10.0.0, owner) the owner's picture of her; what follows is the stand-in until it has loaded */
   const sleek = !!M.sleek;
   const [cHi, cMid, cBody, cLo] = M.body;
   
@@ -818,48 +1036,7 @@ export function drawSub(ctx, Lp, t, stress, lights, arm, look = {}) {
   // navigation lights: red to port (we see the near side), a green glint at the bow
   ctx.fillStyle = lights ? '#ff4030' : '#502420'; ctx.beginPath(); ctx.arc(-30 * u, -21 * u, 0.6 * u, 0, TAU); ctx.fill();
   ctx.fillStyle = lights ? '#40ff70' : '#205030'; ctx.beginPath(); ctx.arc(44 * u, -15 * u, 0.6 * u, 0, TAU); ctx.fill();
-  // ---------- the manipulator arm: heavier, longer-jawed and with bigger rams as it is upgraded ----------
-  const reach = look.reach || 0, jaw = look.jaw || 0, hyd = look.hyd || 0;
-  const sx = 14 * u, sy = 17 * u;
-  let open = 0.25 + 0.15 * Math.sin(t * 0.6);
-  let ex = sx + 8 * u, ey = sy + 4 * u, wx = ex + 7 * u, wy = ey - 2.5 * u;
-  if (arm && arm.ext > 0) {
-    const k = arm.ext * arm.ext * (3 - 2 * arm.ext);
-    wx = wx + (arm.lx - wx) * k; wy = wy + (arm.ly - wy) * k;
-    const D = Math.hypot(wx - sx, wy - sy), l = Math.max(8 * u, D * 0.56);
-    const mx = (sx + wx) / 2, my = (sy + wy) / 2, h = Math.sqrt(Math.max(0, l * l - (D / 2) * (D / 2)));
-    const nx = -(wy - sy) / (D || 1), ny = (wx - sx) / (D || 1);
-    ex = mx + nx * h; ey = my + ny * h;
-    open = arm.closed ? 0.04 : 0.5;
-  }
-  const fa = Math.atan2(wy - ey, wx - ex);
-  const armCol = sleek ? (M.tiRim ? '#c8ccd0' : '#e0e2dc') : '#3e4338';
-  ctx.strokeStyle = armCol; ctx.lineCap = 'round';
-  ctx.lineWidth = (2.2 + reach * 0.06) * u; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
-  ctx.lineWidth = (1.6 + reach * 0.05) * u; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(wx, wy); ctx.stroke();
-  for (const [ax, ay, bx, by] of [[sx, sy, ex, ey], [ex, ey, wx, wy]]) {
-    const a = Math.atan2(by - ay, bx - ax), off = (1.3 + hyd * 0.05) * u, px = -Math.sin(a) * off, py = Math.cos(a) * off;
-    ctx.strokeStyle = '#1e211b'; ctx.lineWidth = (0.9 + hyd * 0.06) * u;
-    ctx.beginPath(); ctx.moveTo(ax + px, ay + py); ctx.lineTo(ax + px + (bx - ax) * 0.5, ay + py + (by - ay) * 0.5); ctx.stroke();
-    ctx.strokeStyle = hyd >= 5 ? '#e4eaf0' : '#a8aea4'; ctx.lineWidth = (0.45 + hyd * 0.03) * u;
-    ctx.beginPath(); ctx.moveTo(ax + px + (bx - ax) * 0.5, ay + py + (by - ay) * 0.5); ctx.lineTo(ax + px + (bx - ax) * 0.85, ay + py + (by - ay) * 0.85); ctx.stroke();
-  }
-  ctx.fillStyle = sleek ? '#2e3236' : '#2a2e26'; for (const [jx, jy] of [[sx, sy], [ex, ey]]) { ctx.beginPath(); ctx.arc(jx, jy, (1.4 + reach * 0.04) * u, 0, TAU); ctx.fill(); }
-  if (arm && arm.sp) {
-    const fl = Math.max(3 * u, Math.min(arm.len / 0.09, 14) * u);
-    ctx.save(); ctx.translate(wx + Math.cos(fa) * 3 * u, wy + Math.sin(fa) * 3 * u); ctx.rotate(fa + Math.PI / 2 + Math.sin(t * 20) * 0.25);
-    drawSpecies(ctx, arm.sp, fl, t * 3, 1, 0);
-    ctx.restore();
-  }
-  // the claw: two jointed fingers, longer with each jaw upgrade
-  const f1 = 3 * (1 + jaw * 0.05), f2 = 2.4 * (1 + jaw * 0.05);
-  ctx.strokeStyle = sleek ? '#7a7e82' : '#555a4c'; ctx.lineWidth = (0.8 + jaw * 0.04) * u;
-  for (const sgn of [-1, 1]) {
-    const a1 = fa + sgn * open * 1.1, a2 = fa - sgn * open * 0.5;
-    const kx = wx + Math.cos(a1) * f1 * u, ky = wy + Math.sin(a1) * f1 * u;
-    ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(kx, ky); ctx.lineTo(kx + Math.cos(a2) * f2 * u, ky + Math.sin(a2) * f2 * u); ctx.stroke();
-  }
-  ctx.lineCap = 'butt';
+  subArm(ctx, u, t, arm, look, 14 * u, 17 * u, sleek, M.tiRim);
   // sacrificial anodes on the frame
   ctx.fillStyle = '#7a7c74'; ctx.fillRect(-5 * u, 6 * u, 2 * u, 1.2 * u); ctx.fillRect(16 * u, 4 * u, 2 * u, 1.2 * u);
   // past its rating the hull shows the strain: the viewports fog as the cold steel sweats and fine
@@ -897,31 +1074,7 @@ export function drawSub(ctx, Lp, t, stress, lights, arm, look = {}) {
     }
   }
   // ---------- damage: each patch a dent stove into the plating, cracked, rust-edged, leaking ----------
-  for (const q of look.patches || []) {
-    const cx = q.u * u, cy = q.v * u, r = q.r * u;
-    let sd = q.seed; const rnd = () => ((sd = (sd * 16807 + 11) % 2147483647) / 2147483647);
-    ctx.save();
-    // the dent: a dark, uneven hollow with a dull rim of bent plate
-    ctx.beginPath();
-    for (let k = 0; k < 9; k++) { const a = k / 9 * TAU, rr = r * (0.7 + rnd() * 0.45); k ? ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.75) : ctx.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.75); }
-    ctx.closePath();
-    const dg = ctx.createRadialGradient(cx - r * 0.2, cy - r * 0.2, 0, cx, cy, r);
-    dg.addColorStop(0, 'rgba(8,10,10,0.85)'); dg.addColorStop(0.65, 'rgba(40,36,30,0.75)'); dg.addColorStop(1, 'rgba(110,70,40,0.35)');
-    ctx.fillStyle = dg; ctx.fill();
-    ctx.strokeStyle = 'rgba(200,190,170,0.35)'; ctx.lineWidth = Math.max(0.5, 0.35 * u); ctx.stroke();
-    // cracks running out from it
-    ctx.strokeStyle = 'rgba(10,10,10,0.75)'; ctx.lineWidth = Math.max(0.5, 0.25 * u); ctx.beginPath();
-    for (let k = 0; k < 4; k++) { const a = rnd() * TAU; let x = cx + Math.cos(a) * r * 0.8, y = cy + Math.sin(a) * r * 0.6; ctx.moveTo(x, y); for (let j = 0; j < 3; j++) { x += Math.cos(a + (rnd() - 0.5) * 1.2) * r * 0.5; y += Math.sin(a + (rnd() - 0.5) * 1.2) * r * 0.4; ctx.lineTo(x, y); } }
-    ctx.stroke();
-    // rust bleeding down from it
-    ctx.fillStyle = 'rgba(140,72,34,0.35)'; ctx.beginPath(); ctx.ellipse(cx + r * 0.2, cy + r * 0.9, r * 0.35, r * 0.7, 0.1, 0, TAU); ctx.fill();
-    // a thin thread of bubbles leaking out and up
-    ctx.fillStyle = 'rgba(210,235,245,0.7)';
-    ctx.beginPath(); // (4.5.0) one path for the thread
-    for (let k = 0; k < 4; k++) { const ph = ((t * 0.9 + k / 4 + q.seed) % 1); ctx.arc(cx + Math.sin(ph * 9 + k) * u * 0.8, cy - r * 0.6 - ph * 14 * u, (0.35 + 0.35 * (1 - ph)) * u, 0, TAU); ctx.closePath(); }
-    ctx.fill();
-    ctx.restore();
-  }
+  for (const q of look.patches || []) subPatch(ctx, u, t, q, q.u * u, q.v * u);
   // ---------- the light mast (an add-on, 2.3.5): a pole raised aft of the tower with a floodlight on
   // top, which lights a wide stretch of the water around and below her ----------
   let lampC = null;

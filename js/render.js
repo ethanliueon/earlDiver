@@ -20,7 +20,7 @@ import { drawSpecies, squidState } from './creatures_draw.js';
 import * as A3D from './a3d.js';
 import * as REEF from './reef.js';
 import { SPECIES } from './species.js';
-import { drawEarl, drawSub, drawBoat, drawBoatRadar, markOf, SUB_MARKS, boatRock } from './earl_draw.js';
+import { drawEarl, drawSub, drawBoat, drawBoatRadar, markOf, SUB_MARKS, boatRock, subEye, drawSubBow, subBelly } from './earl_draw.js';
 import { keeperPicture } from './keeper_art.js';
 import { drawMonster, drawMonsterLights, drawMonsterShape, drawMonsterRim, MONSTER_LEN } from './monster_draw.js';
 import { sleeperState } from './sleeper_draw.js';
@@ -1264,7 +1264,7 @@ export class Renderer {
     if ((!sub.imploded || crumple >= 0) && !(g.kill && g.kill.swallowed && g.kill.inSub) && inView(sub.x, sub.y, 10)) {
       if (crane && sub.docked) {
         ctx.strokeStyle = 'rgba(30,30,28,0.9)'; ctx.lineWidth = Math.max(1, ppm * 0.05);
-        ctx.beginPath(); ctx.moveTo(boatX + crane.craneTip[0] * Math.sign(Math.cos(BOAT.yaw || 0) || 1) * Math.max(0.06, Math.abs(Math.cos(BOAT.yaw || 0))), boatY + crane.craneTip[1]); ctx.lineTo(S(sub.x), Sy(sub.y) - 2.6 * ppm); ctx.stroke(); // (turned with it; 7.3.0: the cable's lineTo and stroke had slipped into this comment, so it was never drawn)
+        ctx.beginPath(); ctx.moveTo(boatX + crane.craneTip[0] * Math.sign(Math.cos(BOAT.yaw || 0) || 1) * Math.max(0.06, Math.abs(Math.cos(BOAT.yaw || 0))), boatY + crane.craneTip[1]); ctx.lineTo(S(sub.x), Sy(sub.y) - subEye(subLook(g.profile, g.addons)) * ppm); ctx.stroke(); /* (10.0.0) to her picture's own back */ // (turned with it; 7.3.0: the cable's lineTo and stroke had slipped into this comment, so it was never drawn)
       }
       // at night, the part of her above the water must be as dark as the night (the light map only
       // darkens below the surface; the boat is dimmed the same way): she is drawn on her own layer,
@@ -1294,7 +1294,7 @@ export class Renderer {
         armArg = { ext: ap.ext, closed: ap.closed, sp: ap.sp, len: ap.len, lx: (dx * Math.cos(rr) - dy * Math.sin(rr)) / sx0, ly: dx * Math.sin(rr) + dy * Math.cos(rr) };
       }
       const look = subLook(g.profile, g.addons);
-      look.patches = sub.patches;
+      look.patches = sub.patches; look.veil = this.veilFor(sub.y); /* (10.0.0, owner) her picture is seen through the water she is in */
       if (g.siphon && g.siphon.sub) dctx.globalAlpha *= siphMix(g.siphon)[0]; // (7.6.8)
       const r = drawSub(dctx, 9 * ppm, t, sub.stress, lights, armArg, look);
       dctx.restore();
@@ -1325,6 +1325,7 @@ export class Renderer {
       if (bow > 0) {
         const u2 = 9 * ppm / 100, bx = S(sub.x), by = Sy(sub.y);
         dctx.save(); dctx.globalAlpha = bow;
+        if (!drawSubBow(dctx, bx, by, 9 * ppm, lights, look)) { /* (10.0.0) a picture boat has her own round; the painted one below is the stand-in's */
         const hg = dctx.createRadialGradient(bx - 4 * u2, by - 14 * u2, 1, bx, by - 9 * u2, 13 * u2);
         const Mk = SUB_MARKS[look.mark];
         hg.addColorStop(0, Mk.top ? Mk.top[0] : Mk.body[1]); hg.addColorStop(1, Mk.body[3]);
@@ -1335,6 +1336,7 @@ export class Renderer {
         dctx.fillStyle = sg; dctx.beginPath(); dctx.arc(bx, by + 10 * u2, 13 * u2, 0, TAU); dctx.fill();
         dctx.fillStyle = lights ? '#f0cf96' : '#2a261e'; dctx.beginPath(); dctx.arc(bx, by + 8 * u2, 3.4 * u2, 0, TAU); dctx.fill();
         if (lights) { dctx.fillStyle = '#f4f8ff'; dctx.beginPath(); dctx.arc(bx + 6 * u2, by - 6 * u2, 1.6 * u2, 0, TAU); dctx.fill(); }
+        }
         dctx.restore();
       }
       if (oc) {
@@ -1400,6 +1402,7 @@ export class Renderer {
     // bunched in the end; the drawstring pulls the mouth shut; torn, it hangs in rags as the catch scatters
     if (g.subNet) {
       const n = g.subNet, T = n.T, dir = n.dir, h = hatchAt(g);
+      { const by = subBelly(subLook(g.profile, g.addons), -1.2); if (by != null) h.y = g.sub.y + by; } /* (10.0.0) drawn from her picture's own keel (the game's hatch point is unchanged) */
       const torn = n.phase === 'torn', fade = torn ? clamp(1 - n.pt / 1.6, 0, 1) : 1;
       const r = Math.max(0.12, T.mouth * n.open), mx = n.mx, my = n.my;
       const hauling = n.phase === 'haul' ? Math.min(1, n.pt / NET_HAUL) : 0;
@@ -4796,7 +4799,7 @@ export class Renderer {
       // light spilling around the hull: a soft neutral fill, the warm portholes, a dim stern lamp
       radial(sx, sy, 14 * ppm, [140, 165, 175], 0.2 * fx.lightPulse); lamps.push({ x: sx, y: sy, r: 14 * ppm, a: 0.2 * fx.lightPulse });
       radial(sx + 0.5 * sxs * ppm, sy + 0.9 * ppm, 5 * ppm, [255, 190, 120], 0.4 * fx.lightPulse);
-      radial(sx - 4.8 * sxs * ppm, sy - 0.4 * ppm, 7 * ppm, [220, 160, 110], 0.15 * fx.lightPulse);
+      { const q = subLamps.stern ? lp(subLamps.stern) : [sx - 4.8 * sxs * ppm, sy - 0.4 * ppm]; radial(q[0], q[1], 7 * ppm, [220, 160, 110], 0.15 * fx.lightPulse); } /* (10.0.0) at her picture's own stern lamp */
       if (vis < 0.6) radial(ax, ay, 6 * ppm, lc, (0.6 - vis) * 1.2 * flick); // the lamps face us mid-turn
       // the net light (2.5.1): a work lamp low on her stern, aimed back down the trawl, lit only while the
       // net is out (and the lights are on)
@@ -5163,7 +5166,8 @@ export class Renderer {
       const rt = sub.tilt * Math.sign(sxs), pxA = subLamps.lampA[0] * sxs, pyA = subLamps.lampA[1], lx = S(sub.x) + pxA * Math.cos(rt) - pyA * Math.sin(rt), ly = Sy(sub.y) + pxA * Math.sin(rt) + pyA * Math.cos(rt); // (7.7.0, owner) the glare sits on the lamp as the hull pitches
       // soft volumetric glow around the whole sub, and the little stern lamp itself
       halo(S(sub.x), Sy(sub.y), ppm * 9, [150, 175, 185], 0.06 * haze * lp);
-      halo(S(sub.x) - 4.8 * sxs * ppm, Sy(sub.y) - 0.4 * ppm, ppm * 0.7, [255, 175, 110], 0.22 * lp);
+      if (subLamps.stern) { const qx = subLamps.stern[0] * sxs, qy = subLamps.stern[1]; halo(S(sub.x) + qx * Math.cos(rt) - qy * Math.sin(rt), Sy(sub.y) + qx * Math.sin(rt) + qy * Math.cos(rt), ppm * 0.7, [255, 175, 110], 0.22 * lp); } /* (10.0.0) at her picture's own stern lamp */
+      else halo(S(sub.x) - 4.8 * sxs * ppm, Sy(sub.y) - 0.4 * ppm, ppm * 0.7, [255, 175, 110], 0.22 * lp);
       { const bk = 1.4 * ppm, ox = lx - Math.cos(ang) * bk, oy = ly - Math.sin(ang) * bk; // (7.13.3) the same straighter beam in the haze, and its hot core
         coneHaze(ox, oy, ang, 28 * ppm + bk, 0.22, beamCol, 0.07 * haze * lp * vis, Math.round(bk / (28 * ppm + bk) * 50) / 50);
         coneHaze(ox, oy, ang, 7 * ppm + bk, 0.1, mixRgb(beamCol, [240, 242, 240], 0.4), 0.09 * haze * lp * vis, Math.round(bk / (7 * ppm + bk) * 50) / 50); }
