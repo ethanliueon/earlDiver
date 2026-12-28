@@ -20,7 +20,7 @@ import { drawSpecies, squidState } from './creatures_draw.js';
 import * as A3D from './a3d.js';
 import * as REEF from './reef.js';
 import { SPECIES } from './species.js';
-import { drawEarl, drawSub, drawBoat, drawBoatRadar, markOf, SUB_MARKS, boatRock } from './earl_draw.js';
+import { drawEarl, drawSub, drawBoat, drawBoatRadar, drawBoatLit, boatPicReady, BOAT_STACK, markOf, SUB_MARKS, boatRock } from './earl_draw.js';
 import { keeperPicture } from './keeper_art.js';
 import { drawMonster, drawMonsterLights, drawMonsterShape, drawMonsterRim, MONSTER_LEN } from './monster_draw.js';
 import { sleeperState } from './sleeper_draw.js';
@@ -1213,16 +1213,16 @@ export class Renderer {
       const dimB = 1 - (0.22 + 0.78 * Math.sqrt(dayEff)), door = !!(g.tut && g.tut.door);
       const bc = this.boatC || (this.boatC = document.createElement('canvas'));
       const BK = this.boatK || {};
-      if (bc.width !== Rw || bc.height !== Rh || BK.flip !== (bsx < 0) || BK.door !== door || Math.abs((BK.dim ?? -1) - dimB) > 0.02 || BK.docked !== g.sub.docked || BK.wear !== this.wearReady() || t - (BK.t ?? -9) > (this.phone ? 0.25 : 0.1)) {
+      if (bc.width !== Rw || bc.height !== Rh || BK.flip !== (bsx < 0) || BK.door !== door || Math.abs((BK.dim ?? -1) - dimB) > 0.02 || BK.docked !== g.sub.docked || BK.pic !== boatPicReady() || t - (BK.t ?? -9) > (this.phone ? 0.25 : 0.1)) {
         if (bc.width !== Rw || bc.height !== Rh) { bc.width = Rw; bc.height = Rh; }
         const bctx = bc.getContext('2d');
         bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, Rw, Rh); bctx.globalCompositeOperation = 'source-over';
         bctx.translate(Rw * 0.45, Rh * 0.82);
         this.boatCrane = drawBoat(bctx, 14 * REF, t, g.sub, bsx < 0, { noRoll: true, noRadar: true, noSmoke: true });
-        bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.globalCompositeOperation = 'source-atop'; bctx.drawImage(this.boatWear(Rw, Rh, bsx < 0), 0, 0);
+        bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.globalCompositeOperation = 'source-atop'; /* (10.0.0) her weathering is in the baked picture now (the wear overlay is gone) */
         if (dimB > 0.01) { bctx.fillStyle = `rgba(4,6,10,${dimB.toFixed(3)})`; bctx.fillRect(0, 0, Rw, Rh); }
         bctx.globalCompositeOperation = 'source-over';
-        this.boatK = { flip: bsx < 0, door, dim: dimB, docked: g.sub.docked, wear: this.wearReady(), t };
+        this.boatK = { flip: bsx < 0, door, dim: dimB, docked: g.sub.docked, pic: boatPicReady(), t };
       }
       const kB = ppm / REF; crane = this.boatCrane ? { craneTip: [this.boatCrane.craneTip[0] * kB, this.boatCrane.craneTip[1] * kB] } : null;
       ctx.save(); ctx.scale(bsx, 1); ctx.rotate(boatRock(t)); ctx.drawImage(bc, -Rw * 0.45 * kB, -Rh * 0.82 * kB, Rw * kB, Rh * kB); /* (7.34.1, owner) never snapped to whole pixels (it jumped as the camera stopped) */ // (7.6.65) never snapped to whole pixels while the zoom moves (it wobbled a pixel against the sea)
@@ -1235,14 +1235,13 @@ export class Renderer {
         ctx.save(); ctx.lineJoin = 'round'; ctx.shadowColor = `rgba(255, 214, 150, ${(0.6 + 0.4 * pulse).toFixed(2)})`; ctx.shadowBlur = (6 + 8 * pulse) * Math.max(1, ppm / 40);
         ctx.strokeStyle = `rgba(255, 226, 170, ${(0.35 + 0.45 * pulse).toFixed(2)})`; ctx.lineWidth = Math.max(1.2, 0.45 * u); ctx.stroke(fr);
         ctx.shadowBlur = 0; ctx.strokeStyle = `rgba(255, 244, 214, ${(0.25 + 0.35 * pulse).toFixed(2)})`; ctx.lineWidth = Math.max(0.6, 0.15 * u); ctx.stroke(fr); ctx.restore(); }
-      { const u = 0.14 * ppm, sh = 1 - dimB; for (let k = 0; k < 4; k++) { const p = ((t * 0.25 + k / 4) % 1); ctx.fillStyle = `rgba(${Math.round(90 * sh)},${Math.round(90 * sh)},${Math.round(92 * sh)},${(0.25 * (1 - p)).toFixed(3)})`; ctx.beginPath(); ctx.arc((13.5 + p * 8) * u, (-39 - p * 10) * u, (1 + p * 3) * u, 0, TAU); ctx.fill(); } } /* (7.6.25, owner) the stack's smoke drawn every frame, not baked with her four times a second */ drawBoatRadar(ctx, 0.14 * ppm, t, dimB); /* (7.4.0) smooth, every frame */ this.boatWays(ctx, g, t, 0.14 * ppm, Math.sqrt(dayEff)); ctx.restore(); // (3.0.0) turned with her heading
+      { const u = 0.14 * ppm, sh = 1 - dimB; for (let k = 0; k < 4; k++) { const p = ((t * 0.25 + k / 4) % 1); ctx.fillStyle = `rgba(${Math.round(90 * sh)},${Math.round(90 * sh)},${Math.round(92 * sh)},${(0.25 * (1 - p)).toFixed(3)})`; ctx.beginPath(); ctx.arc((BOAT_STACK[0] + p * 8) * u, (BOAT_STACK[1] - p * 10) * u, (1 + p * 3) * u, 0, TAU); ctx.fill(); } } /* (7.6.25, owner) the stack's smoke drawn every frame, not baked with her four times a second */ drawBoatRadar(ctx, 0.14 * ppm, t, dimB); /* (7.4.0) smooth, every frame */ this.boatWays(ctx, g, t, 0.14 * ppm, Math.sqrt(dayEff)); ctx.restore(); // (3.0.0) turned with her heading
       this.boatFrame = { x: boatX, y: boatY, roll, rock: boatRock(t), sx: bsx, k: 0.14 * ppm, a: roll + boatRock(t), lit: 0.35 + 0.65 * Math.sqrt(dayEff) }; // (2.5.0: Earl on deck is drawn in this frame; the deck stations are gone)
       if (dayEff < 0.5) {
         // the cabin light stays on at night
         const a = (0.5 - dayEff) * 1.6;
-        ctx.fillStyle = `rgba(255,196,120,${(0.85 * a).toFixed(3)})`;
         const u = 14 * ppm / 100;
-        for (let k = 0; k < 3; k++) ctx.fillRect(-3 * u + k * 8 * u, -26 * u, 5 * u, 5 * u);
+        ctx.save(); ctx.scale(bsx, 1); ctx.rotate(boatRock(t)); drawBoatLit(ctx, u, 0.85 * a); ctx.restore(); /* (10.0.0) the bake's own lamp-lit glass, rocking with her (it was three flat rectangles that did not rock) */
         this.boatLight = { x: boatX + 6 * u, y: boatY - 24 * u, a };
       } else this.boatLight = null;
       ctx.restore();
@@ -3629,9 +3628,6 @@ export class Renderer {
   steadyPpm(ppm) { const now = performance.now() / 1000;
     if (this.ppLast == null || Math.abs(ppm - this.ppLast) > 0.0005) { this.ppLast = ppm; this.ppMoved = now; }
     const tgt = this.zoomTarget; return tgt && Math.abs(tgt - ppm) > 0.02 ? tgt : ppm; }
-  // (7.6.62, owner) the boat's weathering is a fixed picture (assets/textures/boat_wear.png, baked by tools/bake_pngs.cjs from
-  // boatWearProc below), only scaled to the size she is painted at: it was generated afresh for every size, so while the
-  // camera settled on entering the game her rust and grime reshuffled from frame to frame
   // (7.6.90, owner) the tutorial's pointing hands: the diver's gloved hand from the owner's own pictures (tools/cut_hands.py): the back of
   // the hand pointing up, and the side of it pointing across; the numbers are each picture's size and fingertip
   tapGloveReady() { if (!this.handImgs) { this.handImgs = { back: new Image(), side: new Image() }; this.handImgs.back.src = 'assets/ui/hand_back.png'; this.handImgs.side.src = 'assets/ui/hand_side.png'; }
@@ -3656,33 +3652,6 @@ export class Renderer {
       const ox = cx + ux * (fr + 3), oy = cy + uy * (fr + 3), rg = ctx.createRadialGradient(ox, oy, rr * 0.45, ox, oy, rr);
       rg.addColorStop(0, 'rgba(226,222,200,0)'); rg.addColorStop(0.75, `rgba(226,222,200,${a.toFixed(3)})`); rg.addColorStop(1, 'rgba(226,222,200,0)');
       ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(ox, oy, rr, 0, TAU); ctx.fill(); }
-  }
-  wearReady() { if (!this.wearImg) { this.wearImg = new Image(); this.wearImg.src = 'assets/textures/boat_wear.png'; } return this.wearImg.complete && this.wearImg.naturalWidth > 0; }
-  boatWear(w, h, flip) {
-    if (!this.wearReady()) return this.boatWearProc(w, h, flip);
-    const key = 'i' + w + 'x' + h + (flip ? 'f' : '');
-    if (this.boatWearC && this.boatWearC.key === key) return this.boatWearC.c;
-    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
-    if (flip) { x.translate(w, 0); x.scale(-1, 1); } x.drawImage(this.wearImg, 0, 0, w, h);
-    this.boatWearC = { key, c }; return c;
-  }
-  boatWearProc(w, h, flip) {
-    const key = w + 'x' + h + (flip ? 'f' : '');
-    if (this.boatWearC && this.boatWearC.key === key) return this.boatWearC.c;
-    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
-    let sd = 4242; const R = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-    // fine grain
-    const id = x.createImageData(w, h), d = id.data;
-    for (let i = 0; i < d.length; i += 4) { const v = R(); d[i] = d[i + 1] = d[i + 2] = v < 0.5 ? 0 : 255; d[i + 3] = Math.floor(Math.abs(v - 0.5) * 34); }
-    x.putImageData(id, 0, 0);
-    // grime: soft dark blotches, more of them low on the hull
-    for (let k = 0; k < 70; k++) { const px = R() * w, py = h * (0.35 + Math.pow(R(), 0.6) * 0.6), r = (0.01 + R() * 0.04) * w; const gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, `rgba(40,34,24,${(0.05 + R() * 0.12).toFixed(3)})`); gr.addColorStop(1, 'rgba(40,34,24,0)'); x.fillStyle = gr; x.fillRect(px - r, py - r, r * 2, r * 2); }
-    // rust runs from the deck edge downward
-    for (let k = 0; k < 26; k++) { const px = w * (0.12 + R() * 0.72), py = h * (0.5 + R() * 0.12), len = h * (0.05 + R() * 0.14), lw = Math.max(1, w * (0.0015 + R() * 0.003)); const gr = x.createLinearGradient(0, py, 0, py + len); gr.addColorStop(0, `rgba(122,62,28,${(0.25 + R() * 0.3).toFixed(3)})`); gr.addColorStop(1, 'rgba(122,62,28,0)'); x.fillStyle = gr; x.fillRect(px, py, lw, len); }
-    // the waterline: a dark stain band, and the light catching the top edges
-    const wl = x.createLinearGradient(0, h * 0.78, 0, h); wl.addColorStop(0, 'rgba(20,24,18,0)'); wl.addColorStop(0.35, 'rgba(20,24,18,0.28)'); wl.addColorStop(1, 'rgba(20,24,18,0.4)'); x.fillStyle = wl; x.fillRect(0, h * 0.78, w, h * 0.22);
-    const tl = x.createLinearGradient(0, 0, 0, h * 0.5); tl.addColorStop(0, 'rgba(255,246,226,0.08)'); tl.addColorStop(1, 'rgba(255,246,226,0)'); x.fillStyle = tl; x.fillRect(0, 0, w, h * 0.5);
-    this.boatWearC = { key, c }; return c;
   }
   drawKelpBackdrop(g, ppm, t) {
     const cam = this.cam;
