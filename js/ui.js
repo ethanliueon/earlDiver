@@ -57,7 +57,7 @@ import { STORY_IDS, PEOPLE, storyOf } from './story.js'; // (7.37.0)
 import { ChestReveal, chestsOf, oddsText, chestPicture, chestOddsHtml, CHESTS } from './chests.js';
 import { drawHelmetPicture } from './helmets.js';
 import { petsHtml, petStars, storeHtml, eventsHtml, calWeek, testHtml, giftWait, hms, shopTabs } from './store.js';
-import { helmetsHtml, scrollsHtml, coinsHtml, packsHtml, shelfOf, restock, shelfPrice, COIN_OFFERS, COIN_DEAL, takeDeal, dealTaken, RESTOCK_PEARLS, scrollSellPearls } from './shelf.js'; // (7.6.2)
+import { helmetsHtml, scrollsHtml, bankHtml, shelfOf, restock, shelfPrice, COIN_OFFERS, COIN_DEAL, takeDeal, dealTaken, RESTOCK_PEARLS, scrollSellPearls } from './shelf.js'; // (7.6.2)
 import { isTestStore } from './purchases.js';
 import { ACH, STARS, achStars, achReady, achValue, achReadyCount } from './achievements.js';
 import { startTitleArt } from './title_art.js'; // (7.0.0) the name as artwork // (6.9.0) the Test tab, behind ?dev
@@ -690,8 +690,8 @@ export class UI {
   cashPicture() { if (!this.cashPic) { const c = document.createElement('canvas'); c.width = 300; c.height = 180; const x = c.getContext('2d'); drawCash(x, 150, 95, 120); this.cashPic = c.toDataURL(); } return this.cashPic; }
   petsPage() { if (!this.fitPics) this.fitPics = new Map(); const fit = (id) => { const sp3 = SPECIES_BY_ID[id], k = 'pet' + id; if (!this.fitPics.has(k)) this.fitPics.set(k, petIcon(sp3, 300, 180).toDataURL()); return this.fitPics.get(k); }; return petsHtml(this.h.getProfile(), isTestStore(), fit, (id) => SPECIES_BY_ID[id].name, this.petCat || 'pets'); }
   // (7.6.2, owner) the scroll shelf, coins for pearls and pearl packs (shelf.js), each asked first
-  pearlPage() { const P = this.h.getProfile(), t = this.storeTab || 'scrolls', tabs = shopTabs(t, isTestStore(), P);
-    return t === 'coins' ? coinsHtml(P, tabs, this.cashPicture()) : t === 'pearls' ? packsHtml(P, tabs) : t === 'helmets' ? helmetsHtml(P, tabs, (it) => pictureOf('helmet', it, 220, 160, true)) /* (7.38.0) */ : scrollsHtml(P, tabs, (it) => pictureOf(it.kind, it, 220, 160, true)); }
+  pearlPage() { const P = this.h.getProfile(), t = this.storeTab === 'coins' ? 'pearls' : this.storeTab || 'scrolls' /* (10.0.0, owner) cash for pearls is on the Pearls page: one tab fewer */, tabs = shopTabs(t, isTestStore(), P);
+    return t === 'pearls' ? bankHtml(P, tabs, this.cashPicture()) : t === 'helmets' ? helmetsHtml(P, tabs, (it) => pictureOf('helmet', it, 220, 160, true)) /* (7.38.0) */ : scrollsHtml(P, tabs, (it) => pictureOf(it.kind, it, 220, 160, true)); }
   pearlBuy(b, el) {
     const P = this.h.getProfile(), save = () => this.h.onSaveProfile && this.h.onSaveProfile(), redraw = () => { if (!el.hidden) el.innerHTML = this.pearlPage(); };
     const pay = (n) => { if ((P.pearls || 0) < n) { this.h.toast && this.h.toast('Not enough pearls', 'warn'); return false; } P.pearls -= n; return true; };

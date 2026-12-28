@@ -64,24 +64,21 @@ export function scrollsHtml(P, tabs, pic) {
   const restockCard = `<div class="st-card sh-card sh-rest"><span class="sh-stack"><img src="${pic(ITEMS[S.slots[0].id] || {})}" alt=""><img src="${pic(ITEMS[S.slots[1].id] || {})}" alt=""><img src="${pic(ITEMS[S.slots[2].id] || {})}" alt=""></span><b>Restock</b><small>Three new scrolls</small><button class="sh-restock" data-restock="1"${have < RESTOCK_PEARLS ? ' disabled' : ''}>${pearl}${RESTOCK_PEARLS}</button></div>`;
   return `<div class="st-plate kit-panel st-shopplate st-shelf"><button class="st-x" aria-label="Close">×</button>${tabs}<div class="st-row">${cards}${restockCard}</div></div>`;
 }
-export function coinsHtml(P, tabs, cashPic) {
+// (10.0.0, owner: "the pearl store too many tabs") Coins and Pearls were two tabs for one thing, changing one kind of
+// money into the other: now the one Pearls page, the packs down its left half and what pearls buy in cash on its right
+export function bankHtml(P, tabs, cashPic) {
   const have = Math.floor(P.pearls || 0), deal = dealTaken(P);
-  const card = (o, i, isDeal) => `<div class="st-card co-card${isDeal ? ' deal' : ''}">${isDeal ? '<span class="st-deal">Daily deal</span>' : ''}<img src="${cashPic}" alt=""><b>$${fmt(o.cash)}</b><small>Cash</small><button data-coins="${isDeal ? 'deal' : i}"${(isDeal && deal) || have < o.pearls ? ' disabled' : ''}>${isDeal && deal ? 'Taken today' : `${pearl}${fmt(o.pearls)}`}</button></div>`;
-  return `<div class="st-plate kit-panel st-shopplate st-coins"><button class="st-x" aria-label="Close">×</button>${tabs}<div class="st-row">${COIN_OFFERS.map((o, i) => card(o, i, false)).join('')}${card(COIN_DEAL, 0, true)}</div></div>`;
-}
-export function packsHtml(P, tabs) {
-  // a heap of pearls, bigger for the bigger pack: each pearl placed by hand in a low pile, the back ones higher
-  const PILE = [[[60, 52], [36, 56], [84, 56], [48, 36], [72, 36]], [[60, 58], [32, 60], [88, 60], [12, 62], [108, 62], [46, 40], [74, 40], [22, 44], [98, 44], [60, 22], [36, 26], [84, 26]]];
-  // (7.7.3, owner) a picture that says how many: a pail of pearls, and a hoard (pearl_art.js)
-  void PILE; const card = (k, i) => `<div class="st-card pk-card"><img class="pk-pic" src="${packPicture(i)}" alt=""><b>${fmt(k.pearls)}</b><small>Pearls</small><button data-pack="${k.key}">${k.price}</button></div>`;
-  return `<div class="st-plate kit-panel st-shopplate st-packs"><button class="st-x" aria-label="Close">×</button>${tabs}<div class="st-row">${PACKS.map(card).join('')}</div></div>`;
+  const pack = (k, i) => `<div class="st-card pk-card"><img class="pk-pic" src="${packPicture(i)}" alt=""><b>${fmt(k.pearls)}</b><small>Pearls</small><button data-pack="${k.key}">${k.price}</button></div>`;
+  const coin = (o, i, isDeal) => `<div class="st-card co-card${isDeal ? ' deal' : ''}"><img src="${cashPic}" alt=""><b>$${fmt(o.cash)}</b><small>${isDeal ? 'Daily deal' : 'Cash'}</small><button data-coins="${isDeal ? 'deal' : i}"${(isDeal && deal) || have < o.pearls ? ' disabled' : ''}>${isDeal && deal ? 'Taken today' : `${pearl}${fmt(o.pearls)}`}</button></div>`;
+  return `<div class="st-plate kit-panel st-shopplate st-bank"><button class="st-x" aria-label="Close">×</button>${tabs}<div class="bk-cols"><div class="bk-packs">${PACKS.map(pack).join('')}</div><div class="bk-coins">${COIN_OFFERS.map((o, i) => coin(o, i, false)).join('')}${coin(COIN_DEAL, 0, true)}</div></div></div>`;
 }
 // (7.38.0, owner) the Helmets tab: every helmet the shop sells, for pearls (the crab's house is the story's, never here). Its
-// picture, its name in its rarity's colour, its kind, its health, and Buy (Owned once he has it). A row that scrolls
+// picture, its name in its rarity's colour, its kind, its health, and Buy (Owned once he has it). A row that slides
+// sideways (10.0.0: it had wrapped into a second row that could not be reached)
 export function helmetsHtml(P, tabs, pic) {
   const have = Math.floor(P.pearls || 0), owned = new Set(((P.kit && P.kit.items) || []).map((q) => q.id));
   const cards = Object.values(ITEMS).filter((it) => it.kind === 'helmet' && !it.story).sort((a, b) => (a.pearls || 0) - (b.pearls || 0)) /* (8.10.1) cheapest first */.map((it) => { const R = RARITY[it.rarity], own = owned.has(it.id);
     const btn = own ? '<button disabled>Owned</button>' : `<button data-helmetbuy="${it.id}"${have < it.pearls ? ' disabled' : ''}>${pearl}${fmt(it.pearls)}</button>`;
     return `<div class="st-card sh-card r-${it.rarity}"><img src="${pic(it)}" alt=""><b style="color:${R.col}">${it.name}</b><small style="color:${R.col}">${R.name} helmet</small><span class="sh-line">+${it.health} health</span>${btn}</div>`; }).join('');
-  return `<div class="st-plate kit-panel st-shopplate st-shelf"><button class="st-x" aria-label="Close">×</button>${tabs}<div class="st-row" style="overflow-x:auto;flex-wrap:nowrap">${cards}</div></div>`;
+  return `<div class="st-plate kit-panel st-shopplate st-shelf"><button class="st-x" aria-label="Close">×</button>${tabs}<div class="st-row st-slide">${cards}</div></div>`;
 }
