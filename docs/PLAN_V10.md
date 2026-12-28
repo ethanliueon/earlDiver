@@ -99,6 +99,10 @@ Marks: [ ] to do, [~] in hand, [x] done, [!] done but falls short (say how at th
 - The pressure bubble pushes him off a wall only gently (visual first): a hard push fought the stick.
 - Dave's Haul's hardware was modelled from memory: Wikimedia refused requests on the day. To be checked against
   photographs.
+- The player's subs: which of his pictures is which tier was chosen for him (plain cylinder, grey two-window boat, the
+  12, the support boat, the research vessel, the boring-head boat, the ochre cargo boat, the long-range explorer); the
+  research vessel and the explorer are also Kade's. The two small round boats were left out: too short for the hull's
+  holes. The yard's names ("Titanium research") no longer match some looks: rename, or re-order, at his word.
 - Skill effects are cut along the floor's line only; boulders standing on it do not cut them (the lamp's light does
   respect boulders).
 
@@ -122,3 +126,7 @@ Not fixed unless marked; for the owner to rule on.
 - The Margaret reads as a clean render: little wear below the waterline, a small SELL sign.
 - A test shot of the surface by day showed a bright turquoise sea (given to the water work).
 - The ring's ten crew tread water in the same pose.
+- The fleet's cut pictures still carry a blue shadow fringe under keels (the player's copies are clean).
+- Refit fittings (bottles, hoppers, the quiet shroud) no longer show on the player's sub; the name painted on a
+  picture's hull is flat and reads as pasted on two boats; mid-turn the sub is a plain steel round; the HUD's sub coin
+  is still the old inked Б-7; the showcase flips the sub bow-left under a comment saying bow-right.

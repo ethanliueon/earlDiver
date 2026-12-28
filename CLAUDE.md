@@ -1039,6 +1039,21 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   the metre. Plain resampling was soft; never enlarge a picture by resampling alone when it is shown this big.
 - **The view draws back when the fleet comes in** (`g.camPan.wide`, render.js): it showed one boat and slivers before.
 
+- **The player's submarines are the owner's pictures too** (10.0.0, owner: "his sheet's unused boats";
+  tools/cut_subs.py, assets/subs, earl_draw.js SUB_PICS and drawSubPic): one side view of his sheet for each sub the
+  yard sells, enlarged by the trained enlarger and cut bow-right: the plain cylinder (Б-7), the grey two-window boat
+  (Б-7М), the compact 12, the support boat with her derrick, the research vessel, the boring-head boat, the ochre cargo
+  boat, the long-range explorer (the research vessel and the explorer are also in Kade's fleet). The painting in code is
+  only the stand-in until a picture loads. Every place on a picture is in SUB_PICS in its own pixels: both lamp lenses
+  (beams and glare start there), the claw's shoulder, the glass (lit with the lamps, fogged past her rating), the stern
+  lamp, where her number or name is painted; the crane's cable and the trawl's cables find her back and keel from her
+  outline; a hole is drawn where the game put it, moved only onto steel. Seen through the depth's veil. A picture with
+  figures has a second with them turned over (attackm), so mirrored they read true. Rules learnt: the sheet's dark-blue
+  shadow under each boat is keyed out by hue, or it shows as a blue fringe (the fleet's cuts still have it); a boat
+  shorter than about 8 m cannot carry the holes the game puts 4 m from her middle. Not on the pictures: the refit
+  fittings (bottles, hoppers, quiet shroud, recall unit) and a turning propeller. Mid-turn she is a plain steel round:
+  the sheet's front views are still to be cut in. The subs' names in economy.js no longer all match their looks.
+
 ### The squid fights (8.5.0, owner; origins.js fight, FIGHTS)
 - Never lost: a set piece on a hidden clock. **Thirty seconds with no air or health** (8.5.1-8.5.2, owner: both are held
   where they stood, and the whole of what is his leaves the screen: the plate with its portrait, bars and money, the
