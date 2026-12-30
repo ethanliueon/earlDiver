@@ -169,3 +169,14 @@ Not fixed unless marked; for the owner to rule on.
 - Refit fittings (bottles, hoppers, the quiet shroud) no longer show on the player's sub; the name painted on a
   picture's hull is flat and reads as pasted on two boats; mid-turn the sub is a plain steel round; the HUD's sub coin
   is still the old inked Б-7; the showcase flips the sub bow-left under a comment saying bow-right.
+
+## Decided by the owner on 30 December 2026 (after 10.0.0)
+- The subs keep their names as they are; no renaming to match the new pictures.
+- The name tab stays "Victor Kade".
+- Only Margaret knows the word; June has no part in it; the stone is dead in any hand but a wakeling's (10.0.4).
+- The blockade meets the diver wherever he reaches the line, and is a crew at work, not a ring (10.0.6). The same care
+  goes to the story's other important scenes: the fleet at the old buoy (10.0.10), the ambush (10.0.11).
+- The talk plate's name and replies grow out of the plate (10.0.7): "less things rectangles in the game, less things
+  geometric... look part of the design and intentional". Not yet carried to the other panels: the shop's name plate,
+  the item card's Compare tab, the quest note, the banner, the bag's tabs are still boxes laid on boxes.
+- Work goes on step after step without checking in, unless something would break the game.
