@@ -2862,3 +2862,14 @@ ticked; shortfalls and decisions for him listed there). What changed, and the ru
   lines were the steps of a faint smooth gradient in 8 bits: every shaft picture now carries a grain. The shafts are
   broad curtains in three sheets at three distances. The clip had been a row of screenshots at six a second: pass.cjs
   now records real video (VIDEO=1).
+
+## 10.0.4 (30 December 2026): the word and the stone; Margaret's hut
+- Owner, asked whether June should say the word on the "Kade sent me." path: "No. Margaret is the only one that knows
+  the word"; June is not old (she and Finn are the same age); "why is a wakeling necessary?... what's stopping Kade
+  from kidnapping Margaret in the first place? Maybe Kade doesn't know Margaret knows the word"; the Old One "is just
+  a normal anglerfish... it could see outlines of people, but it's still kind of robotic... trained to listen for the
+  word, and that's it". Settled as two locks (CLAUDE.md): the word works for anybody; the stone wakes only for a
+  wakeling. Lines changed in story_script.js: Margaret at o_bottom, Kade at o_ask and the surface, Ellis at the
+  ambush, the betrayed scene (now two talks, the second in the cage with the stone), June's two lines at the radio cut.
+- Margaret's hut rebuilt as a baked solid in the Haul's manner (a helper's work; sheet docs/v9_record/v10/
+  hut_before_after.png). Her pots moved from 3.3 m east to a staging 5.7 m west, where her round already went.

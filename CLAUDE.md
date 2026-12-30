@@ -741,6 +741,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   on the radio (o_sounds, o_voice, o_answer). Selling the word pays $5,000,000; Margaret's old way costs $100,000 or the
   three stones. A step that finishes where it happens plays its `outro` there (narration and his thought, saying where
   to go next). `node tools/tests/storywalk.cjs` walks every step on three paths; talkfit measures every line.
+- **Two locks: the word and the stone** (10.0.4, owner: "Margaret is the only one that knows the word"; the Old One
+  "is trained to listen for the word, and that's it... not a human being with moral compasses"): the word works for
+  anybody who says it right; the Old One is an anglerfish that sees outlines, judges nobody, hears the word and
+  points. Only Margaret knows the word, and Kade never knew who kept it until his crew watched her door. **The
+  hearstone is dead in any hand but a wakeling's**: that is what Kade needs one for, and why he let the diver work.
+  June has no part in the word (10.0.0 had Kade make her say it). On the "Kade sent me." path Margaret says it in
+  the cage, Kade's men say it to the Old One, and they bring the dead stone to his cage and put it in his cuffed
+  hands: "It hums." (SCENES.betrayed, betrayedStone; origins.js `st.betStone`). June and Finn are the same age, young.
 - **The blockade** (10.0.0, owner; js/blockade.js, tools/tests/blockade.cjs): on o_blocked, west of the Station
   (origins.js BLOCK_X), Kade treads water in the middle of ten of his crew, each in different real gear, with his seven
   boats lit round them, at whatever depth he arrives. Within 36 m the world holds and the view leaves him for the ring
@@ -894,9 +902,20 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **Not built yet** (docs/BACKLOG.md): chart marks from people, the map opening with the story, rooms inside the Station
   and the Academy, the Station crew's banded helmets; bounties; Part 2, "The Hunt for Kade".
 - A level-up never shows over a talk or a card. A speaker with no painting gets the empty plate, never the last face.
-- **The story's places are painted pictures** (8.2.1; js/origins_art.js, each painted once and kept): Margaret's hut is a
-  spherical pod in a cradle on skids (the owner's photograph: belt band, round door with a lever, bolted porthole, lamps
-  on stalks), down on its bad leg until the timber is under it, her slate hung from the lamp arm; Ossie's barge (rust
+- **Margaret's hut is modelled and baked** (10.0.4, owner: "the feel should basically be Dave's Haul... obviously
+  different designs"; tools/bake_hut.py with the Haul's ray-caster, assets/hut, js/hut.js): the owner's spherical pod in
+  its cradle on skids (belt band, round door with a lever, bolted porthole, lamps on stalks) as one lit solid: old bone
+  paint, slate belt and door, patched plates, hose and cable up to the boat, gas bottles, a plank porch with a crate of
+  stock; her lath pots on a levelled staging down the sand, a drying line to a post with MARGARET'S brushed on it, her
+  slate on the west lamp's arm; anemones, barnacles and kelp holdfasts in colonies; windows and lamps bone. **The
+  ground there slopes and differs with every world**, so each piece is its own picture with its feet run on down,
+  stood on the real sand and cut at it; the hut's ground is kept clear of rock (world.js HUT_X). Down on its bad leg
+  the pod turns about the skid's east end on split cribbing; with the timber under it, it is level on a pale new
+  baulk. The door's hot spot is the picture's door (hut.js hutDoorAt). The bake prints its numbers; js/hut.js HUT must
+  match after a re-bake. `node tools/tests/hut.cjs W H out` checks the door, the air and the shop in both states.
+  Lessons: barnacles as pale balls with a black dot read as eyes; a tube swept from spheres shows ribs. Its hardware
+  was modelled from memory (Commons refused requests that day): to be checked against photographs.
+- **The story's other places are painted pictures** (8.2.1; js/origins_art.js, each painted once and kept): Ossie's barge (rust
   plating dented between frames, tyre fenders, weed line, tin shed), its chain real links; the Station's landing is a
   diving bell in its tube frame with the stage hung under it, a teal lamp. Rules learnt: growth sits in colonies clipped
   to the thing it grows on, never sprinkled; rust in a few big flaked areas and many specks, never even dots; a frame is
