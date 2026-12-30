@@ -503,6 +503,18 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   re-bake. Lessons: noise for a hull's bump reads as fur (few discrete dents); rust thresholded from blobby noise
   reads as camouflage (let it run from seams); thin things on open rails read as a fence (give them a back board).
   Its hardware was modelled from memory (Commons refused requests that day): to be checked against photographs.
+- **The shipyard is modelled and baked** (10.0.5, owner: "the feel should basically be Dave's Haul... add some
+  character"; tools/bake_yard.py, assets/yard, js/barge_draw.js BARGE): a salvage-built steel pontoon with raked ends,
+  slate paint worn to steel, two welded doublers and SHIPYARD brushed on her side; sheer legs with wire blocks and a
+  hook over an empty launch cradle of three timber-lined saddle chocks; a hand winch; a tin shed open to the viewer
+  (bench, vice, a shadow board with one tool gone); a welding bay with its two bottles; hull plate on dunnage; tyres,
+  bitts, weed, barnacles and mussels in colonies. Seen from a little above as the Margaret is. Day and night pictures
+  crossfade with the daylight; three bone work lamps bloom after the dark, never amber. Place, footprint, deck height
+  and tap area are unchanged; the bake prints its numbers and BARGE must match after a re-bake. June is drawn over the
+  barge (render.js yardFolk) and her round is about her spot on its deck (she had walked off its east end into the
+  air). Lessons: a row of sleepers and posts on a cradle reads as a fence (one spine girder, a few chocks); the Haul's
+  warp on a 13 m straight edge reads as melted (a third of it); barnacles from thresholded noise are confetti (model
+  small cones in colonies). Its hardware was modelled from memory (Commons refused that day): to be checked.
 - **The island is baked** (10.0.0, owner; tools/bake_isle.py, assets/isle; render.js isleArt, paintIsleSand,
   drawIsland): the palm is a painted trunk and separate fronds that sway about their own roots; the sand is a painted
   strip of pale coral sand hung from the real ground, damp toward the water, shaded by the hour in eight steps (pale

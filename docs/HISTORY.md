@@ -2873,3 +2873,8 @@ ticked; shortfalls and decisions for him listed there). What changed, and the ru
   ambush, the betrayed scene (now two talks, the second in the cage with the stone), June's two lines at the radio cut.
 - Margaret's hut rebuilt as a baked solid in the Haul's manner (a helper's work; sheet docs/v9_record/v10/
   hut_before_after.png). Her pots moved from 3.3 m east to a staging 5.7 m west, where her round already went.
+
+## 10.0.5 (30 December 2026): the shipyard
+- The yard's barge rebuilt as a baked solid in the Haul's manner (a helper's work; sheet docs/v9_record/v10/
+  yard_before_after.png): the red-hulled flat painting in code and tools/bake_pngs.cjs are gone. Found on the way:
+  June at the yard had her island door as the centre of her round and walked off the barge into the air; fixed.
