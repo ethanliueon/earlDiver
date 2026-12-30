@@ -29,6 +29,7 @@ export const SIGN = { x: 5021.4 }, SIGN2 = { x: 5262 }, KEEPER = { x: 5018.4 }, 
 // the boat meet it as a wall. Beyond it a small pool (about 20 m, no fish): a second ocean, for a later update. Past
 // the palm: "Area available in a future update"
 export const ISLE = { x0: 4974, top0: 4982, top1: 4988, x1: 4994, palm: 4989.5, stop: 4990.6, pool0: 4995, pool1: 5015 };
+export const HUT_X = 4856; // (10.0.2) Margaret's hut, in the kelp under the boat (origins.js places it; its ground is kept clear of rock below)
 export const SEA_END = 4966; // nothing of the sea (rock, coral, kelp, statics, fish) is placed past here
 export const EAST = 4000;
 // v2: a 2,000 m wide hadal trench was opened west of the old one; everything east of it moved by SH
@@ -315,6 +316,7 @@ export function generateWorld(seed) {
   W.rocks = W.rocks.filter((rk) => !(rk.x1 > BRINE.x0 - 2 && rk.x0 < BRINE.x1 + 2 && rk.y1 > W.brine.y - 4));
   { const sy = W.floorAt(STATION.x); W.rocks = W.rocks.filter((rk) => !(rk.x1 > STATION.x - STATION.half - 4 && rk.x0 < STATION.x + STATION.half + 4 && rk.y1 > sy - 40)); } // (3.0.0) the summit kept clear for the station
   { const dy = W.floorAt(DAVE.x); W.rocks = W.rocks.filter((rk) => !(rk.x1 > DAVE.x - DAVE.half - 4 && rk.x0 < DAVE.x + DAVE.half + 4 && rk.y1 > dy - 14)); } // (2.7.0) Dave's terrace kept clear of rock
+  { const hx = HUT_X, hy = W.floorAt(hx); W.rocks = W.rocks.filter((rk) => !(rk.x1 > hx - 10 && rk.x0 < hx + 8.5 && rk.y1 > hy - 14)); } // (10.0.2, owner) Margaret's hut, her pots' staging and her sign post kept clear of rock (a boulder stood through them in some worlds)
   { const wy = W.floorAt(WHALE_FALL.x); W.rocks = W.rocks.filter((rk) => !(rk.x1 > WHALE_FALL.x - 40 && rk.x0 < WHALE_FALL.x + 40 && rk.y1 > wy - 16)); }
   // (7.36.0, owner) no shelf of rock under the whale fall any more: it lies on the plain's own ooze, settled into it
   // the anglerfish's cave mouth: an upper and a lower lip of rock jutting from the west wall

@@ -5,10 +5,11 @@
 // Places are found on the sea floor by depth (the world is generated), so each sits where its line in the script says.
 // The other divers (js NPCS) are the diver's own body in the game's gear, moved by the same rules he moves by: they
 // accelerate toward where they are going, overshoot a little, and make room when he comes close.
-import { BOAT, ISLE, RADIO_X, yardX, ANGLER } from './world.js'; // (9.13.5) yardX: June at the yard
+import { BOAT, ISLE, RADIO_X, yardX, ANGLER, HUT_X } from './world.js'; // (9.13.5) yardX: June at the yard
 import { drawEarl, DIVER_LOOK, setDiverLook } from './earl_draw.js';
 import { gunFire, drawGunShot } from './squidgun.js';
-import { hutArt, HUT, ART_PPM, potArt, POT, ossieBargeArt, academyArt, ACAD, cageArt, CAGE, sub7Art, SUB7, propArt, PROP, BALL_EYE, shelfArt, SHELF, villageArt, VILLAGE, tentArt, TENT, OBARGE, bellArt, BELL, floodArt, FLOOD, oldBuoyArt, OLDBUOY, stoneArt, hoardArt, HOARD, fleetArt, FLEET } from './origins_art.js';
+import { ART_PPM, potArt, POT, ossieBargeArt, academyArt, ACAD, cageArt, CAGE, sub7Art, SUB7, propArt, PROP, BALL_EYE, shelfArt, SHELF, villageArt, VILLAGE, tentArt, TENT, OBARGE, bellArt, BELL, floodArt, FLOOD, oldBuoyArt, OLDBUOY, stoneArt, hoardArt, HOARD, fleetArt, FLEET } from './origins_art.js';
+import { drawHut, hutLights } from './hut.js'; // (10.0.2, owner) Margaret's hut, baked
 import { drawBang } from './coins.js';
 import { EARL_SIZE, clamp, TAU } from './util.js';
 import { SPECIES_BY_ID } from './species.js';
@@ -22,7 +23,7 @@ const findX = (W, d, x0, x1) => { let bx = x0, be = 1e9; for (let x = x0; x <= x
 // every place of the story, once a world
 export function placesOf(W) {
   if (W._orig) return W._orig; const st = W.station || { x: 3533, y: 315 }, dv = W.dave || { x: 3612, y: 1209 }, cv = W.cave || { x: 2267, y: 1800 }, F = (x) => W.floorAt(x);
-  const hutX = 4856, kelpX = findX(W, 42, 4790, 4830), buoyX = findX(W, 57, 4760, 4795), bargeX = 4700, acX = findX(W, 170, 4640, 4690), feedX = findX(W, 600, 4540, 4588), ridgeX = findX(W, 900, 4490, 4540);
+  const hutX = HUT_X, kelpX = findX(W, 42, 4790, 4830), buoyX = findX(W, 57, 4760, 4795), bargeX = 4700, acX = findX(W, 170, 4640, 4690), feedX = findX(W, 600, 4540, 4588), ridgeX = findX(W, 900, 4490, 4540);
   const slopeX = findX(W, 400, st.x - 40, st.x - 4), ledgeX = findX(W, 700, st.x - 62, st.x - 40), crabX = findX(W, 900, st.x - 84, st.x - 52), lipX = findX(W, 1000, st.x - 90, st.x - 44), mouthX = findX(W, 1500, st.x - 112, st.x - 88), cageX = 4100; /* (8.3.3, owner: "completely in the open water") between the canyon's buoy and the cold seep's: at 666 m (owner) there is no rock for 400 m either way and the floor is 1,700 m under it. It hung beside the Station's cliff before */
   const P = {
     hut: { x: hutX, y: F(hutX) - 2.4, r: 9 }, kelp: { x: kelpX, y: F(kelpX) - 0.6, r: 5 }, buoy: { x: buoyX, y: F(buoyX) - 0.6, r: 6 },
@@ -444,7 +445,7 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
   const X = (x) => S(x), Y = (y) => Sy(y), box = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(X(x), Y(y), w * m, h * m); };
   // the lamps these places and people carry: they light the dark water round them (render.js lays them into its light)
   const LL = R.origLights = [], light = (x, y, r, col, al) => { if (inView(x, y, r + 10)) LL.push({ x: X(x), y: Y(y), r: r * m, col, a: al * 0.85 }); }, beam = (x, y, ang, range, spread, col, al, hold = 0.5) => { if (inView(x, y, range + 10)) LL.push({ x: X(x), y: Y(y), r: range * m, ang, spread, col, a: al, hold }); } /* (8.7.0) a beam with a direction, drawn by the light map as his lamp's is */ /* (8.3.1) a lamp shows its place; it does not floodlight it */, WARM = [255, 214, 150], COOL = [200, 226, 220];
-  { const hf = W.floorAt(PL.hut.x) - (HUT.foot - HUT.cy); light(PL.hut.x + HUT.win[0], hf + HUT.win[1], 5.5, WARM, 0.5); light(PL.hut.x + HUT.port[0], hf + HUT.port[1], 4, WARM, 0.36); light(PL.hut.x + HUT.lampL[0] - 1.6, hf + HUT.lampL[1] + 0.9, 5, [226, 232, 214], 0.34); light(PL.hut.x + HUT.lampR[0] + 1.6, hf + HUT.lampR[1] + 0.9, 5, [226, 232, 214], 0.34); } light(PL.landing.x - BELL.cx + BELL.lamp[0], PL.landing.y + 1.1 - BELL.stage + BELL.lamp[1], 13, [150, 232, 204], 0.55); /* the bell's lamp: a teal glow seen from far off in the dark (the owner's photograph) */ if (!st.ruins) for (const dx of [-9, -2, 6, 12]) light(PL.academy.x + dx, PL.academy.y - 1, 11, COOL, 0.42);
+  for (const [lx, ly, lr, lc, la] of hutLights(W, PL.hut.x, st)) light(lx, ly, lr, lc, la); /* (10.0.2, owner) Margaret's hut: its two windows and the pool under each lamp, bone (they were amber) */ light(PL.landing.x - BELL.cx + BELL.lamp[0], PL.landing.y + 1.1 - BELL.stage + BELL.lamp[1], 13, [150, 232, 204], 0.55); /* the bell's lamp: a teal glow seen from far off in the dark (the owner's photograph) */ if (!st.ruins) for (const dx of [-9, -2, 6, 12]) light(PL.academy.x + dx, PL.academy.y - 1, 11, COOL, 0.42);
   if (g.finnFall) { const F = g.finnFall, ft = (performance.now() - F.t0) / 1000; if (ft > 16) g.finnFall = null; else { const fx = F.x + Math.sin(ft * 0.7) * 0.8, fy = F.y + ft * 1.3, cross = ft > 8.4 ? Math.max(0, 1 - (ft - 8.4) / 0.5) : 1, far = Math.max(0.4, 1 - ft * 0.06); /* smaller as it falls; then something big passes in front and there is no lamp */
       if (g.camPan && g.camPan.fall) { if (ft > 11.5) g.camPan = null; else if (ft < 8.9) { g.camPan.x = fx + 2.5; g.camPan.y = fy - 1.2; } } /* the view goes down with it, holds on the dark a moment, and comes back to him */
       if (cross > 0) { light(fx, fy, 2.4 * far, [230, 236, 240], cross); beam(fx, fy, ft * 2.3, 10 * far, 0.3, [214, 228, 240], 0.95 * cross, 0.4); } } }
@@ -459,23 +460,8 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
   if (g.fight) { const F = g.fight; for (const id of F.ids) { const n = g.npcs && g.npcs.get(id); if (n) light(n.x, n.y, 7.5, WARM, 0.5); }
     for (const k of [2, 5]) { const n = g.npcs && g.npcs.get(F.ids[k]); if (n) { const f = n.face || 1; beam(n.x + f * 0.5, n.y - 0.1, (f > 0 ? 0 : Math.PI) + (n.ang || 0) * f + Math.sin(t * 0.5 + k) * 0.25, 20, 0.34, [238, 234, 218], 0.6, 0.6); light(n.x + f * 0.5, n.y, 9, [236, 232, 214], 0.45); } }
     for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.3, r = 46 + (i * 37 % 30), fx = F.at.x + Math.cos(a) * r, fy = F.at.y + Math.sin(a) * r * 0.45 - 4, fl = 0.55 + 0.45 * Math.sin(t * (0.6 + i * 0.13) + i * 2.1), shot = (t * 0.31 + i * 0.37) % 1 < 0.03 ? 1 : 0; light(fx + Math.sin(t * 0.3 + i) * 2, fy + Math.cos(t * 0.24 + i * 1.7) * 1.5, 4.5 + shot * 5, shot ? [240, 240, 255] : WARM, 0.5 * fl + shot * 0.4); } }
-  // Margaret's hut: a steel box on four legs, one lit window, pots stacked against it, her slate on the near leg
-  { const h = PL.hut, f = ((a, b) => Math.min(a, b) + Math.abs(a - b) * 0.7)(W.floorAt(h.x - 1.8), W.floorAt(h.x + 1.8)) /* on a slope: stood on the lower sand, the upper skid bedded in, never hanging in the water */; if (inView(h.x, h.y, 30)) { // (8.2.1) Margaret's hut: the painted pod (origins_art.js hutArt), down on its bad leg until the timber is under it
-    const im = sea(R, hutArt(), 30), k = m / ART_PPM, fixed = st.owed != null && st.owed !== 1000 && st.owed !== 750, tilt = fixed ? -0.008 : -0.062;
-    ctx.save(); ctx.translate(X(h.x + HUT.R * 1.05), Y(f)); ctx.rotate(tilt); ctx.translate(-(HUT.cx + HUT.R * 1.05) * m, -HUT.foot * m);
-    if (fixed) { ctx.fillStyle = '#4e3c28'; ctx.fillRect((HUT.cx - HUT.R * 1.02) * m, (HUT.foot - 0.02) * m, 1.1 * m, 0.2 * m); ctx.fillStyle = 'rgba(214,190,150,0.25)'; ctx.fillRect((HUT.cx - HUT.R * 1.02) * m, (HUT.foot - 0.02) * m, 1.1 * m, 0.03 * m); for (let i = 1; i < 5; i++) { ctx.fillStyle = 'rgba(20,14,8,0.4)'; ctx.fillRect((HUT.cx - HUT.R * 1.02 + i * 0.21) * m, (HUT.foot + 0.03) * m, 0.012 * m, 0.14 * m); } }
-    ctx.drawImage(im, 0, 0, im.width * k, im.height * k);
-    // her slate, hung from the grab bar on two cords: what is owed, in chalk
-    { const sx = (HUT.cx + HUT.lampL[0] - 0.5) * m, sy = (HUT.cy + HUT.lampL[1] + 0.62) * m, sw = 0.68 * m, sh = 0.46 * m; /* hung from the left lamp's arm */ ctx.strokeStyle = 'rgba(190,180,150,0.7)'; ctx.lineWidth = Math.max(1, m * 0.012); for (const q of [0.12, 0.88]) { ctx.beginPath(); ctx.moveTo(sx + sw * q, sy); ctx.lineTo(sx + sw * 0.62, sy - 0.5 * m); ctx.stroke(); }
-      ctx.fillStyle = '#4a3a26'; ctx.fillRect(sx - 0.03 * m, sy - 0.03 * m, sw + 0.06 * m, sh + 0.06 * m); ctx.fillStyle = '#161a1a'; ctx.fillRect(sx, sy, sw, sh); ctx.fillStyle = 'rgba(200,196,180,0.1)'; ctx.fillRect(sx + sw * 0.1, sy + sh * 0.2, sw * 0.6, sh * 0.5);
-      ctx.fillStyle = 'rgba(226,220,198,0.88)'; ctx.textAlign = 'center'; ctx.font = `600 ${Math.max(5, m * 0.13)}px "Alegreya SC",sans-serif`; ctx.fillText('OWED', sx + sw / 2, sy + sh * 0.4); ctx.font = `700 ${Math.max(6, m * 0.17)}px "Alegreya SC",sans-serif`;
-      ctx.fillText(st.owed != null ? '$' + (st.owed >= 1e6 ? Math.round(st.owed / 1e6) + 'M' : st.owed.toLocaleString('en-US')) : '$1,000', sx + sw / 2, sy + sh * 0.86); ctx.textAlign = 'left'; }
-    ctx.restore();
-    // her air hose and cable, rising from the top out of sight
-    ctx.strokeStyle = 'rgba(20,26,26,0.85)'; ctx.lineWidth = Math.max(1.5, m * 0.045); ctx.beginPath(); ctx.moveTo(X(h.x + 0.1), Y(f - 3.85)); ctx.bezierCurveTo(X(h.x + 0.5), Y(f - 7), X(h.x - 1.2 + Math.sin(t * 0.5) * 0.3), Y(f - 12), X(h.x + 0.6), Y(f - 22)); ctx.stroke();
-    // three pots stacked by it
-    { const pim = sea(R, potArt(), 30), pk = m / ART_PPM; for (let i = 0; i < 3; i++) { const bx = h.x + 3.3 + (i === 2 ? 0.3 : i * 0.62), by = W.floorAt(h.x + 3.7) - POT.h * (i === 2 ? 1.86 : 1) + 0.06; ctx.drawImage(pim, X(bx), Y(by), pim.width * pk, pim.height * pk); } }
-    if (st.deepest > 200) { ctx.fillStyle = 'rgba(226,220,198,0.6)'; ctx.font = `600 ${Math.max(6, m * 0.17)}px "Alegreya SC",sans-serif`; ctx.fillText(Math.round(st.deepest) + ' m', X(h.x + 2.6), Y(f - 0.2)); } } }
+  // (10.0.2, owner) Margaret's hut: the pod in its cradle, modelled and baked (js/hut.js), down on its bad leg until the timber is under it
+  { const h = PL.hut; if (inView(h.x, h.y, 34)) drawHut(R, ctx, g, S, Sy, ppm, t, h.x, st); }
   // the outer buoy's pot, and the timber and a shell in the kelp
   const thing = (kind, px, py, rot = 0) => { const im = sea(R, propArt(kind), py), k = m / PROP.PPM; ctx.save(); ctx.translate(X(px), Y(py)); ctx.rotate(rot); ctx.drawImage(im, -im.width * k / 2, -im.height * k, im.width * k, im.height * k); ctx.restore(); }; // (8.2.2) a painted small thing with its foot at a point
   { const b = PL.buoy; if (inView(b.x, b.y, 20) && (st.taken || {}).o_500 !== undefined) { const fy = W.floorAt(b.x), pi = sea(R, potArt(), fy), k = m / ART_PPM, sw = Math.sin(t * 0.9) * 0.12; ctx.drawImage(pi, X(b.x - POT.w / 2), Y(fy - POT.h + 0.04), pi.width * k, pi.height * k); // the pot she set, its line up to a float that leans in the swell
