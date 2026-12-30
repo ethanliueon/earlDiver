@@ -678,8 +678,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   For you, Gear with the cameras at its end, Nets, Supplies; For you never holds supplies; a kind a shop does not sell
   shows its tab empty; while a lesson's line is up the name plate steps aside for it; Dave buys is on his Sell
   side), the stock in sunken wells (every thing's name inside its own well at the top, in its rarity's colour, two lines
-  for a long one, never cut short; the price at the foot; 9.9.2, owner), the chosen thing on the right (name in its rarity, kind, picture, two key figures, description, his
-  own skills when selling) with the red Buy, and Buy / Sell beside the money. **Gear is sold only in a shop's Sell tab;
+  for a long one, never cut short; the price at the foot; 9.9.2, owner), the chosen thing on the right (10.0.15, owner, after VFO: name in its rarity, kind, picture, then every figure it has
+  as a row, each brighter with a small rising sliver where it beats what he has on and deep red with a falling one
+  where it falls short, then what else it does (Warm, Quiet, Gives off light) and his own skills when selling, and
+  its description quieter at the foot, in ordinary letters) with the red Buy, and Buy / Sell beside the money. **Gear is sold only in a shop's Sell tab;
   the bag only throws away** (its Throw away button); selling or throwing away asks first only for exotic and above and
   for chests. Scrolls still sell for pearls from the bag. The tutorial's buying lesson is at Margaret's Hut.
 - **The shop's plates are fixed to its frame** (10.0.13, owner: "less things rectangles... look part of the design and

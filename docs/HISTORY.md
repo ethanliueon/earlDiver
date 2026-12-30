@@ -2929,3 +2929,12 @@ bust as tall as the screen, in its own column at the left) is gone; the stock ta
 same well width. Talk-plate portraits stay. Still open: the grade's "filter" look (a before-and-after sheet to come).
 Sheet: docs/v9_record/v10/shop_no_portrait_10_0_14.png.
 
+## 10.0.15 (30 December 2026): the shop card lists every figure
+The owner, with Vampire's Fall in mind: the card's empty middle "is used to have the stats... We could write
+enchantments in here". The card showed two key figures on one line and its description under them. Now every figure
+of the thing (catalog.js MEASURES) is a row under the picture; against what he has on, a better row is brighter with
+a small sliver rising before its figure and a worse one is the deep red with the sliver falling (no green: green is
+Rare); then its traits and skills; the description at the foot, quieter, in ordinary letters (it had stayed in small
+capitals). The game has no enchantments; the block is where they would go. The bag's Compare tab is not yet removed.
+Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
+

@@ -205,7 +205,13 @@ export class Catalog {
   detailHtml(e) {
     if (!e) return '';
     const P = this.h.getProfile(), cash = P.cash || 0, R = e.rarity && RARITY[e.rarity];
-    const M = MEASURES[e.kind], figs = M && e.it ? M.slice(0, 2).map((r) => `<span><i>${r[0]}</i> ${measureHtml(e.kind, r, e.it, e.sk || null)}</span>`).join('') : e.good ? `<span>${escH(e.good)}</span>` : '';
+    // (10.0.15, owner, after VFO: "this empty space is used to have the stats... We could write enchantments in here") every figure the
+    // thing has, a row each under its picture, and each row says by itself whether it beats what he has on (brighter, a small
+    // sliver rising) or falls short of it (the deep red, a sliver falling): no Compare needed. Then what else it does, then its words
+    const M = MEASURES[e.kind], cur = M && e.it && !e.on ? wornItem(P, e.kind) : null;
+    const row = (r) => { const d = cur && cur !== e.it ? r[2](e.it) - r[2](cur) : 0, c = d > 1e-9 ? ' up' : d < -1e-9 ? ' down' : ''; return `<div class="sp-st${c}"><span>${r[0]}</span><b>${measureHtml(e.kind, r, e.it, e.sk || null)}</b></div>`; };
+    const extra = e.it ? [e.it.warm ? 'Warm' : '', e.it.quiet ? 'Quiet' : '', e.it.glow || e.it.lit ? 'Gives off light' : ''].filter(Boolean).map((w) => `<div class="sp-st tr"><span>${w}</span></div>`).join('') : '';
+    const figs = M && e.it ? M.map(row).join('') + crossBoosts(e.kind, e.sk || null).map(([n, v]) => `<div class="sp-st up"><span>${n}</span><b>${v}</b></div>`).join('') + extra : e.good ? `<div class="sp-st"><span>${escH(e.good)}</span></div>` : '';
     const sk = e.sk && e.sk.length ? `<div class="sp-sk">${skillsHtml(e.sk)}</div>` : ''; /* a thing's skills are rolled when it is bought: only his own things show them */
     let btn;
     if (e.sell) btn = `<button class="sp-buy" data-buy="${escH(e.key)}">Sell ${money(e.price, false)}</button>`;
@@ -214,8 +220,8 @@ export class Catalog {
     else if (e.full) btn = `<button class="sp-buy grey" disabled>${escH(e.count || 'Full')}</button>`;
     else btn = `<button class="sp-buy${cash < e.price ? ' grey' : ''}" data-buy="${escH(e.key)}"${cash < e.price ? ' disabled' : ''}>Buy ${money(e.price, false)}</button>`;
     return `<h3 style="color:${R ? R.col : '#e6ddce'}">${escH(e.name)}</h3>${R ? `<div class="sp-kind" style="color:${R.col}">${escH(rarKind(R.name, e.kind))}</div>` : ''}
-      <div class="sp-pic"><img src="${this.pic(e, 420, 240)}" alt=""></div>${figs ? `<div class="sp-figs">${figs}</div>` : ''}<div class="sp-div"></div>
-      <p class="sp-desc">${escH(e.desc || e.line || '')}</p>${sk}${btn}`;
+      <div class="sp-pic"><img src="${this.pic(e, 420, 240)}" alt=""></div><div class="sp-div"></div>
+      <div class="sp-body">${figs ? `<div class="sp-stats">${figs}</div>` : ''}${sk}<p class="sp-desc">${escH(e.desc || e.line || '')}</p></div>${btn}`;
   }
   // the pictures: the game's own drawings, on the well's dark ground (plain)
   pic(e, w, h) { return pictureOf(e.pic[0], e.pic[1], w, h, true); }
