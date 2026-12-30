@@ -749,7 +749,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   the first lesson is opening the bag and putting it on; then the tutorial as before (tests skip it under `?noshell`
   unless `&beach`; `node tools/tests/beach.cjs W H out` plays it by taps). Margaret teaches "wakeling" once, plainly,
   after Ossie dies; June is a retired one and it runs in families; Kade wants out of this sea and needs a wakeling;
-  only Parker calls him Victor. Dave wants a live hatchetfish for bait (o_bait); the Listeners are deciphering a voice
+  only Parker calls him Victor in speech, and the name tab reads "Victor Kade" (owner, 30 December: kept). Dave wants a live hatchetfish for bait (o_bait); the Listeners are deciphering a voice
   on the radio (o_sounds, o_voice, o_answer). Selling the word pays $5,000,000; Margaret's old way costs $100,000 or the
   three stones. A step that finishes where it happens plays its `outro` there (narration and his thought, saying where
   to go next). `node tools/tests/storywalk.cjs` walks every step on three paths; talkfit measures every line.
@@ -762,8 +762,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   the cage, Kade's men say it to the Old One, and they bring the dead stone to his cage and put it in his cuffed
   hands: "It hums." (SCENES.betrayed, betrayedStone; origins.js `st.betStone`). June and Finn are the same age, young.
 - **The blockade** (10.0.0, owner; js/blockade.js, tools/tests/blockade.cjs): on o_blocked, west of the Station
-  (origins.js BLOCK_X), Kade treads water in the middle of ten of his crew, each in different real gear, with his seven
-  boats lit round them, at whatever depth he arrives. Within 36 m the world holds and the view leaves him for the ring
+  (origins.js BLOCK_X), Kade is among ten of his crew, each in different real gear, with his seven boats lit round
+  them, wherever the diver meets the line (owner, 10.0.6: "make them teleport wherever the player is"). **Nobody
+  stands in a ring** (10.0.6, owner: "less perfect than a circle... swimming around... more workers... hauling up a
+  rope... always doing something so it looks natural. It doesn't look like it's just part of the story"): four are
+  round Kade having it out, one hangs back, two talk apart, one works at a boat's hatch, one swims a watch round the
+  boats, one goes between Kade and the work; beside them eight more haul a hemp line up from the dark under a boat,
+  hand over hand, heaving together (SPOT, WATCH, ERRAND, drawBlockade; origins.js person `n.haul`). **The same care
+  goes to every important scene of the story**: people there are busy at something, never posed for the player. Within 36 m the world holds and the view leaves him for the ring
   (`g.camPan.free`: a story view that may go any distance; render.js); he overhears them, the view comes back to him
   ("..."), Kade has turned; a short talk ends on "Get him." and six of them come, fast at first and then at nine tenths
   of the best pace he has shown: caught, it fades and he is thrown back east of the line; 125 m clear, he has got away.

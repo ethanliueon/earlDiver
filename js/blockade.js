@@ -31,9 +31,28 @@ const N_CREW = CREW.length, CHASERS = [0, 2, 4, 5, 7, 8];
 // [metres from the ring's middle, metres above or below it, size, which way it faces]: boats at different depths and
 // distances, bows inward, none level with another
 const BOATS = [[-13, -5.2, 1, 1], [15, -7.6, 0.86, -1], [-22, 2.4, 0.8, 1], [21, 4.6, 0.82, -1], [-9, 9.4, 0.76, 1], [8, 11.6, 0.74, -1], [-30, -9.5, 0.66, 1]];
-const ringAt = (B, i, r = 1) => { const a = (i / N_CREW) * Math.PI * 2 + 0.3 + Math.sin(i * 7.31) * 0.2, q = 1 + Math.sin(i * 4.17 + 1) * 0.2; /* an uneven ring: people treading water, never a ruled ellipse */ return [B.cx + Math.cos(a) * 5.6 * r * q, B.cy + Math.sin(a) * 3.1 * r * q]; };
+// (10.0.6, owner: "less perfect than a circle. They could be swimming around. There could be more workers... maybe hauling
+// up a rope... always doing something so it looks natural. It doesn't look like it's just part of the story") Nobody stands
+// in a ring. Four are round Kade having it out with him, one hangs back listening, two talk apart, one works at a boat's
+// hatch, one swims a slow watch round the boats, one goes to and fro between Kade and the work. Beside them a party
+// of eight is hauling a line up out of the dark, hand over hand, heaving together.
+const SPOT = [[-2.6, -0.5], [2.9, 0.6], [-1.2, 1.9], [3.6, -1.4], [4.8, 2.5], [-7.6, -2.6], [-9.0, -2.2], [-11.5, -4.1], [10, -5], [-4.5, 3]];
+const WATCH = [[9, -6.5], [19, -3], [18.5, 7], [-6, 6.5], [-17, 0.5], [-8, -7.5]], ERRAND = [[-4.5, 3], [11.6, 1.5]];
+const ringAt = (B, i, r = 1) => { const q = SPOT[i]; return [B.cx + q[0] * r + Math.sin(i * 4.17 + 1) * 0.2, B.cy + q[1] * r]; };
+const N_WORK = 8, ROPE = [14.6, -6.7, 12.4]; /* the line's head under the second boat, east of the crowd, and where its foot is: it comes down past them, so the party is seen beside the argument (under them, a shallow floor left no room and the talk plate covered them) */
+const ropeAt = (B, f) => [B.cx + ROPE[0] + (ROPE[2] - ROPE[0]) * f, B.cy + ROPE[1] + (B.wd || 24) * f];
+const heave = (t, i) => Math.pow(0.5 + 0.5 * Math.sin(t * 1.5 - i * 0.3), 2) * 0.34; /* a pull and a slower giving back, running down the line */
+const WCREW = Array.from({ length: N_WORK }, (_, i) => { const c = CREW[(i * 3 + 1) % CREW.length]; return { ...c, h: c.h * (0.96 + 0.09 * ((i * 37) % 10) / 10), w: c.w * (0.94 + 0.12 * ((i * 53) % 10) / 10), helmet: ['h_copper', 'h_bubble', 'h_knight'][(i + 1) % 3] }; });
+// the line they haul on: hemp, taut from the boat down through their hands, its marks rising and sinking with each heave,
+// lost in the dark below the last of them
+export function drawBlockade(g, ctx, X, Y, m, t) { const B = g.blk; if (!B || !B.wd) return; ctx.save(); ctx.lineCap = 'round';
+  const N = 26; for (let k = 0; k < N; k++) { const f0 = k / N * 1.25, f1 = (k + 1) / N * 1.25, a = f0 < 0.92 ? 1 : Math.max(0, 1 - (f0 - 0.92) / 0.33), sw = (f) => Math.sin(t * 0.6 + f * 5) * 0.05 * f, p0 = ropeAt(B, f0), p1 = ropeAt(B, f1); if (a <= 0) break;
+    ctx.globalAlpha = a; ctx.strokeStyle = '#4a4438'; ctx.lineWidth = 0.075 * m; ctx.beginPath(); ctx.moveTo(X(p0[0] + sw(f0)), Y(p0[1])); ctx.lineTo(X(p1[0] + sw(f1)), Y(p1[1])); ctx.stroke();
+    ctx.strokeStyle = '#8e846c'; ctx.lineWidth = 0.035 * m; ctx.beginPath(); ctx.moveTo(X(p0[0] + sw(f0) - 0.012), Y(p0[1])); ctx.lineTo(X(p1[0] + sw(f1) - 0.012), Y(p1[1])); ctx.stroke(); }
+  const L = B.wd * 1.1; for (let d = 0.4 - heave(t, 3); d < L; d += 1.35) { const f = d / B.wd; if (f < 0) continue; const q = ropeAt(B, f); ctx.globalAlpha = f < 0.92 ? 0.9 : Math.max(0, 1 - (f - 0.92) / 0.2) * 0.9; ctx.fillStyle = '#2e2a22'; ctx.fillRect(X(q[0]) - 0.05 * m, Y(q[1]) - 0.035 * m, 0.1 * m, 0.07 * m); } /* whippings on the line, a fathom apart */
+  ctx.restore(); }
 
-function clear(g) { for (let i = 0; i < N_CREW; i++) npcGone(g, 'bk' + i); npcGone(g, 'kadeB'); if (g.fleet && g.fleet.blk) g.fleet = null; if (g.camPan && g.camPan.blk) g.camPan = null; g.blk = null; g.chase = false; }
+function clear(g) { for (let i = 0; i < N_CREW; i++) npcGone(g, 'bk' + i); for (let i = 0; i < N_WORK; i++) npcGone(g, 'bw' + i); npcGone(g, 'kadeB'); if (g.fleet && g.fleet.blk) g.fleet = null; if (g.camPan && g.camPan.blk) g.camPan = null; g.blk = null; g.chase = false; }
 
 export function blockadeTick(g, P, m, st, dt, A) {
   const W = g.world; if (!W || g.mode !== 'play' || !m) { if (g.blk) clear(g); return; }
@@ -47,19 +66,22 @@ export function blockadeTick(g, P, m, st, dt, A) {
     g.fleet = { blk: true, t: 0, k: 1, x: cx, y0: B.cy, subs: BOATS };
     for (let i = 0; i < N_CREW; i++) { const [x, y] = ringAt(B, i); npc(g, 'bk' + i, { kind: 'crew', x, y, lamp: true, sp: 2.4, hold: true, face: x < cx ? 1 : -1, set: { lk: CREW[i], tx: x, ty: y } }); }
     npc(g, 'kadeB', { kind: 'kade', x: cx, y: B.cy + 0.2, lamp: true, sp: 1.6, hold: true, face: 1, set: { tx: cx, ty: B.cy + 0.2 } });
+    for (let i = 0; i < N_WORK; i++) npc(g, 'bw' + i, { kind: 'crew', x: cx, y: B.cy + 14, lamp: i % 2 === 0, sp: 1, hold: true, set: { lk: WCREW[i], haul: i } });
   }
   B.t += dt; if (B.grace > 0) B.grace -= dt;
   if (B.ph === 0) { // until he is close they are wherever he will meet them: at his depth, clear of the slope
     let cy = Math.max(120, Math.min(1500, me.y)); for (const dx of [-34, -18, 0, 18]) cy = Math.min(cy, W.floorAt(B.cx + dx) - 26); cy = Math.max(40, cy);
     if (Math.abs(cy - B.cy) > 0.5) { const d = cy - B.cy; B.cy = cy; g.fleet.y0 = cy; for (let i = 0; i < N_CREW; i++) { const n = npc(g, 'bk' + i); if (n) { n.y += d; n.ty += d; } } const kd = npc(g, 'kadeB'); if (kd) { kd.y += d; kd.ty += d; } } }
+  { let fl = 1e9; for (const dx of [8, 12, 16]) fl = Math.min(fl, W.floorAt(B.cx + dx)); const wd = Math.max(14, Math.min(34, fl - B.cy - ROPE[1] - 5)); B.wd = B.wd ? B.wd + (wd - B.wd) * Math.min(1, dt * 2) : wd; /* the line is as long as the water under them allows */
+    for (let i = 0; i < N_WORK; i++) { const n = npc(g, 'bw' + i); if (!n) continue; const f = (0.12 + 0.62 * i / (N_WORK - 1)) * Math.min(1, 22 / B.wd), side = i % 2 ? 1 : -1, q = ropeAt(B, f); n.x = q[0] + side * 0.44; n.y = q[1] - heave(g.time, i); n.tx = n.x; n.ty = n.y; n.vx = n.vy = 0; n.hold = true; n.go = false; n.face = -side; } }
   const kade = npc(g, 'kadeB'), talkOpen = () => g.frozen;
   // the ring treads water: each a little about their place, turned to the middle; Kade turns slowly from one to another
-  if (B.ph < 4 || B.ph === 5) { for (let i = 0; i < N_CREW; i++) { const n = npc(g, 'bk' + i); if (!n || n.chasing) continue; const [x, y] = ringAt(B, i, 1 + 0.04 * Math.sin(g.time * 0.5 + i * 1.9)); n.tx = x; n.ty = y + Math.sin(g.time * 0.7 + i * 2.3) * 0.18; n.hold = Math.hypot(n.x - x, n.y - y) < 0.5; n.go = !n.hold; if (n.hold) n.face = x < B.cx ? 1 : -1; }
+  if (B.ph < 4 || B.ph === 5) { for (let i = 0; i < N_CREW; i++) { const n = npc(g, 'bk' + i); if (!n || n.chasing) continue; let [x, y] = ringAt(B, i, 1 + 0.04 * Math.sin(g.time * 0.5 + i * 1.9)); if (i === 8 || i === 9) { const R = i === 8 ? WATCH : ERRAND, q = R[(n.ri || 0) % R.length]; x = B.cx + q[0]; y = B.cy + q[1]; n.sp = i === 8 ? 0.9 : 1.1; if (Math.hypot(n.x - x, n.y - y) < 0.7) { n.rw = (n.rw || 0) + dt; if (n.rw > (i === 8 ? 2.5 : 7)) { n.rw = 0; n.ri = ((n.ri || 0) + 1) % R.length; } } } /* the watch round the boats; the one sent between Kade and the work */ n.tx = x; n.ty = y + Math.sin(g.time * 0.7 + i * 2.3) * 0.18; n.hold = Math.hypot(n.x - x, n.y - y) < 0.5; n.go = !n.hold; if (n.hold) n.face = i === 5 ? -1 : i === 6 ? 1 : i === 7 ? -1 : x < B.cx ? 1 : -1; n.work = (i === 5 || i === 7) ? 1 : 0; /* the two apart face each other, one talking with his hands; one is at the boat's hatch */ }
     if (kade && B.ph < 2) kade.face = Math.sin(g.time * 0.35) > 0 ? 1 : -1; }
   const dLine = me.x - BLOCK_X;
   // 0: he comes down the west side and sees lamps ahead
   if (B.ph === 0 && m.id === 'o_blocked' && !st.blockSeen && dLine < 36 && dLine > -4 && Math.abs(me.y - B.cy) < 90 && !g.storyScene && !talkOpen()) {
-    B.ph = 1; B.t = 0; g.storyScene = true; g.camPan = { blk: true, free: true, x: B.cx + 3, y: B.cy + 1, wide: 1.7 }; }
+    B.ph = 1; B.t = 0; g.storyScene = true; g.camPan = { blk: true, free: true, x: B.cx + 3.5, y: B.cy + 0.6, wide: 1.9 }; /* (10.0.6) wide enough for the party on the line */ }
   if (B.ph >= 1 && B.ph < 4) { me.vx *= Math.max(0, 1 - dt * 5); me.vy *= Math.max(0, 1 - dt * 5); if (g.entity) { g.entity.attn = 0; } } /* he hangs where he is and watches */
   if (B.ph === 1 && B.t > 2.6) { B.ph = 1.5; A.talk(SCENES.blockadeRing, () => { B.ph = 2; B.t = 0; g.camPan = { blk: true, free: true, x: me.x - 1.5, y: me.y }; }); }
   // 2: back to him, a beat, and over again: Kade has turned

@@ -630,7 +630,7 @@ export const SCENES = {
 
   // ---- (10.0.0, owner) the blockade at the trench's mouth, played by its own module, which sets `blockSeen` when the chase
   // has ended either way. Ring: the view is on them, he is not seen yet. Seen: the view has come back to him and gone over again.
-  blockadeRing: [N("Seven submarines hang in the open water ahead with their lights on."), N("Between them is a ring of divers, with Kade in the middle."),
+  blockadeRing: [N("Seven submarines hang in the open water ahead with their lights on."), N("Between them are a lot of divers. Some are crowded around Kade, and none of them look happy."), N("Beside them, more of his crew are hauling on a rope that goes down into the dark."),
     k("It is simple. One crew takes the long boat down the trench to 3,000 m, and looks for the way through."),
     u("And when that thing comes up for us? We've got one life each, Mr. Kade."),
     k("You will have three boats behind you, and every lamp I own."),

@@ -2878,3 +2878,11 @@ ticked; shortfalls and decisions for him listed there). What changed, and the ru
 - The yard's barge rebuilt as a baked solid in the Haul's manner (a helper's work; sheet docs/v9_record/v10/
   yard_before_after.png): the red-hulled flat painting in code and tools/bake_pngs.cjs are gone. Found on the way:
   June at the yard had her island door as the centre of her round and walked off the barge into the air; fixed.
+
+## 10.0.6 (30 December 2026): the blockade is a working crew
+- Owner: the blockade should meet him wherever he is (kept), and "the circle might need to be less perfect than a
+  circle. They could be swimming around. There could be more workers... hauling up a rope... always doing something so
+  it looks natural... Adding some more effort into that part and the parts of the story that are important." The ring
+  of ten treading water is now a crowd with jobs and a party of eight on a line. The line was first hung under the
+  crowd: over a shallow floor it had no room and the talk plate covered it, so it comes down beside them.
+- Owner: the name tab stays "Victor Kade".

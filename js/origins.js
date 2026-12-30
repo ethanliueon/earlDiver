@@ -5,6 +5,7 @@
 // Places are found on the sea floor by depth (the world is generated), so each sits where its line in the script says.
 // The other divers (js NPCS) are the diver's own body in the game's gear, moved by the same rules he moves by: they
 // accelerate toward where they are going, overshoot a little, and make room when he comes close.
+import { drawBlockade } from './blockade.js';
 import { BOAT, ISLE, RADIO_X, yardX, ANGLER, HUT_X } from './world.js'; // (9.13.5) yardX: June at the yard
 import { drawEarl, DIVER_LOOK, setDiverLook } from './earl_draw.js';
 import { gunFire, drawGunShot } from './squidgun.js';
@@ -427,6 +428,7 @@ function person(R, g, ctx, S, Sy, ppm, t, n, amb) {
   const stood = still || (n.dry && !(n.walkK > 0.12));
   if (stood && n.waveT > 0) { const k = Math.min(1, n.waveT / 0.3, (1.7 - Math.min(1.7, n.waveT)) / 0.3 + 0.2); gear.armPose = { upA: Math.PI - 0.5 + (0.75 - (Math.PI - 0.5)) * k, foreA: Math.PI - 0.22 + (0.35 + Math.sin(t * 7) * 0.42 - (Math.PI - 0.22)) * k }; }
   else if (stood && n.work) gear.armPose = { upA: 1.45 + Math.sin(t * 1.3 + n.x) * 0.1, foreA: 0.75 + Math.sin(t * 3.1 + n.x) * 0.3 };
+  else if (n.haul != null) { const k = Math.sin(t * 1.5 - n.haul * 0.3); gear.armPose = { upA: 1.15 + k * 0.55, foreA: 0.55 + k * 0.45 }; } /* (10.0.6) hand over hand on the blockade's line, with the heave */
   else if (n.lant) gear.armPose = { upA: n.lant.upA, foreA: n.lant.foreA }; /* (8.7.0) the hand the lantern is in */
   if (n.prisoner) gear.armPose = { upA: Math.PI - 1.0, foreA: Math.PI - 1.96 };
   setDiverLook(L.look || null);
@@ -583,6 +585,7 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
         n.lant = { upA, foreA }; LN.push({ x: sx + (u[0] * 0.27 + v[0] * 0.22) * H, y: sy + (u[1] * 0.27 + v[1] * 0.22) * H, job, on: 1, sw: -f * sw * 0.8 }); }
       else if (who === 'crab') { const q = PL['@crab'], fy = q.shelf ? q.shelf.y - 0.15 : W.floorAt(q.x); LN.push({ x: q.x - 0.62, y: fy - 0.44, job, on: 1 }); }
       else if (who === 'kade' && W.station) LN.push({ x: W.station.x + 10.2, y: W.station.y - 31.9 - 0.5, job, on: 1, hang: 0.7, sw: Math.sin(t * 0.7) * 0.06 }); } }
+  drawBlockade(g, ctx, X, Y, m, t); /* (10.0.6) the line Kade's work party hauls on, behind them */
   // the divers
   R.yardFolk = null; /* (10.0.2) whoever is on the yard's barge waits until the barge has been drawn (render.js): its deck is seen from above now, and she stands on it, not behind it */
   if (g.npcs) for (const n of g.npcs.values()) if (inView(n.x, n.y, 12)) { if (n.atYard) { R.yardFolk = () => person(R, g, ctx, S, Sy, ppm, t, n, amb); continue; } if (n.inside) { ctx.save(); ctx.globalAlpha = 0.78; person(R, g, ctx, S, Sy, ppm, t, n, amb); ctx.restore(); /* behind the dome's glass: a little of the room's light through them, nothing drawn round them */ } else person(R, g, ctx, S, Sy, ppm, t, n, amb); }
