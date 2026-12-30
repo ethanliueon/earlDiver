@@ -113,8 +113,7 @@ const escH = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&':
 export class Catalog {
   constructor(root, hooks) {
     this.root = root; this.h = hooks; this.id = 'bayside'; this.cfg = WEBSHOPS.bayside; this.tab = 'you'; this.mode = 'buy'; this.sel = null; this.carts = {};
-    root.innerHTML = `<div class="sp-face"><img alt=""></div>
-      <div class="sp-main"><div class="sp-name"><b></b></div><nav class="sp-tabs"></nav>
+    root.innerHTML = `<div class="sp-main"><div class="sp-name"><b></b></div><nav class="sp-tabs"></nav>
         <div class="sp-gridwrap kit-panel" data-seed="5"><div class="sp-grid"></div></div>
         <div class="sp-foot"><button class="sp-mode" data-mode="buy">Buy</button><button class="sp-mode" data-mode="sell">Sell</button><div class="sp-money"><b></b></div></div></div>
       <aside class="sp-detail kit-panel" data-seed="9"></aside><button class="sp-x" aria-label="Close"></button>`;
@@ -135,8 +134,7 @@ export class Catalog {
     this.id = WEBSHOPS[id] ? id : 'bayside'; this.cfg = WEBSHOPS[this.id]; this.look = SHOP_LOOK[this.id];
     this.root.className = 'shopplace sp-' + this.id; this.tab = 'you'; this.mode = 'buy'; this.sellTab = 'locker'; this.sel = null;
     const P = this.h.getProfile(), st = (P && P.story) || {};
-    const src = this.id === 'bayside' ? (st.margaretGone ? '' : 'assets/people/margaret.png') : this.id === 'station' ? (st.finnGone ? '' : 'assets/people/tomas_b.png') : this.h.daveFace ? this.h.daveFace() : '';
-    const im = this.root.querySelector('.sp-face img'); this.root.querySelector('.sp-face').classList.toggle('empty', !src); if (src) im.src = src; else im.removeAttribute('src');
+    /* (10.0.14, owner: "like vfo we dont hightlight the characters zoomed in the shop") no keeper's portrait in a shop: as tall as the screen it showed every too-clean feature; faces stay on the talk plate, small */
     this.root.querySelector('.sp-name b').textContent = this.id === 'station' && st.finnGone ? 'Station 7' /* (10.0.0) once Finn is dead the shop is no longer his */ : this.look.name;
     this.render(); kitPanels(this.root);
   }

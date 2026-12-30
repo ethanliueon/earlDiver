@@ -422,4 +422,9 @@ html body #storytalk .tk-line:not(#_a) { font-size: 31px; line-height: 1.3; lett
     background: url(../assets/ui/kit/frame_rope.webp) center bottom 3px / 26px 24px no-repeat, url(../assets/ui/kit/frame_side.webp) center top / 17.6px 92px no-repeat !important; background-origin: border-box !important; }
   #catalog.shopplace .sp-mode::before, #catalog.shopplace .sp-money::before { left: -18px !important; }
   #catalog.shopplace .sp-mode::after, #catalog.shopplace .sp-money::after { right: -18px !important; transform: scaleX(-1) !important; }
+  /* ---- (10.0.14, owner) a shop has no portrait: the stock takes the freed column, four wells across (each as wide
+     as before), the chosen thing's card a little wider */
+  #catalog.shopplace .sp-main { left: 3.4% !important; width: 61.5% !important; }
+  #catalog.shopplace .sp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  #catalog.shopplace .sp-detail { width: 29.5% !important; }
 }

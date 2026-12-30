@@ -2921,3 +2921,11 @@ top bar behind the tabs, lashed with the frame's rope, and the three plates belo
 way. CSS only (kit2.css). Sheet: docs/v9_record/v10/shop_sign_10_0_13.png. Still to do: the item card's Compare tab,
 the bag's tabs and cash plate, the pearl store's tabs, the quest note, the banner.
 
+## 10.0.14 (30 December 2026): no portrait in a shop
+The owner: some portraits "look ai generated still their nose shapes and defined jawlines look too perfect... the
+artistic pass made them look like a filter... maybe like vfo we dont hightlight the characters zoomed in the shop".
+Offered: a small bust by the sign, no portrait, or new pictures; he chose no portrait. The keeper's column (9.9.1: the
+bust as tall as the screen, in its own column at the left) is gone; the stock takes it, four wells across at the
+same well width. Talk-plate portraits stay. Still open: the grade's "filter" look (a before-and-after sheet to come).
+Sheet: docs/v9_record/v10/shop_no_portrait_10_0_14.png.
+

@@ -673,9 +673,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   Haul... the people's profiles show on the corner"; the websites and their terminal housing are gone): Margaret's Hut
   at the round door of her pod under the boat (and he breathes from her pod's air while at its door: the shop is 30 m
   down and the first tank holds 20 s), Finn's Station at the Station's collar, Dave's Haul through his door talk. One
-  shop screen in the kit (catalog.js Catalog; css #catalog.shopplace): the keeper's portrait in its own column at the
-  left, as tall as the screen and never over the stock, the back of the head falling away (9.9.1, owner: "margaret
-  overlap, empty space above every single character"; an empty column once they are gone), the shop's name on its plate, the same four tabs in every shop (9.10.1, owner:
+  shop screen in the kit (catalog.js Catalog; css #catalog.shopplace): no keeper's portrait (10.0.14, owner: "like vfo we dont hightlight the characters zoomed in the shop": as tall as
+  the screen a face showed every too-clean feature; faces are seen only on the talk plate, small), the stock four wells across, the shop's name on its plate, the same four tabs in every shop (9.10.1, owner:
   For you, Gear with the cameras at its end, Nets, Supplies; For you never holds supplies; a kind a shop does not sell
   shows its tab empty; while a lesson's line is up the name plate steps aside for it; Dave buys is on his Sell
   side), the stock in sunken wells (every thing's name inside its own well at the top, in its rarity's colour, two lines
