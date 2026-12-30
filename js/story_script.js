@@ -9,7 +9,10 @@
 //    after ("one of you"). "The Second Sea" is named and never described: nobody has seen it.
 //  - The opening is the beach (SCENES.beach, beachAfter): shipwrecked, Margaret beside him, "you're one of us", the gear
 //    she "gives"; at the hut she wants $1,000 for it. The notice on a harbour wall is gone.
-//  - Kade wants out of this sea and needs a wakeling: the Old One only answers one, Margaret only gives the word to one.
+//  - (10.0.4, owner) Two locks. The word works for anybody: the Old One is an anglerfish trained to listen for it, sees
+//    outlines, judges nobody, hears the word and points. Only Margaret knows the word, and Kade never knew who kept it
+//    until his crew watched her door. The hearstone is dead in any hand but a wakeling's: that is why Kade needs one.
+//    June has no part in the word.
 //    Everybody says "Kade" or "Mr. Kade"; only Parker says "Victor". Selling the word pays $5,000,000.
 //  - June was one and retired; it runs in families; she knew Finn was one and told nobody. Finn's death has its moment
 //    at the lip (o_marker's outro). The Listeners hear him from the other side over three short steps (o_sounds,
@@ -473,8 +476,8 @@ export const STORY = [
       m("So listen. There's a cave in the far western wall, and something very old lives in it. I found it thirty years ago."),
       m("It keeps a white stone, about so big. People call it the hearstone."),
       m("You know you can sail into this sea and never sail out. Well, that stone opens the way out. The only one."),
-      y(['How do I get it?', m("You show the creature a word.")], ['Why not get it yourself?', m("Because it only answers a wakeling, and I'm not one. You show it a word.")]),
-      m("It took me years to work that word out, and it's been no use to me, because the creature only answers one of you."),
+      y(['How do I get it?', m("You show the creature a word.")], ['Why not get it yourself?', m("Because the stone's dead in my hands. It only wakes up for one of you. You show the creature a word.")]),
+      m("It took me years to work that word out, and it's been no use to me, because the stone only wakes up for a wakeling."),
       m("I've never given it to anybody. I'm giving it to you, and I'm not saying it out loud, not out here."),
       N("She takes a piece of brown cloth out of her coat and holds it out to you."), ['y?', '*Open it*', '*Leave it*'],
       N("Written on it in charcoal, in her hand: “HATCHETFIH”."),
@@ -491,9 +494,9 @@ export const STORY = [
 
   { id: 'o_ask', cond: (s) => !!s.sold, giver: 'kade', on: 'none', back: 'margaret', text: (s) => (s.taken && s.taken.o_ask ? 'Ask Margaret for the word again' : 'Kade wants to see you'), help: (s) => (s.taken && s.taken.o_ask ? 'Her hut, under the boat.' : "At the Station's big window."),
     intro: [k("[name]. Come up to the glass."), k("Ellis has been at that cave for an hour."), k("He has said your word to the creature two hundred times, and it has done nothing."),
-      k("So either the word is wrong, or the creature only answers one of you. I believe it's both."),
+      k("The creature will answer anybody who says it right. So the word is wrong."),
       y(["It's the word she gave me.", k("Then she gave you a bad one.")], ['Maybe Ellis said it wrong.', k("Two hundred times, [name]. One of them was right.")]),
-      k("Go back and get the right word from her. Then you will say it to the creature yourself."), k("You took my money. I expect what I paid for.", 'r')],
+      k("Go back and get the right word from her. Then you will take it to the creature yourself."), k("Whatever it gives up, I want a wakeling's hand on it."), k("You took my money. I expect what I paid for.", 'r')],
     outro: [m("You again."), y(['The word was wrong.', m("Was it.")], ["It didn't work.", m("Didn't it.")]),
       m("And how would you know that? You haven't had time to get to that cave and back."),
       ['y!', ['What is the real word?', 'askHow', 'ask'], ['I tried it. Nothing happened.', 'askHow', 'lie'], ['Kade sent me.', 'askHow', 'kade', 'red']]] },
@@ -512,7 +515,6 @@ export const STORY = [
     outro: (s) => [N("The old Listener sits at the radio. For the first time, it isn't hissing."),
       l("Somebody went through, about an hour ago. The noise stopped, and then everything opened up."),
       y(['Kade. He has the hearstone.', l("Then that's what the stone does. It opens the way out, to the Second Sea.")], ['Went through where?', l("Out, to the Second Sea. Somebody used a stone to open the way.")]),
-      ...(s.sold && s.askHow === 'kade' ? [j("They came to my house. Parker sat with my mother while they took me down to that cave in a sub.", 'b'), j("They needed a wakeling to say the word. So I said it. I had to.", 'b')] : []),
       l("And it's still open. For the first time, what I send is getting through."),
       j("Finn? It's June. Can you hear me?", 'b'),
       f("June? JUNE! I can hear you! Is that really you?"),
@@ -580,7 +582,7 @@ export const SCENES = {
   ambush: [e("That's far enough.", 'r'), y(['Ellis.', e("Mr. Kade sent me.", 'r')], ['Get out of my way.', e("In a minute. Mr. Kade sent me.", 'r')]),
     e("He wants the word she gave you.", 'r'),
     y(['What word?', e("The one she showed you on a piece of cloth, at her door. One of ours was watching.", 'r')], ['How do you know about it?', e("One of ours was watching her door.", 'r')]),
-    e("She only gives that word to a wakeling, so he can't get it from her himself. He needs it from you.", 'r'),
+    e("He's looked for that word for twelve years, and he never knew who kept it. Now you're carrying it.", 'r'),
     e("He'll pay $5,000,000 for it. That's the easy way.", 'r'), e("I'm supposed to say there's a hard way too. I wouldn't pick that one, if I were you.", 'r'),
     ['y!', ['“Hatchetfih.”', 'sold', true, 'red'], ['No.', 'sold', false]]],
   stoneSay: ['It hums.'],
@@ -596,13 +598,13 @@ export const SCENES = {
   // (10.0.0, owner: "one line should cover it was not there before") Kade says it: he has passed that buoy for years
   surface: [k("There you are. I was beginning to think you had drowned on me."), y(['Kade.', k("[name].")], ['*say nothing*', k("Nothing to say? That's all right.")]),
     k("Twelve years I have been stuck in this sea, [name]. Twelve years looking for that stone, always down."),
-    k("I have passed this buoy a hundred times, and there was never anything under it."), k("The creature hung it here for you."),
-    k("It only answers a wakeling. She only gives the word to one. So I needed you for both."),
+    k("I have passed this buoy a hundred times, and there was never anything under it."), k("The creature hung it here when it heard the word."),
+    k("She only gives the word to one of you. The stone only wakes up for one of you. So I needed you for both."),
     y(['You let me go.', k("I let you work.", 'b')], ['You followed me.', k("I let you work.", 'b')]),
     q("You talk too much, Victor."), k("...Yes. Ellis, the stone.", 'b'), e("I need that, [name].", 'rb'),
     y(['No.', e("I know. I'm sorry. I told you I didn't want the hard way.", 'rb')], ['*say nothing*', e("I'm sorry. I told you I didn't want the hard way.", 'rb')])],
   surfacePaid: [k("There you are. I was beginning to think you had drowned on me."), y(['Kade.', k("[name].")], ['*say nothing*', k("Nothing to say? That's all right.")]),
-    k("I have passed this buoy a hundred times, and there was never anything under it."), k("The creature hung it here for you."),
+    k("I have passed this buoy a hundred times, and there was never anything under it."), k("The creature hung it here when it heard the word."),
     k("I paid $5,000,000 for that word, [name], and you said it yourself. So the stone is mine. I think that's fair.", 'b'), q("You talk too much, Victor."),
     k("...Yes. Ellis, the stone.", 'b'), e("I need that, [name].", 'rb'), y(['No.', e("I know. I'm sorry.", 'rb')], ['*say nothing*', e("I'm sorry.", 'rb')])],
   cageAlone: [k("Awake. Good. I wanted you to see me go. I think I have earned that."),
@@ -615,10 +617,14 @@ export const SCENES = {
     y(['...', m("Yeah. Well.")], ["I'm sorry.", m("Yeah. Well.")]),
     m("It's “hatchetfish”. There. He was gonna get it out of somebody sooner or later."), k("Thank you, Margaret."),
     m("Don't you thank me."), m("And [name]. When Kade goes through, don't let him go alone. You go after him.")],
+  // (10.0.4, owner: "Margaret is the only one that knows the word"; June is out of it) Kade's men say the word themselves;
+  // the stone they bring back is dead in their hands, and is put into his, in the cage
   betrayed: [k("Well done, [name]. Ellis will take it from here."),
-    y(['You still need me to say it.', k("I need a wakeling to say it. You are not the only one.", 'b')], ['You owe me.', k("I paid you $5,000,000. We are even.", 'b')]),
-    k("There is a retired wakeling on the island, with a mother to think about. She will say the word for me.", 'b'),
-    k("I have waited twelve years to get out of this sea, and I am done waiting on you.", 'b'),
+    y(['What about me?', k("You stay with us a little longer. I am not finished with you.", 'b')], ['You owe me.', k("I paid you $5,000,000. We are even. But you stay a little longer.", 'b')])],
+  betrayedStone: [N("You hang in the cage for a long time. Then lamps come back out of the west."), N("Ellis is carrying a white stone, about as long as his forearm."),
+    k("The creature heard the word and pointed, exactly as she said it would.", 'b'), k("But the stone is dead in our hands. It only wakes up for one of you.", 'b'),
+    N("Ellis pushes the stone through the bars, into your cuffed hands."), N("It hums."), N("Ellis takes it back. He doesn't look at you."),
+    k("There. That is all I needed you for.", 'b'), k("I have waited twelve years to get out of this sea, and I am done waiting.", 'b'),
     q("Victor. We're leaving.", 'b'), k("Of course.", 'b'), q("Nothing personal.", 'b')],
   crabEnd: [N("The crab climbs out of its helmet and pushes it across the sand to you."), N("Then it climbs up onto your tank and settles there."), T("It wants me to take the helmet. And it's coming too.")],
 
