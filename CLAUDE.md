@@ -353,7 +353,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   stays bright. A tile laid in pieces meets on whole pixels and fades at its edges (a cut cloud was a ruled line).
 - **A hull is a roof** (10.0.1, owner: "no rays of light should be below under the boat"; render.js drawRays,
   drawMurk, hullVeil): no shaft starts under the Margaret or the yard's barge, the water under each is in a soft shade
-  (a picture made once, leaning as the shafts lean, gone by 16 m), and the shafts are half again as wide. A hull below
+  (a picture made once, leaning as the shafts lean, gone by 16 m), and the shafts are broad and faint (owner: they "look too thin and too strong and too defined. Real water
+  bands are thick and massive": 4-21 m across, one to a group, about half the strength, barely streaked; the kelp
+  canopy's shafts are the same soft picture, never a quad). A hull below
   the waterline is veiled by drawing its own picture again in a scratch canvas and tinting it there: laid on the main
   canvas, the veil had tinted an 18 m box of open water round each hull (the hard rectangle beside the boat).
 - **The water darkens without a band** (10.0.1, owner: "a second turquoise patch below the dark patch... the dark

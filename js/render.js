@@ -4847,8 +4847,7 @@ export class Renderer {
         for (let i = 0; i < cover.length - 1; i++) { const gap = cover[i + 1] - cover[i] - 2.2; if (gap < 0.35) continue;
           { const md = (cover[i] + cover[i + 1]) / 2; if (Math.abs(md - BOAT.x) < 8.2 || Math.abs(md - yardX()) < 7.6) continue; } /* (10.0.1, owner) none under a hull */
           const mid = (cover[i] + cover[i + 1]) / 2, hsh = Math.abs(Math.sin(Math.round(cover[i] * 3) * 12.9898)) % 1, len = ppm * (22 + 14 * hsh), w = ppm * Math.min(1.6, gap * 0.45), a = rayStrength * (0.15 + 0.07 * Math.sin(t * 0.7 + i * 1.9)) * (0.6 + 0.4 * hsh);
-          const sx = S(mid), gg = ctx.createLinearGradient(0, top, 0, top + len); gg.addColorStop(0, `rgba(232,240,214,${a.toFixed(3)})`); gg.addColorStop(0.4, `rgba(226,238,216,${(a * 0.45).toFixed(3)})`); gg.addColorStop(1, 'rgba(226,238,216,0)');
-          ctx.fillStyle = gg; ctx.beginPath(); ctx.moveTo(sx - w * 0.5, top); ctx.lineTo(sx + w * 0.5, top); ctx.lineTo(sx + w * 1.1 + len * 0.16, top + len); ctx.lineTo(sx - w * 0.2 + len * 0.16, top + len); ctx.closePath(); ctx.fill(); } } }
+          { const SP = this.raySprite(), wd = ppm * Math.max(4.5, Math.min(9, gap * 1.6)); ctx.save(); ctx.translate(S(mid), top); ctx.rotate(-0.16); ctx.globalAlpha = Math.min(1, a * 1.5 * (w > 0 ? 1 : 1)); ctx.drawImage(SP[i % 3], -wd / 2, 0.12 * ppm, wd, len * 1.2); ctx.restore(); } /* (10.0.1, owner: "too thin and too strong and too defined") the canopy's shafts are the same broad soft picture as the open water's: they were hard-edged quads at most 1.6 m wide */ } } ctx.globalAlpha = 1; }
     // (10.0.0, owner: "the light rays at the surface look awkward now"; "the water fading into darkness with rays of light")
     // They were hard-edged quads, one every 9 m, all of one slant and widening into wedges. Now each shaft is a soft picture
     // made once (raySprite: bright just under the surface, its sides feathered, finer strands inside it, widening a little and
@@ -4859,10 +4858,10 @@ export class Renderer {
     const SPR = this.raySprite(), top = Sy(0), storm = (g && g.storm) || 0, kS = rayStrength * (1 - 0.85 * storm); if (kS <= 0.01) return;
     const hsh = (i, n) => { const v = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); };
     const CELL = 5, c0 = Math.floor((cam.x - cam.w / 2 - 22) / CELL), c1 = Math.ceil((cam.x + cam.w / 2 + 6) / CELL);
-    for (let c = c0; c <= c1; c++) { const grp = 0.5 + 0.5 * Math.sin(c * 0.37 + 1.3) * Math.sin(c * 0.11 + 4.1), n = hsh(c, 1) < 0.12 + 0.62 * grp ? (hsh(c, 2) < 0.35 * grp ? 2 : 1) : 0; // (the groups: a slow uneven wave along the surface says where shafts are likely)
+    for (let c = c0; c <= c1; c++) { const grp = 0.5 + 0.5 * Math.sin(c * 0.37 + 1.3) * Math.sin(c * 0.11 + 4.1), n = hsh(c, 1) < 0.08 + 0.42 * grp ? 1 : 0; // (the groups: a slow uneven wave along the surface says where shafts are likely)
       for (let m = 0; m < n; m++) { const q = c * 3 + m, h1 = hsh(q, 3), h2 = hsh(q, 4), h3 = hsh(q, 5), h4 = hsh(q, 6);
-        const len = (13 + 50 * h1 * h1) * ppm, wid = (2.6 + 9.5 * h2 * h2) * (0.6 + 0.4 * len / (60 * ppm)) * ppm; /* a long shaft is a broad one; (10.0.1, owner: "the rays of light should be a bit wider") half again as wide */
-        const live = 0.5 + 0.5 * Math.sin(t * (0.21 + 0.3 * h3) + h4 * 40) * Math.sin(t * (0.083 + 0.11 * h4) + h3 * 17), a = kS * (0.42 + 0.66 * h3 * h3) * (0.35 + 0.65 * live) * (0.5 + 0.5 * grp);
+        const len = (13 + 50 * h1 * h1) * ppm, wid = (6 + 15 * h2) * (0.7 + 0.3 * len / (60 * ppm)) * ppm; /* (10.0.1, owner: the shafts "look too thin and too strong and too defined. Real water bands are thick and massive") 4-21 m across, fewer, and at about half the strength */ /* a long shaft is a broad one; (10.0.1, owner: "the rays of light should be a bit wider") half again as wide */
+        const live = 0.5 + 0.5 * Math.sin(t * (0.21 + 0.3 * h3) + h4 * 40) * Math.sin(t * (0.083 + 0.11 * h4) + h3 * 17), a = kS * (0.3 + 0.3 * h3 * h3) * (0.35 + 0.65 * live) * (0.5 + 0.5 * grp);
         if (a < 0.012) continue;
         const wx = (c + 0.1 + 0.8 * hsh(q, 7)) * CELL + Math.sin(t * 0.11 + q * 2.1) * 0.9;
         if (Math.abs(wx - BOAT.x) < 8.2 + wid / ppm * 0.2 || Math.abs(wx - yardX()) < 7.6 + wid / ppm * 0.2) continue; /* (10.0.1, owner: "no rays of light should be below under the boat... light doesn't really reach under the boat") a hull is a roof: no shaft starts under the Margaret or the yard's barge */
@@ -4878,8 +4877,8 @@ export class Renderer {
     const out = [];
     for (let v = 0; v < 3; v++) { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d'), im = x.createImageData(64, 256), d = im.data;
       const st = [0.9 + v * 0.7, 2.3 + v * 1.1, 4.1 - v * 0.6], ph = [v * 1.7, 0.6 + v * 2.9, 2.2 + v];
-      for (let j = 0; j < 256; j++) { const f = j / 255, vert = 0.8 * Math.pow(Math.min(1, f / 0.1), 1.5) * Math.exp(-2.3 * f) * Math.pow(1 - f, 0.8), hw = 32 * (0.42 + 0.58 * Math.pow(f, 0.85)); /* (it comes up softly under the surface and has no bright head) */
-        for (let i = 0; i < 64; i++) { const u = (i + 0.5 - 32) / hw; if (u <= -1 || u >= 1) continue; const bell = (1 - u * u) * (1 - u * u), strand = 0.62 + 0.2 * Math.sin(u * 3.1 * st[0] + ph[0]) + 0.12 * Math.sin(u * 3.1 * st[1] + ph[1]) + 0.06 * Math.sin(u * 3.1 * st[2] + ph[2]);
+      for (let j = 0; j < 256; j++) { const f = j / 255, vert = 0.8 * Math.pow(Math.min(1, f / 0.1), 1.5) * Math.exp(-2.3 * f) * Math.pow(1 - f, 0.8), hw = 32 * (0.62 + 0.38 * Math.pow(f, 0.85)); /* (it comes up softly under the surface and has no bright head) */
+        for (let i = 0; i < 64; i++) { const u = (i + 0.5 - 32) / hw; if (u <= -1 || u >= 1) continue; const bell = Math.pow(1 - u * u, 3), strand = 0.78 + 0.12 * Math.sin(u * 3.1 * st[0] * 0.6 + ph[0]) + 0.06 * Math.sin(u * 3.1 * st[1] * 0.6 + ph[1]); /* (10.0.1) one broad body, barely streaked */
           const o = (j * 64 + i) * 4; d[o] = 172; d[o + 1] = 200; d[o + 2] = 192; d[o + 3] = Math.round(255 * vert * bell * strand); } }
       x.putImageData(im, 0, 0); out.push(c); }
     return (this.rayS = out);

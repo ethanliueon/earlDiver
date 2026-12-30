@@ -2842,3 +2842,6 @@ ticked; shortfalls and decisions for him listed there). What changed, and the ru
   the far seabed's haze, which then showed lighter beneath it; and the murk tile's clouds were long thin strokes in
   five layers at up to 0.58, each a dark band across the screen. Both changed (CLAUDE.md, "The water darkens without a
   band").
+- Owner, on the shafts: "too thin and too strong and too defined. Real water bands are thick and massive." They were
+  1.6-8 m wide with fine strands at up to full strength, and the kelp canopy's were hard quads at most 1.6 m wide.
+  Now 4-21 m, fewer, about half as strong, one broad body.
