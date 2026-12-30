@@ -2905,3 +2905,11 @@ ticked; shortfalls and decisions for him listed there). What changed, and the ru
 - The second important scene given the blockade's care (owner: "the parts of the story that are important"). The
   twelve divers of 8.6.0 closed on him in an even ring that shrank. Still to do the same way: the squid fights'
   divers, the ambush, Kade and Parker at the cage.
+
+## 10.0.12 (30 December 2026): the talk plate's metal goes warm grey
+The owner: the talk plate's edges, "the veiny things", "look kind of green. I don't think that matches". Measured: green
+was the strongest channel by about 6 % (88, 93, 88). Four colours were mocked up on a screenshot (warm grey steel, cold
+blue-grey, bone, rusted iron); he chose warm grey, the kit's own metal. tools/grade_talk_warm.py moves each greenish,
+unsaturated pixel to warm grey at the same lightness: every piece in assets/ui/talk and the deep kit's panel, well and
+buttons (assets/ui/deep), which were cut from the same plate. Sheet: docs/v9_record/v10/talk_plate_warm_10_0_12.png.
+

@@ -1008,6 +1008,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   thin with a random width read as scribbled hairlines (thick where they leave the rim, drawn out to a point, and
   hugging the rim as his do); a stretched middle beside unstretched ends shows an upright seam (run the board level
   across the middle).
+- **The talk plate's metal is warm grey** (10.0.12, owner: its rim and kelp-root veins "look kind of green... I don't
+  think that matches"; tools/grade_talk_warm.py): the owner's plate picture was a faint grey-green (olive, retired in
+  9.2.0); every such pixel of the talk pieces and of the deep kit's panel, well and buttons cut from it is moved to the
+  kit's warm grey worn steel at the same lightness; board, bone and red untouched. Run it after any talk bake.
 - **The story's talk plate** (8.3.0-8.3.1, owner; reference Vampire's Fall): a talk
   is a plate across the foot of the screen, **the owner's own painted plate** (9.0.0; his sheet tools/ui_src/talk_parts.webp,
   cut and toned by tools/bake_talk.py into assets/ui/talk): a worn warm-grey metal frame with kelp-root corners, the
