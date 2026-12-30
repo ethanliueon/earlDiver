@@ -353,11 +353,19 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   stays bright. A tile laid in pieces meets on whole pixels and fades at its edges (a cut cloud was a ruled line).
 - **A hull is a roof** (10.0.1, owner: "no rays of light should be below under the boat"; render.js drawRays,
   drawMurk, hullVeil): no shaft starts under the Margaret or the yard's barge, the water under each is in a soft shade
-  (a picture made once, leaning as the shafts lean, gone by 16 m), and the shafts are broad and faint (owner: they "look too thin and too strong and too defined. Real water
-  bands are thick and massive": 4-21 m across, one to a group, about half the strength, barely streaked; the kelp
-  canopy's shafts are the same soft picture, never a quad). A hull below
+  (a picture made once, leaning as the shafts lean, gone by 16 m), and a streak sliding under one fades out over a metre. A hull below
   the waterline is veiled by drawing its own picture again in a scratch canvas and tinting it there: laid on the main
   canvas, the veil had tinted an 18 m box of open water round each hull (the hard rectangle beside the boat).
+- **Shafts of light are curtains of streaks** (10.0.2, owner: "moving around with the waves... brighter and more
+  defined at the surface... the same parallel angles, not like a spotlight"; render.js drawRays, raySprite; iNaturalist
+  kelp-forest photographs named there): broad bands 5-12 m wide, each 6-13 thin streaks, crisp and bright under the
+  surface, blurring into one soft body and gone by about 15 m; all at one slant and one width top to foot (a shear,
+  never a cone); the streaks slide with the swell and brighten and dim on slow clocks, the surface's underside lit
+  where each comes in; kelp at the surface and hulls are roofs. Drawn at half size every frame. (Before: thin and
+  hard, then soft cones, "too diffuse".) **Placed in the world, moved by the clock** (owner: "pixel shifts in the
+  player's camera jitters everything"): nothing is counted, indexed or rounded from what is in view (the old canopy
+  shafts took their picture and clock from their index among the stalks on screen), margins cover a band's width and
+  lean, a wrap happens at zero strength, a roof fades and never cuts.
 - **The water darkens without a band** (10.0.1, owner: "a second turquoise patch below the dark patch... the dark
   patch comes abruptly... everything needs to look natural and organic"; render.js drawMurk, murkTile): the dark below
   comes on only where the floor is 30-85 m under the view (it came on at 4 m, so the far seabed's pale haze showed

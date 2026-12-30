@@ -2845,3 +2845,13 @@ ticked; shortfalls and decisions for him listed there). What changed, and the ru
 - Owner, on the shafts: "too thin and too strong and too defined. Real water bands are thick and massive." They were
   1.6-8 m wide with fine strands at up to full strength, and the kelp canopy's were hard quads at most 1.6 m wide.
   Now 4-21 m, fewer, about half as strong, one broad body.
+
+## 10.0.2 (30 December 2026): the shafts of light
+- Owner: the 10.0.1 shafts were "a bit too diffuse"; real ones move with the waves, scatter, are "brighter and more
+  defined at the surface", wide, and "in the same parallel angles, not like a spotlight". Rebuilt from kelp-forest
+  photographs (iNaturalist; Wikimedia's search was refusing requests that day): bands of streaks, sheared to one
+  slant, sliding with the swell. The 10.0.1 picture widened downward (a cone) and was soft from head to foot.
+- Owner: "pixel shifts in the player's camera jitters everything... account for edge cases." Found in the old code:
+  the canopy's shafts chose their picture and their clock by their index among the stalks in view, so both changed as
+  the view moved; and the shafts were drawn at quarter size every other frame and slid with the camera in between,
+  leaving bare strips at the edges. Both gone.

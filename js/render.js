@@ -4836,52 +4836,62 @@ export class Renderer {
     ctx.lineTo(S(xb), Sy(deep)); ctx.lineTo(S(xa), Sy(deep)); ctx.closePath(); ctx.clip();
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0, w, h, x0, y0, w, h); ctx.restore();
   }
+  // (10.0.2, owner: the shafts were "a bit too diffuse... they should be moving around with the waves. They are scattering,
+  // they are brighter and more defined at the surface. They are wider, they are in the same parallel angles, not like a
+  // spotlight"; references: iNaturalist photographs of Macrocystis pyrifera forests from below, photos 102906613, 38494606,
+  // 187359208, 776087148, 599826270) Sunlight focused by the waves comes down as broad bands, each a curtain of many thin
+  // streaks: crisp and bright right under the surface, blurring into one soft body a few metres down, gone by about 15 m.
+  // Every streak and band has the one slant (one sun) and keeps its width: nothing widens into a cone. The streaks slide
+  // along under the surface with the swell, each brightening and dimming on its own slow clock; where one starts the
+  // underside of the surface is lit. A hull and a kelp canopy are roofs: a streak fades out as it slides under one.
+  // (owner: "pixel shifts in the player's camera jitters everything... account for edge cases") Everything here is placed
+  // in the world and moved by the clock alone: nothing is counted, indexed or rounded from what happens to be in view, the
+  // margins cover a band's whole width and lean so none appears or vanishes at the screen's edge, a streak that wraps round
+  // inside its band does so at zero strength, and roofs fade a streak over a metre and more, never cut it.
   drawRays(ctx, S, Sy, ppm, cam, t, rayStrength, g) {
-    // (9.24.0, the pass's step 6) light through the kelp canopy: where the stalks reach the surface their fronds cover the
-    // water round each one; in the gaps between them the sun comes down in narrow shafts, brighter and longer than the
-    // open water's, each wavering as the canopy moves. Worked out from the stalks in view, so the shafts are where the
-    // gaps really are
-    if (g && g.world && g.world.kelp && cam.y < 60) { const top = Sy(0), cover = [];
-      for (const k of g.world.kelp) { if (k.harvested || k.x < cam.x - cam.w / 2 - 6 || k.x > cam.x + cam.w / 2 + 6 || k.base - k.h > 12) continue; cover.push(k.x + Math.sin(t * 0.55 + k.phase + k.h * 0.12) * k.h * 0.07 + k.lean * k.h); }
-      if (cover.length > 1) { cover.sort((a, b) => a - b);
-        for (let i = 0; i < cover.length - 1; i++) { const gap = cover[i + 1] - cover[i] - 2.2; if (gap < 0.35) continue;
-          { const md = (cover[i] + cover[i + 1]) / 2; if (Math.abs(md - BOAT.x) < 8.2 || Math.abs(md - yardX()) < 7.6) continue; } /* (10.0.1, owner) none under a hull */
-          const mid = (cover[i] + cover[i + 1]) / 2, hsh = Math.abs(Math.sin(Math.round(cover[i] * 3) * 12.9898)) % 1, len = ppm * (22 + 14 * hsh), w = ppm * Math.min(1.6, gap * 0.45), a = rayStrength * (0.15 + 0.07 * Math.sin(t * 0.7 + i * 1.9)) * (0.6 + 0.4 * hsh);
-          { const SP = this.raySprite(), wd = ppm * Math.max(4.5, Math.min(9, gap * 1.6)); ctx.save(); ctx.translate(S(mid), top); ctx.rotate(-0.16); ctx.globalAlpha = Math.min(1, a * 1.5 * (w > 0 ? 1 : 1)); ctx.drawImage(SP[i % 3], -wd / 2, 0.12 * ppm, wd, len * 1.2); ctx.restore(); } /* (10.0.1, owner: "too thin and too strong and too defined") the canopy's shafts are the same broad soft picture as the open water's: they were hard-edged quads at most 1.6 m wide */ } } ctx.globalAlpha = 1; }
-    // (10.0.0, owner: "the light rays at the surface look awkward now"; "the water fading into darkness with rays of light")
-    // They were hard-edged quads, one every 9 m, all of one slant and widening into wedges. Now each shaft is a soft picture
-    // made once (raySprite: bright just under the surface, its sides feathered, finer strands inside it, widening a little and
-    // dying away long before its foot), and the sea's surface is cut into 5 m cells that hold none, one or two of them:
-    // so they come in loose groups with dark water between, each its own width, length (half die within 26 m, a few go
-    // down 60) and strength, each brightening and fading slowly on its own clock as the swell above focuses and loses it.
-    // All lean the same way (one sun), a hair apart. Under the story's overcast and storm they all but go.
-    const SPR = this.raySprite(), top = Sy(0), storm = (g && g.storm) || 0, kS = rayStrength * (1 - 0.85 * storm); if (kS <= 0.01) return;
+    const storm = (g && g.storm) || 0, kS = rayStrength * (1 - 0.85 * storm); if (kS <= 0.01) return;
+    const SP = this.raySprite(), SLANT = 0.16, TAN = Math.tan(SLANT), ss = (a, b, v) => { const u = clamp((v - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
     const hsh = (i, n) => { const v = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); };
-    const CELL = 5, c0 = Math.floor((cam.x - cam.w / 2 - 22) / CELL), c1 = Math.ceil((cam.x + cam.w / 2 + 6) / CELL);
-    for (let c = c0; c <= c1; c++) { const grp = 0.5 + 0.5 * Math.sin(c * 0.37 + 1.3) * Math.sin(c * 0.11 + 4.1), n = hsh(c, 1) < 0.08 + 0.42 * grp ? 1 : 0; // (the groups: a slow uneven wave along the surface says where shafts are likely)
-      for (let m = 0; m < n; m++) { const q = c * 3 + m, h1 = hsh(q, 3), h2 = hsh(q, 4), h3 = hsh(q, 5), h4 = hsh(q, 6);
-        const len = (13 + 50 * h1 * h1) * ppm, wid = (6 + 15 * h2) * (0.7 + 0.3 * len / (60 * ppm)) * ppm; /* (10.0.1, owner: the shafts "look too thin and too strong and too defined. Real water bands are thick and massive") 4-21 m across, fewer, and at about half the strength */ /* a long shaft is a broad one; (10.0.1, owner: "the rays of light should be a bit wider") half again as wide */
-        const live = 0.5 + 0.5 * Math.sin(t * (0.21 + 0.3 * h3) + h4 * 40) * Math.sin(t * (0.083 + 0.11 * h4) + h3 * 17), a = kS * (0.3 + 0.3 * h3 * h3) * (0.35 + 0.65 * live) * (0.5 + 0.5 * grp);
-        if (a < 0.012) continue;
-        const wx = (c + 0.1 + 0.8 * hsh(q, 7)) * CELL + Math.sin(t * 0.11 + q * 2.1) * 0.9;
-        if (Math.abs(wx - BOAT.x) < 8.2 + wid / ppm * 0.2 || Math.abs(wx - yardX()) < 7.6 + wid / ppm * 0.2) continue; /* (10.0.1, owner: "no rays of light should be below under the boat... light doesn't really reach under the boat") a hull is a roof: no shaft starts under the Margaret or the yard's barge */
-        ctx.save(); ctx.translate(S(wx), g && g.surfY ? Sy(g.surfY(wx)) : top); ctx.rotate(-(0.16 + 0.05 * (h4 - 0.5))); ctx.globalAlpha = Math.min(1, a);
-        ctx.drawImage(SPR[q & 3 ? (q & 1) : 2], -wid / 2, 0.12 * ppm, wid, len); /* (it begins just under the waterline: nothing of it stands in the air) */ ctx.restore(); } }
-    ctx.globalAlpha = 1;
+    const surf = (x) => (g && g.surfY ? Sy(g.surfY(x)) : Sy(0));
+    // the roofs: the two hulls, and every stalk whose fronds reach the surface (its top's place, swaying as it is drawn)
+    const tops = []; if (g && g.world && g.world.kelp && cam.y < 70) for (const k of g.world.kelp) { if (k.harvested || k.base - k.h > 4 || k.x < cam.x - cam.w / 2 - 40 || k.x > cam.x + cam.w / 2 + 40) continue; tops.push(k.x + Math.sin(t * 0.55 + k.phase + k.h * 0.12) * k.h * 0.07 + k.lean * k.h); }
+    const bx = BOAT.x, yx = yardX();
+    const open = (x) => { let o = ss(7.6, 9.4, Math.abs(x - bx)) * ss(7.0, 8.8, Math.abs(x - yx)); if (o <= 0) return 0; let d = 99; for (let i = 0; i < tops.length; i++) { const v = Math.abs(x - tops[i]); if (v < d) d = v; } return o * ss(0.2, 0.9, d) * (1 + 0.5 * (1 - ss(2.5, 7, d))); /* (between the stands the gaps are brighter, as in the photographs) */ };
+    const one = (pic, x, wM, lenM, a) => { if (a < 0.004) return; const w = wM * ppm; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = Math.min(1, a); const k = ctx._rayK || 1; ctx.setTransform(k, 0, -TAN * k, k, S(x) * k, surf(x) * k); /* (a shear, not a turn: every streak is the same parallelogram, its top on the waterline) */ ctx.drawImage(pic, -w / 2, 0, w, lenM * ppm); };
+    const CELL = 6, c0 = Math.floor((cam.x - cam.w / 2 - 20) / CELL), c1 = Math.ceil((cam.x + cam.w / 2 + 20) / CELL), DRIFT = 0.42; /* (m/s, the swell's way) */
+    ctx.save();
+    for (let c = c0; c <= c1; c++) { const grp = 0.5 + 0.5 * Math.sin(c * 0.37 + 1.3) * Math.sin(c * 0.11 + 4.1); if (hsh(c, 1) > 0.2 + 0.5 * grp) continue; // (the bands come in loose groups along the sea, with plain water between)
+      const h1 = hsh(c, 3), h2 = hsh(c, 4), h3 = hsh(c, 5), h4 = hsh(c, 6);
+      const W = 5 + 7 * h2, len = 13 + 9 * h1, cx = (c + 0.2 + 0.6 * hsh(c, 7)) * CELL;
+      const live = 0.55 + 0.45 * Math.sin(t * (0.13 + 0.12 * h3) + h4 * 40) * Math.sin(t * (0.05 + 0.06 * h4) + h3 * 17), A = kS * (0.55 + 0.45 * h3) * live * (0.55 + 0.45 * grp);
+      if (A < 0.02) continue;
+      one(SP.body, cx, W * 1.5, len * 1.15, A * 0.7 * open(cx)); // the band's soft body: what the streaks blur into
+      const n = 6 + Math.floor(8 * h1);
+      for (let m = 0; m < n; m++) { const q = c * 17 + m, u0 = hsh(q, 11), sp = 0.7 + 0.6 * hsh(q, 12);
+        let u = (u0 + t * DRIFT * sp / W) % 1; if (u < 0) u += 1; // it slides across its band and comes round again
+        const win = Math.sin(Math.PI * u), x = cx + (u - 0.5) * W, tw = 0.5 + 0.5 * Math.sin(t * (0.9 + 0.9 * hsh(q, 13)) + hsh(q, 14) * 40), a = A * win * win * (0.25 + 0.75 * tw * tw) * open(x); /* (nothing at the band's edges, where it wraps) */
+        if (a < 0.006) continue;
+        const sw = 1.5 + 2.6 * hsh(q, 15);
+        one(SP.streak, x, sw, len * (0.6 + 0.4 * hsh(q, 16)), a * 1.7);
+        one(SP.glint, x + 0.2, sw * 1.5, 0.55, a * 1.1); // the underside of the surface, lit where the streak comes in
+      } }
+    ctx.restore(); ctx.globalAlpha = 1;
   }
-  // (10.0.0) a shaft of sunlight, made once in three patterns: 64 x 256, pointing down. Across it a soft bell (no edge) broken
-  // into two or three finer strands; along it a quick rise under the surface and a long fall to nothing; it widens from a
-  // third of its width at the top to all of it at the foot. Muted: the sea's own pale grey-green, never white
+  // (10.0.2) the shafts' three pictures, made once, each pointing straight down (drawRays shears them to the sun's slant):
+  //  streak: a thin core, crisp and bright at its head, spreading and weakening as it goes down (its light is kept, only
+  //    spread wider), with a quick fall in the first metres and a long faint tail;
+  //  body: a broad soft bell of one width top to foot, coming on a little below the surface where the streaks have blurred;
+  //  glint: a short lens of light for the surface's underside.
+  // Muted: the sea's own pale grey-green, never white
   raySprite() {
     if (this.rayS) return this.rayS;
-    const out = [];
-    for (let v = 0; v < 3; v++) { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d'), im = x.createImageData(64, 256), d = im.data;
-      const st = [0.9 + v * 0.7, 2.3 + v * 1.1, 4.1 - v * 0.6], ph = [v * 1.7, 0.6 + v * 2.9, 2.2 + v];
-      for (let j = 0; j < 256; j++) { const f = j / 255, vert = 0.8 * Math.pow(Math.min(1, f / 0.1), 1.5) * Math.exp(-2.3 * f) * Math.pow(1 - f, 0.8), hw = 32 * (0.62 + 0.38 * Math.pow(f, 0.85)); /* (it comes up softly under the surface and has no bright head) */
-        for (let i = 0; i < 64; i++) { const u = (i + 0.5 - 32) / hw; if (u <= -1 || u >= 1) continue; const bell = Math.pow(1 - u * u, 3), strand = 0.78 + 0.12 * Math.sin(u * 3.1 * st[0] * 0.6 + ph[0]) + 0.06 * Math.sin(u * 3.1 * st[1] * 0.6 + ph[1]); /* (10.0.1) one broad body, barely streaked */
-          const o = (j * 64 + i) * 4; d[o] = 172; d[o + 1] = 200; d[o + 2] = 192; d[o + 3] = Math.round(255 * vert * bell * strand); } }
-      x.putImageData(im, 0, 0); out.push(c); }
-    return (this.rayS = out);
+    const mk = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), im = x.createImageData(w, h), d = im.data;
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const o = (j * w + i) * 4; d[o] = 178; d[o + 1] = 208; d[o + 2] = 198; d[o + 3] = Math.round(255 * clamp(fn((i + 0.5) / w * 2 - 1, (j + 0.5) / h), 0, 1)); }
+      x.putImageData(im, 0, 0); return c; };
+    const streak = mk(96, 256, (u, f) => { const sg = 0.06 + 0.3 * Math.pow(f, 0.8), fall = 0.3 + 0.7 * Math.exp(-6 * f), edge = Math.pow(1 - u * u, 2); return Math.exp(-u * u / (2 * sg * sg)) * Math.pow(0.06 / sg, 0.6) * fall * Math.pow(1 - f, 1.3) * edge * Math.min(1, f / 0.006); });
+    const body = mk(64, 128, (u, f) => Math.pow(1 - u * u, 3) * Math.pow(Math.min(1, f / 0.22), 1.4) * Math.exp(-2.4 * f) * Math.pow(1 - f, 0.9) * 2.2);
+    const glint = mk(64, 16, (u, f) => Math.pow(1 - u * u, 3) * Math.pow(1 - f, 2) * Math.min(1, f / 0.08));
+    return (this.rayS = { streak, body, glint });
   }
   // (10.0.0, owner: the surface "muted, never tropical, murky in places, mysterious: the water fading into darkness";
   // "thalassophobia") Two things laid over the water's own colour, before anything swims in it, so the light map and
@@ -5026,18 +5036,18 @@ export class Renderer {
       // drawn into a quarter-size picture (they are soft: nothing is lost) and laid over the scene
       // in one go; remade every other frame, shifted with the camera in between
       const RC = this.rayC || (this.rayC = document.createElement('canvas'));
-      const rw = Math.ceil(this.W / 4), rh = Math.ceil(this.H / 4);
+      const rw = Math.ceil(this.W / 2), rh = Math.ceil(this.H / 2); /* (10.0.2) half size and made every frame: at a quarter, remade every other frame and slid with the camera in between, a crisp streak was one pixel wide, stepped at 30 a second and left bare strips at the screen's edges while the view moved */
       this.rayN = (this.rayN || 0) + 1;
-      const remake = RC.width !== rw || RC.height !== rh || this.rayN % 2 === 0 || !this.rayCam || Math.abs(this.rayCam.ppm - ppm) > 0.01;
+      const remake = RC.width !== rw || RC.height !== rh || true || !this.rayCam || Math.abs(this.rayCam.ppm - ppm) > 0.01;
       if (remake) {
         if (RC.width !== rw || RC.height !== rh) { RC.width = rw; RC.height = rh; }
         const rctx = RC.getContext('2d');
-        rctx.setTransform(1, 0, 0, 1, 0, 0); rctx.globalCompositeOperation = 'source-over'; rctx.clearRect(0, 0, rw, rh); rctx.setTransform(0.25, 0, 0, 0.25, 0, 0); rctx.globalCompositeOperation = 'lighter';
+        rctx.setTransform(1, 0, 0, 1, 0, 0); rctx.globalCompositeOperation = 'source-over'; rctx.clearRect(0, 0, rw, rh); rctx._rayK = 0.5; rctx.globalCompositeOperation = 'lighter';
         this.drawRays(rctx, S, Sy, ppm, cam, t, rayStrength, g);
         this.rayCam = { x: cam.x, y: cam.y, ppm };
       }
       const ox = (this.rayCam.x - cam.x) * ppm, oy = (this.rayCam.y - cam.y) * ppm;
-      ctx.drawImage(RC, ox, oy, rw * 4, rh * 4);
+      ctx.drawImage(RC, ox, oy, rw * 2, rh * 2);
     }
     const beamCol = BEAM_CALM; // (9.7.0) one colour
     const amb = ambientAt(g.earl.y, g.dayEff);
