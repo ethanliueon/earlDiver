@@ -897,6 +897,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   cave, buoy and fleet, with Kade collecting what he paid for), and "Kade sent me." (the red reply) gets her taken:
   the cage with both of them, her word, her cage let go, and he is put in another. Both end on the island's radio and
   the card for part 2, "The Hunt for Kade". Nothing important happens in the cave.
+- **The fleet at the old buoy is a crew at work** (10.0.10, after the owner's word on the blockade; origins.js
+  FLEET_CREW): the twelve no longer close in a ring from nowhere. Each leaves his own boat when he is ready, to an
+  uneven place round the diver; two hang on No. 7's skids under Kade; two bring a knotted hemp net in from below
+  and draw it up under him as the others close (the capture is the net, not a ring); two stay back by the boats.
+  The view during Kade's talk is a little wider and lower, so the crew under him are in the picture.
 - **Important scenes bring their own light** (8.6.0, owner): the flood over the cage (origins_art.js floodArt: four
   lamp heads on a tube frame on the cage's chain) and the fights' hand floods. **A story beam is his lamp's beam**
   (8.7.0, owner: "clearly different wedges of light... I like the light a lot better from the flashlight or the sub"):

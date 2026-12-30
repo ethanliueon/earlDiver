@@ -2900,3 +2900,8 @@ ticked; shortfalls and decisions for him listed there). What changed, and the ru
 ## 10.0.9 (30 December 2026): the Academy modelled and baked
 - The fifth place rebuilt "in the feel of Dave's Haul". The painting in origins_art.js (academyArt) is gone; the old
   amber hatch light and teal dome glow with it. Sheet: docs/v9_record/v10/academy_before_after.png.
+
+## 10.0.10 (30 December 2026): the fleet at the old buoy is a crew at work
+- The second important scene given the blockade's care (owner: "the parts of the story that are important"). The
+  twelve divers of 8.6.0 closed on him in an even ring that shrank. Still to do the same way: the squid fights'
+  divers, the ambush, Kade and Parker at the cage.

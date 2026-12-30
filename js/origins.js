@@ -362,16 +362,21 @@ export function originsTick(g, P, m, st, dt, A) {
     if (S.ph >= 0.5) { if (S.ph >= 1) S.t += dt; if (ent) { ent.marked = false; ent.attn = 0; } g.fightGuard = () => { if (g.health) g.health.hp = Math.max(g.health.hp, g.health.max * 0.3); e.o2 = Math.max(e.o2, e.o2Max * 0.3); }; /* nothing kills him in this: it is the story's */
       if (S.ph === 1 && S.t > 3.6) { S.ph = 2; A.say(SCENES.stoneSay[0], e); }
       if (S.ph === 2 && S.t > 7) { S.ph = 3; S.t = 0; A.noise && A.noise(); const dir = 1; g.fleet = { t: 0, k: 2.4, x: sx, dir, subs: [[9.5, 0.95, 1, -1], [-11.5, 3.3, 0.8, 1], [16.5, 4.9, 0.76, -1], [-18, 5.8, 0.7, 1], [3.5, 8, 0.8, -1], [-5, 9.6, 0.72, 1]] }; g.camPan = { x: sx + 2.5, y: 4.2, wide: 1.8 }; /* (8.9.2) the view draws back so the whole fleet is seen coming in (it showed one boat and slivers of the rest) */ /* six boats: [metres from the buoy when they have closed, depth, size, which way it faces]; his own first, on the surface, its bow to the diver */
-        for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU, id = 'k' + i; npc(g, id, { kind: 'crew', x: sx + Math.cos(a) * 34, y: Math.max(1.2, 9 + Math.sin(a) * 16), lamp: false, sp: 2.6, set: { slot: a, hold: false } }); }
+        /* (10.0.10, owner: people in the story's important scenes are busy at something, never posed in a ring) they come off their own boats in twos and threes, each when he is ready, to uneven places round him: most close in, two hang on No. 7's skids under Kade, two bring a net up from below, two stay back by the boats */
+        for (let i = 0; i < 12; i++) { const J = FLEET_CREW[i], bt = g.fleet.subs[J[3]], id = 'k' + i; npc(g, id, { kind: 'crew', x: sx + bt[0] * 2.4 + (i % 3 - 1) * 1.2, y: Math.max(1.4, bt[1] + 1.1 + (i % 2) * 0.7), lamp: false, sp: 2.2 + (i * 7 % 5) * 0.14, set: { slot: J[0], hold: false } }); }
         npc(g, 'ellis', { kind: 'ellis', x: sx + dir * 30, y: 3, lamp: false, sp: 2.8, set: { hold: false } }); npc(g, 'parkerF', { kind: 'parker', x: sx - 34, y: 3.2, lamp: false, sp: 2.2, set: { tx: sx - 7.5, ty: 2.6 } }); /* (8.9.0) Parker comes in beside the second boat, apart from the ring */ }
       if (S.ph >= 3 && g.fleet) { const F = g.fleet; F.t += dt; F.k += (1 - F.k) * Math.min(1, dt * 0.45); /* they come on slowly from both sides, their bows to him */
-        for (let i = 0; i < 12; i++) { const n = npc(g, 'k' + i); if (n) { const r = Math.max(5.5, 30 - S.t * 3.2); n.tx = sx + 1.5 + Math.cos(n.slot) * r * 1.3; n.ty = Math.max(1.3, 4.2 + Math.sin(n.slot) * r * 0.42); } }
+        for (let i = 0; i < 12; i++) { const n = npc(g, 'k' + i); if (!n) continue; const J = FLEET_CREW[i], bt = F.subs[J[3]], tt = g.time, bob = [Math.sin(tt * 0.5 + i * 2.1) * 0.45, Math.cos(tt * 0.43 + i * 1.3) * 0.28];
+          if (F.t < J[2]) { n.tx = sx + bt[0] * F.k + (i % 3 - 1) * 1.2; n.ty = Math.max(1.4, bt[1] + 1.1 + (i % 2) * 0.7); continue; } /* still at his boat's hatch */
+          if (J[4] === 'skid') { n.tx = sx + F.subs[0][0] * F.k + (i === 2 ? -2.9 : 0.6); n.ty = 3.05 + bob[1] * 0.3; n.face = -1; continue; }
+          if (J[4] === 'net') { const up = S.ph === 6 ? Math.min(1, S.t / 1.2) : 0, side = i === 7 ? -1 : 1; n.tx = e.x + side * (2.6 - up * 1.3) + bob[0] * 0.3; n.ty = e.y + 2.5 - up * 1.9 + bob[1] * 0.4; n.sp = 2.6 + up * 2; continue; }
+          const r = Math.max(J[4] === 'back' ? 12.5 : 5.2, 30 - (F.t - J[2]) * 3.2) * J[1]; n.tx = sx + 1.5 + Math.cos(n.slot) * r * 1.3 + bob[0]; n.ty = Math.max(1.3, 4.2 + Math.sin(n.slot) * r * 0.42 + bob[1]); }
         { const n = npc(g, 'ellis'); if (n) { n.tx = e.x - 2.2; n.ty = e.y + 0.5; } }
         { const hx = sx + 2.2, hy = S.ph >= 4 ? 2.3 : sy, dB = Math.hypot(e.x - hx, e.y - hy), lim = S.ph >= 4 ? 1.2 : 7; if (dB > lim) { e.vx -= (e.x - hx) / dB * (dB - lim) * dt * 5; e.vy -= (e.y - hy) / dB * (dB - lim) * dt * 5; } } /* nowhere to go; then he comes up under Kade's bow, as anybody would */
-        if (S.ph === 3 && S.t > 4.2) { S.ph = 4; g.camPan = { x: sx + 5.6, y: 0.9 }; F.kadeUp = 0.01; } /* the view comes back to between them; his hatch opens */
+        if (S.ph === 3 && S.t > 4.2) { S.ph = 4; g.camPan = { x: sx + 4.4, y: 1.7, wide: 1.3 }; /* (10.0.10) a little wider and lower than before: his crew in the water under him are in the picture */ F.kadeUp = 0.01; } /* the view comes back to between them; his hatch opens */
         if (F.kadeUp) F.kadeUp = Math.min(1, F.kadeUp + dt / 2.4);
         if (S.ph === 4 && S.t > 8.2) { S.ph = 5; A.talk(st.sold ? SCENES.surfacePaid : SCENES.surface, () => { S.ph = 6; S.t = 0; }); }
-        if (S.ph === 6) { for (let i = 0; i < 12; i++) { const n = npc(g, 'k' + i); if (n) { n.tx = e.x + Math.cos(n.slot) * 1.6; n.ty = e.y + Math.sin(n.slot) * 1.1; n.sp = 3.4; } } /* the ring closes */
+        if (S.ph === 6) { for (let i = 0; i < 12; i++) { const n = npc(g, 'k' + i); if (n && FLEET_CREW[i][4] === 'ring') { n.tx = e.x + Math.cos(n.slot) * 1.6; n.ty = e.y + Math.sin(n.slot) * 1.1; n.sp = 3.4; } } /* they close on him, and the net comes up under him */
           if (S.t > 1.3 && !S.fading) { S.fading = true; A.fade(() => { st.stone = false; st.robbed = true; g.camPan = null; g.fleet = null; for (let i = 0; i < 12; i++) npcGone(g, 'k' + i); npcGone(g, 'ellis'); npcGone(g, 'parkerF'); g.buoyS = null;
             st.cageT = 0.01; st.cageAlone = true; st.inCage = 0.01; st.cageSaid = false; e.inSub = false; e.x = PL.cage.x; e.y = PL.cage.y; e.vx = e.vy = 0; if (g.health) g.health.hp = Math.max(g.health.hp, g.health.max * 0.6); e.o2 = Math.max(e.o2, e.o2Max * 0.7); A.save(); }); } } } } }
   // the cage with Margaret in it (he told her who sent him): she gives the word, her cage is let go, and he is put in another
@@ -440,6 +445,8 @@ function person(R, g, ctx, S, Sy, ppm, t, n, amb) {
 }
 const PRISON = { wx: -0.5, len: 1.25 }; /* (8.9.5) the weight's place on the cage's floor (metres from its middle) and the chain's length */
 // (8.9.4, owner: "we make animals think the sub is a wall") every story boat in the water as a hull animals steer round
+// (10.0.10, owner) Kade's twelve at the old buoy: [where round him (an angle), how far out beside the others, seconds after the boats show before he leaves his, which boat he comes off, what he does]
+const FLEET_CREW = [[0.35, 1.0, 0.4, 0, 'ring'], [2.6, 1.18, 1.1, 1, 'ring'], [0, 1, 1.6, 0, 'skid'], [3.5, 0.92, 0.2, 3, 'ring'], [5.9, 1.25, 2.3, 2, 'ring'], [0, 1, 2.8, 0, 'skid'], [1.2, 0.86, 1.9, 4, 'ring'], [0, 1, 0.9, 5, 'net'], [0, 1, 1.3, 4, 'net'], [2.05, 1.1, 3.1, 5, 'ring'], [0.9, 1.0, 2.0, 2, 'back'], [2.9, 1.0, 3.4, 3, 'back']];
 // (fauna.js hullPush): [centre, half length, half height]; `far` is how far off the larger noise of a fleet clears the water.
 export function storyHulls(g) { const H = [], P = g.profile, st = P && P.story; if (!st || !g.world) return H; const PL = placesOf(g.world);
   if (g.fleet) g.fleet.subs.forEach(([dx, dy, sc], i) => { const kd = ['sub7', 'cyl', 'bubble', 'wing', 'research', 'explorer', 'cyl'][i], D = kd === 'sub7' ? SUB7 : FLEET[kd]; if (D) H.push({ x: (g.fleet.y0 ? g.fleet.x : PL.oldbuoy.x) + dx * g.fleet.k, y: (g.fleet.y0 || 0) + dy, rx: D.w * sc * 0.5, ry: D.h * sc * 0.45, far: 55 }); });
@@ -585,6 +592,14 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
       else if (who === 'crab') { const q = PL['@crab'], fy = q.shelf ? q.shelf.y - 0.15 : W.floorAt(q.x); LN.push({ x: q.x - 0.62, y: fy - 0.44, job, on: 1 }); }
       else if (who === 'kade' && W.station) LN.push({ x: W.station.x + 10.2, y: W.station.y - 31.9 - 0.5, job, on: 1, hang: 0.7, sw: Math.sin(t * 0.7) * 0.06 }); } }
   drawBlockade(g, ctx, X, Y, m, t); /* (10.0.6) the line Kade's work party hauls on, behind them */
+  if (g.fleet && !g.fleet.blk && g.npcs) { const A = g.npcs.get('k7'), B = g.npcs.get('k8'); /* (10.0.10) the net the two below him carry between them: knotted hemp mesh hanging in a belly, drawn up under him at the end */
+    if (A && B && g.fleet.t > 1.4 && Math.abs(A.x - B.x) < 9) { const ax = A.x + 0.35, ay = A.y - 0.1, bx = B.x - 0.35, by = B.y - 0.1, sag = 0.5 + Math.abs(bx - ax) * 0.16, NL = 5, NS = 14; ctx.save(); ctx.lineCap = 'round'; ctx.globalAlpha = Math.min(1, (g.fleet.t - 1.4) * 0.8) * 0.9;
+      const pt = (u, v) => { const sw = Math.sin(t * 0.9 + u * 4 + v * 2) * 0.05; return [ax + (bx - ax) * u + sw, ay + (by - ay) * u + Math.sin(Math.PI * u) * (sag * (0.25 + v * 0.75)) + v * 0.12 * Math.sin(u * 9 + v)]; };
+      for (const [col, lw, off] of [['#3a352b', 0.05, 0], ['#8a8068', 0.022, -0.012]]) { ctx.strokeStyle = col; ctx.lineWidth = lw * m; ctx.beginPath();
+        for (let l = 0; l <= NL; l++) for (let k2 = 0; k2 < NS; k2++) { const p0 = pt(k2 / NS, l / NL), p1 = pt((k2 + 1) / NS, l / NL); ctx.moveTo(X(p0[0] + off), Y(p0[1])); ctx.lineTo(X(p1[0] + off), Y(p1[1])); }
+        for (let k2 = 1; k2 < NS; k2++) for (let l = 0; l < NL; l++) { const u0 = (k2 + (l % 2 ? 0.5 : 0)) / NS, p0 = pt(Math.min(1, u0), l / NL), p1 = pt(Math.min(1, u0 + 0.5 / NS), (l + 1) / NL); ctx.moveTo(X(p0[0] + off), Y(p0[1])); ctx.lineTo(X(p1[0] + off), Y(p1[1])); }
+        ctx.stroke(); }
+      ctx.restore(); } }
   // the divers
   R.yardFolk = null; /* (10.0.2) whoever is on the yard's barge waits until the barge has been drawn (render.js): its deck is seen from above now, and she stands on it, not behind it */
   if (g.npcs) for (const n of g.npcs.values()) if (n.inside && inView(n.x, n.y, 12)) { ctx.save(); ctx.globalAlpha = 0.9; person(R, g, ctx, S, Sy, ppm, t, n, amb); ctx.restore(); } /* (10.0.6, owner) whoever is in a dome first: the Academy's near layer goes over them, so they are behind its glass and bars and in front of their room (it was 0.78 of them with nothing over them) */
