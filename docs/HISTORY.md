@@ -2828,3 +2828,17 @@ ticked; shortfalls and decisions for him listed there). What changed, and the ru
   figure's overlapping digits, scrolls priced in cash at Dave's.
 - Left undone and listed for the owner in docs/PLAN_V10.md: placed life round structures, words carried by things in
   the world, the rest of the rock, one size for every small card, and the halo's cause.
+
+## 10.0.1 (30 December 2026): the hulls and the light
+- Owner, on first sight of 10.0.0: the Margaret "looks a bit dark compared to the ocean", the rays "should be a bit
+  wider", and "no rays of light should be below under the boat". The sea in the boat's sheet was the old turquoise
+  (the sheet was made before the water changed); on the new water she sits right. What was wrong beside her was a
+  hard-edged box: the underwater veil for the hull (9.12.10) was laid 'source-atop' on the main canvas, which is
+  opaque everywhere, so it tinted all the water in an 18 m by 4.5 m rectangle. It is now made on the hull's own
+  picture in a scratch canvas (render.js hullVeil), for the yard's barge too. Shafts are half again as wide, none
+  start under a hull (the kelp canopy's included), and each hull has a soft shade under it.
+- Owner, on a shot at 4 m over the reef: "a second turquoise patch below the dark patch", the dark "comes a bit
+  abruptly". Two causes: the dark-below gradient came on with the floor only 4 m under the view and was drawn before
+  the far seabed's haze, which then showed lighter beneath it; and the murk tile's clouds were long thin strokes in
+  five layers at up to 0.58, each a dark band across the screen. Both changed (CLAUDE.md, "The water darkens without a
+  band").

@@ -351,6 +351,16 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   from prepared sprites that start under the waterline and die downward (never ruled wedges, no bright head), a murk
   picture made once and slid past, and over deep water the foot of the screen going blue-black; over shallow floor it
   stays bright. A tile laid in pieces meets on whole pixels and fades at its edges (a cut cloud was a ruled line).
+- **A hull is a roof** (10.0.1, owner: "no rays of light should be below under the boat"; render.js drawRays,
+  drawMurk, hullVeil): no shaft starts under the Margaret or the yard's barge, the water under each is in a soft shade
+  (a picture made once, leaning as the shafts lean, gone by 16 m), and the shafts are half again as wide. A hull below
+  the waterline is veiled by drawing its own picture again in a scratch canvas and tinting it there: laid on the main
+  canvas, the veil had tinted an 18 m box of open water round each hull (the hard rectangle beside the boat).
+- **The water darkens without a band** (10.0.1, owner: "a second turquoise patch below the dark patch... the dark
+  patch comes abruptly... everything needs to look natural and organic"; render.js drawMurk, murkTile): the dark below
+  comes on only where the floor is 30-85 m under the view (it came on at 4 m, so the far seabed's pale haze showed
+  under it as a lighter band) and falls on one eased curve of eleven stops from the top of the water; the murk's
+  clouds are broad, deep and faint at any depth (they were long thin strokes in five layers, each a dark band).
 - **The beam catches living specks** (10.0.0; render.js motes): rare, each on its own clock, hanging then darting with
   a flash; a third glow blue. Pinpricks and a hair of a streak, never a blob. **Far flashes read and cannot be
   reached** (farLights): they hold against the lit lamp's eye setting, come on fast and die slowly, one in ten a small

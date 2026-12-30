@@ -947,12 +947,8 @@ export class Renderer {
     const night = g.day && g.day.light < 0.3;
     // (7.6.23, owner) the shipyard barge off the Margaret's bow, a picture painted once (barge_draw.js), riding the swell
     { const bx = yardX(); if (bx > x0 - 12 && bx < x1 + 12) { const B = BARGE, pic = bargePicture(!!night, this.steadyPpm(ppm)), sc = ppm / Math.max(12, Math.round(this.steadyPpm(ppm) * 4) / 4), bob = Math.sin(t * 0.9) * 0.05, roll = Math.sin(t * 0.7 + 1) * 0.008;
-        { /* (7.34.1, owner) always at its exact place: snapped to whole pixels whenever the camera stood still, it jumped half a pixel as the camera started and stopped, and its slow bob moved in one-pixel steps */ ctx.save(); ctx.translate(S(bx), Sy(bob)); ctx.rotate(roll); ctx.drawImage(pic, -7 * ppm, -B.WL * ppm, pic.width * sc, pic.height * sc); /* (7.6.64) scaled from the held picture while the camera zooms */ ctx.restore(); }
-        { /* (9.13.5) the barge's hull below the waterline seen through the water, as the Margaret's (9.12.10) */ const xa = bx - 6.8, xb = bx + 6.8, deep = 2.4;
-          ctx.save(); ctx.beginPath(); ctx.moveTo(S(xa), Sy(surfY(xa))); for (let wx = xa; wx <= xb + 0.01; wx += 0.5) ctx.lineTo(S(wx), Sy(surfY(wx)) + 1);
-          ctx.lineTo(S(xb), Sy(deep)); ctx.lineTo(S(xa), Sy(deep)); ctx.closePath(); ctx.clip();
-          const wg = ctx.createLinearGradient(0, Sy(0), 0, Sy(deep)); wg.addColorStop(0, 'rgba(40,128,150,0.18)'); wg.addColorStop(0.5, 'rgba(36,120,146,0.3)'); wg.addColorStop(1, 'rgba(26,100,132,0.45)');
-          ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = wg; ctx.fillRect(S(xa), Sy(-1), S(xb) - S(xa), Sy(deep) - Sy(-1)); ctx.restore(); }
+        { /* (7.34.1, owner) always at its exact place: snapped to whole pixels whenever the camera stood still, it jumped half a pixel as the camera started and stopped, and its slow bob moved in one-pixel steps */ ctx.save(); ctx.translate(S(bx), Sy(bob)); ctx.rotate(roll); this.yardM = ctx.getTransform(); ctx.drawImage(pic, -7 * ppm, -B.WL * ppm, pic.width * sc, pic.height * sc); /* (7.6.64) scaled from the held picture while the camera zooms */ ctx.restore(); }
+        /* (9.13.5; 10.0.1) the barge's hull below the waterline seen through the water, as the Margaret's */ this.hullVeil(ctx, S, Sy, surfY, bx - 6.8, bx + 6.8, 2.4, this.yardM, (x) => x.drawImage(pic, -7 * ppm, -B.WL * ppm, pic.width * sc, pic.height * sc));
         this.yardHit = null; /* (9.9.0, owner: "we shouldn't have the sub displayed in the water") no sub on the winch line: the barge itself opens the sub page */ } }
     // (8.11.0, owner: "literally just move that buoy to where the limit is") one buoy only: the Margaret's own B-01, which
     // stands at the marker line of whatever west the story has not opened yet, and back at the mooring once it all is.
@@ -1239,7 +1235,7 @@ export class Renderer {
         this.boatK = { flip: bsx < 0, door, dim: dimB, docked: g.sub.docked, pic: boatPicReady(), t };
       }
       const kB = ppm / REF; crane = this.boatCrane ? { craneTip: [this.boatCrane.craneTip[0] * kB, this.boatCrane.craneTip[1] * kB] } : null;
-      ctx.save(); ctx.scale(bsx, 1); ctx.rotate(boatRock(t)); ctx.drawImage(bc, -Rw * 0.45 * kB, -Rh * 0.82 * kB, Rw * kB, Rh * kB); /* (7.34.1, owner) never snapped to whole pixels (it jumped as the camera stopped) */ // (7.6.65) never snapped to whole pixels while the zoom moves (it wobbled a pixel against the sea)
+      ctx.save(); ctx.scale(bsx, 1); ctx.rotate(boatRock(t)); this.boatM = { M: ctx.getTransform(), a: [-Rw * 0.45 * kB, -Rh * 0.82 * kB, Rw * kB, Rh * kB] }; ctx.drawImage(bc, -Rw * 0.45 * kB, -Rh * 0.82 * kB, Rw * kB, Rh * kB); /* (7.34.1, owner) never snapped to whole pixels (it jumped as the camera stopped) */ // (7.6.65) never snapped to whole pixels while the zoom moves (it wobbled a pixel against the sea)
       // (7.6.62, owner) a door the tutorial wants: its own frame glows, a warm lamp light breathing round its edge, drawn in the
       // boat's frame so it stays on the door as she rocks (never a hand following him about)
       const sellD = !!(g.tut && g.tut.sellDoor);
@@ -1261,14 +1257,7 @@ export class Renderer {
       ctx.restore();
       // (9.12.10, owner: "take a step back") the hull below the waterline seen through the water: a veil of the shallow
       // water's own colour over it, thickening with depth (it was as bright as the hull in the air, pasted on the sea)
-      { const xa = BOAT.x - 9, xb = BOAT.x + 9, deep = 4.5;
-        ctx.save(); ctx.beginPath(); ctx.moveTo(S(xa), Sy(surfY(xa)));
-        for (let wx = xa; wx <= xb + 0.01; wx += 0.5) ctx.lineTo(S(wx), Sy(surfY(wx)) + 1);
-        ctx.lineTo(S(xb), Sy(deep)); ctx.lineTo(S(xa), Sy(deep)); ctx.closePath(); ctx.clip();
-        const wg = ctx.createLinearGradient(0, Sy(0), 0, Sy(deep));
-        wg.addColorStop(0, 'rgba(40,128,150,0.16)'); wg.addColorStop(0.35, 'rgba(36,120,146,0.28)'); wg.addColorStop(1, 'rgba(26,100,132,0.5)');
-        ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = wg; ctx.fillRect(S(xa), Sy(-1), S(xb) - S(xa), Sy(deep) - Sy(-1));
-        ctx.restore(); }
+      if (this.boatM) { const bm = this.boatM; this.hullVeil(ctx, S, Sy, surfY, BOAT.x - 9, BOAT.x + 9, 4.5, bm.M, (x) => x.drawImage(bc, bm.a[0], bm.a[1], bm.a[2], bm.a[3])); }
     } else { this.boatLight = null; this.boatFrame = null; }
     const sub = g.sub;
     let subLamps = null;
@@ -4831,6 +4820,22 @@ export class Renderer {
     return c;
   }
 
+  // (10.0.1, owner: the Margaret "looks a bit dark compared to the ocean") a hull below the waterline is seen through the
+  // water: the hull's own picture is drawn again into a scratch canvas, the shallow water's colour laid over it there
+  // ('source-atop': only on the hull), and that is put back below the surface line. The veil used to be laid on the main
+  // canvas, where everything is opaque: it tinted an 18 m box of open water round each hull, a hard-edged rectangle
+  hullVeil(ctx, S, Sy, surfY, xa, xb, deep, M, draw) {
+    const T = ctx.getTransform(), px = (x) => T.a * x + T.e, py = (y) => T.d * y + T.f, x0 = Math.floor(px(S(xa))), x1 = Math.ceil(px(S(xb))), y0 = Math.floor(py(Sy(-1.2))), y1 = Math.ceil(py(Sy(deep)));
+    const w = x1 - x0, h = y1 - y0; if (w < 4 || h < 4 || w > 4096 || h > 4096) return;
+    const c = this.veilC || (this.veilC = document.createElement('canvas')); if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); }
+    const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, c.width, c.height);
+    x.setTransform(M.a, M.b, M.c, M.d, M.e - x0, M.f - y0); draw(x); x.setTransform(1, 0, 0, 1, 0, 0);
+    const g0 = py(Sy(0)) - y0, wg = x.createLinearGradient(0, g0, 0, py(Sy(deep)) - y0); wg.addColorStop(0, 'rgba(58,112,124,0.2)'); wg.addColorStop(0.35, 'rgba(48,100,116,0.36)'); wg.addColorStop(1, 'rgba(34,84,104,0.62)');
+    x.globalCompositeOperation = 'source-atop'; x.fillStyle = wg; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.beginPath(); ctx.moveTo(S(xa), Sy(surfY(xa))); for (let wx = xa; wx <= xb + 0.01; wx += 0.5) ctx.lineTo(S(wx), Sy(surfY(wx)) + 1);
+    ctx.lineTo(S(xb), Sy(deep)); ctx.lineTo(S(xa), Sy(deep)); ctx.closePath(); ctx.clip();
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0, w, h, x0, y0, w, h); ctx.restore();
+  }
   drawRays(ctx, S, Sy, ppm, cam, t, rayStrength, g) {
     // (9.24.0, the pass's step 6) light through the kelp canopy: where the stalks reach the surface their fronds cover the
     // water round each one; in the gaps between them the sun comes down in narrow shafts, brighter and longer than the
@@ -4840,6 +4845,7 @@ export class Renderer {
       for (const k of g.world.kelp) { if (k.harvested || k.x < cam.x - cam.w / 2 - 6 || k.x > cam.x + cam.w / 2 + 6 || k.base - k.h > 12) continue; cover.push(k.x + Math.sin(t * 0.55 + k.phase + k.h * 0.12) * k.h * 0.07 + k.lean * k.h); }
       if (cover.length > 1) { cover.sort((a, b) => a - b);
         for (let i = 0; i < cover.length - 1; i++) { const gap = cover[i + 1] - cover[i] - 2.2; if (gap < 0.35) continue;
+          { const md = (cover[i] + cover[i + 1]) / 2; if (Math.abs(md - BOAT.x) < 8.2 || Math.abs(md - yardX()) < 7.6) continue; } /* (10.0.1, owner) none under a hull */
           const mid = (cover[i] + cover[i + 1]) / 2, hsh = Math.abs(Math.sin(Math.round(cover[i] * 3) * 12.9898)) % 1, len = ppm * (22 + 14 * hsh), w = ppm * Math.min(1.6, gap * 0.45), a = rayStrength * (0.15 + 0.07 * Math.sin(t * 0.7 + i * 1.9)) * (0.6 + 0.4 * hsh);
           const sx = S(mid), gg = ctx.createLinearGradient(0, top, 0, top + len); gg.addColorStop(0, `rgba(232,240,214,${a.toFixed(3)})`); gg.addColorStop(0.4, `rgba(226,238,216,${(a * 0.45).toFixed(3)})`); gg.addColorStop(1, 'rgba(226,238,216,0)');
           ctx.fillStyle = gg; ctx.beginPath(); ctx.moveTo(sx - w * 0.5, top); ctx.lineTo(sx + w * 0.5, top); ctx.lineTo(sx + w * 1.1 + len * 0.16, top + len); ctx.lineTo(sx - w * 0.2 + len * 0.16, top + len); ctx.closePath(); ctx.fill(); } } }
@@ -4855,10 +4861,11 @@ export class Renderer {
     const CELL = 5, c0 = Math.floor((cam.x - cam.w / 2 - 22) / CELL), c1 = Math.ceil((cam.x + cam.w / 2 + 6) / CELL);
     for (let c = c0; c <= c1; c++) { const grp = 0.5 + 0.5 * Math.sin(c * 0.37 + 1.3) * Math.sin(c * 0.11 + 4.1), n = hsh(c, 1) < 0.12 + 0.62 * grp ? (hsh(c, 2) < 0.35 * grp ? 2 : 1) : 0; // (the groups: a slow uneven wave along the surface says where shafts are likely)
       for (let m = 0; m < n; m++) { const q = c * 3 + m, h1 = hsh(q, 3), h2 = hsh(q, 4), h3 = hsh(q, 5), h4 = hsh(q, 6);
-        const len = (13 + 50 * h1 * h1) * ppm, wid = (1.6 + 6.5 * h2 * h2) * (0.6 + 0.4 * len / (60 * ppm)) * ppm; // a long shaft is a broad one
+        const len = (13 + 50 * h1 * h1) * ppm, wid = (2.6 + 9.5 * h2 * h2) * (0.6 + 0.4 * len / (60 * ppm)) * ppm; /* a long shaft is a broad one; (10.0.1, owner: "the rays of light should be a bit wider") half again as wide */
         const live = 0.5 + 0.5 * Math.sin(t * (0.21 + 0.3 * h3) + h4 * 40) * Math.sin(t * (0.083 + 0.11 * h4) + h3 * 17), a = kS * (0.42 + 0.66 * h3 * h3) * (0.35 + 0.65 * live) * (0.5 + 0.5 * grp);
         if (a < 0.012) continue;
         const wx = (c + 0.1 + 0.8 * hsh(q, 7)) * CELL + Math.sin(t * 0.11 + q * 2.1) * 0.9;
+        if (Math.abs(wx - BOAT.x) < 8.2 + wid / ppm * 0.2 || Math.abs(wx - yardX()) < 7.6 + wid / ppm * 0.2) continue; /* (10.0.1, owner: "no rays of light should be below under the boat... light doesn't really reach under the boat") a hull is a roof: no shaft starts under the Margaret or the yard's barge */
         ctx.save(); ctx.translate(S(wx), g && g.surfY ? Sy(g.surfY(wx)) : top); ctx.rotate(-(0.16 + 0.05 * (h4 - 0.5))); ctx.globalAlpha = Math.min(1, a);
         ctx.drawImage(SPR[q & 3 ? (q & 1) : 2], -wid / 2, 0.12 * ppm, wid, len); /* (it begins just under the waterline: nothing of it stands in the air) */ ctx.restore(); } }
     ctx.globalAlpha = 1;
@@ -4895,9 +4902,19 @@ export class Renderer {
       if (sh > 0.5 && dh > 1) { ctx.globalAlpha = k; const sw = vw / PX * T.width; let sx = ((wx0 / PX * T.width) % T.width + T.width) % T.width, dx = 0;
         while (dx < W - 0.5) { const part = Math.min(sw - dx / W * sw, T.width - sx), x1 = Math.min(W, Math.round(dx + part / sw * W)); if (x1 <= dx) break; ctx.drawImage(T, sx, sy, (x1 - dx) / W * sw, sh, dx, dy, x1 - dx, dh); dx = x1; sx = 0; } /* (the pieces meet on a whole pixel: overlapped by half a pixel, the join showed as a thin dark line down the water) */
         ctx.globalAlpha = 1; } }
-    { const fl = g.world.floorAt(clamp(cam.x, 0, WORLD_W - 1)), want = g.mode === 'play' && !g.aboard ? clamp((fl - (cam.y + cam.h / 2) - 4) / 30, 0, 1) : 0, dt = clamp(t - (this.belowT ?? t), 0, 0.1); this.belowT = t;
+    // (10.0.1, owner) and under a hull the water is in its shade: a soft dark wedge hanging from the waterline, leaning the
+    // way the shafts lean, widest and darkest just under the keel and gone by 16 m; by day only
+    { const dayK = (g.dayEff ?? 1) * (1 - 0.6 * (g.storm || 0)) * (1 - smoothstep(10, 30, depth));
+      if (dayK > 0.03) for (const [hx, hw] of [[BOAT.x, 7.2], [yardX(), 6.6]]) { if (Math.abs(hx - cam.x) > cam.w / 2 + 14) continue;
+        const sx = W / 2 + (hx - cam.x) * ppm, y0 = Math.max(topY, H / 2 + (0.3 - cam.y) * ppm), L = 16 * ppm, lean = Math.tan(0.16) * L, w0 = hw * ppm, gr = ctx.createLinearGradient(0, y0, 0, y0 + L);
+        gr.addColorStop(0, `rgba(4,14,24,${(0.42 * dayK).toFixed(3)})`); gr.addColorStop(0.35, `rgba(4,14,24,${(0.2 * dayK).toFixed(3)})`); gr.addColorStop(1, 'rgba(4,14,24,0)');
+        void gr; void w0; if (!this.shadeS) { const c = document.createElement('canvas'); c.width = 96; c.height = 128; const x = c.getContext('2d'), im = x.createImageData(96, 128), d = im.data; /* (the shade is a picture made once: a bell across with no edge anywhere, strongest under the keel and dying downward) */
+          for (let jy = 0; jy < 128; jy++) { const f = jy / 127, v = Math.pow(1 - f, 1.6) * Math.min(1, f / 0.04); for (let ix = 0; ix < 96; ix++) { const u = (ix + 0.5 - 48) / 48, b = Math.pow(Math.max(0, 1 - u * u), 1.5 + 2 * f), o = (jy * 96 + ix) * 4; d[o] = 4; d[o + 1] = 14; d[o + 2] = 24; d[o + 3] = Math.round(255 * v * b); } }
+          x.putImageData(im, 0, 0); this.shadeS = c; }
+        ctx.save(); ctx.globalAlpha = 0.5 * dayK; ctx.transform(1, 0, lean / L, 1, sx, y0); ctx.drawImage(this.shadeS, -hw * 1.35 * ppm, 0, hw * 2.7 * ppm, L); ctx.restore(); } }
+    { const fl = g.world.floorAt(clamp(cam.x, 0, WORLD_W - 1)), want = g.mode === 'play' && !g.aboard ? smoothstep(30, 85, fl - (cam.y + cam.h / 2)) /* (10.0.1, owner: "a second turquoise patch below the dark patch... the dark patch also seems to come a bit abruptly") only over water whose floor is far out of sight: it came on with the floor 4 m below the view, so the far seabed's pale haze showed under the dark as a lighter band */ : 0, dt = clamp(t - (this.belowT ?? t), 0, 0.1); this.belowT = t;
       const b = this.belowK = (this.belowK || 0) + (want - (this.belowK || 0)) * Math.min(1, dt * 1.2), a = 0.62 * b * (1 - smoothstep(45, 150, depth));
-      if (a > 0.01) { const y0 = Math.max(topY, H * 0.28), gr = ctx.createLinearGradient(0, y0, 0, H); gr.addColorStop(0, 'rgba(3,10,24,0)'); gr.addColorStop(0.45, `rgba(3,10,24,${(a * 0.22).toFixed(3)})`); gr.addColorStop(0.8, `rgba(3,10,24,${(a * 0.7).toFixed(3)})`); gr.addColorStop(1, `rgba(3,10,24,${a.toFixed(3)})`);
+      if (a > 0.01) { const y0 = Math.max(topY, H * 0.08), gr = ctx.createLinearGradient(0, y0, 0, H * 1.1); for (let i = 0; i <= 10; i++) { const f = i / 10; gr.addColorStop(f, `rgba(3,10,24,${(a * f * f * (3 - 2 * f) * (0.35 + 0.65 * f)).toFixed(3)})`); } /* (10.0.1) eleven stops on one eased curve: four stops made a band where the slope changed */
         ctx.fillStyle = gr; ctx.fillRect(0, y0, W, H - y0); } }
   }
   murkTile() {
@@ -4907,8 +4924,8 @@ export class Renderer {
     const cloud = (cx, cy, len, thick, col, a) => { const n = 3 + Math.floor(r() * 3), tilt = (r() - 0.5) * 0.25;
       for (let i = 0; i < n; i++) { const u = (i / (n - 1) - 0.5) * len * (0.8 + r() * 0.4), lx = cx + u, ly = cy + u * tilt + (r() - 0.5) * thick * 0.7, rx = len * (0.22 + r() * 0.2), ry = thick * (0.5 + r() * 0.7), al = a * (0.5 + r() * 0.5);
         for (const off of [-512, 0, 512]) { x.save(); x.translate(lx + off, ly); x.scale(rx, ry); const gg = x.createRadialGradient(0, 0, 0, 0, 0, 1); gg.addColorStop(0, `rgba(${col},${al.toFixed(3)})`); gg.addColorStop(0.55, `rgba(${col},${(al * 0.5).toFixed(3)})`); gg.addColorStop(1, `rgba(${col},0)`); x.fillStyle = gg; x.fillRect(-1, -1, 2, 2); x.restore(); } } };
-    for (let i = 0; i < 26; i++) { const lay = [26, 58, 96, 140, 190][Math.floor(r() * 5)], cy = lay + (r() - 0.5) * 34; cloud(r() * 512, cy, 60 + r() * 150, 7 + r() * 16, '16,38,44', 0.28 + r() * 0.3); } // the dim clouds, in loose layers (no nearer the surface than about 5 m)
-    for (let i = 0; i < 9; i++) cloud(r() * 512, 30 + r() * 150, 50 + r() * 120, 6 + r() * 10, '150,170,150', 0.06 + r() * 0.08); // paler veils of silt and plankton
+    for (let i = 0; i < 22; i++) { const cy = 24 + r() * 208; cloud(r() * 512, cy, 40 + r() * 80, 16 + r() * 30, '16,38,44', 0.1 + r() * 0.14); } /* (10.0.1, owner: the dark patch "comes abruptly... needs to look natural and organic") the dim clouds were long thin strokes laid in five layers at up to 0.58: each read as a dark band across the screen with bright water under it. Now they are broad, deep, faint and at any depth, so the murk is a slow unevenness and never a band */ // the dim clouds, in loose layers (no nearer the surface than about 5 m)
+    for (let i = 0; i < 9; i++) cloud(r() * 512, 30 + r() * 150, 40 + r() * 80, 12 + r() * 20, '150,170,150', 0.03 + r() * 0.04); // paler veils of silt and plankton
     { x.globalCompositeOperation = 'destination-in'; const fg = x.createLinearGradient(0, 0, 0, 256); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(0.14, 'rgba(0,0,0,1)'); fg.addColorStop(0.86, 'rgba(0,0,0,1)'); fg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = fg; x.fillRect(0, 0, 512, 256); } // (its top and foot fade out: a cloud cut off by the picture's edge was a ruled line across the water a metre under the surface)
     return (this.murkT = c);
   }
