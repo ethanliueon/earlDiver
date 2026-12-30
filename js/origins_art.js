@@ -98,49 +98,8 @@ export function ossieBargeArt() {
   });
 }
 
-// ---- the Station's landing: a diving bell in its tube frame with the stage hung under it (the owner's photograph).
-// Worn white frame paint gone to rust at the joints, the bell's pale green hull inside with its ports, gas bottles strapped
-// upright between the tubes, a coiled hose on the side, a lamp low on one corner. 4 m by 6.6 m; the stage's deck is 5.6 m
-// down and 3 m wide, the middle at 2 m.
-export const BELL = { w: 4, h: 6.6, cx: 2, stage: 5.6, lamp: [1.25, 3.72] };
-export function bellArt() {
-  const P = ART_PPM, B = BELL;
-  return once('bell', B.w * P, B.h * P, (x) => { const r = rng(4409), cx = B.cx * P, top = P * 0.75, bot = P * 3.9, hw = P * 1.3;
-    const tube = (x0, y0, x1, y1, w = P * 0.085) => { x.lineCap = 'round'; x.strokeStyle = '#3a3e38'; x.lineWidth = w; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); x.strokeStyle = '#b4b8a8'; x.lineWidth = w * 0.72; x.stroke(); x.strokeStyle = 'rgba(246,248,236,0.5)'; x.lineWidth = w * 0.2; x.beginPath(); x.moveTo(x0 - w * 0.18, y0 - w * 0.18); x.lineTo(x1 - w * 0.18, y1 - w * 0.18); x.stroke();
-      for (let i = 0; i < Math.hypot(x1 - x0, y1 - y0) / 26; i++) { const k = r(); x.fillStyle = `rgba(${118 + r() * 30 | 0},${62 + r() * 14 | 0},${32 + r() * 8 | 0},${0.4 + r() * 0.4})`; blot(x, r, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, 1 + r() * 2.6, 3); } };
-    // the lifting wire, the far side of the frame
-    x.strokeStyle = '#1c2020'; x.lineWidth = P * 0.04; x.beginPath(); x.moveTo(cx, 0); x.lineTo(cx, top - P * 0.2); x.stroke();
-    for (const k of [-0.5, 0.5]) tube(cx + k * hw, top + P * 0.2, cx + k * hw, bot, P * 0.06);
-    // the bell: a pale green cylinder with a domed head, its seams, three ports, the bottom skirt
-    { const bw = P * 0.86, y0 = top + P * 0.7, y1 = bot - P * 0.3; const g = x.createLinearGradient(cx - bw, 0, cx + bw, 0); g.addColorStop(0, '#3a4a44'); g.addColorStop(0.3, '#93a698'); g.addColorStop(0.55, '#74887c'); g.addColorStop(1, '#27332f'); x.fillStyle = g;
-      x.beginPath(); x.moveTo(cx - bw, y1); x.lineTo(cx - bw, y0); x.quadraticCurveTo(cx - bw, y0 - P * 0.5, cx, y0 - P * 0.56); x.quadraticCurveTo(cx + bw, y0 - P * 0.5, cx + bw, y0); x.lineTo(cx + bw, y1); x.closePath(); x.fill(); x.save(); x.clip();
-      for (let i = 0; i < 120; i++) { x.fillStyle = `rgba(${r() < 0.4 ? '116,60,30' : r() < 0.5 ? '200,212,196' : '20,30,28'},${0.03 + r() * 0.08})`; blot(x, r, cx + (r() * 2 - 1) * bw, y0 - P * 0.5 + r() * (y1 - y0 + P * 0.5), 2 + r() * 6, 5); }
-      for (const sy of [y0 + P * 0.05, y0 + P * 1.2]) { x.fillStyle = 'rgba(14,22,20,0.5)'; x.fillRect(cx - bw, sy, bw * 2, 2.2); x.fillStyle = 'rgba(226,236,220,0.2)'; x.fillRect(cx - bw, sy + 2.2, bw * 2, 1.2); for (let i = -6; i <= 6; i++) bolt(x, r, cx + Math.sin(i / 6 * 1.4) * bw, sy - 4, 1.8 * (0.5 + 0.5 * Math.cos(i / 6 * 1.4)), 0.4); }
-      for (const [px, py, s] of [[-0.42, 0.5, 1], [0.3, 0.62, 0.8], [-0.05, 1.7, 0.9]]) { const ax = cx + px * P, ay = y0 + py * P, R = P * 0.15 * s; x.fillStyle = '#1c2624'; ell(x, ax, ay, R * 1.5, R * 1.5); x.fill(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; bolt(x, r, ax + Math.cos(a) * R * 1.25, ay + Math.sin(a) * R * 1.25, 1.5, 0.2); }
-        const g2 = x.createRadialGradient(ax - R * 0.2, ay - R * 0.2, 1, ax, ay, R); g2.addColorStop(0, '#e6f0d2'); g2.addColorStop(0.7, '#9cb88e'); g2.addColorStop(1, '#3a5440'); x.fillStyle = g2; ell(x, ax, ay, R, R); x.fill(); }
-      x.fillStyle = '#18201e'; x.fillRect(cx - bw, y1 - P * 0.14, bw * 2, P * 0.14); growth(x, r, [cx - bw, y0 - P * 0.5, bw * 2, P * 0.5], () => 0.6, 16); x.restore(); }
-    // gas bottles strapped upright at each side, a hose coiled on the frame
-    for (const k of [-1, 1]) for (let i = 0; i < 2; i++) { const bx = cx + k * (P * 0.98 + i * P * 0.16), by = top + P * 0.95, bh = P * 1.7, bw = P * 0.15, g = x.createLinearGradient(bx - bw / 2, 0, bx + bw / 2, 0); g.addColorStop(0, '#2a3230'); g.addColorStop(0.4, i ? '#8e9a8c' : '#7a5a34'); g.addColorStop(1, '#1a2020'); x.fillStyle = g; x.beginPath(); x.roundRect(bx - bw / 2, by, bw, bh, bw / 2); x.fill(); x.fillStyle = '#141a18'; x.fillRect(bx - bw * 0.2, by - P * 0.07, bw * 0.4, P * 0.09); }
-    for (const k of [-1, 1]) for (const sy of [1.25, 2.3]) { x.fillStyle = '#1a201e'; x.fillRect(cx + k * P * 1.06 - P * 0.2, top + sy * P, P * 0.4, P * 0.05); }
-    x.strokeStyle = '#161a16'; x.lineWidth = P * 0.05; for (let i = 0; i < 5; i++) { ell(x, cx + hw * 0.98, top + P * 2.25, P * (0.2 + i * 0.022), P * (0.4 + i * 0.03)); x.stroke(); } x.strokeStyle = 'rgba(120,128,112,0.35)'; x.lineWidth = 1; ell(x, cx + hw * 0.98 - 2, top + P * 2.25, P * 0.26, P * 0.48, 0, 2.6, 4.2); x.stroke();
-    // the near frame: four uprights, three rings, the head's struts up to the lifting eye
-    for (const ry of [top + P * 0.2, top + P * 1.7, bot]) tube(cx - hw, ry, cx + hw, ry);
-    for (const k of [-1, -0.22, 0.34, 1]) tube(cx + k * hw, top + P * 0.2, cx + k * hw, bot);
-    for (const k of [-1, -0.22, 0.34, 1]) tube(cx + k * hw, top + P * 0.2, cx + k * P * 0.2, top - P * 0.22, P * 0.06);
-    x.fillStyle = '#2a2e2a'; x.beginPath(); x.roundRect(cx - P * 0.26, top - P * 0.32, P * 0.52, P * 0.14, 3); x.fill(); x.strokeStyle = '#2a2e2a'; x.lineWidth = P * 0.05; ell(x, cx, top - P * 0.42, P * 0.09, P * 0.11); x.stroke();
-    for (const ry of [top + P * 0.2, top + P * 1.7, bot]) for (const k of [-1, -0.22, 0.34, 1]) bolt(x, r, cx + k * hw, ry, 3, 0.7);
-    // the lamp low on the corner
-    { const lx = B.lamp[0] * P, ly = B.lamp[1] * P; x.fillStyle = '#1a201e'; x.beginPath(); x.roundRect(lx - P * 0.1, ly - P * 0.08, P * 0.2, P * 0.16, 3); x.fill(); const g = x.createRadialGradient(lx, ly, 1, lx, ly, P * 0.07); g.addColorStop(0, '#f4fff0'); g.addColorStop(1, '#8ed4b8'); x.fillStyle = g; ell(x, lx, ly, P * 0.06, P * 0.06); x.fill(); }
-    // the stage hung under it on four wires: a tray of grating with a kick rail, a clump weight under its middle
-    const sy = B.stage * P, sw = P * 1.5; x.strokeStyle = '#20241f'; x.lineWidth = P * 0.028; for (const k of [-1, -0.3, 0.4, 1]) { x.beginPath(); x.moveTo(cx + k * hw, bot); x.lineTo(cx + k * sw * 0.94, sy - P * 0.24); x.stroke(); }
-    x.fillStyle = '#141a18'; x.beginPath(); x.moveTo(cx - sw, sy); x.lineTo(cx + sw, sy); x.lineTo(cx + sw * 0.86, sy + P * 0.26); x.lineTo(cx - sw * 0.86, sy + P * 0.26); x.closePath(); x.fill();
-    { const g = x.createLinearGradient(0, sy - P * 0.02, 0, sy + P * 0.1); g.addColorStop(0, '#9aa094'); g.addColorStop(1, '#4a5048'); x.fillStyle = g; x.fillRect(cx - sw, sy - P * 0.03, sw * 2, P * 0.1); x.fillStyle = 'rgba(12,16,14,0.55)'; for (let i = 0; i < 44; i++) x.fillRect(cx - sw + i * sw * 2 / 44 + 1, sy - P * 0.02, 2, P * 0.07); }
-    tube(cx - sw, sy - P * 0.24, cx + sw, sy - P * 0.24, P * 0.05); for (const k of [-1, -0.33, 0.33, 1]) tube(cx + k * sw, sy - P * 0.24, cx + k * sw, sy, P * 0.05);
-    x.fillStyle = '#6c6238'; x.beginPath(); x.roundRect(cx - sw - P * 0.06, sy - P * 0.02, P * 0.2, P * 0.3, 4); x.fill(); x.fillStyle = 'rgba(0,0,0,0.3)'; x.fillRect(cx - sw - P * 0.06, sy + P * 0.12, P * 0.2, P * 0.16); // a worn fender on its corner
-    x.strokeStyle = '#20241f'; x.lineWidth = P * 0.03; x.beginPath(); x.moveTo(cx, sy + P * 0.26); x.lineTo(cx, sy + P * 0.6); x.stroke(); beam(x, r, cx - P * 0.3, sy + P * 0.58, P * 0.6, P * 0.34);
-    x.save(); x.beginPath(); x.rect(cx - sw, sy - P * 0.04, sw * 2, P * 0.3); x.clip(); growth(x, r, [cx - sw, sy - P * 0.04, sw * 2, P * 0.3], () => 0.7, 14); x.restore();
-  });
-}
+// (10.0.6, owner) The Station's landing (the bell in its frame, the stage under it) is modelled and baked now: js/landing.js,
+// tools/bake_bell_cage.py. Its painter in code (bellArt) is gone.
 
 // ---- the Academy (8.2.2): four glass domes on a trussed steel deck over the slope, an entry trunk with its hatch
 // between the first two. Each dome a frame of ribs and hoops with node plates where they cross, a pane in every cell
@@ -222,41 +181,13 @@ export function academyArt(ruin = false) {
   });
 }
 
-// ---- (8.2.2) small helpers for the things below: a round steel tube between two points (lit from up-left), and a
-// length of chain as real links, alternately seen flat and edge-on
+// ---- (8.2.2) a small helper for the things below: a round steel tube between two points (lit from up-left).
+// (The chain of painted links went with the cage's painter, 10.0.6.)
 const tubeOf = (x) => (x0, y0, x1, y1, w, dark = '#141a1a', mid = '#5a6660', hi = 'rgba(220,228,212,0.4)') => { x.lineCap = 'round'; x.strokeStyle = dark; x.lineWidth = w; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); x.strokeStyle = mid; x.lineWidth = w * 0.68; x.stroke(); x.strokeStyle = hi; x.lineWidth = Math.max(0.8, w * 0.16); x.beginPath(); x.moveTo(x0 - w * 0.17, y0 - w * 0.17); x.lineTo(x1 - w * 0.17, y1 - w * 0.17); x.stroke(); };
-const links = (x, x0, y0, x1, y1, s) => { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(L / (s * 1.5))), a = Math.atan2(y1 - y0, x1 - x0); x.save(); x.translate(x0, y0); x.rotate(a); for (let i = 0; i < n; i++) { const px = (i + 0.5) * L / n; x.strokeStyle = '#0e1212'; x.lineWidth = s * 0.5; if (i % 2) { x.beginPath(); x.moveTo(px - s * 0.9, 0); x.lineTo(px + s * 0.9, 0); x.stroke(); x.strokeStyle = '#6c706a'; x.lineWidth = s * 0.26; x.stroke(); } else { ell(x, px, 0, s, s * 0.56); x.stroke(); x.strokeStyle = '#7c8078'; x.lineWidth = s * 0.26; x.stroke(); } } x.restore(); };
 const rustOn = (x, r, bx, by, bw, bh, n) => { for (let i = 0; i < n; i++) { const big = r() < 0.05, px = bx + r() * bw, py = by + r() * bh; if (big) { for (let q = 0; q < 4; q++) { x.fillStyle = `rgba(${84 + r() * 22 | 0},${44 + r() * 12 | 0},${24 + r() * 8 | 0},${0.12 + r() * 0.14})`; blot(x, r, px + (r() - 0.5) * 26, py + (r() - 0.5) * 9, 4 + r() * 8, 7); } x.fillStyle = 'rgba(20,14,10,0.3)'; blot(x, r, px, py, 2 + r() * 3, 4); } else { x.fillStyle = `rgba(${96 + r() * 30 | 0},${48 + r() * 14 | 0},${24 + r() * 8 | 0},${0.22 + r() * 0.3})`; blot(x, r, px, py, 0.7 + r() * 1.7, 3); } } }; // a few flaked areas (several low washes, a dark pit in each), many specks; never even dots
 
-// ---- the cage (the Station's, for the ending where Margaret's word is sold): a shark cage of welded tube, the same
-// make as the Station's bell frame in the owner's photographs. Tube corner posts and rails, thin bars, a plate floor,
-// two float cylinders strapped under the roof, a four-leg chain bridle to one ring, a caged lamp on the roof.
-// Two pictures so whoever is inside is behind bars: back (frame, far bars, floor, floats, bridle) and front (near bars).
-export const CAGE = { w: 4.4, h: 6.2, cx: 2.2, top: 2.2, bw: 3.1, bh: 3.5, ring: 0.35 };
-export function cageArt(front = false) {
-  const C = CAGE, P = ART_PPM;
-  const shut = front === 2; /* (8.9.4, owner) with him in it the door is shut: every near bar and both rails whole, and they are drawn over him */
-  return once('cage' + (shut ? 2 : front ? 1 : 0), C.w * P, C.h * P, (x) => { const r = rng(front ? 71 : 413), T = tubeOf(x), x0 = (C.cx - C.bw / 2) * P, x1 = (C.cx + C.bw / 2) * P, y0 = C.top * P, y1 = (C.top + C.bh) * P, mid = C.cx * P;
-    if (front) { for (let i = 1; i < 9; i++) { if (!shut && (i === 4 || i === 5)) continue; const bx = x0 + i * (x1 - x0) / 9; T(bx, y0 + 3, bx + (r() - 0.5) * 2, y1 - 3, P * 0.045, '#0c1010', '#4e5852', 'rgba(214,222,206,0.34)'); } // the near bars, the door's gap left in the middle
-      for (const by of [0.36, 0.7]) T(x0, y0 + (y1 - y0) * by, x0 + (x1 - x0) * 0.36, y0 + (y1 - y0) * by, P * 0.05, '#0c1010', '#4e5852'); if (shut) for (const by of [0.36, 0.7]) T(x0 + (x1 - x0) * 0.36, y0 + (y1 - y0) * by, x0 + (x1 - x0) * 0.64, y0 + (y1 - y0) * by, P * 0.05, '#0c1010', '#4e5852'); for (const by of [0.36, 0.7]) T(x0 + (x1 - x0) * 0.64, y0 + (y1 - y0) * by, x1, y0 + (y1 - y0) * by, P * 0.05, '#0c1010', '#4e5852');
-      x.save(); x.beginPath(); x.rect(x0, y0, x1 - x0, y1 - y0); x.clip(); rustOn(x, r, x0, y0, x1 - x0, y1 - y0, 0); x.restore(); return; }
-    // the bridle: four chain legs to the ring, the ring on its shackle
-    for (const [ax, sag] of [[x0 + 6, -8], [x1 - 6, 8], [x0 + (x1 - x0) * 0.3, -3], [x0 + (x1 - x0) * 0.7, 3]]) links(x, ax, y0, mid + sag * 0.2, C.ring * P + P * 0.16, P * 0.05);
-    x.strokeStyle = '#0e1212'; x.lineWidth = P * 0.09; ell(x, mid, C.ring * P, P * 0.15, P * 0.17); x.stroke(); x.strokeStyle = '#7c8078'; x.lineWidth = P * 0.05; x.stroke();
-    // the far bars, darker, seen through
-    for (let i = 1; i < 12; i++) { const bx = x0 + i * (x1 - x0) / 12; T(bx, y0, bx, y1, P * 0.034, '#070a0a', '#232b2a', 'rgba(120,130,122,0.14)'); }
-    // the floor: a chequer plate, dark, a lip round it
-    beam(x, r, x0 - 2, y1 - P * 0.1, x1 - x0 + 4, P * 0.16, '#48524e', '#101616');
-    // the floats under the roof: two worn cylinders in straps
-    for (const fy of [y0 + P * 0.2]) for (const s of [0, 1]) { const fx = s ? mid + P * 0.12 : x0 + P * 0.14, fw = (x1 - x0) / 2 - P * 0.26, fh = P * 0.34, g = x.createLinearGradient(0, fy, 0, fy + fh); g.addColorStop(0, '#8a8468'); g.addColorStop(0.3, '#6c6850'); g.addColorStop(1, '#26261c'); x.fillStyle = g; x.beginPath(); x.roundRect(fx, fy, fw, fh, fh * 0.48); x.fill(); x.save(); x.clip(); rustOn(x, r, fx, fy, fw, fh, 26); for (let i = 0; i < 20; i++) { x.fillStyle = `rgba(14,16,12,${0.1 + r() * 0.2})`; blot(x, r, fx + r() * fw, fy + r() * fh, 2 + r() * 5, 4); } x.restore(); for (const k of [0.22, 0.78]) { x.fillStyle = '#16181a'; x.fillRect(fx + fw * k - 3, fy - 2, 6, fh + 4); x.fillStyle = 'rgba(190,196,180,0.3)'; x.fillRect(fx + fw * k - 3, fy - 2, 6, 2); } }
-    // the frame: corner posts, the roof and floor rails, two rails between, gussets in the corners
-    const W = P * 0.11; T(x0, y0, x0, y1, W); T(x1, y0, x1, y1, W); T(x0, y0, x1, y0, W); T(x0, y1, x1, y1, W); T(x0, y0 + (y1 - y0) * 0.36, x1, y0 + (y1 - y0) * 0.36, W * 0.6, '#0a0e0e', '#343e3c', 'rgba(150,160,150,0.2)'); T(x0, y0 + (y1 - y0) * 0.7, x1, y0 + (y1 - y0) * 0.7, W * 0.6, '#0a0e0e', '#343e3c', 'rgba(150,160,150,0.2)');
-    for (const [gx, gy, sx, sy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) { x.fillStyle = '#39433f'; x.beginPath(); x.moveTo(gx, gy); x.lineTo(gx + sx * P * 0.3, gy); x.lineTo(gx, gy + sy * P * 0.3); x.closePath(); x.fill(); bolt(x, r, gx + sx * P * 0.09, gy + sy * P * 0.09, 1.8, 0.6); }
-    x.save(); x.beginPath(); for (const [ax, ay, aw, ah] of [[x0 - W, y0 - W, W * 2, y1 - y0 + W * 2], [x1 - W, y0 - W, W * 2, y1 - y0 + W * 2], [x0, y0 - W, x1 - x0, W * 2], [x0, y1 - W, x1 - x0, W * 2]]) x.rect(ax, ay, aw, ah); x.clip(); rustOn(x, r, x0 - W, y0 - W, x1 - x0 + W * 2, y1 - y0 + W * 2, 150); growth(x, r, [x0 - W, y0 - W, x1 - x0 + W * 2, P * 0.3], () => 0.6, 10); x.restore();
-    // the lamp on the roof in its wire guard
-    { const lx = x0 + (x1 - x0) * 0.22, ly = y0 - P * 0.12; x.fillStyle = '#1c2222'; x.fillRect(lx - P * 0.1, ly - P * 0.02, P * 0.2, P * 0.08); const g = x.createRadialGradient(lx, ly - P * 0.13, 1, lx, ly - P * 0.13, P * 0.14); g.addColorStop(0, '#fff6d4'); g.addColorStop(1, '#c8a860'); x.fillStyle = g; ell(x, lx, ly - P * 0.13, P * 0.09, P * 0.11); x.fill(); x.strokeStyle = '#20262a'; x.lineWidth = 1.6; for (const k of [-0.1, 0, 0.1]) { x.beginPath(); x.moveTo(lx + k * P, ly); x.quadraticCurveTo(lx + k * P * 1.2, ly - P * 0.24, lx, ly - P * 0.29); x.stroke(); } }
-  });
-}
+// (10.0.6, owner) Kade's cage and the flood over it are modelled and baked now: js/cage.js, tools/bake_bell_cage.py. Their
+// painters in code (cageArt, floodArt) are gone.
 
 // ---- the Station's submarine, No. 7: a small work boat. A riveted pressure hull, a low fin with its hatch, the bow a
 // glass dome with the lamp ring round it, saddle tanks along the flank, skids under, the screw in its guard, the number
@@ -506,26 +437,6 @@ export function tentArt() {
   });
 }
 
-// ---- (8.6.0, owner: "a rope cage, except the cage is a massive floodlight") the flood Kade's people hang over the cage: a
-// square of welded tube on the cage's own chain, four lamp heads on yokes turned down and inward, their cable looped up
-// the chain. 3.6 m by 1.9 m at 110 px a metre; the chain passes through its middle (cx), its lamps' glass at `lamps`.
-export const FLOOD = { w: 3.6, h: 1.9, cx: 1.8, cy: 0.5, lamps: [[0.42, 1.3], [1.32, 1.42], [2.28, 1.42], [3.18, 1.3]] };
-export function floodArt() {
-  const F = FLOOD, P = ART_PPM;
-  return once('flood', F.w * P, F.h * P, (x) => { const r = rng(6661), T = tubeOf(x), y0 = F.cy * P;
-    T(P * 0.2, y0, P * 3.4, y0, P * 0.085); T(P * 0.2, y0 + P * 0.34, P * 3.4, y0 + P * 0.34, P * 0.07); for (const px of [0.2, 1.0, 1.8, 2.6, 3.4]) T(P * px, y0 - P * 0.04, P * px, y0 + P * 0.38, P * 0.06); /* the frame: two rails and their posts */
-    T(P * 0.2, y0, P * 1.8, P * 0.06, P * 0.05); T(P * 3.4, y0, P * 1.8, P * 0.06, P * 0.05); /* the bridle to the chain */
-    rustOn(x, r, P * 0.2, y0 - P * 0.06, P * 3.2, P * 0.46, 60);
-    x.strokeStyle = '#0c0d0d'; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); x.moveTo(P * 1.8, P * 0.04); x.bezierCurveTo(P * 2.3, P * 0.5, P * 1.2, P * 0.7, P * 0.9, y0 + P * 0.36); x.stroke(); x.beginPath(); x.moveTo(P * 0.9, y0 + P * 0.36); x.quadraticCurveTo(P * 1.9, y0 + P * 0.62, P * 2.9, y0 + P * 0.36); x.stroke(); /* the cable: down the chain, slung along under the rail */
-    F.lamps.forEach(([lx, ly], i) => { const cx = lx * P, cy = ly * P, tilt = (i - 1.5) * -0.16, R = P * 0.27; x.save(); x.translate(cx, cy); x.rotate(tilt);
-      x.strokeStyle = '#2a3030'; x.lineWidth = P * 0.045; x.beginPath(); x.moveTo(-R * 0.95, -R * 0.2); x.lineTo(-R * 0.95, -R * 1.5); x.lineTo(R * 0.95, -R * 1.5); x.lineTo(R * 0.95, -R * 0.2); x.stroke(); x.fillStyle = '#1a1e1e'; x.fillRect(-R * 0.2, -R * 2.1, R * 0.4, R * 0.7); /* the yoke and its stem */
-      const g = x.createLinearGradient(-R, 0, R, 0); g.addColorStop(0, '#59625e'); g.addColorStop(0.4, '#2e3634'); g.addColorStop(1, '#0e1212'); x.fillStyle = g; x.beginPath(); x.moveTo(-R * 0.62, -R * 1.25); x.lineTo(R * 0.62, -R * 1.25); x.lineTo(R, R * 0.1); x.lineTo(-R, R * 0.1); x.closePath(); x.fill(); /* the housing, wider at the glass */
-      for (let q = 0; q < 5; q++) { x.fillStyle = 'rgba(8,10,10,0.6)'; x.fillRect(-R * (0.66 + q * 0.07), -R * (1.1 - q * 0.22), R * (1.32 + q * 0.14), R * 0.05); } /* cooling fins */
-      x.fillStyle = '#7b8480'; x.fillRect(-R * 1.05, R * 0.06, R * 2.1, R * 0.16); x.fillStyle = 'rgba(232,238,230,0.35)'; x.fillRect(-R * 1.05, R * 0.06, R * 2.1, R * 0.04); /* the bezel */
-      const gl = x.createLinearGradient(0, R * 0.2, 0, R * 0.42); gl.addColorStop(0, '#fbfdf6'); gl.addColorStop(1, '#c9d8d4'); x.fillStyle = gl; x.beginPath(); x.ellipse(0, R * 0.26, R * 0.9, R * 0.16, 0, 0, TAU); x.fill(); /* the glass, seen from a little under */
-      for (const bx of [-0.8, 0.8]) bolt(x, r, R * bx, -R * 0.2, 2.2, 0.2); x.restore(); });
-  });
-}
 // ---- the old buoy (8.6.0): a steel can gone to rust and weed, no number left on it, lying over a little on a slack chain.
 // 1.5 m by 2.6 m; the waterline at `wl` from its top, its middle at cx. And the stone: pale, in a net of tarred cord.
 export const OLDBUOY = { w: 1.5, h: 2.6, cx: 0.75, wl: 1.25 };
