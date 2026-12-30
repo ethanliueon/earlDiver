@@ -945,11 +945,18 @@ export class Renderer {
     // and the bait's scent drifting away downstream
     this.trapLabels = [];
     const night = g.day && g.day.light < 0.3;
-    // (7.6.23, owner) the shipyard barge off the Margaret's bow, a picture painted once (barge_draw.js), riding the swell
-    { const bx = yardX(); if (bx > x0 - 12 && bx < x1 + 12) { const B = BARGE, pic = bargePicture(!!night, this.steadyPpm(ppm)), sc = ppm / Math.max(12, Math.round(this.steadyPpm(ppm) * 4) / 4), bob = Math.sin(t * 0.9) * 0.05, roll = Math.sin(t * 0.7 + 1) * 0.008;
-        { /* (7.34.1, owner) always at its exact place: snapped to whole pixels whenever the camera stood still, it jumped half a pixel as the camera started and stopped, and its slow bob moved in one-pixel steps */ ctx.save(); ctx.translate(S(bx), Sy(bob)); ctx.rotate(roll); this.yardM = ctx.getTransform(); ctx.drawImage(pic, -7 * ppm, -B.WL * ppm, pic.width * sc, pic.height * sc); /* (7.6.64) scaled from the held picture while the camera zooms */ ctx.restore(); }
-        /* (9.13.5; 10.0.1) the barge's hull below the waterline seen through the water, as the Margaret's */ this.hullVeil(ctx, S, Sy, surfY, bx - 6.8, bx + 6.8, 2.4, this.yardM, (x) => x.drawImage(pic, -7 * ppm, -B.WL * ppm, pic.width * sc, pic.height * sc));
+    // (7.6.23, owner) the shipyard barge off the Margaret's bow, riding the swell. (10.0.2, owner: "the feel should
+    // basically be Dave's Haul") one baked solid (tools/bake_yard.py, barge_draw.js): the day's picture, and the night's
+    // (the same solid under its three bone work lamps) faded in over it as the Margaret is dimmed, by the same measure
+    // (the light map darkens only below the surface); it was two flat paintings switched at one moment of the dusk
+    { const bx = yardX(); this.yardLamps = null; if (bx > x0 - 12 && bx < x1 + 12) { const B = BARGE, kp = this.steadyPpm(ppm), pic = bargePicture(false, kp), sc = ppm / Math.max(12, Math.round(kp * 4) / 4), bob = Math.sin(t * 0.9) * 0.05, roll = Math.sin(t * 0.7 + 1) * 0.008;
+        const nk = Math.min(1, Math.max(0, (1 - (0.22 + 0.78 * Math.sqrt(g.dayEff ?? (g.day ? g.day.light : 1)))) / 0.62)), picN = nk > 0.01 ? bargePicture(true, kp) : null;
+        if (pic) { const lay = (x) => { x.drawImage(pic, B.X0 * ppm, -B.WL * ppm, pic.width * sc, pic.height * sc); if (picN) { const a0 = x.globalAlpha; x.globalAlpha = a0 * nk; x.drawImage(picN, B.X0 * ppm, -B.WL * ppm, picN.width * sc, picN.height * sc); x.globalAlpha = a0; } };
+          { /* (7.34.1, owner) always at its exact place: snapped to whole pixels whenever the camera stood still, it jumped half a pixel as the camera started and stopped, and its slow bob moved in one-pixel steps */ ctx.save(); ctx.translate(S(bx), Sy(bob)); ctx.rotate(roll); this.yardM = ctx.getTransform(); lay(ctx); /* (7.6.64) scaled from the held picture while the camera zooms */ ctx.restore(); }
+          /* (9.13.5; 10.0.1) the barge's hull below the waterline seen through the water, as the Margaret's */ this.hullVeil(ctx, S, Sy, surfY, bx - 6.8, bx + 6.8, 2.4, this.yardM, lay);
+          if (picN) this.yardLamps = B.lamps.map(([lx, ly]) => [S(bx + lx), Sy(bob - ly), nk]); /* (10.0.2) each lamp's glass, for its bloom after the dark */ }
         this.yardHit = null; /* (9.9.0, owner: "we shouldn't have the sub displayed in the water") no sub on the winch line: the barge itself opens the sub page */ } }
+    if (this.yardFolk) { this.yardFolk(); this.yardFolk = null; } /* (10.0.2) June on the yard's deck, over the barge's picture (origins.js) */
     // (8.11.0, owner: "literally just move that buoy to where the limit is") one buoy only: the Margaret's own B-01, which
     // stands at the marker line of whatever west the story has not opened yet, and back at the mooring once it all is.
     // The other sail buoys went with sailing (travel points are living light on the water, js/travel.js)
@@ -5247,6 +5254,7 @@ export class Renderer {
       ctx.strokeStyle = L.adv ? '#9cc6ff' : '#aaf5b4'; ctx.lineWidth = rw * 0.55; /* its core a paler tone of its own colour: near white, the stick read as white */ ctx.beginPath(); ctx.moveTo(-ln / 2 + rw, 0); ctx.lineTo(ln / 2 - rw * 2, 0); ctx.stroke();
       ctx.strokeStyle = L.adv ? '#8a8c88' : '#243026'; ctx.lineWidth = rw * 2.2; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(ln / 2 - rw * 1.2, 0); ctx.lineTo(ln / 2 + rw * 0.6, 0); ctx.stroke(); ctx.restore(); }
     if (this.boatLight) halo(this.boatLight.x, this.boatLight.y, ppm * 4, [255, 190, 110], 0.25 * this.boatLight.a);
+    if (this.yardLamps) for (const [lx, ly, a] of this.yardLamps) { halo(lx, ly, ppm * 2.6, [226, 218, 196], 0.085 * a); halo(lx, ly, ppm * 0.55, [240, 234, 214], 0.3 * a); } /* (10.0.2, owner: work lamps bone, never amber) the yard's three lamps: a small bloom round each glass, kept modest */
   }
 }
 
