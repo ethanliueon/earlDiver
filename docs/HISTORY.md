@@ -2938,3 +2938,13 @@ Rare); then its traits and skills; the description at the foot, quieter, in ordi
 capitals). The game has no enchantments; the block is where they would go. The bag's Compare tab is not yet removed.
 Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
 
+
+## 10.0.16 (30 December 2026): the shop card's brackets, Safe depth, the weathered faces
+- Owner: "pressure starts" needed a better name ("Pressure resistance" is the skill's): it is "Safe depth", as the bag's "Safe to".
+- Owner: the red "looks a bit too dangerous... just add in brackets beside it": the figure stays bone straight after its name, a
+  step larger, and the change against what is worn follows in brackets, bright when better and dim grey when worse; no red, no
+  green (Rare). The description follows the rows instead of standing at the card's foot. (10.0.15 had the figures at the right
+  edge, brighter or deep red.)
+- Owner on the portraits: "tone down or increase some tone on some parts to make them look less conventionally the same":
+  tools/portraits/weather.py (see CLAUDE.md). The three-treatment trial's shadow and warp were dropped. Sheets:
+  docs/v9_record/v10/portraits_weather_10_0_16.png (before, after, for each), shop_stats_10_0_16.png.

@@ -678,9 +678,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   For you, Gear with the cameras at its end, Nets, Supplies; For you never holds supplies; a kind a shop does not sell
   shows its tab empty; while a lesson's line is up the name plate steps aside for it; Dave buys is on his Sell
   side), the stock in sunken wells (every thing's name inside its own well at the top, in its rarity's colour, two lines
-  for a long one, never cut short; the price at the foot; 9.9.2, owner), the chosen thing on the right (10.0.15, owner, after VFO: name in its rarity, kind, picture, then every figure it has
-  as a row, each brighter with a small rising sliver where it beats what he has on and deep red with a falling one
-  where it falls short, then what else it does (Warm, Quiet, Gives off light) and his own skills when selling, and
+  for a long one, never cut short; the price at the foot; 9.9.2, owner), the chosen thing on the right (10.0.15-10.0.16, owner, after VFO: name in its rarity, kind, picture, then every figure it has
+  as a row, the figure straight after its name and always bone, and what it gains or loses against what he has on in
+  brackets after it, bright with a small rising sliver when better, dim grey with a falling one when worse (never red:
+  a worse net is not danger; never green: that is Rare; a suit's depth is "Safe depth"), then what else it does (Warm, Quiet, Gives off light) and his own skills when selling, and
   its description quieter at the foot, in ordinary letters) with the red Buy, and Buy / Sell beside the money. **Gear is sold only in a shop's Sell tab;
   the bag only throws away** (its Throw away button); selling or throwing away asks first only for exotic and above and
   for chests. Scrolls still sell for pearls from the bag. The tutorial's buying lesson is at Margaret's Hut.
@@ -1143,6 +1144,16 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   sheets of 8.3.1 and 8.3.3. The crab keeps the game's picture. What each recipe does: cuts the paper away (wisps of
   hair become thin dark wisps, never a pale rim), lifts the face to the old portraits' brightness (lit skin about half
   again brighter than the source) by scaling the light, never by a flat grade, takes the pink out of skin.
+- **Each face is weathered its own way, in tone only** (10.0.16, owner: the faces "look ai generated still... too
+  perfect", the grade "like a filter"; "tone down or increase some tone on some parts to make them look less
+  conventionally the same"; tools/portraits/weather.py, run once after all.py and rim_lift.py): the grade is backed
+  off a little, and each person's skin stops being one even colour: broad uneven blots, and what a life gives
+  (windburn on Finn's, Dave's and Ossie's nose and cheek, tired eyes for June, Margaret and the mother, a sallow
+  cast for Kade and Pryce, stubble shade, age blots on the old), each from an eye and a chin read off a sheet by
+  hand; the jaw's clean line goes down into the neck's shade. Shapes are never moved (a warped nose did not read).
+  June's forelock tips, gone orange, are hair again. Lessons: skin taken off red, or greyed to a neutral grey,
+  reads green (grey toward warm, never lower red); pale hair must be kept out of the skin mask or it muddies; a
+  face must keep its mean brightness (move tone about, do not take it away).
 - **Each person keeps the owner's colours, with variety inside each** (8.10.0, owner: "reintroduce more color and
   variety in each color"; tools/portraits/colour.py, the block at the end of all.py's recipes). A tint that pulled a
   garment to one fixed colour flattened its brushwork and changed who people were (Margaret navy, Ossie khaki, Sid's red

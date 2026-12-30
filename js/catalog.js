@@ -91,7 +91,7 @@ export const MEASURES = {
   fins: [['Speed', (it) => n2(it.swim), (it) => it.swim, true], ['Efficiency', (it) => effOf(it.airUse ?? 1), (it) => -(it.airUse ?? 1), true]], // (9.8.0, owner: "instead of saying Air -6 %... efficiency +6 %") the air a fin saves, said as what is good // (7.6.49, owner) the sprint figure is gone: a stiffer kick is easier on air // (6.5.8) the real figure: the rubber fins 1, the best about 3
   tank: [['Air', (it) => `about ${secs(it.air)}`, (it) => it.air, true], ['Speed', (it) => (it.speed >= 1 ? 'no slower' : it.speed >= 0.96 ? 'a little slower' : 'slower'), (it) => it.speed, true]],
   bag: [['Spaces', (it) => `${it.slots}`, (it) => it.slots, true]], // (5.14.0)
-  suit: [['HP', (it) => `+${it.health || 0}`, (it) => it.health || 0, true] /* (9.8.0, owner: "HP + x instead of health") */, ['Pressure starts', (it) => `at ${it.press} m`, (it) => it.press, true], ['Efficiency', (it) => effOf(it.air), (it) => -it.air, true] /* (6.5.8) the wetsuit's x1.05 shown too; (9.8.0) as efficiency */], // (5.12.0) no speed: fins alone give it
+  suit: [['HP', (it) => `+${it.health || 0}`, (it) => it.health || 0, true] /* (9.8.0, owner: "HP + x instead of health") */, ['Safe depth' /* (10.0.16, owner: "Pressure resistance" is the skill's; the bag says "Safe to") */, (it) => `${it.press} m`, (it) => it.press, true], ['Efficiency', (it) => effOf(it.air), (it) => -it.air, true] /* (6.5.8) the wetsuit's x1.05 shown too; (9.8.0) as efficiency */], // (5.12.0) no speed: fins alone give it
 };
 
 // (9.9.0, owner: "you buy from Margaret's Hut, you buy from Finn's Station, you buy from Dave's Haul... the people's
@@ -206,10 +206,13 @@ export class Catalog {
     if (!e) return '';
     const P = this.h.getProfile(), cash = P.cash || 0, R = e.rarity && RARITY[e.rarity];
     // (10.0.15, owner, after VFO: "this empty space is used to have the stats... We could write enchantments in here") every figure the
-    // thing has, a row each under its picture, and each row says by itself whether it beats what he has on (brighter, a small
-    // sliver rising) or falls short of it (the deep red, a sliver falling): no Compare needed. Then what else it does, then its words
+    // thing has, a row each under its picture. (10.0.16, owner: the red "looks a bit too dangerous... just add in brackets beside it")
+    // the figure stands straight after its name and stays bone; what it gains or loses against what he has on follows in brackets,
+    // bright with a small rising sliver when better, dim with a falling one when worse: never red (danger) or green (Rare)
     const M = MEASURES[e.kind], cur = M && e.it && !e.on ? wornItem(P, e.kind) : null;
-    const row = (r) => { const d = cur && cur !== e.it ? r[2](e.it) - r[2](cur) : 0, c = d > 1e-9 ? ' up' : d < -1e-9 ? ' down' : ''; return `<div class="sp-st${c}"><span>${r[0]}</span><b>${measureHtml(e.kind, r, e.it, e.sk || null)}</b></div>`; };
+    const num = (t) => { const m = /([+\-−]?)(\d+(?:\.\d+)?)(?!.*\d)(.*)$/.exec(String(t)); return m ? { v: (m[1] === '−' || m[1] === '-' ? -1 : 1) * parseFloat(m[2]), dp: (m[2].split('.')[1] || '').length, unit: m[3] } : String(t) === 'normal' ? { v: 0, dp: 0, unit: ' %' } : null; };
+    const diff = (r) => { const a = num(r[1](e.it)), b = num(r[1](cur)); if (!a || !b) return ''; const d = a.v - b.v, dp = Math.max(a.dp, b.dp); return Math.abs(d) < 1e-9 ? '' : `${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(dp)}${(a.unit || b.unit).replace(/ exposures/, '')}`; };
+    const row = (r) => { const d = cur && cur !== e.it ? r[2](e.it) - r[2](cur) : 0, c = d > 1e-9 ? ' up' : d < -1e-9 ? ' down' : '', t = c ? diff(r) : ''; return `<div class="sp-st${c}"><span>${r[0]}</span><b>${measureHtml(e.kind, r, e.it, e.sk || null)}</b>${c ? `<i>${t ? `(${t})` : ''}</i>` : ''}</div>`; };
     const extra = e.it ? [e.it.warm ? 'Warm' : '', e.it.quiet ? 'Quiet' : '', e.it.glow || e.it.lit ? 'Gives off light' : ''].filter(Boolean).map((w) => `<div class="sp-st tr"><span>${w}</span></div>`).join('') : '';
     const figs = M && e.it ? M.map(row).join('') + crossBoosts(e.kind, e.sk || null).map(([n, v]) => `<div class="sp-st up"><span>${n}</span><b>${v}</b></div>`).join('') + extra : e.good ? `<div class="sp-st"><span>${escH(e.good)}</span></div>` : '';
     const sk = e.sk && e.sk.length ? `<div class="sp-sk">${skillsHtml(e.sk)}</div>` : ''; /* a thing's skills are rolled when it is bought: only his own things show them */

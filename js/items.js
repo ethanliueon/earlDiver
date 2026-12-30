@@ -108,7 +108,7 @@ function goodOf(kind, s) {
   if (kind === 'fins') return `Speed ${+s.swim.toFixed(2)}, air use ×${(s.airUse ?? 1).toFixed(2)}`; // (7.6.49, owner) sprint is gone: a stiffer kick is easier on air // (6.5.8) the real figure: the first fins 1, the best about 3 (halved, the first read 0.5, like a loss)
   if (kind === 'tank') return `About ${s.air} s of air${s.quiet ? ', no bubbles' : ''}`;
   if (kind === 'bag') return `${s.slots} spaces`;
-  if (kind === 'suit') return `Pressure starts at ${s.press} m${s.air < 1 ? `; air use ×${s.air}` : ''}${s.warm ? '; keeps out the cold' : ''}${s.bite ? '; turns a bite' : ''}`;
+  if (kind === 'suit') return `Safe depth ${s.press} m${s.air < 1 ? `; air use ×${s.air}` : ''}${s.warm ? '; keeps out the cold' : ''}${s.bite ? '; turns a bite' : ''}`;
   return '';
 }
 // Rare things have their own colours (a hue from their name); Exotics and Legendaries their own look
