@@ -2896,3 +2896,7 @@ ticked; shortfalls and decisions for him listed there). What changed, and the ru
 ## 10.0.8 (30 December 2026): the Station's landing and Kade's cage modelled and baked
 - The third and fourth places rebuilt "in the feel of Dave's Haul" (after the shipyard and Margaret's hut). The
   painted pictures in origins_art.js (bellArt, cageArt, floodArt) are gone. Sheet: docs/v9_record/v10/bell_cage_before_after.png.
+
+## 10.0.9 (30 December 2026): the Academy modelled and baked
+- The fifth place rebuilt "in the feel of Dave's Haul". The painting in origins_art.js (academyArt) is gone; the old
+  amber hatch light and teal dome glow with it. Sheet: docs/v9_record/v10/academy_before_after.png.

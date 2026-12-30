@@ -943,6 +943,20 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   noodles (scale it by radius); a weld as a few big lumps reads as grapes (many small ones); nine bars a face was a
   thicket on a phone (seven, three cross-bars). Shortfalls: the bell is dimmer than the old flat one and its 7 hardly
   reads; the hardware is from memory (Commons refused that day), to be checked against photographs.
+- **The Academy is modelled and baked** (10.0.9, owner: "the feel should basically be Dave's Haul... obviously
+  different designs"; tools/bake_academy.py, assets/academy, js/academy.js): four domes of bone-painted glazing bars
+  on slate plinths over a riveted, trussed deck, a room seen in each (specimen jars, a two-storey library with its
+  globe, diving dresses hung by their corselets, bunks), the entry trunk turned to the viewer, a crown lantern on the
+  library; and its ruin on the same footprint (the library crushed, bars torn, glass gone, furniture thrown, helmets
+  floated under a roof, Dave's note baked on the hatch, straight). Baked in two layers split by depth, so the
+  students are drawn between them, behind the glass and in front of their rooms (origins.js: far layer, insiders,
+  near layer, then Pryce). Bone lamps, never amber; the ruin has only one faint cold light so it can be seen at all.
+  Its legs are one long pile picture cut off by the rock, which is drawn after it. Place, size, door and where people
+  stand are unchanged; js/academy.js ACADEMY must match the bake's printed numbers after a re-bake. Lessons: bars
+  swept from spheres with a wander read as rope (straight lengths with joints); a drum seen end-on reads as a
+  floating disc (turn it); canvas noise reads as fur; a thing thrown over must lie flat on the floor, never lean in
+  mid-air. Shortfalls: dome 3 is behind the slope's rock; the ruin's thrown furniture reads as dark boxes; the
+  hardware is from memory (Commons refused that day), to be checked against photographs.
 - **The story's other places are painted pictures** (8.2.1; js/origins_art.js, each painted once and kept): Ossie's barge (rust
   plating dented between frames, tyre fenders, weed line, tin shed), its chain real links; the Station's landing is a
   diving bell in its tube frame with the stage hung under it, a teal lamp. Rules learnt: growth sits in colonies clipped
