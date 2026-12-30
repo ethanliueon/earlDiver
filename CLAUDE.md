@@ -933,6 +933,16 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   match after a re-bake. `node tools/tests/hut.cjs W H out` checks the door, the air and the shop in both states.
   Lessons: barnacles as pale balls with a black dot read as eyes; a tube swept from spheres shows ribs. Its hardware
   was modelled from memory (Commons refused requests that day): to be checked against photographs.
+- **The Station's landing and Kade's cage are modelled and baked** (10.0.8, owner: "the feel should basically be
+  Dave's Haul"; tools/bake_bell_cage.py, assets/landing, assets/cage, js/landing.js, js/cage.js): the bell in a
+  six-sided tube frame with its gas panel, bottle banks, repair sleeves at Finn's spots and the stage hung on chains;
+  the cage of welded tube and round bar as a back picture and a near face (open, or shut with its chain and lock)
+  drawn after whoever is inside; its chain a baked tile; the flood a truss with four lamp heads. Places, sizes, states
+  and Finn's round are unchanged; the bake prints its numbers and BELL, CAGE and FLOOD must match after a re-bake.
+  Finn's hose is pinned at the panel's fitting (BELL.hose). Lessons: the ray-caster's warp on thin bars reads as
+  noodles (scale it by radius); a weld as a few big lumps reads as grapes (many small ones); nine bars a face was a
+  thicket on a phone (seven, three cross-bars). Shortfalls: the bell is dimmer than the old flat one and its 7 hardly
+  reads; the hardware is from memory (Commons refused that day), to be checked against photographs.
 - **The story's other places are painted pictures** (8.2.1; js/origins_art.js, each painted once and kept): Ossie's barge (rust
   plating dented between frames, tyre fenders, weed line, tin shed), its chain real links; the Station's landing is a
   diving bell in its tube frame with the stage hung under it, a teal lamp. Rules learnt: growth sits in colonies clipped

@@ -2892,3 +2892,7 @@ ticked; shortfalls and decisions for him listed there). What changed, and the ru
   in general "less things rectangles in the game", shaped as "part of the design and intentional". The name plate and
   the three reply plates (each its own framed box laid over the plate's rim, 9.0.0) are replaced by tabs that grow out
   of the plate's rim. The 9.13 mock's straight trapezoid tabs (css `.v2`, never switched on) are superseded.
+
+## 10.0.8 (30 December 2026): the Station's landing and Kade's cage modelled and baked
+- The third and fourth places rebuilt "in the feel of Dave's Haul" (after the shipyard and Margaret's hut). The
+  painted pictures in origins_art.js (bellArt, cageArt, floodArt) are gone. Sheet: docs/v9_record/v10/bell_cage_before_after.png.
