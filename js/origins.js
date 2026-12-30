@@ -269,7 +269,7 @@ export function originsTick(g, P, m, st, dt, A) {
     const home = (m && (m.id === 'o_favour' || m.id === 'o_telljune')) || st.end != null, yx = yardX(), was = npc(g, 'june');
     const x0 = home ? PL['@june'].x : yx - 2, y0 = home ? g.world.floorAt(x0) - 0.86 : -1.86;
     if (was && !!was.atYard === home) { was.x = x0; was.y = y0; was.tx = x0; was.ty = y0; was.home = null; } /* moved between them out of sight */
-    const n = npc(g, 'june', { kind: 'june', x: x0, y: y0, face: -1, set: { hold: true, dry: true } }); n.atYard = !home; }
+    const n = npc(g, 'june', { kind: 'june', x: x0, y: y0, face: -1, set: { hold: true, dry: true } }); n.atYard = !home; n.home = home ? null : { x: yx - 2, y: -1.86 }; /* (10.0.2) her round on the barge is about her spot on its deck: with no home of her own there it was about her door on the island, and she walked off the barge's end and away through the air */ }
   // (10.0.0, owner) Kade got to the old Listener first: as he comes up the beach for the door, one of the crew is walking
   // away from the tent, down the sand past him and into the water, and does not look at him
   { let tm = npc(g, 'crewT'); const W0 = g.world;
@@ -598,7 +598,8 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
       else if (who === 'crab') { const q = PL['@crab'], fy = q.shelf ? q.shelf.y - 0.15 : W.floorAt(q.x); LN.push({ x: q.x - 0.62, y: fy - 0.44, job, on: 1 }); }
       else if (who === 'kade' && W.station) LN.push({ x: W.station.x + 10.2, y: W.station.y - 31.9 - 0.5, job, on: 1, hang: 0.7, sw: Math.sin(t * 0.7) * 0.06 }); } }
   // the divers
-  if (g.npcs) for (const n of g.npcs.values()) if (inView(n.x, n.y, 12)) { if (n.inside) { ctx.save(); ctx.globalAlpha = 0.78; person(R, g, ctx, S, Sy, ppm, t, n, amb); ctx.restore(); /* behind the dome's glass: a little of the room's light through them, nothing drawn round them */ } else person(R, g, ctx, S, Sy, ppm, t, n, amb); }
+  R.yardFolk = null; /* (10.0.2) whoever is on the yard's barge waits until the barge has been drawn (render.js): its deck is seen from above now, and she stands on it, not behind it */
+  if (g.npcs) for (const n of g.npcs.values()) if (inView(n.x, n.y, 12)) { if (n.atYard) { R.yardFolk = () => person(R, g, ctx, S, Sy, ppm, t, n, amb); continue; } if (n.inside) { ctx.save(); ctx.globalAlpha = 0.78; person(R, g, ctx, S, Sy, ppm, t, n, amb); ctx.restore(); /* behind the dome's glass: a little of the room's light through them, nothing drawn round them */ } else person(R, g, ctx, S, Sy, ppm, t, n, amb); }
   { const n = g.npcs && g.npcs.get('finn'); if (n && n.hose && n.hold && !n.dry && inView(n.x, n.y, 12)) { const q = n.hose[n.hose.length - 1], q2 = n.hose[n.hose.length - 2], a = Math.atan2(Y(q2.y) - Y(q.y), X(q2.x) - X(q.x)); ctx.save(); ctx.translate(X(q.x), Y(q.y)); ctx.rotate(a); ctx.fillStyle = '#0e100f'; ctx.fillRect(-0.03 * m, -0.04 * m, 0.13 * m, 0.08 * m); ctx.fillStyle = '#5c6660'; ctx.fillRect(-0.045 * m, -0.05 * m, 0.045 * m, 0.1 * m); ctx.fillStyle = 'rgba(214,222,210,0.4)'; ctx.fillRect(-0.045 * m, -0.05 * m, 0.045 * m, 0.02 * m); ctx.restore(); } } /* (8.3.7) the hose's fitting on his cylinder, over him: a steel nut and the hose's cuff, so it is seen to be joined to him */
   if (st.inCage && !st.caged) R.cageFront = () => { prisonChain(); cageAt(2); }; /* (8.9.4, owner: "the bars should be drawn overtop of the character") with him in it, the near bars wait until he has been drawn (render.js) */ else cageAt(true);
   // (8.3.3, owner: "a cool tool attached to him... sparks, just when you're welding") Finn's work on the bell's frame: he is on
