@@ -4857,24 +4857,28 @@ export class Renderer {
     const tops = []; if (g && g.world && g.world.kelp && cam.y < 70) for (const k of g.world.kelp) { if (k.harvested || k.base - k.h > 4 || k.x < cam.x - cam.w / 2 - 40 || k.x > cam.x + cam.w / 2 + 40) continue; tops.push(k.x + Math.sin(t * 0.55 + k.phase + k.h * 0.12) * k.h * 0.07 + k.lean * k.h); }
     const bx = BOAT.x, yx = yardX();
     const open = (x) => { let o = ss(7.6, 9.4, Math.abs(x - bx)) * ss(7.0, 8.8, Math.abs(x - yx)); if (o <= 0) return 0; let d = 99; for (let i = 0; i < tops.length; i++) { const v = Math.abs(x - tops[i]); if (v < d) d = v; } return o * ss(0.2, 0.9, d) * (1 + 0.5 * (1 - ss(2.5, 7, d))); /* (between the stands the gaps are brighter, as in the photographs) */ };
-    const one = (pic, x, wM, lenM, a) => { if (a < 0.004) return; const w = wM * ppm; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = Math.min(1, a); const k = ctx._rayK || 1; ctx.setTransform(k, 0, -TAN * k, k, S(x) * k, surf(x) * k); /* (a shear, not a turn: every streak is the same parallelogram, its top on the waterline) */ ctx.drawImage(pic, -w / 2, 0, w, lenM * ppm); };
-    const CELL = 6, c0 = Math.floor((cam.x - cam.w / 2 - 20) / CELL), c1 = Math.ceil((cam.x + cam.w / 2 + 20) / CELL), DRIFT = 0.42; /* (m/s, the swell's way) */
-    ctx.save();
-    for (let c = c0; c <= c1; c++) { const grp = 0.5 + 0.5 * Math.sin(c * 0.37 + 1.3) * Math.sin(c * 0.11 + 4.1); if (hsh(c, 1) > 0.2 + 0.5 * grp) continue; // (the bands come in loose groups along the sea, with plain water between)
-      const h1 = hsh(c, 3), h2 = hsh(c, 4), h3 = hsh(c, 5), h4 = hsh(c, 6);
-      const W = 5 + 7 * h2, len = 13 + 9 * h1, cx = (c + 0.2 + 0.6 * hsh(c, 7)) * CELL;
-      const live = 0.55 + 0.45 * Math.sin(t * (0.13 + 0.12 * h3) + h4 * 40) * Math.sin(t * (0.05 + 0.06 * h4) + h3 * 17), A = kS * (0.55 + 0.45 * h3) * live * (0.55 + 0.45 * grp);
-      if (A < 0.02) continue;
-      one(SP.body, cx, W * 1.5, len * 1.15, A * 0.7 * open(cx)); // the band's soft body: what the streaks blur into
-      const n = 6 + Math.floor(8 * h1);
-      for (let m = 0; m < n; m++) { const q = c * 17 + m, u0 = hsh(q, 11), sp = 0.7 + 0.6 * hsh(q, 12);
-        let u = (u0 + t * DRIFT * sp / W) % 1; if (u < 0) u += 1; // it slides across its band and comes round again
-        const win = Math.sin(Math.PI * u), x = cx + (u - 0.5) * W, tw = 0.5 + 0.5 * Math.sin(t * (0.9 + 0.9 * hsh(q, 13)) + hsh(q, 14) * 40), a = A * win * win * (0.25 + 0.75 * tw * tw) * open(x); /* (nothing at the band's edges, where it wraps) */
-        if (a < 0.006) continue;
-        const sw = 1.5 + 2.6 * hsh(q, 15);
-        one(SP.streak, x, sw, len * (0.6 + 0.4 * hsh(q, 16)), a * 1.7);
-        one(SP.glint, x + 0.2, sw * 1.5, 0.55, a * 1.1); // the underside of the surface, lit where the streak comes in
-      } }
+    // (10.0.3, owner's four photographs of shafts from below and side: "thicker... bolder... 3D and realistic") Three sheets of
+    // bands at three distances: the far one small, dim and sliding past slower than the world (it is further off), the near
+    // one broad and soft and sliding a little faster. Each band is two curtain pictures crossing slowly over each other (so
+    // its streaks shift as the waves above do), a few broad streaks sliding through it, and a bloom of light in the water
+    // under the surface where it comes in.
+    const one2 = (pic, sx, x, wM, lenM, a) => { if (a < 0.004) return; const k = ctx._rayK || 1, w = wM * ppm; ctx.globalAlpha = Math.min(1, a); ctx.setTransform(k, 0, -TAN * k, k, sx * k, surf(x) * k); ctx.drawImage(pic, -w / 2, 0, w, lenM * ppm); };
+    const DRIFT = 0.42, mid = S(cam.x);
+    for (const [lay, sc, par, str] of [[0, 0.5, 0.78, 0.5], [1, 1, 1, 1], [2, 1.5, 1.16, 0.6]]) { const CELL = 9 * sc + 3, half = (cam.w / 2 + 26 * sc + 8) / par;
+      const SX = (x) => mid + (x - cam.x) * par * ppm; /* (where a thing at this distance stands on the screen: a straight line in the camera's place, so it glides) */
+      for (let c = Math.floor((cam.x - half) / CELL); c <= Math.ceil((cam.x + half) / CELL); c++) { const cc = c + lay * 7919, grp = 0.5 + 0.5 * Math.sin(c * 0.37 * sc + 1.3 + lay * 2.1) * Math.sin(c * 0.11 * sc + 4.1 + lay); if (hsh(cc, 1) > 0.22 + 0.5 * grp) continue; // (loose groups along the sea, plain water between)
+        const h1 = hsh(cc, 3), h2 = hsh(cc, 4), h3 = hsh(cc, 5), h4 = hsh(cc, 6);
+        const W = (7 + 8 * h2) * sc, len = (20 + 14 * h1) * (0.7 + 0.3 * sc), cx = (c + 0.2 + 0.6 * hsh(cc, 7)) * CELL;
+        const live = 0.6 + 0.4 * Math.sin(t * (0.13 + 0.12 * h3) + h4 * 40) * Math.sin(t * (0.05 + 0.06 * h4) + h3 * 17), A = kS * str * (0.6 + 0.4 * h3) * live * (0.55 + 0.45 * grp) * open(cam.x + (cx - cam.x) * par); /* (a roof hides what stands under it on the screen, whatever its distance) */
+        if (A < 0.02) continue;
+        const sl = Math.sin(t * 0.09 + h1 * 30) * W * 0.12, v = Math.floor(h4 * 3);
+        one2(SP.bloom, SX(cx), cx, W * 1.7, 7 * sc, A * 0.5);
+        one2(SP.curtain[v], SX(cx + sl), cx + sl, W * 1.25, len, A * (0.5 + 0.18 * Math.sin(t * 0.31 + h2 * 20)));
+        one2(SP.curtain[(v + 1) % 3], SX(cx - sl * 1.3), cx - sl * 1.3, W * 1.05, len * 0.85, A * (0.38 - 0.16 * Math.sin(t * 0.31 + h2 * 20)));
+        const n = 3 + Math.floor(3 * h1);
+        for (let m = 0; m < n; m++) { const q = cc * 17 + m, sp = 0.7 + 0.6 * hsh(q, 12); let u = (hsh(q, 11) + t * DRIFT * sp / W) % 1; if (u < 0) u += 1; // it slides across its band and comes round again
+          const win = Math.sin(Math.PI * u), x = cx + (u - 0.5) * W, tw = 0.5 + 0.5 * Math.sin(t * (0.5 + 0.5 * hsh(q, 13)) + hsh(q, 14) * 40), a = A * win * win * (0.3 + 0.7 * tw * tw) * open(cam.x + (x - cam.x) * par); /* (nothing at the band's edges, where it wraps) */
+          one2(SP.streak, SX(x), x, (3 + 4 * hsh(q, 15)) * sc, len * (0.6 + 0.4 * hsh(q, 16)), a * 0.75); } } }
     ctx.restore(); ctx.globalAlpha = 1;
   }
   // (10.0.2) the shafts' three pictures, made once, each pointing straight down (drawRays shears them to the sun's slant):
@@ -4888,10 +4892,15 @@ export class Renderer {
     const mk = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), im = x.createImageData(w, h), d = im.data;
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const o = (j * w + i) * 4; d[o] = 178; d[o + 1] = 208; d[o + 2] = 198; d[o + 3] = Math.round(255 * clamp(fn((i + 0.5) / w * 2 - 1, (j + 0.5) / h), 0, 1)); }
       x.putImageData(im, 0, 0); return c; };
-    const streak = mk(96, 256, (u, f) => { const sg = 0.06 + 0.3 * Math.pow(f, 0.8), fall = 0.3 + 0.7 * Math.exp(-6 * f), edge = Math.pow(1 - u * u, 2); return Math.exp(-u * u / (2 * sg * sg)) * Math.pow(0.06 / sg, 0.6) * fall * Math.pow(1 - f, 1.3) * edge * Math.min(1, f / 0.006); });
-    const body = mk(64, 128, (u, f) => Math.pow(1 - u * u, 3) * Math.pow(Math.min(1, f / 0.22), 1.4) * Math.exp(-2.4 * f) * Math.pow(1 - f, 0.9) * 2.2);
-    const glint = mk(64, 16, (u, f) => Math.pow(1 - u * u, 3) * Math.pow(1 - f, 2) * Math.min(1, f / 0.08));
-    return (this.rayS = { streak, body, glint });
+    // (10.0.3) every picture carries a grain of two levels either way, made with it: laid faintly over a smooth dark sea, a
+    // clean gradient showed its steps as fine curved lines (owner: "fine lines, boundaries, that doesn't look organic")
+    let sd = 4217; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647), gr = (v) => v + (v > 0.004 ? (rnd() - 0.5) * 0.018 : 0);
+    const down = (f, k) => (0.26 + 0.74 * Math.exp(-k * f)) * Math.pow(1 - f, 1.25) * Math.min(1, f / 0.008);
+    const streak = mk(128, 256, (u, f) => { const sg = 0.16 + 0.26 * Math.pow(f, 0.8); return gr(Math.exp(-u * u / (2 * sg * sg)) * Math.pow(0.16 / sg, 0.6) * down(f, 4.5) * Math.pow(1 - u * u, 2)); });
+    const curtain = [0, 1, 2].map((v) => { const ln = []; for (let i = 0; i < 11 + v * 2; i++) ln.push([rnd() * 1.7 - 0.85, 0.018 + rnd() * rnd() * 0.13, 0.35 + 0.65 * rnd()]); // its streaks: where, how wide, how strong
+      return mk(256, 256, (u, f) => { let a = 0.2 * Math.pow(Math.min(1, f / 0.1), 1.2); for (const [x0, w0, k0] of ln) { const sg = w0 + 0.2 * Math.pow(f, 0.85), d = u - x0; a += k0 * Math.exp(-d * d / (2 * sg * sg)) * Math.pow(w0 / sg, 0.5); } return gr(a * 0.62 * Math.pow(1 - u * u, 2.5) * down(f, 3.2)); }); });
+    const bloom = mk(128, 64, (u, f) => gr(Math.pow(1 - u * u, 3) * Math.pow(1 - f, 2.2) * Math.min(1, f / 0.05) * 0.9));
+    return (this.rayS = { streak, curtain, bloom });
   }
   // (10.0.0, owner: the surface "muted, never tropical, murky in places, mysterious: the water fading into darkness";
   // "thalassophobia") Two things laid over the water's own colour, before anything swims in it, so the light map and

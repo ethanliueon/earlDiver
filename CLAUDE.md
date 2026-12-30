@@ -356,16 +356,21 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   (a picture made once, leaning as the shafts lean, gone by 16 m), and a streak sliding under one fades out over a metre. A hull below
   the waterline is veiled by drawing its own picture again in a scratch canvas and tinting it there: laid on the main
   canvas, the veil had tinted an 18 m box of open water round each hull (the hard rectangle beside the boat).
-- **Shafts of light are curtains of streaks** (10.0.2, owner: "moving around with the waves... brighter and more
-  defined at the surface... the same parallel angles, not like a spotlight"; render.js drawRays, raySprite; iNaturalist
-  kelp-forest photographs named there): broad bands 5-12 m wide, each 6-13 thin streaks, crisp and bright under the
-  surface, blurring into one soft body and gone by about 15 m; all at one slant and one width top to foot (a shear,
-  never a cone); the streaks slide with the swell and brighten and dim on slow clocks, the surface's underside lit
-  where each comes in; kelp at the surface and hulls are roofs. Drawn at half size every frame. (Before: thin and
-  hard, then soft cones, "too diffuse".) **Placed in the world, moved by the clock** (owner: "pixel shifts in the
-  player's camera jitters everything"): nothing is counted, indexed or rounded from what is in view (the old canopy
-  shafts took their picture and clock from their index among the stalks on screen), margins cover a band's width and
-  lean, a wrap happens at zero strength, a roof fades and never cuts.
+- **Shafts of light are broad curtains at three distances** (10.0.3, owner's four photographs: "thicker... bolder...
+  3D and realistic"; "the same parallel angles, not like a spotlight"; render.js drawRays, raySprite): bands 7-15 m
+  wide and 20-34 m long, each two curtain pictures (many soft streaks, crisp at the head, blurring down) crossing
+  slowly over each other, a few broad streaks sliding through with the swell, and a bloom of light under the surface
+  where it comes in; in three sheets: a far one small, dim and passing slower than the world, the world's own, and a
+  near one broad and soft passing a little faster. All at one slant and one width top to foot (a shear, never a
+  cone). Kelp at the surface and hulls are roofs. Drawn at half size every frame. **Every faint picture carries a
+  grain** (owner: "fine lines, boundaries, that doesn't look organic"): a clean faint gradient over smooth dark water
+  shows its 8-bit steps as curved lines. (Before: thin and hard; soft cones, "too diffuse"; thin streaks, 10.0.2.)
+  **Placed in the world, moved by the clock** (owner: "pixel shifts in the player's camera jitters everything"):
+  nothing is counted, indexed or rounded from what is in view (the old canopy shafts took their picture and clock
+  from their index among the stalks on screen), margins cover a band's width and lean, a wrap happens at zero
+  strength, a roof fades and never cuts; a far sheet's place is a straight line in the camera's.
+  **A clip is recorded, not stepped** (owner: "the frame rate of the video is pretty choppy"): `VIDEO=1 node
+  tools/tests/pass.cjs ...` records the run; cut it with ffmpeg to mp4.
 - **The water darkens without a band** (10.0.1, owner: "a second turquoise patch below the dark patch... the dark
   patch comes abruptly... everything needs to look natural and organic"; render.js drawMurk, murkTile): the dark below
   comes on only where the floor is 30-85 m under the view (it came on at 4 m, so the far seabed's pale haze showed

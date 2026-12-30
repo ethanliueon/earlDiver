@@ -2855,3 +2855,10 @@ ticked; shortfalls and decisions for him listed there). What changed, and the ru
   the canopy's shafts chose their picture and their clock by their index among the stalks in view, so both changed as
   the view moved; and the shafts were drawn at quarter size every other frame and slid with the camera in between,
   leaving bare strips at the edges. Both gone.
+
+## 10.0.3 (30 December 2026): the shafts, bolder
+- Owner, with four photographs: the 10.0.2 streaks were "a bit thin... I want it to be thicker. I want it to be
+  bolder... 3D and realistic"; he saw "fine lines, boundaries" between patches of water; the clip was choppy. The
+  lines were the steps of a faint smooth gradient in 8 bits: every shaft picture now carries a grain. The shafts are
+  broad curtains in three sheets at three distances. The clip had been a row of screenshots at six a second: pass.cjs
+  now records real video (VIDEO=1).

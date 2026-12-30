@@ -7,7 +7,7 @@ const W = +process.argv[2], H = +process.argv[3], OUT = process.argv[4], BATCH =
 require('fs').mkdirSync(OUT, { recursive: true });
 (async () => {
   const b = await chromium.launch();
-  const p = await (await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
+  const p = await (await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, ...(process.env.VIDEO ? { recordVideo: { dir: OUT, size: { width: W, height: H } } } : {}) /* (10.0.3) VIDEO=1 records the run as a .webm in the out folder: real motion, where a row of screenshots is a few frames a second */ })).newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('response', (r) => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url().replace(/^.*?8765/, '')); });
   const wait = (ms) => p.waitForTimeout(ms), tap = (x, y) => p.touchscreen.tap(Math.round(x), Math.round(y));
   const shot = (n) => p.screenshot({ path: `${OUT}/${n}.png` });
@@ -32,5 +32,5 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await wait(ms || 1500); for (let i = 0; i < (taps || 0); i++) { await tap(W / 2, H / 2); await wait(900); }
     if (name[0] !== '_') await shot(name);
   }
-  console.log('errors:', JSON.stringify(errs.slice(0, 8))); await b.close();
+  console.log('errors:', JSON.stringify(errs.slice(0, 8))); await p.context().close(); await b.close();
 })();
