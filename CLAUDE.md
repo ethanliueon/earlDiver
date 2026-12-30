@@ -683,6 +683,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   own skills when selling) with the red Buy, and Buy / Sell beside the money. **Gear is sold only in a shop's Sell tab;
   the bag only throws away** (its Throw away button); selling or throwing away asks first only for exotic and above and
   for chests. Scrolls still sell for pearls from the bag. The tutorial's buying lesson is at Margaret's Hut.
+- **The shop's plates are fixed to its frame** (10.0.13, owner: "less things rectangles... look part of the design and
+  intentional"; css/kit2.css): the shop's name is a signboard standing on the stock frame, on two lengths of the
+  frame's own bar running up behind the tabs, each lashed with the frame's own rope; Buy, Sell and the money hang from
+  the frame's bottom bar the same way. In the steel kit, a loose plate is joined to its frame by the frame's own
+  bar and rope (the talk plate's family grows by its rim instead). Nothing floats beside a frame.
 - **The kit** (9.9.0; docs/STYLE_GUIDE.md section 10): the owner's steel pieces baked by tools/bake_kit.py into
   assets/ui/kit (buttons, tabs, well, slot, money box, close, divider from his sheet, kept as cut pieces in
   tools/ui_src/kit; his frame's four corners, bar lengths and a rope lashing from owner_984_frame). Any element with

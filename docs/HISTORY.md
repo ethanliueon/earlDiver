@@ -2913,3 +2913,11 @@ blue-grey, bone, rusted iron); he chose warm grey, the kit's own metal. tools/gr
 unsaturated pixel to warm grey at the same lightness: every piece in assets/ui/talk and the deep kit's panel, well and
 buttons (assets/ui/deep), which were cut from the same plate. Sheet: docs/v9_record/v10/talk_plate_warm_10_0_12.png.
 
+## 10.0.13 (30 December 2026): the shop's name stands on its frame
+First step of carrying the talk plate's rule to the other panels (owner: "Yes it's great"). In the shop the name plate
+floated over the tabs and Buy, Sell and the money floated under the frame, each a bare rectangle. The steel kit is the
+owner's own plates, so they are kept: the name plate now stands on two lengths of the frame's bar that rise from the
+top bar behind the tabs, lashed with the frame's rope, and the three plates below hang from the bottom bar the same
+way. CSS only (kit2.css). Sheet: docs/v9_record/v10/shop_sign_10_0_13.png. Still to do: the item card's Compare tab,
+the bag's tabs and cash plate, the pearl store's tabs, the quest note, the banner.
+

@@ -407,4 +407,19 @@ html body #storytalk .tk-line:not(#_a) { font-size: 31px; line-height: 1.3; lett
   html body #storytalk .tk-acts button:active::before { border-image-source: url(../assets/ui/talk/reply_flow_down.webp) !important; }
   html body #storytalk .tk-acts button:active { transform: none !important; filter: none !important; }
   html body #storytalk .tk-acts button.two { line-height: 1.02 !important; }
+  /* ---- (10.0.13, owner: "less things rectangles... look part of the design and intentional") the shop's name is a
+     signboard standing on the stock frame: two lengths of the frame's own bar run up from its top bar, behind the tabs,
+     to the name plate, each lashed to it with the frame's own rope. It was a bare plate floating over the tabs */
+  #catalog.shopplace .sp-name { position: relative !important; z-index: 1 !important; margin-bottom: 6px !important; }
+  #catalog.shopplace .sp-name::before, #catalog.shopplace .sp-name::after { content: '' !important; position: absolute !important; top: calc(100% - 15px) !important; width: 26px !important; height: 77px !important; pointer-events: none !important;
+    background: url(../assets/ui/kit/frame_rope.webp) center 3px / 26px 24px no-repeat, url(../assets/ui/kit/frame_side.webp) center 14px / 17.6px 92px no-repeat !important; }
+  #catalog.shopplace .sp-name::before { left: -12px !important; }
+  #catalog.shopplace .sp-name::after { right: -12px !important; transform: scaleX(-1) !important; }
+  /* (10.0.13) and Buy, Sell and the money hang from the frame's bottom bar the same way, each on two lashed lengths */
+  #catalog.shopplace .sp-foot { margin-top: 16px !important; }
+  #catalog.shopplace .sp-mode, #catalog.shopplace .sp-money { position: relative !important; overflow: visible !important; }
+  #catalog.shopplace .sp-mode::before, #catalog.shopplace .sp-mode::after, #catalog.shopplace .sp-money::before, #catalog.shopplace .sp-money::after { content: '' !important; position: absolute !important; bottom: calc(100% - 13px) !important; width: 26px !important; height: 42px !important; pointer-events: none !important;
+    background: url(../assets/ui/kit/frame_rope.webp) center bottom 3px / 26px 24px no-repeat, url(../assets/ui/kit/frame_side.webp) center top / 17.6px 92px no-repeat !important; background-origin: border-box !important; }
+  #catalog.shopplace .sp-mode::before, #catalog.shopplace .sp-money::before { left: -18px !important; }
+  #catalog.shopplace .sp-mode::after, #catalog.shopplace .sp-money::after { right: -18px !important; transform: scaleX(-1) !important; }
 }
