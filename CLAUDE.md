@@ -966,6 +966,19 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   glow stick's (white, a little blue) at about a tenth of its power: 10 m of light for a job, 5.5 m for somebody only waiting, lifted and swung slowly when he is within 30 m; stood by the crab's
   helmet; hung at the Station's collar for Kade. Kept modest on purpose. Side jobs, when there are any, are to use
   something of the world too (a diver's slate was the owner's lean), never a sign or a float.
+- **The talk plate is one piece** (10.0.7, owner: "It's just a rectangle for their name... rectangles for the
+  replies... more ornate, organic, flowing to the box... less things rectangles in the game, less things geometric...
+  not just organically randomly shaped, but look part of the design and intentional"; tools/bake_talk_flow.py,
+  assets/ui/talk/name_flow, reply_flow, reply_flow_down; css/kit2.css): the plate's rim sweeps up out of its top edge,
+  over the name and back down, and each reply hangs from the bottom edge the same way, the board running through
+  with no line between. Each tab keeps the owner's own painted plate where the words are (its rim, its kelp-root
+  corners); the sweep is the plate's own rim laid along the curve, and kelp roots leave the plate's rim beside each
+  foot and follow the sweep into the tab. **The rule for every frame from now on: a part added to a panel grows out
+  of the panel's own edge; it is never a second box laid on the first.** The pictures carry a short run of the
+  plate's rim that must lie exactly on the real rim (the numbers are in the bake and the css). Lessons: roots drawn
+  thin with a random width read as scribbled hairlines (thick where they leave the rim, drawn out to a point, and
+  hugging the rim as his do); a stretched middle beside unstretched ends shows an upright seam (run the board level
+  across the middle).
 - **The story's talk plate** (8.3.0-8.3.1, owner; reference Vampire's Fall): a talk
   is a plate across the foot of the screen, **the owner's own painted plate** (9.0.0; his sheet tools/ui_src/talk_parts.webp,
   cut and toned by tools/bake_talk.py into assets/ui/talk): a worn warm-grey metal frame with kelp-root corners, the

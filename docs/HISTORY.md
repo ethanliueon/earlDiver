@@ -2886,3 +2886,9 @@ ticked; shortfalls and decisions for him listed there). What changed, and the ru
   of ten treading water is now a crowd with jobs and a party of eight on a line. The line was first hung under the
   crowd: over a shallow floor it had no room and the talk plate covered it, so it comes down beside them.
 - Owner: the name tab stays "Victor Kade".
+
+## 10.0.7 (30 December 2026): the talk plate is one piece
+- Owner: the name tab and the replies were "just rectangles"; wanted "more ornate, organic, flowing to the box", and
+  in general "less things rectangles in the game", shaped as "part of the design and intentional". The name plate and
+  the three reply plates (each its own framed box laid over the plate's rim, 9.0.0) are replaced by tabs that grow out
+  of the plate's rim. The 9.13 mock's straight trapezoid tabs (css `.v2`, never switched on) are superseded.

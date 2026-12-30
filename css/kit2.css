@@ -390,4 +390,21 @@ html body #storytalk .tk-line:not(#_a) { font-size: 31px; line-height: 1.3; lett
      the column before it; Skin was the one row whose swatches began at the panel's edge under a heading */
   #creator .cr-grp:has(> .cr-skins:not(.cr-sm)) { display: grid !important; grid-template-columns: 70px 1fr !important; align-items: center !important; gap: 10px !important; }
   #creator .cr-grp:has(> .cr-skins:not(.cr-sm)) > h5 { margin: 0 !important; padding: 0 !important; border: 0 !important; font: 600 14px/1 'Alegreya SC', serif !important; letter-spacing: 0.08em !important; color: #b8ae94 !important; }
+  /* ---- (10.0.7, owner: "It's just a rectangle for their name... rectangles for the replies... more ornate, organic,
+     flowing to the box") the talk plate's name and replies are parts of the plate: its rim sweeps up out of the top
+     edge, over the name and back down; each reply hangs from the bottom edge the same way, the board running through.
+     Pictures and their numbers: tools/bake_talk_flow.py (scale 0.485, as the plate's rim). The picture's own short run
+     of rim either side of its feet lies exactly on the plate's rim: move one, check the other */
+  html body #storytalk .tk-box > .tk-name { box-sizing: border-box !important; height: 78.6px !important; top: -80.8px !important; left: calc(max(var(--tk-face, 0px) - 48px, 34px) - 67px) !important;
+    padding: 12px 0 0 !important; margin: 0 !important; line-height: 27px !important; white-space: nowrap !important; text-align: center !important; min-width: 0 !important;
+    border-style: solid !important; border-color: transparent !important; border-width: 0 117px !important; border-image: url(../assets/ui/talk/name_flow.webp) 0 242 fill / 0 117px stretch !important; }
+  html body #storytalk .tk-wrap { margin-bottom: 62px !important; }
+  html body #storytalk .tk-box > .tk-acts { right: 62px !important; bottom: -97.1px !important; gap: 0 !important; left: auto !important; }
+  html body #storytalk .tk-acts button { position: relative !important; isolation: isolate !important; box-sizing: border-box !important; width: 330px !important; height: 85.4px !important; margin: 0 0 0 -13px !important;
+    padding: 27px 60px 3px !important; border: 0 !important; border-image: none !important; background: none !important; overflow: visible !important; line-height: 1.12 !important; }
+  html body #storytalk .tk-acts button::before { content: '' !important; position: absolute !important; inset: 0 !important; z-index: -1 !important; box-sizing: border-box !important;
+    border-style: solid !important; border-color: transparent !important; border-width: 0 90.7px !important; border-image: url(../assets/ui/talk/reply_flow.webp) 0 187 fill / 0 90.7px stretch !important; }
+  html body #storytalk .tk-acts button:active::before { border-image-source: url(../assets/ui/talk/reply_flow_down.webp) !important; }
+  html body #storytalk .tk-acts button:active { transform: none !important; filter: none !important; }
+  html body #storytalk .tk-acts button.two { line-height: 1.02 !important; }
 }
