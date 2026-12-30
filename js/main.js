@@ -42,6 +42,7 @@ import { oldStock, overTable, leftOf, nearLure } from './oldone.js';
 import { STORY_IDS, storyOf, storyPlace, giverPlace, PEOPLE, WHO, IDLE, val, setPlacer, SCENES as SCENES_T, PACE } from './story.js'; // (8.2.0) Origins
 import { placer, placesOf, originsTick, templeTick, originsAfter, nearPerson, gunTap, storyHulls, JUNE_X, wave as originsWave } from './origins.js'; setPlacer(placer);
 import { npc as originsNpc, npcGone as originsNpcGone } from './origins.js';
+import { hutDoorAt } from './hut.js'; // (10.0.2, owner) the baked hut's door
 import { blockadeTick } from './blockade.js'; // (10.0.0) the blockade at the trench's mouth
 import { CHESTS } from './chests.js';
 import { giveRolled, wornInst, putOn2, equipScroll, slotKey, bagSlotOf, fixMythSlot, SLOT_HOOK, SLOT_KEYS } from './items.js';
@@ -848,7 +849,7 @@ function displaySpecimen(key) {
 const ANGLER_RATE = 0.7, CRAVE_RATE = 3;
 // (2.7.0) Dave's Haul: at his airlock (docked in the sub, or swimming), F opens his shop
 const nearStation = () => { const St = g.world.station; return !!St && dist(g.earl.x, g.earl.y, St.x + STATION_COLLAR.dx + 1.5, St.y + STATION_COLLAR.dy) < (g.earl.inSub ? 16 : 9); }; // (3.0.0) (7.0.13) from the sub, farther: its hull keeps it off
-const hutDoor = () => { const L = g.world && placer(g.world, 'hut'); return L ? { x: L.x - 0.4, y: L.y + 0.2 } : null; }; // (9.9.0) the round door with its lever, on the hut's face toward us
+const hutDoor = () => { const L = g.world && placer(g.world, 'hut'); return L ? hutDoorAt(g.world, L.x, profile && profile.story) : null; }; /* (10.0.2, owner) where the baked pod's door is (js/hut.js), whichever way it is standing */ // (9.9.0) the round door with its lever, on the hut's face toward us
 const nearHut = () => { const D = hutDoor(); return !!D && !g.aboard && dist(g.earl.x, g.earl.y, D.x, D.y) < (g.earl.inSub ? 12 : 3.2); }; // (9.9.0, owner: "you buy from Margaret's Hut") at its door
 const nearDave = () => { const D = g.world.dave; return !!D && dist(g.earl.x, g.earl.y, D.x + 6.5, D.y - 3.1) < (g.earl.inSub ? 16 : 10); };
 // he buys odd finds for a quarter more than the Margaret pays: one kind, or 'all' of them
