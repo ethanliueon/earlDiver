@@ -11,7 +11,7 @@ Things the owner has decided in conversation and asked to be kept for later. Not
 
 ## Origins (the main quest): built in 8.2.0, these parts still to do
 - A body for June on the island (she is a "?" over her house); Ossie on his barge is only his boots.
-- The Station crew's banded helmets and umbilicals (the owner's photograph of a commercial diver).
+- (The Station crew's banded helmets: done 10.2.0, without umbilicals.)
 - The fights at Dave's Haul happen in front of the building's own drawing; move them out over the plain.
 - Paintings for Ossie and the crab (they talk on an empty plate); divers beside him with their own faces in clear helmets.
 - Rooms inside the Station and the Academy.

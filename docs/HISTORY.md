@@ -3110,3 +3110,7 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
 - The temple's silt drift rebuilt (the last of the rock work); the grey two-window boat's end-on view made from her side
   view (the owner sent photographs of surface boats: the missing view is a submarine's); the smooth faces sharpened.
 
+## 10.2.0 (31 December 2026): the crew's banded helmets
+- Owner asked what "banded helmets" meant, then: "i agree go ahead" (helmets for the crew, glass kept for Kade and Ellis,
+  hoses only at the Station). Built without hoses: nobody of the crew works in one place at the Station.
+

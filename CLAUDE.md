@@ -983,8 +983,15 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   chart wears its "!" until opened. Each name's place is set by hand so none meet; the Station and the hut have
   their pins already. Water he may not yet enter (js/westline.js) is bare paper: the engraving thins out toward it
   over a wandering edge, never a ruled line.
+- **Kade's crew wear the Station's banded helmet** (10.2.0, owner: "i agree go ahead"; helmets.js `h_crew`, never
+  sold; origins.js LOOKS.crew, blockade.js CREW): a commercial diver's hard hat in the Station's slate with a flat
+  bolted port, the regulator at the chin, a handle on the crown and one bone band round the shell, so his people are
+  known at a glance at the blockade, the ambush and the fleet (they had worn the shop's glass, copper and armet
+  helmets, or none). Kade, Ellis and Parker keep glass: their faces matter. No hoses: the only crew in the water at
+  the Station swim a watch round it, and a hose would wind round it. Painted from memory (Commons refused that day):
+  to be checked against the owner's photograph of a commercial diver.
 - **Not built yet** (docs/BACKLOG.md): rooms inside the Station
-  and the Academy, the Station crew's banded helmets; bounties; Part 2, "The Hunt for Kade".
+  and the Academy; bounties; Part 2, "The Hunt for Kade".
 - A level-up never shows over a talk or a card. A speaker with no painting gets the empty plate, never the last face.
 - **Margaret's hut is modelled and baked** (10.0.4, owner: "the feel should basically be Dave's Haul... obviously
   different designs"; tools/bake_hut.py with the Haul's ray-caster, assets/hut, js/hut.js): the owner's spherical pod in

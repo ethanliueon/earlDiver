@@ -111,6 +111,49 @@ export function drawHelmet(c, id, hx, hy, u, o = {}) {
     if (crab) { for (let i = 0; i < 11; i++) { const a2 = -2.6 + i * 0.5, px = hx + 0.4 * u + Math.cos(a2) * (3 + (i * 37 % 40) / 10) * u, py = hy + Math.sin(a2) * (3 + (i * 53 % 38) / 10) * u; c.fillStyle = `rgba(${92 + (i % 3) * 14},${132 + (i % 4) * 8},${104},0.32)`; ell(c, px, py, (0.8 + (i % 3) * 0.5) * u, (0.5 + (i % 2) * 0.3) * u, a2); c.fill(); } c.fillStyle = '#8a3c24'; c.beginPath(); c.moveTo(hx - 6.6 * u, hy + 5.2 * u); c.quadraticCurveTo(hx - 8.4 * u, hy + 4.2 * u, hx - 8.0 * u, hy + 6.2 * u); c.quadraticCurveTo(hx - 7.4 * u, hy + 5.6 * u, hx - 6.6 * u, hy + 5.2 * u); c.fill(); } /* more verdigris, in patches; a claw's tip on the collar behind */
     lampBox(c, hx + 7.8 * u, hy + 1.8 * u, u, o.lampCol);
     return { lx: hx + 7.8 * u, ly: hy + 1.8 * u }; }
+  if (id === 'h_crew') {
+    // (10.2.0, owner: "i agree go ahead") the Station crew's working helmet, so Kade's people are known at a glance: a
+    // commercial diver's hard hat (after the Kirby Morgan pattern, from memory: Commons refused that day, to be checked
+    // against the owner's photograph): a fibreglass shell in the Station's slate, chipped, on a steel neck ring; a flat
+    // port in a bolted steel frame at the front; the cast side block and its regulator at the chin with a hose stub back
+    // to the neck; a carrying handle on the crown; and one painted band round the shell, bone, worn through in places.
+    collar(c, hx, hy, u, 'steel');
+    const sx = hx + 0.5 * u, shell = () => { c.beginPath(); c.moveTo(sx - 7.4 * u, hy - 6.6 * u); c.bezierCurveTo(sx - 2 * u, hy - 8.6 * u, sx + 5.6 * u, hy - 7.6 * u, sx + 7.9 * u, hy - 2.6 * u); c.bezierCurveTo(sx + 9.0 * u, hy + 1.2 * u, sx + 7.2 * u, hy + 5.4 * u, sx + 3.6 * u, hy + 6.9 * u); c.lineTo(sx - 3.4 * u, hy + 7.6 * u); c.bezierCurveTo(sx - 5.6 * u, hy + 7.7 * u, sx - 7.2 * u, hy + 7.2 * u, sx - 7.4 * u, hy + 6.4 * u); c.closePath(); };
+    c.fillStyle = shade(c, hx, hy, u, 10 * u, [[0, '#7e868c'], [0.45, '#474d54'], [1, '#15181c']]); shell(); c.fill();
+    c.save(); shell(); c.clip();
+    c.fillStyle = rg(c, hx - 5 * u, hy - 5 * u, 0.4, hx - 5 * u, hy - 5 * u, 6 * u, [[0, 'rgba(120,150,160,0.16)'], [1, 'rgba(120,150,160,0)']]); c.fillRect(hx - 10 * u, hy - 10 * u, 20 * u, 20 * u); // the water's bounce in its shadow side
+    c.fillStyle = (() => { const g = c.createLinearGradient(hx - 8 * u, 0, hx - 4.6 * u, 0); g.addColorStop(0, 'rgba(4,6,8,0.5)'); g.addColorStop(1, 'rgba(4,6,8,0)'); return g; })(); c.fillRect(hx - 9 * u, hy - 9 * u, 5 * u, 18 * u); // the neck ring's shade
+    // the band: round the shell above the port, following its curve (a strip bent with the form, never a ruled bar)
+    const band = (w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'butt'; c.beginPath(); c.moveTo(sx + 2.2 * u, hy - 9 * u); c.bezierCurveTo(sx + 4.4 * u, hy - 4 * u, sx + 4.6 * u, hy + 2 * u, sx + 2.6 * u, hy + 8.4 * u); c.stroke(); };
+    band(2.1 * u, 'rgba(8,10,12,0.35)'); band(1.75 * u, '#b9b4a2');
+    c.globalCompositeOperation = 'source-atop'; band(0.5 * u, 'rgba(236,232,214,0.35)');
+    for (const [dy, r1, r2, a] of [[-5.4, 0.55, 0.16, 0.5], [-2.2, 0.2, 0.5, 1.2], [1.4, 0.6, 0.14, 2.2], [4.6, 0.25, 0.42, 0.3], [-0.4, 0.16, 0.14, 0]]) { const t2 = (dy + 9) / 17.4, bx = sx + (2.2 + 2.3 * Math.sin(t2 * Math.PI) + 0.4 * t2) * u + Math.sin(dy * 2.1) * 0.5 * u; c.fillStyle = 'rgba(60,66,72,0.85)'; ell(c, bx, hy + dy * u, r1 * u, r2 * u, a); c.fill(); } // scraped through to the shell in a few thin places (big round patches read as spots)
+    c.globalCompositeOperation = 'source-over';
+    for (const [dx, dy, rx2, ry2, al] of [[-3.2, -4.8, 1.3, 0.5, 0.22], [-5.2, 1.6, 0.7, 1.2, 0.2], [6.0, -3.2, 0.9, 0.4, 0.2], [0.2, 2.2, 0.5, 0.35, 0.25], [-1.6, -1.4, 0.3, 0.6, 0.2]]) { c.fillStyle = `rgba(170,176,172,${al})`; ell(c, hx + dx * u, hy + dy * u, rx2 * u, ry2 * u, dx); c.fill(); } // chips and scuffs in the gel coat
+    c.strokeStyle = 'rgba(6,8,10,0.45)'; c.lineWidth = 0.6 * u; shell(); c.stroke(); // its edge turning away, inside it
+    c.restore();
+    c.save(); shell(); c.clip(); c.filter = `blur(${Math.max(0.5, 0.3 * u).toFixed(1)}px)`; c.strokeStyle = 'rgba(210,222,226,0.3)'; c.lineWidth = 0.8 * u; c.beginPath(); c.arc(sx + 0.6 * u, hy - 0.4 * u, 7.6 * u, -0.5, 0.75); c.stroke(); c.filter = 'none'; c.restore(); // the light along its lit crown
+    // the port: a flat plate of glass in a bolted steel frame, standing a little proud at the front (+y), seen at a slant
+    { const fx = hx + 0.9 * u, fy = hy + 6.3 * u, fr = (gx2, gy2, w2, h2, r2) => { c.beginPath(); c.roundRect(gx2 - w2 / 2, gy2 - h2 / 2, w2, h2, r2); };
+      c.fillStyle = 'rgba(4,6,8,0.4)'; fr(fx - 0.3 * u, fy - 0.3 * u, 6.6 * u, 3.6 * u, 1.1 * u); c.fill();
+      c.fillStyle = (() => { const g = c.createLinearGradient(fx - 3 * u, 0, fx + 3 * u, 0); g.addColorStop(0, '#3a3e42'); g.addColorStop(0.55, '#8c9296'); g.addColorStop(1, '#b8bebe'); return g; })(); fr(fx, fy, 6.3 * u, 3.3 * u, 1.0 * u); c.fill();
+      c.fillStyle = rg(c, fx + 1.2 * u, fy - 0.4 * u, 0.2, fx, fy, 3 * u, [[0, '#33464e'], [0.55, '#0e181c'], [1, '#04080a']]); fr(fx, fy, 5.0 * u, 2.1 * u, 0.7 * u); c.fill();
+      c.save(); fr(fx, fy, 5.0 * u, 2.1 * u, 0.7 * u); c.clip(); c.fillStyle = 'rgba(214,232,236,0.22)'; c.beginPath(); c.ellipse(fx + 1.5 * u, fy - 0.5 * u, 1.3 * u, 0.32 * u, 0.12, 0, TAU); c.fill(); c.restore(); // the sky's last light in the glass
+      for (const [bx, by] of [[-2.8, -1.25], [0, -1.4], [2.8, -1.25], [-2.8, 1.25], [0, 1.4], [2.8, 1.25]]) { c.fillStyle = 'rgba(0,0,0,0.4)'; ell(c, fx + bx * u + 0.06 * u, fy + by * u + 0.06 * u, 0.22 * u, 0.22 * u); c.fill(); c.fillStyle = '#c4c8c4'; ell(c, fx + bx * u, fy + by * u, 0.17 * u, 0.17 * u); c.fill(); } }
+    // the side block and regulator at the chin, its hose back to the neck ring
+    { const bx = hx - 3.6 * u, by = hy + 6.6 * u;
+      c.strokeStyle = '#0c0e10'; c.lineWidth = 1.0 * u; c.lineCap = 'round'; c.beginPath(); c.moveTo(bx - 0.6 * u, by + 0.4 * u); c.quadraticCurveTo(hx - 6.4 * u, hy + 9.2 * u, hx - 7.6 * u, hy + 5.2 * u); c.stroke();
+      c.strokeStyle = 'rgba(150,160,164,0.3)'; c.lineWidth = 0.2 * u; c.beginPath(); c.moveTo(bx - 0.8 * u, by + 0.75 * u); c.quadraticCurveTo(hx - 6.3 * u, hy + 9.4 * u, hx - 7.5 * u, hy + 5.6 * u); c.stroke();
+      c.fillStyle = 'rgba(4,6,8,0.4)'; ell(c, bx - 0.25 * u, by - 0.2 * u, 2.1 * u, 1.75 * u); c.fill();
+      c.fillStyle = rg(c, bx + 0.7 * u, by + 0.6 * u, 0.2, bx, by, 2.2 * u, [[0, '#a4aaac'], [0.55, '#565c60'], [1, '#1c2024']]); ell(c, bx, by, 1.9 * u, 1.6 * u, 0.2); c.fill();
+      c.fillStyle = rg(c, bx + 0.3 * u, by + 0.9 * u, 0.1, bx + 0.2 * u, by + 0.7 * u, 1.1 * u, [[0, '#6e7478'], [1, '#22262a']]); ell(c, bx + 0.2 * u, by + 0.7 * u, 1.05 * u, 0.8 * u); c.fill(); // the regulator's cover
+      c.fillStyle = '#b0b6b4'; ell(c, bx + 1.2 * u, by - 0.7 * u, 0.3 * u, 0.3 * u); c.fill(); }
+    // the handle on the crown: a bent bar on two feet
+    { const ax2 = sx + 7.2 * u, ay2 = hy - 0.6 * u; c.strokeStyle = 'rgba(4,6,8,0.45)'; c.lineWidth = 0.75 * u; c.lineCap = 'round'; c.lineJoin = 'round';
+      const bar = (o2) => { c.beginPath(); c.moveTo(ax2 - 0.2 * u + o2, ay2 - 2.6 * u); c.lineTo(ax2 + 1.5 * u + o2, ay2 - 2.0 * u); c.lineTo(ax2 + 1.6 * u + o2, ay2 + 1.6 * u); c.lineTo(ax2 + o2, ay2 + 2.4 * u); c.stroke(); };
+      bar(-0.25 * u); c.strokeStyle = '#6a7074'; c.lineWidth = 0.5 * u; bar(0); c.strokeStyle = 'rgba(214,222,222,0.4)'; c.lineWidth = 0.14 * u; bar(0.12 * u); }
+    lampBox(c, hx + 6.6 * u, hy + 5.2 * u, u, o.lampCol);
+    return { lx: hx + 6.6 * u, ly: hy + 5.2 * u }; }
   if (id === 'h_knight') {
     collar(c, hx, hy, u, 'steel');
     for (let k = 0; k < 2; k++) { c.fillStyle = rg(c, hx - 5 * u, hy, 0.4, hx - 5 * u, hy, 7 * u, [[0, '#7a7e78'], [1, '#2a2c2a']]); ell(c, hx - 5.2 * u + k * 1.1 * u, hy, 1.4 * u, 7.4 * u - k * 0.6 * u); c.fill(); c.strokeStyle = 'rgba(10,10,10,0.6)'; c.lineWidth = 0.3 * u; c.stroke(); } // the gorget's lames
