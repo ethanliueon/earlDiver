@@ -3143,3 +3143,11 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
 - Owner agreed the fix. Recording it in play showed the larger fault: the silt was never seen (behind her in the dark, gone
   before she turned). Shortfall: the clip (docs/v9_record/v10/clip_silt_10_3_3.mp4) runs mostly over a flat rock shelf,
   where no silt is raised; it shows on real seabed at the clip's start. The look in play is to be judged by the owner.
+
+## 10.4.0 (31 December 2026): the brine pool entered; silt as murk
+- Owner, on the silt clip: the brine pool should be enterable by sub and is too small; the sub's lights glitched as she
+  turned over it; the sediment looked pasted on. The glitch was the test's own doing (a script holding her below the
+  height the game floats her at, so she flickered between two heights each frame); with real stick input it is gone.
+  I had called the pool's surface a rock shelf: wrong. The reward on its floor (a strongbox, once) was my choice.
+- Clip: docs/v9_record/v10/clip_brine_10_4_0.mp4. The silt's new look was not seen lit in that run.
+

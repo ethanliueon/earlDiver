@@ -82,6 +82,7 @@ export function updateEarl(g, dt, inp) {
     // the ballast boost only applies to (mostly) straight dives and ascents, never to diagonals
     const vBoost = ballastBoost(nx, ny) * (1 + (sub.ballast || 0) * Math.min(1, Math.abs(ny)));
     const tvx = nx * sp, tvy = ny * sp * vBoost;
+    sub.wantY = ny; /* (10.4.0) the stick's own push down, for the brine pool: her speed is no measure there, held as she is at its surface */
     sub.vx = lerp(sub.vx, tvx, 1 - Math.exp(-dt * 0.9));
     sub.vy = lerp(sub.vy, tvy, 1 - Math.exp(-dt * 0.7));
     // (7.6.5, owner) Plunge: the anchor drags her down, faster than any sprint; the stick held up holds her against it

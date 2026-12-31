@@ -1608,7 +1608,7 @@ export class Renderer {
     }
     // ---- front kelp ----
     if (!(this.skip && this.skip.kelp)) this.drawKelp(g, S, Sy, ppm, 1, x0, x1);
-    drawSilt(ctx, g, S, Sy, ppm, [132, 128, 118], this.W, this.H); /* (10.3.0, owner) silt raised off the deep floor by a sub's wash or a diver's fins (silt.js): before the dark is laid, so it shows only in light */
+    drawSilt(ctx, g, S, Sy, ppm, [150, 158, 160], this.W, this.H); /* (10.3.0, owner) silt raised off the deep floor by a sub's wash or a diver's fins (silt.js): before the dark is laid, so it shows only in light */
     // ---- bubbles ----
     ctx.strokeStyle = 'rgba(220,240,255,0.55)'; ctx.lineWidth = Math.max(0.8, ppm * 0.02);
     // (4.5.0) every bubble in one path and one stroke (a stroke each was what made a burst of them slow)
@@ -1763,7 +1763,6 @@ export class Renderer {
     // (8.11.0) the travel points found, as living light on the water; (8.11.1) laid on after the dark, as every living light
     // is: under the night's dark it had sunk to a few dull specks
     { const hw = this.W / 2 / ppm + 8, top = this.cam.y - this.H / 2 / ppm; if (top < 6 && g.mode === 'play') for (const tp of TRAVEL) if (g.profile && g.profile.travel && g.profile.travel[tp.id] && Math.abs(tp.x - this.cam.x) < hw) drawTravelGlow(ctx, S, Sy, ppm, g.time, tp.x, surfY, g.day ? g.day.light : 1); }
-    drawSilt(ctx, g, S, Sy, ppm, [132, 128, 118], this.W, this.H, 0.07); /* (10.3.3) the silt's faint presence in unlit water */
     if (g.storyDoor) drawDoorLiving(ctx, g, S, Sy, ppm, t, HG); // (9.15.2) the door's net of living light, after the dark
     if (g.tunnel) drawTunnelLiving(ctx, g, S, Sy, ppm, t); // (9.15.3) the tunnel's fires and their water lines
     if (g.sunken) drawFacadeLiving(ctx, g, S, Sy, ppm, t, g.sunken); // (9.15.4) the guardian's light in the temple's carving
@@ -3930,6 +3929,17 @@ export class Renderer {
       const gr = ctx.createLinearGradient(0, Sy(B.y), 0, Sy(B.y + 8));
       gr.addColorStop(0, 'rgba(40,52,66,0.96)'); gr.addColorStop(1, 'rgba(10,14,20,0.98)');
       ctx.fillStyle = gr; ctx.fill();
+      // (10.4.0, owner: "the bottom of the brine pool can look a bit different than normal bottoms") its floor is a crust of
+      // salt: pale and broken, thicker in the hollows, with crystals standing out of it in a few uneven clumps, and the
+      // strongbox it has kept lying at its middle until he has had it. Seen only where a lamp finds it.
+      { ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        const fy = (x) => W.floorAt(x), pathF = (off, jit) => { ctx.beginPath(); for (let x = B.x0 + 1; x <= B.x1 - 1; x += 0.5) { const y = Sy(fy(x) + off + (jit ? Math.sin(x * 3.1) * 0.05 + Math.sin(x * 0.83) * 0.08 : 0)); x === B.x0 + 1 ? ctx.moveTo(S(x), y) : ctx.lineTo(S(x), y); } };
+        pathF(0.12, 1); ctx.strokeStyle = 'rgba(196,204,198,0.5)'; ctx.lineWidth = Math.max(2, 0.42 * ppm); ctx.stroke();
+        pathF(-0.04, 1); ctx.strokeStyle = 'rgba(232,238,232,0.42)'; ctx.lineWidth = Math.max(1, 0.1 * ppm); ctx.setLineDash([ppm * 1.7, ppm * 0.5, ppm * 0.6, ppm * 0.9]); ctx.stroke(); ctx.setLineDash([]);
+        for (let k = 0; k < 26; k++) { const h1 = Math.abs(Math.sin(k * 12.9898) * 43758.5453) % 1, h2 = Math.abs(Math.sin(k * 78.233) * 12543.853) % 1, cl = B.x0 + 4 + (((k / 5) | 0) * 0.213 % 1) * (B.x1 - B.x0 - 8), x = cl + (h1 - 0.5) * 3.4, hgt = (0.1 + 0.3 * h2) * ppm, wd = hgt * (0.28 + 0.25 * h1), px = S(x), py = Sy(fy(x) + 0.02), lean = (h2 - 0.5) * 0.5;
+          ctx.fillStyle = `rgba(226,234,230,${(0.3 + 0.35 * h1).toFixed(2)})`; ctx.beginPath(); ctx.moveTo(px - wd, py); ctx.lineTo(px + lean * hgt - wd * 0.2, py - hgt); ctx.lineTo(px + lean * hgt + wd * 0.5, py - hgt * 0.86); ctx.lineTo(px + wd, py); ctx.closePath(); ctx.fill(); }
+        const P1 = g.profile || (g.getProfile && g.getProfile()); if (!(P1 && P1.brineBox)) { const im = this._brineBox || (this._brineBox = Object.assign(new Image(), { src: pictureOf('chest', { id: 'chest_strongbox', look: 'strongbox', rarity: 'exotic', kind: 'chest' }, 240, 160, true) })); if (im.complete && im.naturalWidth) { const bxm = (B.x0 + B.x1) / 2, w = 1.9 * ppm, h2 = w * 160 / 240; ctx.globalAlpha = 0.9; ctx.drawImage(im, S(bxm) - w / 2, Sy(fy(bxm)) - h2 * 0.78, w, h2); ctx.globalAlpha = 1; } }
+        ctx.restore(); }
       // its surface: a still, mirror-like line with slow ripples, and a rim of dead things
       ctx.strokeStyle = 'rgba(170,195,220,0.45)'; ctx.lineWidth = Math.max(1, ppm * 0.06);
       ctx.beginPath();
@@ -4694,11 +4704,12 @@ export class Renderer {
       const lc = BEAM_CALM; /* (9.7.0) the sub's lamps the same colour as his own, never shifting */
       // (7.13.3, owner) the sub's lamps as his own (7.11.3): straighter beams leaving the lamp already its width (the cone's apex
       // behind the lens, nothing lit behind it), a hot core in their first metres, soft-edged; a faint flood round them
+      const BR = 1 - 0.64 * (g.brineK || 0); /* (10.4.0) in the brine her lamps reach about a third as far */
       { const bk = 1.4 * ppm, sb = (x, y, a, rng, sp, c, al) => { const ox = x - Math.cos(a) * bk, oy = y - Math.sin(a) * bk; cone(ox, oy, a, rng + bk, sp, c, al, bk / (rng + bk)); };
-        sb(ax, ay, ang, 32 * ppm, 0.24, lc, 1.15 * flick * vis); sb(ax, ay, ang, 8 * ppm, 0.12, mixRgb(lc, [250, 250, 248], 0.4), 0.55 * flick * vis);
-        cone(ax, ay, ang, 13 * ppm, 0.85, lc, 0.26 * flick * vis); // diffuse flood around the main beam
-        const bA = ang + 0.35 * Math.sign(sxs); sb(bx, by, bA, 18 * ppm, 0.3, lc, 0.75 * flick * vis); sb(bx, by, bA, 6 * ppm, 0.12, mixRgb(lc, [250, 250, 248], 0.4), 0.4 * flick * vis);
-        cone(ax, ay, ang + 0.20 * Math.sign(sxs), 20 * ppm, 0.42, lc, 0.5 * flick * vis); } /* (7.18.2, owner: a dark wedge stood between the two beams at the bow) a fan of light from the nose lamp itself, between the forward beam and the lower one, so the two join from the lamp outward */
+        sb(ax, ay, ang, 32 * BR * ppm, 0.24, lc, 1.15 * flick * vis); sb(ax, ay, ang, 8 * BR * ppm, 0.12, mixRgb(lc, [250, 250, 248], 0.4), 0.55 * flick * vis);
+        cone(ax, ay, ang, 13 * BR * ppm, 0.85, lc, 0.26 * flick * vis); // diffuse flood around the main beam
+        const bA = ang + 0.35 * Math.sign(sxs); sb(bx, by, bA, 18 * BR * ppm, 0.3, lc, 0.75 * flick * vis); sb(bx, by, bA, 6 * BR * ppm, 0.12, mixRgb(lc, [250, 250, 248], 0.4), 0.4 * flick * vis);
+        cone(ax, ay, ang + 0.20 * Math.sign(sxs), 20 * BR * ppm, 0.42, lc, 0.5 * flick * vis); } /* (7.18.2, owner: a dark wedge stood between the two beams at the bow) a fan of light from the nose lamp itself, between the forward beam and the lower one, so the two join from the lamp outward */
       // light spilling around the hull: a soft neutral fill, the warm portholes, a dim stern lamp
       radial(sx, sy, 14 * ppm, [140, 165, 175], 0.2 * fx.lightPulse); lamps.push({ x: sx, y: sy, r: 14 * ppm, a: 0.2 * fx.lightPulse });
       radial(sx + 0.5 * sxs * ppm, sy + 0.9 * ppm, 5 * ppm, [255, 190, 120], 0.4 * fx.lightPulse);

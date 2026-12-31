@@ -110,7 +110,7 @@ export const RESOURCES = {
   bone: { name: 'Whalebone', desc: 'A rib from the whale fall, picked clean and white.' },
 };
 // places on the deep floor (x ranges in metres)
-export const BRINE = { x0: mapX(3730), x1: mapX(3788) };     // a lake of brine on the abyssal plain: heavy, airless, deadly
+export const BRINE = { x0: mapX(3716), x1: mapX(3812) }; /* (10.4.0, owner: "barely 2 sub widths"; it was 3730-3788, 33 m) about 55 m across */     // a lake of brine on the abyssal plain: heavy, airless, deadly
 export const WHALE_FALL = { x: mapX(2770) };            // a dead whale on the plain, and everything that feeds on it
 export const SEEP = { x: mapX(3960) };
 // (2.7.0) Dave's Haul: a diver's habitat on a terrace cut into the seamount's east flank, about 1,200 m down
@@ -227,7 +227,7 @@ export function generateWorld(seed) {
     const surf = Math.max(floor[i0], floor[i1]) + 0.6;
     for (let i = i0; i <= i1; i++) {
       const t = (i - i0) / (i1 - i0);
-      floor[i] = Math.max(floor[i], surf + 1 + Math.sin(Math.PI * t) * 7 + fbm1(i * FLOOR_RES / 5, 2, seed + 9) * 0.6);
+      floor[i] = Math.max(floor[i], surf + 1 + Math.pow(Math.sin(Math.PI * t), 0.7) * 17 + fbm1(i * FLOOR_RES / 5, 2, seed + 9) * 0.9); /* (10.4.0, owner: deepened: 18 m at its middle, it was 8; steeper sides, a broad floor */
     }
     W.brine = { x0: BRINE.x0 + 1.5, x1: BRINE.x1 - 1.5, y: surf };
   }

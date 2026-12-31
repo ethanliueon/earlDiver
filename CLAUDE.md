@@ -448,6 +448,17 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   surface is mysteries.js groundAt (the floor, or a boulder's top); a wide rock shelf raises none. Lessons: small
   billows on a cloud's top read as bubbles (broad and faint); a pale cloud close to a lens burns white (thin it);
   a cloud's lean and slope must be capped, or at a ledge it shears into a wedge.
+- **Raised silt is murk, not a picture** (10.4.0, owner: "the sediment looks pasted on rather than part of the scene";
+  silt.js drawSilt): the cloud pictures, their lean, their skirt and the faint pass after the dark are gone. A cloud is a
+  few soft gradients in the water's own lit grey, hugging the floor, cut off along the real ground, drawn before the
+  dark is laid: outside a lamp's light there is nothing, inside it the beam goes milky. The scoured streak stays.
+- **The brine pool can be entered by sub** (10.4.0, owner: "the brine pool should be enterable with the sub... expanded
+  or deepened, this is barely 2 sub widths"; world.js BRINE, main.js, render.js): about 55 m across and 18 m deep (it
+  was 33 and 8). She still floats on it; the stick held down for three seconds breaks her through (player.js
+  `sub.wantY`: her speed is no measure there). Inside she moves at half her pace, her lamps reach a third as far
+  (`g.brineK`), and the brine eats her hull, 1 % every 4 s; she leaves by rising out. Its floor is a crust of salt,
+  pale and broken, with crystals in uneven clumps, and at its middle lies a strongbox the brine has kept, taken once
+  (`profile.brineBox`). A diver in it still dies in 3 s. The flat bright line there is its surface, not a rock shelf.
 - **Marine snow** (render.js drawSnow): dust, tiny flakes and rare living drifters, each moving its own way, by depth
   (none above 120 m, densest 300-1,000 m); parted by the diver and the sub (7.17.9).
 

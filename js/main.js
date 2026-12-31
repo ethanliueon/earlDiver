@@ -2575,11 +2575,17 @@ function zoneHazards(dt) {
   }
   const B = W.brine;
   const inBrine = (x, y) => B && x > B.x0 && x < B.x1 && y > B.y - 0.2;
-  // brine is far denser than seawater: the sub floats on it like a boat on a lake
-  if (!sub.imploded && sub.x > B.x0 - 3 && sub.x < B.x1 + 3 && sub.y > B.y - 1.4) {
-    sub.y = B.y - 1.4; sub.vy = Math.min(0, sub.vy);
-    if (e.inSub) e.y = sub.y;
-  }
+  // brine is far denser than seawater: the sub floats on it like a boat on a lake. (10.4.0, owner: "the brine pool should
+  // be enterable with the sub") Held down against it for three seconds she breaks through. Inside she is slow (half
+  // her pace), her lamps reach a third as far (g.brineK, render.js) and the brine eats her hull, 1 % every 4 s; she
+  // leaves by rising out of it. On its floor at the middle lies a strongbox the brine has kept, once in a diver's life.
+  { const over = !sub.imploded && sub.x > B.x0 - 3 && sub.x < B.x1 + 3, top = B.y - 1.4;
+    if (!over) { g.brineIn = false; g.brinePush = 0; }
+    else if (!g.brineIn) { if (sub.y > top) { const push = e.inSub && (sub.wantY || 0) > 0.45; g.brinePush = push ? (g.brinePush || 0) + dt : Math.max(0, (g.brinePush || 0) - dt * 2);
+        if (g.brinePush >= 3) { g.brineIn = true; g.brinePush = 0; g.shake = Math.max(g.shake || 0, 0.25); } else { sub.y = top + Math.min(0.5, (g.brinePush || 0) * 0.17); sub.vy = Math.min(0, sub.vy); if (e.inSub) e.y = sub.y; } } else g.brinePush = Math.max(0, (g.brinePush || 0) - dt * 2); }
+    else { if (sub.y < top - 0.3) g.brineIn = false; else { sub.x -= sub.vx * dt * 0.5; sub.y -= sub.vy * dt * 0.5; /* half her pace */ sub.hull = Math.max(0, sub.hull - dt * 0.0025); if (e.inSub) { e.x = sub.x; e.y = sub.y; }
+        const bxm = (B.x0 + B.x1) / 2, P0 = profile; if (e.inSub && P0 && !P0.brineBox && Math.hypot(sub.x - bxm, sub.y - (W.floorAt(bxm) - 2.4)) < 5.5) { if (lockerFree(P0) <= 0) { if (!g.brineFullT || g.time - g.brineFullT > 20) { g.brineFullT = g.time; noRoom(); } } else { P0.brineBox = Date.now(); giveItem(P0, 'chest_strongbox'); saveProfile(P0); ui.showGains([{ kind: 'item', id: 'chest_strongbox', how: 'Brine pool' }]); } } } }
+    g.brineK = Math.max(0, Math.min(1, (g.brineK || 0) + (g.brineIn && sub.y > top ? dt / 1.2 : -dt / 0.8))); }
   if (!e.inSub && inBrine(e.x, e.y)) {
     if (!g.brineT) hud.toast('Brine pool: get out!', 'warn'); // (3.0.0) back
     g.brineT = (g.brineT || 0) + dt;
