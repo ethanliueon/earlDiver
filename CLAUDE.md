@@ -815,9 +815,18 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   always on whole pixels** (render.js patches the world canvas's fillText and strokeText: upright words only; a sign
   painted on a hull turns with it). Two trials wait on the owner's eye on a real phone: `?camsnap` moves the whole
   view in whole pixels (every baked picture keeps one place on the grid), `?sharp=1.5` draws the world finer (main.js
-  PHONE_Q, 0.85 to 2; it costs fill). Measured on a slow swim past the hut (the change between frames left after the
-  best whole-pixel shift): as it is 1.26, camsnap 1.09, sharp 1.5 1.01, both 0.86. Never snap one thing and not the
-  rest (7.34.1: the barge alone on whole pixels jumped against the sea).
+  PHONE_Q, 0.85 to 2; it costs fill). Never snap one thing and not the rest (7.34.1: the barge alone on whole pixels
+  jumped against the sea).
+- **The view is on whole pixels and its zoom holds still** (10.5.0, owner: "the pixel glitches remain and are very
+  obvious... coral zoom in and out shift left and right as if its rendered"; render.js updateCamera, camF): the view's
+  true place is eased as before and kept apart; what everything draws from is that place rounded to the world canvas's
+  pixels (`?nosnap` turns it off; not while the zoom is changing). The swimming view is 19 m above about 80 m and 22 m
+  below, changed once and eased (it widened gradually from 40 to 120 m, rescaling every picture every frame of a
+  dive). **Nothing may be sized or sampled from where it is on the screen**: the reef's foreground pieces were scaled
+  by the room over them on screen and its ground line sampled every 16 screen px, so both changed as the view moved
+  (js/reef.js: one size per piece for good, the line sampled at fixed places of its own layer). Measured on the slow
+  swim past the hut: 1.26 before, 0.95 now. The agreed next steps: the seabed's scenery baked into long parallax
+  strips drawn one pixel to one, then the frame rate measured.
 - Phones always run lite mode (no rim light, no film grain); Battery saver caps at 30 fps. **The light is drawn on the
   graphics chip** (9.14.0, owner: "making the lighting, on the GPU"; docs/PLAN_GPU_LIGHT.md; js/gl_light.js): a small
   WebGL painter speaks the few 2D canvas operations the light map uses (gradients, arcs, wedges, rectangles, the
@@ -840,7 +849,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   (main.js beachStart, beachOpen, beachTick; SCENES.beach, beachAfter): he lies washed up at the island's western
   waterline, Margaret sits on the sand above him in her dive suit, he gets up as she talks, she gives him the net and
   the first lesson is opening the bag and putting it on; then the tutorial as before (tests skip it under `?noshell`
-  unless `&beach`; `node tools/tests/beach.cjs W H out` plays it by taps). Margaret teaches "wakeling" once, plainly,
+  unless `&beach`; `node tools/tests/beach.cjs W H out` plays it by taps). **He gets up in poses and walks** (10.5.0, owner:
+  "no readying animation where he crawls up", "no walking animation for the beach"; earl_draw.js risePose, RISE): prone
+  to the sand's slope, pushed up on straight arms, a knee drawn under, up on one knee with a hand on the other, standing,
+  over 3.4 s; ashore his stride is the walk's own count as on deck (it was never handed over, so he slid). The
+  opening's black is up before the game is shown (ui.js openingHold: the bright beach flashed first). Margaret teaches "wakeling" once, plainly,
   after Ossie dies; June is a retired one and it runs in families; Kade wants out of this sea and needs a wakeling;
   only Parker calls him Victor in speech, and the name tab reads "Victor Kade" (owner, 30 December: kept). Dave wants a live hatchetfish for bait (o_bait); the Listeners are deciphering a voice
   on the radio (o_sounds, o_voice, o_answer). Selling the word pays $5,000,000; Margaret's old way costs $100,000 or the

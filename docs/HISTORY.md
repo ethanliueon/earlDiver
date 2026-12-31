@@ -3157,3 +3157,10 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   resolution on phones with nothing on whole pixels. Words fixed; camera snapping and a finer canvas are trials for him.
   No silt over or in the brine pool (he noticed there was none: made a rule).
 
+## 10.5.0 (31 December 2026): the view on whole pixels; the beach's getting up
+- Owner, after trying the unchanged link: glitches still obvious; no walk on the beach; a flash of the beach before the
+  dark; no getting-up; frame rate uneven; the shallow coral "zoom in and out shift left and right as if its rendered...
+  it should be very much baked into pngs with parallax". Plan agreed: fixed zoom and whole-pixel view, scenery baked
+  into parallax strips, frame rate measured, the beach opening. This version is the first and last of those; the
+  strips and the frame rate are next. The old gradual 19-22 m view and the 1.3 s rigid turn upright are replaced.
+

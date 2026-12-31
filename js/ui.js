@@ -2059,6 +2059,7 @@ export class UI {
   // (9.12.9, owner: VFO opens on a cutscene's words; painted scenes would look generated) a new game opens on black: three
   // short lines in the second person, word by word, a tap to hurry them; then the black lifts slowly (main.js moves the
   // view down from the sky to the boat meanwhile) and done() is called. Never over anything else
+  openingHold() { let el = document.getElementById('opening'); if (!el) { el = document.createElement('section'); el.id = 'opening'; el.innerHTML = '<div class="op-lines"></div>'; document.body.appendChild(el); } el.style.transition = 'none'; el.classList.remove('lift'); el.hidden = false; void el.offsetWidth; el.style.transition = ''; }
   opening(lines, done) {
     let el = document.getElementById('opening'); if (!el) { el = document.createElement('section'); el.id = 'opening'; el.innerHTML = '<div class="op-lines"></div>'; document.body.appendChild(el); }
     const box = el.querySelector('.op-lines'); box.innerHTML = ''; el.hidden = false; el.classList.remove('lift'); let k = 0, say = null, t = null, ended = false;

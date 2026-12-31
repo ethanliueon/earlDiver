@@ -21,7 +21,7 @@ import { drawSpecies, squidState } from './creatures_draw.js';
 import * as A3D from './a3d.js';
 import * as REEF from './reef.js';
 import { SPECIES } from './species.js';
-import { drawEarl, drawSub, drawBoat, drawBoatRadar, drawBoatLit, boatPicReady, BOAT_STACK, markOf, SUB_MARKS, boatRock, subEye, drawSubBow, subBelly } from './earl_draw.js';
+import { risePose, drawEarl, drawSub, drawBoat, drawBoatRadar, drawBoatLit, boatPicReady, BOAT_STACK, markOf, SUB_MARKS, boatRock, subEye, drawSubBow, subBelly } from './earl_draw.js';
 import { keeperPicture } from './keeper_art.js';
 import { drawMonster, drawMonsterLights, drawMonsterShape, drawMonsterRim, MONSTER_LEN } from './monster_draw.js';
 import { sleeperState } from './sleeper_draw.js';
@@ -485,7 +485,13 @@ export class Renderer {
     // (2.3.1) a little closer in the shallows, where Earl works by hand (22 m across above 40 m, 26 m by
     // 120 m), and in the sub in the deep, where the animals are small lights (46 m across near the surface,
     // 38 m below 400 m)
-    const dv = clamp((e.y - 40) / 80, 0, 1);
+    // (10.5.0, owner: the reef "zoom in and out shift left and right as if its rendered") the view no longer widens
+    // gradually with depth (19 m at 40 m to 22 m at 120 m: every metre of a dive rescaled every picture on screen, which
+    // on a coarse canvas is a shimmer). It is 19 m above about 80 m and 22 m below, changed once, eased, with 20 m of
+    // slack so it never hunts at the line.
+    if (e.y > 90) this.deepView = true; else if (e.y < 70) this.deepView = false;
+    const dv = this.deepView ? 1 : 0;
+    { const cm = this.cam, F = this.camF; if (cm && F) { cm.x = F.x; cm.y = F.y; } } /* the view's true place (it is shown on whole pixels, below) */
     const targetView = g.debugView || (g.mode === 'menu' ? 40 : g.helm ? 36 : (e.inSub ? 32 : lerp(19, 22, dv)) /* (7.11.2, owner) closer: 19-22 m across in the water (was 22-26), 32 m in the sub (was 46-38) */ * (this.zoomMul || 1) * (this.aimZoom || 1) * (g.lookZoom || 1)); /* (7.6.5) Lookout draws the view out */ /* (5.16.0) Dash's aim opens the view by its tier */ // (3.0.0) only the wheel changes the view; on deck it is the same as in the water
     const lk = g.legendK || 0; // (4.9.0) the legendary moment: the view leans in on it, about a tenth, and back
     // (7.6.66, owner) the view eases to where it should be (the zoom on entering, the skills' zooms: kept, the owner likes
@@ -545,6 +551,12 @@ export class Renderer {
     cam.x = lerp(cam.x, tx, k); cam.y = lerp(cam.y, ty, k);
     if (g.mode === 'play' && !g.helm && !(lk > 0)) { const fr = this.panFree && this.panAt ? (this.panK || 0) : 0 /* (10.0.0) a story view marked `free` may leave him altogether (the blockade's ring, 60 m off) and comes back as it eases out */, mX = cam.w * 0.25 + fr * Math.abs(this.panAt ? this.panAt.x - e.x : 0), mY = cam.h * 0.25 + fr * Math.abs(this.panAt ? this.panAt.y - e.y : 0); cam.x = clamp(cam.x, e.x - mX, e.x + mX); cam.y = clamp(cam.y, Math.max(e.y, -1e9) - cam.h * 0.3 - (mY - cam.h * 0.25), e.y + mY); } // (7.6.26) // (7.9.1) he may sit a little lower, for the view's lean off the floor
     cam.x = clamp(cam.x, SEA_X0 + cam.w / 2 - 20, WORLD_W - cam.w / 2 + 25);
+    // (10.5.0, owner: "the pixel glitches remain and are very obvious") the view is shown on whole pixels of the world's
+    // canvas: its true place is kept apart (camF) and eased as before, and what everything draws from is that place
+    // rounded, so a baked picture always falls on the same pixels and nothing still shimmers as the view drifts.
+    // Everything moves together (7.34.1: one thing snapped alone jumped against the rest). `?nosnap` turns it off.
+    { const F = this.camF || (this.camF = { x: 0, y: 0 }); F.x = cam.x; F.y = cam.y; if (this.camSnap === undefined) this.camSnap = !/[?&]nosnap\b/.test(location.search);
+      if (this.camSnap && Math.abs(this.viewW - (this.viewPrev ?? this.viewW)) < 1e-4) { cam.x = Math.round(cam.x * ppm) / ppm; cam.y = Math.round(cam.y * ppm) / ppm; } this.viewPrev = this.viewW; }
   }
 
   render(g) {
@@ -561,7 +573,7 @@ export class Renderer {
     // differently every frame as the view drifts: words shimmer, thin lines crawl. Words in the world are therefore
     // always set on whole pixels (worldText below). `?camsnap` (a trial for the owner to judge) also moves the whole view
     // in whole pixels, so every baked picture keeps one place on the grid and nothing still ever shimmers.
-    const snapCam = this.camSnap === undefined ? (this.camSnap = /[?&]camsnap\b/.test(location.search)) : this.camSnap;
+    const snapCam = false; /* (10.5.0) the view itself is on whole pixels now (updateCamera) */
     const camX = snapCam ? Math.round(cam.x * ppm) / ppm : cam.x, camY = snapCam ? Math.round(cam.y * ppm) / ppm : cam.y, W2 = snapCam ? Math.round(W / 2) : W / 2, H2 = snapCam ? Math.round(H / 2) : H / 2;
     const S = (x) => (x - camX) * ppm + W2;
     const Sy = (y) => (y - camY) * ppm + H2;
@@ -1521,7 +1533,7 @@ export class Renderer {
           aimLocal, loaded: !(g.capture && g.capture.kind === 'tag'), flash: g.camFlash || 0, toolK: 1 / EARL_SIZE, /* (7.11.2) the net and camera keep their size in metres */ suit: e.suit, finLook: e.finLook, tankLook: e.tankLook, suitGlow: e.suitGlow };
         if (gunOn) { gear.kind = 'gun'; gear.sweep = null; gear.shaft = gs && gs.ph !== 'aim' ? 0 : 1; gear.shake = gs && gs.ph === 'aim' ? Math.sin(t * 74) * 0.045 * Math.min(1, gs.t / 0.3) : 0; gear.kick = gs && gs.ph === 'fly' ? Math.max(0, 1 - gs.t * 5) : 0; }
       }
-      if (g.ashore) gear = { kind: 'none', tier: 0, t, suit: e.suit, bag: [], land: true, noTank: true, noMask: true, tankLook: e.tankLook, suitGlow: e.suitGlow, walk: g.ashore.walk || 0 }; // (7.4.17) on the island: as on deck
+      if (g.ashore) gear = { kind: 'none', tier: 0, t, suit: e.suit, bag: [], land: true, noTank: true, noMask: true, tankLook: e.tankLook, suitGlow: e.suitGlow, walk: g.ashore.walk || 0, rise: g.ashore.lie > 0 ? risePose(1 - g.ashore.lie) : null }; // (7.4.17) on the island: as on deck
       if (g.aboard) { // on deck: tools stowed, boots on, no tank or mask; on the ladder: tank and mask still on, hands on the rungs
         const P0 = g.aboard.pose, onDeck = P0 === 'deck' && !(g.aboard.jump > 0);
         gear = { kind: 'none', tier: 0, t, suit: e.suit, bag: [], land: true, noTank: onDeck, noMask: onDeck, tankLook: e.tankLook, suitGlow: e.suitGlow };

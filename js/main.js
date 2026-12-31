@@ -61,7 +61,7 @@ import { gunFire, gunStep } from './squidgun.js'; // (8.4.0)
 import { LEGENDARY } from './specimens.js';
 import { readSlot, setSlot, getSlot, lastSlot, flushSave, SLOTS, SUB_AIR } from './economy.js';
 import { rollChestAll } from './chests.js';
-import { setDiverLook } from './earl_draw.js'; // (6.7.0)
+import { setDiverLook, risePose } from './earl_draw.js'; // (6.7.0)
 import { isTestStore } from './purchases.js';
 import { CODES, normCode } from './codes.js';
 import { achClaim, achReadyCount, ACH } from './achievements.js'; // (6.5.9)
@@ -1441,9 +1441,9 @@ function beachOpen() {
 function beachTick(dt) {
   const B = g.beach, P = profile; if (!B || !P) return; const A = g.ashore, n = originsNpc(g, 'margaretB');
   if (n) { n.y = g.world.floorAt(n.x) - 0.3; n.face = g.earl.x >= n.x ? 1 : -1; }
-  if (A && A.lie > 0 && B.t0 != null && g.time - B.t0 > 4.2) A.lie = Math.max(0, A.lie - dt / 1.3); /* he gets up as she starts talking */
+  if (A && A.lie > 0 && B.t0 != null && g.time - B.t0 > 4.2) A.lie = Math.max(0, A.lie - dt / 3.4); /* he gets up as she starts talking */
   if (B.ph === 'net') { const K = kitOf(P), invO = shown('inventory');
-    if (A) A.lie = Math.max(0, (A.lie || 0) - dt / 1.3);
+    if (A) A.lie = Math.max(0, (A.lie || 0) - dt / 3.4);
     if (K.on.net && !invO && !shown('gainfx')) { B.ph = 'after'; g.lesson = null; g.tut = null; syncProfile(); saveProfile(P); setTimeout(() => converse(SCENES_T.beachAfter, () => { g.beach = null; P.beachDone = true; saveProfile(P); setTimeout(tutorWelcome, 900); }), 500); }
     else if (shown('gainfx')) { /* her gift's card first */ }
     else if (!invO) lessonSet('Open your bag', { key: 'b', say: 'Open your bag' });
@@ -1729,6 +1729,7 @@ function startRun() {
   if (fresh && !profile.tut && BEACH_ON && SCENES_T.beach) beachStart(); /* (10.0.0, owner) a new diver wakes on the island's beach */
   resumeDive(profile); // (4.12.6) unless a dive was under way when the page closed
   hud.toasts = [];
+  if (fresh && !profile.tut) ui.openingHold(); /* (10.5.0, owner: "loading in you flashbang to the beach before screen dims") the opening's black is up before the game is shown, never after */
   ui.showGame();
   canvas.focus();
   if (fresh && !profile.tut) { // (4.2.0) a new game: the welcome, and the choice to skip. (7.6.67, owner) one second after the game is actually on the screen (the title and loading gone)
@@ -1965,8 +1966,9 @@ function placeAshore() {
   const e = g.earl, A = g.ashore, ground = g.world.floorAt(e.x), hk = A.hop ? 1 - A.hop / 0.55 : 0;
   const stand = ground - 0.85 - Math.abs(Math.sin(A.step || 0)) * 0.03 * (A.walk || 0) - Math.sin(hk * Math.PI) * 0.45;
   e.y = A.wade > 0 ? lerp(stand, e.y, A.wade / 0.6) : stand; // up out of the water over half a second
-  const lie = A.lie || 0; if (lie > 0) e.y = lerp(stand, ground - 0.2, lie); /* (10.0.0) the beach: face down on the sand, then getting up */
-  e.vx = e.vy = 0; e.angle = -Math.PI / 2 * (1 - lie) - 0.06 * lie; e.speedNow = 0; e.o2 = e.o2Max; e.atSurface = true;
+  const lie = A.lie || 0, RP = lie > 0 ? risePose(1 - lie) : null; if (RP) e.y = ground - RP.h; /* (10.0.0) the beach: face down on the sand; (10.5.0) getting up in poses (earl_draw.js risePose) */
+  e.kick = A.step || 0; /* (10.5.0, owner: "no walking animation for the beach") his stride is the walk's own count, as on deck: it was never handed over ashore, so he slid */
+  e.vx = e.vy = 0; e.angle = RP ? -RP.P + Math.atan2(g.world.floorAt(e.x + 0.7) - g.world.floorAt(e.x - 0.7), 1.4) * (e.facing || 1) * lie /* lying, he lies to the sand's slope */ : -Math.PI / 2; e.speedNow = 0; e.o2 = e.o2Max; e.atSurface = true;
 }
 function deckInput(dt, mv) {
   const e = g.earl;

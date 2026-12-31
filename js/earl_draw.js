@@ -75,6 +75,19 @@ function seg(ctx, x0, y0, x1, y1, w0, w1, col, shade = true) {
   ctx.closePath(); ctx.fill();
 }
 const at = (x, y, a, l) => [x + Math.cos(a) * l, y + Math.sin(a) * l];
+// (10.5.0, owner: on the beach "there's not readying animation where he crawls up") getting up off the sand, as four held
+// poses eased one into the next (r: 0 lying face down, 1 standing): prone with his hands by his head; pushed up on straight
+// arms, hips and thighs still on the sand; up on the far knee with the near foot planted and a hand on that knee;
+// standing. P is how far his body is pitched up (0 flat, a quarter turn upright), h how high his middle is off the sand
+// in metres; leg and arm angles are in his own frame (PI points down his body, his front is +y).
+const RISE = [ /* [r, P, h, near thigh, near bend, far thigh, far bend, near upper arm, near forearm, far upper arm, far forearm] */
+  [0, 0.06, 0.2, Math.PI, 0.05, Math.PI + 0.03, 0.05, 0.55, 0.15, 0.4, 0.1],
+  [0.3, 0.6, 0.22, Math.PI + 0.6, 0.02, Math.PI + 0.63, 0.04, Math.PI / 2 + 0.55, Math.PI / 2 + 0.62, Math.PI / 2 + 0.7, Math.PI / 2 + 0.6],
+  [0.46, 0.92, 0.36, 2.35, 1.7, Math.PI + 0.8, 0.25, Math.PI / 2 + 0.9, Math.PI / 2 + 0.95, Math.PI / 2 + 0.95, Math.PI / 2 + 0.9],
+  [0.62, 1.22, 0.5, 1.3, 1.5, Math.PI / 2 + 1.25, 1.5, 2.3, 1.5, Math.PI / 2 + 1.1, Math.PI / 2 + 1.3],
+  [1, Math.PI / 2, 0.85, Math.PI - 0.01, 0.05, Math.PI - 0.1, 0.05, Math.PI - 0.06, Math.PI - 0.24, Math.PI - 0.06, Math.PI - 0.24]];
+export function risePose(r) { r = Math.max(0, Math.min(1, r)); let k = 0; while (k < RISE.length - 2 && r > RISE[k + 1][0]) k++; const A = RISE[k], B = RISE[k + 1], t0 = (r - A[0]) / (B[0] - A[0]), t = t0 * t0 * (3 - 2 * t0), v = (i) => A[i] + (B[i] - A[i]) * t;
+  return { P: v(1), h: v(2), leg: [[v(5), v(6)], [v(3), v(4)]] /* far, near */, arm: [{ upA: v(9), foreA: v(10) }, { upA: v(7), foreA: v(8) }] }; }
 
 // Earl lies along +x (head at +x); his back (tank side) is -y, his front is +y.
 // L = his height in pixels. moving 0..1 blends an upright idle pose into a swimming pose.
@@ -118,6 +131,7 @@ export function drawEarl(ctx, L, kick, moving, lampCol, rim, gear) {
     if (!near && gear && gear.land) thighA -= 0.09; // (4.0.0) standing, the far foot a little ahead: both boots show
     if (!near && !(gear && (gear.land || gear.walk != null || gear.climb != null))) thighA += 0.05; // and both fins in the water
     if (gear && gear.stance) { thighA += near ? -0.13 * gear.stance : 0.11 * gear.stance; bend += (near ? 0.05 : 0.12) * gear.stance; } // (7.38.0, owner) on the bag's stand the legs a little apart, the near one forward, the far knee softer: standing at ease, not a post
+    if (gear && gear.rise) { const q = gear.rise.leg[near ? 1 : 0]; thighA = q[0]; bend = q[1]; } /* (10.5.0) getting up off the sand */
     if (gear && gear.sit) { thighA = Math.PI - (near ? 2.1 : 1.72); bend = near ? 1.8 : 1.15; } /* (10.0.0) sat on the sand (Margaret on the beach): hips on the ground, the near knee drawn up with its foot on the sand, the far leg easier */
     const shinA = thighA + bend;
     const hx = hipX, hy = near ? 1.6 * u : -1.2 * u;
@@ -236,7 +250,7 @@ export function drawEarl(ctx, L, kick, moving, lampCol, rim, gear) {
   };
 
   leg(Math.PI, false);
-  arm(Math.PI, false, gear && gear.cuffed ? { upA: Math.PI - 1.02, foreA: Math.PI - 2.0 } : undefined); /* (8.9.5) cuffed: the far hand held with the near one */
+  arm(Math.PI, false, gear && gear.rise ? gear.rise.arm[0] : gear && gear.cuffed ? { upA: Math.PI - 1.02, foreA: Math.PI - 2.0 } : undefined); /* (8.9.5) cuffed: the far hand held with the near one */
 
   // ---------- tank on his back ----------
   const TL = gear && gear.tankLook;
@@ -391,7 +405,7 @@ export function drawEarl(ctx, L, kick, moving, lampCol, rim, gear) {
       pull = sw < 0.12 ? sw / 0.12 : 1 - (sw - 0.12) / 0.88;
     }
   }
-  if (gear && gear.kind === 'none') { pose = gear.armPose || null; } /* (8.3.2) a story diver's own gesture (a wave, hands at work): origins.js person */
+  if (gear && gear.kind === 'none') { pose = gear.rise ? gear.rise.arm[1] : gear.armPose || null; } /* (8.3.2) a story diver's own gesture (a wave, hands at work): origins.js person */
   const hand = arm(0, true, pose);
   // (8.9.5, owner) handcuffs on his wrists, the near over the far; (8.10.0, owner's photograph) each a dull steel band seen
   // edge-on round the wrist with its lock box standing on the upper side, and the short chain between the two wrists
