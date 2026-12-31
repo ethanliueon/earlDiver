@@ -471,4 +471,17 @@ html body #storytalk .tk-line:not(#_a) { font-size: 31px; line-height: 1.3; lett
    from the frame's one side to the other, so it reads as a bar dividing the card and not as an ornament in it */
 html body #inventory .kc-card .ip-col { margin: 0 -28px !important; padding: 0 28px !important; } /* the column clips what leaves it: it is widened to the frame and padded back */
 html body #inventory .kc-card .ip-col .ic-line::before { margin: 8px -28px 10px !important; }
+/* (10.0.19, owner: "less things rectangles... look part of the design and intentional") the pearl store's tabs hang
+   from the frame's top bar, their heads tucked under it, in place of floating in the board below it */
+html body .store-panel .st-plate.kit-panel .st-tabs { transform: translateY(-9px) !important; }
+/* (10.0.19) a quest note speaks in sentences: ordinary letters, as every other voice of the world (10.0.0) */
+#quests .qs-note p { font-family: 'Alegreya', serif !important; font-size: 16.5px !important; line-height: 1.3 !important; }
+/* (10.0.19, owner's list: the small cards) the trap card was a crowded 470 px: enlarged in place (the rule for a pop-up
+   that is plainly too small), its two buttons on one line each with their words centred */
+#trapset .ts-main { zoom: 1.2 !important; }
+#trapset .ts-actions .ts-btn { white-space: nowrap !important; justify-content: center !important; text-align: center !important; font-size: 17px !important; height: 46px !important; }
+#trapset .ts-actions .ts-btn span { display: none !important; }
+#trapset .ts-actions { align-items: center !important; }
+#trapset .ts-actions .ts-btn { margin-top: 0 !important; margin-bottom: 0 !important; transform: none !important; }
+#trapset .ts-info { font: 500 16px/1.3 'Alegreya', serif !important; }
 }

@@ -2965,3 +2965,12 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   drops any row whose figure is empty). A change with no figure (a tank's air, in words) shows no lone mark.
 - The bag card's divider runs from the frame's one side to the other (css/kit2.css; the column clipped it, so the
   column is widened to the frame and padded back).
+
+## 10.0.19 (31 December 2026): the store's tabs, the trap card, the quest note's letters
+- From the owner's approved list ("do everything you suggestied"). The pearl store's tabs hang from the frame's top
+  bar, their heads tucked under it (the rail tried in 10.0.17 ran past the frame on the smaller phone).
+- The small cards were looked at together: revive is already a board (760), the chest's reveal is a scene with no
+  card, so only the trap card was out of line: enlarged in place (zoom 1.2), "All the way (40 m)" on one line, "Set
+  it" centred, the two buttons level, its one sentence in ordinary letters.
+- A quest note's sentence is in ordinary letters (it speaks; 10.0.0's rule). The banner is plain words with no box
+  and was left as it is.
