@@ -3102,3 +3102,7 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   tools/portraits/shape.py pushes each person's nose, lips, chin and brow by 4-7 px, a different way for each, and
   adds moles, pocks and faint scars. Sheet: docs/v9_record/v10/faces_shape_10_1_1.png (before, after, in pairs).
 
+## 10.1.2 (31 December 2026): softer jaws, June's mouth, Finn's hair
+- Owner, on 10.1.1's sheet: "its fine but they still have very sharp jawlines and junes lips are still very defined and
+  curvy, finn has a light patch on his hair". shape.py: jaw_soft, lips_plain, hair_fix. Sheet: faces_shape_10_1_2.png.
+

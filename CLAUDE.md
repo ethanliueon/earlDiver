@@ -1214,7 +1214,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   hooked with thin lips, Ossie's and the Listener's bulbous, Pryce's long with a weak chin, the student's overbite,
   Margaret's and Parker's aquiline, Finn's a bump) and marks (moles, pocks, a faint old scar). A person's two faces
   get the same. It reads tools/people_src/pre_shape (the pictures as weather.py left them) and writes assets/people,
-  so it can be run again; after re-running all.py and weather.py, copy assets/people there first. Lessons: a scar as
+  so it can be run again; after re-running all.py and weather.py, copy assets/people there first. **Jaws are
+  soft, mouths plain** (10.1.2, owner: "very sharp jawlines", June's lips "very defined and curvy"): the jaw's edge
+  is found column by column (where skin falls fastest into the neck's shade) and blurred into a turn of flesh
+  (JAW, strongest on the young); a mouth's paint is blurred and brought most of the way to the skin's colour (LIPS,
+  June most); Finn's forelock had a pale patch in both faces, now his black hair (HAIRFIX). Lessons: a scar as
   a pale pink line reads as drawn on (a broken thread a shade off the skin); a push must be 4-7 px to be seen at all.
 - **Each person keeps the owner's colours, with variety inside each** (8.10.0, owner: "reintroduce more color and
   variety in each color"; tools/portraits/colour.py, the block at the end of all.py's recipes). A tint that pulled a
