@@ -439,8 +439,15 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   screw; a diver only from within a metre, a puff a third the size. Nothing at a creep; more with speed. A cloud
   stays where it was raised, swells, lifts a little and thins over 8-12 s. Three cloud pictures made once and at most
   twelve clouds alive: nothing is simulated. Drawn before the dark is laid, so it shows only where light falls: most
-  of a sub's trail is behind her in the dark, and is seen when she turns back on it. Lesson: small billows on a
-  cloud's top read as bubbles (broad and faint).
+  of a sub's trail is behind her in the dark. **Rooted, marked and seen** (10.3.3, owner: it "looks pasted on and not
+  part of the ground, if anything the ground should be deforming and silt might get swept higher"): a cloud lies to
+  the floor's slope on a wide low skirt of the same silt sunk into the floor's line; a sub's plume is taller and
+  leans back with her wash; the floor keeps a shallow scoured streak (g.scour: a darker trough, a paler lip) for
+  about a minute; clouds hang 16-24 s; a third of a sub's are thrown 4-8 m ahead of her into her lower lamp's light;
+  and every cloud is drawn once more after the dark at 7 %, so a trail in unlit water can just be made out. The
+  surface is mysteries.js groundAt (the floor, or a boulder's top); a wide rock shelf raises none. Lessons: small
+  billows on a cloud's top read as bubbles (broad and faint); a pale cloud close to a lens burns white (thin it);
+  a cloud's lean and slope must be capped, or at a ledge it shears into a wedge.
 - **Marine snow** (render.js drawSnow): dust, tiny flakes and rare living drifters, each moving its own way, by depth
   (none above 120 m, densest 300-1,000 m); parted by the diver and the sub (7.17.9).
 

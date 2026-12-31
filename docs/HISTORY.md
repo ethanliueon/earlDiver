@@ -3138,3 +3138,8 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
 
 ## 10.3.2 (31 December 2026): no line from a chart name to its cross
 - Owner: the pencil line pointing to the cross looked out of place. Each name now stands close beside its cross.
+
+## 10.3.3 (31 December 2026): silt rooted in the floor
+- Owner agreed the fix. Recording it in play showed the larger fault: the silt was never seen (behind her in the dark, gone
+  before she turned). Shortfall: the clip (docs/v9_record/v10/clip_silt_10_3_3.mp4) runs mostly over a flat rock shelf,
+  where no silt is raised; it shows on real seabed at the clip's start. The look in play is to be judged by the owner.

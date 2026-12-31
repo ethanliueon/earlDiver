@@ -1763,6 +1763,7 @@ export class Renderer {
     // (8.11.0) the travel points found, as living light on the water; (8.11.1) laid on after the dark, as every living light
     // is: under the night's dark it had sunk to a few dull specks
     { const hw = this.W / 2 / ppm + 8, top = this.cam.y - this.H / 2 / ppm; if (top < 6 && g.mode === 'play') for (const tp of TRAVEL) if (g.profile && g.profile.travel && g.profile.travel[tp.id] && Math.abs(tp.x - this.cam.x) < hw) drawTravelGlow(ctx, S, Sy, ppm, g.time, tp.x, surfY, g.day ? g.day.light : 1); }
+    drawSilt(ctx, g, S, Sy, ppm, [132, 128, 118], this.W, this.H, 0.07); /* (10.3.3) the silt's faint presence in unlit water */
     if (g.storyDoor) drawDoorLiving(ctx, g, S, Sy, ppm, t, HG); // (9.15.2) the door's net of living light, after the dark
     if (g.tunnel) drawTunnelLiving(ctx, g, S, Sy, ppm, t); // (9.15.3) the tunnel's fires and their water lines
     if (g.sunken) drawFacadeLiving(ctx, g, S, Sy, ppm, t, g.sunken); // (9.15.4) the guardian's light in the temple's carving
