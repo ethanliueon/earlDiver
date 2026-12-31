@@ -86,7 +86,7 @@ def weather(name, a):
         box[:] = np.minimum(g * 0.62, 0.16) * np.array([0.95, 0.97, 1.08])
     lum = rgb.mean(-1); g = gaussian_filter(rng.normal(0, 1, al.shape), 0.6) * 0.02; rgb += g[..., None] * (0.4 + lum[..., None])
     o[..., :3] = np.clip(rgb, 0, 1); return o
-if __name__ == '__main__':
+if __name__ == "__main__":
     for f in sorted(os.listdir(SRC)):
         n = f[:-4]
         if not f.endswith('.png') or n == 'crab': continue

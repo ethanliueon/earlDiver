@@ -3096,3 +3096,9 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   its own (it is under the Haul's cross). The faces: the owner says the fault is their structure (perfect noses,
   attractive lips, symmetry, no blemishes), which editing cannot change without warping: answered with a proposal.
 
+## 10.1.1 (31 December 2026): the faces' structure
+- Owner: regenerating the portraits will not work; "try your best". 10.0.16 had said shapes are never moved (a warped
+  nose "did not read": it was too small to see). The portraits are profiles, so a face's structure is its outline:
+  tools/portraits/shape.py pushes each person's nose, lips, chin and brow by 4-7 px, a different way for each, and
+  adds moles, pocks and faint scars. Sheet: docs/v9_record/v10/faces_shape_10_1_1.png (before, after, in pairs).
+

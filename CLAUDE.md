@@ -1206,6 +1206,16 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   June's forelock tips, gone orange, are hair again. Lessons: skin taken off red, or greyed to a neutral grey,
   reads green (grey toward warm, never lower red); pale hair must be kept out of the skin mask or it muddies; a
   face must keep its mean brightness (move tone about, do not take it away).
+- **Each profile is moved a little, and marked** (10.1.1, owner: the fault "is their structure - perfect nose
+  bridges, attractive lips... no blemishes"; "regenerating won't work... try your best"; tools/portraits/shape.py, the
+  last pass, after weather.py): every portrait is a side view, so its structure is its front outline. The places on
+  it (bridge, tip, under the nose, lips, chin, brow) are read off the outline between weather.py's eye and chin, and
+  each person has a recipe of smooth local pushes of a few pixels (Dave's and the crewman's noses broken, Kade's
+  hooked with thin lips, Ossie's and the Listener's bulbous, Pryce's long with a weak chin, the student's overbite,
+  Margaret's and Parker's aquiline, Finn's a bump) and marks (moles, pocks, a faint old scar). A person's two faces
+  get the same. It reads tools/people_src/pre_shape (the pictures as weather.py left them) and writes assets/people,
+  so it can be run again; after re-running all.py and weather.py, copy assets/people there first. Lessons: a scar as
+  a pale pink line reads as drawn on (a broken thread a shade off the skin); a push must be 4-7 px to be seen at all.
 - **Each person keeps the owner's colours, with variety inside each** (8.10.0, owner: "reintroduce more color and
   variety in each color"; tools/portraits/colour.py, the block at the end of all.py's recipes). A tint that pulled a
   garment to one fixed colour flattened its brushwork and changed who people were (Margaret navy, Ossie khaki, Sid's red
