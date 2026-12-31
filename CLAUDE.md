@@ -251,7 +251,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   cloth strips, no two alike (tools/bake_booktab10.py). The pearl store has five tabs: Coins is on the Pearls page
   (shelf.js bankHtml); helmets are one sliding row; a scroll's description is never cut. The chart has no paper or
   box of its own: ink on the book's page, thinning at a wandering edge (chart.js edge). The aquarium's tanks are 70 %
-  of the screen's height, with no words over the water. The pearl store's tabs hang from its frame's top bar (10.0.19). The small cards (10.0.19): revive is a board, the
+  of the screen's height, with no words over the water. The pearl store's tabs stand on its frame's top bar, outside the board and centred on it (10.0.21, owner: "the
+  tabs are just floating there. They should be tabs onto something"): **a row of tabs stands on a bar of its frame,
+  centred, never loose inside a board**. The trap card's title plate has equal space each side. The small cards (10.0.19): revive is a board, the
   chest's reveal is a scene with no card, and the trap card, a crowded 470 px, is enlarged in place (zoom 1.2), its
   two buttons one line each. A quest note's sentence is in ordinary letters.
 - **Settings' switches are the owner's** (9.13.3; tools/bake_settings_kit.py cuts his sheet owner_kit_settings into

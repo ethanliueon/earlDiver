@@ -2979,3 +2979,10 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
 - The bell stood a third darker than the Station beside it (median 43 against 66 in 255). tools/bake_bell_cage.py
   lifts its tones on one curve (gamma 0.78) as its last step; the kept picture was lifted the same way. Its 7 still
   hardly reads. The title screen was checked: it already shows the baked Margaret, so that shortfall's note is gone.
+
+## 10.0.21 (31 December 2026): the store's tabs stand on the frame; the trap's title centred
+- Owner, on 10.0.19's sheet: "They're not centered... the tabs are just floating there. They should be tabs onto
+  something, not just floating there."
+- The pearl store's tabs stand on the frame's top bar, outside the board, centred on the frame (they hung inside the
+  board, pushed right by the pearl count and the close); the board is 20 px taller for the close. The trap card's
+  title plate has the same space each side with the close over the right one (it was pushed left by the close).
