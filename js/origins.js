@@ -27,14 +27,14 @@ const findX = (W, d, x0, x1) => { let bx = x0, be = 1e9; for (let x = x0; x <= x
 // every place of the story, once a world
 export function placesOf(W) {
   if (W._orig) return W._orig; const st = W.station || { x: 3533, y: 315 }, dv = W.dave || { x: 3612, y: 1209 }, cv = W.cave || { x: 2267, y: 1800 }, F = (x) => W.floorAt(x);
-  const hutX = HUT_X, kelpX = findX(W, 42, 4790, 4830), buoyX = findX(W, 57, 4760, 4795), bargeX = 4700, acX = findX(W, 170, 4640, 4690), feedX = findX(W, 600, 4540, 4588), ridgeX = findX(W, 900, 4490, 4540);
+  const hutX = HUT_X, kelpX = findX(W, 42, 4790, 4830), buoyX = findX(W, 57, 4760, 4795), bargeX = 4700, acX0 = findX(W, 170, 4640, 4690), acX = acX0 - 14 /* (10.0.22) the Academy stands 14 m out from the slope at the depth it had: the ground climbs 19 m under its 34 m, so its two east domes were inside the rock; now its east end beds into the slope and the rest is on its legs */, feedX = findX(W, 600, 4540, 4588), ridgeX = findX(W, 900, 4490, 4540);
   const slopeX = findX(W, 400, st.x - 40, st.x - 4), ledgeX = findX(W, 700, st.x - 62, st.x - 40), crabX = findX(W, 900, st.x - 84, st.x - 52), lipX = findX(W, 1000, st.x - 90, st.x - 44), mouthX = findX(W, 1500, st.x - 112, st.x - 88), cageX = 4100; /* (8.3.3, owner: "completely in the open water") between the canyon's buoy and the cold seep's: at 666 m (owner) there is no rock for 400 m either way and the floor is 1,700 m under it. It hung beside the Station's cliff before */
   const P = {
     hut: { x: hutX, y: F(hutX) - 2.4, r: 9 }, kelp: { x: kelpX, y: F(kelpX) - 0.6, r: 5 }, buoy: { x: buoyX, y: F(buoyX) - 0.6, r: 6 },
     barge: { x: bargeX, y: 0.6, r: 16, deep: -5 }, spanner: { x: bargeX - 7, y: 40, r: 5 },
     landing: { x: st.x + 15, y: st.y - 33, r: 13, deep: 150 }, station: { x: st.x, y: st.y - 30, r: 40, deep: 150 },
     slope300: { x: slopeX, y: F(slopeX) - 0.8, r: 7 }, ledge700: { x: ledgeX, y: F(ledgeX) - 0.8, r: 7 }, crabledge: { x: crabX, y: F(crabX) - 0.5, r: 6 }, lip1000: { x: lipX, y: F(lipX) - 1.2, r: 10 }, mouth: { x: mouthX, y: F(mouthX) - 6, r: 26 },
-    cage: { x: cageX, y: 666 /* (8.3.4, owner) */, r: 22 }, oldbuoy: { x: cageX, y: 5, r: 16, deep: -3 } /* (8.6.0, owner) the old buoy nobody ties to, straight over where the cage hangs: the stone is on a line under it */, academy: { x: acX, y: F(acX) - 4.5, r: 18 }, feeding: { x: feedX, y: F(feedX) - 1, r: 11 }, ridge: { x: ridgeX, y: F(ridgeX) - 5, r: 22 },
+    cage: { x: cageX, y: 666 /* (8.3.4, owner) */, r: 22 }, oldbuoy: { x: cageX, y: 5, r: 16, deep: -3 } /* (8.6.0, owner) the old buoy nobody ties to, straight over where the cage hangs: the stone is on a line under it */, academy: { x: acX, y: F(acX0) - 4.5, r: 18 }, feeding: { x: feedX, y: F(feedX) - 1, r: 11 }, ridge: { x: ridgeX, y: F(ridgeX) - 5, r: 22 },
     dave: { x: dv.x, y: dv.y - 4, r: 35, deep: 800 }, cave: { x: cv.x + 14, y: cv.y, r: 45, deep: 1200 }, village: { x: JUNE_X, y: -2, r: 30, deep: -9 },
   };
   // (9.15.0; docs/PLAN_TUNNEL.md) the tunnel chain's places: the doorway in the seamount's east wall below Dave's Haul (about
@@ -46,7 +46,7 @@ export function placesOf(W) {
     P.stones = { x: s2, y: F(s2) - 6, r: 30 }; const tX = findX(W, 1560, mouthX - 40, mouthX + 2), yS = F(tX) + 2, xg = tX - 15; P.temple = { x: xg, y: yS - 2, wall: tX, xg, yS, r: 20 }; /* (9.15.4) Sunken Sand's front: its gateway 15 m out from the wall's face, its sill at 1,562 m */ /* (9.15.2) at the west wall's face at 1,560 m, in the water west of it (it was inside the rock), where the temple is cut (9.15.4) */ }
   // where each person is met
   P['@margaret'] = { x: hutX - 2.9, y: F(hutX - 2.9) - 1.3 }; P['@ossie'] = { x: bargeX + 2.5, y: -1.9 }; P['@finn'] = { x: st.x + 15.7, y: st.y - 33 + 1.1 - 1.02 }; /* on the stage's deck */ P['@kade'] = { x: st.x, y: st.y - 40 };
-  P['@pryce'] = { x: acX - 4.5, y: F(acX) - 4.5 }; /* on the Academy's deck */ P['@dave'] = { x: dv.x + 8, y: F(dv.x + 8) - 1.3 }; /* (8.3.8) on his terrace, east of the airlock (he had no body: the mark hung 9 m over the hut) */ P['@crab'] = { x: crabX, y: F(crabX) - 0.4 }; P['@june'] = { x: JUNE_X, y: -3.2 }; P['@listener'] = { x: TENT_X, y: -3.2 };
+  P['@pryce'] = { x: acX - 4.5, y: F(acX0) - 4.5 }; /* on the Academy's deck */ P['@dave'] = { x: dv.x + 8, y: F(dv.x + 8) - 1.3 }; /* (8.3.8) on his terrace, east of the airlock (he had no body: the mark hung 9 m over the hut) */ P['@crab'] = { x: crabX, y: F(crabX) - 0.4 }; P['@june'] = { x: JUNE_X, y: -3.2 }; P['@listener'] = { x: TENT_X, y: -3.2 };
   // (8.2.2) round the Station the ground is a cliff (10-30 m down for a metre sideways): a thing left there stands on a shelf off the wall, and the place moves out onto it, so the thing, its mark and whoever comes to it are at one spot
   // (9.15.1) the old reef wall is steep from 60 to 130 m (a metre down for under a metre across), so each carved stone lies on a
   // ledge of rock off the wall, as the crab's helmet does, never half over the water

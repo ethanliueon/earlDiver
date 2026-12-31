@@ -2986,3 +2986,10 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
 - The pearl store's tabs stand on the frame's top bar, outside the board, centred on the frame (they hung inside the
   board, pushed right by the pearl count and the close); the board is 20 px taller for the close. The trap card's
   title plate has the same space each side with the close over the right one (it was pushed left by the close).
+
+## 10.0.22 (31 December 2026): the Academy clear of the rock; its ruin can be seen
+- Owner: "i agree with the academy next". Measured: the floor climbs 19 m under the Academy's 34 m, so the two east
+  domes (not one, as noted before) were inside the slope. Its place is 14 m further out at the same depth (origins.js
+  acX0, acX); Pryce's spot moves with it. All four domes show; the east end beds into the slope.
+- The ruin had one cold light at 0.2 and could hardly be found; three pools at 0.42-0.46 along it. Its picture is
+  unchanged: the furniture was dark because nothing lit it, not because of how it was modelled.

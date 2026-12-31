@@ -974,7 +974,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   stand are unchanged; js/academy.js ACADEMY must match the bake's printed numbers after a re-bake. Lessons: bars
   swept from spheres with a wander read as rope (straight lengths with joints); a drum seen end-on reads as a
   floating disc (turn it); canvas noise reads as fur; a thing thrown over must lie flat on the floor, never lean in
-  mid-air. Shortfalls: dome 3 is behind the slope's rock; the ruin's thrown furniture reads as dark boxes; the
+  mid-air. **It stands 14 m out from the slope** (10.0.22; origins.js acX): the ground climbs 19 m under its 34 m, so
+  its two east domes had been inside the rock; its depth is unchanged, its east end beds into the slope, the rest is
+  on its legs. The ruin has three pools of cold light at 0.42-0.46 (one at 0.2 left it unfindable). Shortfall: the
   hardware is from memory (Commons refused that day), to be checked against photographs.
 - **The story's other places are painted pictures** (8.2.1; js/origins_art.js, each painted once and kept): Ossie's barge (rust
   plating dented between frames, tyre fenders, weed line, tin shed), its chain real links; the Station's landing is a

@@ -51,7 +51,7 @@ export function drawAcademy(R, ctx, g, S, Sy, ppm, t, a, ruin, sea, front) {
 // its lamps for the light map: [x, y, radius in metres, colour, strength], in the world
 export function academyLights(a, ruin) {
   const A = ACADEMY, f = a.y + A.deck, out = [];
-  if (ruin) return [[a.x - 3, f - 2.5, 17, [150, 176, 200], 0.2]]; /* the ruin has no lamp left: only a little of the day's cold light on its pale frames, so its shape reads before his lamp finds it */
+  if (ruin) return [[a.x - 10, f - 2.2, 12, [150, 176, 200], 0.42], [a.x - 1, f - 2.8, 13, [150, 176, 200], 0.46], [a.x + 8.5, f - 2.2, 12, [150, 176, 200], 0.42]]; /* (10.0.22) three pools along it at twice the strength: with one at 0.2 the ruin could hardly be found, and its thrown furniture was dark boxes in the dark */ /* the ruin has no lamp left: only a little of the day's cold light on its pale frames, so its shape reads before his lamp finds it */
   A.domes.forEach(([dx, r], i) => { const [lx, ly] = A.rooms[i]; out.push([a.x + lx, f - ly, r * 1.9, BONE_LIGHT, 0.8], [a.x + dx, f - r * 0.4, 11, BONE_LIGHT, 0.36]); });   // each room's pool, and its glow seen from far off
   for (const [lx, ly] of A.lamps) out.push([a.x + lx, f - ly + 0.5, 3.2, BONE_LIGHT, 0.62]);
   return out;
