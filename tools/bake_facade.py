@@ -69,7 +69,10 @@ for cx in (-CX, CX):
         edge = BOT + bat * c[1] - abs(c[0] - cx)
         if edge < 1.0 and r2.random() < 0.35: F.knock_corners(p, r2, int(r2.integers(1, 3)), 0.12)
         if cx > 0 and (c[0] - cx) * 0.75 - (c[1] - TT) > 1.4 and r2.random() < 0.5:                      # beside the break: cracked, slipped
-            for q in F.shatter(p, r2, 1): q.move(t=(r2.uniform(0, 0.05), r2.uniform(0, 0.04), 0), R=rock.rot(0, 0, r2.normal(0, 0.02))); sc.add(q)
+            for q in F.shatter(p, r2, 1):
+                qc = q.centre()
+                if (qc[0] - cx) * 0.75 - (qc[1] - TT) > 2.0: continue                                      # (10.0.30) a fragment out past the break has nothing under it: one hung in the water over the fallen corner
+                q.move(t=(r2.uniform(0, 0.05), r2.uniform(0, 0.04), 0), R=rock.rot(0, 0, r2.normal(0, 0.02))); sc.add(q)
             continue
         for q in carve(p, -DW, DW, -DH, 0.5): sc.add(q)
 for p in F.masonry(-3.4, 3.4, GT, 0.0, np.random.default_rng(31), course=(0.8, 1.05), length=(1.2, 2.2), depth=1.6, z0=GZ, gap=0.03, mat=MAS):
@@ -88,6 +91,8 @@ for cx in (-CX, CX):
     tor = (ed > -0.05) & (ed < 0.4) & (Yw > TT) & (Y < 0) & ~brk
     fld = np.where(tor, 1.5 + 0.16 * np.sqrt(np.clip(1 - ((ed - 0.17) / 0.22) ** 2, 0, 1)), fld); msk |= tor
     fl = np.clip((TT - Yw) / 1.6, 0, 1); cav = (np.abs(Xw - cx) < TOP + 0.6 * fl) & (Yw <= TT) & (Yw > TT - 1.6) & ~brk
+    lab, nl = ndimage.label(cav)                                                                           # (10.0.30) one piece only: the break's noise left a crumb of cornice hanging in the water past it
+    if nl > 1: cav = lab == (1 + int(np.argmax(ndimage.sum(cav, lab, range(1, nl + 1)))))
     fld = np.where(cav, 1.55 + 0.55 * fl ** 2 + 0.025 * np.cos((Xw - cx) * 2 * np.pi / 0.5) * (fl < 0.9) + 0.03 * (wear - 0.5), fld); msk |= cav
 fl = np.clip((GT - Yw) / 1.2, 0, 1); gc = (np.abs(Xw) < 3.5 + 0.4 * fl) & (Yw <= GT) & (Yw > GT - 1.2)
 sy_ = GT - 0.6; disc = np.clip(1 - np.hypot(Xw, Yw - sy_) / 0.4, 0, 1); aX = np.abs(Xw)

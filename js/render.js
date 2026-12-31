@@ -4697,7 +4697,7 @@ export class Renderer {
       // light spilling around the hull: a soft neutral fill, the warm portholes, a dim stern lamp
       radial(sx, sy, 14 * ppm, [140, 165, 175], 0.2 * fx.lightPulse); lamps.push({ x: sx, y: sy, r: 14 * ppm, a: 0.2 * fx.lightPulse });
       radial(sx + 0.5 * sxs * ppm, sy + 0.9 * ppm, 5 * ppm, [255, 190, 120], 0.4 * fx.lightPulse);
-      { const q = subLamps.stern ? lp(subLamps.stern) : [sx - 4.8 * sxs * ppm, sy - 0.4 * ppm]; radial(q[0], q[1], 7 * ppm, [220, 160, 110], 0.15 * fx.lightPulse); } /* (10.0.0) at her picture's own stern lamp */
+      { const q = subLamps.stern ? lp(subLamps.stern) : [sx - 4.8 * sxs * ppm, sy - 0.4 * ppm]; radial(q[0], q[1], 7 * ppm, [206, 200, 182], 0.15 * fx.lightPulse); } /* (10.0.0) at her picture's own stern lamp; (10.0.30) bone, as every work lamp: it was amber, which reads as orange in the dark */
       if (vis < 0.6) radial(ax, ay, 6 * ppm, lc, (0.6 - vis) * 1.2 * flick); // the lamps face us mid-turn
       // the net light (2.5.1): a work lamp low on her stern, aimed back down the trawl, lit only while the
       // net is out (and the lights are on)
@@ -5184,7 +5184,7 @@ export class Renderer {
       const rt = sub.tilt * Math.sign(sxs), pxA = subLamps.lampA[0] * sxs, pyA = subLamps.lampA[1], lx = S(sub.x) + pxA * Math.cos(rt) - pyA * Math.sin(rt), ly = Sy(sub.y) + pxA * Math.sin(rt) + pyA * Math.cos(rt); // (7.7.0, owner) the glare sits on the lamp as the hull pitches
       // soft volumetric glow around the whole sub, and the little stern lamp itself
       halo(S(sub.x), Sy(sub.y), ppm * 9, [150, 175, 185], 0.06 * haze * lp);
-      if (subLamps.stern) { const qx = subLamps.stern[0] * sxs, qy = subLamps.stern[1]; halo(S(sub.x) + qx * Math.cos(rt) - qy * Math.sin(rt), Sy(sub.y) + qx * Math.sin(rt) + qy * Math.cos(rt), ppm * 0.7, [255, 175, 110], 0.22 * lp); } /* (10.0.0) at her picture's own stern lamp */
+      if (subLamps.stern) { const qx = subLamps.stern[0] * sxs, qy = subLamps.stern[1]; halo(S(sub.x) + qx * Math.cos(rt) - qy * Math.sin(rt), Sy(sub.y) + qx * Math.sin(rt) + qy * Math.cos(rt), ppm * 0.7, [236, 228, 206], 0.22 * lp); } /* (10.0.0) at her picture's own stern lamp; (10.0.30) bone, never amber */
       else halo(S(sub.x) - 4.8 * sxs * ppm, Sy(sub.y) - 0.4 * ppm, ppm * 0.7, [255, 175, 110], 0.22 * lp);
       { const bk = 1.4 * ppm, ox = lx - Math.cos(ang) * bk, oy = ly - Math.sin(ang) * bk; // (7.13.3) the same straighter beam in the haze, and its hot core
         coneHaze(ox, oy, ang, 28 * ppm + bk, 0.22, beamCol, 0.07 * haze * lp * vis, Math.round(bk / (28 * ppm + bk) * 50) / 50);

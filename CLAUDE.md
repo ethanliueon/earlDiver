@@ -991,7 +991,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   Finn's hose is pinned at the panel's fitting (BELL.hose). Lessons: the ray-caster's warp on thin bars reads as
   noodles (scale it by radius); a weld as a few big lumps reads as grapes (many small ones); nine bars a face was a
   thicket on a phone (seven, three cross-bars). The bell's tones are lifted to the Station's lightness on one curve at the bake's end (10.0.20:
-  it was a third darker than the Station beside it). Shortfalls: its 7 still hardly reads; the hardware is from memory (Commons refused that day), to be checked against photographs.
+  it was a third darker than the Station beside it). Its 7 is brushed lower on the shell, clear of the frame's post and the gauge panel's rust run, so it reads whole (10.0.31). Shortfall: the hardware is from memory (Commons refused that day), to be checked against photographs.
 - **The Academy is modelled and baked** (10.0.9, owner: "the feel should basically be Dave's Haul... obviously
   different designs"; tools/bake_academy.py, assets/academy, js/academy.js): four domes of bone-painted glazing bars
   on slate plinths over a riveted, trussed deck, a room seen in each (specimen jars, a two-storey library with its
@@ -1239,6 +1239,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   the metre. Plain resampling was soft; never enlarge a picture by resampling alone when it is shown this big.
 - **The view draws back when the fleet comes in** (`g.camPan.wide`, render.js): it showed one boat and slivers before.
 
+- **A sub's stern lamp is bone** (10.0.31; render.js): it glowed amber, which reads as orange in the dark; every work lamp is bone.
 - **The player's submarines are the owner's pictures too** (10.0.0, owner: "his sheet's unused boats";
   tools/cut_subs.py, assets/subs, earl_draw.js SUB_PICS and drawSubPic): one side view of his sheet for each sub the
   yard sells, enlarged by the trained enlarger and cut bow-right: the plain cylinder (Б-7), the grey two-window boat

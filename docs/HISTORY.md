@@ -3062,3 +3062,15 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   now also offset sideways (-6 to +6 far metres, no two alike).
 - Decided: the cliffs' painted pieces (8.8.0, the owner's approval) stay. With the lines gone they read as rock; a
   rebuild with tools/rock would not be clearly better and would cost their three kinds by depth.
+
+## 10.0.31 (31 December 2026)
+- The Station's bell: its 7 moved (lon -3, 2.36 m up, 0.62 m tall) clear of the frame post and of the rust run under
+  the gauge panel, the paint a little less worn; it had read as a pale smear (tools/bake_bell_cage.py). The cage's
+  plate picked up the same slightly fuller paint.
+- The temple's front: a crumb of cornice hung in the water past the east tower's break (the break's noise left an
+  island); the cornice is now kept to one piece, and shattered fragments past the break are dropped
+  (tools/bake_facade.py).
+- A sub's stern lamp was amber ([255,175,110]); it is bone now, as every work lamp (render.js).
+- Checked and left alone: the shop card's divider (runs side to side already); every sub at 667 x 375; the doorway's
+  net, its tear and the tunnel with the re-coloured jars at 667 x 375; hut.cjs, namefit.cjs (413 names, 0 over),
+  blockade.cjs (caught; got clear).

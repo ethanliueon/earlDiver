@@ -310,7 +310,7 @@ def build_bell(S):
     S.cyl((0.1, -0.84, 0), UP, 0.3, 0.17, IRON); S.ellip((0.1, -1.0, 0), (0.3, 0.12, 0.3), IRON, cut=lambda P: P[..., 1] < -1.0); S.cyl((0.1, -0.68, 0), UP, 0.2, 0.03, IRON, var=0.3); S.cyl((0.1, -0.63, 0), UP, 0.03, 0.04, STEEL); S.ring((0.1, -0.56, 0), FR, 0.055, 0.016, STEEL)
     for sx in (-1, 1): links(S, [(0.1 + sx * 0.6, -0.16, 0.0), (0.1 + sx * 0.04, -0.55, 0.0)], link=0.09, wire=0.014)
     plumose(S, (-0.12, -0.66, 0.12), 0.17, 9, d=unit([-0.3, 1, 0.2])); coral(S, (0.36, -0.66, 0.1), 0.2, 6)
-    info['deck'] = S.scr((0, 0, 0))[1]; info['seven'] = S.scr(on_bell(9, 2.52, 0.0))
+    info['deck'] = S.scr((0, 0, 0))[1]; info['seven'] = S.scr(on_bell(-3, 2.36, 0.0))
     return info
 
 
@@ -506,7 +506,7 @@ def shade(S, stencil=None, on=(), fog=0.0, worn=0.0):
         keep = (S.mat == m) * (1 - gone); alb = alb * (1 - 0.9 * keep[..., None]) + np.array(pc) * (1 + 0.05 * n_mid[..., None]) * 0.9 * keep[..., None]
         rusty = rusty * np.where(S.mat == m, 1 - 0.7 * keep, 1.0)
     if stencil is not None:
-        onm = np.isin(S.mat, list(on)); st = stencil * onm * (1 - 0.35 * gone); alb = alb * (1 - st[..., None]) + np.array([0.70, 0.685, 0.61]) * st[..., None]; rusty = rusty * (1 - 0.7 * st)
+        onm = np.isin(S.mat, list(on)); st = stencil * onm * (1 - 0.2 * gone); alb = alb * (1 - st[..., None]) + np.array([0.70, 0.685, 0.61]) * st[..., None]; rusty = rusty * (1 - 0.92 * st)
     rust = np.clip(flake * 0.95 + speck * 0.45 + np.clip(weep * 1.5 - 0.2, 0, 1) * 0.66, 0, 1) * rusty
     RC = np.array([0.30, 0.165, 0.10]); RD = np.array([0.145, 0.08, 0.055]); rcol = RC + (RD - RC) * np.clip(core * 0.9 + 0.25 * n_fine, 0, 1)[..., None]
     alb = alb * (1 - rust[..., None]) + rcol * rust[..., None]
@@ -581,7 +581,7 @@ def lift_bell(im, g=0.78):
 
 if __name__ == '__main__':
     out = {'ppm': PPM}; pics = {}
-    S = View(BELL_BOX, 31, pitch=np.radians(7)); bi = build_bell(S); pics['bell'] = render(S, stencil=strokes(S, seven(bi['seven'], 0.56), [0.085, 0.085, 0.06]), on=(BELLG,), fog=0.3)
+    S = View(BELL_BOX, 31, pitch=np.radians(7)); bi = build_bell(S); pics['bell'] = render(S, stencil=strokes(S, seven(bi['seven'], 0.62), [0.075, 0.075, 0.055]), on=(BELLG,), fog=0.3)
     out['bell'] = {'w': BELL_BOX[1] - BELL_BOX[0], 'h': BELL_BOX[3] - BELL_BOX[2], 'cx': -BELL_BOX[0], 'stage': round(BELL_BOX[3] - bi['deck'], 3),
                    **{k: [round(bi[k][0] - BELL_BOX[0], 3), round(BELL_BOX[3] - bi[k][1], 3)] for k in ('lamp', 'hose', 'wire')}, 'ports': [[round(x - BELL_BOX[0], 3), round(BELL_BOX[3] - y, 3), r] for x, y, r in bi['ports']]}
     S = View(LEFT_BOX, 32, pitch=np.radians(7)); build_left(S); pics['left'] = render(S); out['left'] = {'w': 0.9, 'h': 0.22, 'foot': 0.2}

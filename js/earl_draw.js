@@ -567,7 +567,7 @@ function subPatch(ctx, u, t, q, cx, cy) {
 //   the sub's own point, in metres. The rest are places on the picture, in its own pixels: a, b the lenses of the
 //   forward lamp and the lower one (the beams and their glare start there), arm the claw's shoulder under her, ports
 //   the glass [x, y, r] (lit warm from inside with the lamps; fogged and crazed past her rating), nm where her number
-//   or her name is stencilled [x, y, letter height, dark paint?], st the small warm lamp at her stern, turned: a second picture whose figures are turned
+//   or her name is stencilled [x, y, letter height, dark paint?], st the small bone lamp at her stern, turned: a second picture whose figures are turned
 //   over beforehand, so that mirrored (she faces the other way) they read true.
 //   pr: (10.0.26) the box of her propeller in the picture [x0, y0, x1, y1], where it shows: lifted off the picture when
 //   it loads and drawn turning about its shaft.
