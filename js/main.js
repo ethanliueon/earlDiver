@@ -14,6 +14,7 @@ installFatFinger();
 import { clamp, lerp, dist, makeRng, formatTime, TAU, smoothstep } from './util.js';
 import { markOf, SUB_MARKS, BOAT_U, BOAT_LADDER, BOAT_DOOR, deckLine } from './earl_draw.js';
 import { AREA2, AREA2_OPEN, RADIO_X, GATE_X, SIGN, SIGN2, waterRes } from './world.js';
+import { siltTick } from './silt.js'; // (10.3.0)
 import { westStage, westLimit, WEST_X, WEST_WORDS } from './westline.js'; // (8.11.0, owner) the west opened by the story
 import { TRAVEL, TRAVEL_PEARLS, AREAS, areaAt } from './travel.js'; // (8.11.0, owner) the areas and the travel points
 import { maxHealth, damageFor, injuryLevel, tickHealth, VENT_HP } from './health.js';
@@ -3851,6 +3852,7 @@ function update(dt) {
   { const want = g.frozen ? 1 : 0, was = g.holdK || 0; g.holdK = g.tutFocus ? want : want > was ? Math.min(1, was + dt / 1.4) : Math.max(0, was - dt / 0.6);
     const holding = !!(g.frozen || g.storyScene); if (holding && !g.sceneWard && ent && !g.kill && !g.tutFocus && ent.goAway && ent.dist < 600) { const m0 = e.inSub ? g.sub : e; try { ent.goAway(m0.x, m0.y, ent.band(g)[0], 8); } catch (er) { /* it is elsewhere */ } }
     g.sceneWard = holding; }
+  siltTick(g, dt); /* (10.3.0, owner) silt off the deep floor (silt.js) */
   const holdDt = dt * (1 - (g.holdK || 0) * (g.holdK || 0) * (3 - 2 * (g.holdK || 0)));
   g.fauna.update(holdDt, renderer.cam, e, ent, fx.dread, g.time, g.day.light < 0.3);
   updateFloorLife(g, holdDt); /* (7.31.0) the floor's animals walk, creep and answer him */ // (4.7.0) a lesson holds the sea still

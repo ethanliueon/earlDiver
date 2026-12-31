@@ -432,6 +432,15 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   assets/far): the shelf's coral heads, fans and outcrops from about 40 m, the twilight slope's broken pinnacles and
   sea whips from about 200 m, gone where the far is dark; soft-edged, a shade darker than the water, laid along the
   far floor line on their own layer (`window.__farDbg` shows them at full strength for tests).
+- **Silt is raised off the deep floor** (10.3.0, owner: "sub a bit more, diver a bit less... does not increase lag...
+  physically reasonable... the entire abyssal plain"; js/silt.js): none above 1,000 m, full by 2,500 m, and none where
+  the cliffs' faces begin (2.5 m down a metre: this sea's level ground is a metre or two down a metre). A sub's wash
+  raises it from within about 3 m of the floor, in clouds a few metres across from under her midships back to her
+  screw; a diver only from within a metre, a puff a third the size. Nothing at a creep; more with speed. A cloud
+  stays where it was raised, swells, lifts a little and thins over 8-12 s. Three cloud pictures made once and at most
+  twelve clouds alive: nothing is simulated. Drawn before the dark is laid, so it shows only where light falls: most
+  of a sub's trail is behind her in the dark, and is seen when she turns back on it. Lesson: small billows on a
+  cloud's top read as bubbles (broad and faint).
 - **Marine snow** (render.js drawSnow): dust, tiny flakes and rare living drifters, each moving its own way, by depth
   (none above 120 m, densest 300-1,000 m); parted by the diver and the sub (7.17.9).
 

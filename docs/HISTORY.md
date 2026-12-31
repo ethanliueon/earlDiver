@@ -3127,3 +3127,8 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
 - Owner, reviewing one thing at a time: narration (14 lines) right; the rock, cliffs and boulders good; my front view of the
   grey boat accepted. The silt was too smooth: lumps and a haze. He asked whether a sub near the bottom should raise silt:
   proposed, not built. "Holds 18 exposures" becomes "Space 18" with a film-frame mark.
+
+## 10.3.0 (31 December 2026): silt raised off the deep floor
+- Owner's idea (a sub near the bottom picks up silt), agreed after a proposal: both sub and diver, from 1,000 m down, the whole
+  abyssal plain. The first slope rule (level ground only) left almost no silt anywhere: this sea is steep throughout.
+  Seen lit only on a test sheet (docs/v9_record/v10/silt_clouds_10_3_0.png); staged shots kept landing among rocks.

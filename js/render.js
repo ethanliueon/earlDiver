@@ -49,6 +49,7 @@ import { radioPicture } from './radio_art.js';
 import { bargePicture, BARGE } from './barge_draw.js';
 import { LANTERN_RADIUS } from './entity.js';
 import { Clouds } from './clouds.js';
+import { drawSilt } from './silt.js'; // (10.3.0)
 // (9.19.0) the cast net's baked frames (tools/bake_castnet.py): a row of throw frames then purse frames, behind and in front
 const NET_NT = 14, NET_NP = 14, NET_CELL = 256, NET_RIM = 100, NETIMG = {};
 if (typeof Image !== 'undefined') for (const k of ['cast', 'drag']) { NETIMG[k] = {}; for (const L of ['back', 'front']) { const im = new Image(); im.src = `assets/fx/castnet_${k}_${L}.png`; NETIMG[k][L] = im; } }
@@ -1607,6 +1608,7 @@ export class Renderer {
     }
     // ---- front kelp ----
     if (!(this.skip && this.skip.kelp)) this.drawKelp(g, S, Sy, ppm, 1, x0, x1);
+    drawSilt(ctx, g, S, Sy, ppm, [132, 128, 118], this.W, this.H); /* (10.3.0, owner) silt raised off the deep floor by a sub's wash or a diver's fins (silt.js): before the dark is laid, so it shows only in light */
     // ---- bubbles ----
     ctx.strokeStyle = 'rgba(220,240,255,0.55)'; ctx.lineWidth = Math.max(0.8, ppm * 0.02);
     // (4.5.0) every bubble in one path and one stroke (a stroke each was what made a burst of them slow)
