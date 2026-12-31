@@ -807,6 +807,17 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   The Old One is never a shop: its lure opens no list of wares (the 6.1.8 shop card is gone).
 
 ### Performance
+- **Why things shimmer, and the rule** (10.4.1, owner: "a specific issue... related to camera positions and calculations
+  and rounding which pixel glitches things... try to find everywhere in the game this is an issue"): on a phone the
+  world canvas is 0.85 of a point across (717 px over an 844-point screen: three or more of the phone's pixels to one
+  of the picture's), and the view's place is never a whole pixel, so anything hard-edged that is set down at a
+  fraction of a pixel is redrawn a little differently every frame as the view drifts. **Words drawn in the world are
+  always on whole pixels** (render.js patches the world canvas's fillText and strokeText: upright words only; a sign
+  painted on a hull turns with it). Two trials wait on the owner's eye on a real phone: `?camsnap` moves the whole
+  view in whole pixels (every baked picture keeps one place on the grid), `?sharp=1.5` draws the world finer (main.js
+  PHONE_Q, 0.85 to 2; it costs fill). Measured on a slow swim past the hut (the change between frames left after the
+  best whole-pixel shift): as it is 1.26, camsnap 1.09, sharp 1.5 1.01, both 0.86. Never snap one thing and not the
+  rest (7.34.1: the barge alone on whole pixels jumped against the sea).
 - Phones always run lite mode (no rim light, no film grain); Battery saver caps at 30 fps. **The light is drawn on the
   graphics chip** (9.14.0, owner: "making the lighting, on the GPU"; docs/PLAN_GPU_LIGHT.md; js/gl_light.js): a small
   WebGL painter speaks the few 2D canvas operations the light map uses (gradients, arcs, wedges, rectangles, the

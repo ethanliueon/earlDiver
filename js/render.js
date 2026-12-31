@@ -555,9 +555,20 @@ export class Renderer {
     const fx = g.fx; // dread/disorientation state
     const day = g.day;
     const dayEff = g.dayEff;
-    const S = (x) => (x - cam.x) * ppm + W / 2;
-    const Sy = (y) => (y - cam.y) * ppm + H / 2;
+    // (10.4.1, owner: "a specific issue... related to camera positions and calculations and rounding which pixel glitches
+    // things") the world is drawn at well under the phone's own pixels (about 0.85 of a point: three or more of the
+    // phone's pixels to one of the picture's), so anything set down at a fraction of a pixel is redrawn a little
+    // differently every frame as the view drifts: words shimmer, thin lines crawl. Words in the world are therefore
+    // always set on whole pixels (worldText below). `?camsnap` (a trial for the owner to judge) also moves the whole view
+    // in whole pixels, so every baked picture keeps one place on the grid and nothing still ever shimmers.
+    const snapCam = this.camSnap === undefined ? (this.camSnap = /[?&]camsnap\b/.test(location.search)) : this.camSnap;
+    const camX = snapCam ? Math.round(cam.x * ppm) / ppm : cam.x, camY = snapCam ? Math.round(cam.y * ppm) / ppm : cam.y, W2 = snapCam ? Math.round(W / 2) : W / 2, H2 = snapCam ? Math.round(H / 2) : H / 2;
+    const S = (x) => (x - camX) * ppm + W2;
+    const Sy = (y) => (y - camY) * ppm + H2;
     this.S = S; this.Sy = Sy;
+    if (!ctx._wt) { ctx._wt = true; for (const fn of ['fillText', 'strokeText']) { const raw = ctx[fn].bind(ctx); ctx[fn] = (txt, x, y, mw) => { const T = ctx.getTransform();
+      if (T.b === 0 && T.c === 0 && T.a > 0 && T.d > 0) { x = (Math.round(T.a * x + T.e) - T.e) / T.a; y = (Math.round(T.d * y + T.f) - T.f) / T.d; } /* upright words only: a painted sign turned with its hull keeps its place on it */
+      return mw === undefined ? raw(txt, x, y) : raw(txt, x, y, mw); }; } }
     const x0 = cam.x - cam.w / 2 - 2, x1 = cam.x + cam.w / 2 + 2;
     const y0 = cam.y - cam.h / 2 - 2, y1 = cam.y + cam.h / 2 + 2;
     const inView = (x, y, r = 3) => x > x0 - r && x < x1 + r && y > y0 - r && y < y1 + r;

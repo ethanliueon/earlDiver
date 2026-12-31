@@ -3151,3 +3151,9 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   I had called the pool's surface a rock shelf: wrong. The reward on its floor (a strongbox, once) was my choice.
 - Clip: docs/v9_record/v10/clip_brine_10_4_0.mp4. The silt's new look was not seen lit in that run.
 
+## 10.4.1 (31 December 2026): why things shimmer
+- Owner: "Hull leaking" shimmered as past things had (boats, clouds); he suspects camera positions and rounding and asked
+  for every place it happens. Found: no rounding fault in the view's arithmetic; the cause is the world canvas's low
+  resolution on phones with nothing on whole pixels. Words fixed; camera snapping and a finer canvas are trials for him.
+  No silt over or in the brine pool (he noticed there was none: made a rule).
+

@@ -18,6 +18,7 @@ export function siltTick(g, dt) {
   const L = g.silt || (g.silt = []); for (let i = L.length - 1; i >= 0; i--) { const c = L[i]; c.t += dt; c.x += c.vx * dt; c.vx *= Math.exp(-dt * 0.9); if (c.t >= c.life) L.splice(i, 1); }
   const e = g.earl, W = g.world; if (!W || g.mode !== 'play' || g.aboard || g.ashore || g.cabin || g.tunnel || g.frozen) return;
   const sub = e.inSub && g.sub && !g.sub.imploded ? g.sub : null, m = sub || e, f = groundAt(W, m.x), h = f - m.y, sp = Math.hypot(m.vx || 0, m.vy || 0);
+  if (W.brine && m.x > W.brine.x0 - 2 && m.x < W.brine.x1 + 2) return; /* (10.4.1) none over or in the brine pool: its floor is salt crust, and brine holds nothing in suspension as water does */
   const near = sub ? 1 - smooth(1.6, 4.4, h) : 1 - smooth(0.7, 1.7, h); if (near <= 0 || h < -1) return;
   const k = siltAt(W, m.x) * near * (sub ? smooth(0.5, 3.2, sp) : smooth(0.9, 2.6, sp)); if (k <= 0.02) { g.siltAcc = 0; return; }
   g.siltAcc = (g.siltAcc || 0) + k * dt * (sub ? 2.4 : 1.1);
