@@ -2993,3 +2993,11 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   acX0, acX); Pryce's spot moves with it. All four domes show; the east end beds into the slope.
 - The ruin had one cold light at 0.2 and could hardly be found; three pools at 0.42-0.46 along it. Its picture is
   unchanged: the furniture was dark because nothing lit it, not because of how it was modelled.
+
+## 10.0.23 (31 December 2026)
+- Owner, on the Academy's sheet: "a spotlight light that's kind of direct and not diffused... a clear boundary in the
+  water". It was no lamp: the far seabed's baked distance picture (render.js drawFar) has a solid foot, and sheared to
+  the steep slope behind the Academy it made one ruled diagonal line. The layer is now let go where the far floor is
+  steep (over about 0.16 down a metre, gone by 0.5), by one gradient across the layer.
+- Owner, on the trap card: "it's not the text isn't centered. It's that there's a gap between the top and bottom
+  text." The title and "line & depth meter" each had the type's loose default line height; set close as one block.

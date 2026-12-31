@@ -253,7 +253,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   box of its own: ink on the book's page, thinning at a wandering edge (chart.js edge). The aquarium's tanks are 70 %
   of the screen's height, with no words over the water. The pearl store's tabs stand on its frame's top bar, outside the board and centred on it (10.0.21, owner: "the
   tabs are just floating there. They should be tabs onto something"): **a row of tabs stands on a bar of its frame,
-  centred, never loose inside a board**. The trap card's title plate has equal space each side. The small cards (10.0.19): revive is a board, the
+  centred, never loose inside a board**. The trap card's title plate has equal space each side. A plate's title and the small line under it
+  sit close as one block in its middle (10.0.23). The small cards (10.0.19): revive is a board, the
   chest's reveal is a scene with no card, and the trap card, a crowded 470 px, is enlarged in place (zoom 1.2), its
   two buttons one line each. A quest note's sentence is in ordinary letters.
 - **Settings' switches are the owner's** (9.13.3; tools/bake_settings_kit.py cuts his sheet owner_kit_settings into
@@ -389,7 +390,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   talks, the tutorial, aboard or under dread. The lens's spill lies along the beam, not a round patch.
 - **150 m by day is a deep blue** (10.0.0, owner; render.js ambientAt: the daylight's fall is exp(-depth / 92), it was
   70 and black by 150 m). The far seabed's baked distance pictures are laid in slices sheared to the far floor's slope
-  (they stepped, "a grid in the water").
+  (they stepped, "a grid in the water"). **A far cliff is only haze** (10.0.23, owner: "a clear boundary in the
+  water" by the Academy): where the far floor is steep the pictures are let go, eased along the screen by its
+  steepness; their solid foot, sheared to a steep slope, was one ruled diagonal line. A hard straight edge in open
+  water is first looked for in the far seabed's layers, not in the lamps.
 - He is drawn as a 1.6-1.7 m diver (util.js EARL_SIZE 1.4); animals a little larger than life (render.js fishDrawLen).
   The view is 19-22 m across in the water, 32 m in the sub (7.11.2).
 - **The lamp**: one colour at every depth (9.7.0, owner: it was white at 1,300 m and blue at 1,900 m; dread turned it

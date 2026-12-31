@@ -490,4 +490,10 @@ html body .store-panel .st-plate.kit-panel { margin-top: 30px !important; paddin
    the right one, so the plate and its words are on the card's middle */
 #trapset header .nameplate { margin: 0 62px !important; padding-left: 0 !important; padding-right: 0 !important; }
 #trapset header #trapset-close { position: absolute !important; right: 0 !important; top: 50% !important; margin: 0 !important; transform: translateY(-50%) !important; }
+/* (10.0.23, owner: "there's a gap between the top and bottom text") the trap card's title and the line under it sit
+   together as one block in the plate's middle: each line was as tall as its type's loose default, so the small line
+   hung at the plate's foot */
+#trapset header .nameplate { padding-top: 8px !important; padding-bottom: 14px !important; }
+#trapset header .nameplate h2 { line-height: 31px !important; margin: 0 !important; }
+#trapset header .nameplate .shop-sub { line-height: 15px !important; margin: -3px 0 0 !important; }
 }
