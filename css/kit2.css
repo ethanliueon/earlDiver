@@ -446,4 +446,25 @@ html body #storytalk .tk-line:not(#_a) { font-size: 31px; line-height: 1.3; lett
   #catalog.shopplace .sp-st .boost { color: inherit !important; }
   #catalog.shopplace .sp-desc { flex: none !important; overflow: visible !important; margin: 4px 0 0 !important; padding-top: 6px !important; font: 500 17.5px/1.32 'Alegreya', serif !important; color: #a9a192 !important; }
   #catalog.shopplace .sp-pic { height: 104px !important; }
+  /* (10.0.16, owner) the bag's item card has the shop card's rows: a figure a row, straight after its name, the change in brackets */
+  #inventory .kc-card .ip-col .ip-stats { display: block !important; width: 100% !important; margin: 4px 0 0 !important; padding: 0 4px !important; text-align: left !important; }
+  #inventory .kc-card .ip-col .ip-st { display: flex !important; justify-content: flex-start !important; align-items: baseline !important; gap: 9px !important; padding: 5px 2px 4px !important; font: 600 20px/1.15 'Alegreya SC', serif !important; color: #a39b8c !important; background: linear-gradient(90deg, rgba(190, 182, 166, 0.16), rgba(190, 182, 166, 0.05) 70%, transparent) left bottom / 100% 1px no-repeat !important; }
+  #inventory .kc-card .ip-col .ip-st:last-child { background: none !important; }
+  #inventory .kc-card .ip-col .ip-st span { font: inherit !important; color: inherit !important; letter-spacing: 0 !important; }
+  #inventory .kc-card .ip-col .ip-st b { font-weight: 700 !important; color: #e2dacb !important; white-space: nowrap !important; }
+  #inventory .kc-card .ip-col .ip-st i { font: 600 16.5px/1 'Alegreya SC', serif !important; font-style: normal !important; white-space: nowrap !important; }
+  #inventory .kc-card .ip-col .ip-st.up i { color: #f4eee0 !important; }
+  #inventory .kc-card .ip-col .ip-st.down i { color: #7d776c !important; }
+  #inventory .kc-card .ip-col .ip-st.up i::before, #inventory .kc-card .ip-col .ip-st.down i::before { content: '' !important; display: inline-block !important; width: 6px !important; height: 10px !important; margin-right: 5px !important; background: currentColor !important; clip-path: polygon(50% 0, 100% 100%, 50% 78%, 0 100%) !important; opacity: 0.85 !important; }
+  #inventory .kc-card .ip-col .ip-st.down i::before { transform: scaleY(-1) !important; }
+  #inventory .kc-card .ip-col .ic-line { font: 500 17.5px/1.34 'Alegreya', serif !important; color: #a9a192 !important; }
+  /* (10.0.16, owner: "less things rectangles... part of the design") nothing floats in the bag or the pearl store either: the
+     bag's two tabs stand on the frame's bottom bar; its cash plate stands on the stage's well on two lengths of the frame's own
+     bar, each lashed; the pearl store's tabs stand on a rail of the frame's bar run across under them */
+  #inventory .kit-panel .inv-tabs { transform: translateY(12px) !important; }
+  #inventory .kit-panel .cash-plate { position: relative !important; z-index: 1 !important; }
+  #inventory .kit-panel .cash-plate::before, #inventory .kit-panel .cash-plate::after { content: '' !important; position: absolute !important; top: calc(100% - 12px) !important; width: 26px !important; height: 30px !important; pointer-events: none !important; z-index: -1 !important;
+    background: url(../assets/ui/kit/frame_rope.webp) center 2px / 24px 22px no-repeat, url(../assets/ui/kit/frame_side.webp) center 12px / 16px 84px no-repeat !important; }
+  #inventory .kit-panel .cash-plate::before { left: -8px !important; }
+  #inventory .kit-panel .cash-plate::after { right: -8px !important; transform: scaleX(-1) !important; }
 }

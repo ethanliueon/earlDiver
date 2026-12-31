@@ -697,8 +697,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   ropes at uneven heights; kit-leg the legendary corner with coral). Plates are CSS border-images of the pieces.
   **The kit is on every screen** (9.20.0, the pass's step 2; css/kit2.css, loaded after olive.css): js/kitframe.js
   autoKit watches the page, so any `.kit-panel` gets its frame without the screen asking. The item card is laid out as
-  VFO's (kc-card: name, rarity's kind, the picture in a well, figures, a divider, the description, the red button; a
-  Compare tab on its top edge shows the worn piece beside it); the bag, settings, pause, confirm, the pearl store, the
+  VFO's (kc-card: name, rarity's kind, the picture in a well, figures, a divider, the description, the red button; its
+  figures are the shop card's rows with the change against the worn piece in brackets, catalog.js figRow, so the
+  Compare tab of 9.19 is gone, 10.0.17; the bag's two tabs stand on the frame's bottom bar and its cash plate on the
+  stage's well on two lashed lengths of the frame's bar); the bag, settings, pause, confirm, the pearl store, the
   daily gift, revive, the chest card, the creator, the trap screen, the sub page (a full room, its close inside the
   frame), the aquarium (its lights the kit's tabs) and the Sell door are all the kit: wells, steel tabs (the one on is
   the red tab), plain grey buttons, the red "press me" for buying and selling, the money box, the forged close. The

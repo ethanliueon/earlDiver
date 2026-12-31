@@ -93,6 +93,14 @@ export const MEASURES = {
   bag: [['Spaces', (it) => `${it.slots}`, (it) => it.slots, true]], // (5.14.0)
   suit: [['HP', (it) => `+${it.health || 0}`, (it) => it.health || 0, true] /* (9.8.0, owner: "HP + x instead of health") */, ['Safe depth' /* (10.0.16, owner: "Pressure resistance" is the skill's; the bag says "Safe to") */, (it) => `${it.press} m`, (it) => it.press, true], ['Efficiency', (it) => effOf(it.air), (it) => -it.air, true] /* (6.5.8) the wetsuit's x1.05 shown too; (9.8.0) as efficiency */], // (5.12.0) no speed: fins alone give it
 };
+// (10.0.16, owner) one figure's row, for the shop's card and the bag's: the figure straight after its name, always bone, and what it
+// gains or loses against the thing he has on (`cur`) in brackets, bright with a rising sliver when better, dim with a falling one when worse
+const figNum = (t) => { const m = /([+\-−]?)(\d+(?:\.\d+)?)(?!.*\d)(.*)$/.exec(String(t)); return m ? { v: (m[1] === '−' || m[1] === '-' ? -1 : 1) * parseFloat(m[2]), dp: (m[2].split('.')[1] || '').length, unit: m[3] } : String(t) === 'normal' ? { v: 0, dp: 0, unit: ' %' } : null; };
+export function figRow(cls, kind, r, it, sk, cur) {
+  const d = cur && cur !== it ? r[2](it) - r[2](cur) : 0, c = d > 1e-9 ? ' up' : d < -1e-9 ? ' down' : ''; let t = '';
+  if (c) { const a = figNum(r[1](it)), b = figNum(r[1](cur)); if (a && b) { const dv = a.v - b.v, dp = Math.max(a.dp, b.dp); if (Math.abs(dv) > 1e-9) t = `${dv > 0 ? '+' : '−'}${Math.abs(dv).toFixed(dp)}${(a.unit || b.unit).replace(/ exposures/, '')}`; } }
+  return `<div class="${cls}${c}"><span>${r[0]}</span><b>${measureHtml(kind, r, it, sk)}</b>${c ? `<i>${t ? `(${t})` : ''}</i>` : ''}</div>`;
+}
 
 // (9.9.0, owner: "you buy from Margaret's Hut, you buy from Finn's Station, you buy from Dave's Haul... the people's
 // profiles show on the corner, like how they appear on the text boxes"; docs/PLAN_V9_MASTER.md part 4) every shop is a
@@ -210,9 +218,7 @@ export class Catalog {
     // the figure stands straight after its name and stays bone; what it gains or loses against what he has on follows in brackets,
     // bright with a small rising sliver when better, dim with a falling one when worse: never red (danger) or green (Rare)
     const M = MEASURES[e.kind], cur = M && e.it && !e.on ? wornItem(P, e.kind) : null;
-    const num = (t) => { const m = /([+\-−]?)(\d+(?:\.\d+)?)(?!.*\d)(.*)$/.exec(String(t)); return m ? { v: (m[1] === '−' || m[1] === '-' ? -1 : 1) * parseFloat(m[2]), dp: (m[2].split('.')[1] || '').length, unit: m[3] } : String(t) === 'normal' ? { v: 0, dp: 0, unit: ' %' } : null; };
-    const diff = (r) => { const a = num(r[1](e.it)), b = num(r[1](cur)); if (!a || !b) return ''; const d = a.v - b.v, dp = Math.max(a.dp, b.dp); return Math.abs(d) < 1e-9 ? '' : `${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(dp)}${(a.unit || b.unit).replace(/ exposures/, '')}`; };
-    const row = (r) => { const d = cur && cur !== e.it ? r[2](e.it) - r[2](cur) : 0, c = d > 1e-9 ? ' up' : d < -1e-9 ? ' down' : '', t = c ? diff(r) : ''; return `<div class="sp-st${c}"><span>${r[0]}</span><b>${measureHtml(e.kind, r, e.it, e.sk || null)}</b>${c ? `<i>${t ? `(${t})` : ''}</i>` : ''}</div>`; };
+    const row = (r) => figRow('sp-st', e.kind, r, e.it, e.sk || null, cur);
     const extra = e.it ? [e.it.warm ? 'Warm' : '', e.it.quiet ? 'Quiet' : '', e.it.glow || e.it.lit ? 'Gives off light' : ''].filter(Boolean).map((w) => `<div class="sp-st tr"><span>${w}</span></div>`).join('') : '';
     const figs = M && e.it ? M.map(row).join('') + crossBoosts(e.kind, e.sk || null).map(([n, v]) => `<div class="sp-st up"><span>${n}</span><b>${v}</b></div>`).join('') + extra : e.good ? `<div class="sp-st"><span>${escH(e.good)}</span></div>` : '';
     const sk = e.sk && e.sk.length ? `<div class="sp-sk">${skillsHtml(e.sk)}</div>` : ''; /* a thing's skills are rolled when it is bought: only his own things show them */

@@ -2948,3 +2948,12 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
 - Owner on the portraits: "tone down or increase some tone on some parts to make them look less conventionally the same":
   tools/portraits/weather.py (see CLAUDE.md). The three-treatment trial's shadow and warp were dropped. Sheets:
   docs/v9_record/v10/portraits_weather_10_0_16.png (before, after, for each), shop_stats_10_0_16.png.
+
+## 10.0.17 (31 December 2026): the bag's card, its tabs and cash plate; the play branch
+- The bag's item card has the shop card's rows (catalog.js figRow, shared): a figure a row, the change against the worn piece in
+  brackets. The Compare tab, its second column and its table (9.19.0) are gone, and with them the "Your air" row.
+- The bag's Gear and Catch tabs stand on the frame's bottom bar; the cash plate stands on the stage's well on two lashed posts.
+- Not done: the pearl store's tabs (a rail of the frame's bar under them ran past the frame at 667 x 375, and set on the panel
+  it did not show), the quest note, the banner.
+- Owner, 31 December: "play link can be pushed": claude/fish-mobile moved from 9.29.2 to version 10, and is pushed with every
+  version again. The young Margaret for the cabin's photograph is no longer asked of him.

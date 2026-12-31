@@ -38,7 +38,7 @@ import { livesOnBottom, isSessile, specimenValue, deepPremium, conditionName, ra
 import { Gallery } from './gallery.js';
 import { DaveShop } from './dave.js';
 import { Cabin } from './cabin.js';
-import { Catalog, pictureOf, drawGoldCoins, MEASURES, measureHtml, crossBoosts, boostOf } from './catalog.js';
+import { Catalog, pictureOf, drawGoldCoins, MEASURES, measureHtml, crossBoosts, boostOf, figRow } from './catalog.js';
 import { BAG_SCENES, BAG_SCENE_IDS } from './bag_scenes.js';
 import { ITEMS, kitOf, RARITY, LEGEND, SETS, LOCKER, totals, sellValue, FREE as FREE_IDS, slotKey, bagSlotOf } from './items.js';
 const SLOT_NAME = { 1: 'Ability 1', 2: 'Ability 2', 3: 'Ability 3' }; // (7.6.71, owner) the three skill slots, as the bag names them
@@ -1695,13 +1695,13 @@ export class UI {
     return `<div class="air-rig${warn ? ' warn' : ''}"><img src="${pictureOf(it.kind, it, 320, 120, true)}" alt="">${dial}<div class="air-txt"><span class="tape">${it.name.toUpperCase()}</span><b>${Math.round(now)} s</b><i>${Math.round(now) >= max ? 'of air, full' : `of ${max} s`}</i></div></div>`;
   }
   // one thing, as a column of the pop-up: its picture, name, rarity, what it is, its skills and its set
-  itemCol(P, q, head) {
+  itemCol(P, q, head, cur0) {
     const it = ITEMS[q.id], R = RARITY[it.rarity], T = totals(P), roman = ['', 'I', 'II', 'III', 'IV'];
     const skills = skillsHtml(q.sk); void roman; // (6.5.3) the short list every card shares
     const power = q.leg ? powerHtml(q.leg, LEGEND[q.leg].cd ? powerStatus(P, q.leg) : '') : ''; // (5.16.0) a power that triggers: ready, or its hourglass and time left
     const S = it.set && SETS[it.set], have = S ? T.sets[it.set] || 0 : 0;
     return `<div class="ip-col r-${it.rarity}${power || (q.sk && q.sk.length) || S ? ' more' : ''}"><h5>${head}</h5><img src="${pictureOf(it.kind, it.kind === 'ability' ? { ...it, sat: Math.round((0.5 + 1.5 * Math.min(1, (q.load || 0) / Math.max(1, maxLoad(abilityOf(q.id) || {})))) * 10) / 10 } : it, 260, 156, true)}" alt=""><b class="nm" style="color:${R.col}">${it.name}</b><span class="rr" style="color:${R.col}">${rarKind(R.name, it.kind)}${it.kind === 'ability' && (abilityOf(it.id) || {}).pure ? ' · Pure' : ''}</span><p class="ic-line">${it.line || ''}</p>
-      ${(() => { const M2 = MEASURES[it.kind]; if (!M2) return ''; const rows2 = M2.map((r) => `<div class="ip-st"><span>${r[0]}</span><b>${measureHtml(it.kind, r, it, q.sk)}</b></div>`).concat(crossBoosts(it.kind, q.sk).map(([a, b]) => `<div class="ip-st"><span>${a}</span><b><span class="boost">${b}</span></b></div>`)).join(''); return `<div class="ip-stats">${rows2}</div>`; })() /* (5.12.0) its numbers on its own card */}
+      ${(() => { const M2 = MEASURES[it.kind]; if (!M2) return ''; const rows2 = M2.map((r) => figRow('ip-st', it.kind, r, it, q.sk, cur0 || null) /* (10.0.16, owner) the shop card's rows: the change against what he has on in brackets; the Compare tab is gone */).concat(crossBoosts(it.kind, q.sk).map(([a, b]) => `<div class="ip-st"><span>${a}</span><b><span class="boost">${b}</span></b></div>`)).join(''); return `<div class="ip-stats">${rows2}</div>`; })() /* (5.12.0) its numbers on its own card */}
       ${power /* (7.3.0) after the figures, so they keep their place on every card */}<div class="ip-sks">${skills}</div>${S ? `<div class="lk-set${have >= 3 ? ' live' : ''}"><b>${S.name} set</b>, ${have >= 3 ? 'on' : `worn (${have}/3)`}<span>${S.trait}</span></div>` : ''}</div>`;
   }
   // (7.6.3, owner) a scroll's charges, inside its card under its description: a notch for each slot (one slot runs the full
@@ -1716,7 +1716,7 @@ export class UI {
   }
   // (7.7.2, owner) a slot button is white when that slot already holds a scroll; pressing it then asks first (main.js)
   slotBtn(K, n, q, label) { const k = slotKey(K, n), taken = K.on[k] && K.on[k] !== q.u; return `<button class="slotb${taken ? ' taken' : ''}" data-lk="slot:${n}:${q.u}">${label}</button>`; }
-  chargeCol(P, q, head) { let c = this.itemCol(P, q, head); const it = ITEMS[q.id]; if (it && it.kind === 'ability') { const cut = c.lastIndexOf('</div>'); c = c.slice(0, cut) + this.chargeBox(q) + c.slice(cut); } return c; }
+  chargeCol(P, q, head, cur0) { let c = this.itemCol(P, q, head, cur0); const it = ITEMS[q.id]; if (it && it.kind === 'ability') { const cut = c.lastIndexOf('</div>'); c = c.slice(0, cut) + this.chargeBox(q) + c.slice(cut); } return c; }
   // the pop-up: the thing on its own (if he has it on), or side by side with what he has on of that kind
   itemPop(P, g, free) {
     const K = kitOf(P), q = K.items.find((x) => x.u === this.lkSel); if (!q) { this.lkSel = null; return ''; }
@@ -1737,21 +1737,9 @@ export class UI {
       if (free && scr && !myth) for (const n of [1, 2, 3]) if (n !== bsl) acts += this.slotBtn(K, n, q, SLOT_NAME[n]); // (7.6.71, owner) a worn scroll moves to another of the three slots (a Heart stays in the mythic slot)
       if (free && !(starter && q.id === starter)) acts += `<button data-lk="off:${scr ? slotKey(K, bsl || 1) : it.kind}">Unequip${starter ? ` <small>(${ITEMS[starter].name} back on)</small>` : ''}</button>`;
     } else {
-      // the numbers, a row each: his now, this one, which is better
-      let rows = '';
-      if (M) rows = M.map(([label, txt, num, hi]) => {
-        const b2 = measureHtml(it.kind, [label, txt], it, q.sk); if (!cur) return `<tr><th>${label}</th><td>—</td><td>${b2}</td></tr>`; // (5.12.0) a skill's boost in green
-        const a2 = measureHtml(cur.kind, [label, txt], cur, curQ.sk); if (a2 === b2) return `<tr class="same"><th>${label}</th><td>${a2}</td><td>${b2}</td></tr>`;
-        const bv = (i2, sk2) => { const B = boostOf(i2.kind, label, i2, sk2); return B && B.val != null ? B.val : num(i2); }, d = bv(it, q.sk) - bv(cur, curQ.sk), up = hi ? d > 0 : d < 0; // (6.0.8) compared with the skills counted in
-        return `<tr><th>${label}</th><td>${a2}</td><td class="${up ? 'up' : 'down'}">${b2} ${up ? '▲' : '▼'}</td></tr>`;
-      }).join('');
-      // (7.6.49, owner) a tank, suit or fins: what his air would be with it on, everything else as it is
-      if (['tank', 'suit', 'fins'].includes(it.kind) && this.h.airWith) { const a0 = this.h.airWith(null), a1 = this.h.airWith(q), f = (v) => (v >= 60 ? `${Math.floor(v / 60)} min ${String(Math.round(v % 60)).padStart(2, '0')} s` : `${Math.round(v)} s`);
-        rows += Math.round(a0) === Math.round(a1) ? `<tr class="same"><th>Your air</th><td>${f(a0)}</td><td>${f(a1)}</td></tr>` : `<tr><th>Your air</th><td>${f(a0)}</td><td class="${a1 > a0 ? 'up' : 'down'}">${f(a1)} ${a1 > a0 ? '▲' : '▼'}</td></tr>`; }
-      // (9.19.0, after VFO's item card) the selected thing alone, in its order: name, kind, picture, figures, divider,
-      // description, skills; a Compare tab hanging from the card's side brings in what he has on, beside it, and the rows
-      body = `<div class="ip-cols kc-cols">${this.chargeCol(P, q, 'Selected')}<div class="ip-cmpcol">${cur ? this.chargeCol(P, curQ, 'Equipped') : `<div class="ip-col empty"><h5>Equipped</h5><p>Nothing in that slot.</p></div>`}</div></div>`
-        + (rows ? `<table class="ip-vs"><thead><tr><th></th><td>${cur ? cur.name : '—'}</td><td>${it.name}</td></tr></thead><tbody>${rows}</tbody></table>` : '');
+      // (10.0.16, owner) the selected thing alone, VFO's order; each figure says in brackets what it gains or loses against what he
+      // has on, so the Compare tab, its second column and its table (9.19.0) are gone
+      void M; body = `<div class="ip-cols kc-cols">${this.chargeCol(P, q, 'Selected', scr ? null : cur)}</div>`;
       if (free && !scr) acts += `<button class="k-main" data-lk="on:${q.u}">Put it on</button>`;
       if (free && scr) for (const n of myth ? [1] : [1, 2, 3]) acts += this.slotBtn(K, n, q, myth ? 'Equip' : SLOT_NAME[n]); // (7.6.71, owner) a scroll into one of the three slots; a Heart only into the mythic slot
       // (7.4.11, owner) three of the same scroll at the same rarity, none of them on: they combine into one of the next rarity
@@ -1765,8 +1753,8 @@ export class UI {
     // (7.5.6, owner) a scroll always shows its Combine 3, worn or not: greyed with how many he has until there are three
     if (it.kind === 'ability') { const NX = { rare: 'exotic', exotic: 'legendary', legendary: 'mythical' }[it.rarity], /* (7.4.15) three legendaries make the mythical */ nId = NX && `ab_${it.fam}_${NX}`, have = K0.items.filter((x) => x.id === q.id).length;
       if (nId && ITEMS[nId]) acts += `<button data-lk="combine:${q.id}"${have >= 3 ? '' : ' disabled'}>Combine 3${have >= 3 ? '' : ` (${have}/3)`} → <span style="color:${RARITY[NX].col}">${ITEMS[nId].name}</span></button>`; }
-    const cmpTab = !on && it.kind !== 'chest' ? `<button class="ip-cmptab${this.cmpOn ? ' on' : ''}" aria-label="Compare">${this.cmpOn ? 'Close' : 'Compare'}</button>` : '';
-    return `<div class="item-pop"><div class="ip-box kc-card kit-panel r-${it.rarity}${this.cmpOn && !on ? ' cmp' : ''}${on ? ' worn' : ''}"><button class="ip-close" aria-label="Close">×</button>${cmpTab}${body}<div class="lk-acts">${acts}</div></div></div>`;
+    const cmpTab = ''; /* (10.0.16, owner) no Compare tab: the rows carry the comparison */
+    return `<div class="item-pop"><div class="ip-box kc-card kit-panel r-${it.rarity}${on ? ' worn' : ''}"><button class="ip-close" aria-label="Close">×</button>${cmpTab}${body}<div class="lk-acts">${acts}</div></div></div>`;
   }
   equipWire(P, g) {
     const root = $('inventory').querySelector('.eq'); if (!root) return;
