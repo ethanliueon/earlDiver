@@ -3122,3 +3122,8 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
 
 ## 10.2.2 (31 December 2026): the plate waits for its face
 - Owner, on the blockade clip: Kade's plate came up for a frame with no portrait, then jumped when it arrived. He approved the legendary particles ("good for now").
+
+## 10.2.3 (31 December 2026): silt haze; a camera's Space
+- Owner, reviewing one thing at a time: narration (14 lines) right; the rock, cliffs and boulders good; my front view of the
+  grey boat accepted. The silt was too smooth: lumps and a haze. He asked whether a sub near the bottom should raise silt:
+  proposed, not built. "Holds 18 exposures" becomes "Space 18" with a film-frame mark.

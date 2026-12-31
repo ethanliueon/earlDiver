@@ -53,7 +53,7 @@ const TDRIFT = [[11.4, 34.2], [35.6, 50.2], [50.6, 56.4], [63.6, 68], [72.2, 109
 const TPROPS = [['sherds', 15.5, 1.3], ['jar_lying', 22.3, 1.3], ['jar_stand', 30.2, 1.3], ['jar_stand', 37.4, 1.3], ['block', 41.2, 1.4], ['sherds', 44.2, 1.3],
   ['jar_lying', 47.8, 1.3], ['block', 77.5, 1.4], ['sherds', 85.5, 1.3], ['jar_stand', 93.4, 1.2], ['jar_lying', 101.2, 1.3]];
 const HPROPS = [['jar_stand', 8.4, 1.4], ['sherds', 13.2, 1.5], ['block', 20.4, 1.6], ['jar_lying', 25.6, 1.4], ['sherds', 30.2, 1.3]];
-const DPPM = { drift: 100, jar_lying: 160, jar_stand: 160, sherds: 160, block: 160, near_heap: 80 };   /* (10.0.0) the foreground heap is a built solid now, baked sharp at 80 px to the metre */
+const DPPM = { drift: 100, drift_mist: 100, jar_lying: 160, jar_stand: 160, sherds: 160, block: 160, near_heap: 80 };   /* (10.0.0) the foreground heap is a built solid now, baked sharp at 80 px to the metre */
 const DP = (k) => pic(`dress/${k}.png`);
 function drawProp(R, ctx, k, x, fy, sc, S, Sy, ppm) { const im = DP(k); if (!im.complete || !im.naturalWidth) return;
   const s = ppm / DPPM[k] * sc, w = im.width * s, h = im.height * s, X = S(x); if (X + w < 0 || X - w > R.W) return;
@@ -62,7 +62,12 @@ function drawDrift(R, ctx, fyAt, x0, x1, S, Sy, ppm) { const im = DP('drift'); i
   const k = ppm / 100, tileM = im.width / 100, top = 140;   // its floor line 1.4 m from the top of the picture
   const a = Math.max(x0, (S(0) - 0) / ppm > 0 ? x0 : x0); for (let x = x0; x < x1; x += tileM) { const xe = Math.min(x1, x + tileM), wM = xe - x, X = S(x);
     if (X > R.W || X + wM * ppm < 0) continue; const f0 = fyAt(x + 0.01), f1 = fyAt(xe - 0.01), slope = (Sy(f1) - Sy(f0)) / (wM * ppm);
-    ctx.save(); ctx.transform(k, slope * k, 0, k, X, Sy(f0) - top * k); ctx.drawImage(im, 0, 0, wM * 100, im.height, 0, 0, wM * 100, im.height); ctx.restore(); } }
+    ctx.save(); ctx.transform(k, slope * k, 0, k, X, Sy(f0) - top * k); ctx.drawImage(im, 0, 0, wM * 100, im.height, 0, 0, wM * 100, im.height);
+    // (10.2.3, owner: the silt "should look hard to see, like mist at the bottom") the silt that never settles: a haze over the
+    // bank, laid twice and slid slowly past each other by the clock (never by the view), so the bank's edge is half lost in it
+    { const mi = DP('drift_mist'); if (mi.complete && mi.naturalWidth) { const tt = performance.now() / 1000, Wt = mi.width; ctx.beginPath(); ctx.rect(0, -60, wM * 100, im.height + 60); ctx.clip();
+        for (const [sp, al, dy] of [[5.5, 0.85, 0], [-3.4, 0.6, -16]]) { const off = (((x * 100 + tt * sp) % Wt) + Wt) % Wt; ctx.globalAlpha = al; for (let ox = -off; ox < wM * 100; ox += Wt) ctx.drawImage(mi, ox, dy); } ctx.globalAlpha = 1; } }
+    ctx.restore(); } }
 // (9.17.1) the dark foreground: masses of broken rock between the eye and the wall, passing a third faster than the wall as he
 // swims (they are nearer); (10.0.0) each a built heap of angular blocks (tools/rock, tools/bake_temple_dressing.py), sharp, lit
 // by the light map, and never over him

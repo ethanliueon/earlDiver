@@ -69,7 +69,7 @@ export function boostOf(kind, label, it, sk) {
   if ((kind === 'net' || kind === 'cam') && label === 'Reach' && lv('overreaching') && it.range) { const v = +(it.range * (1 + 0.1 * lv('overreaching'))).toFixed(2); return { txt: `${v} m`, add: `+${(v - it.range).toFixed(2)} m`, val: v }; }
   if (kind === 'cam' && label === 'Range' && lv('overreaching') && it.range) { const v = +(it.range * (1 + 0.1 * lv('overreaching'))).toFixed(2); return { txt: `${v} m`, add: `+${(v - it.range).toFixed(2)} m`, val: v }; }
   if (kind === 'net' && label === 'Swing speed' && lv('quickdraw') && it.time) { const v = Math.max(0.3, it.time * (1 - 0.08 * lv('quickdraw'))); return { txt: `${v.toFixed(2)} s`, add: `−${(it.time - v).toFixed(2)} s`, val: -v }; }
-  if (kind === 'cam' && label === 'Holds' && lv('shutterbug') && it.shots) { const v = it.shots + 2 * lv('shutterbug'); return { txt: `${v} exposures`, add: `+${2 * lv('shutterbug')}`, val: v }; }
+  if (kind === 'cam' && label === 'Space' && lv('shutterbug') && it.shots) { const v = it.shots + 2 * lv('shutterbug'); return { txt: `${v}`, add: `+${2 * lv('shutterbug')}`, val: v }; }
   return null;
 }
 export function measureHtml(kind, row, it, sk) { const B = boostOf(kind, row[0], it, sk); return B ? `<span class="boost">${B.txt} <small>(${B.add})</small></span>` : row[1](it); }
@@ -88,7 +88,7 @@ export const MEASURES = {
   net: [['Catch rate', (it) => `${Math.round((it.success || 0) * 100)} %`, (it) => it.success || 0, true] /* (7.7.0, owner) */, ['Fish size', sizeOf, (it) => it.maxLen, true], ['Reach', (it) => `${it.range} m`, (it) => it.range, true], ['Swing speed', (it) => `${it.time.toFixed(2)} s`, (it) => -it.time, true]], // (6.0.8) just the seconds
   slurp: [['Fish size', sizeOf, (it) => it.maxLen, true], ['Reach', (it) => `${it.range} m`, (it) => it.range, true], ['Reload', (it) => `${it.time} s`, (it) => -it.time, true]],
   tag: [['Range', (it) => `${it.range} m`, (it) => it.range, true], ['Reload', (it) => `${it.time} s`, (it) => -it.time, true]],
-  cam: [['Quality', (it) => (it.idx || 10).toFixed(2), (it) => it.idx || 10, true], /* (5.10.10) */ ['Holds', (it) => `${it.shots} exposures`, (it) => it.shots, true], ['Shutter', (it) => `${it.exp} s`, (it) => -it.exp, true], ['Range', (it) => `${it.range} m`, (it) => it.range, true]],
+  cam: [['Quality', (it) => (it.idx || 10).toFixed(2), (it) => it.idx || 10, true], /* (5.10.10) */ ['Space' /* (10.2.3, owner: "make it 'space' and write the stat as '18' with a little exposure icon"; it was Holds, 18 exposures) */, (it) => `${it.shots}`, (it) => it.shots, true], ['Shutter', (it) => `${it.exp} s`, (it) => -it.exp, true], ['Range', (it) => `${it.range} m`, (it) => it.range, true]],
   fins: [['Speed', (it) => n2(it.swim), (it) => it.swim, true], ['Efficiency', (it) => effOf(it.airUse ?? 1), (it) => -(it.airUse ?? 1), true]], // (9.8.0, owner: "instead of saying Air -6 %... efficiency +6 %") the air a fin saves, said as what is good // (7.6.49, owner) the sprint figure is gone: a stiffer kick is easier on air // (6.5.8) the real figure: the rubber fins 1, the best about 3
   tank: [['Air', (it) => `about ${secs(it.air)}`, (it) => it.air, true], ['Speed' /* (10.0.18, owner: "no slower" was confusing) a figure, and no row at all for a tank that costs no speed */, (it) => (it.speed >= 1 ? '' : `−${Math.round((1 - it.speed) * 100)} %`), (it) => it.speed, true]],
   bag: [['Spaces', (it) => `${it.slots}`, (it) => it.slots, true]], // (5.14.0)
@@ -101,7 +101,9 @@ export function figRow(cls, kind, r, it, sk, cur) {
   if (r[1](it) === '') return ''; /* (10.0.18) a row with nothing to say is left out */
   const d = cur && cur !== it ? r[2](it) - r[2](cur) : 0, c = d > 1e-9 ? ' up' : d < -1e-9 ? ' down' : ''; let t = '';
   if (c) { const a = figNum(r[1](it)), b = figNum(r[1](cur)); if (a && b) { const dv = a.v - b.v, dp = Math.max(a.dp, b.dp); if (Math.abs(dv) > 1e-9) t = `${dv > 0 ? '+' : '−'}${Math.abs(dv).toFixed(dp)}${(a.unit || b.unit).replace(/ exposures/, '')}`; } }
-  return `<div class="${cls}${c}"><span>${r[0]}</span><b>${measureHtml(kind, r, it, sk)}</b>${c && t ? `<i>(${t})</i>` : '' /* (10.0.18) no lone mark where the change has no figure (a tank's air) */}</div>`;
+  // (10.2.3, owner: "write the stat as '18' with a little exposure icon") one frame of film after the count: a strip's edge with its perforations and the picture's window, in the row's own bone (the game's film roll, tried first, was a dark speck at this size)
+  const film = kind === 'cam' && r[0] === 'Space' ? `<svg class="st-film" viewBox="0 0 26 20" aria-hidden="true"><rect x="1" y="1" width="24" height="18" rx="1.6" fill="rgba(230,221,206,0.16)" stroke="#d8cfbd" stroke-width="1.5"/><rect x="6.2" y="5.4" width="13.6" height="9.2" rx="0.8" fill="#d8cfbd" opacity="0.82"/>${[3.2, 8.2, 13.2, 18.2].map((x) => `<rect x="${x + 0.6}" y="2.3" width="2.6" height="1.7" fill="#d8cfbd"/><rect x="${x + 0.6}" y="16" width="2.6" height="1.7" fill="#d8cfbd"/>`).join('')}</svg>` : '';
+  return `<div class="${cls}${c}"><span>${r[0]}</span><b>${measureHtml(kind, r, it, sk)}${film}</b>${c && t ? `<i>(${t})</i>` : '' /* (10.0.18) no lone mark where the change has no figure (a tank's air) */}</div>`;
 }
 
 // (9.9.0, owner: "you buy from Margaret's Hut, you buy from Finn's Station, you buy from Dave's Haul... the people's

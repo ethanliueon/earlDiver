@@ -70,6 +70,7 @@ for gx, gy in groups:
             ridge = (dx * math.cos(ra) + dy * math.sin(ra)) / R                    # two faces meeting along a ridge, each tilted its own way
             hh = (R / PPM) * (0.55 + 0.3 * (tx * dx + ty * dy) / R - rk * np.abs(ridge)) * np.clip(bury * 1.6, 0, 1)
             stone = np.where(m & (hh > stone), hh, stone); smask = np.maximum(smask, m); tone = np.where(m, r.uniform(0.86, 1.02), tone)
+h = h + 0.022 * (tile_noise((H, W), PPM, 0.16, 21, 3) - 0.5) + 0.012 * (tile_noise((H, W), PPM, 0.05, 22, 2) - 0.5)   # (10.2.3, owner: "a bit smoothed out") settled silt is lumpy close to: small clots and pits, never a sheet
 h2 = h + stone
 shade = lit(h2, PPM, 1.25)
 sh = ndimage.shift(smask.astype(float), (5, 7), order=1, mode='grid-wrap'); sh = ndimage.gaussian_filter(sh, 2.2) * (1 - smask)   # each chip's shadow on the silt
@@ -82,6 +83,16 @@ col = np.where(smask[..., None] > 0, scol, col * (1 - 0.26 * sh)[..., None])
 col = col * (1 - 0.35 * np.clip((yy - 0.05) / 0.5, 0, 1))[..., None]             # darker down in the bank
 alpha = np.clip((yy - top[None, :]) / 0.03, 0, 1)
 save('drift', col, alpha)
+# (10.2.3, owner: the silt "should look hard to see, like mist at the bottom") the fine silt that never quite settles: a low
+# haze hanging over the bank, thickest just above its top and thinning upward over about a metre, in uneven wisps (two
+# sizes of cloud), never a band. A tile of its own, slid slowly over the bank by the game so it is never still.
+mh = (yy - top[None, :])                                                           # metres below the bank's top (negative: above it)
+fall = np.exp(-np.clip(-mh, 0, None) / 0.42) * np.clip(1 - mh / 0.5, 0, 1)         # dense at the top line, gone a metre up, fading into the bank below
+cl = np.clip(tile_noise((H, W), PPM, 1.3, 31, 3) * 1.9 - 0.62, 0, 1) * (0.55 + 0.45 * tile_noise((H, W), PPM, 0.35, 32, 2))
+ma = np.clip((0.25 + 0.75 * cl) * fall * 0.85, 0, 0.62); ma = ndimage.gaussian_filter(ma, 2.0, mode=['nearest', 'wrap']) * np.clip(np.arange(H)[:, None] / 45.0, 0, 1)   # it thins to nothing before the picture's top, and wraps end to end
+mg = np.random.default_rng(9).normal(0, 1, (H, W))
+mcol = SAND[None, None, :] * (0.78 + 0.1 * tile_noise((H, W), PPM, 0.6, 33, 2))[..., None] * (1 + 0.02 * mg)[..., None]
+save('drift_mist', mcol, ma * (1 + 0.06 * mg))
 
 # ---- storage jars, turned solids: the profile of a New Kingdom amphora (a pointed foot, an ovoid body widest a little
 # below the middle, a rounded shoulder, two loop handles from the shoulder to the neck, a narrow neck and a rolled rim),

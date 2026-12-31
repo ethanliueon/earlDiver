@@ -530,7 +530,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   tools/bake_temple_dressing.py drift): smooth broad swells leaning out from the wall, lit as a surface, with chips of
   the wall's stone half buried in a few uneven groups, silt on what faces up; no ripples (a sine of ripples was a
   ruled pattern) and no cross-hatch of noise. Lessons: a chip drawn to a sliver reads as cut paper (corners spread
-  round it, two faces meeting on a ridge); a hard drop shadow reads as a sticker.
+  round it, two faces meeting on a ridge); a hard drop shadow reads as a sticker. **A haze hangs over it** (10.2.3, owner: it
+  looked "a bit smoothed out, it should look hard to see like mist at the bottom"): the bank is lumpy close to (small
+  clots and pits), and the silt that never settles lies over its top as a tile of uneven wisps (drift_mist.png), laid
+  twice and slid slowly past each other by the clock (tunnel.js drawDrift), so the bank's edge is half lost.
 - **Station 7 is modelled and baked** (10.0.0, owner: "too geometric"; tools/solids.py, tools/bake_station.py,
   assets/station/station.webp, js/station_draw.js): pressure modules, a sphere, tanks, pipe runs, a jacket on the
   tower, flaked paint, growth in colonies; seen through the depth's veil and cut off along the real ground
@@ -723,7 +726,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   as a row, the figure straight after its name and always bone, and what it gains or loses against what he has on in
   brackets after it, bright with a small rising sliver when better, dim grey with a falling one when worse (never red:
   a worse net is not danger; never green: that is Rare; a suit's depth is "Safe depth"), then what else it does (Warm, Quiet, Gives off light) and his own skills when selling, and
-  its description quieter at the foot, in ordinary letters) with the red Buy, and Buy / Sell beside the money. **Gear is sold only in a shop's Sell tab;
+  its description quieter at the foot, in ordinary letters) with the red Buy, and Buy / Sell beside the money. A camera's film is
+  **Space**, the count and one small frame of film in the row's bone (10.2.3, owner; it was "Holds 18 exposures"). **Gear is sold only in a shop's Sell tab;
   the bag only throws away** (its Throw away button); selling or throwing away asks first only for exotic and above and
   for chests. Scrolls still sell for pearls from the bag. The tutorial's buying lesson is at Margaret's Hut.
 - **The shop's plates are fixed to its frame** (10.0.13, owner: "less things rectangles... look part of the design and
