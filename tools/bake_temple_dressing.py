@@ -40,16 +40,45 @@ def tile_noise(shape, ppm, scale, seed, octaves=4):   # wraps left to right, so 
     return out / tot
 
 # ---- the drift: 10 m long, 1.6 m tall picture; the floor line 1.0 m from its top
+# (10.1.3; the last of the rock work) Rebuilt as a bank of settled silt, not a textured strip: fine sediment lies smooth, so
+# the bank is broad soft swells leaning out from the wall with a few slumps, lit as a surface; and what a tomb's floor holds
+# lies in it, half buried: angular chips of the wall's limestone, each a tilted facet with its own shade and a shadow on the
+# silt, silt lying on what faces up, in a few uneven groups (never sprinkled). No ripples (a sine of ripples was a ruled
+# pattern; still water lays none), no cross-hatch of noise. Seen: silt in flooded tombs (KV63, the Osireion at Abydos).
 PPM = 100; W, H = 1000, 200; FLOOR = 140
 xs = np.arange(W) / PPM; yy = (np.arange(H)[:, None] - FLOOR) / PPM            # metres below the floor line
 top = -0.6 - 0.45 * (tile_noise((1, W), PPM, 3.0, 2, 3)[0] - 0.5) * 2 - 0.15 * (tile_noise((1, W), PPM, 0.8, 3, 2)[0] - 0.5) * 2   # (9.17.1) 0.3-1.0 m of silt
 top = np.minimum(top, -0.05)                                                       # the top of the silt (negative is above the floor)
-inside = yy > top[None, :]
-d = np.clip(yy - top[None, :], 0, None)
-h = np.sqrt(np.clip(d, 0, 0.6)) * 0.5 + 0.02 * np.sin(xs[None, :] * 2 * math.pi / 0.22 + 3 * tile_noise((H, W), PPM, 1.0, 4, 2)) * np.exp(-d / 0.15) \
-    + 0.03 * tile_noise((H, W), PPM, 0.1, 5, 2)
-shade = lit(h, PPM, 1.2)
-col = SAND[None, None, :] * (0.55 + 0.55 * shade)[..., None] * (0.9 + 0.18 * tile_noise((H, W), PPM, 0.4, 6, 3))[..., None]
+d = np.clip(yy - top[None, :], 0, None)                                           # how far down the bank's face
+swell = tile_noise((H, W), PPM, 1.6, 4, 2) - 0.5; slump = np.clip(tile_noise((H, W), PPM, 0.7, 14, 2) - 0.62, 0, 1)
+h = 0.55 * np.sqrt(np.clip(d, 0, 1.0)) + 0.16 * swell * np.clip(d / 0.3, 0, 1) - 0.22 * slump * np.clip(d / 0.2, 0, 1)   # out toward the eye
+r = np.random.default_rng(31); stone = np.zeros((H, W)); smask = np.zeros((H, W)); tone = np.ones((H, W)); Y, X = np.mgrid[0:H, 0:W]
+groups = [(r.uniform(0, W), r.uniform(0.25, 0.75)) for _ in range(5)]
+for gx, gy in groups:
+    for _ in range(int(r.integers(3, 9))):
+        cx = (gx + r.normal(0, 60)) % W; cy = FLOOR + (top[int(cx) % W] + 0.12 + abs(r.normal(0, 0.22)) + gy * 0.3) * PPM; R = PPM * r.uniform(0.03, 0.11) * (1 if r.random() < 0.85 else 1.9)
+        n = int(r.integers(5, 8)); ang = (np.arange(n) + r.uniform(-0.3, 0.3, n)) * 2 * math.pi / n; rad = R * r.uniform(0.72, 1.0, n); tx, ty = r.normal(0, 0.5, 2); ra = r.uniform(0, math.pi); rk = r.uniform(0.25, 0.6)   # corners spread round it: never a sliver
+        for wrap in (-W, 0, W):
+            dx = X - cx - wrap; dy = Y - cy
+            if abs(cx + wrap - W / 2) > W / 2 + 2 * R: continue
+            m = np.ones((H, W), bool)
+            for k in range(n):   # a convex chip: inside every edge
+                a0, a1 = ang[k], ang[(k + 1) % n]; p0 = (rad[k] * math.cos(a0), rad[k] * 0.7 * math.sin(a0)); p1 = (rad[(k + 1) % n] * math.cos(a1), rad[(k + 1) % n] * 0.7 * math.sin(a1))
+                m &= ((p1[0] - p0[0]) * (dy - p0[1]) - (p1[1] - p0[1]) * (dx - p0[0])) >= 0
+            bury = np.clip(1 - (dy / (R * 0.7) + 0.2), 0, 1)                      # its foot is under the silt
+            m &= bury > 0.12
+            ridge = (dx * math.cos(ra) + dy * math.sin(ra)) / R                    # two faces meeting along a ridge, each tilted its own way
+            hh = (R / PPM) * (0.55 + 0.3 * (tx * dx + ty * dy) / R - rk * np.abs(ridge)) * np.clip(bury * 1.6, 0, 1)
+            stone = np.where(m & (hh > stone), hh, stone); smask = np.maximum(smask, m); tone = np.where(m, r.uniform(0.86, 1.02), tone)
+h2 = h + stone
+shade = lit(h2, PPM, 1.25)
+sh = ndimage.shift(smask.astype(float), (5, 7), order=1, mode='grid-wrap'); sh = ndimage.gaussian_filter(sh, 2.2) * (1 - smask)   # each chip's shadow on the silt
+fine = tile_noise((H, W), PPM, 0.5, 6, 3); grain = np.random.default_rng(7).normal(0, 1, (H, W))
+col = SAND[None, None, :] * (0.5 + 0.62 * shade)[..., None] * (0.93 + 0.14 * fine)[..., None] * (1 + 0.018 * grain)[..., None]
+dust = np.clip(1 - ndimage.gaussian_filter(np.abs(np.gradient(h2 * PPM)[0]), 1.0) * 0.5, 0.25, 1) * 0.55        # silt lies on what faces up
+scol = (0.55 * STONE + 0.45 * SAND)[None, None, :] * tone[..., None] * (0.4 + 0.78 * shade)[..., None]
+scol = scol * (1 - dust[..., None]) + col * dust[..., None]
+col = np.where(smask[..., None] > 0, scol, col * (1 - 0.26 * sh)[..., None])
 col = col * (1 - 0.35 * np.clip((yy - 0.05) / 0.5, 0, 1))[..., None]             # darker down in the bank
 alpha = np.clip((yy - top[None, :]) / 0.03, 0, 1)
 save('drift', col, alpha)

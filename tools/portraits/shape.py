@@ -120,6 +120,14 @@ R = {
  'hunter':   dict(push=[('tip', .03, .03, .1), ('bridge', .035, 0, .06), ('lo', .025, 0, .05), ('chin', -.03, 0, .1)], pocks=[('cheek', .0, .05, .1, 9)], scar=[('chin', -.1, -.12, .12, 0.3)]),
  'student':  dict(push=[('up', .034, 0, .055), ('lo', -.034, 0, .05), ('chin', -.05, 0, .11), ('tip', .0, -.03, .07), ('bridge', .025, 0, .05)], pocks=[('cheek', .05, .1, .09, 8), ('chin', -.15, -.1, .05, 4)], mole=[('cheek', .2, -.1, 1.3)]),
 }
+# (10.1.3, owner: "some look very blurry") the faces painted smooth (the crewman, Ellis, the student) are given back an edge:
+# an unsharp mask on the head only, kept under what would bring up grain
+CRISP = dict(crew=.9, ellis=.75, student=.6, hunter=.4)
+def crisp(a, E, h, k):
+    if k <= 0: return a
+    H, Wd = a.shape[:2]; y, x = np.mgrid[0:H, 0:Wd].astype(float); m = np.exp(-(((x - E[0] + 0.3 * h) / (1.1 * h)) ** 2 + ((y - E[1] - 0.3 * h) / (1.2 * h)) ** 2) ** 2)[..., None] * k
+    den = np.stack([gaussian_filter(a[..., c], 0.7) for c in range(3)], -1); wide = np.stack([gaussian_filter(a[..., c], 2.6) for c in range(3)], -1)
+    a[..., :3] = np.clip(a[..., :3] + (den - wide) * 1.1 * m, 0, 1); return a
 JAW = dict(tomas=.85, june=.85, kade=.8, crew=.8, ellis=.7, student=.7, hunter=.6, pryce=.6, dave2=.3, margaret=.5, mother=.5, parker=.5, keeper=.3, ossie=.3)
 LIPS = dict(june=.75, tomas=.3, kade=.25, student=.25)
 def shape(name, a, dbg=None):
@@ -129,7 +137,7 @@ def shape(name, a, dbg=None):
     if dbg is not None: dbg.update(M)
     for k, dx, dy, r in rec.get('push', []): a = push(a, M[k], (dx * h * GAIN, dy * h * GAIN), r * h)
     M2 = marks_of(a[..., 3], E, C); M2['cheek'] = M['cheek']; M2['temple'] = M['temple']
-    a = jaw_soft(a, E, C, h, JAW.get(base, 0)); a = lips_plain(a, M2, h, LIPS.get(base, 0), rng); a = hair_fix(a, name)
+    a = jaw_soft(a, E, C, h, JAW.get(base, 0)); a = lips_plain(a, M2, h, LIPS.get(base, 0), rng); a = hair_fix(a, name); a = crisp(a, E, h, CRISP.get(base, 0))
     P = lambda k, ox, oy: M2[k] + np.array([ox, oy]) * h
     for k, ox, oy, s in rec.get('mole', []): mole(a, P(k, ox, oy), s, rng)
     for k, ox, oy, L, ang in rec.get('scar', []): scar(a, P(k, ox, oy), L * h, ang, rng)

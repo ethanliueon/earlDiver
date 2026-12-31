@@ -526,7 +526,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   Lessons: columns 0.6 m wide read as stacked boxes on a phone (0.4 m); a recess must be shallower than the rock
   behind it or that rock shows in the doorway; courses a metre high read as brick (1.0-1.45 m, stones to 3.8 m).
   The jars' clay is a dull grey-brown (terracotta read as orange in firelight). Cliffs and boulders keep their
-  painted faces (10.0.30, 10.0.32); not yet converted: the temple's silt drift.
+  painted faces (10.0.30, 10.0.32). **The temple's silt is a bank, not a texture** (10.1.3;
+  tools/bake_temple_dressing.py drift): smooth broad swells leaning out from the wall, lit as a surface, with chips of
+  the wall's stone half buried in a few uneven groups, silt on what faces up; no ripples (a sine of ripples was a
+  ruled pattern) and no cross-hatch of noise. Lessons: a chip drawn to a sliver reads as cut paper (corners spread
+  round it, two faces meeting on a ridge); a hard drop shadow reads as a sticker.
 - **Station 7 is modelled and baked** (10.0.0, owner: "too geometric"; tools/solids.py, tools/bake_station.py,
   assets/station/station.webp, js/station_draw.js): pressure modules, a sphere, tanks, pipe runs, a jacket on the
   tower, flaked paint, growth in colonies; seen through the depth's veil and cut off along the real ground
@@ -1218,7 +1222,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   soft, mouths plain** (10.1.2, owner: "very sharp jawlines", June's lips "very defined and curvy"): the jaw's edge
   is found column by column (where skin falls fastest into the neck's shade) and blurred into a turn of flesh
   (JAW, strongest on the young); a mouth's paint is blurred and brought most of the way to the skin's colour (LIPS,
-  June most); Finn's forelock had a pale patch in both faces, now his black hair (HAIRFIX). Lessons: a scar as
+  June most); Finn's forelock had a pale patch in both faces, now his black hair (HAIRFIX). The faces painted smooth
+  (the crewman, Ellis, the student) get a light unsharp mask on the head (CRISP, 10.1.3, owner: "some look very blurry"). Lessons: a scar as
   a pale pink line reads as drawn on (a broken thread a shade off the skin); a push must be 4-7 px to be seen at all.
 - **Each person keeps the owner's colours, with variety inside each** (8.10.0, owner: "reintroduce more color and
   variety in each color"; tools/portraits/colour.py, the block at the end of all.py's recipes). A tint that pulled a
@@ -1282,7 +1287,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   shorter than about 8 m cannot carry the holes the game puts 4 m from her middle. **Mid-turn she is his end-on view of her** (10.0.26; SUB_PICS `fr`, drawSubBow,
   assets/subs/*_f.webp): the sheet's front view of each boat, enlarged the same way, sized so her hull is as broad as
   her side view is deep and stood on the same keel line; the plain cylinder uses its short three-quarter view, and
-  the grey two-window boat, which has none on the sheet, keeps the plain steel round. **Her propeller turns** where
+  the grey two-window boat, which has none on the sheet, has one made from her side view (10.1.3;
+  tools/bake_grey2_front.py: his plating laid flat on the disc of her nose, her seams as rings, lit as a dome, her
+  rail, skids, window rims and fin tips end-on). It is plainer than his own front views: a real one is asked of him.
+  His paint wrapped round the axis smeared into marbling: never bend his paint. **Her propeller turns** where
   her picture shows one (the grey boat, the compact 12, the cargo boat; SUB_PICS `pr`): lifted off the picture when it
   loads and laid twice a third of a turn apart, each drawn in and out about the shaft's line, slow at rest and
   quicker under way (`look.way`). The refit fittings (bottles, hoppers, the quiet engine's shroud) stay off the pictures (10.0.28, owner: the small ones "shouldn't really make that much of a difference"); the claw is the one that shows. The subs' names in economy.js no longer all match their looks.

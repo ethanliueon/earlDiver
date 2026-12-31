@@ -3106,3 +3106,7 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
 - Owner, on 10.1.1's sheet: "its fine but they still have very sharp jawlines and junes lips are still very defined and
   curvy, finn has a light patch on his hair". shape.py: jaw_soft, lips_plain, hair_fix. Sheet: faces_shape_10_1_2.png.
 
+## 10.1.3 (31 December 2026): the next pass
+- The temple's silt drift rebuilt (the last of the rock work); the grey two-window boat's end-on view made from her side
+  view (the owner sent photographs of surface boats: the missing view is a submarine's); the smooth faces sharpened.
+
