@@ -3029,3 +3029,14 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   code changed.
 - The refit fittings were looked at and not built: on the old painted hull they are flat shapes drawn in code, and laid
   on the owner's pictures they would be code drawn over his art. Put to him as a question.
+
+## 10.0.28 (31 December 2026)
+- Owner: "any environmental narration should be put inside italics and star symbols... just like Vampire's Fall
+  Origins. And those should be rare... all narration has to go"; then, on the first shot: "these need to be italicized
+  or slightly different", and "a new mark on your map is fine. To the east, to the west, up on the water, that's extra
+  text that looks ugly". 58 narration lines cut from js/story_script.js; 14 kept, each a few words between stars
+  (sounds on the radio, Margaret's cloth and its two spellings, the crab's words in the sand, a wave on the beach, the
+  chart's new mark, time passing in the cage, the stone humming). Alegreya's own italic added (assets/fonts, lining
+  figures as the rest); the first try left the words upright because each word's own span was set normal.
+- The sub's "Spare air bank" is "Air rack" (owner asked for "Tank rack", which is already the backup tanks' name).
+- The refit fittings stay off the submarine pictures (owner). The recall unit was a drawing with nothing sold behind it.

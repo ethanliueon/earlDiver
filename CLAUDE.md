@@ -774,8 +774,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   after Ossie dies; June is a retired one and it runs in families; Kade wants out of this sea and needs a wakeling;
   only Parker calls him Victor in speech, and the name tab reads "Victor Kade" (owner, 30 December: kept). Dave wants a live hatchetfish for bait (o_bait); the Listeners are deciphering a voice
   on the radio (o_sounds, o_voice, o_answer). Selling the word pays $5,000,000; Margaret's old way costs $100,000 or the
-  three stones. A step that finishes where it happens plays its `outro` there (narration and his thought, saying where
-  to go next). `node tools/tests/storywalk.cjs` walks every step on three paths; talkfit measures every line.
+  three stones. A step that finishes where it happens plays its `outro` there (his thought, saying where to go next).
+  **There is no narration** (10.0.28, owner: "all narration has to go"): nothing describes what the screen shows.
+  The few lines left (14) are a sound or a thing handed over that the scene cannot show, a few words in Alegreya's
+  italic between stars, a little dimmer, as in Vampire's Fall ("*A new mark on your chart.*"): never where or how
+  (owner: "to the east, up on the water, that's extra text"; the Log has the details). His thoughts stay. `node tools/tests/storywalk.cjs` walks every step on three paths; talkfit measures every line.
 - **Two locks: the word and the stone** (10.0.4, owner: "Margaret is the only one that knows the word"; the Old One
   "is trained to listen for the word, and that's it... not a human being with moral compasses"): the word works for
   anybody who says it right; the Old One is an anglerfish that sees outlines, judges nobody, hears the word and
@@ -1046,8 +1049,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   sunk one); the "more" mark the forged arrowhead. A threat is in deep red words on the same board (see "Red means
   danger" below). (It was painted in code before, ui.js talkFrame and talkTab, now gone: "random parts lit up".) The speaker's
   bust stands at its left end with the text starting at the bust's own edge and its foot falling away into the plate.
-  **The plate tells the story** (9.12.1, owner, after VFO; story.js N, T, G): narration in the second person (no bust,
-  no name tab), the diver's own thoughts (the diver's name on the tab, the words dimmer, no quotation marks), and the
+  **The plate tells the story** (9.12.1, owner, after VFO; story.js N, T, G): narration (rare since 10.0.28: starred
+  italics, no bust, no name tab), the diver's own thoughts (the diver's name on the tab, the words dimmer, no quotation marks), and the
   Old One's line in hieroglyphs (assets/fonts/hiero.woff2, js/hiero.js: 65 signs cut from Noto Sans Egyptian
   Hieroglyphs by tools/bake_hiero.py, chosen by Gardiner code so each means what it says) with what the diver somehow
   understands under it. Red stays for danger only. The Old One is a fish and never speaks words.
@@ -1236,7 +1239,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   the grey two-window boat, which has none on the sheet, keeps the plain steel round. **Her propeller turns** where
   her picture shows one (the grey boat, the compact 12, the cargo boat; SUB_PICS `pr`): lifted off the picture when it
   loads and laid twice a third of a turn apart, each drawn in and out about the shaft's line, slow at rest and
-  quicker under way (`look.way`). Not on the pictures: the refit fittings (bottles, hoppers, quiet shroud, recall unit). The subs' names in economy.js no longer all match their looks.
+  quicker under way (`look.way`). The refit fittings (bottles, hoppers, the quiet engine's shroud) stay off the pictures (10.0.28, owner: the small ones "shouldn't really make that much of a difference"); the claw is the one that shows. The subs' names in economy.js no longer all match their looks.
 
 ### The squid fights (8.5.0, owner; origins.js fight, FIGHTS)
 - Never lost: a set piece on a hidden clock. **Thirty seconds with no air or health** (8.5.1-8.5.2, owner: both are held

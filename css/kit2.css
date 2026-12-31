@@ -503,4 +503,6 @@ html body .store-panel .st-plate.kit-panel { margin-top: 30px !important; paddin
    plate and depth (7.10.4) had its middle well right of the screen's. The lesson's line keeps its place */
 html.touch body:not(:has(#tankroom:not([hidden]))) #msgs { left: var(--ban-s, 4vw) !important; right: var(--ban-s, 4vw) !important; width: auto !important; transform: none !important; }
 html.touch body #msgs .msg .msg-t { text-wrap: balance; }
+  /* (10.0.28, owner) the rare narration: italics between stars, a little dimmer than speech */
+  html body #storytalk.k-narr .tk-line, html body #storytalk.k-narr .tk-line .ch { font-style: italic !important; font-weight: 400 !important; color: #c9c0ae !important; }
 }
