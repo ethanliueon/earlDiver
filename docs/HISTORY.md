@@ -3168,3 +3168,9 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
 - Owner: the green boots do not fit, and Margaret wears the same. They were 4.0.0's olive deck boots drawn for anybody on
   land. Replaced by dive bootees per person. util.js shade darkens below 0 (above 0 it goes to white: the first try was white).
 
+## 10.5.2 (31 December 2026): the glide, the foreground as a place, the shore, back on the beach
+- Owner on 10.5.1 on his phone: most issues gone, still micro-jittery and stepping; the title's reef foot rides with the
+  view and the corals' parallax is wrong; a block of sea by the beach; reopening the game on the beach put him in the
+  water. The stepping was the whole-pixel view itself (10.5.0), as warned then; the leftover fraction now slides the
+  canvas. Resume keeps `ashore`.
+

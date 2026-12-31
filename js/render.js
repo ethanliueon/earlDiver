@@ -556,7 +556,14 @@ export class Renderer {
     // rounded, so a baked picture always falls on the same pixels and nothing still shimmers as the view drifts.
     // Everything moves together (7.34.1: one thing snapped alone jumped against the rest). `?nosnap` turns it off.
     { const F = this.camF || (this.camF = { x: 0, y: 0 }); F.x = cam.x; F.y = cam.y; if (this.camSnap === undefined) this.camSnap = !/[?&]nosnap\b/.test(location.search);
-      if (this.camSnap && Math.abs(this.viewW - (this.viewPrev ?? this.viewW)) < 1e-4) { cam.x = Math.round(cam.x * ppm) / ppm; cam.y = Math.round(cam.y * ppm) / ppm; } this.viewPrev = this.viewW; }
+      let rx = 0, ry = 0; if (this.camSnap && Math.abs(this.viewW - (this.viewPrev ?? this.viewW)) < 1e-4) { cam.x = Math.round(cam.x * ppm) / ppm; cam.y = Math.round(cam.y * ppm) / ppm; rx = (F.x - cam.x) * ppm; ry = (F.y - cam.y) * ppm; } this.viewPrev = this.viewW;
+      // (10.5.2, owner: "still micro jittery... moving not in FPS 60... calculated by pixels") drawn on whole pixels, the world
+      // moved a whole pixel of its canvas at a time, and one of those is three or more of the phone's: a slow drift went
+      // in visible steps. The part of a pixel that the rounding left over is now given back by sliding the finished
+      // picture itself that far (the canvas element, on the phone's compositor, in the phone's own pixels), and the
+      // canvas is shown a hair larger so its edge never comes into view. Baked pictures keep their one place on the
+      // grid and the view glides.
+      const cv = this.c, kx = cv.clientWidth / Math.max(1, cv.width), ky = cv.clientHeight / Math.max(1, cv.height), tf = this.camSnap ? `translate3d(${(-rx * kx).toFixed(2)}px,${(-ry * ky).toFixed(2)}px,0) scale(${(1 + 3 / cv.width).toFixed(5)},${(1 + 3 / cv.height).toFixed(5)})` : ''; if (tf !== this.tfWas) { cv.style.transform = tf; this.tfWas = tf; } }
   }
 
   render(g) {
@@ -1694,9 +1701,18 @@ export class Renderer {
     if (horizon > -20 && horizon < H + 20) {
       ctx.strokeStyle = `rgba(220,245,255,${(0.25 + 0.35 * dayEff).toFixed(3)})`; ctx.lineWidth = Math.max(1, ppm * 0.06);
       ctx.beginPath();
-      let on = false; // (7.4.17) broken where land stands above the water (the island): the line only on water
-      for (let sx = -10; sx <= W + 20; sx += 12) { const wx = cam.x + (sx - W / 2) / ppm, y = surfY(wx); if (g.world.floorAt(wx) < y + 0.15 || Math.abs(wx - BOAT.x) < 7.3 || Math.abs(wx - yardX()) < 6.6) { on = false; continue; } /* (9.13.5) nor across the yard's barge */ /* (9.12.9) nor across the Margaret's hull: it read as a white line through the boat */ if (on) ctx.lineTo(sx, Sy(y) + 1); else ctx.moveTo(sx, Sy(y) + 1); on = true; }
-      ctx.stroke();
+      // (7.4.17) the line only on water, never across the island, the Margaret's hull (9.12.9) or the yard's barge (9.13.5).
+      // (10.5.2, owner: "parts of the ocean is, like, blocking up there") it was sampled every 12 px of the screen, so it
+      // crawled as the view moved, and it stopped dead where the water was 15 cm deep: the last of the sea before the
+      // sand was a darker block with an upright edge. Its points are places in the world now (every quarter metre), and
+      // toward a shore it thins away over the last half metre of depth.
+      const stp = 0.25, wxA = Math.floor((cam.x - W / 2 / ppm) / stp) * stp - stp, wxB = cam.x + W / 2 / ppm + stp, baseA = 0.25 + 0.35 * dayEff, hullAt = (wx) => Math.abs(wx - BOAT.x) < 7.3 || Math.abs(wx - yardX()) < 6.6;
+      let on = false, px0 = 0, py0 = 0, k0 = 0;
+      for (let wx = wxA; wx <= wxB; wx += stp) { const y = surfY(wx), k = hullAt(wx) ? 0 : smoothstep(0.0, 0.55, g.world.floorAt(wx) - y), X1 = S(wx), Y1 = Sy(y) + 1;
+        if (k >= 0.999 && k0 >= 0.999) { if (on) ctx.lineTo(X1, Y1); else { ctx.moveTo(px0, py0); ctx.lineTo(X1, Y1); on = true; } }
+        else { if (on) { ctx.stroke(); ctx.beginPath(); on = false; } const km = (k + k0) / 2; if (km > 0.01 && wx > wxA) { ctx.strokeStyle = `rgba(220,245,255,${(baseA * km).toFixed(3)})`; ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(X1, Y1); ctx.stroke(); ctx.beginPath(); ctx.strokeStyle = `rgba(220,245,255,${baseA.toFixed(3)})`; } }
+        px0 = X1; py0 = Y1; k0 = k; }
+      if (on) ctx.stroke();
     }
 
     // (7.6.29, owner) Plunge's anchor and chain are drawn with the world, before the light, so the water and his lamp

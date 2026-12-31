@@ -1083,7 +1083,7 @@ function syncProfile() {
   // (4.12.6) where the dive is, so a reload carries on from here: Earl, the sub, what he carries and what is in her tank
   if (g.mode === 'play' && !g.kill) {
     const e = g.earl, s = g.sub;
-    P.resume = { v: 1, at: Date.now(), time: g.time, survival: g.survival, aboard: !!g.aboard || !!g.helm,
+    P.resume = { v: 1, at: Date.now(), time: g.time, survival: g.survival, aboard: !!g.aboard || !!g.helm, ashore: !!g.ashore, /* (10.5.2, owner: "I don't come back to the beach... teleported to the nearest location in the water") */
       e: { x: e.x, y: e.y, inSub: !!e.inSub, o2: e.o2, facing: e.facing || 1 },
       sub: { x: s.x, y: s.y, facing: s.facing || 1, o2: s.o2, docked: !!s.docked, lightsOn: !!s.lightsOn },
       bag: g.bag, subTank: g.subTank, inv: g.inv };
@@ -1100,6 +1100,7 @@ function resumeDive(P) {
   g.aboard = null; g.helm = false;
   Object.assign(s, { x: r.sub.x, y: r.sub.y, facing: r.sub.facing, o2: Math.min(s.o2Max || r.sub.o2, r.sub.o2), docked: r.sub.docked, lightsOn: r.sub.lightsOn });
   e.inSub = r.e.inSub; e.x = r.e.inSub ? s.x : r.e.x; e.y = r.e.inSub ? s.y : r.e.y; e.o2 = Math.min(e.o2Max || r.e.o2, r.e.o2); e.facing = r.e.facing; e.vx = e.vy = 0;
+  if (r.ashore && !e.inSub && g.world.floorAt(e.x) < 0.95) { g.ashore = { walk: 0, step: 0, hop: 0, wade: 0, saidT: 0 }; placeAshore(); } /* (10.5.2) he was on the island: he is on the island (he had been dropped in the nearest water, having no ground to stand on without it) */
   renderer.cam.x = e.x; renderer.cam.y = e.y;
   /* (7.10.5) no line: the game simply carries on */
   return true;

@@ -825,7 +825,16 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   dive). **Nothing may be sized or sampled from where it is on the screen**: the reef's foreground pieces were scaled
   by the room over them on screen and its ground line sampled every 16 screen px, so both changed as the view moved
   (js/reef.js: one size per piece for good, the line sampled at fixed places of its own layer). Measured on the slow
-  swim past the hut: 1.26 before, 0.95 now. The agreed next steps: the seabed's scenery baked into long parallax
+  swim past the hut: 1.26 before, 0.95 now. **The part of a pixel the rounding leaves is given back by sliding the
+  canvas element itself** (10.5.2, owner: "still micro jittery... moving not in FPS 60... calculated by pixels"; a
+  CSS transform, the canvas shown 3 px larger so no edge shows): on whole pixels alone the world moved a canvas pixel
+  at a time, three or more of the phone's, in visible steps. **The reef's foreground is a place** (10.5.2, owner: "the
+  bottom should stay there... based off of the bottom of your screen... the parallax looks wrong"; js/reef.js NEAR_D): a
+  bank 0.35 m under the floor's line at its own spot in its own layer, passing at 1.5 times the world's pace both ways
+  (it had been held a tenth up from the screen's foot and took its line from the floor behind each screen column).
+  **The surface's bright line is sampled in the world** (every quarter metre; it was every 12 px of the screen and
+  crawled) and thins away over the last half metre of depth at a shore (it stopped dead at 15 cm: a darker block of
+  sea with an upright edge by the beach). The agreed next steps: the seabed's scenery baked into long parallax
   strips drawn one pixel to one, then the frame rate measured.
 - Phones always run lite mode (no rim light, no film grain); Battery saver caps at 30 fps. **The light is drawn on the
   graphics chip** (9.14.0, owner: "making the lighting, on the GPU"; docs/PLAN_GPU_LIGHT.md; js/gl_light.js): a small
