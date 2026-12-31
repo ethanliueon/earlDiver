@@ -505,4 +505,10 @@ html.touch body:not(:has(#tankroom:not([hidden]))) #msgs { left: var(--ban-s, 4v
 html.touch body #msgs .msg .msg-t { text-wrap: balance; }
   /* (10.0.28, owner) the rare narration: italics between stars, a little dimmer than speech */
   html body #storytalk.k-narr .tk-line, html body #storytalk.k-narr .tk-line .ch { font-style: italic !important; font-weight: 400 !important; color: #c9c0ae !important; }
+  /* (10.1.0) the bag's item card: nothing in it is squeezed (a description and five skills were pressed into each other:
+     the column's children shrank and their words spilled over the next); the column scrolls if it must, and a thing with
+     skills has a lower picture well so it need not. The picture fills its well (it had been a third of it). */
+  html body #inventory .kc-card .ip-col > *:not(#_a):not(#_b):not(#_c) { flex-shrink: 0 !important; }
+  html body #inventory .kc-card .ip-col > img:not(#_a):not(#_b):not(#_c) { padding: 2px 10px !important; }
+  html body #inventory .kc-card .ip-col.more > img:not(#_a):not(#_b):not(#_c) { height: 136px !important; margin: 8px 0 4px !important; }
 }

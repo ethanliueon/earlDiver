@@ -2,6 +2,7 @@
 // slots on Earl, their cards, the shop, a reward. One light canvas over the page draws them at each such element's
 // place (anything carrying the class r-legendary that can be seen); found again every half second, drawn each frame.
 import { legendMotes, ember } from './scrolls.js';
+import { isLive } from './tier_live.js'; // (10.1.0) a large picture with the tier's moving finish has its light on its own edges: no motes over its empty well
 
 export function startLegendFx() {
   // (7.5.3, owner) each picture carries its own small canvas, inside its frame: it scrolls with the picture and is clipped
@@ -16,7 +17,7 @@ export function startLegendFx() {
   const scan = () => {
     // (7.3.0) while a pop-up is open, only what is in it; only things with a picture of their own
     const pop = [...document.querySelectorAll('.item-pop')].find((el) => el.getClientRects().length > 0);
-    const want = new Set([...(pop || document).querySelectorAll('.r-legendary,.r-mythical')].filter((el) => el.offsetParent !== null && !el.classList.contains('empty') && ownImg(el)));
+    const want = new Set([...(pop || document).querySelectorAll('.r-legendary,.r-mythical')].filter((el) => el.offsetParent !== null && !el.classList.contains('empty') && ownImg(el) && !isLive(ownImg(el))));
     for (const L of [...live.values()]) if (!want.has(L.el) || !L.c.isConnected || !L.el.isConnected) drop(L);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     for (const el of want) {

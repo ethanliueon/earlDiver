@@ -1,6 +1,7 @@
 // (7.36.1) The game's panels as page overlays over the canvas: the journal, the bag and the locker, the workshop and
 // sell screen at the boat, the tank room's cards, the shops' pages, the pause and profile, settings and the creator's
 // name plate. main.js builds it and hands it hooks (onBuy, onSell...); it reads the game and the profile through them.
+import { tierLiveStart } from './tier_live.js';
 import { stoneArt } from './origins_art.js';
 import { autoKit } from './kitframe.js'; // (9.19.0) the kit's frame on every screen
 import './item_data.js'; // (6.5.1)
@@ -191,9 +192,23 @@ const HAND = { // strokes in units of the small letters' height: [x, y] up from 
   C: [[[0.95, 1.4], [0.7, 1.7], [0.35, 1.65], [0.1, 1.2], [0.05, 0.6], [0.25, 0.1], [0.6, 0], [0.95, 0.25]], 1.1],
   H: [[[0.08, 1.72], [0.1, 0]], [[0.85, 1.72], [0.87, 0]], [[0.1, 0.9], [0.87, 0.96]], 1.08],
   D: [[[0.1, 1.72], [0.12, 0]], [[0.0, 1.68], [0.5, 1.7], [0.9, 1.3], [0.95, 0.7], [0.7, 0.15], [0.3, 0], [0.03, 0.03]], 1.12],
+  // (10.1.0) the rest of the hand, for the names people pencil on his chart (chart.js)
+  s: [[[0.75, 0.85], [0.5, 1], [0.2, 0.9], [0.15, 0.65], [0.45, 0.5], [0.72, 0.33], [0.68, 0.1], [0.4, 0], [0.08, 0.14]], 0.85],
+  c: [[[0.8, 0.8], [0.55, 1], [0.25, 0.9], [0.07, 0.5], [0.22, 0.08], [0.5, 0], [0.82, 0.2]], 0.88],
+  k: [[[0.08, 1.75], [0.1, 0]], [[0.62, 1], [0.12, 0.45], [0.4, 0.6], [0.7, 0]], 0.8],
+  p: [[[0.06, 1], [0.09, -0.7], [0.09, 0.6], [0.35, 1], [0.65, 0.9], [0.8, 0.5], [0.6, 0.08], [0.3, 0], [0.1, 0.2]], 0.92],
+  f: [[[0.62, 1.65], [0.42, 1.75], [0.26, 1.5], [0.24, 0]], [[0.02, 1], [0.56, 1.04]], 0.62],
+  w: [[[0.04, 1], [0.2, 0.02], [0.45, 0.75], [0.66, 0.02], [0.9, 1]], 1.05],
+  v: [[[0.05, 1], [0.36, 0.02], [0.7, 1]], 0.8],
+  j: [[[0.3, 1], [0.3, -0.35], [0.18, -0.68], [-0.05, -0.6]], [[0.3, 1.36], [0.34, 1.4]], 0.5],
+  M: [[[0.06, 0], [0.1, 1.72], [0.5, 0.6], [0.9, 1.72], [0.96, 0]], 1.15],
+  S: [[[0.85, 1.45], [0.55, 1.72], [0.2, 1.55], [0.15, 1.1], [0.5, 0.85], [0.85, 0.55], [0.8, 0.15], [0.45, 0], [0.08, 0.25]], 1.0],
+  A: [[[0.04, 0], [0.48, 1.72], [0.95, 0]], [[0.22, 0.62], [0.76, 0.64]], 1.08],
+  O: [[[0.5, 1.72], [0.15, 1.4], [0.05, 0.8], [0.2, 0.15], [0.5, 0], [0.82, 0.3], [0.92, 0.95], [0.75, 1.6], [0.45, 1.74]], 1.08],
+  J: [[[0.2, 1.7], [0.85, 1.72]], [[0.6, 1.72], [0.6, 0.3], [0.42, 0.02], [0.18, 0.05], [0.05, 0.3]], 0.95],
   ',': [[[0.12, 0.08], [0.14, -0.1], [0.02, -0.32]], 0.36], "'": [[[0.12, 1.7], [0.08, 1.35]], 0.3], '.': [[[0.1, 0.02], [0.14, 0.06]], 0.36], ' ': [0.56],
 };
-function handWrite(x, r, text, x0, y0, u, ink) { // writes one line; returns its width
+export function handWrite(x, r, text, x0, y0, u, ink) { // writes one line; returns its width
   let cx = x0; const drift = (r() - 0.5) * 0.012; x.lineCap = 'round'; x.lineJoin = 'round';
   for (const ch of text) { const G = HAND[ch] || HAND[ch.toLowerCase()] || HAND[' '], w = G[G.length - 1], sc = u * (0.94 + r() * 0.12), lean = 0.2 + (r() - 0.5) * 0.08, by = y0 + (cx - x0) * drift + (r() - 0.5) * u * 0.1;
     for (const st of G.slice(0, -1)) { const pts = st.map(([a, b]) => [cx + (a + b * lean) * sc + (r() - 0.5) * u * 0.06, by - b * sc + (r() - 0.5) * u * 0.06]);
@@ -337,7 +352,7 @@ function paintPic(x, W, H, src, again) {
 }
 export class UI {
   constructor(h) {
-    autoKit();
+    autoKit(); tierLiveStart(); /* (10.1.0) the tiers' moving finish on the large pictures */
     this.h = h;
     this.journalDirty = true;
     this.iconCache = new Map();

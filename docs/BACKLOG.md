@@ -15,8 +15,7 @@ Things the owner has decided in conversation and asked to be kept for later. Not
 - The fights at Dave's Haul happen in front of the building's own drawing; move them out over the plain.
 - Paintings for Ossie and the crab (they talk on an empty plate); divers beside him with their own faces in clear helmets.
 - Rooms inside the Station and the Academy.
-- The crab's helmet as a legendary reward; chart marks given by people; the map opening with the story (the western
-  water, then the trench, then the far wall and the Old One).
+- The crab's helmet as a legendary reward; (chart marks given by people and the map opening with the story: done 10.1.0).
 - The Squid Gun 2000 is a quest item (Dave lends it and takes it back). Whether Dave sells it is decided later.
 - **No side quests, ever** (owner, 10 December 2026: "there is never going to be a side quest. there will only be one
   storyline 'origins' and drowned order etc just intercepts you as you are going to quest and try to pull you away or do

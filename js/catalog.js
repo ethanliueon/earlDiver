@@ -5,6 +5,7 @@
 // colours and stock (its specialties). Bought things go into the locker, to be put on in the inventory (B).
 // Gear can be sold back wherever there is a shop. The old one has no website (see main.js / render.js).
 import { tierFinish, tierOf } from './tier_fx.js'; // (9.25.0)
+import { liveNote } from './tier_live.js'; // (10.1.0)
 import { ITEMS, ITEMS_OF, kitOf, ownsItem, worn as wornItem, RARITY, isOn, sellValue, LOCKER, lockerFree } from './items.js';
 import { drawScroll3 } from './scrolls.js';
 import { TRAPS, SUPPLIES, supplyMax, money, moneyExact, owns, kit } from './economy.js';
@@ -238,6 +239,9 @@ export class Catalog {
 }
 // a picture of a thing, as a data URL (cached): kind, and the item (or suit key, trap index, supply key)
 const PICS = new Map();
+// (10.1.0) which things move on their large picture: worn gear only (never a scroll, a chest, a coin or a supply)
+const LIVE_KINDS = { net: 1, slurp: 1, tank: 1, bag: 1, cam: 1, fins: 1, suit: 1, helmet: 1, lamp: 1 };
+function liveTier(kind, v) { const k = v && typeof v === 'object' && v.kind ? v.kind : kind; if (!LIVE_KINDS[k]) return null; const t = tierOf(v); return t || (v && v.rarity === 'rare' ? 'unique' : null); }
 export function pictureOf(kind, v, w, h, plain = false) {
     const key = kind + ':' + (v && v.id ? v.id : v) + ':' + w + 'x' + h + (plain ? 'p' : '') + (v && v.sat != null ? ':s' + v.sat : ''); // (7.6.26) a scroll's charges in its picture
     if (PICS.has(key)) return PICS.get(key);
@@ -246,7 +250,7 @@ export function pictureOf(kind, v, w, h, plain = false) {
     // painted alone on a clear canvas and its sweep held back (`back`), so its aura can be laid between the two
     const leg = !!tierOf(v); let back = null, bx = ctx; /* (9.27.0) exotics too */
     if (leg && !plain) { back = document.createElement('canvas'); back.width = w; back.height = h; bx = back.getContext('2d'); }
-    { const keep = c.toDataURL.bind(c); c.toDataURL = (...a) => { tierFinish(ctx, w, h, kind, v, back); return keep(...a); }; }
+    { const keep = c.toDataURL.bind(c); c.toDataURL = (...a) => { tierFinish(ctx, w, h, kind, v, back); const url = keep(...a); if (plain) liveNote(url, liveTier(kind, v), v && v.id ? v.id : v); /* (10.1.0) the tiers' moving finish, tier_live.js */ return url; }; }
     if (!plain) { const ctx = bx; // (5.15.1) a photographer's sweep, not a flat gradient: light pooled from the upper left, the floor darker, a fine grain
       ctx.fillStyle = '#c4d0d5'; ctx.fillRect(0, 0, w, h);
       const pool = ctx.createRadialGradient(w * 0.32, h * 0.12, 2, w * 0.42, h * 0.38, w * 0.78); pool.addColorStop(0, 'rgba(248,250,246,0.75)'); pool.addColorStop(0.55, 'rgba(220,228,228,0.2)'); pool.addColorStop(1, 'rgba(120,136,144,0.35)'); ctx.fillStyle = pool; ctx.fillRect(0, 0, w, h);

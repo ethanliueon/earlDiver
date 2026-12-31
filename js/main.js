@@ -492,6 +492,17 @@ const ui = new UI({
 // a point he has found (js/travel.js: the boat, Station 7, the trench) for 10 pearls, home included. Only from the surface,
 // never mid-dive; his sub comes only if he is in it (out in the water, not in its cradle). The short loading screen,
 // then he is at the surface on the point's patch of living light.
+// (10.1.0, owner: "yes chart marks") the places people have told him of stay on his chart, pencilled in: a place is
+// written the first time the story sends him to it (storyTick notes it on profile.story.marks). lx, ly: where its name
+// is written from its cross, in the chart's pixels, each set by hand so no two names meet and none lies on a pin.
+const PEOPLE_MARKS = [
+  { id: 'barge', name: "Ossie's barge", lx: -150, ly: 38 }, { id: 'academy', name: 'Academy', lx: -96, ly: 58 }, { id: 'village', name: 'June', lx: -56, ly: 52 },
+  { id: 'dave', name: "Dave's Haul", lx: 22, ly: 4 }, { id: 'cage', name: 'cage', lx: 18, ly: 24 }, { id: 'cave', name: 'the Old One', lx: 22, ly: -18 }, /* the doorway is under the Haul's own cross: no second mark */
+];
+function peopleMarks() { const st = profile && profile.story, W = g && g.world; if (!st || !st.marks || !W) return null; const out = []; for (const m of PEOPLE_MARKS) { if (!st.marks[m.id]) continue; const q = placer(W, m.id); if (q) out.push({ ...m, x: q.x, y: Math.max(0, q.y) }); } return out; }
+function noteMark(goal) { const st = profile && profile.story, W = g && g.world; if (!st || !goal || !W) return; const M = st.marks || (st.marks = {});
+  for (const m of PEOPLE_MARKS) { if (M[m.id]) continue; const q = placer(W, m.id); if (q && Math.hypot(goal.x - q.x, goal.y - q.y) < Math.max(40, (q.r || 8) + 20)) { M[m.id] = true; P_chartNew(); } } }
+function P_chartNew() { if (profile) { profile.chartNew = true; saveProfile(profile); ui.questsButton && ui.questsButton(); } }
 function sailFound(P) { const F = P.travel || (P.travel = { home: true }); F.home = true; return F; }
 function surfaceNow() { const e = g.earl, me = e.inSub ? g.sub : e; return !!(g.aboard || (me && me.y < 2.5 && !g.ashore)); }
 function sailWhy(pt) {
@@ -530,7 +541,7 @@ function sailFind() {
   const a = areaAt(me.x), seen = P.areasSeen || (P.areasSeen = { 0: true });
   if (a > 0 && !seen[a]) { seen[a] = true; saveProfile(P); ui.areaCard(AREAS[a].name); }
 }
-ui.chart = new Chart({ getGame: () => g, getProfile: () => profile, save: () => saveProfile(profile), sail: (id) => sailTo(id), sailWhy: (pt) => sailWhy(pt), sailFound: () => sailFound(profile), withSub: () => travelWithSub(),
+ui.chart = new Chart({ peopleMarks: () => peopleMarks(), westX: () => (g && g.westX != null ? g.westX : null), /* (10.1.0) */ getGame: () => g, getProfile: () => profile, save: () => saveProfile(profile), sail: (id) => sailTo(id), sailWhy: (pt) => sailWhy(pt), sailFound: () => sailFound(profile), withSub: () => travelWithSub(),
   follow: (m) => { g.markGuide = m || null; if (m) hud.toast(`Following: ${m.name}`); }, following: () => g.markGuide || null });
 
 // ---------------- injuries ----------------
@@ -2765,7 +2776,7 @@ function storyTick() {
   if (!m.giver && !story.taken[m.id]) storyTake(m);
   const ready = story.taken[m.id] && S.mainProg >= m.need, back = val(m.back, story), who = ready ? back : (!story.taken[m.id] ? m.giver : null), at = who ? giverPlace(W, who) : null;
   g.storyMarks = at ? [{ x: at.x, y: at.y - 1.6, k: ready ? '?' : '!' }] : null;
-  g.storyGoal = at ? { x: at.x, y: at.y, who } : (m.mark && !ready && placer(W, m.mark)) || null; /* (8.7.0, owner) where the main story wants him next: its person, or the place a step sends him to. The chart shows it with the main story's compass; the radar with a bone tick */
+  g.storyGoal = at ? { x: at.x, y: at.y, who } : (m.mark && !ready && placer(W, m.mark)) || null; noteMark(g.storyGoal); /* (8.7.0, owner) where the main story wants him next: its person, or the place a step sends him to. The chart shows it with the main story's compass; the radar with a bone tick */
   if (ready && !back && !g.handingIn && !ui.storyTalkOpen()) { g.handingIn = true; setTimeout(() => { g.handingIn = false; const N2 = storyNow(); if (!N2 || N2.m.id !== m.id) return;
     const L = val(m.outro, story); if (L && L.length && story.outroSaid !== m.id && !ui.storyTalkOpen()) { story.outroSaid = m.id; converse(L, () => storyHandIn(m)); } else if (!ui.storyTalkOpen()) storyHandIn(m); }, 400); } /* (10.0.0) a step that finishes where it happens now plays its outro there first (Finn's lamp at the lip, the door throwing him back, the net tearing): these were written and never played. Said once (story.outroSaid), then handed in */
   originsTick(g, P, m, story, g.realDt || 1 / 60, ORIG);

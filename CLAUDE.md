@@ -972,7 +972,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   little; deep behind, the one pinprick of its lure. The Old One itself is not drawn there.
 - **The crab's house** (8.6.1; helmets.js `h_crab`, exotic, 300 health, never sold): when the story is over the crab on
   its ledge gives him its helmet when he comes to it (main.js, `crabGave`); worn, its eyes come up behind the bonnet.
-- **Not built yet** (docs/BACKLOG.md): chart marks from people, the map opening with the story, rooms inside the Station
+- **People's places are pencilled on his chart, and the map opens with the story** (10.1.0, owner: "yes chart
+  marks"; main.js PEOPLE_MARKS, noteMark, chart.js pencil): the first time the story sends him to a place (Ossie's
+  barge, the Academy, June, Dave's Haul, the cage, the Old One) it is written on the chart for good: a pencil cross,
+  its name in the written hand (ui.js HAND, now a fuller alphabet) out on clear paper, a pencil line between; the
+  chart wears its "!" until opened. Each name's place is set by hand so none meet; the Station and the hut have
+  their pins already. Water he may not yet enter (js/westline.js) is bare paper: the engraving thins out toward it
+  over a wandering edge, never a ruled line.
+- **Not built yet** (docs/BACKLOG.md): rooms inside the Station
   and the Academy, the Station crew's banded helmets; bounties; Part 2, "The Hunt for Kade".
 - A level-up never shows over a talk or a card. A speaker with no painting gets the empty plate, never the last face.
 - **Margaret's hut is modelled and baked** (10.0.4, owner: "the feel should basically be Dave's Haul... obviously
@@ -1318,11 +1325,17 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **Exotics have the aura too** (9.27.0, owner: "yes fainter cornflower aura for exotics"; tier_fx.js tierOf): in
   cornflower (#84a0ff), about half the legendary's strength, with no signs and no sparks: the glow climbs with the
   rarity.
-- **The tier effects clip** for the owner: docs/v9_record/clip_tier_effects.mp4 (tools/tier_clip.cjs; the Black Lung at
-  each tier: common and rare plain, unique an oily sheen crossing it, exotic its signs lit cornflower with light running
-  up their strokes and pinpricks on its edges, legendary the signs in sky blue, light leaking from its own seams and
-  slivers rising off its upper edge, all following the item's pixels, never a ring). The moving effects are not in the
-  game yet: they wait on the owner's word on the clip.
+- **The tiers' finish moves on the one large picture** (10.1.0, owner: "yes on moving tier clip"; js/tier_live.js;
+  the clip is docs/v9_record/clip_tier_effects.mp4): on the bag's item card, the shop's chosen thing and the Old One's
+  card, a see-through canvas over the picture, blended as light, every effect read from the item's own pixels: Unique
+  an oily sheen crossing it and resting, Exotic cornflower pinpricks on its edges one at a time, Legendary light
+  running up its signs, light leaking from its own seams with a slow wave, slivers rising off its upper edge, all sky
+  blue; never a ring. Small slots stay still. Worn gear only (catalog.js liveTier), never a scroll, chest or supply.
+  A picture with this finish has no motes over its well (legendfx.js skips it: they floated in the empty picture).
+  Exotics have no signs cut into them yet (111 items, each placed by hand), so the clip's lit exotic signs wait.
+- **The bag's item card never squeezes** (10.1.0; css/kit2.css): a description and five skills had been pressed over
+  each other (the column's children shrank); nothing shrinks, the column scrolls if it must, a thing with skills has a
+  lower picture well, and the picture fills its well.
 
 ### Helmets (7.38.0; js/helmets.js)
 - Sold in the shop's Helmets tab for pearls, never for cash, never sold back, cheapest first: glass bubble, copper

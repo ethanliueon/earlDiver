@@ -4,6 +4,7 @@
 import { X0 as SEA_X0, mapX } from './mapx.js';
 const SEA_X1 = 4994; // (7.8.2, owner) the chart ends at the island: the second sea is never on the map
 import { BOAT, STATION, DAVE } from './world.js';
+import { handWrite } from './ui.js'; // (10.1.0) what people pencil on his chart is in the game's written hand
 import { TRAVEL, TRAVEL_PEARLS } from './travel.js'; // (8.11.0, owner) travel points in place of sail points
 
 const DEPTH = 5200, MAX_MARKS = 24;
@@ -162,6 +163,10 @@ export class Chart {
     if (this.h.sailFound) { const F = this.h.sailFound(); x.save(); x.font = '600 11px "Alegreya SC", "Arial Narrow", sans-serif'; x.textAlign = 'center';
       for (const s of TRAVEL) { if (!F[s.id]) continue; travelPin(x, X(s.x), Y(0) - (s.id === 'home' ? 12 : 0), s.id === 'home' ? 'the Margaret' : s.name); }
       x.restore(); }
+    // (10.1.0, owner: "yes chart marks") the places people have told him of, pencilled on his chart: a small cross where
+    // the place is, its name in the written hand out in clear paper, a pencil line between. Written once and kept
+    // (pencil(): the hand differs with every stroke, so it is never written again each frame).
+    { const M = this.h.peopleMarks ? this.h.peopleMarks() : null; if (M && M.length) x.drawImage(this.pencil(M), 0, 0); }
     // (8.7.0, owner's picture: a ring, four long points through it, four short between, a boss at the centre) where the main
     // story wants him next: the story's compass, inked in the chart's own bone with its north point rust, each point half in shade
     { const G0 = this.h.getGame && this.h.getGame(), q = G0 && G0.storyGoal; if (q) { const cx = X(q.x), cy = Math.max(18, Y(Math.max(0, q.y))), R = 13, ink = 'rgba(30,24,16,0.9)'; x.save(); x.translate(cx, cy);
@@ -189,7 +194,24 @@ export class Chart {
     if (this.hover && !this.hover.rock) { x.strokeStyle = 'rgba(40,32,22,0.3)'; x.beginPath(); x.moveTo(X(this.hover.x), top); x.lineTo(X(this.hover.x), H); x.moveTo(0, Y(this.hover.y)); x.lineTo(W, Y(this.hover.y)); x.stroke(); }
     // (10.0.0, owner: the chart was "an odd yellow box with a border") no frame is drawn round it and it has no edge:
     // the engraving thins out into the page it is printed on, as a vignette plate does (edge(), a worn outline, made once)
-    x.globalCompositeOperation = 'destination-in'; x.drawImage(this.edge(), 0, 0); x.globalCompositeOperation = 'source-over';
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(this.edge(), 0, 0);
+    // (10.1.0) the map opens with the story: water he may not yet enter is unsurveyed, bare paper; the engraving thins
+    // out toward it over a wandering 50 px (the same eased fade as the plate's own edge), never at a ruled line
+    { const wx = this.h.westX ? this.h.westX() : null; if (wx != null) { const px = X(wx) - 6; if (px > 0) { x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000'; x.fillRect(0, 0, Math.max(0, px - 50), H);
+        for (let y = 0; y < H; y += 3) { const wob = Math.sin(y * 0.031 + 1.3) * 7 + Math.sin(y * 0.083 + 4.1) * 3.5 + Math.sin(y * 0.19) * 1.5, g = x.createLinearGradient(px - 50 + wob, 0, px + wob, 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.45, 'rgba(0,0,0,0.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(Math.max(0, px - 51), y, 70, 3); } } } }
+    x.globalCompositeOperation = 'source-over';
+  }
+  pencil(M) {
+    const { W, H, X, Y } = this.geo, key = W + 'x' + H + ':' + M.map((m) => m.id).join(','); if (this._pen && this._penKey === key) return this._pen;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), ink = '46,44,52'; x.lineCap = 'round';
+    for (const m of M) { let sd = 17; for (const ch of m.id) sd = (sd * 31 + ch.charCodeAt(0)) % 2147483647; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+      const k = W / 1040, px = Math.max(10, Math.min(W - 10, X(m.x))), py = Math.max(14, Y(Math.max(0, m.y))), u = 7.6 * k, wd = (() => { const t = document.createElement('canvas').getContext('2d'); let s2 = 5; return handWrite(t, () => ((s2 = (s2 * 16807) % 2147483647) / 2147483647), m.name, 0, 0, u, ink); })();
+      const lx = Math.max(6, Math.min(W - wd - 6, px + m.lx * k)), ly = Math.max(16, Math.min(H - 8, py + m.ly * k));
+      const stroke = (ax, ay, bx, by, n = 2) => { for (let k = 0; k < n; k++) { x.strokeStyle = `rgba(${ink},${(0.42 + r() * 0.25).toFixed(2)})`; x.lineWidth = (0.9 + r() * 0.6) * k; const o = () => (r() - 0.5) * 0.9, mx = (ax + bx) / 2 + (r() - 0.5) * 3, my = (ay + by) / 2 + (r() - 0.5) * 3; x.beginPath(); x.moveTo(ax + o(), ay + o()); x.quadraticCurveTo(mx, my, bx + o(), by + o()); x.stroke(); } };
+      stroke(px - 5.6 * k, py - 4.6 * k, px + 5.4 * k, py + 5.2 * k, 3); stroke(px + 5.2 * k, py - 5.4 * k, px - 5 * k, py + 4.6 * k, 3); /* the cross, two quick strokes */
+      const ex = m.lx < 0 ? lx + wd + 4 : lx - 4, ey = ly - u * 0.5, dl = Math.hypot(ex - px, ey - py); if (dl > 16) stroke(px + (ex - px) * 7 / dl, py + (ey - py) * 7 / dl, ex, ey, 2);
+      handWrite(x, r, m.name, lx, ly, u, ink); handWrite(x, r, m.name, lx, ly, u, ink); /* written over once more: pencil pressed into the paper */ }
+    this._pen = c; this._penKey = key; return c;
   }
   // the vignette's shape: the whole plate less a margin that wanders a little (a seeded hand, the same every time),
   // laid down in steps so the ink fades over about 26 px instead of stopping at a line

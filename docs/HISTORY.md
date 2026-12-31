@@ -3084,3 +3084,15 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   polygon as before; a face stands out past it by up to about a metre, as on the cliffs.
 - Seen and left: in total darkness the rocks' faint lit-edge strokes cross where rocks overlap; only visible with the
   picture brightened. Sheet: docs/v9_record/v10/rock_10_0_32.png.
+
+## 10.1.0 (31 December 2026): the tiers move, people's marks on the chart
+- Owner: "yes on moving tier clip, yes chart marks". The clip's effects are in the game on the large pictures only
+  (js/tier_live.js); exotics get the pinpricks without the clip's lit signs, because only the 23 legendaries have
+  signs placed (to place them on 111 exotics is its own piece of work: asked of the owner).
+- The old motes canvas (legendfx.js, 7.5.3) still drew stars over a legendary's whole well on its card, against
+  9.26.0's rule; it now leaves any picture that has the moving finish.
+- Found while testing: the bag's item card pressed its description and skills over each other; fixed in @layer v10.
+- Chart: pencilled places and the map opening with the story (both from docs/BACKLOG.md). The doorway has no mark of
+  its own (it is under the Haul's cross). The faces: the owner says the fault is their structure (perfect noses,
+  attractive lips, symmetry, no blemishes), which editing cannot change without warping: answered with a proposal.
+
