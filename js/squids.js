@@ -66,7 +66,7 @@ export function updateSquids(g, dt) {
   // ink from ordinary squid startled by him (fauna.js queues them: it has no g)
   if (g.fauna.inks && g.fauna.inks.length) { for (const q of g.fauna.inks) inkBurst(g, q.x, q.y, q.len, q.a); g.fauna.inks.length = 0; }
   const e = g.earl, rng = g.rng, mv = g.lastMove || { x: 0, y: 0 };
-  const protectedNow = !!(g.protection || g.hunterWard || g.homeSafe || g.siphon || (e.legends && e.legends.has('faithless')));
+  const protectedNow = !!(g.sceneWard /* (10.2.1) */ || g.protection || g.hunterWard || g.homeSafe || g.siphon || (e.legends && e.legends.has('faithless')));
   const flash = g.time - (g.lampFlashT ?? -99) < 0.45;
   let G = g.squidGrab; if (G && (!G.c || G.c.dead || !g.fauna.list.includes(G.c))) G = g.squidGrab = null;
   g.dragged = !!G;

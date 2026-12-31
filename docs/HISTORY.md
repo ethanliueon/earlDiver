@@ -3114,3 +3114,9 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
 - Owner asked what "banded helmets" meant, then: "i agree go ahead" (helmets for the crew, glass kept for Kade and Ellis,
   hoses only at the Station). Built without hoses: nobody of the crew works in one place at the Station.
 
+## 10.2.1 (31 December 2026): motes fill the box; scenes ease in
+- Owner, on the review: the tier effects "should fill out more of the box"; a cutscene "immediately jumps to brightness",
+  wants a gradual slow down with hunters and the thing leaving. He will review one thing at a time: ask him question by
+  question. The 9.26 rule against sparks floating in a picture's empty water is replaced, for the moving finish, by
+  motes that the item gives off.
+

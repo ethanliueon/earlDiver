@@ -962,6 +962,13 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   it goes through the light map and the water's haze by the same routines (origins.js `beam`, render.js cone and
   coneHaze), with four to six times the layers, because a wide long beam shows the ten fan edges a narrow lamp hides.
   Never draw a beam as shapes on the picture. At the surface by day nothing is lit.
+- **A scene is eased into, never snapped** (10.2.1, owner: a cutscene "immediately jumps to brightness... make it
+  gradual... gradual slow down, oxygen pauses and everything, dangerous fish swims away etc including the thing"):
+  when a talk or a story scene takes the sea, the animals slow to stillness over about 1.4 s (main.js `g.holdK`), and
+  in that time whatever hunts breaks off and leaves (`g.sceneWard` in hunters.js and squids.js) and the thing draws
+  away (entity goAway); his air stops at once. Letting go takes 0.6 s. The tutorial's one frozen lesson stays instant.
+  The story's lamps never arrive all at once: when their sum rises it is let up over about two seconds (render.js
+  elSeen).
 - The story may turn the view (`g.camPan`, eased), put the screen to black and back (`A.fade`), and hold a level-up
   until its set piece is over (`g.storyScene`, `g.fight`, `g.fading`).
 - **Check modules as modules** (`node --input-type=module --check < file.js`), never `node --check file.js`: on a .js file it passes module
@@ -1362,6 +1369,12 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   blue; never a ring. Small slots stay still. Worn gear only (catalog.js liveTier), never a scroll, chest or supply.
   A picture with this finish has no motes over its well (legendfx.js skips it: they floated in the empty picture).
   Exotics have no signs cut into them yet (111 items, each placed by hand), so the clip's lit exotic signs wait.
+  **The motes fill the box, more with every rarity** (10.2.1, owner: "they should fill out more of the box...
+  legendary items possibly basically the entire box with some form of particles"; tier_live.js drift): slivers and
+  pinpricks leave the item's own edge and drift out and up through the whole well on slow clocks: a Unique a few close
+  round it, an Exotic about half the box, a Legendary all of it. This replaces 9.26's "never floating in the picture's
+  empty water" for the moving finish only: they are given off by the item and travel, never a still scatter of stars.
+  The canvas is the whole well, in the picture's own pixels.
 - **The bag's item card never squeezes** (10.1.0; css/kit2.css): a description and five skills had been pressed over
   each other (the column's children shrank); nothing shrinks, the column scrolls if it must, a thing with skills has a
   lower picture well, and the picture fills its well.

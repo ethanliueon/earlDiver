@@ -1,7 +1,7 @@
 // (10.1.0, owner: "yes on moving tier clip"; the clip is docs/v9_record/clip_tier_effects.mp4, tools/tier_clip.cjs)
 // The tiers' moving finish, on the one large picture of a thing (the bag's item card, the shop's chosen thing, the Old
 // One's card); the small slots stay still. Every effect is read from the item's own pixels, so it follows its shape:
-//  - Unique: an oily sheen crossing it now and then, only on it;
+//  - Unique: an oily sheen crossing it now and then, only on it, and a few faint motes close round it;
 //  - Exotic: pinpricks of cornflower on its edges, one at a time (the clip's lit signs wait: only the legendaries have
 //    signs cut into them, tier_fx.js LEG_MARKS);
 //  - Legendary: light running up the strokes of its signs, light leaking from its own seams (its darkest thin lines)
@@ -45,15 +45,27 @@ function prep(url, img, info) {
   PREP.set(url, P); if (PREP.size > 24) PREP.delete(PREP.keys().next().value); return P;
 }
 
+function drift(x, P, t, n, reach, col, strength) {
+  const { W, H, edge } = P; if (!edge.length) return; const u = H / 240, ox = P.ox || 0, oy = P.oy || 0;
+  x.save(); x.globalCompositeOperation = 'lighter';
+  for (let j = 0; j < n; j++) { const h1 = Math.abs(Math.sin(j * 12.9898 + 4.1) * 43758.5453) % 1, h2 = Math.abs(Math.sin(j * 78.233 + 1.7) * 12543.853) % 1, h3 = Math.abs(Math.sin(j * 39.425 + 9.2) * 9631.117) % 1;
+    const per = 5 + 6 * h1, c = t / per + h2, ph = c % 1, turn = Math.floor(c), e = edge[(j * 131 + turn * 57) % edge.length];
+    const up = h3 < (reach >= 1 ? 0.5 : 0.72), ang = up ? -Math.PI / 2 + (h1 - 0.5) * 2.1 : h2 * Math.PI * 2, k = ph * ph * (3 - 2 * ph) * 0.35 + ph * 0.65;   /* most rise, some wander any way */
+    const px = e[0] + Math.cos(ang) * k * reach * (W * 0.5 + ox) + Math.sin(t * (0.5 + h1) + j) * 5 * u * ph, py = e[1] + Math.sin(ang) * k * reach * (H * 0.62 + oy) - ph * 8 * u;
+    if (px < 3 - ox || px > W + ox - 3 || py < 3 - oy || py > H + oy - 3) continue;
+    const a = Math.pow(Math.sin(Math.PI * ph), 0.7) * strength * (0.3 + 0.7 * h2) * (0.82 + 0.18 * Math.sin(t * 3.1 + j * 2.3));
+    if (j % 3 === 0) glint(x, px, py, (6.5 + 5 * h1) * u, Math.min(1, a * 1.15), ang + 0.2 * Math.sin(t + j), col);         // a sliver, turned the way it goes
+    else glint(x, px, py, (3.4 + 2.6 * h3) * u, Math.min(1, a * 1.25), h1 * 3, col); }                                                // a pinprick
+  x.restore();
+}
 function paint(x, P, tier, t) {
   const { W, H, scratch } = P, s = scratch.getContext('2d'), u = H / 240; /* sizes were set on the clip's 279 px picture */
-  x.clearRect(0, 0, W, H);
   if (tier === 'unique') { // the sheen: a band of shifting colour crossing it, then a rest
-    const q = ((t * 0.22) % 1) * 2.4 - 0.5; if (q > 1.5) return;
+    const q = ((t * 0.22) % 1) * 2.4 - 0.5; if (q > 1.5) { drift(x, P, t, 6, 0.32, [206, 190, 226], 0.55); return; }
     const g = s.createLinearGradient(W * (q - 0.3), 0, W * (q + 0.3), H);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.35, 'rgba(150,110,190,0.3)'); g.addColorStop(0.5, 'rgba(110,170,150,0.34)'); g.addColorStop(0.65, 'rgba(120,140,210,0.3)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     s.globalCompositeOperation = 'source-over'; s.clearRect(0, 0, W, H); s.fillStyle = g; s.fillRect(0, 0, W, H); s.globalCompositeOperation = 'destination-in'; s.drawImage(P.mask, 0, 0);
-    x.drawImage(scratch, 0, 0); return; }
+    x.drawImage(scratch, 0, 0); drift(x, P, t, 6, 0.32, [206, 190, 226], 0.55); return; }
   const leg = tier === 'legendary', col = leg ? [196, 232, 248] : [180, 196, 240];
   if (leg) {
     for (const [mi, m] of P.marks.entries()) { // light running up each sign's strokes, over and over, each on its own beat
@@ -72,6 +84,11 @@ function paint(x, P, tier, t) {
       glint(x, e[0] + Math.sin(t + j) * 2 * u, e[1] - ph * 22 * u, (3.4 + 2.6 * (1 - ph)) * u, Math.sin(ph * Math.PI) * 0.8, -Math.PI / 2 + Math.sin(j * 1.7) * 0.2, col); }
       x.globalCompositeOperation = 'source-over'; }
   }
+  // (10.2.1, owner: "they should fill out more of the box... legendary items possibly basically the entire box with some
+  // form of particles", more with every rarity) motes given off by the item itself: each leaves a point on its own edge,
+  // drifts out and up through the well on its own slow clock, swaying, and dies before the well's side; an exotic's reach
+  // about half the box, a legendary's all of it. Slivers and pinpricks (never dots or soft blobs), a few bright, most faint.
+  drift(x, P, t, leg ? 40 : 15, leg ? 1 : 0.6, col, leg ? 0.95 : 0.7);
   if (P.edge.length) { x.globalCompositeOperation = 'lighter'; // pinpricks on its edges, one after another
     for (let j = 0; j < (leg ? 5 : 4); j++) { const c = t * 0.9 + j * 0.37, e = P.edge[(j * 37 + Math.floor(c) * 101) % P.edge.length], a = Math.max(0, Math.sin((c % 1) * Math.PI));
       glint(x, e[0], e[1], 4.4 * u, a * (leg ? 0.85 : 0.7), 0.3 + j, col); }
@@ -83,8 +100,11 @@ let raf = 0;
 function place(img, cv, P) { // over the picture as it is really laid: inside the img's border and padding, fitted as `contain`
   const cs = getComputedStyle(img), n = (k) => parseFloat(cs[k]) || 0;
   const bw = img.clientWidth - n('paddingLeft') - n('paddingRight'), bh = img.clientHeight - n('paddingTop') - n('paddingBottom'); if (bw < 8 || bh < 8) return false;
-  const k = cs.objectFit === 'contain' || cs.objectFit === 'scale-down' ? Math.min(bw / P.W, bh / P.H) : null, w = k ? P.W * k : bw, h = k ? P.H * k : bh;
-  const l = img.offsetLeft + n('borderLeftWidth') + n('paddingLeft') + (bw - w) / 2, tp = img.offsetTop + n('borderTopWidth') + n('paddingTop') + (bh - h) / 2;
+  const k = cs.objectFit === 'contain' || cs.objectFit === 'scale-down' ? Math.min(bw / P.W, bh / P.H) : null; let w = k ? P.W * k : bw, h = k ? P.H * k : bh;
+  // (10.2.1) the canvas is the whole well the picture sits in, not only the picture: the motes fill the box. Its own
+  // units stay the picture's pixels; ox, oy is where the picture lies in it.
+  const kk = w / P.W, cw = Math.round(bw / kk), ch = Math.round(bh / kk); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; } cv._ox = (cw - P.W) / 2; cv._oy = (ch - P.H) / 2;
+  const l = img.offsetLeft + n('borderLeftWidth') + n('paddingLeft'), tp = img.offsetTop + n('borderTopWidth') + n('paddingTop'); w = bw; h = bh;
   const st = `position:absolute;left:${l.toFixed(1)}px;top:${tp.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;pointer-events:none;mix-blend-mode:screen;z-index:1`;
   if (cv._st !== st) { cv.style.cssText = st; cv._st = st; }
   return true;
@@ -98,7 +118,7 @@ function scan() {
 }
 function frame(now) {
   raf = 0; if (!ON.size) return;
-  for (const [img, o] of ON) { if (!img.isConnected) continue; if (place(img, o.cv, o.P)) paint(o.cv.getContext('2d'), o.P, o.tier, now / 1000); }
+  for (const [img, o] of ON) { if (!img.isConnected) continue; if (place(img, o.cv, o.P)) { const c2 = o.cv.getContext('2d'); c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, o.cv.width, o.cv.height); c2.setTransform(1, 0, 0, 1, o.cv._ox || 0, o.cv._oy || 0); o.P.ox = o.cv._ox || 0; o.P.oy = o.cv._oy || 0; paint(c2, o.P, o.tier, now / 1000); } }
   raf = requestAnimationFrame(frame);
 }
 export function tierLiveStart() { if (tierLiveStart.on) return; tierLiveStart.on = true; setInterval(scan, 220); }

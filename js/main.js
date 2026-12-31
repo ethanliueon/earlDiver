@@ -3669,7 +3669,7 @@ function update(dt) {
 
     // animals that attack
     g.fauna.bleeding = g.injury > 0;
-    if (!g.frozen) { directEncounters(g, dt, SPECIES_BY_ID); updateHunters(g, dt); squidEncounters(g, dt, SPECIES_BY_ID); updateSquids(g, dt); } // (7.11.0) the squids' own hunt (squids.js)
+    if (!g.frozen) { directEncounters(g, dt, SPECIES_BY_ID); updateHunters(g, dt); squidEncounters(g, dt, SPECIES_BY_ID); updateSquids(g, dt); } else if ((g.holdK || 0) < 1 && !g.tutFocus) { updateHunters(g, dt); updateSquids(g, dt); } /* (10.2.1) while the sea is easing to a hold, what hunts is still moving: away */ // (7.11.0) the squids' own hunt (squids.js)
     // entity (during the reveal it hangs in front of him, then sinks away; it does not take him)
     let r = null;
     if (g.reveal) {
@@ -3679,7 +3679,7 @@ function update(dt) {
       ent.x = lerp(ent.x, tx, dt * (R.t < 2 ? 0.6 : 1.5)); ent.y = lerp(ent.y, ty, dt * 1.5);
       ent.dist = dist(ent.x, ent.y, e.x, e.y); ent.eyeOpen = 1; ent.fade = 1; ent.heading = Math.PI;
       if (R.t > 26) { g.reveal = null; ent.y = Math.max(ent.y, e.y + 200); }
-    } else if (!g.kill && !g.frozen) r = ent.update(g, dt);
+    } else if (!g.kill && !g.frozen) r = ent.update(g, dt); else if (!g.kill && (g.holdK || 0) < 1 && !g.tutFocus) { ent.update(g, dt); r = null; } /* (10.2.1) it draws away as the sea comes to a hold, and takes nobody then */
     if (ent.x > 4960) { ent.x = 4960; ent.vx = Math.min(0, ent.vx || 0); } // (7.8.0, owner) it never comes past the island
     if ((r === 'grab' || r === 'swallow') && juneLamp()) { const ent = g.entity, m0 = g.earl.inSub ? g.sub : g.earl; if (ent && ent.goAway) ent.goAway(m0.x, m0.y, ent.band(g)[0], 6); } /* (7.37.0) June's lamp: on the last run it will not come into its light; it draws off a moment and follows again */
     else if (r === 'grab' || r === 'swallow') startKill();
@@ -3842,8 +3842,16 @@ function update(dt) {
   }
   // ----- life -----
   { const H = storyHulls(g); if (g.sub && !g.sub.imploded && !g.sub.docked) H.push({ x: g.sub.x, y: g.sub.y, rx: 4, ry: 1.5, tight: !!e.inSub }); g.fauna.hulls = H; } /* (8.9.4, owner) submarines are walls to animals: his own and the story's */
-  g.fauna.update(g.frozen ? 0 : dt, renderer.cam, e, ent, fx.dread, g.time, g.day.light < 0.3);
-  updateFloorLife(g, g.frozen ? 0 : dt); /* (7.31.0) the floor's animals walk, creep and answer him */ // (4.7.0) a lesson holds the sea still
+  // (10.2.1, owner: "gradual slow down, oxygen pauses and everything, dangerous fish swims away etc including the thing") a
+  // held sea is eased into, never stopped dead: over about 1.4 s the animals slow to stillness (holdK), and in that time
+  // whatever hunts breaks off and leaves (g.sceneWard: hunters.js, squids.js) and the thing draws away. The tutorial's
+  // one frozen lesson stays instant: its glove points at a fish that must be where it was. Letting go is quicker.
+  { const want = g.frozen ? 1 : 0, was = g.holdK || 0; g.holdK = g.tutFocus ? want : want > was ? Math.min(1, was + dt / 1.4) : Math.max(0, was - dt / 0.6);
+    const holding = !!(g.frozen || g.storyScene); if (holding && !g.sceneWard && ent && !g.kill && !g.tutFocus && ent.goAway && ent.dist < 600) { const m0 = e.inSub ? g.sub : e; try { ent.goAway(m0.x, m0.y, ent.band(g)[0], 8); } catch (er) { /* it is elsewhere */ } }
+    g.sceneWard = holding; }
+  const holdDt = dt * (1 - (g.holdK || 0) * (g.holdK || 0) * (3 - 2 * (g.holdK || 0)));
+  g.fauna.update(holdDt, renderer.cam, e, ent, fx.dread, g.time, g.day.light < 0.3);
+  updateFloorLife(g, holdDt); /* (7.31.0) the floor's animals walk, creep and answer him */ // (4.7.0) a lesson holds the sea still
   if (!g.frozen) updatePet(g, dt, fx.dread);
   if (g.aboard && profile.petStay) { profile.petStay = false; g.petStayAt = null; } // back aboard, it comes home with him
   // (5.0) a spent fish pants: now and then a few small bubbles from its gills, so you can see it has run out
