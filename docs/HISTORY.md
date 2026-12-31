@@ -3040,3 +3040,14 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   figures as the rest); the first try left the words upright because each word's own span was set normal.
 - The sub's "Spare air bank" is "Air rack" (owner asked for "Tank rack", which is already the backup tanks' name).
 - The refit fittings stay off the submarine pictures (owner). The recall unit was a drawing with nothing sold behind it.
+
+## 10.0.29 (31 December 2026)
+- The doorway below the Haul rebuilt with the rock builder (tools/bake_door.py; the 9.15.2 height field is in git
+  history): it was upright planks ruled off down the east side and faded soft into the cliff. First try a slab of
+  columns hanging in open water, 0.6 m columns that read as stacked boxes: reshaped as an outcrop whose underside runs
+  back to the cliff, columns 0.4 m.
+- The temple's front rebuilt (tools/bake_facade.py; its painter is out of tools/bake_sunken.py): it was one flat
+  height field with a striped cliff that faded out at the picture's edges. First bake showed the cliff's columns
+  through the gateway (the recess went deeper than the rock behind) and the towers covering the gate's jambs: the gate
+  now stands proud of the towers and the towers are cut away at the way in.
+- The temple's jars and sherds: clay from 150, 104, 74 to 126, 106, 92 (orange in firelight).

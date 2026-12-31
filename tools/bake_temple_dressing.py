@@ -21,7 +21,8 @@ import egypt_relief as ER
 
 OUT = 'assets/temple/dress'; os.makedirs(OUT, exist_ok=True)
 L = np.array([-0.5, -0.68, 0.53]); L /= np.linalg.norm(L)
-SAND = np.array([150, 144, 128.0]); CLAY = np.array([150, 104, 74.0]); STONE = ER.STONE
+# (10.0.29) CLAY: fired clay long under water, a dull grey-brown (150, 104, 74 was a terracotta that read as orange in firelight)
+SAND = np.array([150, 144, 128.0]); CLAY = np.array([126, 106, 92.0]); STONE = ER.STONE
 def lit(h, ppm, k=1.0):
     gy, gx = np.gradient(ndimage.gaussian_filter(h, 0.8) * ppm * k)
     n = np.dstack([-gx, -gy, np.ones_like(h)]); n /= np.linalg.norm(n, axis=2, keepdims=True)

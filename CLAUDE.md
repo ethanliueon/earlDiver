@@ -501,8 +501,17 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   to black. Never soft, never see-through.** The temple's tunnel and hall outlines, lamp pockets, roof fall, shaft
   niche, fallen block and foreground heaps are built with it (tunnel.json and hall.json unchanged); a foreground heap
   is solid and sinks below the diver instead of fading. Lessons: blocks cracked right at a cut fray the outline; a
-  noisy fade into dark reads as smoke (fade by distance only); regular joints read as a laid wall. Not yet converted:
-  the temple front, the doorway below the Haul, cliffs, boulders, the silt drift, sherds and jars.
+  noisy fade into dark reads as smoke (fade by distance only); regular joints read as a laid wall. **The doorway below the Haul and the
+  temple's front are built with it** (10.0.29; tools/bake_door.py, tools/bake_facade.py): the door is cut in an
+  outcrop of basalt columns rooted in the cliff (its underside runs back down to the wall: a slab hanging in open
+  water read as floating), its frame dressed out of the same dark rock and lit in the same scene; the front is a
+  pylon built of squared blocks on a terrace of bedded rock in a mass of columns that ends by breaking all round,
+  the gate a hand proud of the towers, the east tower's outer top corner fallen onto the terrace; the towers' faces
+  stay plain for the owner's two paintings. Sizes and origins are unchanged (js/temple.js DOOR, js/tunnel.js FAC).
+  Lessons: columns 0.6 m wide read as stacked boxes on a phone (0.4 m); a recess must be shallower than the rock
+  behind it or that rock shows in the doorway; courses a metre high read as brick (1.0-1.45 m, stones to 3.8 m).
+  The jars' clay is a dull grey-brown (terracotta read as orange in firelight). Not yet converted: cliffs,
+  boulders, the silt drift.
 - **Station 7 is modelled and baked** (10.0.0, owner: "too geometric"; tools/solids.py, tools/bake_station.py,
   assets/station/station.webp, js/station_draw.js): pressure modules, a sphere, tanks, pipe runs, a jacket on the
   tower, flaked paint, growth in colonies; seen through the depth's veil and cut off along the real ground
