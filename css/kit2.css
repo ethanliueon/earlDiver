@@ -496,10 +496,11 @@ html body .store-panel .st-plate.kit-panel { margin-top: 30px !important; paddin
 #trapset header .nameplate { padding-top: 8px !important; padding-bottom: 14px !important; }
 #trapset header .nameplate h2 { line-height: 31px !important; margin: 0 !important; }
 #trapset header .nameplate .shop-sub { line-height: 15px !important; margin: -3px 0 0 !important; }
-/* (10.0.24, owner: achievements and messages were "centered on a space in the screen instead of the center of the
-   screen") the banner is centred on the screen itself, one row lower: level with the plate's lower edge (hud.js
-   bannerGap --ban-t), clear of the plate and the depth, so it never wraps round either and is in one place on every
-   phone. The gap between plate and depth (7.10.4) had its middle well right of the screen's. The lesson's line keeps
-   its place */
-html.touch body:not(:has(#tankroom:not([hidden]))) #msgs { left: 190px !important; right: 190px !important; top: var(--ban-t, 20px) !important; width: auto !important; transform: none !important; }
+/* (10.0.25, owner: achievements and messages were "centered on a space in the screen instead of the center of the
+   screen"; 10.0.24's row under the plate "would clip into the sub... a bit awkward") the banner keeps the top row and
+   is centred on the screen itself: the same room each side (hud.js bannerGap --ban-s, the wider of the plate's side
+   and the depth's), so a long line wraps to two balanced rows instead of running under the plate. The gap between
+   plate and depth (7.10.4) had its middle well right of the screen's. The lesson's line keeps its place */
+html.touch body:not(:has(#tankroom:not([hidden]))) #msgs { left: var(--ban-s, 4vw) !important; right: var(--ban-s, 4vw) !important; width: auto !important; transform: none !important; }
+html.touch body #msgs .msg .msg-t { text-wrap: balance; }
 }

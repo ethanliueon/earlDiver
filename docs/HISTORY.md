@@ -3007,3 +3007,8 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   screen". The banner (7.10.4: centred in the gap between the plate and the depth) is now centred on the screen, one
   row lower, level with the plate's lower edge, 190 px clear each side (option B of two; he chose it). The lesson's
   line is unchanged. Sheet: docs/v9_record/v10/banner_10_0_24.png.
+
+## 10.0.25 (31 December 2026)
+- Owner, on 10.0.24's banner row under the plate: "this y level would clip into the sub or something, also it seems a
+  bit awkward, maybe we do need a or placing it up". The banner is back on the top row, centred on the screen with
+  equal room each side (option A); a long line wraps to two balanced rows. Sheet: docs/v9_record/v10/banner_10_0_25.png.

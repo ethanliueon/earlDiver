@@ -211,10 +211,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   owner's approved mock-up (9.2.1; docs/V9_RECORD.md section 6): a cliché scope with a wide dark warm-grey rim, bone ticks
   every 15 degrees (the quarters long), four dark screws, near-black see-through glass, two dull-green rings and the cross,
   no grid, a soft dull-green sweep; the thing's red dot unchanged (fittings.js radarRim). Its ticks are a greyer bone at about half strength (the quarters a little stronger), the band and edge a shade darker, and the rim dims with depth as the action buttons do (9.13.7, owner: it was "a bit too bright... popping out"). **The
-  banner is centred on the screen itself**, on its own row level with the plate's lower edge, clear of the plate and
-  the depth (10.0.24, owner: it was "centered on a space in the screen instead of the center of the screen"; hud.js
-  bannerGap --ban-t, css/kit2.css; from 7.10.4 it was centred in the gap between plate and depth, whose middle is
-  well right of the screen's). The lesson's line keeps the gap. The left menu
+  banner is centred on the screen itself**, on the top row, with the same room each side (the wider of the plate's
+  side and the depth's), a long line wrapping to two balanced rows (10.0.25, owner: it was "centered on a space in
+  the screen instead of the center of the screen"; hud.js bannerGap --ban-s, css/kit2.css; from 7.10.4 it was centred
+  in the gap between plate and depth, whose middle is well right of the screen's; a row under the plate, 10.0.24,
+  was "a bit awkward" and in the sub's way). The lesson's line keeps the gap. The left menu
   column starts folded and sits only just clear of the Dynamic Island (7.34.1). Lines about a thing are said beside it in
   the scene (main.js `say`), no line to their owner.
 - **Small fixes of the pass** (10.0.0): a lesson's line waits while the sub page or the aquarium is open (main.js);

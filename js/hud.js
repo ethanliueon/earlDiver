@@ -856,7 +856,7 @@ e.inSub ? [
   bannerGap(sf) {
     const kx = window.innerWidth / this.c.width, P = this.plateSeen && this.plate, D = this.depthSeen && this.depthRect;
     const l = Math.round(P ? (P.right + sf.l) * kx + 12 : 16), r = Math.round(D ? window.innerWidth - (Math.min(D.x, this.depthReserveX ?? D.x) + sf.l) * kx + 12 : 16);
-    { const tp = Math.round(P ? (P.bottom + (sf.t || 0)) * kx - 4 : 20); if (tp !== this.banT) { this.banT = tp; document.documentElement.style.setProperty('--ban-t', tp + 'px'); } } /* (10.0.24, owner: the banner was "centered on a space in the screen instead of the center of the screen") the banner's own row: level with the plate's lower edge, where nothing stands beside it */
+    { const sd = Math.max(l, r); if (sd !== this.banS) { this.banS = sd; document.documentElement.style.setProperty('--ban-s', sd + 'px'); } } /* (10.0.25, owner: the banner was "centered on a space in the screen instead of the center of the screen"; a row lower "would clip into the sub... a bit awkward") the banner keeps the top row and is centred on the screen: the same room each side, the wider of the plate's and the depth's */
     if (l === this.banL && r === this.banR) return; this.banL = l; this.banR = r;
     const st = document.documentElement.style; st.setProperty('--ban-l', l + 'px'); st.setProperty('--ban-r', r + 'px'); // (7.10.4, owner) centred in the gap itself, not on the screen: nearly twice as wide, so most lines fit on one
   }
