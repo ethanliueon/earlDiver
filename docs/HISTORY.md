@@ -3012,3 +3012,13 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
 - Owner, on 10.0.24's banner row under the plate: "this y level would clip into the sub or something, also it seems a
   bit awkward, maybe we do need a or placing it up". The banner is back on the top row, centred on the screen with
   equal room each side (option A); a long line wraps to two balanced rows. Sheet: docs/v9_record/v10/banner_10_0_25.png.
+
+## 10.0.26 (31 December 2026)
+- Submarines, from the agreed list. Kade's fleet and No. 7: the sheet's blue shadow is keyed out of their cuts as it
+  was for the player's boats (tools/cut_subs.py; each keeps its first frame, so No. 7's turned 7 and the places on
+  her did not move).
+- Mid-turn the player's boat is the owner's own end-on view of her (seven of the eight; the grey two-window boat has
+  none on his sheet and keeps the steel round). First sized by her side view's whole depth, which counts tower and
+  skids: about a third too large; her hull is 0.74 of it.
+- The propeller turns on the three pictures that show one. Sheet: docs/v9_record/v10/subs_10_0_26.png.
+- Still to do: the refit fittings on the pictures.

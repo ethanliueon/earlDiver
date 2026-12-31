@@ -1227,10 +1227,15 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   lamp, where her number or name is painted; the crane's cable and the trawl's cables find her back and keel from her
   outline; a hole is drawn where the game put it, moved only onto steel. Seen through the depth's veil. A picture with
   figures has a second with them turned over (attackm), so mirrored they read true. Rules learnt: the sheet's dark-blue
-  shadow under each boat is keyed out by hue, or it shows as a blue fringe (the fleet's cuts still have it); a boat
-  shorter than about 8 m cannot carry the holes the game puts 4 m from her middle. Not on the pictures: the refit
-  fittings (bottles, hoppers, quiet shroud, recall unit) and a turning propeller. Mid-turn she is a plain steel round:
-  the sheet's front views are still to be cut in. The subs' names in economy.js no longer all match their looks.
+  shadow under each boat is keyed out by hue, or it shows as a blue fringe (the fleet's cuts too since 10.0.26, each kept
+  in the frame it was first cut to, so the game's places on her hold); a boat
+  shorter than about 8 m cannot carry the holes the game puts 4 m from her middle. **Mid-turn she is his end-on view of her** (10.0.26; SUB_PICS `fr`, drawSubBow,
+  assets/subs/*_f.webp): the sheet's front view of each boat, enlarged the same way, sized so her hull is as broad as
+  her side view is deep and stood on the same keel line; the plain cylinder uses its short three-quarter view, and
+  the grey two-window boat, which has none on the sheet, keeps the plain steel round. **Her propeller turns** where
+  her picture shows one (the grey boat, the compact 12, the cargo boat; SUB_PICS `pr`): lifted off the picture when it
+  loads and laid twice a third of a turn apart, each drawn in and out about the shaft's line, slow at rest and
+  quicker under way (`look.way`). Not on the pictures: the refit fittings (bottles, hoppers, quiet shroud, recall unit). The subs' names in economy.js no longer all match their looks.
 
 ### The squid fights (8.5.0, owner; origins.js fight, FIGHTS)
 - Never lost: a set piece on a hidden clock. **Thirty seconds with no air or health** (8.5.1-8.5.2, owner: both are held

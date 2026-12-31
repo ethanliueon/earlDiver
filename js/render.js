@@ -1303,7 +1303,7 @@ export class Renderer {
         armArg = { ext: ap.ext, closed: ap.closed, sp: ap.sp, len: ap.len, lx: (dx * Math.cos(rr) - dy * Math.sin(rr)) / sx0, ly: dx * Math.sin(rr) + dy * Math.cos(rr) };
       }
       const look = subLook(g.profile, g.addons);
-      look.patches = sub.patches; look.veil = this.veilFor(sub.y); /* (10.0.0, owner) her picture is seen through the water she is in */
+      look.patches = sub.patches; look.veil = this.veilFor(sub.y); look.way = clamp(Math.hypot(sub.vx || 0, sub.vy || 0) / 4, 0, 1); /* (10.0.26) how hard her propeller turns */ /* (10.0.0, owner) her picture is seen through the water she is in */
       if (g.siphon && g.siphon.sub) dctx.globalAlpha *= siphMix(g.siphon)[0]; // (7.6.8)
       const r = drawSub(dctx, 9 * ppm, t, sub.stress, lights, armArg, look);
       dctx.restore();

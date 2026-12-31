@@ -569,15 +569,19 @@ function subPatch(ctx, u, t, q, cx, cy) {
 //   the glass [x, y, r] (lit warm from inside with the lamps; fogged and crazed past her rating), nm where her number
 //   or her name is stencilled [x, y, letter height, dark paint?], st the small warm lamp at her stern, turned: a second picture whose figures are turned
 //   over beforehand, so that mirrored (she faces the other way) they read true.
+//   pr: (10.0.26) the box of her propeller in the picture [x0, y0, x1, y1], where it shows: lifted off the picture when
+//   it loads and drawn turning about its shaft.
+//   fr: (10.0.26) the sheet's end-on view of her, for the moment she turns about [file, her hull's breadth in that
+//   picture's pixels (its height, for the plain boat's short three-quarter view: the third item)].
 const SUB_PICS = [
-  { f: 'plain', st: [70, 120], L: 9.6, ox: 0, oy: -0.6, a: [987, 36], b: [987, 211], arm: [800, 232], ports: [], nm: [330, 114, 44] }, /* Б-7: the plain riveted cylinder, the crudest boat on the sheet */
-  { f: 'grey2', st: [66, 12], L: 9.4, ox: 0, oy: -0.6, a: [962, 125], b: [962, 127], arm: [690, 252], ports: [[535, 125, 50], [760, 125, 50]], nm: [320, 150, 40] }, /* Б-7М: the grey boat with two big windows (the refit: "grey paint, bigger ports") */
-  { f: 'attack', st: [72, 135], turned: 'attackm', L: 7.6, ox: 0, oy: -1.2, a: [551, 180], b: [460, 272], arm: [400, 286], ports: [[533, 180, 33]] }, /* the work boat: the compact boat, her own 12 kept */
-  { f: 'support', st: [312, 12], L: 9.0, ox: -0.9, oy: -0.7, a: [668, 128], b: [742, 222], arm: [640, 288], ports: [[665, 180, 25]], nm: [470, 112, 24] }, /* heavy work: the support boat with her derrick aft */
-  { f: 'research', st: [30, 190], L: 8.4, ox: 0, oy: -0.9, a: [669, 205], b: [654, 311], arm: [440, 318], ports: [[489, 210, 29], [389, 210, 29], [287, 210, 29], [186, 210, 29]], nm: [330, 150, 30] }, /* research: the research vessel (Kade's fleet has one too) */
-  { f: 'mining', st: [22, 150], L: 9.0, ox: 0, oy: -0.75, a: [520, 84], b: [497, 236], arm: [430, 258], ports: [], nm: [332, 118, 24] }, /* deep research: the boat with the boring head */
-  { f: 'cargo', st: [45, 190], L: 9.4, ox: 0, oy: -1.2, a: [727, 200], b: [714, 262], arm: [592, 308], ports: [[716, 200, 27], [150, 190, 19]], nm: [400, 140, 32, 1] }, /* titanium: the big ochre boat with her sample lockers */
-  { f: 'explorer', st: [22, 215], L: 9.4, ox: 0, oy: -1.2, a: [711, 205], b: [691, 325], arm: [506, 334], ports: [[538, 225, 32], [429, 225, 32], [320, 225, 32], [211, 225, 32]], nm: [385, 160, 28] }, /* full depth: the long-range explorer (Kade's fleet has one too) */
+  { f: 'plain', fr: ['plain_f', 160, 1], st: [70, 120], L: 9.6, ox: 0, oy: -0.6, a: [987, 36], b: [987, 211], arm: [800, 232], ports: [], nm: [330, 114, 44] }, /* Б-7: the plain riveted cylinder, the crudest boat on the sheet */
+  { f: 'grey2', pr: [0, 68, 36, 212], st: [66, 12], L: 9.4, ox: 0, oy: -0.6, a: [962, 125], b: [962, 127], arm: [690, 252], ports: [[535, 125, 50], [760, 125, 50]], nm: [320, 150, 40] }, /* Б-7М: the grey boat with two big windows (the refit: "grey paint, bigger ports") */
+  { f: 'attack', pr: [0, 128, 27, 252], fr: ['attack_f', 262], st: [72, 135], turned: 'attackm', L: 7.6, ox: 0, oy: -1.2, a: [551, 180], b: [460, 272], arm: [400, 286], ports: [[533, 180, 33]] }, /* the work boat: the compact boat, her own 12 kept */
+  { f: 'support', fr: ['support_f', 236], st: [312, 12], L: 9.0, ox: -0.9, oy: -0.7, a: [668, 128], b: [742, 222], arm: [640, 288], ports: [[665, 180, 25]], nm: [470, 112, 24] }, /* heavy work: the support boat with her derrick aft */
+  { f: 'research', fr: ['research_f', 252], st: [30, 190], L: 8.4, ox: 0, oy: -0.9, a: [669, 205], b: [654, 311], arm: [440, 318], ports: [[489, 210, 29], [389, 210, 29], [287, 210, 29], [186, 210, 29]], nm: [330, 150, 30] }, /* research: the research vessel (Kade's fleet has one too) */
+  { f: 'mining', fr: ['mining_f', 250], st: [22, 150], L: 9.0, ox: 0, oy: -0.75, a: [520, 84], b: [497, 236], arm: [430, 258], ports: [], nm: [332, 118, 24] }, /* deep research: the boat with the boring head */
+  { f: 'cargo', pr: [0, 122, 30, 282], fr: ['cargo_f', 300], st: [45, 190], L: 9.4, ox: 0, oy: -1.2, a: [727, 200], b: [714, 262], arm: [592, 308], ports: [[716, 200, 27], [150, 190, 19]], nm: [400, 140, 32, 1] }, /* titanium: the big ochre boat with her sample lockers */
+  { f: 'explorer', fr: ['explorer_f', 268], st: [22, 215], L: 9.4, ox: 0, oy: -1.2, a: [711, 205], b: [691, 325], arm: [506, 334], ports: [[538, 225, 32], [429, 225, 32], [320, 225, 32], [211, 225, 32]], nm: [385, 160, 28] }, /* full depth: the long-range explorer (Kade's fleet has one too) */
 ];
 const SUBIMG = {};
 function subImg(f) {
@@ -590,12 +594,17 @@ function subImg(f) {
     const mw = 240, mh = Math.max(2, Math.round(mw * R.h / R.w)), c = document.createElement('canvas'); c.width = mw; c.height = mh;
     const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(R.im, 0, 0, mw, mh);
     const d = x.getImageData(0, 0, mw, mh).data; R.mw = mw; R.mh = mh; R.mask = new Uint8Array(mw * mh); for (let i = 0; i < mw * mh; i++) R.mask[i] = d[i * 4 + 3] > 200 ? 1 : 0;
+    // (10.0.26, owner's list: "a turning propeller") her propeller is lifted off the picture into its own piece, so it can turn
+    { const D = SUB_PICS.find((q) => (q.f === f || q.turned === f) && q.pr); if (D) { const [x0, y0, x1, y1] = D.pr, pw = x1 - x0, ph = y1 - y0;
+        const pc = document.createElement('canvas'); pc.width = pw; pc.height = ph; pc.getContext('2d').drawImage(R.im, x0, y0, pw, ph, 0, 0, pw, ph);
+        const bc = document.createElement('canvas'); bc.width = R.w; bc.height = R.h; const bx = bc.getContext('2d'); bx.drawImage(R.im, 0, 0); bx.clearRect(x0, y0, pw, ph);
+        R.im = bc; R.prop = { im: pc, w: pw, h: ph, veils: new Map(), ph: 0, t: 0 }; } }
     R.ok = true;
   };
   R.im.src = `assets/subs/${f}.webp`;
   return null;
 }
-if (typeof Image !== 'undefined') for (const D of SUB_PICS) { subImg(D.f); if (D.turned) subImg(D.turned); }
+if (typeof Image !== 'undefined') for (const D of SUB_PICS) { subImg(D.f); if (D.turned) subImg(D.turned); if (D.fr) subImg(D.fr[0]); }
 const subSolid = (R, px, py) => { const i = Math.round(px / R.w * R.mw), j = Math.round(py / R.h * R.mh); return i >= 0 && j >= 0 && i < R.mw && j < R.mh && R.mask[j * R.mw + i] === 1; };
 // her picture's spec, once it has loaded (null: the painted stand-in is drawn)
 export function subPicOf(look) { const D = SUB_PICS[clamp((look && look.mark) | 0, 0, SUB_PICS.length - 1)]; return D && subImg(D.f) ? D : null; }
@@ -641,6 +650,14 @@ function drawSubPic(ctx, Lp, t, stress, lights, arm, look, D, M) {
   subArm(ctx, u, t, arm, look, X(D.arm[0]), Y(D.arm[1]), false, false, true);
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(subVeiled(R, look.veil), X(0), Y(0), R.w * sc, R.h * sc); ctx.restore();
+  // (10.0.26) her propeller turns about its shaft: seen side-on a blade swings from full height through edge-on and
+  // over, so the piece is laid twice, a third of a turn apart, each drawn in and out about the shaft's line; slow at
+  // rest, quicker under way (look.way, 0 to 1), on its own running phase so a change of pace never jumps it
+  if (R.prop) { const Pp = R.prop, dt = Math.min(0.1, Math.max(0, t - Pp.t)); Pp.t = t; Pp.ph += dt * (2.2 + 16 * (look.way || 0));
+    const pv = subVeiled(Pp, look.veil), x0 = X(D.pr[0]), yc = Y((D.pr[1] + D.pr[3]) / 2), w = Pp.w * sc, h = Pp.h * sc;
+    ctx.save(); ctx.imageSmoothingEnabled = true;
+    for (const o of [0, 2.094]) { const k = Math.cos(Pp.ph + o), ky = Math.sign(k || 1) * Math.max(0.1, Math.abs(k)); ctx.drawImage(pv, x0, yc - h / 2 * ky, w, h * ky); }
+    ctx.restore(); }
   // her number, or the name he gave her: never mirrored, whichever way she faces
   if (D.nm) {
     const nm = hullName(M, look.name), hp = Math.round(nm.length > 7 ? D.nm[2] * 7 / nm.length : D.nm[2]), c = subStencil(R, nm, hp * 2, D.nm[3]);
@@ -686,12 +703,17 @@ function drawSubPic(ctx, Lp, t, stress, lights, arm, look, D, M) {
   }
   return { lampA: [X(D.a[0]), Y(D.a[1])], lampB: [X(D.b[0]), Y(D.b[1])], lampC: null, ports, stern: [X(D.st[0]), Y(D.st[1])] };
 }
-// (10.0.0) mid-turn she is seen nearly bow-on: for a picture boat, a plain round of her own dark steel where her hull
-// is (the painted hull's green round and its sphere belong to the stand-in), her bow glass and her lamp in it
+// (10.0.0) mid-turn she is seen nearly bow-on: for a picture boat, her own end-on picture (10.0.26), or where the
+// sheet has none (the grey two-window boat) a plain round of her own dark steel where her hull is, her bow glass and
+// her lamp in it (the painted hull's green round and its sphere belong to the stand-in)
 export function drawSubBow(ctx, bx, by, Lp, lights, look) {
   const D = subPicOf(look); if (!D) return false; const R = SUBIMG[D.f], m = Lp / 9, sc = D.L * m / R.w;
   let y0 = 0, y1 = R.h - 1; const px = R.w * 0.6; while (y0 < R.h && !subSolid(R, px, y0)) y0 += 2; while (y1 > 0 && !subSolid(R, px, y1)) y1 -= 2;
   const cy = by + ((y0 + y1) / 2 - R.h / 2) * sc + D.oy * m, r = Math.max(0.6 * m, (y1 - y0) / 2 * sc), ochre = D.f === 'cargo';
+  // (10.0.26, owner's list) the owner's own end-on view of her, where his sheet has one: sized so her hull there is as
+  // broad as her side view is deep, stood on the same keel line, seen through the same veil
+  { const Rf = D.fr && subImg(D.fr[0]); if (Rf) { const fs = 2 * r * 0.74 / D.fr[1] /* her side view's depth there counts her tower and skids too: her hull is about three quarters of it */, w = Rf.w * fs, h = Rf.h * fs, foot = by + (R.h / 2) * sc + D.oy * m;
+      ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(subVeiled(Rf, look.veil), bx - w / 2, foot - h, w, h); ctx.restore(); return true; } }
   const hg = ctx.createRadialGradient(bx - r * 0.35, cy - r * 0.45, r * 0.08, bx, cy, r);
   hg.addColorStop(0, ochre ? '#a08348' : '#7c8080'); hg.addColorStop(0.6, ochre ? '#6e5a30' : '#4c5052'); hg.addColorStop(1, '#1c1e20');
   ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(bx, cy, r * 0.96, r, 0, 0, TAU); ctx.fill();
