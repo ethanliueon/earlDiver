@@ -5,7 +5,8 @@ const { chromium } = require('playwright');
 const W = +process.argv[2], H = +process.argv[3], OUT = process.argv[4], RUN = process.argv[5] === 'run'; require('fs').mkdirSync(OUT, { recursive: true });
 (async () => {
   const b = await chromium.launch();
-  const p = await (await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
+  const p = await (await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, ...(process.env.VIDEO ? { recordVideo: { dir: OUT, size: { width: W, height: H } } } : {}) /* (10.0.27) VIDEO=1 records the run; 'video from' prints where the scene starts in it */ })).newPage();
+  const T0 = Date.now();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   const wait = (ms) => p.waitForTimeout(ms), tap = (x, y) => p.touchscreen.tap(Math.round(x), Math.round(y)), shot = (n) => p.screenshot({ path: `${OUT}/${n}.png` });
   const at = (sel) => p.evaluate((s) => { const el = [...document.querySelectorAll(s)].find((e) => e.offsetParent || e.getClientRects().length); if (!el) return null; const q = el.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, sel);
@@ -19,6 +20,7 @@ const W = +process.argv[2], H = +process.argv[3], OUT = process.argv[4], RUN = p
   await wait(2500); for (let k = 0; k < 14; k++) { await tap(W / 2, H * 0.3); await wait(700); } /* the opening's lines */ for (let k = 0; k < 6; k++) { if (await tapEl('#confirm .cf-no, #confirm .cf-yes')) await wait(900); else break; }
   const D = 1300;
   await p.evaluate((D) => { const X = window.__earl, P = X.profile, M = X.hud.questMain, Q = P.quests; Q.main = M.findIndex((m) => m.id === 'o_blocked'); Q.mainProg = 0; P.story = P.story || {}; P.story.taken = P.story.taken || {}; P.story.taken.o_blocked = true; X.stage(D, { lamp: true }); X.g.earl.x = 3509 + 60; X.g.earl.y = D; }, D);
+  console.log('video from', ((Date.now() - T0) / 1000).toFixed(1), 's');
   await wait(1500); console.log('placed', await p.evaluate((D) => { const g = window.__earl.g, e = g.earl, W = g.world; let y = D; for (const dx of [20, 28, 34, 40]) y = Math.min(y, W.floorAt(3509 + dx) - 22); e.x = 3509 + 34; e.y = y; e.vx = e.vy = 0; return [e.x, Math.round(y), [0, 20, 34, 60].map((d) => Math.round(W.floorAt(3509 + d)))].join(' '); }, D));
   const st = () => p.evaluate(() => { const g = window.__earl.g, t = document.getElementById('storytalk'); return { ph: g.blk ? g.blk.ph : null, how: g.blk && g.blk.how, talk: !!(t && !t.hidden), x: Math.round(g.earl.x), seen: !!(window.__earl.profile.story && window.__earl.profile.story.blockSeen), fade: !!g.fading }; });
   let n = 0, last = null, out = null, chaseShots = 0;

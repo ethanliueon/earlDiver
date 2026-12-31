@@ -179,7 +179,8 @@ It is strictly a phone game, played sideways; there is no computer version (the 
   written beside it in the scene, the banner keeps quests, warnings and the tutorial's line.
 - **Version 10's story tests** (tools/tests; each takes `PORT`): `beach.cjs W H out` plays the opening on the beach
   by taps ("reached the welcome card"); `blockade.cjs W H out [run]` plays the blockade ("caught", or "got clear" with
-  `run`); `storywalk.cjs` walks every step on three paths ("walked every path to the end"); `talkfit.cjs 667 375 v2`.
+  `run`); with `VIDEO=1` it records the run and prints where the scene starts (the clip:
+  docs/v9_record/v10/clip_blockade_10_0_27.mp4); `storywalk.cjs` walks every step on three paths ("walked every path to the end"); `talkfit.cjs 667 375 v2`.
   A test that taps the creator's Skip waits for it to stop sliding first (it was tapped off-screen and the game never
   started: the null-profile crash in stageAt was the tests' own doing).
 - After code cleanups: ESLint for undefined names, every import resolved, the paintings' fingerprint, the old build served

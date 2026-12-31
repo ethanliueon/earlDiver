@@ -3022,3 +3022,10 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   skids: about a third too large; her hull is 0.74 of it.
 - The propeller turns on the three pictures that show one. Sheet: docs/v9_record/v10/subs_10_0_26.png.
 - Still to do: the refit fittings on the pictures.
+
+## 10.0.27 (31 December 2026)
+- The blockade recorded for the owner (docs/v9_record/v10/clip_blockade_10_0_27.mp4, 93 s, 844 x 390): the crew
+  round Kade, the haulers on the rope, the talk, the chase, caught. tools/tests/blockade.cjs takes VIDEO=1. No game
+  code changed.
+- The refit fittings were looked at and not built: on the old painted hull they are flat shapes drawn in code, and laid
+  on the owner's pictures they would be code drawn over his art. Put to him as a question.
