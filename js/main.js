@@ -496,9 +496,9 @@ const ui = new UI({
 // (10.1.0, owner: "yes chart marks") the places people have told him of stay on his chart, pencilled in: a place is
 // written the first time the story sends him to it (storyTick notes it on profile.story.marks). lx, ly: where its name
 // is written from its cross, in the chart's pixels, each set by hand so no two names meet and none lies on a pin.
-const PEOPLE_MARKS = [
-  { id: 'barge', name: "Ossie's barge", lx: -150, ly: 38 }, { id: 'academy', name: 'Academy', lx: -96, ly: 58 }, { id: 'village', name: 'June', lx: -56, ly: 52 },
-  { id: 'dave', name: "Dave's Haul", lx: 22, ly: 4 }, { id: 'cage', name: 'cage', lx: 18, ly: 24 }, { id: 'cave', name: 'the Old One', lx: 22, ly: -18 }, /* the doorway is under the Haul's own cross: no second mark */
+const PEOPLE_MARKS = [ /* (10.3.2) each name close beside its cross, with no line between: side 'l' writes it to the cross's left */
+  { id: 'barge', name: "Ossie's barge", side: 'l', lx: 10, ly: -7 }, { id: 'academy', name: 'Academy', side: 'l', lx: 20, ly: 14 }, { id: 'village', name: 'June', side: 'l', lx: 16, ly: 40 },
+  { id: 'dave', name: "Dave's Haul", lx: 13, ly: 6 }, { id: 'cage', name: 'cage', lx: 13, ly: 6 }, { id: 'cave', name: 'the Old One', lx: 13, ly: 6 }, /* the doorway is under the Haul's own cross: no second mark */
 ];
 function peopleMarks() { const st = profile && profile.story, W = g && g.world; if (!st || !st.marks || !W) return null; const out = []; for (const m of PEOPLE_MARKS) { if (!st.marks[m.id]) continue; const q = placer(W, m.id); if (q) out.push({ ...m, x: q.x, y: Math.max(0, q.y) }); } return out; }
 function noteMark(goal) { const st = profile && profile.story, W = g && g.world; if (!st || !goal || !W) return; const M = st.marks || (st.marks = {});

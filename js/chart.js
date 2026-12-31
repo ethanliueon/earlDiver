@@ -205,10 +205,10 @@ export class Chart {
     const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), ink = '46,44,52'; x.lineCap = 'round';
     for (const m of M) { let sd = 17; for (const ch of m.id) sd = (sd * 31 + ch.charCodeAt(0)) % 2147483647; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
       const k = W / 1040, px = Math.max(10, Math.min(W - 10, X(m.x))), py = Math.max(14, Y(Math.max(0, m.y))), u = 7.6 * k, FONT = `italic 600 ${(17 * k).toFixed(1)}px "Alegreya SC", serif` /* the chart's own small capitals, leaning as a pencilled note does */, wd = (() => { x.font = FONT; return x.measureText(m.name).width; })();
-      const lx = Math.max(6, Math.min(W - wd - 6, px + m.lx * k)), ly = Math.max(16, Math.min(H - 8, py + m.ly * k));
+      const lx = Math.max(6, Math.min(W - wd - 6, m.side === 'l' ? px - wd - (m.lx || 11) * k : px + m.lx * k)), ly = Math.max(16, Math.min(H - 8, py + m.ly * k));
       const stroke = (ax, ay, bx, by, n = 2) => { for (let k = 0; k < n; k++) { x.strokeStyle = `rgba(${ink},${(0.42 + r() * 0.25).toFixed(2)})`; x.lineWidth = (0.9 + r() * 0.6) * k; const o = () => (r() - 0.5) * 0.9, mx = (ax + bx) / 2 + (r() - 0.5) * 3, my = (ay + by) / 2 + (r() - 0.5) * 3; x.beginPath(); x.moveTo(ax + o(), ay + o()); x.quadraticCurveTo(mx, my, bx + o(), by + o()); x.stroke(); } };
       stroke(px - 5.6 * k, py - 4.6 * k, px + 5.4 * k, py + 5.2 * k, 3); stroke(px + 5.2 * k, py - 5.4 * k, px - 5 * k, py + 4.6 * k, 3); /* the cross, two quick strokes */
-      const ex = m.lx < 0 ? lx + wd + 4 : lx - 4, ey = ly - u * 0.5, dl = Math.hypot(ex - px, ey - py); if (dl > 16) stroke(px + (ex - px) * 7 / dl, py + (ey - py) * 7 / dl, ex, ey, 2);
+      /* (10.3.2, owner: "it being just a line pointing to the x looks a bit out of place, lets put no line at all just the name") no line from name to cross: the name stands close beside its cross */
       // (10.3.1, owner: the handwriting "looks generic font... make it the same font as the game font") the name is set in
       // the game's own italic, in pencil grey: laid three times a hair apart at uneven strength, so it sits in the paper
       // as graphite does and is never one flat print

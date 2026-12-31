@@ -3135,3 +3135,6 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
 
 ## 10.3.1 (31 December 2026): the chart's names in the game's font
 - Owner: the pencilled names read as a generic font; of three ways (the game's font, rougher handwriting, his own hand) he chose the game's font. He also found the silt clouds pasted on (seen on a flat test sheet): a fix is proposed, not built.
+
+## 10.3.2 (31 December 2026): no line from a chart name to its cross
+- Owner: the pencil line pointing to the cross looked out of place. Each name now stands close beside its cross.
