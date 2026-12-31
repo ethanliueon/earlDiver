@@ -492,6 +492,12 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   little to one side). **Any line drawn along the ground line must break off on a cliff**: the painted face is the
   edge there and stands out past it. The cliffs' painted pieces themselves are kept (judged against the rock
   builder's work: with the lines gone they read as rock faces).
+- **A big boulder wears the cliffs' faces, and is never a void** (10.0.32; js/cliff.js rockFaces, drawFaces; render.js
+  drawRock, rockDark): a boulder's outline is a polygon of straight facets, so its tall side under a lamp was a ruled
+  edge with a thin lit rim over black. Runs of steep facets 5 m or more tall on one side of a rock more than 4.5 m
+  through are cut into lengths that follow its corners and laid with the same painted faces (by the depth of the
+  run's top), baked into the rock's own picture; the lit edge is not stroked under a face; and the inside of a big
+  rock is its own stone in shade (as the ground's since 8.8.0), no longer black. Where it is met is unchanged.
 - **The cliffs' faces are painted pieces** (8.8.0, owner; tools/bake_cliff.cjs, assets/cliff, js/cliff.js). The ground
   is one height per metre, so a cliff's own edge is a ruled line: 12 m lengths of face are laid along every steep run
   (more than 2.5 m down a metre, 5 m or more), turned to its lean, and a **lip** (the nose of a ledge: thick at the wall,
@@ -519,8 +525,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   stay plain for the owner's two paintings. Sizes and origins are unchanged (js/temple.js DOOR, js/tunnel.js FAC).
   Lessons: columns 0.6 m wide read as stacked boxes on a phone (0.4 m); a recess must be shallower than the rock
   behind it or that rock shows in the doorway; courses a metre high read as brick (1.0-1.45 m, stones to 3.8 m).
-  The jars' clay is a dull grey-brown (terracotta read as orange in firelight). Not yet converted: cliffs,
-  boulders, the silt drift.
+  The jars' clay is a dull grey-brown (terracotta read as orange in firelight). Cliffs and boulders keep their
+  painted faces (10.0.30, 10.0.32); not yet converted: the temple's silt drift.
 - **Station 7 is modelled and baked** (10.0.0, owner: "too geometric"; tools/solids.py, tools/bake_station.py,
   assets/station/station.webp, js/station_draw.js): pressure modules, a sphere, tanks, pipe runs, a jacket on the
   tower, flaked paint, growth in colonies; seen through the depth's veil and cut off along the real ground

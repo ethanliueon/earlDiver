@@ -13,7 +13,7 @@ import { drawDark } from './deepdanger.js'; // (9.13.2)
 import { eyePicture } from './hud.js';
 import { bioPattern, bioLevels, bioStartle, startleAt } from './biolight.js'; // (7.9.18)
 import { drawOrigins } from './origins.js'; // (8.2.0)
-import { drawCliffs } from './cliff.js'; // (8.8.0)
+import { drawCliffs, rockFaces, drawFaces } from './cliff.js'; // (8.8.0)
 import { X0 as SEA_X0 } from './mapx.js';
 import { UPRIGHT, STAND } from './fauna.js';
 import { clamp, lerp, smoothstep, sampleTable, rgbStr, TAU, fbm1, hexToRgb, mixRgb, EARL_SIZE, pointInPoly } from './util.js';
@@ -3530,8 +3530,10 @@ export class Renderer {
         if (G6 && G6.im.ok) { const pat = x.createPattern(G6.im, 'repeat'), sc = 3.2 * bp / 512; pat.setTransform(new DOMMatrix([sc, 0, 0, sc, (-ox * bp) % (512 * sc), (-oy * bp) % (512 * sc)]));
           x.save(); x.beginPath(); rk.poly.forEach((p, i) => (i ? x.lineTo((p.x - ox) * bp, (p.y - oy) * bp) : x.moveTo((p.x - ox) * bp, (p.y - oy) * bp))); x.closePath(); x.clip();
           x.globalCompositeOperation = 'multiply'; x.globalAlpha = 0.85 - 0.5 * smoothstep(20, 600, d); x.fillStyle = pat; x.fillRect(0, 0, cw, ch); x.restore(); } }
-      if (Math.min(rk.x1 - rk.x0, rk.y1 - rk.y0) > 4.5) this.rockDark(x, rk, ox, oy, bp, cw, ch); // (7.9.3, owner) a big rock is not seen into either
-      C = rk._spr = { c, bp, ox, oy, cw, ch }; if (!(this.gradeT && this.gradeT[5] && this.gradeT[5].im.ok)) C.bp = 0.01; /* (7.10.11) baked before its texture came: made again */
+      let facesOk = true;
+      if (Math.min(rk.x1 - rk.x0, rk.y1 - rk.y0) > 4.5) { this.rockDark(x, rk, ox, oy, bp, cw, ch, mixRgb(base, [34, 34, 32], 0.5)); // (7.9.3, owner) a big rock is not seen into either; (10.0.32) its inside in shade, never a void, as the ground's (8.8.0)
+        if (rk.kind !== 'ship' && !rk.noFaces) { const F = rk._faces || (rk._faces = rockFaces(rk.poly, rk.seed || 1)); if (F.length) facesOk = drawFaces(x, F, (wx, wy) => [(wx - ox) * bp, (wy - oy) * bp], bp, base, () => { rk._spr = null; }); } } /* (10.0.32) its tall steep sides wear the cliffs' painted faces (js/cliff.js rockFaces) */
+      C = rk._spr = { c, bp, ox, oy, cw, ch }; if (!facesOk || !(this.gradeT && this.gradeT[5] && this.gradeT[5].im.ok)) C.bp = 0.01; /* (7.10.11) baked before its texture came: made again */
       const keep = this.rockSprites || (this.rockSprites = []);
       keep.push(rk); if (keep.length > 120) { const old = keep.shift(); if (old !== rk) old._spr = null; }
     }
@@ -3541,9 +3543,9 @@ export class Renderer {
 
   // (7.9.3, owner) the boulders, ledges and shelf of the first sea, as the floor (groundDark): only a wandering skin of rock
   // a metre or two in from every face shows, the inside falls to near-black. Baked into the rock's own picture, once
-  rockDark(x, rk, ox, oy, bp, cw, ch) {
+  rockDark(x, rk, ox, oy, bp, cw, ch, rock) {
     const w = Math.ceil(cw / 2), h = Math.ceil(ch / 2), D = document.createElement('canvas'); D.width = w; D.height = h;
-    const d = D.getContext('2d'); d.fillStyle = 'rgb(2,2,3)'; d.fillRect(0, 0, w, h); d.setTransform(0.5, 0, 0, 0.5, 0, 0);
+    const d = D.getContext('2d'); d.fillStyle = rock ? rgbStr(rock) : 'rgb(2,2,3)'; d.fillRect(0, 0, w, h); d.setTransform(0.5, 0, 0, 0.5, 0, 0);
     // the outline, cut into pieces about 0.6 m long, each knowing how far round it is (for the noise)
     const P = []; let sAcc = 0; const poly = rk.poly;
     for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], L = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(L / 0.6));
@@ -3553,7 +3555,7 @@ export class Renderer {
     for (let i = 0; i < n; i++) { const r = R1 - (R1 - R0) * i / (n - 1), amp = (0.25 + 0.85 * (r / R1)); d.globalAlpha = i === n - 1 ? 1 : 0.17;
       d.lineWidth = 2 * r * bp * (0.8 + 0.4 * (0.5 + 0.5 * fbm1(i * 5.3 + sd, 2, 17)));
       d.beginPath(); P.forEach(([px, py, sp], q) => { const jx = fbm1(sp / 2.3 + i * 7.1 + sd, 3, 29) * amp, jy = fbm1(sp / 2.3 + i * 3.7 + sd + 50, 3, 31) * amp, X = (px + jx - ox) * bp, Y = (py + jy - oy) * bp; if (q) d.lineTo(X, Y); else d.moveTo(X, Y); }); d.closePath(); d.stroke(); }
-    x.save(); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 1; x.drawImage(D, 0, 0, w * 2, h * 2); x.restore();
+    x.save(); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = rock ? 0.94 : 1; x.drawImage(D, 0, 0, w * 2, h * 2); x.restore();
   }
 
   bakeKelpBackdrop(world) {
@@ -4989,7 +4991,8 @@ export class Renderer {
     const x0 = cam.x - cam.w / 2 - 4, x1 = cam.x + cam.w / 2 + 4, y0 = cam.y - cam.h / 2 - 4, y1 = cam.y + cam.h / 2 + 4;
     for (const rk of Wd.rocks) { if (rk.kind === 'oldone' || rk.hidden || rk.x1 < x0 || rk.x0 > x1 || rk.y1 < y0 || rk.y0 > y1) continue;
       const d = deep((rk.y0 + rk.y1) / 2); if (d <= 0) continue; const P0 = rk.poly;
-      for (let i = 0; i < P0.length; i++) { const A = P0[i], B = P0[(i + 1) % P0.length], mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, lit = this.litAt(mx, my), up = A.x !== B.x ? clamp(1 - Math.abs((B.y - A.y) / (B.x - A.x)) * 0.5, 0.3, 1) : 0.3, a = d * up * (0.035 + 0.5 * lit);
+      const FC = rk._faces && rk._faces.length ? rk._faces : null; /* (10.0.32) no lit edge under a painted face: the face is the edge there */
+      for (let i = 0; i < P0.length; i++) { const A = P0[i], B = P0[(i + 1) % P0.length], mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2; if (FC && Math.abs(B.y - A.y) > 2.5 * Math.abs(B.x - A.x) && FC.some((f) => my >= Math.min(f.y, f.y1) - 0.05 && my <= Math.max(f.y, f.y1) + 0.05 && Math.abs(mx - (f.x + (f.x1 - f.x) * (my - f.y) / ((f.y1 - f.y) || 1))) < 0.6)) continue; const lit = this.litAt(mx, my), up = A.x !== B.x ? clamp(1 - Math.abs((B.y - A.y) / (B.x - A.x)) * 0.5, 0.3, 1) : 0.3, a = d * up * (0.035 + 0.5 * lit);
         if (a > 0.008) { seg(S(A.x), Sy(A.y), S(B.x), Sy(B.y), a * 0.2, Math.max(3, ppm * 0.25)); seg(S(A.x), Sy(A.y), S(B.x), Sy(B.y), a, Math.max(1, ppm * 0.045)); } } }
     const inV = (x, y, r) => x > x0 - r && x < x1 + r && y > y0 - r && y < y1 + r;
     // (7.36.0, owner) the whale fall gives off no glow here any more: the added copy drew over the sub, and at 3,300 m

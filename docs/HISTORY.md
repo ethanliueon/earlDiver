@@ -3074,3 +3074,13 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
 - Checked and left alone: the shop card's divider (runs side to side already); every sub at 667 x 375; the doorway's
   net, its tear and the tunnel with the re-coloured jars at 667 x 375; hut.cjs, namefit.cjs (413 names, 0 over),
   blockade.cjs (caught; got clear).
+
+## 10.0.32 (31 December 2026)
+- Boulders (the last rock in the open sea still drawn as bare facets): the cliffs' painted faces are laid along the
+  tall steep sides of big rocks (js/cliff.js rockFaces: runs of facets steeper than 2.5 for 1, 5 m or more, split
+  into lengths of about 10 m that follow the polygon's corners; drawFaces draws them into the rock's cached picture),
+  the deep's lit edge is skipped under them (render.js drawDeepRim), and rockDark fills a big rock's inside with its
+  own stone in shade at 0.94 instead of near-black (the ground's inside has been so since 8.8.0). Collision is the
+  polygon as before; a face stands out past it by up to about a metre, as on the cliffs.
+- Seen and left: in total darkness the rocks' faint lit-edge strokes cross where rocks overlap; only visible with the
+  picture brightened. Sheet: docs/v9_record/v10/rock_10_0_32.png.

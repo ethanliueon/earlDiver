@@ -26,3 +26,21 @@ export function drawCliffs(ctx, W, S, Sy, ppm, x0, x1, col, onload) { if (!ready
   for (const l of C.lips) { if (l.x < x0 - 6 || l.x > x1 + 6) continue; const st = l.st, e = img(st + '_l' + (l.k % INDEX.l[st]), onload); if (!e) { all = false; continue; }
     ctx.save(); ctx.translate(S(l.x), Sy(l.y)); if (l.sg > 0) ctx.scale(-1, 1); ctx.drawImage(tinted(e, col), -INDEX.lx0 * u, -INDEX.ly0 * u, INDEX.lw * u, INDEX.lh * u); ctx.restore(); }
   return all; }
+// (10.0.32) a big boulder's tall steep sides wear the same painted faces: its outline is a polygon of straight facets,
+// so under a lamp its side was a ruled edge with a thin lit rim. Runs of steep facets (more than 2.5 down for one
+// across, 5 m or more tall) on one side of the rock, cut into lengths of face that follow the outline's own corners.
+export function rockFaces(poly, seed = 1) { const n = poly.length; if (n < 3) return []; let cx = 0; for (const p of poly) cx += p.x / n; const E = [];
+  for (let i = 0; i < n; i++) { const a = poly[i], b = poly[(i + 1) % n], dx = b.x - a.x, dy = b.y - a.y; E.push({ a, b, ok: Math.abs(dy) > 2.5 * Math.abs(dx) && Math.abs(dy) > 0.2, sg: (a.x + b.x) / 2 > cx ? 1 : -1, up: Math.sign(dy) }); }
+  let s0 = E.findIndex((e) => !e.ok); if (s0 < 0) s0 = 0; const faces = [];
+  for (let q = 0; q < n;) { const e = E[(s0 + q) % n]; if (!e.ok) { q++; continue; } const pts = [e.a, e.b]; let q1 = q + 1; while (q1 < n) { const f = E[(s0 + q1) % n]; if (!f.ok || f.sg !== e.sg || f.up !== e.up) break; pts.push(f.b); q1++; } q = q1;
+    if (pts[0].y > pts[pts.length - 1].y) pts.reverse(); const top = pts[0], bot = pts[pts.length - 1]; if (bot.y - top.y < 5) continue;
+    let len = 0; const L = [0]; for (let i = 1; i < pts.length; i++) { len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); L.push(len); }
+    const at = (d) => { let i = 1; while (i < pts.length - 1 && L[i] < d) i++; const t = (d - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]); return { x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * t, y: pts[i - 1].y + (pts[i].y - pts[i - 1].y) * t }; };
+    const m = Math.max(1, Math.round(len / 10)); for (let i = 0; i < m; i++) { const A = at(len * i / m), B = at(len * (i + 1) / m); faces.push({ x: A.x, y: A.y, x1: B.x, y1: B.y, sg: e.sg, st: styleAt(top.y), k: Math.floor(hash(A.x * 0.37 + A.y * 0.11 + seed) * 97) }); } }
+  return faces; }
+// drawn with any transform: T(x, y) gives the picture's pixel for a world place, ppm its pixels to the metre. False until every picture has loaded
+export function drawFaces(ctx, faces, T, ppm, col, onload) { if (!ready()) return false; const u = ppm / INDEX.px; let all = true;
+  for (const f of faces) { const st = f.st, e = img(st + '_f' + (f.k % INDEX.f[st]), onload); if (!e) { all = false; continue; }
+    const dx = f.x1 - f.x, dy = f.y1 - f.y, L = Math.hypot(dx, dy), kv = L / INDEX.len, kw = Math.min(1, Math.max(0.6, kv)), o = T(f.x, f.y); ctx.save(); ctx.translate(o[0], o[1]); ctx.rotate(Math.atan2(dy, dx) - Math.PI / 2); if (f.sg > 0) ctx.scale(-1, 1);
+    ctx.drawImage(tinted(e, col), -INDEX.x0 * u * kw, 0, INDEX.fw * u * kw, INDEX.fh * u * kv); ctx.restore(); }
+  return all; }
