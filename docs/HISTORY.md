@@ -2974,3 +2974,8 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   it" centred, the two buttons level, its one sentence in ordinary letters.
 - A quest note's sentence is in ordinary letters (it speaks; 10.0.0's rule). The banner is plain words with no box
   and was left as it is.
+
+## 10.0.20 (31 December 2026): the Station's bell lifted
+- The bell stood a third darker than the Station beside it (median 43 against 66 in 255). tools/bake_bell_cage.py
+  lifts its tones on one curve (gamma 0.78) as its last step; the kept picture was lifted the same way. Its 7 still
+  hardly reads. The title screen was checked: it already shows the baked Margaret, so that shortfall's note is gone.

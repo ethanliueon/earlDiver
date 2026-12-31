@@ -571,6 +571,14 @@ FLOOD_LAMPS = [(-1.38, -0.8), (-0.48, -0.92), (0.48, -0.92), (1.38, -0.8)]
 LEFT_BOX = (-0.45, 0.45, -0.02, 0.2)
 PITCH_PX = 9                                                # the chain's links: one every 9 px
 
+# (10.0.20) the bell stood beside the Station a third darker than it (median 43 against 66 in 255) and its 7 hardly
+# read: its tones are lifted on one curve to the Station's lightness, darks and highlights kept, alpha untouched
+def lift_bell(im, g=0.78):
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(im.convert('RGBA')).astype(np.float32); a[..., :3] = 255.0 * (a[..., :3] / 255.0) ** g
+    return Image.fromarray(a.clip(0, 255).astype('uint8'), 'RGBA')
+
 if __name__ == '__main__':
     out = {'ppm': PPM}; pics = {}
     S = View(BELL_BOX, 31, pitch=np.radians(7)); bi = build_bell(S); pics['bell'] = render(S, stencil=strokes(S, seven(bi['seven'], 0.56), [0.085, 0.085, 0.06]), on=(BELLG,), fog=0.3)
@@ -594,6 +602,7 @@ if __name__ == '__main__':
         pv.convert('RGB').save(sys.argv[sys.argv.index('--preview') + 1])
     else:
         os.makedirs('assets/landing', exist_ok=True); os.makedirs('assets/cage', exist_ok=True)
+        pics['bell'] = lift_bell(pics['bell'])
         pics['bell'].save('assets/landing/bell.webp', quality=92, method=6); pics['left'].save('assets/landing/left.png', optimize=True)
         for nm in ('back', 'front_open', 'front_shut', 'flood'): pics[nm].save(f'assets/cage/{nm}.webp', quality=92, method=6)
         pics['chain'].save('assets/cage/chain.png', optimize=True)

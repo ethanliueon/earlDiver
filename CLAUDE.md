@@ -529,7 +529,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   painted once each at the cabin's scale and kept; layout and hot spots unchanged.
 - **The Margaret is modelled and baked** (10.0.0; tools/bake_margaret.py, assets/boat, earl_draw.js drawBoat,
   BOAT_STACK, drawBoatLit): a slate-hulled work boat as one lit solid, her deck gear and wheelhouse part of her; the
-  white and red boat painted in code is gone (the title screen still shows the old one).
+  white and red boat painted in code is gone, on the title screen too (checked 10.0.19).
 - **Station 7's docking collar** (9.3.0, owner: it "looked very cheap"; tools/bake_collar.py, assets/station/collar.png):
   a real solid rendered once by a small ray-caster and baked, never flat shapes: trunk out of the dome turned toward the
   viewer, bolted flange, hatch with hinge, dogs and handwheel, tube struts to the dome, a caged lamp whose glass is a small
@@ -958,8 +958,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   and Finn's round are unchanged; the bake prints its numbers and BELL, CAGE and FLOOD must match after a re-bake.
   Finn's hose is pinned at the panel's fitting (BELL.hose). Lessons: the ray-caster's warp on thin bars reads as
   noodles (scale it by radius); a weld as a few big lumps reads as grapes (many small ones); nine bars a face was a
-  thicket on a phone (seven, three cross-bars). Shortfalls: the bell is dimmer than the old flat one and its 7 hardly
-  reads; the hardware is from memory (Commons refused that day), to be checked against photographs.
+  thicket on a phone (seven, three cross-bars). The bell's tones are lifted to the Station's lightness on one curve at the bake's end (10.0.20:
+  it was a third darker than the Station beside it). Shortfalls: its 7 still hardly reads; the hardware is from memory (Commons refused that day), to be checked against photographs.
 - **The Academy is modelled and baked** (10.0.9, owner: "the feel should basically be Dave's Haul... obviously
   different designs"; tools/bake_academy.py, assets/academy, js/academy.js): four domes of bone-painted glazing bars
   on slate plinths over a riveted, trussed deck, a room seen in each (specimen jars, a two-storey library with its
