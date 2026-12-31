@@ -3001,3 +3001,9 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   steep (over about 0.16 down a metre, gone by 0.5), by one gradient across the layer.
 - Owner, on the trap card: "it's not the text isn't centered. It's that there's a gap between the top and bottom
   text." The title and "line & depth meter" each had the type's loose default line height; set close as one block.
+
+## 10.0.24 (31 December 2026)
+- Owner: "awkward how the achievement and messages are centered on a space in the screen instead of the center of the
+  screen". The banner (7.10.4: centred in the gap between the plate and the depth) is now centred on the screen, one
+  row lower, level with the plate's lower edge, 190 px clear each side (option B of two; he chose it). The lesson's
+  line is unchanged. Sheet: docs/v9_record/v10/banner_10_0_24.png.
