@@ -157,14 +157,20 @@ export function drawEarl(ctx, L, kick, moving, lampCol, rim, gear) {
       for (const t of [11, 15]) { const [bx, by] = at(kx, ky, shinA, t * u); ctx.beginPath(); ctx.moveTo(bx, by - 2.6 * u); ctx.lineTo(bx, by + 3 * u); ctx.stroke(); }
     }
     if (gear && gear.land) {
-      // on deck or in the cabin: rubber deck boots instead of fins - a shaft to mid-calf, a heel, a toe
-      // pointing to his front, a thick dark sole
+      // (10.5.1, owner: the "green boots... dont seem to fit", the same on everybody; "bootees for him and everyone, just
+      // varied") out of the water everybody is in soft dive bootees, not the olive deck boots of 4.0.0 (a box for a
+      // shaft, one pair for all): a foot's own shape (a cuff on the ankle, the heel's round, the instep falling to a
+      // blunt toe, a thin ribbed sole), in the dark of that person's own suit, and no two people's alike: how high the
+      // cuff comes, its trim and whether a strap crosses the instep are taken from the suit's own colours.
       ctx.save(); ctx.translate(ax, ay); ctx.rotate(shinA); ctx.scale(1, -1); // (the shin points back down his body: mirrored, so the toe is to his front)
-      const bc = near ? '#4a5a3a' : '#3a4730', bs = near ? '#1c1d1a' : '#151613'; // (4.0.0) the far boot a shade darker, not lost in the dark
-      ctx.fillStyle = bc; ctx.beginPath(); ctx.roundRect(-11 * u, -4.6 * u, 14 * u, 9.2 * u, 2 * u); ctx.fill(); // the shaft
-      ctx.beginPath(); ctx.moveTo(-1 * u, -4.6 * u); ctx.quadraticCurveTo(2 * u, -5 * u, 3 * u, -3 * u); ctx.lineTo(3.4 * u, 9.5 * u); ctx.quadraticCurveTo(1 * u, 11 * u, -1.5 * u, 10.5 * u); ctx.lineTo(-1.5 * u, -4.6 * u); ctx.fill(); // the foot, toward his front
-      ctx.fillStyle = bs; ctx.fillRect(3 * u, -4.6 * u, 1.8 * u, 15.4 * u); // the sole
-      ctx.fillStyle = near ? 'rgba(220,210,170,0.5)' : 'rgba(120,110,90,0.4)'; ctx.fillRect(-11 * u, -4.6 * u, 1.4 * u, 9.2 * u); // the turned-down top
+      let hv = 0; for (let q = 0; q < SUIT.length; q++) hv = (hv * 31 + SUIT.charCodeAt(q) + SUIT_SEAM.charCodeAt(q % SUIT_SEAM.length) * 7) % 9973; const v1 = (hv % 97) / 97, v2 = (hv % 53) / 53, v3 = (hv % 29) / 29;
+      const cuff = -(5 + 5 * v1) * u, bc = shade(v2 < 0.5 ? SUIT_PANEL : SUIT_HI, near ? -0.3 : -0.5) /* shade: below 0 darkens */, bs = near ? '#101214' : '#0b0c0d';
+      ctx.fillStyle = bc; ctx.beginPath(); ctx.moveTo(cuff, -3.4 * u); ctx.lineTo(-1.5 * u, -3.9 * u); ctx.quadraticCurveTo(2.6 * u, -5.4 * u, 3.3 * u, -2.6 * u); /* the heel */
+      ctx.lineTo(3.4 * u, 8.6 * u); ctx.quadraticCurveTo(3.3 * u, 11.2 * u, 1.2 * u, 11 * u); /* the toe */ ctx.quadraticCurveTo(-1.2 * u, 10.4 * u, -1.9 * u, 6.2 * u); /* the instep */ ctx.quadraticCurveTo(-2.6 * u, 3.6 * u, cuff, 3.5 * u); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = bs; ctx.beginPath(); ctx.moveTo(2.7 * u, -4.2 * u); ctx.lineTo(3.9 * u, -3.6 * u); ctx.lineTo(4.1 * u, 9.2 * u); ctx.quadraticCurveTo(3.8 * u, 11.3 * u, 2.2 * u, 11.2 * u); ctx.lineTo(2.9 * u, 8.8 * u); ctx.closePath(); ctx.fill(); // the sole, thin, turning up at the toe
+      ctx.strokeStyle = near ? SUIT_SEAM : shade(SUIT_SEAM, -0.3); ctx.lineWidth = 0.9 * u; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cuff + 0.5 * u, -3.2 * u); ctx.lineTo(cuff + 0.5 * u, 3.3 * u); ctx.stroke(); // the cuff's rolled edge
+      if (v3 > 0.45) { ctx.lineWidth = 1.5 * u; ctx.beginPath(); ctx.moveTo(-1.8 * u, -3.6 * u); ctx.quadraticCurveTo(-2.6 * u, 1 * u, -1.6 * u, 5.4 * u); ctx.stroke(); } // some have a strap over the instep
+      else { ctx.lineWidth = 0.6 * u; ctx.beginPath(); ctx.moveTo(cuff + 1 * u, 0.2 * u); ctx.lineTo(-0.5 * u, 0.4 * u); ctx.stroke(); } // others a zip down the ankle
       ctx.restore();
       return;
     }

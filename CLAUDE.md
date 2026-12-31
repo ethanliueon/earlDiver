@@ -853,7 +853,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   "no readying animation where he crawls up", "no walking animation for the beach"; earl_draw.js risePose, RISE): prone
   to the sand's slope, pushed up on straight arms, a knee drawn under, up on one knee with a hand on the other, standing,
   over 3.4 s; ashore his stride is the walk's own count as on deck (it was never handed over, so he slid). The
-  opening's black is up before the game is shown (ui.js openingHold: the bright beach flashed first). Margaret teaches "wakeling" once, plainly,
+  opening's black is up before the game is shown (ui.js openingHold: the bright beach flashed first). **Out of the water everybody
+  wears soft dive bootees** (10.5.1, owner: the "green boots... dont seem to fit", the same on Margaret; "bootees for
+  him and everyone, just varied"; earl_draw.js): a foot's own shape in the dark of that person's suit, the cuff's
+  height, its trim and a strap or a zip taken from the suit's own colours, so no two people's match; the olive deck
+  boots (a box for a shaft, one pair for all) are gone, on deck and in the cabin too. Margaret teaches "wakeling" once, plainly,
   after Ossie dies; June is a retired one and it runs in families; Kade wants out of this sea and needs a wakeling;
   only Parker calls him Victor in speech, and the name tab reads "Victor Kade" (owner, 30 December: kept). Dave wants a live hatchetfish for bait (o_bait); the Listeners are deciphering a voice
   on the radio (o_sounds, o_voice, o_answer). Selling the word pays $5,000,000; Margaret's old way costs $100,000 or the
