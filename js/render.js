@@ -3013,7 +3013,8 @@ export class Renderer {
         pts.push(sx, Math.max(Sy(0) + 4, sy));
       }
       const step = 15 * ppm * par / HZ;
-      for (let h = 0; h < HZ; h++) { const dy = (h + 0.5) * step; ctx.beginPath(); ctx.moveTo(-10, H + 10); for (let i = 0; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1] + dy); ctx.lineTo(W + 20, H + 10); ctx.closePath(); ctx.fill(); }
+      /* (10.0.30) each fill is also set a little to one side, no two alike: beside a sheer cliff the far floor's outline is upright, and eight fills stepped only downward left its side one ruled vertical edge in open water (seen in the beam by every cliff); now it comes on over about 14 far metres */
+      for (let h = 0; h < HZ; h++) { const dy = (h + 0.5) * step, dx = (((h * 5) % HZ) - (HZ - 1) / 2) / HZ * 14 * k; ctx.beginPath(); ctx.moveTo(-10 - 8 * k, H + 10); ctx.lineTo(-10 - 8 * k, pts[1] + dy); for (let i = 0; i < pts.length; i += 2) ctx.lineTo(pts[i] + dx, pts[i + 1] + dy); ctx.lineTo(W + 20 + 8 * k, pts[pts.length - 1] + dy); ctx.lineTo(W + 20 + 8 * k, H + 10); ctx.closePath(); ctx.fill(); }
     }
     // (9.24.0, the pass's step 6) the baked distance pictures per water (tools/bake_far.py): far silhouettes in the haze, a
     // shade off the water's colour, laid along the far floor line between the two haze layers: the shelf's coral heads,
@@ -3312,12 +3313,10 @@ export class Renderer {
     if (ppm > 14 && !this.lite) this.texture(ctx, 'grain', 2.7, 0.3, 'soft-light', S(0.37), Sy(0.61), area);
     // a pale skin of settled silt just under the surface line, darkening below
     {
-      ctx.beginPath();
-      for (let x = x0; x <= x1 + step; x += step) ctx.lineTo(S(x), Sy(g.world.floorAt(x)) + ppm * 0.18);
-      ctx.strokeStyle = 'rgba(235,228,205,0.10)'; ctx.lineWidth = ppm * 0.36; ctx.stroke();
-      ctx.beginPath();
-      for (let x = x0; x <= x1 + step; x += step) ctx.lineTo(S(x), Sy(g.world.floorAt(x)) + ppm * 0.9);
-      ctx.strokeStyle = 'rgba(0,0,0,0.10)'; ctx.lineWidth = ppm * 0.9; ctx.stroke();
+      /* (10.0.30) silt settles on what faces up: the line breaks off where the ground is a cliff (steeper than 2.5 down a metre, the cliff pieces' own rule); drawn straight down a wall it was a pale ruled hairline inside every cliff face */
+      const lay = (dy) => { ctx.beginPath(); let pen = false, py = g.world.floorAt(x0 - step); for (let x = x0; x <= x1 + step; x += step) { const fy = g.world.floorAt(x), steep = Math.abs(fy - py) / step > 2.5; py = fy; if (steep) { pen = false; continue; } if (pen) ctx.lineTo(S(x), Sy(fy) + dy); else { ctx.moveTo(S(x), Sy(fy) + dy); pen = true; } } ctx.stroke(); };
+      ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(235,228,205,0.10)'; ctx.lineWidth = ppm * 0.36; lay(ppm * 0.18);
+      ctx.strokeStyle = 'rgba(0,0,0,0.10)'; ctx.lineWidth = ppm * 0.9; lay(ppm * 0.9);
     }
     ctx.fillStyle = 'rgba(0,0,0,0.12)';
     const gx0 = Math.floor(x0 * 3), gx1 = Math.ceil(x1 * 3);
@@ -4576,7 +4575,7 @@ export class Renderer {
         const sm = 0.3 + 1.7 * (i / (NF - 1));
         l.globalAlpha = 1 / NF;
         l.beginPath(); l.moveTo(x * k, y * k);
-        if (V && V.cut) { const a0 = ang - spread * sm, a1 = ang + spread * sm, M = 14; for (let q = 0; q <= M; q++) { const aa = a0 + (a1 - a0) * q / M, rr = this.visAt(V, aa); l.lineTo((x + Math.cos(aa) * rr) * k, (y + Math.sin(aa) * rr) * k); } } /* (10.0.0) the beam stops at rock */
+        if (V && V.cut) { const a0 = ang - spread * sm, a1 = ang + spread * sm, M = 14; for (let q = 0; q <= M; q++) { const aa = a0 + (a1 - a0) * q / M, r0 = this.visAt(V, aa), rr = r0 < range * 0.995 ? Math.max(0, r0 + (i / (NF - 1) - 0.45) * 1.3 * ppm) : r0; l.lineTo((x + Math.cos(aa) * rr) * k, (y + Math.sin(aa) * rr) * k); } } /* (10.0.0) the beam stops at rock; (10.0.30) each feather layer a little further in or short of it, so the light dies into the stone over about a metre (all layers stopping 0.8 m in left one ruled dark line down the inside of every cliff) */
         else l.arc(x * k, y * k, range * k, ang - spread * sm, ang + spread * sm);
         l.closePath(); l.fill();
       }
@@ -4979,7 +4978,8 @@ export class Renderer {
       if (pw !== null && (sy > -30 || py > -30) && (sy < H + 30 || py < H + 30)) {
         const d = deep(fy);
         if (d > 0 && !(fy > AREA2.ice - 40 && wx > AREA2.drop2)) { const lit = this.litAt(wx, fy - 0.6), a = d * (0.05 + 0.55 * lit); /* (7.9.1) no edge at the ice: lost in the mush */
-          if (a > 0.008) { seg(psx, py, sx, sy, a * 0.22, Math.max(3, ppm * 0.3)); seg(psx, py, sx, sy, a, Math.max(1, ppm * 0.05)); }
+          const wall = smoothstep(1.2, 2.5, Math.abs(sy - py) / Math.max(1, sx - psx)); /* (10.0.30) not down a cliff: there the painted face is the edge and stands out past this line, so the lit edge was a pale ruled hairline drawn through every cliff face in the deep (as 8.8.0 found for the floor's own lit edge) */
+          if (a * (1 - wall) > 0.008) { seg(psx, py, sx, sy, a * (1 - wall) * 0.22, Math.max(3, ppm * 0.3)); seg(psx, py, sx, sy, a * (1 - wall), Math.max(1, ppm * 0.05)); }
           if (lit > 0.04) for (let c = Math.ceil(pw * 6); c <= Math.floor(wx * 6); c++) { const h1 = hsh(c), h2 = hsh(c + 0.37), h3 = hsh(c + 0.71), gx = c / 6 + h1 * 0.16, gy = Wd.floorAt(gx) + 0.04 + h2 * h2 * 0.9;
             ctx.fillStyle = h3 < 0.65 ? `rgba(196,186,160,${(lit * d * (0.25 + 0.35 * h3)).toFixed(3)})` : `rgba(120,108,86,${(lit * d * 0.35).toFixed(3)})`; ctx.beginPath(); ctx.arc(S(gx), Sy(gy), Math.max(0.6, ppm * (0.015 + 0.025 * h1)), 0, TAU); ctx.fill(); } }
       }

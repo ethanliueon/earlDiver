@@ -483,6 +483,15 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   own darkness, so a ledge read as a slab on nothing). Its light lies in a skin along every surface.
   The inside is washed in its own rock colour (groundDark `rock`), which covers the sand's textures there (their 3 m
   tile showed as a grid of blots), and bedded over that: beds that roll and tremble and break, never ruled (8.8.1).
+- **No line follows the ground down a cliff** (10.0.30; render.js drawDeepRim, drawFloor, cone, drawFar): three ruled
+  lines stood in or beside every cliff in a lamp's light. The deep's lit seabed edge was stroked down the wall through
+  the painted face (it now fades out where the ground is steeper than 1.2-2.5 down a metre, as the floor's own lit
+  edge and silt line do); the beam stopped 0.8 m inside the stone on one line (each of its feather layers now stops a
+  little further in or short, so the light dies into the rock over about a metre); and the far seabed's haze, filled
+  eight times stepping only downward, had an upright side beside a sheer far floor (each fill is now also set a
+  little to one side). **Any line drawn along the ground line must break off on a cliff**: the painted face is the
+  edge there and stands out past it. The cliffs' painted pieces themselves are kept (judged against the rock
+  builder's work: with the lines gone they read as rock faces).
 - **The cliffs' faces are painted pieces** (8.8.0, owner; tools/bake_cliff.cjs, assets/cliff, js/cliff.js). The ground
   is one height per metre, so a cliff's own edge is a ruled line: 12 m lengths of face are laid along every steep run
   (more than 2.5 m down a metre, 5 m or more), turned to its lean, and a **lip** (the nose of a ledge: thick at the wall,

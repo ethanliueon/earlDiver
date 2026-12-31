@@ -3051,3 +3051,14 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   through the gateway (the recess went deeper than the rock behind) and the towers covering the gate's jambs: the gate
   now stands proud of the towers and the towers are cut away at the way in.
 - The temple's jars and sherds: clay from 150, 104, 74 to 126, 106, 92 (orange in firelight).
+
+## 10.0.30 (31 December 2026)
+- Three ruled lines at the cliffs, found while judging them for a rebuild (render.js). (1) drawDeepRim stroked "the
+  seabed's edge" along the ground line below 180 m, cliffs included: a pale hairline through every painted cliff
+  face. It now fades out on steep ground. The floor's silt line (drawFloor) breaks off on a cliff too. (2) Every
+  feather layer of a beam stopped exactly 0.8 m inside the rock (beamVis), one dark ruled line down the inside of a
+  lit cliff; the layers now stop between about 0.2 and 1.5 m in. (3) drawFar's haze layers were each filled eight
+  times stepping downward only, so beside a sheer far floor the haze had an upright edge in open water; each fill is
+  now also offset sideways (-6 to +6 far metres, no two alike).
+- Decided: the cliffs' painted pieces (8.8.0, the owner's approval) stay. With the lines gone they read as rock; a
+  rebuild with tools/rock would not be clearly better and would cost their three kinds by depth.
