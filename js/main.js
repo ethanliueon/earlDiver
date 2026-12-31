@@ -2679,6 +2679,8 @@ function useAbility() {
 // the other divers and each step's event; docs/ORIGINS_SCRIPT.md). storyAt(who) is called when the diver comes to a
 // person: it plays what they have for him (a job to take, or a job to hand back) and says whether it played anything.
 const PORTRAIT = { sid: 'hunter', ansel: 'student', margaret: 'margaret', kade: 'kade', ellis: 'ellis', june: 'june', finn: 'tomas', pryce: 'pryce', listener: 'keeper', ossie: 'ossie', crab: 'crab', parker: 'parker' /* (8.9.0) */ } /* (8.9.2) ellis_b, june_b and pryce_b are copies of the first face until the owner's pictures come (docs/CAST_PROMPTS.md) */; /* (8.3.1) the rougher cast (tools/finish_people.py); Ossie and the crab have theirs now */
+// (10.2.2) the cast's faces are fetched ahead, a few seconds into the game, so a speaker's plate never waits on a picture
+if (typeof Image !== 'undefined') setTimeout(() => { for (const n of new Set(Object.values(PORTRAIT))) for (const sfx of ['', '_b']) { if (sfx && !['margaret', 'kade', 'ellis', 'june', 'tomas', 'pryce', 'parker'].includes(n)) continue; const im = new Image(); im.src = `assets/people/${n}${sfx}.png`; (window.__faces || (window.__faces = [])).push(im); } }, 5000);
 function storyNow() { const P = profile; if (!P || g.mode !== 'play') return null; const S = questsOf(P), m = QUEST_MAIN[S.main]; return m && STORY_IDS.has(m.id) ? { P, S, m, story: storyOf(P) } : null; }
 // (9.12.0, owner: a woman diver was called "he") {he} {him} {his} and their capitals take the creator's choice
 const PRON = { m: { he: 'he', him: 'him', his: 'his' }, f: { he: 'she', him: 'her', his: 'her' } };

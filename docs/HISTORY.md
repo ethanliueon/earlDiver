@@ -3120,3 +3120,5 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   question. The 9.26 rule against sparks floating in a picture's empty water is replaced, for the moving finish, by
   motes that the item gives off.
 
+## 10.2.2 (31 December 2026): the plate waits for its face
+- Owner, on the blockade clip: Kade's plate came up for a frame with no portrait, then jumped when it arrived. He approved the legendary particles ("good for now").

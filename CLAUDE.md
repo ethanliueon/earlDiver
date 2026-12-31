@@ -1147,6 +1147,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   (station_draw.js `who`, `g.kadeWin`); two of the crew swim a watch round the Station (`n.patrol`); the Academy's
   students work in its domes and walk between their spots (`n.round` about `n.home`, drawn a little faint for the
   glass); the crab now and then lifts its helmet and walks it a hand along the ledge, and pulls its eyes in if rushed.
+- **A plate waits for its speaker's face** (10.2.2, owner: "for one frame i saw victor kade box coming in early and
+  then his profile showed up pushing it to a different place"; ui.js storyTalk): the plate is not shown until a new
+  speaker's picture is in (at most 0.6 s), and the cast's faces are fetched ahead a few seconds into the game.
 - **A plate's page turn is its own timer** (8.3.8): two quick taps on a plate's second-to-last page let its last page
   land on the next speaker's plate and hide the replies (found by the replay, made likelier by two-plate lines).
 - **A talk holds the sea** (8.3.2): animals, dangers and his air stand still (`g.frozen`, lessonHold) while people, water
