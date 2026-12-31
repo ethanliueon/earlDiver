@@ -2957,3 +2957,11 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   it did not show), the quest note, the banner.
 - Owner, 31 December: "play link can be pushed": claude/fish-mobile moved from 9.29.2 to version 10, and is pushed with every
   version again. The young Margaret for the cabin's photograph is no longer asked of him.
+
+## 10.0.18 (31 December 2026): the item card's Speed row and divider
+- Owner: "The speed no slower part is... a bit confusing... if you can even leave that out, I think that works as
+  well. And the bar doesn't go fully across. It doesn't look like a divided bar right now."
+- A tank's Speed row is a figure ("−4 %") and is left out when the tank costs no speed (catalog.js MEASURES, figRow
+  drops any row whose figure is empty). A change with no figure (a tank's air, in words) shows no lone mark.
+- The bag card's divider runs from the frame's one side to the other (css/kit2.css; the column clipped it, so the
+  column is widened to the frame and padded back).

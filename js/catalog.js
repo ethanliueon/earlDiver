@@ -89,7 +89,7 @@ export const MEASURES = {
   tag: [['Range', (it) => `${it.range} m`, (it) => it.range, true], ['Reload', (it) => `${it.time} s`, (it) => -it.time, true]],
   cam: [['Quality', (it) => (it.idx || 10).toFixed(2), (it) => it.idx || 10, true], /* (5.10.10) */ ['Holds', (it) => `${it.shots} exposures`, (it) => it.shots, true], ['Shutter', (it) => `${it.exp} s`, (it) => -it.exp, true], ['Range', (it) => `${it.range} m`, (it) => it.range, true]],
   fins: [['Speed', (it) => n2(it.swim), (it) => it.swim, true], ['Efficiency', (it) => effOf(it.airUse ?? 1), (it) => -(it.airUse ?? 1), true]], // (9.8.0, owner: "instead of saying Air -6 %... efficiency +6 %") the air a fin saves, said as what is good // (7.6.49, owner) the sprint figure is gone: a stiffer kick is easier on air // (6.5.8) the real figure: the rubber fins 1, the best about 3
-  tank: [['Air', (it) => `about ${secs(it.air)}`, (it) => it.air, true], ['Speed', (it) => (it.speed >= 1 ? 'no slower' : it.speed >= 0.96 ? 'a little slower' : 'slower'), (it) => it.speed, true]],
+  tank: [['Air', (it) => `about ${secs(it.air)}`, (it) => it.air, true], ['Speed' /* (10.0.18, owner: "no slower" was confusing) a figure, and no row at all for a tank that costs no speed */, (it) => (it.speed >= 1 ? '' : `−${Math.round((1 - it.speed) * 100)} %`), (it) => it.speed, true]],
   bag: [['Spaces', (it) => `${it.slots}`, (it) => it.slots, true]], // (5.14.0)
   suit: [['HP', (it) => `+${it.health || 0}`, (it) => it.health || 0, true] /* (9.8.0, owner: "HP + x instead of health") */, ['Safe depth' /* (10.0.16, owner: "Pressure resistance" is the skill's; the bag says "Safe to") */, (it) => `${it.press} m`, (it) => it.press, true], ['Efficiency', (it) => effOf(it.air), (it) => -it.air, true] /* (6.5.8) the wetsuit's x1.05 shown too; (9.8.0) as efficiency */], // (5.12.0) no speed: fins alone give it
 };
@@ -97,9 +97,10 @@ export const MEASURES = {
 // gains or loses against the thing he has on (`cur`) in brackets, bright with a rising sliver when better, dim with a falling one when worse
 const figNum = (t) => { const m = /([+\-−]?)(\d+(?:\.\d+)?)(?!.*\d)(.*)$/.exec(String(t)); return m ? { v: (m[1] === '−' || m[1] === '-' ? -1 : 1) * parseFloat(m[2]), dp: (m[2].split('.')[1] || '').length, unit: m[3] } : String(t) === 'normal' ? { v: 0, dp: 0, unit: ' %' } : null; };
 export function figRow(cls, kind, r, it, sk, cur) {
+  if (r[1](it) === '') return ''; /* (10.0.18) a row with nothing to say is left out */
   const d = cur && cur !== it ? r[2](it) - r[2](cur) : 0, c = d > 1e-9 ? ' up' : d < -1e-9 ? ' down' : ''; let t = '';
   if (c) { const a = figNum(r[1](it)), b = figNum(r[1](cur)); if (a && b) { const dv = a.v - b.v, dp = Math.max(a.dp, b.dp); if (Math.abs(dv) > 1e-9) t = `${dv > 0 ? '+' : '−'}${Math.abs(dv).toFixed(dp)}${(a.unit || b.unit).replace(/ exposures/, '')}`; } }
-  return `<div class="${cls}${c}"><span>${r[0]}</span><b>${measureHtml(kind, r, it, sk)}</b>${c ? `<i>${t ? `(${t})` : ''}</i>` : ''}</div>`;
+  return `<div class="${cls}${c}"><span>${r[0]}</span><b>${measureHtml(kind, r, it, sk)}</b>${c && t ? `<i>(${t})</i>` : '' /* (10.0.18) no lone mark where the change has no figure (a tank's air) */}</div>`;
 }
 
 // (9.9.0, owner: "you buy from Margaret's Hut, you buy from Finn's Station, you buy from Dave's Haul... the people's
