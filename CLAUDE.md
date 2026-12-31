@@ -999,7 +999,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **People's places are pencilled on his chart, and the map opens with the story** (10.1.0, owner: "yes chart
   marks"; main.js PEOPLE_MARKS, noteMark, chart.js pencil): the first time the story sends him to a place (Ossie's
   barge, the Academy, June, Dave's Haul, the cage, the Old One) it is written on the chart for good: a pencil cross,
-  its name in the written hand (ui.js HAND, now a fuller alphabet) out on clear paper, a pencil line between; the
+  its name out on clear paper in the game's own small capitals, leaning, in pencil grey laid three times a hair apart
+  (10.3.1, owner: the stroke-built handwriting "looks generic font... make it the same font as the game font"; ui.js
+  HAND keeps its fuller alphabet for notes), a pencil line between; the
   chart wears its "!" until opened. Each name's place is set by hand so none meet; the Station and the hut have
   their pins already. Water he may not yet enter (js/westline.js) is bare paper: the engraving thins out toward it
   over a wandering edge, never a ruled line.

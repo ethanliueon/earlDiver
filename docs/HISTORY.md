@@ -3132,3 +3132,6 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
 - Owner's idea (a sub near the bottom picks up silt), agreed after a proposal: both sub and diver, from 1,000 m down, the whole
   abyssal plain. The first slope rule (level ground only) left almost no silt anywhere: this sea is steep throughout.
   Seen lit only on a test sheet (docs/v9_record/v10/silt_clouds_10_3_0.png); staged shots kept landing among rocks.
+
+## 10.3.1 (31 December 2026): the chart's names in the game's font
+- Owner: the pencilled names read as a generic font; of three ways (the game's font, rougher handwriting, his own hand) he chose the game's font. He also found the silt clouds pasted on (seen on a flat test sheet): a fix is proposed, not built.

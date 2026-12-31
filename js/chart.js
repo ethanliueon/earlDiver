@@ -4,7 +4,6 @@
 import { X0 as SEA_X0, mapX } from './mapx.js';
 const SEA_X1 = 4994; // (7.8.2, owner) the chart ends at the island: the second sea is never on the map
 import { BOAT, STATION, DAVE } from './world.js';
-import { handWrite } from './ui.js'; // (10.1.0) what people pencil on his chart is in the game's written hand
 import { TRAVEL, TRAVEL_PEARLS } from './travel.js'; // (8.11.0, owner) travel points in place of sail points
 
 const DEPTH = 5200, MAX_MARKS = 24;
@@ -205,12 +204,16 @@ export class Chart {
     const { W, H, X, Y } = this.geo, key = W + 'x' + H + ':' + M.map((m) => m.id).join(','); if (this._pen && this._penKey === key) return this._pen;
     const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), ink = '46,44,52'; x.lineCap = 'round';
     for (const m of M) { let sd = 17; for (const ch of m.id) sd = (sd * 31 + ch.charCodeAt(0)) % 2147483647; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-      const k = W / 1040, px = Math.max(10, Math.min(W - 10, X(m.x))), py = Math.max(14, Y(Math.max(0, m.y))), u = 7.6 * k, wd = (() => { const t = document.createElement('canvas').getContext('2d'); let s2 = 5; return handWrite(t, () => ((s2 = (s2 * 16807) % 2147483647) / 2147483647), m.name, 0, 0, u, ink); })();
+      const k = W / 1040, px = Math.max(10, Math.min(W - 10, X(m.x))), py = Math.max(14, Y(Math.max(0, m.y))), u = 7.6 * k, FONT = `italic 600 ${(17 * k).toFixed(1)}px "Alegreya SC", serif` /* the chart's own small capitals, leaning as a pencilled note does */, wd = (() => { x.font = FONT; return x.measureText(m.name).width; })();
       const lx = Math.max(6, Math.min(W - wd - 6, px + m.lx * k)), ly = Math.max(16, Math.min(H - 8, py + m.ly * k));
       const stroke = (ax, ay, bx, by, n = 2) => { for (let k = 0; k < n; k++) { x.strokeStyle = `rgba(${ink},${(0.42 + r() * 0.25).toFixed(2)})`; x.lineWidth = (0.9 + r() * 0.6) * k; const o = () => (r() - 0.5) * 0.9, mx = (ax + bx) / 2 + (r() - 0.5) * 3, my = (ay + by) / 2 + (r() - 0.5) * 3; x.beginPath(); x.moveTo(ax + o(), ay + o()); x.quadraticCurveTo(mx, my, bx + o(), by + o()); x.stroke(); } };
       stroke(px - 5.6 * k, py - 4.6 * k, px + 5.4 * k, py + 5.2 * k, 3); stroke(px + 5.2 * k, py - 5.4 * k, px - 5 * k, py + 4.6 * k, 3); /* the cross, two quick strokes */
       const ex = m.lx < 0 ? lx + wd + 4 : lx - 4, ey = ly - u * 0.5, dl = Math.hypot(ex - px, ey - py); if (dl > 16) stroke(px + (ex - px) * 7 / dl, py + (ey - py) * 7 / dl, ex, ey, 2);
-      handWrite(x, r, m.name, lx, ly, u, ink); handWrite(x, r, m.name, lx, ly, u, ink); /* written over once more: pencil pressed into the paper */ }
+      // (10.3.1, owner: the handwriting "looks generic font... make it the same font as the game font") the name is set in
+      // the game's own italic, in pencil grey: laid three times a hair apart at uneven strength, so it sits in the paper
+      // as graphite does and is never one flat print
+      x.font = FONT; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+      for (let q = 0; q < 3; q++) { x.fillStyle = `rgba(${ink},${(0.3 + r() * 0.2).toFixed(2)})`; x.fillText(m.name, lx + (r() - 0.5) * 0.9 * k, ly + (r() - 0.5) * 0.9 * k); } }
     this._pen = c; this._penKey = key; return c;
   }
   // the vignette's shape: the whole plate less a margin that wanders a little (a seeded hand, the same every time),
