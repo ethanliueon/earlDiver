@@ -10,6 +10,7 @@
 // g.tunnel is set he is held inside it, and a step he cannot clear (the shaft's walls, a lintel) stops him as a wall.
 // Its fires burn in the roof's air pockets, on stands and in a niche of the shaft: a live flame, a warm pool of light
 // that fades to white, in cool stone. The ends are fades: east to the doorway, west to the hall.
+import { layerView } from './view.js';
 export const TUN = { LEN: 110 };
 let SHAPE = null, HALLPIC = null; if (typeof fetch !== 'undefined') { fetch('assets/temple/tunnel.json').then((r) => r.json()).then((j) => { SHAPE = j; }).catch(() => {}); fetch('assets/temple/hall.json').then((r) => r.json()).then((j) => { HALLPIC = j; }).catch(() => {}); }
 export function tunnelOf(PL) { const D = PL.door, xE = D.x - 2 - 14, yE = D.thr + 3; return { kind: 'tunnel', xE, yE, xW: xE - TUN.LEN }; }
@@ -73,15 +74,15 @@ function drawDrift(R, ctx, fyAt, x0, x1, S, Sy, ppm) { const im = DP('drift'); i
 // by the light map, and never over him
 export function drawTunnelNear(ctx, g, cam, ppm, Wpx, Hpx) {
   const T = g.tunnel; if (!T) return; const heap = DP('near_heap'); if (!heap.complete || !heap.naturalWidth) return;
-  const e = g.earl, par = 1.35, step = T.kind === 'hall' ? 9 : 11, ex = (e.x - cam.x) * ppm + Wpx / 2, ey = (e.y - cam.y) * ppm + Hpx / 2;
+  const e = g.earl, par = 1.35, step = T.kind === 'hall' ? 9 : 11, LV = layerView(cam, ppm, Wpx, Hpx, par), WV = layerView(cam, ppm, Wpx, Hpx, 1), ex = WV.X(e.x), ey = WV.Y(e.y); /* (10.8.0) placed through js/view.js: the heaps' own layer, and the world's for where he is */
   for (let i = 0, x = T.xW + 5; x < T.xE - 2; x += step, i++) {
     if (i % 2) continue;   // (9.17.1) only heaps from below: a lip hanging from above read as black smoke
-    const im = heap, k = ppm * par / DPPM.near_heap, w = im.width * k, h = im.height * k, X = x * ppm * par - Math.round(cam.x * ppm * par) + Wpx / 2 + (1 - par) * (cam.rx || 0);
+    const im = heap, k = ppm * par / DPPM.near_heap, w = im.width * k, h = im.height * k, X = LV.X(x) + LV.share;
     if (X + w / 2 < 0 || X - w / 2 > Wpx) continue;
     // (10.0.0, owner: stone is "never soft, never see-through") a heap is solid always. Where it would stand over him it
     // sinks instead, as far as keeps his fins clear, eased by how nearly he is behind it, so it never jumps (it went to 30 % see-through before)
     /* (10.6.1, the audit: the fault the owner found in the reef's foreground) a heap is a place: it stands a little in front of the passage's own floor at its spot and passes up and down as it passes sideways. It was fixed to the foot of the screen wherever the view went. */
-    const Y0 = Hpx / 2 + (floorY(T, x) + (T.kind === 'hall' ? -2.4 : 0.6)) * ppm * par - Math.round(cam.y * ppm * par) - h * 0.62, near = Math.max(0, 1 - Math.abs(X - ex) / (w * 0.6)), ease = near * near * (3 - 2 * near), Y = Y0 + ease * Math.max(0, ey + ppm * 0.7 - Y0);
+    const Y0 = LV.Y(floorY(T, x) + (T.kind === 'hall' ? -2.4 : 0.6)) - h * 0.62, near = Math.max(0, 1 - Math.abs(X - ex) / (w * 0.6)), ease = near * near * (3 - 2 * near), Y = Y0 + ease * Math.max(0, ey + ppm * 0.7 - Y0);
     ctx.drawImage(im, X - w / 2, Y, w, h); }
 }
 const TMURALS = [['01_corridor_procession', 11.2, 7.5], ['02_corridor_sunboat', 18.7, 7.5], ['03_corridor_fields', 26.2, 7.5], ['04_chamber_gods', 36.6, 11.25],

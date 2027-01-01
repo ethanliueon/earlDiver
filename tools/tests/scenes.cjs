@@ -22,7 +22,7 @@ module.exports = [
   S('slope_250', `at(4640, 2);`),
   S('academy', `place('academy', 0, -3);`),
   S('station', `place('station', 6, -2);`),
-  S('landing', `place('finn', 4, -1);`),
+  S('landing', `place('landing', 4, -1);`),
   S('wall_400', `X.stage(400, { lamp: true });`),
   S('wall_700', `X.stage(700, { lamp: true });`),
   S('canyon_1200', `at(4352, 2.5);`),
@@ -40,4 +40,9 @@ module.exports = [
   S('open_1500', `X.stage(1500, { lamp: true });`),
   S('cage', `place('cage', 7, 0);`),
   S('barge', `place('barge', 5, 4, { lamp: false });`),
+  S('tunnel_a', `{ const T = window.__tun; const PL = T.O.placesOf(g.world), Tn = T.T.tunnelOf(PL); X.stage(1250, { lamp: true, stay: true }); g.tunnel = Tn; e.x = Tn.xE - 18; e.y = T.T.floorY(Tn, e.x) - 1.2; }`),
+  S('tunnel_b', `{ const T = window.__tun; const PL = T.O.placesOf(g.world), Tn = T.T.tunnelOf(PL); X.stage(1250, { lamp: true, stay: true }); g.tunnel = Tn; e.x = Tn.xE - 40; e.y = T.T.floorY(Tn, e.x) - 1.6; }`),
+  S('hall', `{ const T = window.__tun; const PL = T.O.placesOf(g.world), Hh = T.T.hallOf(PL); X.stage(1560, { lamp: true, stay: true }); g.tunnel = Hh; e.x = Hh.xW + 14; e.y = Hh.yF - 2; g.camPan = { x: Hh.xW + 17, y: Hh.yF - 6, wide: 1.33, hall: true }; }`),
+  S('title_like', `X.stage(30, { lamp: false, stay: true }); e.x = 4905; e.y = 30;`),
+  S('beach_lie', `X.stage(1, { lamp: false, stay: true }); e.x = 4977; g.ashore = { walk: 0, step: 0, hop: 0, wade: 0, saidT: 0, lie: 0.55 };`),
 ];

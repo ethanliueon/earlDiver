@@ -2700,9 +2700,7 @@ function useAbility() {
 const PORTRAIT = { sid: 'hunter', ansel: 'student', margaret: 'margaret', kade: 'kade', ellis: 'ellis', june: 'june', finn: 'tomas', pryce: 'pryce', listener: 'keeper', ossie: 'ossie', crab: 'crab', parker: 'parker' /* (8.9.0) */ } /* (8.9.2) ellis_b, june_b and pryce_b are copies of the first face until the owner's pictures come (docs/CAST_PROMPTS.md) */; /* (8.3.1) the rougher cast (tools/finish_people.py); Ossie and the crab have theirs now */
 // (10.2.2) the cast's faces are fetched ahead, a few seconds into the game, so a speaker's plate never waits on a picture
 if (typeof Image !== 'undefined') setTimeout(() => { for (const n of new Set(Object.values(PORTRAIT))) for (const sfx of ['', '_b']) { if (sfx && !['margaret', 'kade', 'ellis', 'june', 'tomas', 'pryce', 'parker'].includes(n)) continue; const im = new Image(); im.src = `assets/people/${n}${sfx}.png`; (window.__faces || (window.__faces = [])).push(im); } }, 5000);
-// (10.4.1) how sharp the world is drawn on a phone: 0.85 of a point since 9.13.8. `?sharp=1.25` (a trial for the owner to
-// judge, 0.85 to 2) draws it finer, which is what most calms the shimmer of fine detail as the view drifts.
-const PHONE_Q = (() => { const v = typeof location !== 'undefined' ? +(new URLSearchParams(location.search).get('sharp')) : 0; return v >= 0.5 && v <= 2 ? v : 0.85; })();
+const PHONE_Q = 0.85; /* how finely the world is drawn on a phone, in the page's points (9.13.8). The `?sharp` trial of 10.4.1 is gone. */
 function storyNow() { const P = profile; if (!P || g.mode !== 'play') return null; const S = questsOf(P), m = QUEST_MAIN[S.main]; return m && STORY_IDS.has(m.id) ? { P, S, m, story: storyOf(P) } : null; }
 // (9.12.0, owner: a woman diver was called "he") {he} {him} {his} and their capitals take the creator's choice
 const PRON = { m: { he: 'he', him: 'him', his: 'his' }, f: { he: 'she', him: 'her', his: 'her' } };

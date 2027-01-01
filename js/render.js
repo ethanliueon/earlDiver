@@ -20,6 +20,7 @@ import { clamp, lerp, smoothstep, sampleTable, rgbStr, TAU, fbm1, hexToRgb, mixR
 import { drawSpecies, squidState } from './creatures_draw.js';
 import * as A3D from './a3d.js';
 import * as REEF from './reef.js';
+import { layerView } from './view.js'; // (10.8.0) where a layer at its own pace falls on the screen
 import { SPECIES } from './species.js';
 import { risePose, drawEarl, drawSub, drawBoat, drawBoatRadar, drawBoatLit, boatPicReady, BOAT_STACK, markOf, SUB_MARKS, boatRock, subEye, drawSubBow, subBelly } from './earl_draw.js';
 import { keeperPicture } from './keeper_art.js';
@@ -575,30 +576,43 @@ export class Renderer {
   }
 
   render(g) {
+    const F = this.F = {}; /* (10.8.0) what one stage of the frame hands to the next (tools/split_render.cjs) */
+    this.frameSetup(g, F); if (F.stop) return;
+    this.drawBackdrop(g, F); if (F.stop) return;
+    this.drawSeaLife(g, F); if (F.stop) return;
+    this.drawMarks(g, F); if (F.stop) return;
+    this.drawVessels(g, F); if (F.stop) return;
+    this.drawDiver(g, F); if (F.stop) return;
+    this.drawWater(g, F); if (F.stop) return;
+    this.drawLight(g, F); if (F.stop) return;
+    this.drawAfterDark(g, F); if (F.stop) return;
+    this.drawSkills(g, F); if (F.stop) return;
+    this.drawScreen(g, F); if (F.stop) return;
+  }
+
+  frameSetup(g, F) {
     this.frameNo = (this.frameNo || 0) + 1;
     HUSH = (g.fx && g.fx.hush) || 0;
-    const ctx = this.ctx, W = this.W, H = this.H, cam = this.cam, ppm = cam.ppm;
-    const t = g.time;
-    const fx = g.fx; // dread/disorientation state
-    const day = g.day;
-    const dayEff = g.dayEff;
+    const ctx = this.ctx, W = this.W, H = this.H, cam = this.cam, ppm = cam.ppm; F.ctx = ctx; F.W = W; F.H = H; F.cam = cam; F.ppm = ppm;
+    const t = g.time; F.t = t;
+    const fx = g.fx; F.fx = fx; // dread/disorientation state
+    const day = g.day; F.day = day;
+    const dayEff = g.dayEff; F.dayEff = dayEff;
     // (10.4.1, owner: "a specific issue... related to camera positions and calculations and rounding which pixel glitches
     // things") the world is drawn at well under the phone's own pixels (about 0.85 of a point: three or more of the
     // phone's pixels to one of the picture's), so anything set down at a fraction of a pixel is redrawn a little
     // differently every frame as the view drifts: words shimmer, thin lines crawl. Words in the world are therefore
-    // always set on whole pixels (worldText below). `?camsnap` (a trial for the owner to judge) also moves the whole view
-    // in whole pixels, so every baked picture keeps one place on the grid and nothing still ever shimmers.
-    const snapCam = false; /* (10.5.0) the view itself is on whole pixels now (updateCamera) */
-    const camX = snapCam ? Math.round(cam.x * ppm) / ppm : cam.x, camY = snapCam ? Math.round(cam.y * ppm) / ppm : cam.y, W2 = snapCam ? Math.round(W / 2) : W / 2, H2 = snapCam ? Math.round(H / 2) : H / 2;
-    const S = (x) => (x - camX) * ppm + W2;
-    const Sy = (y) => (y - camY) * ppm + H2;
+    // always set on whole pixels (worldText below).
+    const camX = cam.x, camY = cam.y; /* the view's place as the frame begins: S and Sy keep it even where a stage moves `cam` for a while */
+    const S = (x) => (x - camX) * ppm + W / 2; F.S = S; /* where a place in the world falls on the scene (the view is on whole pixels: updateCamera) */
+    const Sy = (y) => (y - camY) * ppm + H / 2; F.Sy = Sy;
     this.S = S; this.Sy = Sy;
     if (!ctx._wt) { ctx._wt = true; for (const fn of ['fillText', 'strokeText']) { const raw = ctx[fn].bind(ctx); ctx[fn] = (txt, x, y, mw) => { const T = ctx.getTransform();
       if (T.b === 0 && T.c === 0 && T.a > 0 && T.d > 0) { x = (Math.round(T.a * x + T.e) - T.e) / T.a; y = (Math.round(T.d * y + T.f) - T.f) / T.d; } /* upright words only: a painted sign turned with its hull keeps its place on it */
       return mw === undefined ? raw(txt, x, y) : raw(txt, x, y, mw); }; } }
-    const x0 = cam.x - cam.w / 2 - 2, x1 = cam.x + cam.w / 2 + 2;
-    const y0 = cam.y - cam.h / 2 - 2, y1 = cam.y + cam.h / 2 + 2;
-    const inView = (x, y, r = 3) => x > x0 - r && x < x1 + r && y > y0 - r && y < y1 + r;
+    const x0 = cam.x - cam.w / 2 - 2, x1 = cam.x + cam.w / 2 + 2; F.x0 = x0; F.x1 = x1;
+    const y0 = cam.y - cam.h / 2 - 2, y1 = cam.y + cam.h / 2 + 2; F.y0 = y0; F.y1 = y1;
+    const inView = (x, y, r = 3) => x > x0 - r && x < x1 + r && y > y0 - r && y < y1 + r; F.inView = inView;
     // In the deep, what no light reaches is black: it is not drawn at all. The lights are last
     // frame's (lamps, glows, lanterns...), with a margin for anything that moved since.
     const darkAmb = 0.015 / Math.max(0.05, 1 - (fx.darken || 0));
@@ -616,14 +630,18 @@ export class Renderer {
         if (da < L.spread * 2 + Math.asin(Math.min(1, Rp / d))) return true;
       }
       return false;
-    };
-    const waveAmp = 0.12 + g.waveBoost * 1.6;
+    }; F.visible = visible;
+    const waveAmp = 0.12 + g.waveBoost * 1.6; F.waveAmp = waveAmp;
     // (9.24.0, the pass's step 6) in the story's storms the sea chops up: short steep waves ride on the swell
     const chop = Math.max(0, (g.storm || 0) - 0.15) / 0.85;
-    const surfY = (x) => Math.sin(x * 0.21 + t * 1.25) * waveAmp * 0.6 + Math.sin(x * 0.53 - t * 1.9) * waveAmp * 0.3 + Math.sin(x * 0.07 + t * 0.6) * waveAmp * 0.5 + (chop > 0 ? chop * (-Math.abs(Math.sin(x * 0.95 - t * 2.6)) * 0.22 + Math.sin(x * 2.3 + t * 3.9) * 0.05) : 0);
+    const surfY = (x) => Math.sin(x * 0.21 + t * 1.25) * waveAmp * 0.6 + Math.sin(x * 0.53 - t * 1.9) * waveAmp * 0.3 + Math.sin(x * 0.07 + t * 0.6) * waveAmp * 0.5 + (chop > 0 ? chop * (-Math.abs(Math.sin(x * 0.95 - t * 2.6)) * 0.22 + Math.sin(x * 2.3 + t * 3.9) * 0.05) : 0); F.surfY = surfY;
     g.surfY = surfY;
 
     ctx.save();
+  }
+
+  drawBackdrop(g, F) {
+    const { ctx, W, H, cam, ppm, t, fx, day, dayEff, S, Sy, x0, x1, y0, y1, inView, visible, waveAmp, surfY } = F;
     // ---- disorientation transform ----
     // (7.1.0) Composure: the shaking and the disorientation softened, on a log curve (I 15 % .. IV 80 % less)
     const cLv = Math.min(4, (g.earl && g.earl.composure) || 0), calm = cLv ? 1 - (0.15 + 0.65 * Math.log(cLv) / Math.log(4)) : 1;
@@ -639,7 +657,7 @@ export class Renderer {
     }
 
     // ================= SKY =================
-    const horizon = Sy(0);
+    const horizon = Sy(0); F.horizon = horizon;
     if (horizon > -50) this.drawSkyCached(g, horizon, dayEff, day);
     // (the aquarium is aboard the Margaret now: nothing on the shore)
 
@@ -687,9 +705,7 @@ export class Renderer {
     // the foreground (they are farther off), so the water is never one flat colour
     if (topY < H) {
       this.drawMurk(ctx, g, ppm, t, topY); /* (10.0.0, owner) murk in places, and the dark below */
-      ctx.save(); ctx.beginPath(); ctx.rect(0, Math.max(0, topY + ppm), W, H); ctx.clip();
-      { const o = this.drift('murk', cam, ppm, 0.55); this.texture(ctx, 'murk', 70, 0.28 + 0.12 * smoothstep(20, 400, cam.y), 'soft-light', W / 2 - o.x + this.flow('murk', t, ppm) * 0.25, H / 2 - o.y); } // (6.5.1) moved by how far the camera moved, not its place times the zoom
-      ctx.restore();
+      /* (10.8.0) the soft-light murk texture that followed was set up every frame and never drawn on a phone (texture() leaves at once there): gone */
     }
     // distant parallax silhouettes (slope / cliffs far behind)
     this.drawFar(g, S, Sy, dayEff);
@@ -743,7 +759,7 @@ export class Renderer {
     if (g.sunken && !g.tunnel) drawFacade(this, ctx, g, S, Sy, ppm, veiled, g.sunken); // (9.15.4) Sunken Sand's front at the trench's mouth
     if (g.tunnel) drawTunnel(this, ctx, g, S, Sy, ppm, t, veiled); // (9.15.3) the corridor through the seamount, over its rock
     // statics on the floor
-    const glowPts = [], orgPts = this.orgPts = []; this.extraLights = this.origLights || []; this.origLights = null; /* (10.2.1, owner: a cutscene "immediately jumps to brightness... make it gradual") the story's lamps never arrive all at once: when their sum rises (a fleet set down beside him, a place coming into view) it is let up over about two seconds */ { let S0 = 0; for (const L of this.extraLights) S0 += L.a || 0; const tN = g.time, dE = Math.min(0.1, Math.max(0, tN - (this.elT ?? tN))); this.elT = tN; this.elSeen = this.elSeen == null || S0 <= this.elSeen ? S0 : Math.min(S0, this.elSeen + Math.max(0.35, S0 * 0.55) * dE); if (S0 > this.elSeen + 1e-3) { const k = this.elSeen / S0; this.extraLights = this.extraLights.map((L) => ({ ...L, a: (L.a || 0) * k })); } } // (8.2.0) the story's own lamps (a hut's window, a diver's lamp), set as its places were drawn
+    const glowPts = [], orgPts = this.orgPts = []; F.glowPts = glowPts; F.orgPts = orgPts; this.extraLights = this.origLights || []; this.origLights = null; /* (10.2.1, owner: a cutscene "immediately jumps to brightness... make it gradual") the story's lamps never arrive all at once: when their sum rises (a fleet set down beside him, a place coming into view) it is let up over about two seconds */ { let S0 = 0; for (const L of this.extraLights) S0 += L.a || 0; const tN = g.time, dE = Math.min(0.1, Math.max(0, tN - (this.elT ?? tN))); this.elT = tN; this.elSeen = this.elSeen == null || S0 <= this.elSeen ? S0 : Math.min(S0, this.elSeen + Math.max(0.35, S0 * 0.55) * dE); if (S0 > this.elSeen + 1e-3) { const k = this.elSeen / S0; this.extraLights = this.extraLights.map((L) => ({ ...L, a: (L.a || 0) * k })); } } // (8.2.0) the story's own lamps (a hut's window, a diver's lamp), set as its places were drawn
     this.farLights(g, ppm, t, orgPts); // (8.0.0) living light far off in the dark
     if (AREA2_OPEN && x1 > SIGN.x - 6 && x0 < KEEPER.x + 6) this.drawEdgeKeeper(g, ctx, S, Sy, ppm, t); // (7.8.0)
     if (!AREA2_OPEN && x1 > RADIO_X - 3 && x0 < RADIO_X + 3) { const R = radioPicture(), u = ppm / 40; ctx.drawImage(R.c, S(RADIO_X) - R.ox * u, Sy(g.world.floorAt(RADIO_X) + 0.1) - R.oy * u, R.w * u, R.h * u); } // (7.9.9, owner) the radio box at the island's end
@@ -752,13 +768,17 @@ export class Renderer {
     // Seabed life and animals are drawn straight onto the scene with the water's tint built into
     // their stored pictures (one per depth band). Only what is still drawn live (jellies,
     // eels, the great whales...) goes through a layer, and only when one is on screen.
-    let fl = null;
-    const layer = () => fl || (fl = this.layerBegin(ctx));
+    let fl = null; F.fl = fl;
+    const layer = () => F.fl || (F.fl = this.layerBegin(ctx)); F.layer = layer;
     // the still seabed life of the lit shallows (corals, sponges, shells: nothing that sways or
     // glows) is baked into one picture per 16 m stretch and drawn as a handful of images
     REEF.drawPieces(ctx, g.world, S, Sy, ppm, x0, x1, (d) => this.veilFor(d)); /* (7.30.0) the reef's baked scenery */
     this._stB = 0; /* (7.28.1) at most one floor animal's picture made a frame */
-    const bakedS = this.drawStaticChunks(g, ctx, S, Sy, ppm, x0, x1, y0, y1);
+    const bakedS = this.drawStaticChunks(g, ctx, S, Sy, ppm, x0, x1, y0, y1); F.bakedS = bakedS;
+  }
+
+  drawSeaLife(g, F) {
+    const { ctx, cam, ppm, t, S, Sy, x0, x1, y0, y1, inView, visible, surfY, glowPts, orgPts, layer, bakedS } = F;
     for (const s of g.world.decor ? g.world.decor.concat(g.world.statics) : g.world.statics) { /* (7.30.0) decoration first, the animals on it after */
       if (s.x < x0 - 3 || s.x > x1 + 3 || s.y < y0 - 6 || s.y > y1 + 6) continue;
       if (bakedS.has(s)) continue;
@@ -968,7 +988,7 @@ export class Renderer {
       ctx.fillStyle = vmix('#0a0a0a'); ctx.fill(bt.eyes);
     }
     ctx.setTransform(baseM);
-    if (fl) { fl.setTransform(baseM); this.layerEnd(ctx, g, fl, null); } // (2.3.2: no rim-and-belly shading on the animals: it popped in and out around whatever was drawn live)
+    if (F.fl) { F.fl.setTransform(baseM); this.layerEnd(ctx, g, F.fl, null); } // (2.3.2: no rim-and-belly shading on the animals: it popped in and out around whatever was drawn live)
     // (7.6.88, owner) the tutorial's tap cue lives in the sea: the diver's own glove (assets/ui/tap_glove.png, baked by
     // tools/tap_glove.py) comes up out of the dark below the fish on the side away from the diver, its fingertip stopping at
     // the fish's edge (never over it), and taps twice, then rests; each touch sends a soft ring out through the water. Drawn
@@ -1047,6 +1067,10 @@ export class Renderer {
           : `${n} inside, ${left > 0 ? (left >= 3600 ? `${Math.floor(left / 3600)} h ${String(Math.floor((left % 3600) / 60)).padStart(2, '0')} min` : `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`) : 'done'}`]);
       }
     }
+  }
+
+  drawMarks(g, F) {
+    const { ctx, W, H, ppm, t, S, Sy, inView, glowPts } = F;
 
     // brackets around what the net, slurp gun or claw will go for (a setting: pause menu)
     // (4.2.0, 4.3.1) the tutorial: a stream of brass chevrons flowing from Earl to where to go, a ring pulsing round
@@ -1212,6 +1236,10 @@ export class Renderer {
         ctx.beginPath(); ctx.ellipse(S(pf.x + Math.cos(a) * r), Sy(pf.y + Math.sin(a) * r * 0.7 + k * 0.6), Math.max(1, ppm * 0.04), Math.max(0.6, ppm * 0.025), a, 0, TAU); ctx.fill();
       }
     }
+  }
+
+  drawVessels(g, F) {
+    const { ctx, cam, ppm, t, dayEff, S, Sy, y0, y1, inView, surfY } = F;
 
     // (4.0.0) the anchor chain: steel links from the hawse on her bow down to the anchor, as much of it
     // as is out (g.anchorLen metres of depth), hanging in a long curve toward the bow
@@ -1307,7 +1335,7 @@ export class Renderer {
       if (this.boatM) { const bm = this.boatM; this.hullVeil(ctx, S, Sy, surfY, BOAT.x - 9, BOAT.x + 9, 4.5, bm.M, (x) => x.drawImage(bc, bm.a[0], bm.a[1], bm.a[2], bm.a[3])); }
     } else { this.boatLight = null; this.boatFrame = null; }
     const sub = g.sub;
-    let subLamps = null;
+    let subLamps = null; F.subLamps = subLamps;
     // imploding: for a fraction of a second the hull folds in on itself, then it is gone
     const crumple = sub.imploded && g.implodeT != null && g.implodeT < 0.22 ? g.implodeT / 0.22 : -1;
     if ((!sub.imploded || crumple >= 0) && !(g.kill && g.kill.swallowed && g.kill.inSub) && inView(sub.x, sub.y, 10)) {
@@ -1397,7 +1425,7 @@ export class Renderer {
         dctx.globalCompositeOperation = 'source-over';
         ctx.drawImage(oc, ox, oy);
       }
-      if (lights) subLamps = r;
+      if (lights) F.subLamps = r;
     }
 
     // ---- blood (lit by the same light model, so it reads dark green-black at depth) ----
@@ -1437,9 +1465,13 @@ export class Renderer {
       ctx.fillStyle = 'rgba(140,72,34,0.45)'; ctx.beginPath(); ctx.arc(pts[2][0] * r * 0.5, pts[2][1] * r * 0.4, r * 0.18, 0, TAU); ctx.fill(); // rust
       ctx.restore();
     }
+  }
+
+  drawDiver(g, F) {
+    const { ctx, ppm, t, dayEff, S, Sy, x0, x1, glowPts } = F;
     // ---- Earl ----
     const e = g.earl;
-    let head = null;
+    let head = null; F.head = head;
     // released gallery fish: their names, softly, when Earl is close
     for (const c of g.fauna.list) {
       if (!c.pet || Math.hypot(c.x - g.earl.x, c.y - g.earl.y) > 14) continue;
@@ -1643,11 +1675,15 @@ export class Renderer {
       }
       // head position in screen space (for the beam)
       const ca = Math.cos(e.angle), sa = Math.sin(e.angle);
-      head = { x: S(e.x) + (h.headX * ca - h.headY * sa) * e.facing, y: Sy(e.y) + (h.headX * sa + h.headY * ca), beamA: h.beamA };
+      F.head = { x: S(e.x) + (h.headX * ca - h.headY * sa) * e.facing, y: Sy(e.y) + (h.headX * sa + h.headY * ca), beamA: h.beamA };
     }
     // ---- front kelp ----
     if (!(this.skip && this.skip.kelp)) this.drawKelp(g, S, Sy, ppm, 1, x0, x1);
-    drawSilt(ctx, g, S, Sy, ppm, [150, 158, 160], this.W, this.H); /* (10.3.0, owner) silt raised off the deep floor by a sub's wash or a diver's fins (silt.js): before the dark is laid, so it shows only in light */
+    drawSilt(ctx, g, S, Sy, ppm, [150, 158, 160], this.W, this.H);
+  }
+
+  drawWater(g, F) {
+    const { ctx, W, H, cam, ppm, t, dayEff, S, Sy, x0, x1, y0, y1, inView, waveAmp, surfY, horizon, glowPts } = F; /* (10.3.0, owner) silt raised off the deep floor by a sub's wash or a diver's fins (silt.js): before the dark is laid, so it shows only in light */
     // ---- bubbles ----
     ctx.strokeStyle = 'rgba(220,240,255,0.55)'; ctx.lineWidth = Math.max(0.8, ppm * 0.02);
     // (4.5.0) every bubble in one path and one stroke (a stroke each was what made a burst of them slow)
@@ -1793,6 +1829,10 @@ export class Renderer {
             for (const [lx0, ly, sz = 1] of org) { const lx = right ? -lx0 : lx0, rx = lx * cr - ly * sr, ry = lx * sr + ly * cr; glowPts.push([x + rx, y + ry, '#cfe6dc', Math.max(2, (Ld2 * 0.08 + ppm * 0.25) * sz), 0.55 * fade * (1 - outK) * lb, Math.max(0.7, (Ld2 * 0.012 + 0.4) * sz)]); } }
           const fl = big ? 0 : turn * (0.5 + 0.5 * Math.sin(f.ph * 3 + F.t * 5)); if (fl > 0.35) { /* (7.7.2, owner) the flash of scales as a school turns is for silver fish; anglers have none */ ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fade * Math.min(1, (fl - 0.35) * 2.5); const fg = ctx.createRadialGradient(x, y, 0, x, y, Lp * 0.45); fg.addColorStop(0, 'rgba(236,244,244,0.85)'); fg.addColorStop(1, 'rgba(236,244,244,0)'); ctx.fillStyle = fg; ctx.beginPath(); ctx.ellipse(x, y, Lp * 0.45, Lp * 0.16, -fh, 0, TAU); ctx.fill(); ctx.restore(); } }
       ctx.restore(); }
+  }
+
+  drawLight(g, F) {
+    const { ctx, W, H, ppm, t, dayEff, S, Sy, surfY, horizon, glowPts } = F;
     // ================= LIGHTING =================
     // (3.0.26) a cap on the living lights a frame: those off screen dropped, and past 90 the small ones thinned
     // evenly (a swarm of firefly squid could put hundreds here, each drawn twice)
@@ -1800,7 +1840,7 @@ export class Renderer {
       for (const p of glowPts) if (p[0] > -80 && p[0] < W0 + 80 && p[1] > -80 && p[1] < H0 + 80) glowPts[n++] = p;
       glowPts.length = n;
       if (n > 90) { const keep = [], small = []; for (const p of glowPts) (p[3] > ppm * 0.9 ? keep : small).push(p); const step = small.length / Math.max(1, 90 - keep.length); glowPts.length = 0; glowPts.push(...keep); for (let i = 0; i < small.length && glowPts.length < 90; i += Math.max(1, step)) glowPts.push(small[Math.floor(i)]); } }
-    if (!(this.skip && this.skip.light)) { this.buildLightmap(g, S, Sy, ppm, head, subLamps, glowPts, horizon, surfY);
+    if (!(this.skip && this.skip.light)) { this.buildLightmap(g, S, Sy, ppm, F.head, F.subLamps, glowPts, horizon, surfY);
     ctx.globalCompositeOperation = 'multiply';
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; // (9.13.8) careful scaling on phones too: it is one picture stretched twice (5.3.2 found 'high' slow in Safari for big pictures)
     ctx.drawImage(this.lightPic || this.lc, 0, 0, W, H);
@@ -1808,7 +1848,7 @@ export class Renderer {
     ctx.imageSmoothingQuality = 'low'; // (only the light needs the careful scaling; everything else uses the fast kind)
     if (this.selfDraw && this.selfC) { const D = this.selfDraw; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = D.a; ctx.drawImage(this.selfC, D.x, D.y); ctx.restore(); } /* (7.24.0) the diver's own figure, faintly, over the dark */
     ctx.globalCompositeOperation = 'lighter';
-    this.drawGlows(g, S, Sy, ppm, head, subLamps, glowPts, horizon, dayEff);
+    this.drawGlows(g, S, Sy, ppm, F.head, F.subLamps, glowPts, horizon, dayEff);
     // (8.11.0) the travel points found, as living light on the water; (8.11.1) laid on after the dark, as every living light
     // is: under the night's dark it had sunk to a few dull specks
     { const hw = this.W / 2 / ppm + 8, top = this.cam.y - this.H / 2 / ppm; if (top < 6 && g.mode === 'play') for (const tp of TRAVEL) if (g.profile && g.profile.travel && g.profile.travel[tp.id] && Math.abs(tp.x - this.cam.x) < hw) drawTravelGlow(ctx, S, Sy, ppm, g.time, tp.x, surfY, g.day ? g.day.light : 1); }
@@ -1816,8 +1856,8 @@ export class Renderer {
     if (g.tunnel) drawTunnelLiving(ctx, g, S, Sy, ppm, t); // (9.15.3) the tunnel's fires and their water lines
     if (g.sunken) drawFacadeLiving(ctx, g, S, Sy, ppm, t, g.sunken); // (9.15.4) the guardian's light in the temple's carving
     drawMysteryLiving(ctx, g, S, Sy, ppm, this); // (9.23.0) the burning lamp's lens; the trench's light, seen once
-    if (this.ice && g.mode === 'play' && head && !g.earl.inSub) { const e3 = g.earl, on = !!(e3.lampOn || g.abilLight > 0), la = e3.lampOn ? this.lampAngle(g, e3, head) : (e3.facing > 0 ? 0.3 : Math.PI - 0.3); // (7.9.8, owner) the ice beyond the beam and the floor's glints
-      this.ice.drawSheen(ctx, S, Sy, ppm, this.W, this.H, head.x, head.y, on); this.ice.drawIceLit(ctx, S, Sy, ppm, this.W, this.H, head.x, head.y, la, on, (x) => g.world.floorAt(x), this.slush && this.slush.iceIn); this.ice.drawFloorGlints(ctx, S, Sy, ppm, this.W, this.H, head.x, head.y, la, on, (x) => g.world.floorAt(x)); }
+    if (this.ice && g.mode === 'play' && F.head && !g.earl.inSub) { const e3 = g.earl, on = !!(e3.lampOn || g.abilLight > 0), la = e3.lampOn ? this.lampAngle(g, e3, F.head) : (e3.facing > 0 ? 0.3 : Math.PI - 0.3); // (7.9.8, owner) the ice beyond the beam and the floor's glints
+      this.ice.drawSheen(ctx, S, Sy, ppm, this.W, this.H, F.head.x, F.head.y, on); this.ice.drawIceLit(ctx, S, Sy, ppm, this.W, this.H, F.head.x, F.head.y, la, on, (x) => g.world.floorAt(x), this.slush && this.slush.iceIn); this.ice.drawFloorGlints(ctx, S, Sy, ppm, this.W, this.H, F.head.x, F.head.y, la, on, (x) => g.world.floorAt(x)); }
     if (g.abilLight >= 2 && ((g.lightFade ?? 1) * (g.abilOutK ?? 1)) > 0.01 && g.mode === 'play') { // (7.4.9, owner) the Lighthouse over the lit scene: up to half again as bright as it pulses, and its two beams turning, brighter still where they cross the screen
       const e2 = g.earl, bx = e2.inSub ? S(g.sub.x) : S(e2.x), by = e2.inSub ? Sy(g.sub.y) : Sy(e2.y), fl = (g.lightFade ?? 1) * (g.abilOutK ?? 1) * (1 - 0.55 * (this.slushHalo ? this.slushHalo.v : 0)) /* (7.9.1) in the slush its glare is the ice's: no added wash to white it out */, pul = lerp(0.35, Math.pow(0.5 + 0.5 * Math.sin(g.time * 1.6), 2), g.pulseK ?? 1), rot = g.time * 0.45, Rb = Math.hypot(W, H), bK = g.beamK ?? 1;
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen';
@@ -1834,7 +1874,11 @@ export class Renderer {
       ctx.restore(); ctx.globalCompositeOperation = 'lighter'; }
     if (!(this.skip && this.skip.light)) this.drawDeepRim(g, S, Sy, ppm); // (7.0.2) the deep's shapes, after the dark
     ctx.globalCompositeOperation = 'source-over';
-    this.drawSay(g, S, Sy, ppm); // (6.0.0) over everything in the scene, lit or not
+    this.drawSay(g, S, Sy, ppm);
+  }
+
+  drawAfterDark(g, F) {
+    const { ctx, ppm, t, S, Sy } = F; // (6.0.0) over everything in the scene, lit or not
 
     // ---- the entity's own light: red along its length, its eyes, the blue flash (see entity.lights) ----
     const ent = g.entity;
@@ -1987,7 +2031,11 @@ export class Renderer {
       ctx.restore();
     }
     // ================= POST =================
-    ctx.save(); this.waterClip(ctx, S, Sy, g); /* (10.0.0, owner: "skill effects do not pass through walls") every skill's effect is drawn in the water only: cut along the real ground */
+    ctx.save(); this.waterClip(ctx, S, Sy, g);
+  }
+
+  drawSkills(g, F) {
+    const { ctx, ppm, t, fx, S, Sy } = F; /* (10.0.0, owner: "skill effects do not pass through walls") every skill's effect is drawn in the water only: cut along the real ground */
     // (5.9.0) abilities, seen. Sprint: streaks of water rushing past him while he moves (more of them, and brighter, at
     // each tier; Riptide's gold, with a warm aura and the edges of sight pulsing) and the faintest judder. Vigor: a pale
     // arc in the water where the net now reaches. Flare: light round him. Echo: a ring going out. Bulwark: a shimmer
@@ -2331,7 +2379,11 @@ export class Renderer {
     if (g.mode === 'play' && g.echoAt != null && g.time - g.echoAt < 1.6) { const k = (g.time - g.echoAt) / 1.6, e = g.earl, m = e.inSub ? g.sub : e; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = `rgba(150,230,214,${(0.6 * (1 - k)).toFixed(3)})`; ctx.lineWidth = 3 * (1 - k) + 1; ctx.beginPath(); ctx.arc(S(m.x), Sy(m.y), k * Math.max(this.W, this.H) * 0.7, 0, TAU); ctx.stroke(); ctx.restore(); }
     if (g.mode === 'play' && g.subGuardT > 0) { const sx0 = S(g.sub.x), sy0 = Sy(g.sub.y), q = 0.5 + 0.5 * Math.sin(g.time * 6); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = `rgba(200,224,240,${(0.3 + 0.25 * q).toFixed(3)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(sx0, sy0 - ppm * 0.6, ppm * 5.2, ppm * 2.6, 0, 0, TAU); ctx.stroke(); ctx.restore(); }
     if (g.tideFx) { const k = Math.min(1, g.tideFx.t / 1.2) * Math.min(1, (4.2 - g.tideFx.t) / 1); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgba(40,110,200,${(0.55 * k).toFixed(3)})`; ctx.fillRect(0, 0, this.W, this.H); ctx.globalCompositeOperation = 'source-over'; ctx.restore(); /* (7.6.7) no drawn rings: the burst carries them */ if (fx) fx.redTint = (fx.redTint || 0) * (1 - k); }
-    ctx.restore(); /* the water clip of the skills' effects ends */
+    ctx.restore();
+  }
+
+  drawScreen(g, F) {
+    const { ctx, W, H, ppm, t, fx, S, Sy } = F; /* the water clip of the skills' effects ends */
     // (5.7.0) the title's dive: once it is deep, a long shape passes slowly under the view, and if nothing is touched
     // for a while, a red eye opens in the dark at the lower right and watches
     if (g.mode === 'menu') {
@@ -3085,8 +3137,9 @@ export class Renderer {
         const par = 0.47, k = ppm * par, mPerPx = 0.06, sc = k * mPerPx, sh = tc.c.height * sc, slice = 24;
         const FL = this.farLayer || (this.farLayer = document.createElement('canvas')), CW = ctx.canvas.width, CH = ctx.canvas.height; if (FL.width !== CW || FL.height !== CH) { FL.width = CW; FL.height = CH; }
         const fctx = FL.getContext('2d'), tr = ctx.getTransform(); fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, CW, CH); fctx.setTransform(tr); /* the same pixels and transform as the scene */
+        const LV = layerView(cam, ppm, W, H, par); /* (10.8.0) the layer's place, through js/view.js */
         { const ctx = fctx; /* the slices go down opaque on their own layer (overlapping, no seams), the layer once at the haze's strength */
-        /* (10.6.1, the audit) the slices are places in the layer, not columns of the screen: cut every 24 px of the screen, each slice's shear and its piece of the picture changed with every pixel the view moved, and the far shapes warped. The layer takes one whole-pixel offset each way. */ const offL = Math.round(cam.x * k), offV = Math.round(cam.y * k);
+        /* (10.6.1, the audit) the slices are places in the layer, not columns of the screen: cut every 24 px of the screen, each slice's shear and its piece of the picture changed with every pixel the view moved, and the far shapes warped. The layer takes one whole-pixel offset each way. */ const offL = LV.offX, offV = LV.offY;
         const fdAt = (lp) => { const fx = lp / k; return H / 2 + (g.world.floorAt(clamp(Math.min(fx, AREA2.edge), SEA_X0 + 60, WORLD_W)) - 45) * k - offV; }; /* (10.0.0, owner: a staircase in the water) each slice is sheared to the far floor's slope across it, its foot running on from its neighbour's: upright slices each stood at one height, so on a slope the pictures' solid feet made steps */
         for (let j = Math.floor((offL - W / 2 - slice) / slice); j * slice < offL + W / 2 + slice; j++) { const lp = j * slice, sx = W / 2 + lp - offL, sy0 = fdAt(lp), sy1 = fdAt(lp + slice), sy = Math.max(sy0, sy1);
           if (sy - sh > H || sy < Sy(0)) continue; const u = ((((lp / k) / mPerPx) % tc.c.width) + tc.c.width) % tc.c.width, uw = slice / sc;
@@ -3095,7 +3148,7 @@ export class Renderer {
         { const gr = fctx.createLinearGradient(-slice, 0, W + slice, 0), fl = (fx) => g.world.floorAt(clamp(Math.min(fx, AREA2.edge), SEA_X0 + 60, WORLD_W)), n = 28; let any = false;
           for (let i = 0; i <= n; i++) { const fx = cam.x + (-slice + (W + 2 * slice) * i / n - W / 2) / k, sl = Math.abs(fl(fx + 6) - fl(fx - 6)) / 12, cut = sm(0.16, 0.5, sl); if (cut > 0.01) any = true; gr.addColorStop(i / n, 'rgba(0,0,0,' + cut.toFixed(3) + ')'); }
           if (any) { fctx.save(); fctx.globalCompositeOperation = 'destination-out'; fctx.fillStyle = gr; fctx.fillRect(-slice, -10, W + 2 * slice, H + 20); fctx.restore(); } }
-        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = (typeof window !== 'undefined' && window.__farDbg ? 1 : 0.42) * wgt; ctx.drawImage(FL, (1 - par) * (cam.rx || 0), (1 - par) * (cam.ry || 0)); /* (10.7.0) the share of the picture's slide that this slower layer does not take */ ctx.restore(); } }
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = (typeof window !== 'undefined' && window.__farDbg ? 1 : 0.42) * wgt; ctx.drawImage(FL, LV.share, LV.shareY); /* (10.7.0) the share of the picture's slide that this slower layer does not take */ ctx.restore(); } }
   }
 
   // ---------- water between the eye and everything in it ----------
@@ -3768,7 +3821,7 @@ export class Renderer {
     const ctx = this.ctx, W = this.W, H = this.H, surfY = (H / 2) - cam.y * ppm;
     for (const L of this.kelpBack) { // (9.3.1) both layers on phones too
       const scale = ppm * L.f / L.PX;               // image pixels -> screen pixels
-      const x0 = W / 2 + (L.X0 - cam.x) * ppm * L.f + (1 - L.f) * (cam.rx || 0); // further layers slide slower and look smaller; (10.7.1, the sweep) and take only their own share of the picture's slide
+      const x0 = W / 2 + (L.X0 - cam.x) * ppm * L.f + layerView(cam, ppm, W, H, L.f).share; // further layers slide slower and look smaller; (10.7.1, the sweep) and take only their own share of the picture's slide
       // (9.6.2, owner: "I see some parts of disconnection") the sway is drawn in horizontal strips, each slid sideways by
       // its own amount. There were 48 strips with a phase step of 0.6 between neighbours, so on a phone one strip was
       // about 25 px tall and slid up to 5 px from the next: every stalk broke into steps. Now a strip is 2 screen px and
@@ -5152,7 +5205,7 @@ export class Renderer {
       const RC = this.rayC || (this.rayC = document.createElement('canvas'));
       const rw = Math.ceil(this.W / 2), rh = Math.ceil(this.H / 2); /* (10.0.2) half size and made every frame: at a quarter, remade every other frame and slid with the camera in between, a crisp streak was one pixel wide, stepped at 30 a second and left bare strips at the screen's edges while the view moved */
       this.rayN = (this.rayN || 0) + 1;
-      const remake = RC.width !== rw || RC.height !== rh || true || !this.rayCam || Math.abs(this.rayCam.ppm - ppm) > 0.01;
+      const remake = true; /* painted every frame (10.0.3); the test that stood here could never be false */
       if (remake) {
         if (RC.width !== rw || RC.height !== rh) { RC.width = rw; RC.height = rh; }
         const rctx = RC.getContext('2d');
@@ -5239,22 +5292,7 @@ export class Renderer {
     };
     const e = g.earl;
     const lp = fx.lightPulse * (1 - 0.45 * fx.torchShift); // (9.7.0) dread dims the haze as it dims the beam
-    // (4.28) the dark is not empty: now and then, far off, a living light: a blue-green flash, a slow pulse, or a pair
-    // of lights that turn and go. Nothing is explained. Only below the sunlit water, never close to him.
-    {
-      const deep = clamp((cam.y - 260) / 700, 0, 1), dt0 = Math.min(0.1, t - (this.bioT || t)); this.bioT = t;
-      const bl = this.bioLights || (this.bioLights = []);
-      if (deep > 0 && !this.lite && Math.random() < dt0 * 0.35 * deep && bl.length < 4) {
-        const side = Math.random() < 0.5 ? -1 : 1, kind = Math.random() < 0.22 ? 'pair' : Math.random() < 0.5 ? 'pulse' : 'flash';
-        bl.push({ x: this.W / 2 + side * this.W * (0.22 + Math.random() * 0.26), y: this.H * (0.15 + Math.random() * 0.7), t0: t, life: kind === 'pair' ? 4.5 : kind === 'pulse' ? 3.2 : 1.1, kind, col: Math.random() < 0.8 ? '#5fd6c8' : '#7aa8ff', vx: (Math.random() - 0.5) * 18, r: 0.7 + Math.random() * 0.8 });
-      }
-      for (let i = bl.length - 1; i >= 0; i--) {
-        const L = bl[i], k = (t - L.t0) / L.life; if (k >= 1 || deep <= 0) { bl.splice(i, 1); continue; }
-        const env = Math.sin(Math.PI * k), x = L.x + L.vx * (t - L.t0), y = L.y;
-        if (L.kind === 'pair') { const a = env * 0.55 * deep; halo(x, y, ppm * 0.5, '#e8f0d8', a); halo(x + ppm * 0.55, y, ppm * 0.5, '#e8f0d8', a); glare(x, y, '#ffffff', a * 0.6); glare(x + ppm * 0.55, y, '#ffffff', a * 0.6); }
-        else { const a = (L.kind === 'pulse' ? env * (0.6 + 0.4 * Math.sin((t - L.t0) * 7)) : env * env) * 0.7 * deep; halo(x, y, ppm * 1.6 * L.r, L.col, a * 0.6); glare(x, y, L.col, a); }
-      }
-    }
+    /* (10.8.0) the old "far living lights" of 4.28 are gone: they were kept in the screen's pixels (so they rode with the view), handed colours in the wrong form, and never drawn on a phone. render.js farLights is the one that does the job. */
     // (8.7.0, owner) the story's beams seen in the water as his own lamp's is: the same feathered haze and the specks it catches
     if (haze > 0) for (const L of this.storyBeams || []) { coneHaze(L.x, L.y, L.ang, L.r, L.spread || 0.3, L.col, 0.16 * L.a * haze, 0, 64); coneHaze(L.x, L.y, L.ang, L.r * 0.4, (L.spread || 0.3) * 0.5, mixRgb(L.col, [240, 242, 240], 0.4), 0.16 * L.a * haze, 0, 64); if (!this.lite || L.motes) motes(L.x, L.y, L.ang, L.r * 0.8, (L.spread || 0.3) * 1.1, L.col, 0.7 * L.a * haze); }
     if (head && e.lampOn && haze > 0) {

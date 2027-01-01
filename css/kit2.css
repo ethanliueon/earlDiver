@@ -511,6 +511,25 @@ html.touch body #msgs .msg .msg-t { text-wrap: balance; }
   html body #inventory .kc-card .ip-col > *:not(#_a):not(#_b):not(#_c) { flex-shrink: 0 !important; }
   html body #inventory .kc-card .ip-col > img:not(#_a):not(#_b):not(#_c) { padding: 2px 10px !important; }
   html body #inventory .kc-card .ip-col.more > img:not(#_a):not(#_b):not(#_c) { height: 136px !important; margin: 8px 0 4px !important; }
+  /* (10.8.0, the pass of 1 January: "the description is cut mid-sentence with nothing to say there is more") the card may
+     be nearly as tall as the screen's 700, its column 504, and the picture well a little lower (lower still for a
+     thing with skills), so a legendary's description and all its skills are in sight at once without scrolling. */
+  html body #inventory .item-pop .ip-box.kc-card:not(#_a):not(#_b):not(#_c) { max-height: 676px !important; }
+  html body #inventory .kc-card .ip-col:not(#_a):not(#_b):not(#_c) { max-height: 504px !important; }
+  html body #inventory .kc-card .ip-col > img:not(#_a):not(#_b):not(#_c) { height: 150px !important; }
+  html body #inventory .kc-card .ip-col:has(.ip-sks > *) > img:not(#_a):not(#_b):not(#_c) { height: 100px !important; margin: 8px 0 4px !important; }
+  /* (10.8.0, the pass of 1 January: on the Sell side "the last line is sliced by the Sell button") what a thing does (Quiet,
+     Warm, Gives off light) is one row of words side by side, not a row each; and where the column still runs on past
+     the button its last lines fade away, so it reads as more below (it scrolls) and never as a line cut through. */
+  #catalog.shopplace .sp-stats { display: flex !important; flex-wrap: wrap !important; column-gap: 22px !important; }
+  #catalog.shopplace .sp-stats .sp-st { flex: 1 1 100% !important; }
+  #catalog.shopplace .sp-stats .sp-st.tr { flex: 0 0 auto !important; background: none !important; }
+  #catalog.shopplace .sp-body { padding-bottom: 14px !important; -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), transparent) !important; mask-image: linear-gradient(#000 calc(100% - 30px), transparent) !important; }
+  /* (10.8.0, the pass of 1 January: the Scrolls page's fourth card "is narrower than its own price button and is cut by
+     the board's edge") Restock is a card as wide as it needs, and its button is the card's own width. */
+  #store .st-shelf .st-row:not(.st-slide) { grid-template-columns: 1fr 1fr 1fr 0.78fr !important; }
+  #store .st-shelf .sh-rest button.sh-restock { width: 100% !important; min-width: 0 !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; box-sizing: border-box !important; white-space: nowrap !important; padding-left: 0 !important; padding-right: 0 !important; }
+  #store .st-shelf .sh-rest button.sh-restock > * { display: inline-block !important; vertical-align: middle !important; }
   /* (10.2.3, owner) a camera's Space: the count, then a small roll of film */
   html body .st-film:not(#_a):not(#_b) { height: 0.82em !important; width: auto !important; vertical-align: -0.06em !important; margin: 0 0 0 6px !important; border: 0 !important; padding: 0 !important; background: none !important; display: inline-block !important; flex: none !important; }
 }

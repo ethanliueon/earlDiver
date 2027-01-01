@@ -1,0 +1,34 @@
+{
+ "cabin.js": {
+  "cam": 11,
+  "screen": 0
+ },
+ "chart.js": {
+  "cam": 0,
+  "screen": 2
+ },
+ "clouds.js": {
+  "cam": 6,
+  "screen": 0
+ },
+ "main.js": {
+  "cam": 9,
+  "screen": 0
+ },
+ "mysteries.js": {
+  "cam": 2,
+  "screen": 0
+ },
+ "render.js": {
+  "cam": 192,
+  "screen": 8
+ },
+ "slush.js": {
+  "cam": 10,
+  "screen": 2
+ },
+ "tankroom.js": {
+  "cam": 0,
+  "screen": 2
+ }
+}
