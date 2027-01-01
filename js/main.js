@@ -63,6 +63,14 @@ import { readSlot, setSlot, getSlot, lastSlot, flushSave, SLOTS, SUB_AIR } from 
 import { rollChestAll } from './chests.js';
 import { setDiverLook, risePose } from './earl_draw.js'; // (6.7.0)
 import { preload as reefPreload } from './reef.js'; // (10.5.3)
+import * as A3D from './a3d.js'; // (10.6.0)
+// (10.6.0, owner: "if something takes time to load and it's important... give it time") each kind of animal's picture is
+// painted the first time one is wanted (a tenth of a second and more of a phone's time: a stutter in the swim). The
+// kinds living nearest him are made ahead instead: the sixteen nearest in the first moments of play, while the
+// opening's black or the deck is still on the screen, and after that one every half second whenever he is aboard,
+// ashore or in a room. (Only 28 kinds are held at once and 364 live in the first 70 m, so it cannot all be done at
+// the loading screen: the real cure is the animals' pictures baked to files, which is on the list.)
+function nearKinds() { const e = g.earl, seen = new Set(), out = []; const L = (g.fauna && g.fauna.list ? g.fauna.list.slice() : []).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y)); for (const c of L) { if (!c.sp || seen.has(c.sp.id) || !A3D.canDraw(c.sp)) continue; seen.add(c.sp.id); out.push(c.sp); if (out.length >= 20) break; } return out; }
 import { isTestStore } from './purchases.js';
 import { CODES, normCode } from './codes.js';
 import { achClaim, achReadyCount, ACH } from './achievements.js'; // (6.5.9)
@@ -3992,15 +4000,16 @@ function bookTabs() {
 // (5.10.11) the boxed danger strip over panels is gone (it doubled the HUD's own air warning and looked like a web badge)
 function phoneCap(now) {
   
-  return (SETTINGS.fast || g.mode === 'menu' || slow30) ? 1000 / 30 : 1000 / 60;
+  return (SETTINGS.fast || slow30) ? 1000 / 30 : 1000 / 60; /* (10.6.0, owner: "things moving not in FPS 60") the title ran at 30 always: its slow sink past the keel went in steps */
 }
 let lastWork = 0;
 function noteWork(ms, dt) {
   lastWork = ms;
   if (g.warmUntil || g.mode !== 'play') return; // the loading card's heavy frames do not count
   workEma += (Math.min(ms, 50) - workEma) * 0.03;
-  if (!slow30) { overT = workEma > 14 ? overT + dt : 0; if (overT > 3) { slow30 = true; quickT = 0; } } // slow for 3 s on end
-  else { quickT = workEma < 9 ? quickT + dt : 0; if (quickT > 8) { slow30 = false; overT = 0; } }
+  if (!slow30) { overT = workEma > 15.5 ? overT + dt : 0; if (overT > 4) { slow30 = true; quickT = 0; } } // slow for 4 s on end
+  else { quickT = workEma < 12.5 ? quickT + dt : 0; if (quickT > 3) { slow30 = false; overT = 0; } } /* (10.6.0) it fell to 30 a second at 14 ms of work and came back only after 8 s under 9 ms: a phone doing 10-13 ms sat at 30 for good. It holds 60 until the work no longer fits a frame, and comes back as soon as it fits again */
+  hud.slow30 = slow30;
 }
 function frame(now) {
   { const cap = phoneCap(now); if (cap && now - last < cap - 2) { requestAnimationFrame(frame); return; } }
@@ -4121,6 +4130,7 @@ function frame(now) {
     if (hf !== hudFilterKey) { hudFilterKey = hf; hudCanvas.style.filter = hf; const jb = document.getElementById('journal-btn') || document.querySelector('.journal-coin'); if (jb) jb.style.filter = hf; } }
   { const f3 = [wakeBlur, f2 === 'none' ? '' : f2, renderer.filterExtra || ''].filter(Boolean).join(' ') || 'none'; if (f3 !== filterKey) { canvas.style.filter = f3; filterKey = f3; } }
   pressed.clear();
+  if (g && g.mode === 'play') { try { if ((g.warmBoot = g.warmBoot ?? 16) > 0) { const L = nearKinds(); let n = 0; for (const sp of L) { if (A3D.prewarm(sp)) { g.warmBoot--; if (++n >= 2) break; } } if (!n) g.warmBoot = 0; } else if ((g.aboard || g.cabin || g.ashore || ui.anyOpen()) && (g.warmT = (g.warmT || 0) + realDt) > 0.5) { g.warmT = 0; for (const sp of nearKinds()) if (A3D.prewarm(sp)) break; } } catch (e) { /* made when met */ } }
   noteWork(performance.now() - workFrom, Math.min(0.1, realDt));
   requestAnimationFrame(frame);
 }

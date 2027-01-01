@@ -27,10 +27,13 @@ require('fs').mkdirSync(OUT, { recursive: true });
   if (BATCH.boot) await shot('05-deck');
   if (!BATCH.keepTut) await p.evaluate(() => { window.X = window.__earl; X.stage(12, { lamp: true }); X.g.noDeath = true; setInterval(() => { const P = X.profile; if (P) delete P.lvlWait; }, 100); });
   await wait(1500);
+  /* (10.6.0) PROFILE=1: the batch is run under Chrome's profiler with the processor slowed four times (a phone's pace), and the functions that took most of the time are printed */
+  let cdp = null; if (process.env.PROFILE) { cdp = await p.context().newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await cdp.send('Profiler.start'); }
   for (const [name, code, ms, taps] of BATCH.steps || BATCH) {
     try { const r = await p.evaluate(`(async () => { const X = window.__earl, g = X.g, P = X.profile, ui = X.ui; ${code} })()`); if (r !== undefined && r !== null) console.log(name, '=>', typeof r === 'string' ? r : JSON.stringify(r)); } catch (e) { console.log(name, 'FAILED', String(e.message).slice(0, 300)); }
     await wait(ms || 1500); for (let i = 0; i < (taps || 0); i++) { await tap(W / 2, H / 2); await wait(900); }
     if (name[0] !== '_') await shot(name);
   }
+  if (cdp) { const { profile } = await cdp.send('Profiler.stop'); const self = new Map(), dt = profile.timeDeltas, byId = new Map(profile.nodes.map((n) => [n.id, n])); let tot = 0; profile.samples.forEach((id, i) => { const n = byId.get(id), f = n.callFrame, k = (f.functionName || '(anon)') + ' ' + (f.url || '').replace(/^.*\//, '').replace(/\?.*$/, '') + ':' + f.lineNumber; self.set(k, (self.get(k) || 0) + (dt[i] || 0)); tot += dt[i] || 0; }); const fr = await p.evaluate(() => { const h = window.__earl.hud; return h && h.perf ? { upd: +h.perf.upd.toFixed(2), draw: +h.perf.draw.toFixed(2) } : null; }); console.log('profile: total', (tot / 1000).toFixed(0), 'ms; frame', JSON.stringify(fr)); [...self.entries()].sort((a, b) => b[1] - a[1]).slice(0, 34).forEach(([k, v]) => console.log('  ' + (v / tot * 100).toFixed(1).padStart(5) + ' %  ' + k)); }
   console.log('errors:', JSON.stringify(errs.slice(0, 8))); await p.context().close(); await b.close();
 })();

@@ -505,7 +505,7 @@ export class Renderer {
     // (8.3.2, owner: "the camera could zoom into them talking") a talk draws the view in by an eighth and leans it toward whoever
     // speaks, with the pair lifted clear of the talk plate at the screen's foot; eased both ways like every other move here
     const tw = g.talkWho, tkAt = tw ? ((g.npcs && [...g.npcs.values()].find((q) => (q.id === tw.id || q.kind === tw.id) && !q.dry)) || tw.at) : null; this.talkK = lerp(this.talkK || 0, tkAt && g.mode === 'play' ? 1 : 0, 1 - Math.exp(-dt * 1.6)); if (tkAt) this.talkAt = { x: tkAt.x, y: tkAt.y };
-    const wantV = targetView * (1 - 0.1 * lk) * (1 - 0.3 * this.grabK) * (1 - (1 - 1 / obZ) * ob) * (1 - 0.125 * this.talkK) * (1 + ((g.camPan && g.camPan.wide || 1) - 1) * (g.camPan ? (this.panK || 0) : 0)) /* (8.9.2) a story view may draw back (camPan.wide), eased with the turn */; this.viewW = lerp(this.viewW, wantV, 1 - Math.exp(-dt * 1.2)); this.zoomTarget = this.W / wantV;
+    const wantV = targetView * (1 - 0.1 * lk) * (1 - 0.3 * this.grabK) * (1 - (1 - 1 / obZ) * ob) * (1 - 0.125 * this.talkK) * (1 + ((g.camPan && g.camPan.wide || 1) - 1) * (g.camPan ? (this.panK || 0) : 0)) /* (8.9.2) a story view may draw back (camPan.wide), eased with the turn */; this.viewW = lerp(this.viewW, wantV, 1 - Math.exp(-dt * 1.2));
     if (Math.abs(this.viewW - wantV) < 0.01) this.viewW = wantV;
     // (7.4.0, owner) home on the autopilot: the view eases in and back out once, over a second and a half
     const hf = g.homeFx, hk = hf && hf.t < 1.5 ? Math.sin(Math.PI * hf.t / 1.5) : 0;
@@ -517,6 +517,7 @@ export class Renderer {
     const effV = this.viewW * (1 - 0.08 * hk), baseV = targetView * (g.camPan ? Math.max(1, g.camPan.wide || 1) : 1), settled = this.viewW === wantV && hk === 0;
     this.drawV = settled ? wantV : Math.max(this.drawV || 0, baseV, effV); this.zoomCss = this.drawV / effV;
     const ppm = this.W / this.drawV;
+    this.zoomTarget = ppm; /* (10.6.0) what things are drawn at holds still through a zoom, so nothing painted at the view's scale (the boat, the barge) is made again on the way */
     const cam = this.cam;
     cam.w = effV; cam.h = effV * this.H / this.W; cam.ppm = ppm; /* (10.5.3) what is seen (the enlarged picture's middle), which is what the view's aim is worked out from; more than that is drawn only while a zoom is under way */
     g.viewBox = [cam.x - cam.w / 2, cam.x + cam.w / 2, cam.y - cam.h / 2, cam.y + cam.h / 2]; // what is on screen, in metres (the monster only reacts to a lamp it can be seen in)
@@ -570,7 +571,7 @@ export class Renderer {
       // picture itself that far (the canvas element, on the phone's compositor, in the phone's own pixels), and the
       // canvas is shown a hair larger so its edge never comes into view. Baked pictures keep their one place on the
       // grid and the view glides.
-      const cv = this.c, kx = cv.clientWidth / Math.max(1, cv.width), ky = cv.clientHeight / Math.max(1, cv.height), zc = this.zoomCss || 1, tf = this.camSnap ? `translate3d(${(-rx * kx * zc).toFixed(2)}px,${(-ry * ky * zc).toFixed(2)}px,0) scale(${(zc * (1 + 3 / cv.width)).toFixed(5)},${(zc * (1 + 3 / cv.height)).toFixed(5)})` : zc !== 1 ? `scale(${zc.toFixed(5)})` : ''; if (tf !== this.tfWas) { cv.style.transform = tf; this.tfWas = tf; } }
+      const cv = this.c; if (this.cssFor !== cv.width + 'x' + cv.height + 'x' + window.innerWidth) { this.cssFor = cv.width + 'x' + cv.height + 'x' + window.innerWidth; this.cssW = cv.clientWidth; this.cssH = cv.clientHeight; } /* (10.6.0) measured when the size changes, not every frame */ const kx = this.cssW / Math.max(1, cv.width), ky = this.cssH / Math.max(1, cv.height), zc = this.zoomCss || 1, tf = this.camSnap ? `translate3d(${(-rx * kx * zc).toFixed(2)}px,${(-ry * ky * zc).toFixed(2)}px,0) scale(${(zc * (1 + 3 / cv.width)).toFixed(5)},${(zc * (1 + 3 / cv.height)).toFixed(5)})` : zc !== 1 ? `scale(${zc.toFixed(5)})` : ''; if (tf !== this.tfWas) { cv.style.transform = tf; this.tfWas = tf; } }
   }
 
   render(g) {
@@ -727,6 +728,7 @@ export class Renderer {
         IF.draw(ctx, S, Sy, ppm, this.W, this.H, S(e.x) + (e.facing || 1) * 0.45 * ppm, Sy(e.y) - 0.15 * ppm, S2.atlas); }
       this.slushHalo = S2.v > 0.04 ? { v: S2.v } : null; // the lamp's light thrown back by the ice round him
     } else this.slushHalo = null;
+    if (!g.tunnel) REEF.drawBack(ctx, g, cam, ppm, this.W, this.H, (d) => this.veilFor(d)); /* (10.6.0) the reef a little behind the play, its feet behind the floor */
     this.drawFloorCached(g, S, Sy, ppm);
     this.drawFloorLife(g, ctx, S, Sy, ppm, x0, x1, t);
     if (x1 > ISLE.x0 - 10) this.drawIsland(g, ctx, S, Sy, ppm, t, dayEff); // (7.4.17)
@@ -1657,6 +1659,7 @@ export class Renderer {
     }
     ctx.stroke();
     // ---- marine snow ----
+    if (!g.tunnel) REEF.drawFront(ctx, g, cam, ppm, this.W, this.H, (d) => this.veilFor(d)); /* (10.6.0) tufts a little in front of the play: he swims behind them */
     if (!g.tunnel) REEF.drawNear(ctx, g, cam, S, Sy, ppm, this.W, this.H, (d) => this.veilFor(d)); /* (9.15.3) not inside the tunnel's rock */ else drawTunnelNear(ctx, g, cam, ppm, this.W, this.H); /* (9.17.1) its own dark foreground */ /* (7.30.0) tall dark shapes close to the screen */
     this.drawSnow(g, S, Sy, ppm, x0, x1, y0, y1);
     // ---- foam on the crests of storm waves ----
@@ -2791,7 +2794,7 @@ export class Renderer {
     this.skyN = (this.skyN || 0) + 1;
     // redrawn every other frame, or at once if the view has moved more than a couple of pixels
     const moved = !this.skyAt || Math.abs(this.skyAt.cx - this.cam.x) * this.cam.ppm > 2;
-    if (C.width !== cw || C.height !== ch || this.skyN % 2 === 0 || moved) {
+    if (C.width !== cw || C.height !== ch || true /* (10.6.0) every frame: painted every other one, the clouds' slow drift went at half the screen's pace */ || moved) {
       if (C.width !== cw || C.height !== ch) { C.width = cw; C.height = ch; }
       const x = C.getContext('2d');
       x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cw, ch); x.setTransform(0.5, 0, 0, 0.5, 0, 0);
@@ -3255,10 +3258,14 @@ export class Renderer {
     const zoomOff = Math.abs(ratio - 1) > 0.03;
     if (!inside || (zoomOff && g.time - (F.t || 0) > 0.25)) {
       // bake: the view and a quarter-screen margin all round
-      const mx = cam.w * 0.3, my = cam.h * 0.3;
-      F.x0 = cam.x - cam.w / 2 - mx; F.x1 = cam.x + cam.w / 2 + mx; F.y0 = cam.y - cam.h / 2 - my; F.y1 = cam.y + cam.h / 2 + my;
+      // (10.6.0) a wider margin (half a view each side, six tenths above and below; it was three tenths, so a swimmer had
+      // the whole seabed painted again every 3 m sideways and every metre and a half up or down, in one frame), and the
+      // picture's corner on a whole pixel of the world with its far corner exactly its own width away (its size was
+      // rounded up and it was then drawn into the unrounded size: squeezed by a fraction of a pixel, differently each time)
+      const mx = cam.w * 0.5, my = cam.h * 0.6;
+      F.x0 = Math.floor((cam.x - cam.w / 2 - mx) * ppm) / ppm; F.y0 = Math.floor((cam.y - cam.h / 2 - my) * ppm) / ppm;
       F.ppm = ppm; F.t = g.time;
-      const cw = Math.ceil((F.x1 - F.x0) * ppm), ch = Math.ceil((F.y1 - F.y0) * ppm);
+      const cw = Math.ceil((cam.w + 2 * mx) * ppm), ch = Math.ceil((cam.h + 2 * my) * ppm); F.x1 = F.x0 + cw / ppm; F.y1 = F.y0 + ch / ppm;
       if (F.c.width !== cw || F.c.height !== ch) { F.c.width = cw; F.c.height = ch; } else F.c.getContext('2d').clearRect(0, 0, cw, ch);
       const fctx = F.c.getContext('2d');
       const bS = (x) => (x - F.x0) * ppm, bSy = (y) => (y - F.y0) * ppm;
@@ -3267,7 +3274,7 @@ export class Renderer {
       this.drawFloor(g, bS, bSy, ppm, F.x0, F.x1, { ctx: fctx, W: cw, H: ch, midD: mid, camY: cam.y, y0: F.y0, y1: F.y1 });
     }
     const k = ppm / F.ppm;
-    this.ctx.drawImage(F.c, S(F.x0), Sy(F.y0), (F.x1 - F.x0) * F.ppm * k, (F.y1 - F.y0) * F.ppm * k);
+    this.ctx.drawImage(F.c, S(F.x0), Sy(F.y0), F.c.width * k, F.c.height * k);
   }
 
   drawFloor(g, S, Sy, ppm, x0, x1, V = null) {
@@ -3276,7 +3283,7 @@ export class Renderer {
     const step = Math.max(0.5, 6 / ppm);
     ctx.beginPath();
     ctx.moveTo(S(x0), H + 20);
-    for (let x = x0; x <= x1 + step; x += step) ctx.lineTo(S(x), Sy(g.world.floorAt(x)));
+    for (let x = Math.floor(x0 / step) * step; x <= x1 + step; x += step) ctx.lineTo(S(x), Sy(g.world.floorAt(x))); /* (10.6.0) its points are places in the world, not counted from the picture's edge: the line changed a little with every new picture */
     ctx.lineTo(S(x1 + step), H + 20); ctx.closePath();
     const midD = V ? V.midD : g.world.floorAt(this.cam.x);
     const fg = ctx.createLinearGradient(0, Sy(midD - 6), 0, Sy(midD + 30));
@@ -3297,9 +3304,9 @@ export class Renderer {
       const yT = (V ? V.y0 : camY - H / ppm / 2) - 2, yB = (V ? V.y1 : camY + H / ppm / 2) + 2, hsh = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
       beds = () => { const bedA = 0.2 + 0.1 * deepK; ctx.lineCap = 'round'; /* (8.8.1) drawn after the inside's wash, so nothing of the sand's tiles lies between the beds */
       for (let bi = Math.floor(yT / 1.5); bi * 1.5 < yB; bi++) { const wy = bi * 1.5 + (hsh(bi) - 0.5) * 0.9, dip = (hsh(bi + 0.5) - 0.5) * 0.02; if (wy < 0.5) continue;
-        let pen = false; ctx.beginPath(); for (let wx = Math.floor(x0 / 1.5) * 1.5; wx <= x1 + 1.5; wx += 1.5) { const on = hsh(bi * 7.3 + Math.floor(wx / 4.5) * 3.1) > 0.42, yy = wy + (wx - x0) * dip + Math.sin(wx * 0.07 + bi * 1.9) * 0.3 + Math.sin(wx * 0.017 + bi) * 0.8 + Math.sin(wx * 0.33 + bi * 2.7) * 0.11 + (hsh(bi * 1.7 + wx * 0.9) - 0.5) * 0.12; /* never ruled: a slow roll, a short one, and a tremor (ruled, with its joints, it was brickwork) */ if (on) { if (pen) ctx.lineTo(S(wx), Sy(yy)); else { ctx.moveTo(S(wx), Sy(yy)); pen = true; } } else pen = false; }
+        let pen = false; ctx.beginPath(); for (let wx = Math.floor(x0 / 1.5) * 1.5; wx <= x1 + 1.5; wx += 1.5) { const on = hsh(bi * 7.3 + Math.floor(wx / 4.5) * 3.1) > 0.42, yy = wy + ((wx % 240) - 120) * dip + Math.sin(wx * 0.07 + bi * 1.9) * 0.3 + Math.sin(wx * 0.017 + bi) * 0.8 + Math.sin(wx * 0.33 + bi * 2.7) * 0.11 + (hsh(bi * 1.7 + wx * 0.9) - 0.5) * 0.12; /* never ruled: a slow roll, a short one, and a tremor (ruled, with its joints, it was brickwork) */ if (on) { if (pen) ctx.lineTo(S(wx), Sy(yy)); else { ctx.moveTo(S(wx), Sy(yy)); pen = true; } } else pen = false; }
         ctx.strokeStyle = `rgba(6,7,7,${bedA.toFixed(3)})`; ctx.lineWidth = Math.max(1, ppm * (0.035 + 0.05 * hsh(bi + 9))); ctx.stroke(); ctx.save(); ctx.translate(0, Math.max(1, ppm * 0.05)); ctx.strokeStyle = `rgba(214,212,196,${(bedA * 0.3).toFixed(3)})`; ctx.lineWidth = Math.max(0.8, ppm * 0.02); ctx.stroke(); ctx.restore(); /* each bed's parting: a dark line, and the lit edge of the bed under it */
-        for (let wx = Math.floor(x0 / 3) * 3; wx <= x1; wx += 3) { const h1 = hsh(bi * 3.7 + wx * 0.61); if (h1 > 0.26) continue; const jx = wx + h1 * 8, jy = wy + (jx - x0) * dip + Math.sin(jx * 0.07 + bi * 1.9) * 0.3 + Math.sin(jx * 0.017 + bi) * 0.8, len = 0.3 + hsh(bi + wx) * 0.9; ctx.strokeStyle = `rgba(6,7,7,${(bedA * 0.8).toFixed(3)})`; ctx.lineWidth = Math.max(0.8, ppm * 0.025); ctx.beginPath(); ctx.moveTo(S(jx), Sy(jy)); ctx.quadraticCurveTo(S(jx + (h1 - 0.2) * 1.1), Sy(jy + len * 0.5), S(jx + (h1 - 0.25) * 1.6), Sy(jy + len)); ctx.stroke(); } } /* joints: short cracks down from a parting, never through two beds */ }; }
+        for (let wx = Math.floor(x0 / 3) * 3; wx <= x1; wx += 3) { const h1 = hsh(bi * 3.7 + wx * 0.61); if (h1 > 0.26) continue; const jx = wx + h1 * 8, jy = wy + ((jx % 240) - 120) * dip + Math.sin(jx * 0.07 + bi * 1.9) * 0.3 + Math.sin(jx * 0.017 + bi) * 0.8, len = 0.3 + hsh(bi + wx) * 0.9; ctx.strokeStyle = `rgba(6,7,7,${(bedA * 0.8).toFixed(3)})`; ctx.lineWidth = Math.max(0.8, ppm * 0.025); ctx.beginPath(); ctx.moveTo(S(jx), Sy(jy)); ctx.quadraticCurveTo(S(jx + (h1 - 0.2) * 1.1), Sy(jy + len * 0.5), S(jx + (h1 - 0.25) * 1.6), Sy(jy + len)); ctx.stroke(); } } /* joints: short cracks down from a parting, never through two beds */ }; }
     // (7.4.17, owner) the island above the water: dry pale sand, a darker wet band just above the waterline
     if (x1 > ISLE.x0 - 4 && x0 < WORLD_W + 80) {
       const top = Sy(-1.7), wl = Sy(0);
@@ -5044,7 +5051,7 @@ export class Renderer {
       const sx = S(wx), fy = Wd.floorAt(wx), sy = Sy(fy);
       if (pw !== null && (sy > -30 || py > -30) && (sy < H + 30 || py < H + 30)) {
         const d = deep(fy);
-        if (d > 0 && !(fy > AREA2.ice - 40 && wx > AREA2.drop2)) { const lit = this.litAt(wx, fy - 0.6), a = d * (0.05 + 0.55 * lit); /* (7.9.1) no edge at the ice: lost in the mush */
+        if (d > 0 && !(fy > AREA2.ice - 40 && wx > AREA2.drop2)) { const lit = this.litAt(this.S(wx), this.Sy(fy - 0.6)) /* (10.6.0) litAt reads the screen: given metres, the lit edge never answered a lamp */, a = d * (0.05 + 0.55 * lit); /* (7.9.1) no edge at the ice: lost in the mush */
           const wall = smoothstep(1.2, 2.5, Math.abs(sy - py) / Math.max(1, sx - psx)); /* (10.0.30) not down a cliff: there the painted face is the edge and stands out past this line, so the lit edge was a pale ruled hairline drawn through every cliff face in the deep (as 8.8.0 found for the floor's own lit edge) */
           if (a * (1 - wall) > 0.008) { seg(psx, py, sx, sy, a * (1 - wall) * 0.22, Math.max(3, ppm * 0.3)); seg(psx, py, sx, sy, a * (1 - wall), Math.max(1, ppm * 0.05)); }
           if (lit > 0.04) for (let c = Math.ceil(pw * 6); c <= Math.floor(wx * 6); c++) { const h1 = hsh(c), h2 = hsh(c + 0.37), h3 = hsh(c + 0.71), gx = c / 6 + h1 * 0.16, gy = Wd.floorAt(gx) + 0.04 + h2 * h2 * 0.9;

@@ -3180,3 +3180,9 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   no longer crawls up (10.5.2's resume fix had replaced the opening's lying state: fixed); a darker chunk at the
   screen's foot at the start (not found: asked).
 
+## 10.6.0 (1 January 2027): the reef in four depths; the profile and the audit
+- Owner: go ahead with 2.5D coral (the middle path: he passes behind small tufts, big things still open round him);
+  then look through the code for inefficiencies and things better laid out as pictures; then a screenshot pass and a
+  list of what to do next. Tried and not kept: the reef's layers on canvases twice as fine (a third more drawing
+  time in the profile); painting the home water's animals at the loading screen (only 28 kinds are held).
+

@@ -843,8 +843,27 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   (`cam.rx`, `cam.ry`): pieces rounded one by one jittered a pixel against each other. **What matters is loaded before
   it is seen** (owner: "if something takes time to load and it's important or needs to look good, give it time. a full
   black screen is better than a half one or visible loading"): the home reef's pictures behind the loading screen
-  (reef.js preload), the other waters' straight after. The agreed next steps: the seabed's scenery baked into long parallax
-  strips drawn one pixel to one, then the frame rate measured.
+  (reef.js preload), the other waters' straight after.
+- **The reef has four depths** (10.6.0, owner: "all coral seem to be a perfect distance away from main seabed... allow
+  2.5d dynamics like the player going behind things... parts that go beyond the real floor"; js/reef.js drawLayer,
+  BACK, FRONT): a back stand a little behind the play (0.88 of the world's pace, hazier, smaller, drawn before the
+  floor so its feet are behind the floor's line), the pieces on the floor (each sunk a different depth), a front row
+  of small tufts (1.2, in shade, drawn after him: **he swims behind them**; none is tall enough to lose him), and the
+  foreground bank (1.5, now close under the floor's line, now well below it; it still opens round him). Every layer
+  stands in clumps with bare stretches between, every piece its own size. This replaces 7.33.0's "the foreground
+  never hides him" for the small front tufts only.
+- **What the profile and the audit of 10.6.0 found** (`PROFILE=1 node tools/tests/pass.cjs ...` runs a batch under
+  Chrome's profiler with the processor slowed four times; docs/AUDIT_10_6.md is the full list). Fixed: phones fell
+  to 30 frames a second at 14 ms of work and came back only after 8 s under 9 ms, and the title always ran at 30
+  (main.js phoneCap, noteWork: it holds 60 until the work no longer fits a frame; `?fps` says "held at 30"); the
+  seabed's picture was painted again every 3 m sideways and 1.5 m up or down, and drawn a fraction of a pixel off its
+  own size (drawFloorCached: wider margins, whole-pixel corners); its outline and beds were counted from the picture's
+  edge, so they changed with every new picture; the sky was painted every other frame; the boat and barge were
+  repainted through a zoom; litAt was given metres where it reads the screen (the deep floor's lit edge never
+  answered a lamp). **Not fixed, and the biggest stutter left: each kind of animal's picture is painted in the
+  browser the first time it is wanted** (a3d_paint.js; 364 kinds live in the first 70 m and 28 are held at once).
+  The kinds nearest him are now made in the first moments of play and while he is out of the water (main.js
+  nearKinds, a3d.js prewarm); the cure is the pictures baked to files (assets/seq already does it for 61 kinds).
 - Phones always run lite mode (no rim light, no film grain); Battery saver caps at 30 fps. **The light is drawn on the
   graphics chip** (9.14.0, owner: "making the lighting, on the GPU"; docs/PLAN_GPU_LIGHT.md; js/gl_light.js): a small
   WebGL painter speaks the few 2D canvas operations the light map uses (gradients, arcs, wedges, rectangles, the

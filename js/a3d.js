@@ -201,6 +201,7 @@ export function frameAdd(sp, Lpx, o) {
   } catch (e) { failed = true; return null; }
 }
 // builds a kind before it is seen (called now and then for an animal still off the screen), so its first frame in view costs nothing
+export function prewarm(sp) { if (failed || !ready() || MODELS.has(sp.id) || MODELS.size > MAX - 4) return false; try { model(sp); return true; } catch (e) { return false; } } /* (10.6.0) a kind's body and picture made ahead of need: behind the loading screen, or while he is out of the water */
 export function warm(sp) { if (!fOn || failed || fBuilt >= 1 || MODELS.has(sp.id) || MODELS.size > MAX - 6) return false; try { fBuilt++; model(sp); return true; } catch (e) { failed = true; return false; } }
 export function frameBlit(ctx, cell) { const t0 = performance.now(), dw = cell.w / cell.k, dh = cell.h / cell.k; ctx.drawImage(cv, cell.x, cell.y, cell.w, cell.h, -dw / 2, -dh / 2, dw, dh); perf._b += performance.now() - t0; }
 
