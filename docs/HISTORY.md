@@ -3368,3 +3368,8 @@ as well. It's too much. Just say unequip." The mark (assets/ui/coin/money.png) i
 the word Coins is off the bag's plate, the pearl store's coin offers and the journal's row; a worn thing's button
 reads Unequip alone.
 
+## 10.17.2 (1 January 2027): the coin's mark no longer a tin
+Owner: "it looks a bit like a can of something, we need to make the upright one slightly more slanted take inspo from
+vfo". Two thick coins stacked square read as a tin under a lid. The lying two are thin and offset; the standing one is
+narrowed (turned further) and leans well over (turning a round coin in its own plane alone had changed nothing).
+

@@ -66,12 +66,15 @@ print('money baked')
 # (10.17.1, owner: the one turned coin "just looks like an oval coin... I like the coin symbol where it's 1 coin and then 2
 # coins sitting, like the Vampire... version") the money's mark: two coins lying one on the other, each with its edge
 # under it, and one standing against them, its face to the viewer and its milled edge showing. Read at a letter's size.
-mk = np.zeros((330, 400, 4))
-for i, sd in enumerate((11, 23)):
-    f = flat(coin(sd), 0.4); e = f.copy(); e[..., :3] *= 0.46; x = 118 + (10 if i else -4); y = 196 - i * 34
-    for d in range(26, 0, -2): put(mk, e, x, y + d)
+# (10.17.2, owner: "it looks a bit like a can of something, we need to make the upright one slightly more slanted") the
+# two lying coins are thin and set well off each other, so they are two coins and never a tin; the standing one leans
+# well over onto them.
+mk = np.zeros((360, 440, 4))
+for i, (sd, x, y) in enumerate(((11, 150, 236), (23, 112, 214))):
+    f = flat(coin(sd), 0.36); e = f.copy(); e[..., :3] *= 0.46
+    for d in range(12, 0, -2): put(mk, e, x, y + d)
     put(mk, f, x, y)
-tn = turned(c, k=0.8, thick=24, lean=-8); tn = np.asarray(Image.fromarray((np.clip(tn, 0, 1) * 255).astype(np.uint8), 'RGBA').resize((int(tn.shape[1] * 0.86), int(tn.shape[0] * 0.86)), Image.LANCZOS)).astype(float) / 255
-put(mk, tn, 0, 20)
+tn = turned(c, k=0.6, thick=26, lean=-34); tn = np.asarray(Image.fromarray((np.clip(tn, 0, 1) * 255).astype(np.uint8), 'RGBA').resize((int(tn.shape[1] * 0.8), int(tn.shape[0] * 0.8)), Image.LANCZOS)).astype(float) / 255
+put(mk, tn, 30, 34)
 save(mk, 'assets/ui/coin/money.png', 128)
 print('mark baked')
