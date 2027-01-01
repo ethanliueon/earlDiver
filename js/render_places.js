@@ -15,20 +15,29 @@ import { veiled } from './temple.js';
 import { keeperPicture } from './keeper_art.js';
 import { FLOOR_COL, drawWhaleFall, OLD_ROCK } from './render.js';
 
+const WRECK_IM = {}; function wreckPics() { for (const k of ['ship', 'mud']) if (!WRECK_IM[k]) { WRECK_IM[k] = new Image(); WRECK_IM[k].src = `assets/wreck/${k}.webp`; } const a = WRECK_IM.ship, b = WRECK_IM.mud; return a.complete && a.naturalWidth && b.complete && b.naturalWidth ? WRECK_IM : null; }
+const VENT_IM = []; function ventPic(i) { let im = VENT_IM[i]; if (!im) { im = VENT_IM[i] = new Image(); im.src = `assets/vent/chimney${i}.webp`; } return im.complete && im.naturalWidth ? im : null; }
 export const places = {
   // The wrecks are detailed paintings (see scenery_draw.js), made once at a generous resolution and
   // reused; made again only if the camera zooms in well past it.
   drawWreck(ctx, w, S, Sy, ppm) {
     let C = w._spr;
-    if (!C || ppm > C.bp * 1.3) {
+    if (!C || ppm > C.bp * 1.3 || (C.stand && wreckPics())) {
       const bp = Math.min(Math.max(ppm, 24) * 1.2, 72, 4096 / (1.3 * w.len));
       const L = w.len * bp, H = L * 0.13;
       const ox = -L * 0.7, oy = -H * 4.4, cw = Math.ceil(L * 1.3), ch = Math.ceil(H * 4.9);
       const c = C && C.c.width === cw && C.c.height === ch ? C.c : document.createElement('canvas');
       c.width = cw; c.height = ch;
       const x = c.getContext('2d'); x.clearRect(0, 0, cw, ch); x.translate(-ox, -oy);
-      drawShipwreck(x, L, w.x * 0.37 + w.len, sampleTable(FLOOR_COL, w.y));
-      C = w._spr = { c, bp, ox, oy, cw, ch };
+      // (10.12.0, the sheet of old-style assets) the wreck is a solid now, modelled and baked (tools/bake_wreck.py) into the
+      // frame the painter drew in; its mud bank is baked apart in pale grey and laid in the floor's colour for this depth.
+      // The painting stands in until both pictures are in (`stand`), then the picture is made again.
+      const WK = wreckPics(), silt = sampleTable(FLOOR_COL, w.y);
+      if (WK) { x.imageSmoothingQuality = 'high'; x.drawImage(WK.ship, ox, oy, L * 1.3, H * 4.9);
+        const m = document.createElement('canvas'); m.width = cw; m.height = ch; const q = m.getContext('2d'); q.drawImage(WK.mud, 0, 0, cw, ch); q.globalCompositeOperation = 'multiply'; q.fillStyle = `rgb(${Math.min(255, silt[0] * 1.5) | 0},${Math.min(255, silt[1] * 1.5) | 0},${Math.min(255, silt[2] * 1.5) | 0})`; q.fillRect(0, 0, cw, ch); q.globalCompositeOperation = 'destination-in'; q.drawImage(WK.mud, 0, 0, cw, ch);
+        x.drawImage(m, ox, oy, cw, ch); m.width = m.height = 0;
+      } else drawShipwreck(x, L, w.x * 0.37 + w.len, silt);
+      C = w._spr = { c, bp, ox, oy, cw, ch, stand: !WK };
     }
     const k = ppm / C.bp;
     ctx.save(); ctx.translate(S(w.x), Sy(w.y + w.len * 0.03)); ctx.rotate(w.tilt);
@@ -218,13 +227,18 @@ export const places = {
   drawVent(ctx, v, S, Sy, ppm, t) {
     const x = S(v.x), y = Sy(v.y), h = v.h * ppm;
     let C = v._spr;
-    if (!C || ppm > C.bp * 1.3) {
+    if (!C || ppm > C.bp * 1.3 || (C.stand && ventPic(v.h < 7 ? 0 : v.h < 11 ? 1 : 2))) {
       const bp = Math.min(Math.max(ppm, 24) * 1.2, 80);
       const hh = v.h * bp, ww = bp * 1.1, ox = -ww * 2, oy = -hh * 1.4, cw = Math.ceil(ww * 4), ch = Math.ceil(hh * 1.4 + ww * 0.7);
       const c = document.createElement('canvas'); c.width = cw; c.height = ch;
       const g2 = c.getContext('2d'); g2.translate(-ox, -oy);
-      drawVentChimney(g2, hh, ww, v.x);
-      C = v._spr = { c, bp, ox, oy, cw, ch };
+      // (10.12.0, the sheet of old-style assets) the chimney is built rock now (tools/bake_vents.py): three pictures for
+      // short, middling and tall vents, the nearest to this one's height laid into the painter's own frame, every other
+      // one turned over. The painting stands in until the picture is in.
+      const VI = ventPic(v.h < 7 ? 0 : v.h < 11 ? 1 : 2);
+      if (VI) { g2.imageSmoothingQuality = 'high'; if (Math.floor(v.x) % 2) { g2.scale(-1, 1); } g2.drawImage(VI, ox, oy, ww * 4, hh * 1.4 + ww * 0.7); }
+      else drawVentChimney(g2, hh, ww, v.x);
+      C = v._spr = { c, bp, ox, oy, cw, ch, stand: !VI };
     }
     const k = ppm / C.bp;
     ctx.drawImage(C.c, x + C.ox * k, y + C.oy * k, C.cw * k, C.ch * k);

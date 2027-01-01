@@ -654,8 +654,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **The sheet of old-style assets** (10.9.0, owner: "check all assets in the game for these types of simplistic
   geometric past version style and elevate them to the level of daves haul"): docs/v9_record/v10/asset_sheet_10_11_0.png,
   every picture still painted in code, out of the water. Done from it: the buoys, the hoard (10.9.0); the small
-  things and Ossie's barge (10.11.0, below); the island's huts and tent (10.11.1). Still to rebuild, worst first: the
-  wreck; the vent chimneys; and, not on the sheet, the vent field's polygon boulders, the reef's coral pieces, the aquarium's
+  things and Ossie's barge (10.11.0, below); the island's huts and tent (10.11.1); the wrecks and the vent chimneys
+  (10.12.0). Nothing on the sheet is left. Still old, and not on the sheet: the vent field's polygon boulders, the reef's coral pieces, the aquarium's
   dressing, the bag's stage and the creator's diver.
 - **The story's small things and Ossie's barge are modelled and baked** (10.11.0; tools/bake_props.py, assets/props;
   tools/bake_obarge.py, assets/obarge; js/origins_art.js propArt, potArt, ossieBargeArt): the baulk of timber, the
@@ -681,6 +681,22 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   The tent is two falls of canvas on a ridge pole over crossed poles, one flap laced and one rolled back on the
   lamp inside (amber: the owner's call), guyed to pegs. VILLAGE.ridge3 and TENT.peak are the bake's printed numbers.
   Lessons: a tent's back must be closed or the sky shows through it; a flap swept from spheres is ribbed (a rod).
+- **The wrecks are one modelled freighter, baked** (10.12.0; tools/bake_wreck.py, assets/wreck/ship.webp and
+  mud.webp; render_places.js drawWreck, wreckPics): a small coaster seen from a little above so her deck shows (raked
+  stem, a raised forecastle, a counter stern, two hatches, a foremast with a boom fallen across the open hatch, a
+  snapped mainmast leaning on a three-tier house, a leaning funnel, torn rails, a breach with her frames bare, her
+  chain run down into the mud, deep growth in colonies), laid into the frame the old painter drew in, so both wrecks
+  use it and the deep wreck's tooth and bell still find her deck from the picture. **Her mud bank is baked apart in
+  pale grey and laid in the floor's own colour for the depth** (a thing bedded in ground whose colour changes with
+  depth is baked this way). Lessons: mud as a row of ellipsoids is a string of sausages (a few long low swells); a
+  hull in 0.1 m slices needs 0.04 m slices where it rakes, or the stem is a staircase.
+- **A vent's chimney is built rock** (10.12.0; tools/bake_vents.py with the rock builder, assets/vent/chimney0-2.webp;
+  render_places.js drawVent, ventPic): a bundle of thin prisms snapped into lengths, each ending at its own height, so
+  the spire's outline is broken all the way up; lesser spires on its flank, a stump, a heap of fallen lengths hiding
+  its foot. Three pictures (5, 9, 13 m), the nearest to a vent's height, every other one turned over. Lessons (three
+  tries with the ray-caster's round and boxed primitives failed first): lifts of round lumps are a stack of tyres,
+  turned boxes a stack of crates, a thick core with knobs a carrot with warts; **mineral and rock come from the rock
+  builder, never from balls and boxes**; a stub standing alone on the floor reads as a tooth.
 - **The island is baked** (10.0.0, owner; tools/bake_isle.py, assets/isle; render.js isleArt, paintIsleSand,
   drawIsland): the palm is a painted trunk and separate fronds that sway about their own roots; the sand is a painted
   strip of pale coral sand hung from the real ground, damp toward the water, shaded by the hour in eight steps (pale

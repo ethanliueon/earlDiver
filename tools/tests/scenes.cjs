@@ -45,4 +45,6 @@ module.exports = [
   S('hall', `{ const T = window.__tun; const PL = T.O.placesOf(g.world), Hh = T.T.hallOf(PL); X.stage(1560, { lamp: true, stay: true }); g.tunnel = Hh; e.x = Hh.xW + 14; e.y = Hh.yF - 2; g.camPan = { x: Hh.xW + 17, y: Hh.yF - 6, wide: 1.33, hall: true }; }`),
   S('title_like', `X.stage(30, { lamp: false, stay: true }); e.x = 4905; e.y = 30;`),
   S('beach_lie', `X.stage(1, { lamp: false, stay: true }); e.x = 4977; g.ashore = { walk: 0, step: 0, hop: 0, wade: 0, saidT: 0, lie: 0.55 };`),
+  S('vent_chimney', `const v = W.vents.slice().sort((a, b) => b.h - a.h)[0]; sub(v.x + 11, 4); g.sub.y = v.y - v.h * 0.45; e.y = g.sub.y;`), /* (10.12.0) the tallest chimney in the sub's lamps */
+  S('wreck_deck', `const w = W.wrecks[0]; at(w.x + 9, 2.4); e.facing = -1;`), /* (10.12.0) the shelf wreck by the diver's lamp */
 ];

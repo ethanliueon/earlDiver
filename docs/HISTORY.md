@@ -3304,3 +3304,11 @@ another (ruled deck, upright ends, a flat slab under water). Now raked ends, she
 a bent rubbing strake, mussel beds. The island's three huts and the Listener's tent, flat paintings until now, are
 modelled and baked on their old footprints (tools/bake_village.py). Pictures: docs/v9_record/v10/pass_10_11.
 
+## 10.12.0 (1 January 2027): the wrecks and the vent chimneys are built
+Owner: "ok go ahead with everything too". The last two things on the sheet of old-style assets. The wreck, a flat
+side-view painting, is one modelled freighter baked into the painter's frame, her mud bank baked apart so it takes
+the floor's colour. The vent chimneys are built with the rock builder after three failed tries with round and boxed
+primitives. Two lit picture-test scenes added at the list's end (vent_chimney, wreck_deck). Pictures:
+docs/v9_record/v10/pass_10_12. Not done: the vent field's polygon boulders, the reef's coral, the aquarium's dressing,
+the bag's stage, the creator's diver; the bag's scroll card; exotic signs; the code's long lines and camera reads.
+
