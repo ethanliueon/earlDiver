@@ -810,7 +810,7 @@ export class TankRoom {
     ctx.save(); ctx.globalAlpha = next ? 1 : 0.42;
     if (hot) { ctx.translate(CW / 2, y + h / 2); ctx.scale(1.03, 1.03); ctx.translate(-CW / 2, -y - h / 2); }
     paperTag(ctx, CW / 2, y, w, h, { t: this.t, seed: 11 + n, from: { x: CW / 2, y: 112 }, title: `CHAMBER ${n + 1}`, form: "BAYSIDE MARINE SUPPLY",
-      big: money(price, false) });
+      big: money(price, false).replace('$', '') }); /* (10.10.0) money is coins: the tag carries the figure */
     ctx.restore();
   }
   drawBracket(ctx) {
@@ -1035,7 +1035,7 @@ export class TankRoom {
       hoseCoil(ctx, B.x + B.w * 0.88, B.y + B.h * 0.18, Math.min(40, B.h * 0.18));
       hazardTape(ctx, B.x - 10, B.x + B.w + 10, G.floor + 3);
       paperTag(ctx, fl.x + 150, fl.y + 26, 250, 196, { t: this.t, seed: 3, from: { x: fl.x + 10, y: fl.y - 2 }, stamp: 'NOT FITTED',
-        fields: [['ITEM', 'LARGE PRESSURE TANK'], ['HOLDS', '3, OR 1 OVER 1.2 M'], ['PRICE', money(SUB_ADDONS.bigTank.price, false)], ['TO FIT', 'TAP THE BAY']] }); // (4.13.0) bought here
+        fields: [['ITEM', 'LARGE PRESSURE TANK'], ['HOLDS', '3, OR 1 OVER 1.2 M'], ['PRICE', money(SUB_ADDONS.bigTank.price, false).replace('$', '') + ' COINS'], ['TO FIT', 'TAP THE BAY']] }); // (4.13.0) bought here
     }
     this.drawHatch(ctx, G.hatchL, 'L');
   }

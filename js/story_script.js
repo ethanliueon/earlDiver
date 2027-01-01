@@ -8,12 +8,12 @@
 //    of you"), with the reason out loud. "Wakeling" is the one word, taught once (Margaret, after Ossie) and used rarely
 //    after ("one of you"). "The Second Sea" is named and never described: nobody has seen it.
 //  - The opening is the beach (SCENES.beach, beachAfter): shipwrecked, Margaret beside him, "you're one of us", the gear
-//    she "gives"; at the hut she wants $1,000 for it. The notice on a harbour wall is gone.
+//    she "gives"; at the hut she wants 1,000 coins for it. The notice on a harbour wall is gone.
 //  - (10.0.4, owner) Two locks. The word works for anybody: the Old One is an anglerfish trained to listen for it, sees
 //    outlines, judges nobody, hears the word and points. Only Margaret knows the word, and Kade never knew who kept it
 //    until his crew watched her door. The hearstone is dead in any hand but a wakeling's: that is why Kade needs one.
 //    June has no part in the word.
-//    Everybody says "Kade" or "Mr. Kade"; only Parker says "Victor". Selling the word pays $5,000,000.
+//    Everybody says "Kade" or "Mr. Kade"; only Parker says "Victor". Selling the word pays 5,000,000 coins.
 //  - June was one and retired; it runs in families; she knew Finn was one and told nobody. Finn's death has its moment
 //    at the lip (o_marker's outro). The Listeners hear him from the other side over three short steps (o_sounds,
 //    o_voice, o_answer) and cannot answer until the ending.
@@ -52,9 +52,9 @@ export const STORY = [// =======================================================
       y(['...', m("Still not a talker? That's fine, I talk enough for two.")], ['Nice hut.', m("Isn't it? It leans a little, but so do I.")]),
       m("So, about that gear I gave you on the beach. The tank, the fins, all of it."),
       y(['What about it?', m("Well, it wasn't cheap, is the thing.")], ['You said it was a gift.', m("It WAS a gift! The gift was letting you have it before you paid.")]),
-      m("It comes to $1,000, and until I've had the money, every bit of it is still mine."),
+      m("It comes to 1,000 coins, and until I've had the money, every bit of it is still mine."),
       y(['*say nothing*', m("Don't look at me like that, somebody had to get you started, and it sure wasn't gonna be the sea.")],
-        ['$1,000?!', m("$1,000, and you're welcome to go find a cheaper tank around here.")],
+        ['1,000 coins?!', m("1,000 coins, and you're welcome to go find a cheaper tank around here.")],
         ["I'll pay it.", m("Of course you will! See, I knew I liked you.")]),
       m("Catch a few, sell a few, then bring me the money."), m("It's gonna take you a while, but I'm sure you'll get the hang of it."),
       m("Oh, and one more thing. Buy stuff all you want at the hut, but the inside is off limits."),
@@ -62,48 +62,48 @@ export const STORY = [// =======================================================
       m("And try not to get into trouble around here, it's dangerous."),
       y(['Dangerous how?', m("Deep, dark, and full of things with teeth. Now go make me some money!")], ['Got it.', m("Good. Now go make me some money!")])] },
 
-  { id: 'o_1000', on: 'cash', need: 1000, back: 'margaret', pay: -1000, text: 'Pay Margaret $1,000', help: 'Catch fish, sell them at the door on her boat, then bring her the money.',
+  { id: 'o_1000', on: 'cash', need: 1000, back: 'margaret', pay: -1000, text: 'Pay Margaret 1,000 coins', help: 'Catch fish, sell them at the door on her boat, then bring her the money.',
     visit: [m("Back already? I'm selling some things at the hut, wanna take a look?"),
-      y(['Sure.', A('shop', 'bayside')], ['Leave.', m("Suit yourself. Those fish aren't gonna catch themselves.")], ['*Pay $1,000*', A('pay', [m("Nice try. Come back when you ACTUALLY have $1,000.")])])],
+      y(['Sure.', A('shop', 'bayside')], ['Leave.', m("Suit yourself. Those fish aren't gonna catch themselves.")], ['*Pay 1,000 coins*', A('pay', [m("Nice try. Come back when you ACTUALLY have 1,000 coins.")])])],
     outro: [m("Well, would you look at that! That's the gear paid for."),
       y(["So we're even.", m("Not quite.")], ['Finally.', m("Finally? Oh, not quite.")]),
       m("Because that was just the gear. You've owed me money for a long time now, so interest has accumulated."),
-      m("Let's just say... it's another $1,000."),
+      m("Let's just say... it's another 1,000 coins."),
       y(["I ain't paying that!", m("Oh, you'll pay it. You're wearing my fins and sleeping on my boat.")],
-        ['$1,000?!', m("$1,000. Interest doesn't come cheap, and neither do I.")],
+        ['1,000 coins?!', m("1,000 coins. Interest doesn't come cheap, and neither do I.")],
         ["We didn't agree on that...", m("We didn't agree on anything. You took the gear and swam off with it.")]),
       m("Look, I'll tell you what. I've got a pot down here with nothing to bait it, and no time to go fishing myself."),
-      m("Bring me a mackerel, a decent one and alive, and I'll knock it down to $750."),
+      m("Bring me a mackerel, a decent one and alive, and I'll knock it down to 750 coins."),
       y(['Just one mackerel?', m("Just the one. I'm baiting a pot, not opening a restaurant.")], ['Deal.', m("Good! Alive, okay? A dead one's no use to my pot.")])] },
 
   { id: 'o_mackerel', on: 'catchSp', sids: [51], back: 'margaret', owed: 750, text: 'Bring Margaret one mackerel, alive', help: 'An Atlantic mackerel, off the reef, alive in your net.',
     visit: [m("No mackerel? They're all over the reef, just don't bring me a dead one."), y(["What's at the hut?", A('shop', 'bayside')], ["I'm going.", m("Go on, then!")])],
     outro: [m("Is that a mackerel? Let me see... that's about the smallest one out there, isn't it?"),
-      m("YES, YES!!! Ok fine, since you were so helpful I'll lower your debt to $750."),
-      y(['Make it $500.', m("Ha! You wanna pay less, you're gonna work for less.")], ['Ok, deal.', m("See? Easy. And I've got two more ways to get it lower.")]),
+      m("YES, YES!!! Ok fine, since you were so helpful I'll lower your debt to 750 coins."),
+      y(['Make it 500 coins.', m("Ha! You wanna pay less, you're gonna work for less.")], ['Ok, deal.', m("See? Easy. And I've got two more ways to get it lower.")]),
       m("See the near leg on the hut? It's been rotten for years, and the whole thing sits crooked on it."),
       m("There's a length of timber stuck in the kelp down the slope, and I'll mark it on your chart for you."),
-      m("Bring it back here and we'll call it $600.")] },
+      m("Bring it back here and we'll call it 600 coins.")] },
 
   // (10.0.0, owner: the haggling trimmed by a step's worth of joke) the timber and the pot keep their steps; their talks are short
   { id: 'o_timber', on: 'visit', place: 'kelp', mark: 'kelp', back: 'margaret', owed: 600, text: 'Bring the timber from the kelp', help: 'Down the slope west of the hut. Swim to it, then carry it back.',
     visit: [m("That's not timber, that's you. The timber's down the slope in the kelp, I marked it for you.")],
-    outro: [m("That'll hold! $600, like I said."),
+    outro: [m("That'll hold! 600 coins, like I said."),
       m("Last thing. My pot goes out at the outer buoy, right under it, with its mouth to the current."),
-      m("Set it right and we'll call it $500, and then you can pay me and we're done.")] },
+      m("Set it right and we'll call it 500 coins, and then you can pay me and we're done.")] },
 
   { id: 'o_pot', on: 'visit', place: 'buoy', mark: 'buoy', back: 'margaret', owed: 500, text: "Set Margaret's pot at the outer buoy", help: 'The buoy down the slope. Take the pot to the sand right under it.',
     visit: [m("The buoy's down the slope, and the pot goes right under it. Mouth to the current!")],
     outro: [m("Well? Did you put its mouth to the current?"),
       y(['Mouth to the current.', m("Good! I'll know if you're lying, you know. I always do.")], ['...', m("You didn't, did you? Never mind, the fish'll find it.")]),
-      m("All right, $500, and that's the last of it. I promise!")] },
+      m("All right, 500 coins, and that's the last of it. I promise!")] },
 
-  { id: 'o_500', on: 'cash', need: 500, back: 'margaret', pay: -500, text: 'Pay Margaret $500', help: 'The last of what you owe her. She says.', owed: 100000000,
-    visit: [m("$500 and we're square. Come back when you've got it, or buy something, I'm not picky."),
-      y(['Show me the hut.', A('shop', 'bayside')], ['*Pay $500*', A('pay', [m("That's not $500. I can count, you know.")])], ['Later.', m("Later, then.")])],
+  { id: 'o_500', on: 'cash', need: 500, back: 'margaret', pay: -500, text: 'Pay Margaret 500 coins', help: 'The last of what you owe her. She says.', owed: 100000000,
+    visit: [m("500 coins and we're square. Come back when you've got it, or buy something, I'm not picky."),
+      y(['Show me the hut.', A('shop', 'bayside')], ['*Pay 500 coins*', A('pay', [m("That's not 500 coins. I can count, you know.")])], ['Later.', m("Later, then.")])],
     outro: [m("Well, that's that, then! It's been a real pleasure doing business with you."),
-      m("Oh, except for the rent on my boat, and my cut of every fish you've sold off the back of it."), m("Let's see... that comes to $100,000,000."),
-      y(['What?!', m("You heard me. $100,000,000.")], ["That's insane.", m("That's what it comes to. I did the math twice.")], ["You're joking.", m("I never joke about money.")]),
+      m("Oh, except for the rent on my boat, and my cut of every fish you've sold off the back of it."), m("Let's see... that comes to 100,000,000 coins."),
+      y(['What?!', m("You heard me. 100,000,000 coins.")], ["That's insane.", m("That's what it comes to. I did the math twice.")], ["You're joking.", m("I never joke about money.")]),
       m("I'll put it on my slate. Don't worry, you're never gonna manage it."), m("But that doesn't mean you don't owe it."),
       T("She means every cent of it.")] },
 
@@ -394,13 +394,13 @@ export const STORY = [// =======================================================
     outro: [m("Kade's shut the trench? Of course he's blocking it! That man would put a fence around the whole sea if he could."),
       y(['Is there another way down?', m("There's an old door, in the rock. Older than anybody's boat.")], ['You know about the door.', m("Honey, I know about everything. An old door, in the rock.")]),
       m("And I know exactly where it is."),
-      y(['Where?', m("For $100,000, I'm gonna remember real clearly.")], ['Tell me.', m("For $100,000, I will!")]),
+      y(['Where?', m("For 100,000 coins, I'm gonna remember real clearly.")], ['Tell me.', m("For 100,000 coins, I will!")]),
       y(["That's a lot of money.", m("Then work it off instead.")], ["You're robbing me.", m("I'm doing BUSINESS. Or you can work it off.")]),
       m("There are old carved stones lying around on the reef wall."), m("Bring me three of those, and I know somebody who'll pay for them."), m("Either way works for me!"),
-      ['y!', ['*Pay her $100,000*', 'wayHow', 'pay', null, [m("Now THAT is what I like to hear.")]], ['*Find the stones*', 'wayHow', 'stones', null, [m("Careful on that wall, it's steep.")]]]] },
+      ['y!', ['*Pay her 100,000 coins*', 'wayHow', 'pay', null, [m("Now THAT is what I like to hear.")]], ['*Find the stones*', 'wayHow', 'stones', null, [m("Careful on that wall, it's steep.")]]]] },
 
-  { id: 'o_waypay', cond: (s) => s.wayHow === 'pay', on: 'cash', need: 100000, pay: -100000, back: 'margaret', text: 'Pay Margaret $100,000', help: 'Her hut, under the boat.',
-    visit: [m("$100,000, and not a cent less."), y(['*Pay $100,000*', A('pay', [m("That is NOT $100,000. Come back when it is.")])], ['Later.', m("I'll be here!")])],
+  { id: 'o_waypay', cond: (s) => s.wayHow === 'pay', on: 'cash', need: 100000, pay: -100000, back: 'margaret', text: 'Pay Margaret 100,000 coins', help: 'Her hut, under the boat.',
+    visit: [m("100,000 coins, and not a cent less."), y(['*Pay 100,000 coins*', A('pay', [m("That is NOT 100,000 coins. Come back when it is.")])], ['Later.', m("I'll be here!")])],
     outro: [m("Well! That's more money than anybody's ever handed me at one time."), m("Right below Dave's place there's a doorway cut in the rock. You'll know it when you see it."),
       m("It's shut, though. It's always been shut, and nobody's ever gotten through it."),
       y(['Then what did I pay for?', m("For where it is! You never asked me how to open it.")], ['You cheated me.', m("I sold you where it is, and that's where it is. I don't know how it opens.")])] },
@@ -474,7 +474,7 @@ export const STORY = [// =======================================================
     outro: (s) => (s.sold ? [] : [m("You're back quick. Did you get it?"),
       y(['They were waiting for me.', m("Who was?")], ["Kade's people.", m("Kade's?")]),
       y(['Ellis. They saw the cloth.', m("At my own door.")], ['One of them was watching your hut.', m("At my own door.")]),
-      y(['They offered $5,000,000. I said no.', m("And they let you go.")], ['They let me go.', m("They just let you go.")]),
+      y(['They offered 5,000,000 coins. I said no.', m("And they let you go.")], ['They let me go.', m("They just let you go.")]),
       m("That's worse. That means he's gonna let you do the work and take it off you after."), m("Give me that cloth."), m("I spelled it wrong. I've never had to write it down before."),
       N("*She writes it again: “HATCHETFISH”.*"), m("Go on. And keep looking behind you.")]) },
 
@@ -565,7 +565,7 @@ export const SCENES = {
     e("He wants the word she gave you.", 'r'),
     y(['What word?', e("The one she showed you on a piece of cloth, at her door. One of ours was watching.", 'r')], ['How do you know about it?', e("One of ours was watching her door.", 'r')]),
     e("He's looked for that word for twelve years, and he never knew who kept it. Now you're carrying it.", 'r'),
-    e("He'll pay $5,000,000 for it. That's the easy way.", 'r'), e("I'm supposed to say there's a hard way too. I wouldn't pick that one, if I were you.", 'r'),
+    e("He'll pay 5,000,000 coins for it. That's the easy way.", 'r'), e("I'm supposed to say there's a hard way too. I wouldn't pick that one, if I were you.", 'r'),
     ['y!', ['“Hatchetfih.”', 'sold', true, 'red'], ['No.', 'sold', false]]],
   stoneSay: ['It hums.'],
   ambushNo: [e("No. Okay."), e("He said you might say that. He said to let you go if you did."),
@@ -585,7 +585,7 @@ export const SCENES = {
     y(['No.', e("I know. I'm sorry. I told you I didn't want the hard way.", 'rb')], ['*say nothing*', e("I'm sorry. I told you I didn't want the hard way.", 'rb')])],
   surfacePaid: [k("There you are. I was beginning to think you had drowned on me."), y(['Kade.', k("[name].")], ['*say nothing*', k("Nothing to say? That's all right.")]),
     k("I have passed this buoy a hundred times, and there was never anything under it."), k("The creature hung it here when it heard the word."),
-    k("I paid $5,000,000 for that word, [name], and you said it yourself. So the stone is mine. I think that's fair.", 'b'), q("You talk too much, Victor."),
+    k("I paid 5,000,000 coins for that word, [name], and you said it yourself. So the stone is mine. I think that's fair.", 'b'), q("You talk too much, Victor."),
     k("...Yes. Ellis, the stone.", 'b'), e("I need that, [name].", 'rb'), y(['No.', e("I know. I'm sorry.", 'rb')], ['*say nothing*', e("I'm sorry.", 'rb')])],
   cageAlone: [k("Awake. Good. I wanted you to see me go. I think I have earned that."),
     y(['Let me out.', k("No.", 'b')], ['...', k("Nothing to say. Good.", 'b')]),
@@ -600,7 +600,7 @@ export const SCENES = {
   // (10.0.4, owner: "Margaret is the only one that knows the word"; June is out of it) Kade's men say the word themselves;
   // the stone they bring back is dead in their hands, and is put into his, in the cage
   betrayed: [k("Well done, [name]. Ellis will take it from here."),
-    y(['What about me?', k("You stay with us a little longer. I am not finished with you.", 'b')], ['You owe me.', k("I paid you $5,000,000. We are even. But you stay a little longer.", 'b')])],
+    y(['What about me?', k("You stay with us a little longer. I am not finished with you.", 'b')], ['You owe me.', k("I paid you 5,000,000 coins. We are even. But you stay a little longer.", 'b')])],
   betrayedStone: [N("*A long time passes.*"),
     k("The creature heard the word and pointed, exactly as she said it would.", 'b'), k("But the stone is dead in our hands. It only wakes up for one of you.", 'b'),
     N("*The stone hums.*"),
@@ -633,7 +633,7 @@ export const SCENES = {
 
 // a visit with nothing new: one line, the next each time (a step's own `visit` comes first)
 export const IDLE = {
-  margaret: ["Don't just float there, buy something!", "You still owe me $100,000,000, in case you forgot.", "The slate hasn't changed since you last looked, I promise.", "I've got work to do, even if you don't."],
+  margaret: ["Don't just float there, buy something!", "You still owe me 100,000,000 coins, in case you forgot.", "The slate hasn't changed since you last looked, I promise.", "I've got work to do, even if you don't."],
   kade: ["Always good to see you, [name].", "You look tired, [name]. Get some rest."],
   finn: ["Still here! Obviously.", "Got any news? Any news at all? Please?"],
   june: ["Watch the winch, it bites.", "Your sub's right where you left it. I haven't touched it."],

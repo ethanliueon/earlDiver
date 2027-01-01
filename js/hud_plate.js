@@ -164,8 +164,8 @@ export function drawPlate(hud, ctx, g, u, dt, opts) {
   const rowY = Y(PLATE.plus1[1]), QR = PLATE.row * K, sumF = `700 ${46 * K}px ${HUDF}`;
   opts.plus(X(PLATE.plus1[0]), rowY, 'cashshop', QR);
   ctx.save(); ctx.font = sumF; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 3 * u; ctx.fillStyle = cash > hud.cashShown ? '#f6e7b4' : '#e8e0cc';
-  ctx.fillText(moneyShort(Math.min(cash, hud.cashShown)), X(PLATE.sum[0]), Y(PLATE.sum[1])); ctx.restore();
-  const sumW = (() => { ctx.save(); ctx.font = sumF; const w = ctx.measureText(moneyShort(cash)).width; ctx.restore(); return w; })();
+  ctx.fillText(moneyShort(Math.min(cash, hud.cashShown)).replace('$', ''), X(PLATE.sum[0]), Y(PLATE.sum[1])); /* (10.10.0) the coins are painted beside it: no "$" */ ctx.restore();
+  const sumW = (() => { ctx.save(); ctx.font = sumF; const w = ctx.measureText(moneyShort(cash).replace('$', '')).width; ctx.restore(); return w; })();
   opts.plus(X(PLATE.plus2[0]), rowY, 'pearlshop', QR);
   const pearlAt = { x: X(PLATE.pearl[0]), y: rowY, r: PLATE.pearlR * K };
   return { x0, y0, K, R, cx, cy, bottom: Y(PLATE.h - 8), right: X(PLATE.w), rowY, sumEnd: X(PLATE.sum[0]) + sumW, pearlAt, countX: X(PLATE.count[0]), countY: Y(PLATE.count[1]), sumFont: sumF };

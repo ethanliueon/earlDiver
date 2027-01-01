@@ -67,6 +67,7 @@ It is strictly a phone game, played sideways; there is no computer version (the 
    keep their weight.
 2. **One mood, one palette.** Deep blue-black, warm grey worn steel, bone, deep water, rust. Olive, bronze and brass
    are retired (9.2.0). No bright gold, nothing cheerful; yellow and gold read the same on a phone: avoid both.
+   (The money's coin, 10.10.0, is a dark rusted bronze, never bright gold.)
    **Colour means something, and only this**: deep red (#c8222b) is danger and the dark side of the story, used rarely,
    and it may be a button's colour as in Vampire's Fall (10.0.0, owner: "red means danger and nothing else" was "kind
    of wrong"); never orange; words in talks and quests are bone white or this red and no other colour; blue living
@@ -803,6 +804,25 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - Experience comes from catches, photographs, quests, depth stars and sales (levels.js sellXp).
 
 ### Money, pearls and shops
+- **Money is coins, and its mark is the coin** (10.10.0, owner: "we need a money symbol like the vfo gold coin we can
+  make our money gold coins too instead of $"; "banknotes get wet underwater"): an old hand-struck coin, not quite round, its metal
+  gone dark with rust in uneven patches, and on its face only the hatchetfish, struck in and dark (owner: "just a
+  simple hatchetfish perhaps dark... should look rusty and old, no circle or line"; the first try was the chests' gold
+  coin with its cartouche; baked by tools/bake_money.py into assets/ui/coin/money.png and money_stack.png) stands wherever "$" stood before a figure. **One place does it**:
+  economy.js money() still writes "$5,000", and js/coinmark.js watches the page and puts the coin (`<i class="cn">`)
+  where a "$" comes before a figure in any words set there, so a new screen needs nothing; real-money prices carry
+  `class="no-coin"` and keep their "$". Words drawn on a canvas leave the "$" out in their own code (the HUD's sum,
+  the tank room's tags, Margaret's slate). The HUD's belly has a small stack of coins painted where the banknotes
+  were (tools/bake_hud_parts.py), and every other picture of money is that stack (coins.js drawCash). In speech a sum
+  is "5,000,000 coins". Labels say Coins, never Cash. **An item's worth is on its card**, the figure and the coin at
+  the picture's lower right (what a shop pays, items.js sellValue); a shop's wells keep their price bottom right;
+  locker slots stay clean.
+- **What the chests give and the Old One takes is a fossil** (10.10.0, owner: "fossil of a hatchetfish"; it was the
+  old coin): a chip of pale bedded limestone with the loading screen's hatchetfish in it as a fossil (outline, skull
+  and eye socket, spine, ribs, tail rays), baked (tools/bake_fossil.py, assets/ui/fossil/fossil.png); an uneven slab,
+  so it is never taken for a round coin or a pearl. Still `P.gold` and picture kind 'gold' in the code; the coin's
+  painter is kind 'coin'. Everything else about it is as the old coins were (chests.js coinsOf, 3 an exotic and 10 a
+  legendary at the table, stacks of ten in the locker).
 - **Pearls** are spent every day: daily gift (10, 100 at the week's end), legendary catches, Log quests, first depths,
   packs. **Prices** (8.11.0, owner: "the inflation with the pearls is a bit intense"): packs 200 for $0.99, 1,200 for
   $4.99, 3,000 for $9.99 (were 1,000 and 5,000); helmets exotic 250, legendary 1,000; pets 300, 500, 1,000; the scroll
@@ -865,15 +885,12 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   whole hut off limits, which the shop at its door contradicted).
 - **Traps**: wire pot, fish trap, deep trap; real time, the game open or closed; three set at a time.
 - **Pets**: only from pearls, never items, never sold; fed once a day with a live catch; levels by points.
-- **Chests**: as locker items, opened with their reveal; Siren's casket 15/80/5 (rare/exotic/legendary). **Old coins are
+- **Chests**: as locker items, opened with their reveal; Siren's casket 15/80/5 (rare/exotic/legendary). **Fossils (the old coins until 10.10.0) are
   the pity system** (9.6.0, owner): every chest gives a few (chests.js coinsOf: one in a crate, one or two in an exotic
   chest, three to six in a legendary), spent on **the Old One's things laid on its stone table** in its cave, each
   observed where it lies (a tap or the hand over it: its card, its time, its price, 3 coins an exotic, 10 a legendary);
   exotic and up ask first (9.12.0, owner).
-  **An old coin's face** (9.13.3, owner: "borrow the loading bar's hatchetfish"; tools/bake_coin_relief.py,
-  assets/ui/coin/old_face.png): a cartouche with its tie bar struck into the coin and the loading screen's hatchetfish
-  in low relief inside it (its eye a ring, the belly's lights a row of dots), laid as light and shade on the coin's
-  own metal; the coin itself is unchanged (owner: "dont try to redesign this").
+  (The old coin's face with its cartouche, 9.13.3, is gone since 10.10.0: docs/HISTORY.md.)
   The Old One is never a shop: its lure opens no list of wares (the 6.1.8 shop card is gone).
 
 ### Performance

@@ -681,48 +681,10 @@ export function coinURL(kind, px = 112, state = 'on') {
 
 // (5.6.8) the money in the top left: a painted stack of old banknotes held by a paper band, no coin round it (only
 // buttons have coins). Drawn once per size and reused
-const cashCache = new Map();
-export function drawCash(ctx, cx, cy, h) {
-  const key = Math.round(h * 2);
-  let c = cashCache.get(key);
-  if (!c) {
-    const W = Math.ceil(h * 1.6), H = Math.ceil(h * 1.2); c = document.createElement('canvas'); c.width = W; c.height = H;
-    const x = c.getContext('2d'), k = h / 60; x.translate(W / 2, H / 2); x.scale(k, k); x.lineJoin = 'round';
-    const ink = '#0d100a';
-    // one bundle: its top face (the top note) and its side (the edges of the notes under it)
-    const bundle = (ox, oy, rot, face) => {
-      x.save(); x.translate(ox, oy); x.rotate(rot);
-      const w = 66, d = 30, t = 9; // width, depth on screen, thickness
-      // the side: layered edges
-      x.fillStyle = '#c5c9a4'; x.beginPath(); x.moveTo(-w / 2, 0); x.lineTo(w / 2, 0); x.lineTo(w / 2, t); x.lineTo(-w / 2, t); x.closePath(); x.fill();
-      x.strokeStyle = 'rgba(70,84,52,0.75)'; x.lineWidth = 0.9; for (let i = 1; i < 5; i++) { x.beginPath(); x.moveTo(-w / 2, i * t / 5); x.lineTo(w / 2, i * t / 5); x.stroke(); }
-      x.strokeStyle = ink; x.lineWidth = 2.4; x.strokeRect(-w / 2, 0, w, t);
-      // the top note
-      const top = new Path2D(`M${-w / 2} 0L${-w / 2 + 8} ${-d}L${w / 2 + 8} ${-d}L${w / 2} 0Z`);
-      x.fillStyle = face; x.fill(top);
-      x.save(); x.clip(top);
-      x.strokeStyle = 'rgba(20,34,16,0.55)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(-w / 2 + 6, -3); x.lineTo(-w / 2 + 12, -d + 3); x.lineTo(w / 2 + 2, -d + 3); x.lineTo(w / 2 - 4, -3); x.closePath(); x.stroke(); // the printed border
-      x.fillStyle = 'rgba(222,230,196,0.55)'; x.beginPath(); x.ellipse(4, -d / 2, 9, 9, 0, 0, TAU); x.fill(); // the portrait's oval
-      x.strokeStyle = 'rgba(20,34,16,0.6)'; x.lineWidth = 1.2; x.stroke();
-      x.fillStyle = 'rgba(30,44,24,0.5)'; x.beginPath(); x.arc(4, -d / 2 - 1, 3.4, 0, TAU); x.fill();
-      x.fillStyle = 'rgba(255,255,230,0.14)'; x.fillRect(-w / 2, -d, w + 10, 8); // light along the far edge
-      x.restore();
-      x.strokeStyle = ink; x.lineWidth = 2.4; x.stroke(top);
-      // the paper band round the middle
-      x.fillStyle = '#ddd0a6'; x.beginPath(); x.moveTo(-10, t); x.lineTo(-10, 0); x.lineTo(-6, -d); x.lineTo(6, -d); x.lineTo(2, 0); x.lineTo(2, t); x.closePath(); x.fill();
-      x.strokeStyle = 'rgba(120,80,40,0.8)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(-4, t); x.lineTo(-4, 0); x.lineTo(0, -d); x.stroke();
-      x.strokeStyle = ink; x.lineWidth = 1.6; x.beginPath(); x.moveTo(-10, t); x.lineTo(-10, 0); x.lineTo(-6, -d); x.moveTo(6, -d); x.lineTo(2, 0); x.lineTo(2, t); x.stroke();
-      x.restore();
-    };
-    x.fillStyle = 'rgba(0,0,0,0.4)'; x.beginPath(); x.ellipse(2, 27, 44, 7, 0, 0, TAU); x.fill(); // its shadow
-    bundle(-4, 22, 0, '#5f7b4f');
-    bundle(2, 10, -0.04, '#67845a');
-    bundle(-2, -2, 0.07, '#6f8c5e');
-    cashCache.set(key, c); if (cashCache.size > 48) cashCache.delete(cashCache.keys().next().value); // (7.5.0) bounded: a size per layout
-  }
-  ctx.drawImage(c, cx - c.width / 2, cy - c.height / 2);
-}
-
+// (10.10.0, owner: money is coins) wherever the money's picture is wanted it is the small stack of coins, baked
+// (assets/ui/coin/money_stack.png, tools/bake_money.py); the painted bundle of banknotes below is no longer drawn
+const STACK = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: 'assets/ui/coin/money_stack.png' }) : null;
+export function drawCash(ctx, cx, cy, h) { if (STACK && STACK.complete && STACK.naturalWidth) { const s = h * 1.15; ctx.drawImage(STACK, cx - s / 2, cy - s / 2, s, s); } }
 // (5.15.7) the menu's tiles: the same worn paint and the same pictures as the coins, on a square with rounded corners
 // (smaller than a coin for the same reach, so the menu down the left takes less of the screen)
 export function drawTile(ctx, cx, cy, h, kind, state = 'on', badge = false) {

@@ -107,9 +107,9 @@ export function noRoom(need = 1) { ui.confirm('No room in the locker', need > 1 
 export function oldBuy(what, sure = false) { // (6.1.1) paid in gold coins only; the thing is replaced at once by another
   const P = profile, st = oldStock(P), it = st.items[+what.slice(5)];
   if (!it || it.sold) return false;
-  if ((P.gold || 0) < it.cost) { hud.toast(`${it.cost} old coins needed`, 'warn'); return false; }
+  if ((P.gold || 0) < it.cost) { hud.toast(`${it.cost} fossils needed`, 'warn'); return false; }
   { const D = ITEMS[it.id], R = D && RARITY[D.rarity]; /* (9.12.0, owner) the stone asks first for exotic and up, as the shops do */
-    if (!sure && R && R.k >= 3) { ui.confirm(`Take ${D.name}?`, `${rarKind(R.name, D.kind)} · ${it.cost} old coins`, `Take, ${it.cost} coins`, 'Leave it', () => oldBuy(what, true)); return false; } }
+    if (!sure && R && R.k >= 3) { ui.confirm(`Take ${D.name}?`, `${rarKind(R.name, D.kind)} · ${it.cost} fossils`, `Take, ${it.cost} fossils`, 'Leave it', () => oldBuy(what, true)); return false; } }
   if (lockerFree(P) <= 0) { noRoom(); return false; }
   P.gold -= it.cost; // the coins' own stacks free their room first
   giveRolled(P, it); it.sold = true; oldStock(P); saveProfile(P); audio.ready && audio.sale();

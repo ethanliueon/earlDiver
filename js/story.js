@@ -28,7 +28,7 @@ export const CHAPTERS = {}; // the player sees no parts
 // line in hieroglyphs with what the diver understands of it (signs named in js/hiero.js)
 const N = (t) => ['N', t], T = (t) => ['T', t], G = (t, ...signs) => ['G', t, glyphs(...signs)];
 const m = (t, f) => (f ? ['m', t, f] : ['m', t]) /* (8.3.3) a second argument 'b' shows the speaker's other face for that line: Kade with the smile gone, Parker cold, and (8.9.0, owner) Margaret angry: her everyday face is now the one with her eyes down (main.js converse) */, o = (t) => ['o', t], k = (t, f) => (f ? ['k', t, f] : ['k', t]), e = (t, f) => (f ? ['e', t, f] : ['e', t]) /* 'r': a threat, the plate's line turns rust-red */, f = (t) => ['f', t], j = (t) => ['j', t], p = (t) => ['p', t], d = (t) => ['d', t], c = (t) => ['c', t], l = (t) => ['l', t], q = (t, f) => (f ? ['q', t, f] : ['q', t]), y = (...r) => ['y', ...r];
-const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
+const money = (n) => Math.round(n).toLocaleString('en-US') + ' coins'; /* (10.10.0, owner) money is coins */
 
 // (9.7.0, owner: "you don't talk in sentences... Disregard all lines... relook at every single line and think about
 // coherency") every line written again as people really talk: whole sentences of mixed length that follow from the line

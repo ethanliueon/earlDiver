@@ -258,7 +258,7 @@ export function pictureOf(kind, v, w, h, plain = false) {
       const pool = ctx.createRadialGradient(w * 0.32, h * 0.12, 2, w * 0.42, h * 0.38, w * 0.78); pool.addColorStop(0, 'rgba(248,250,246,0.75)'); pool.addColorStop(0.55, 'rgba(220,228,228,0.2)'); pool.addColorStop(1, 'rgba(120,136,144,0.35)'); ctx.fillStyle = pool; ctx.fillRect(0, 0, w, h);
       const fl = ctx.createLinearGradient(0, h * 0.62, 0, h); fl.addColorStop(0, 'rgba(90,104,112,0)'); fl.addColorStop(1, 'rgba(90,104,112,0.32)'); ctx.fillStyle = fl; ctx.fillRect(0, h * 0.62, w, h * 0.38);
       let sd = 7; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); for (let i = 0; i < w * h / 70; i++) { ctx.fillStyle = `rgba(${rnd() < 0.5 ? '40,48,52' : '255,255,250'},${(rnd() * 0.05).toFixed(3)})`; ctx.fillRect(rnd() * w, rnd() * h, 1, 1); } }
-    if (kind === 'gold') { drawGoldCoins(ctx, w, h, v | 0); const url = c.toDataURL(); if (OLD_FACE && OLD_FACE.complete) PICS.set(key, url); return url; } /* (9.13.3) kept only once the face has come */ // (6.1.0)
+    if (kind === 'gold') { drawFossils(ctx, w, h, v | 0); const url = c.toDataURL(); if (FOSSIL && FOSSIL.complete && FOSSIL.naturalWidth) PICS.set(key, url); return url; } /* (10.10.0, owner) what the chests give and the Old One takes is a fossil hatchetfish (tools/bake_fossil.py); the coin is the money's now (kind 'coin') */
     if (kind === 'helmet' || (v && typeof v === 'object' && v.kind === 'helmet')) { drawHelmetPicture(ctx, v && v.id ? v.id : v, w, h, 1.2) /* (7.38.0) as large in its frame as the other gear */; const url = c.toDataURL(); PICS.set(key, url); return url; } // (7.38.0)
     if (kind === 'chest') { drawChest(ctx, (v && v.look) || 'crate', w, h, 0); const url = c.toDataURL(); PICS.set(key, url); return url; } // (6.4.0) a chest in the locker
     if (v && typeof v === 'object' && v.kind === 'ability') { drawScroll3(ctx, w / 2, h / 2, Math.min(w, h) * 0.98, v.fam, v.tier, v.sat == null ? 1 : v.sat); const url = c.toDataURL(); PICS.set(key, url); return url; } // (5.9.0) an ability's scroll
@@ -296,54 +296,14 @@ export function pictureOf(kind, v, w, h, plain = false) {
     const url = c.toDataURL(); PICS.set(key, url); return url;
 }
 
-// (6.1.0) old gold coins: worn, hand-struck, the gold gone dull and dark in the hollows; n > 1 shows a small stack
-// with one leaning on it. The face carries the old one's spiral, rubbed nearly smooth on the high places.
-const OLD_FACE = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: 'assets/ui/coin/old_face.png' }) : null; // (9.13.3)
-export function drawGoldCoins(ctx, w, h, n = 1) {
-  const R = Math.min(w, h) * 0.3, cx = w / 2, cy = h / 2;
-  let sd = 31; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-  const edge = (x, y, r, k) => { // a coin seen at a slant (k = squash), its milled edge below
-    ctx.fillStyle = '#4a3410'; ctx.beginPath(); ctx.ellipse(x, y + r * 0.16, r, r * k, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#7a5a20'; ctx.fillRect(x - r, y, r * 2, r * 0.16);
-    ctx.strokeStyle = 'rgba(40,26,6,0.55)'; ctx.lineWidth = Math.max(1, r * 0.02);
-    for (let a = -r + r * 0.06; a < r; a += r * 0.09) { ctx.beginPath(); ctx.moveTo(x + a, y + r * k * Math.sqrt(1 - (a / r) ** 2) * 0.2); ctx.lineTo(x + a, y + r * 0.16 + r * k * Math.sqrt(1 - (a / r) ** 2) * 0.9); ctx.stroke(); }
-    const g = ctx.createLinearGradient(x - r, y - r * k, x + r, y + r * k); g.addColorStop(0, '#c9a45a'); g.addColorStop(0.55, '#a07a34'); g.addColorStop(1, '#6e4e1c');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, r, r * k, 0, 0, TAU); ctx.fill();
-    ctx.strokeStyle = 'rgba(60,40,10,0.7)'; ctx.lineWidth = r * 0.05; ctx.beginPath(); ctx.ellipse(x, y, r * 0.86, r * k * 0.86, 0, 0, TAU); ctx.stroke();
-  };
-  const face = (x, y, r, tilt) => { // a coin standing at an angle, face toward us
-    ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
-    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(r * 0.1, r * 0.12, r * 0.98, r * 0.98, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#5a3e12'; ctx.beginPath(); ctx.arc(r * 0.04, r * 0.05, r, 0, TAU); ctx.fill(); // the edge, a little behind
-    // not a perfect circle: hand-struck coins are a touch out of round
-    ctx.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * TAU, rr = r * (0.97 + 0.03 * Math.sin(a * 3 + 1.1) + 0.012 * Math.sin(a * 7)); ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath();
-    const g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r); g.addColorStop(0, '#d2b06a'); g.addColorStop(0.6, '#a47c36'); g.addColorStop(1, '#6a4a18');
-    ctx.fillStyle = g; ctx.fill(); ctx.save(); ctx.clip();
-    // the raised rim and a ring of worn beads inside it
-    ctx.strokeStyle = 'rgba(58,38,10,0.75)'; ctx.lineWidth = r * 0.07; ctx.beginPath(); ctx.arc(0, 0, r * 0.84, 0, TAU); ctx.stroke();
-    ctx.strokeStyle = 'rgba(230,206,150,0.35)'; ctx.lineWidth = r * 0.03; ctx.beginPath(); ctx.arc(-r * 0.01, -r * 0.01, r * 0.9, Math.PI * 1.05, Math.PI * 1.75); ctx.stroke();
-    for (let i = 0; i < 26; i++) { if (rnd() < 0.25) continue; const a = (i / 26) * TAU; ctx.fillStyle = 'rgba(70,46,12,0.55)'; ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.74, Math.sin(a) * r * 0.74, r * 0.03, 0, TAU); ctx.fill(); }
-    // (9.13.3, owner) the loading screen's hatchetfish in a cartouche, struck into the face (tools/bake_coin_relief.py:
-    // light and shade laid on this metal); the old spiral until the picture has come
-    if (OLD_FACE && OLD_FACE.complete && OLD_FACE.naturalWidth) ctx.drawImage(OLD_FACE, -r * 0.8, -r * 0.8, r * 1.6, r * 1.6);
-    else { ctx.lineCap = 'round';
-    for (const [col, dx, lw] of [['rgba(62,40,10,0.8)', r * 0.025, r * 0.075], ['rgba(226,200,140,0.45)', -r * 0.02, r * 0.03]]) {
-      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
-      for (let t = 0; t <= 1; t += 0.02) { const a = t * TAU * 2.3 + 0.6, rr = r * (0.06 + 0.5 * t); const px = Math.cos(a) * rr + dx, py = Math.sin(a) * rr + dx; ctx[t ? 'lineTo' : 'moveTo'](px, py); }
-      ctx.stroke();
-    } }
-    // wear: scratches, dark grime in the hollows, a nick out of the edge
-    for (let i = 0; i < 18; i++) { const a = rnd() * TAU, d = rnd() * r * 0.8, l = r * (0.08 + rnd() * 0.25), b = rnd() * TAU; ctx.strokeStyle = rnd() < 0.5 ? 'rgba(240,220,170,0.22)' : 'rgba(50,32,8,0.3)'; ctx.lineWidth = Math.max(0.6, r * 0.012); ctx.beginPath(); ctx.moveTo(Math.cos(a) * d, Math.sin(a) * d); ctx.lineTo(Math.cos(a) * d + Math.cos(b) * l, Math.sin(a) * d + Math.sin(b) * l); ctx.stroke(); }
-    const gr = ctx.createRadialGradient(r * 0.3, r * 0.4, r * 0.2, 0, 0, r * 1.05); gr.addColorStop(0, 'rgba(40,30,10,0)'); gr.addColorStop(1, 'rgba(46,34,10,0.45)'); ctx.fillStyle = gr; ctx.fillRect(-r, -r, r * 2, r * 2);
-    ctx.fillStyle = 'rgba(70,90,60,0.18)'; ctx.beginPath(); ctx.ellipse(r * 0.45, r * 0.5, r * 0.3, r * 0.18, 0.6, 0, TAU); ctx.fill(); // a breath of verdigris where it lay
-    ctx.restore(); ctx.restore();
-  };
-  if (n > 1) {
-    const k = Math.min(n, 10), bx = cx + R * 0.35, base = cy + R * 0.9;
-    for (let i = 0; i < Math.min(k, 6); i++) edge(bx + (rnd() - 0.5) * R * 0.12, base - i * R * 0.17, R * 0.72, 0.36);
-    face(cx - R * 0.55, cy - R * 0.05, R * 0.82, -0.18);
-  } else face(cx, cy, R * 1.25, -0.1);
+// (10.10.0) fossils: the baked chip of stone with its hatchetfish; more than one is a small pile, each laid a little over the last
+const FOSSIL = typeof Image !== 'undefined' ? Object.assign(new Image(), { src: 'assets/ui/fossil/fossil.png' }) : null;
+export function drawFossils(ctx, w, h, n = 1) {
+  if (!FOSSIL || !FOSSIL.complete || !FOSSIL.naturalWidth) return; const k = Math.max(1, Math.min(4, n)), S = Math.min(w, h) * (k > 1 ? 0.7 : 0.86);
+  const at = [[0, 0], [-0.13, -0.1], [0.12, -0.17], [-0.02, -0.27]];
+  for (let i = k - 1; i >= 0; i--) { const [dx, dy] = k > 1 ? at[k - 1 - i] : [0, 0]; ctx.save(); ctx.translate(w / 2 + dx * S, h / 2 + (k > 1 ? 0.12 * S : 0) + dy * S); ctx.scale(i % 2 ? -1 : 1, 1); ctx.drawImage(FOSSIL, -S / 2, -S / 2, S, S); ctx.restore(); }
 }
+/* (10.10.0) the gold coin's painter that stood here is gone: the money's coin is baked (tools/bake_money.py), and what the chests give is the fossil above */
 
 // (6.1.9) a small hourglass of old bronze and glass, the sand half run through: the time left on a thing
 let HG = null;

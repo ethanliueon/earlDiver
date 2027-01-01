@@ -97,7 +97,7 @@ export const oddsText = (odds, coin = 0) => { const k = Object.keys(CHESTS).find
 export function ratesTable(key) { // (6.1.9) names and figures only; the coin by its picture
   const C = CHESTS[key]; if (!C) return '';
   const rows = Object.entries(C.odds).map(([r, p]) => `<tr><td class="r-${r}"><span class="sw"></span>${RARITY[r].name}</td><td>${p} %</td></tr>`).join('');
-  const coin = C.coin ? `<table class="rt-extra"><tr><td class="r-legendary"><img class="gc" src="${coinPic()}" alt="">Old coins</td><td>${coinsOf(C)}</td></tr></table>` : '';
+  const coin = C.coin ? `<table class="rt-extra"><tr><td class="r-legendary"><img class="gc" src="${coinPic()}" alt="">Fossils</td><td>${coinsOf(C)}</td></tr></table>` : '';
   // (6.4.1) the details too, opened by the shop card's i: the chest's picture, its line, how many items, and its rule
   const sure = C.atLeast ? `<tr><td>At least</td><td>1 ${RARITY[C.atLeast].name}</td></tr>` : '';
   return `<div class="rt-box"><button class="rt-x" aria-label="Close">×</button><img class="rt-pic" src="${chestPicture(C.look, 220, 160)}" alt=""><h4>${C.name}</h4><p class="rt-line">${C.line}</p><table class="rt-head"><tr><td>Items</td><td>${C.n}</td></tr>${sure}</table><table>${rows}</table>${coin}</div>`;
@@ -110,7 +110,7 @@ export function chestOddsHtml(key) {
   return `<div class="ch-odds"><div><span>Items</span><b>${C.n}</b></div>${C.atLeast ? `<div><span>At least</span><b style="color:${RARITY[C.atLeast].col}">1 ${RARITY[C.atLeast].name}</b></div>` : ''}${rows}${C.coin ? `<div><span><img class="gc" src="${coinPic()}" alt="">Old coins</span><b>${coinsOf(C)}</b></div>` : ''}</div>`;
 }
 let COINPIC = null;
-function coinPic() { if (COINPIC) return COINPIC; const c = document.createElement('canvas'); c.width = c.height = 48; import('./catalog.js').then((m) => { const im = new Image(); im.onload = im.onerror = () => { const x = c.getContext('2d'); m.drawGoldCoins(x, 48, 48, 1); COINPIC = c.toDataURL(); }; im.src = 'assets/ui/coin/old_face.png'; /* (9.13.3) drawn once the coin's face has come */ }); return c.toDataURL(); }
+function coinPic() { if (COINPIC) return COINPIC; const c = document.createElement('canvas'); c.width = c.height = 48; import('./catalog.js').then((m) => { const im = new Image(); im.onload = im.onerror = () => { const x = c.getContext('2d'); x.drawImage(im, 0, 0, 48, 48); COINPIC = c.toDataURL(); }; im.src = 'assets/ui/fossil/fossil.png'; /* (10.10.0) the chest's extra is a fossil now */ /* (9.13.3) drawn once the coin's face has come */ }); return c.toDataURL(); }
 if (typeof document !== 'undefined') setTimeout(coinPic, 0);
 // one listener for every shop: a tap on "Rates" opens the table over everything; a tap outside it, or the cross, closes it
 if (typeof document !== 'undefined') document.addEventListener('click', (ev) => {
@@ -161,14 +161,14 @@ export class ChestReveal {
     this.T = TIER_T[C.tier] || TIER_T.rare; this.t0 = performance.now();
     const R = this.root; R.hidden = false; R.className = `chest-reveal cx t-${C.tier}`; this.cardEl = R.querySelector('.cx-card'); this.cardEl.hidden = true; R.querySelector('.cx-take').hidden = true;
     const box = R.querySelector('.cx-finds'); box.innerHTML = this.finds.map((f, i) => f.coin
-      ? `<button class="cx-find r-legendary" data-i="${i}"><img src="${this.h.coinPic()}" alt=""><span>${f.coin > 1 ? f.coin + ' old coins' : 'Old coin'}</span></button>`
+      ? `<button class="cx-find r-legendary" data-i="${i}"><img src="${this.h.coinPic()}" alt=""><span>${f.coin > 1 ? f.coin + ' fossils' : 'Fossil'}</span></button>`
       : `<button class="cx-find r-${f.def.rarity}" data-i="${i}"><img src="${this.h.picture(f.def, 160, 110)}" alt=""><span>${f.def.name}</span></button>`).join('');
     this.findEls = [...box.children];
     const loop = () => { if (R.hidden) return; this.draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
   }
   card(i) { // a find's card: its picture, name, rarity, what it does
     const f = this.finds[i], el = this.cardEl; if (!f) return;
-    if (f.coin) el.innerHTML = `<button class="cx-cardx" aria-label="Close">×</button><div class="icard"><img src="${this.h.coinPic()}" alt=""><h4 style="color:${RARITY.legendary.col}">Old coin</h4><p class="ic-r" style="color:${RARITY.legendary.col}">Legendary</p><p class="ic-line">Hand-struck and worn nearly smooth. The Old One trades for them.</p><p class="ic-line cx-have">${this.h.coins()} in the locker</p></div>`;
+    if (f.coin) el.innerHTML = `<button class="cx-cardx" aria-label="Close">×</button><div class="icard"><img src="${this.h.coinPic()}" alt=""><h4 style="color:${RARITY.legendary.col}">Fossil</h4><p class="ic-r" style="color:${RARITY.legendary.col}">Legendary</p><p class="ic-line">A small deep-sea fish in a chip of pale stone. The Old One trades for them.</p><p class="ic-line cx-have">${this.h.coins()} in the locker</p></div>`;
     else { const d = f.def; // (6.5.3) the card every item shares: picture, name, rarity, what it is, its power, its skills
       el.innerHTML = `<button class="cx-cardx" aria-label="Close">×</button><div class="icard"><img src="${this.h.picture(d, 300, 180)}" alt=""><h4 style="color:${RARITY[d.rarity].col}">${d.name}</h4><p class="ic-r" style="color:${RARITY[d.rarity].col}">${rarKind(RARITY[d.rarity].name, d.kind)}</p>${d.line ? `<p class="ic-line">${d.line}</p>` : ''}${d.legend ? powerHtml(d.legend) : ''}${skillsHtml(f.q.sk)}</div>`; }
     el.hidden = false; this.root.querySelector('.cx-take').hidden = true; // (6.5.8) one cross at a time: the card's while it is open

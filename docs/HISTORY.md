@@ -3270,3 +3270,24 @@ ahead with all 7". His answers: the hardsuit's and armour's brass stays ("a comp
   in 10.8.0, passes alone ("caught").
 - Not done: the rest of the asset sheet; long lines; more of the 223 camera reads; Sprint's streaks.
 
+## 10.10.0 (1 January 2027): money is coins; the chests' old coins are fossils
+Owner: "we need a money symbol like the vfo gold coin we can make our money gold coins too instead of $ and then
+well be able to in the bottom right corner or bottom left of items write their value?" I proposed a banknote (the
+palette's no-gold rule; the HUD already had notes; a second coin beside the chests' old coins); he answered
+"banknotes get wet underwater, plus we already have a similar item: old coins... maybe make old coins a different
+thing like token or a fossilized fish and make that the currency", and of three fossils offered (a tooth, which I
+preferred for its shape at icon size; a fish; an ammonite) chose "a fossil fish... probably hatchetfish go ahead".
+- The coin he had approved for the old coins (9.13.3: gold, a cartouche with its tie bar round the hatchetfish, beads
+  round the rim) was used for money first. Seeing it as the money's mark he asked for another: "the coin design needs
+  improving i feel. just a simple hatchetfish perhaps dark or something is good should look rusty and old, no circle
+  or line". It is baked new (tools/bake_money.py): a dark rusted bronze, not quite round, only the fish struck in.
+  The gold coin's painter (catalog.js drawGoldCoins), its relief (old_face.png) and tools/bake_coin_relief.py are gone.
+- The "$" is replaced on the page in one place (js/coinmark.js) rather than at some 75 call sites: money() is also
+  measured, compared and parsed as a string, and a picture cannot go into a string drawn on a canvas.
+- 36 sums in the story's lines became "N coins" (none over two rows: talkfit). A figure with a comma after it had to
+  be mended by hand ("500, coins and" to "500 coins, and").
+- The painted banknotes are gone everywhere (HUD belly, rewards, the coin offers); coins.js's note painter was removed.
+  The marked plate's overlay had carried a faint ghost of the old cartoon bundle over the belly: cleared.
+- The fossil reads as a fish in stone down to about 28 px; at 18 px it is an uneven pale chip, which is enough to
+  tell it from a coin or a pearl.
+

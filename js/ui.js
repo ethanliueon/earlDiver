@@ -39,7 +39,7 @@ import { livesOnBottom, isSessile, specimenValue, deepPremium, conditionName, ra
 import { Gallery } from './gallery.js';
 import { DaveShop } from './dave.js';
 import { Cabin } from './cabin.js';
-import { Catalog, pictureOf, drawGoldCoins, MEASURES, measureHtml, crossBoosts, boostOf, figRow } from './catalog.js';
+import { Catalog, pictureOf, drawFossils, MEASURES, measureHtml, crossBoosts, boostOf, figRow } from './catalog.js';
 import { BAG_SCENES, BAG_SCENE_IDS } from './bag_scenes.js';
 import { ITEMS, kitOf, RARITY, LEGEND, SETS, LOCKER, totals, sellValue, FREE as FREE_IDS, slotKey, bagSlotOf } from './items.js';
 const SLOT_NAME = { 1: 'Ability 1', 2: 'Ability 2', 3: 'Ability 3' }; // (7.6.71, owner) the three skill slots, as the bag names them
@@ -319,8 +319,8 @@ function davePortrait() {
 // (6.9.0) a Log step's reward: each item as its picture and its name in its rarity's ink, then the money if any
 const REWARD_INK = { common: '#66665e', uncommon: '#3c6e42', rare: '#2c5884', exotic: '#6a3c8a', legendary: '#8a6224' };
 // (7.6.42, owner) a quest's money shown with the game's own banknote stack before it, as the pearls have their pearl
-let CASH_IC = null;
-function cashIc() { if (!CASH_IC) { const c = document.createElement('canvas'); c.width = 64; c.height = 48; drawCash(c.getContext('2d'), 32, 24, 40); CASH_IC = c.toDataURL(); } return `<img class="qs-cash-ic" src="${CASH_IC}" alt="">`; }
+
+function cashIc() { return ''; } /* (10.10.0) the coin mark now stands before every sum (js/coinmark.js): the small picture of money that stood there too is gone */
 function rewardHtml(m) {
   const ids = [].concat(m.gift ? [['item', m.gift]] : [], m.kit || []).filter(([k, id]) => k === 'item' && ITEMS[id]).map(([, id]) => ITEMS[id]);
   const items = ids.map((it) => `<span class="qs-gift"><img src="${pictureOf(it.kind, it, 150, 90, true)}" alt=""><em style="color:${REWARD_INK[it.rarity] || REWARD_INK.common}">${it.name}</em></span>`).join('');
@@ -702,7 +702,7 @@ export class UI {
   toggleStore(force) { const el = $('store'), on = force === undefined ? el.hidden : force; if (on) { this.closeAll(); el.innerHTML = storeHtml(this.h.getProfile(), isTestStore()); } el.hidden = !on; this.storeWire(el); }
   toggleEvents(force) { const el = $('events'), on = force === undefined ? el.hidden : force; if (on) { this.closeAll(); el.innerHTML = eventsHtml(this.h.getProfile(), pictureOf('gold', 3, 120, 90, true), pictureOf('supply', 'necklace', 120, 90, true), (k, id) => pictureOf(k, id, 120, 90, true), this.cashPicture()); } el.hidden = !on; this.storeWire(el); }
   // (7.3.0) the painted bundle of notes (coins.js drawCash), for cash anywhere a picture is wanted
-  cashPicture() { if (!this.cashPic) { const c = document.createElement('canvas'); c.width = 300; c.height = 180; const x = c.getContext('2d'); drawCash(x, 150, 95, 120); this.cashPic = c.toDataURL(); } return this.cashPic; }
+  cashPicture() { if (!this.cashPic) this.cashPic = 'assets/ui/coin/money_stack.png'; /* (10.10.0) money is coins: the stack, baked (tools/bake_money.py) */ return this.cashPic; }
   petsPage() { if (!this.fitPics) this.fitPics = new Map(); const fit = (id) => { const sp3 = SPECIES_BY_ID[id], k = 'pet' + id; if (!this.fitPics.has(k)) this.fitPics.set(k, petIcon(sp3, 300, 180).toDataURL()); return this.fitPics.get(k); }; return petsHtml(this.h.getProfile(), isTestStore(), fit, (id) => SPECIES_BY_ID[id].name, this.petCat || 'pets'); }
   // (7.6.2, owner) the scroll shelf, coins for pearls and pearl packs (shelf.js), each asked first
   pearlPage() { const P = this.h.getProfile(), t = this.storeTab === 'coins' ? 'pearls' : this.storeTab || 'scrolls' /* (10.0.0, owner) cash for pearls is on the Pearls page: one tab fewer */, tabs = shopTabs(t, isTestStore(), P);
@@ -1002,9 +1002,9 @@ export class UI {
       if (e.kind === 'supply' && SUPPLIES[e.id]) return { name: SUPPLIES[e.id].name, r: e.id === 'glowAdv' ? 'rare' : 'common', pic: pictureOf('supply', e.id, 300, 180, true), line: SUPPLIES[e.id].line || SUPPLIES[e.id].desc || '' };
       if (e.kind === 'trawl' && NETS_SUB[e.id]) return { name: NETS_SUB[e.id].name, r: NETS_SUB[e.id].rarity || 'common', pic: pictureOf('trawl', e.id, 300, 180, true), line: NETS_SUB[e.id].line || '' };
       if (e.kind === 'trap' && TRAPS[e.id]) return { name: TRAPS[e.id].name, r: TRAPS[e.id].rarity || 'common', pic: pictureOf('trap', e.id, 300, 180, true), line: TRAPS[e.id].line || TRAPS[e.id].desc || '' };
-      if (e.kind === 'coin' && !this.coinGainPic) { const c = document.createElement('canvas'); c.width = 300; c.height = 180; const x = c.getContext('2d'); x.translate(95, 35); drawGoldCoins(x, 110, 110, 1); this.coinGainPic = c.toDataURL(); } // (6.5.0) the coin drawn small in the same 5:3 frame as gear
+      if (e.kind === 'coin' && !this.coinGainPic) { const c = document.createElement('canvas'); c.width = 300; c.height = 180; const x = c.getContext('2d'); x.translate(95, 35); drawFossils(x, 110, 110, 1); this.coinGainPic = c.toDataURL(); } /* (10.10.0) a fossil now */ // (6.5.0) the coin drawn small in the same 5:3 frame as gear
       if (e.kind === 'coin') return { name: 'Old coin', r: 'legendary', pic: this.coinGainPic, line: 'Hand-struck and worn nearly smooth. The Old One trades for them.' };
-      if (e.kind === 'cash') { if (!this.cashPic) { const c = document.createElement('canvas'); c.width = 300; c.height = 180; const x = c.getContext('2d'); drawCash(x, 150, 95, 120); this.cashPic = c.toDataURL(); } return { name: money(e.n || 0, false), r: 'cash', pic: this.cashPic, line: '', noN: true }; }
+      if (e.kind === 'cash') { if (!this.cashPic) this.cashPic = 'assets/ui/coin/money_stack.png'; /* (10.10.0) money is coins: the stack, baked (tools/bake_money.py) */ return { name: money(e.n || 0, false), r: 'cash', pic: this.cashPic, line: '', noN: true }; }
       if (e.kind === 'pet' && SPECIES_BY_ID[e.id]) { const sp = SPECIES_BY_ID[e.id], q = PET_BY_ID.get(e.id); return { name: sp.name, r: q ? q.tier : 'exotic', pic: petIcon(sp, 300, 180).toDataURL(), line: 'Your pet: it follows you, hunts small fish in schools and warns you. Feed it at the surface to grow it.', noN: true }; } // (7.4.14)
       if (e.kind === 'pearl') return { name: `${e.n || 0} pearl${e.n === 1 ? '' : 's'}`, r: 'cash', pic: 'assets/ui/icons/pearl.png', line: 'The premium currency: pets, cooldowns skipped, a second chance.', noN: true }; // (7.4.12)
       return null;
@@ -1604,10 +1604,10 @@ export class UI {
     // (5.17.0) the glow stick's card, opened from its belt slot, laid out as the trap's: Use snaps one (90 s of warm light,
     // in the water or the sub); while one burns, the seconds left and Use greyed; and taking them off the belt, where gear can change
     // (6.1.0) gold coins: stacks of up to 10 in the locker, each stack a space; tap one for its card
-    const nGold = P.gold || 0, goldTiles = Array.from({ length: Math.ceil(nGold / 10) }, (_, i) => { const n = Math.min(10, nGold - i * 10); return `<div class="lk-tile r-legendary gold" data-gold title="Gold coins"><img src="${pictureOf('gold', n, 120, 120, true)}" alt=""><b class="belt-n">×${n}</b></div>`; }).join('');
+    const nGold = P.gold || 0, goldTiles = Array.from({ length: Math.ceil(nGold / 10) }, (_, i) => { const n = Math.min(10, nGold - i * 10); return `<div class="lk-tile r-legendary gold" data-gold title="Fossils"><img src="${pictureOf('gold', n, 120, 120, true)}" alt=""><b class="belt-n">×${n}</b></div>`; }).join('');
     const goldPop = this.goldSel && nGold ? `<div class="item-pop trap-pop gold-pop"><div class="ip-box r-legendary tp-box"><button class="ip-close" aria-label="Close">×</button>
         <div class="tp-pic"><img src="${pictureOf('gold', Math.min(nGold, 10), 300, 300, true)}" alt=""></div>
-        <div class="tp-txt"><h4 style="color:${RARITY.legendary.col}">Old coin</h4><p class="tp-kind">Legendary, ${nGold} in the locker</p><p class="tp-desc">Hand-struck and worn nearly smooth, the old one's spiral on the face. Now and then one lies at the bottom of a chest. The old one in the cave takes nothing else.</p>
+        <div class="tp-txt"><h4 style="color:${RARITY.legendary.col}">Fossil</h4><p class="tp-kind">Legendary, ${nGold} in the locker</p><p class="tp-desc">A small deep-sea fish in a chip of pale stone, every rib still there. Now and then one lies at the bottom of a chest. The Old One in the cave takes nothing else.</p>
           <div class="tp-row"><span>Stacks</span><b>10 to a space</b></div><div class="tp-row"><span>Spaces</span><b>${Math.ceil(nGold / 10)}</b></div></div></div></div>` : '';
     const glowPop = (() => { if (!this.glowSel) return ''; const k = gk, adv = k === 'glowAdv', n = (g.items && g.items[k]) || 0; if (!n) return '';
       return `<div class="item-pop trap-pop glow-pop"><div class="ip-box r-${GR[k]} tp-box"><button class="ip-close" aria-label="Close">×</button>
@@ -1626,7 +1626,7 @@ export class UI {
     const helmetSlot = slot(['helmet', 'Helmet']).replace('class="eq-slot sq', 'class="eq-slot sq helmet'); // (7.38.0) a real slot now
     const nSpare = ['necklace', 'glowAdv'].filter((k) => (SP[k] || 0) > 0).length + trapKinds.length + Math.ceil(nGold / 10) + MEDS.length;
     const pop = this.lkSel ? this.itemPop(P, g, free) : '';
-    return `<div class="inv-sec wide eq inv-split${free ? '' : ' locked'}"><div class="inv-left"><div class="cash-plate"><span>Cash</span><b>${moneyExact(P.cash)}</b></div>`
+    return `<div class="inv-sec wide eq inv-split${free ? '' : ' locked'}"><div class="inv-left"><div class="cash-plate"><span>Coins</span><b>${moneyExact(P.cash)}</b></div>`
       + `<div class="eq-stage"><div class="eq-deep"></div>${(() => { const S = BAG_SCENES[P.bagScene] || BAG_SCENES.reef; return `<button class="eq-scene${S.red ? ' red' : ''}" data-scene title="Change the scene behind your diver"><span>Scene:</span> <b>${S.name}</b></button>`; })()}<div class="eq-col">${SLOTS.slice(0, 5).map(slot).join('')}</div><canvas class="eq-earl" width="360" height="520"></canvas><div class="eq-pouch">${beltSlot()}${petGear}</div><div class="eq-col">${helmetSlot}${SLOTS.slice(5, 7).map(slot).join('')}${SLOTS.slice(7).map(slot).join('')}</div>`
       /* (7.6.49, owner) a helmet slot at the top right, ready for helmets to come; the glow sticks (used up, not worn) moved to a pouch at his feet */
       /* (7.6.26, owner) Ability 2 at the foot of its column, level with Ability: the two scrolls on one row; the pet moved up */ + `</div>`
@@ -1715,7 +1715,7 @@ export class UI {
     const skills = skillsHtml(q.sk); void roman; // (6.5.3) the short list every card shares
     const power = q.leg ? powerHtml(q.leg, LEGEND[q.leg].cd ? powerStatus(P, q.leg) : '') : ''; // (5.16.0) a power that triggers: ready, or its hourglass and time left
     const S = it.set && SETS[it.set], have = S ? T.sets[it.set] || 0 : 0;
-    return `<div class="ip-col r-${it.rarity}${power || (q.sk && q.sk.length) || S ? ' more' : ''}"><h5>${head}</h5><img src="${pictureOf(it.kind, it.kind === 'ability' ? { ...it, sat: Math.round((0.5 + 1.5 * Math.min(1, (q.load || 0) / Math.max(1, maxLoad(abilityOf(q.id) || {})))) * 10) / 10 } : it, 260, 156, true)}" alt=""><b class="nm" style="color:${R.col}">${it.name}</b><span class="rr" style="color:${R.col}">${rarKind(R.name, it.kind)}${it.kind === 'ability' && (abilityOf(it.id) || {}).pure ? ' · Pure' : ''}</span><p class="ic-line">${it.line || ''}</p>
+    return `<div class="ip-col r-${it.rarity}${power || (q.sk && q.sk.length) || S ? ' more' : ''}"><h5>${head}</h5><img src="${pictureOf(it.kind, it.kind === 'ability' ? { ...it, sat: Math.round((0.5 + 1.5 * Math.min(1, (q.load || 0) / Math.max(1, maxLoad(abilityOf(q.id) || {})))) * 10) / 10 } : it, 260, 156, true)}" alt="">${it.kind !== 'ability' && it.kind !== 'chest' ? `<span class="ip-val" title="What a shop pays">${money(sellValue(q), false)}</span>` : '' /* (10.10.0, owner: "write their value") what a shop pays for it, beside its picture, as on Vampire's Fall's card */}<b class="nm" style="color:${R.col}">${it.name}</b><span class="rr" style="color:${R.col}">${rarKind(R.name, it.kind)}${it.kind === 'ability' && (abilityOf(it.id) || {}).pure ? ' · Pure' : ''}</span><p class="ic-line">${it.line || ''}</p>
       ${(() => { const M2 = MEASURES[it.kind]; if (!M2) return ''; const rows2 = M2.map((r) => figRow('ip-st', it.kind, r, it, q.sk, cur0 || null) /* (10.0.16, owner) the shop card's rows: the change against what he has on in brackets; the Compare tab is gone */).concat(crossBoosts(it.kind, q.sk).map(([a, b]) => `<div class="ip-st"><span>${a}</span><b><span class="boost">${b}</span></b></div>`)).join(''); return `<div class="ip-stats">${rows2}</div>`; })() /* (5.12.0) its numbers on its own card */}
       ${power /* (7.3.0) after the figures, so they keep their place on every card */}<div class="ip-sks">${skills}</div>${S ? `<div class="lk-set${have >= 3 ? ' live' : ''}"><b>${S.name} set</b>, ${have >= 3 ? 'on' : `worn (${have}/3)`}<span>${S.trait}</span></div>` : ''}</div>`;
   }
@@ -2268,7 +2268,7 @@ export class UI {
         const p = r.profile, deep = p.deepest || 0, found = (p.journal || []).length;
         html += `<div class="slot tag sv${n === last0 ? ' last' : ''}" data-n="${n}">${num}
           <div class="sv-head"><b class="sv-name">${(p.name || 'Diver').replace(/</g, '&lt;')}</b><span class="sv-when">${r.saved ? 'Played ' + ago(r.saved) : 'New'}</span></div>
-          <dl class="sv-stats"><div><dt>Cash</dt><dd>${moneyExact(p.cash, false)}</dd></div><div><dt>Deepest</dt><dd>${deep.toLocaleString()} m</dd></div><div><dt>Species</dt><dd>${found}</dd></div></dl>
+          <dl class="sv-stats"><div><dt>Coins</dt><dd>${moneyExact(p.cash, false)}</dd></div><div><dt>Deepest</dt><dd>${deep.toLocaleString()} m</dd></div><div><dt>Species</dt><dd>${found}</dd></div></dl>
           <div class="sv-foot"><em class="sv-go">${n === last0 ? 'Continue' : 'Dive'}</em><button class="del sv-del" aria-label="Delete">Delete</button></div></div>`;
       } else if (r.state === 'damaged') {
         html += `<div class="slot tag sv damaged" data-n="${n}">${num}<div class="sv-head"><b class="sv-name">Damaged</b><span class="sv-when">Could not be read</span></div><div class="sv-foot"><button class="del sv-del" aria-label="Delete">Delete</button></div></div>`;
@@ -2499,7 +2499,7 @@ export class UI {
       const items = Object.entries(g.inv).filter(([, n]) => n > 0).map(([k, n]) => `${RESOURCES[k].name} ${n}`).join(', ') || 'nothing';
       this.journalCount(g);
       list.innerHTML =
-        row('Cash', moneyExact(this.h.getProfile().cash), 'safe at the boat') +
+        row('Coins', moneyExact(this.h.getProfile().cash), 'safe at the boat') +
         row('Deep sapphires found', `${g.sapphires}`, 'this dive') +
         row('Deepest so far', `${Math.round(e.maxDepth)} m`) +
         row('Condition', lvl) +

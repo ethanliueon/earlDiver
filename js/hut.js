@@ -82,7 +82,7 @@ export function drawHut(R, ctx, g, S, Sy, ppm, t, hx, st) {
     for (const [ax, ay, e] of [[a0x, a0y, -0.26], [a1x, a1y, 0.26]]) { ctx.moveTo(X(ax), Y(ay)); ctx.lineTo(X(cx - sx + e), Y(cy + sy - 0.3)); } ctx.stroke(); /* each cord to its screw eye on the frame's top */
     ctx.save(); ctx.translate(X(cx - sx), Y(cy + sy)); ctx.rotate(sw * 0.6); ctx.drawImage(vs, SB[0] * m, -SB[3] * m, IM.slate.naturalWidth * k, IM.slate.naturalHeight * k);
     ctx.fillStyle = 'rgba(214,210,192,0.86)'; ctx.textAlign = 'center'; ctx.font = `700 ${Math.max(5, m * 0.12)}px "Alegreya SC",sans-serif`; ctx.fillText('OWED', 0, -0.03 * m); ctx.font = `700 ${Math.max(6, m * 0.165)}px "Alegreya SC",sans-serif`;
-    ctx.fillText(st && st.owed != null ? '$' + (st.owed >= 1e6 ? Math.round(st.owed / 1e6) + 'M' : st.owed.toLocaleString('en-US')) : '$1,000', 0, 0.16 * m); ctx.textAlign = 'left'; ctx.restore(); }
+    ctx.fillText(st && st.owed != null ? (st.owed >= 1e6 ? Math.round(st.owed / 1e6) + 'M' : st.owed.toLocaleString('en-US')) : '1,000', 0, 0.16 * m); ctx.textAlign = 'left'; ctx.restore(); }
   // the drying line from the east lamp's stalk to the post, and what hangs on it, each swinging a little in its own time
   { const [x0, y0] = F.at(HUT.tie[0], HUT.tie[1]), x1 = qx + HUT.postTie[0], y1 = qy - HUT.postTie[1], sagM = 0.34, at = (u) => [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u + sagM * 4 * u * (1 - u)];
     ctx.strokeStyle = 'rgba(128,122,100,0.85)'; ctx.lineWidth = Math.max(1, m * 0.018); ctx.beginPath(); for (let u = 0; u <= 1.001; u += 0.05) { const [x, y] = at(u); u === 0 ? ctx.moveTo(X(x), Y(y)) : ctx.lineTo(X(x), Y(y)); } ctx.stroke();

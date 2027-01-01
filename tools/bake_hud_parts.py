@@ -159,8 +159,11 @@ def plate():
         t = (x - X0) / (X1 - X0); a[Y0:Y1, x] = L[Y0:Y1] * (1 - t) + R[Y0:Y1] * t
     a[Y0:Y1, X0:X1, :3] += rng.normal(0, 1.4, (Y1 - Y0, X1 - X0, 1))
     pl = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
-    n = notes(80, 54); pl.alpha_composite(n, (351, 316))
+    # (10.10.0, owner: money is coins) the small stack of coins (tools/bake_money.py) where the notes were
+    n = Image.open('assets/ui/coin/money_stack.png').convert('RGBA').resize((62, 62), Image.LANCZOS); pl.alpha_composite(n, (360, 311))
     pl.save(f'{HUD}/angler_plate2.png', optimize=True)
+    # (10.10.0) the marked plate's overlay still carried a faint ghost of the old bundle of notes over the belly: cleared there
+    mk = keep('angler_marked2'); ma = np.asarray(mk).copy(); ma[Y0 - 4:Y1 + 4, X0 - 4:X1 + 4, 3] = 0; Image.fromarray(ma, 'RGBA').save(f'{HUD}/angler_marked2.png', optimize=True)
 
 if __name__ == '__main__':
     keep('plus_stud'); stud().save(f'{HUD}/plus_stud.png', optimize=True)
