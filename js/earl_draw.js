@@ -83,7 +83,7 @@ const at = (x, y, a, l) => [x + Math.cos(a) * l, y + Math.sin(a) * l];
 const RISE = [ /* [r, P, h, near thigh, near bend, far thigh, far bend, near upper arm, near forearm, far upper arm, far forearm] */
   [0, 0.06, 0.2, Math.PI, 0.05, Math.PI + 0.03, 0.05, 0.55, 0.15, 0.4, 0.1],
   [0.3, 0.6, 0.22, Math.PI + 0.6, 0.02, Math.PI + 0.63, 0.04, Math.PI / 2 + 0.55, Math.PI / 2 + 0.62, Math.PI / 2 + 0.7, Math.PI / 2 + 0.6],
-  [0.46, 0.92, 0.36, 2.35, 1.7, Math.PI + 0.8, 0.25, Math.PI / 2 + 0.9, Math.PI / 2 + 0.95, Math.PI / 2 + 0.95, Math.PI / 2 + 0.9],
+  [0.46, 0.92, 0.41, 2.3, 1.95, Math.PI + 0.8, 0.25, Math.PI / 2 + 0.9, Math.PI / 2 + 0.95, Math.PI / 2 + 0.95, Math.PI / 2 + 0.9],
   [0.62, 1.22, 0.5, 1.3, 1.5, Math.PI / 2 + 1.25, 1.5, 2.3, 1.5, Math.PI / 2 + 1.1, Math.PI / 2 + 1.3],
   [1, Math.PI / 2, 0.85, Math.PI - 0.01, 0.05, Math.PI - 0.1, 0.05, Math.PI - 0.06, Math.PI - 0.24, Math.PI - 0.06, Math.PI - 0.24]];
 export function risePose(r) { r = Math.max(0, Math.min(1, r)); let k = 0; while (k < RISE.length - 2 && r > RISE[k + 1][0]) k++; const A = RISE[k], B = RISE[k + 1], t0 = (r - A[0]) / (B[0] - A[0]), t = t0 * t0 * (3 - 2 * t0), v = (i) => A[i] + (B[i] - A[i]) * t;

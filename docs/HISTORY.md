@@ -3186,3 +3186,8 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   list of what to do next. Tried and not kept: the reef's layers on canvases twice as fine (a third more drawing
   time in the profile); painting the home water's animals at the loading screen (only 28 kinds are held).
 
+## 10.6.1 (1 January 2027): three more from the audit
+- The far seabed's distance pictures are cut at places in their own layer (they were cut at columns of the screen and
+  warped as the view moved); each piece of the reef's foreground takes the shade of its own depth; the tunnel's
+  foreground heaps are places (they were fixed to the foot of the screen). The getting-up's third pose stands higher.
+

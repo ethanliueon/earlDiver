@@ -16,6 +16,9 @@ profiler with the processor slowed four times (`PROFILE=1 node tools/tests/pass.
 - `litAt` reads the screen and was given metres by the deep floor's lit edge (render.js drawDeepRim).
 - The reef's tint cache held six tints a picture; four layers over several depth bands need more (24).
 
+## Fixed in 10.6.1
+- Items 5, 7 and 11 below (the far pictures' columns, the tunnel's heaps, the foreground's one tint).
+
 ## Not fixed: by likely effect
 
 ### The stutter

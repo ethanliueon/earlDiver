@@ -76,11 +76,12 @@ export function drawTunnelNear(ctx, g, cam, ppm, Wpx, Hpx) {
   const e = g.earl, par = 1.35, step = T.kind === 'hall' ? 9 : 11, ex = (e.x - cam.x) * ppm + Wpx / 2, ey = (e.y - cam.y) * ppm + Hpx / 2;
   for (let i = 0, x = T.xW + 5; x < T.xE - 2; x += step, i++) {
     if (i % 2) continue;   // (9.17.1) only heaps from below: a lip hanging from above read as black smoke
-    const im = heap, k = ppm * par / DPPM.near_heap, w = im.width * k, h = im.height * k, X = (x - cam.x) * ppm * par + Wpx / 2;
+    const im = heap, k = ppm * par / DPPM.near_heap, w = im.width * k, h = im.height * k, X = x * ppm * par - Math.round(cam.x * ppm * par) + Wpx / 2;
     if (X + w / 2 < 0 || X - w / 2 > Wpx) continue;
     // (10.0.0, owner: stone is "never soft, never see-through") a heap is solid always. Where it would stand over him it
     // sinks instead, as far as keeps his fins clear, eased by how nearly he is behind it, so it never jumps (it went to 30 % see-through before)
-    const Y0 = Hpx - h * 0.62, near = Math.max(0, 1 - Math.abs(X - ex) / (w * 0.6)), ease = near * near * (3 - 2 * near), Y = Y0 + ease * Math.max(0, ey + ppm * 0.7 - Y0);
+    /* (10.6.1, the audit: the fault the owner found in the reef's foreground) a heap is a place: it stands a little in front of the passage's own floor at its spot and passes up and down as it passes sideways. It was fixed to the foot of the screen wherever the view went. */
+    const Y0 = Hpx / 2 + (floorY(T, x) + (T.kind === 'hall' ? -2.4 : 0.6)) * ppm * par - Math.round(cam.y * ppm * par) - h * 0.62, near = Math.max(0, 1 - Math.abs(X - ex) / (w * 0.6)), ease = near * near * (3 - 2 * near), Y = Y0 + ease * Math.max(0, ey + ppm * 0.7 - Y0);
     ctx.drawImage(im, X - w / 2, Y, w, h); }
 }
 const TMURALS = [['01_corridor_procession', 11.2, 7.5], ['02_corridor_sunboat', 18.7, 7.5], ['03_corridor_fields', 26.2, 7.5], ['04_chamber_gods', 36.6, 11.25],
