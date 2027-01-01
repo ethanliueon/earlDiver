@@ -76,7 +76,7 @@ export function drawTunnelNear(ctx, g, cam, ppm, Wpx, Hpx) {
   const e = g.earl, par = 1.35, step = T.kind === 'hall' ? 9 : 11, ex = (e.x - cam.x) * ppm + Wpx / 2, ey = (e.y - cam.y) * ppm + Hpx / 2;
   for (let i = 0, x = T.xW + 5; x < T.xE - 2; x += step, i++) {
     if (i % 2) continue;   // (9.17.1) only heaps from below: a lip hanging from above read as black smoke
-    const im = heap, k = ppm * par / DPPM.near_heap, w = im.width * k, h = im.height * k, X = x * ppm * par - Math.round(cam.x * ppm * par) + Wpx / 2;
+    const im = heap, k = ppm * par / DPPM.near_heap, w = im.width * k, h = im.height * k, X = x * ppm * par - Math.round(cam.x * ppm * par) + Wpx / 2 + (1 - par) * (cam.rx || 0);
     if (X + w / 2 < 0 || X - w / 2 > Wpx) continue;
     // (10.0.0, owner: stone is "never soft, never see-through") a heap is solid always. Where it would stand over him it
     // sinks instead, as far as keeps his fins clear, eased by how nearly he is behind it, so it never jumps (it went to 30 % see-through before)

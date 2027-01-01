@@ -82,14 +82,26 @@ function seqStep() { while (PEND.length && (!MODELS.has(PEND[0].id) || MODELS.ge
   const Q = M.seq, A = Q.paint(Q.poses[Q.next]); seqPut(M, A, R.mesh(shell(A.zAt, A.aAt, { gw: Q.gw, gh: Q.gh, w: 1, h: Q.aspect, alongOf: Q.alongOf }))); }
 // which frame to show: o.seq its sequence (swim, rest, startle ...), o.seqT the seconds into it; a sequence played once (a startle) gives way to the swim when it ends
 function seqFrame(M, o, t) { const Q = M.seq; let N = Q.names[o.seq] || (o.seq === 'startle' ? Q.names.swim : null) || Q.names.rest || Q.names.swim, T = o.seqT ?? t; /* an animal with no startle of its own simply swims off */ if (N[3] && T * N[2] >= N[1]) { N = Q.names.swim; T = t; }
-  let k = N[0] + (N[3] ? Math.min(N[1] - 1, Math.floor(T * N[2])) : ((Math.floor(T * N[2]) % N[1]) + N[1]) % N[1]); while (k > 0 && !Q.fr[k]) k--; return Q.fr[k]; }
+  // (10.7.0, owner: "some things in the game, like the animations, literally look like 6 FPS or 10 FPS... all animation
+  // sequences need to look smooth") a sequence is 6 to 10 poses a second (3 to 5 at rest), and the game went from one
+  // pose to the next in a step. It shows two now: the pose it is in and the one it is going to (o._nx asks for that
+  // one), and frameBlit lays them over each other by how far between them the clock is (M._f), so one pose melts into
+  // the next and the motion reads at the screen's own rate.
+  const fl = Math.floor(T * N[2]), base = fl + (o._nx ? 1 : 0); if (!o._nx) M._f = N[1] > 1 && !(N[3] && fl >= N[1] - 1) ? T * N[2] - fl : 0;
+  let k = N[0] + (N[3] ? Math.min(N[1] - 1, base) : ((base % N[1]) + N[1]) % N[1]); while (k > 0 && !Q.fr[k]) k--; return Q.fr[k]; }
 const NO_BAKE = typeof location !== 'undefined' && /[?&]nobake\b/.test(location.search); let BLANK = null; if (typeof document !== 'undefined') { BLANK = document.createElement('canvas'); BLANK.width = BLANK.height = 2; }
 export const seqCell = (sp, aspect = 1) => Math.round(((sp.len || 1) >= 0.5 ? 384 : (sp.len || 1) >= 0.15 ? 256 : 192) / Math.max(1, aspect) / 8) * 8; /* (7.26.4) an upright picture's frame is narrower, so its longer side keeps the same size (a jellyfish's sheet was four times too large) */ /* (7.26.3) a small floor animal's frames are small: lit like the rest (plain, unlit frames were not worth a second way of drawing) */ /* a frame's width on the sheet: a small animal's is smaller */
 function dropModel(id, q) { R.free(q.h); if (q.hFar !== q.h) R.free(q.hFar); R.freeTex(q.tex); R.freeTex(q.nrm); if (q.seq) q.seq.fr.forEach((f) => f && f.h !== q.h && R.free(f.h)); if (q.pec) q.pec.forEach(R.free); if (q.planes) q.planes.forEach((pl) => pl.m.forEach(R.free)); MODELS.delete(id); }
-function model(sp) {
-  let M = MODELS.get(sp.id); if (M && M.wait && M.wait.ready) { dropModel(sp.id, M); M = null; } /* its baked sequence has come: built again from it */ if (M) { M.used = ++tick; return M; }
-  const PD = PAINTED[sp.id], BK = PD && PD.seq && !NO_BAKE ? baked(sp.id) : null, BKr = BK && BK.ready ? BK : null; let SQ0 = PD && PD.seq && !(BK && !BK.ready && !BK.failed) ? seqPoses(PD.seq) : null; let A;
-  if (BKr) { A = bakedArt(BKr, 0); A.albedo = A.normal = BLANK; const B = speciesBox(sp); A.span = B.w / 0.93 * ((PD && PD.spanK) || 1); /* (7.29.1) spanK: a painting wider or narrower than the old drawing's box (a clump where one tube stood) */ }
+function model(sp, now) {
+  let M = MODELS.get(sp.id); if (M && M.wait && (M.wait.ready || M.wait.failed || now)) { dropModel(sp.id, M); M = null; } /* its baked sequence has come: built again from it */ if (M) { M.used = ++tick; return M; }
+  // (10.7.0, owner: "baking the animals, yes") every painted animal has its picture, its relief and its heights in files
+  // now (tools/bake_animals.cjs for the ones with one picture, tools/bake_seq.cjs for the posed ones), so the phone
+  // paints none of them. While a kind's three files are on their way it is simply not there yet (`hold`: a body with
+  // nothing on it; kinds are asked for before they come into view), where it used to be painted in the browser first
+  // and built again when the files came. A still picture for a page (`now`) does not wait: it is painted.
+  const PD = PAINTED[sp.id], BK = PD && !NO_BAKE && SEQ_IDX && SEQ_IDX[sp.id] && (PD.seq ? !SEQ_IDX[sp.id].single : SEQ_IDX[sp.id].single) ? baked(sp.id) : null, BKr = BK && BK.ready ? BK : null, hold = BK && !BK.ready && !BK.failed && !now; let SQ0 = PD && PD.seq && !(BK && !BK.ready && !BK.failed) ? seqPoses(PD.seq) : null; let A;
+  if (hold) { SQ0 = null; A = { zAt: () => 0.01, aAt: () => 0, aspect: BK.meta.aspect || 0.5, albedo: BLANK, normal: BLANK }; const B = speciesBox(sp); A.span = B.w / 0.93 * ((PD && PD.spanK) || 1); }
+  else if (BKr) { A = bakedArt(BKr, 0); if (BK.meta.single) { A.albedo = BKr.a; A.normal = BKr.nm; } else A.albedo = A.normal = BLANK; const B = speciesBox(sp); A.span = B.w / 0.93 * ((PD && PD.spanK) || 1); /* (7.29.1) spanK: a painting wider or narrower than the old drawing's box (a clump where one tube stood) */ }
   else if (PD) { A = PD.paint(SQ0 ? SQ0.poses[0] : undefined); const B = speciesBox(sp); A.span = B.w / 0.93 * ((PD && PD.spanK) || 1); /* (7.29.1) spanK: a painting wider or narrower than the old drawing's box (a clump where one tube stood) */ } else A = artFromDrawing(sp);
   const head = PD ? 0.12 : 0.18, gw = 44, gh = Math.max(10, Math.round(44 * A.aspect));
   const alongOf = (ux) => Math.max(0, (ux - head) / (1 - head)), fw = 18, fh = Math.max(6, Math.round(18 * A.aspect));
@@ -102,7 +114,7 @@ function model(sp) {
     if (BKr) { const m = BKr.meta; M.seq = Object.assign(SQ0, { fr: [], next: n }); if (!PD.seqSwim) M.mot = [3, 0, 0]; R.free(M.hFar); M.hFar = M.h; R.freeTex(M.tex); R.freeTex(M.nrm); M.tex = R.tex(BKr.a, 0); M.nrm = R.tex(BKr.nm, 1);
       for (let k = 0; k < n; k++) { const Ak = k ? bakedArt(BKr, k) : A, cx = (k % m.cols) * m.cw, cy = Math.floor(k / m.cols) * m.ch; M.seq.fr[k] = { h: k ? R.mesh(shell(Ak.zAt, Ak.aAt, { gw, gh, w: 1, h: A.aspect, alongOf })) : M.h, uv: [(cx + 2) / m.W, (cy + 2) / m.H, (m.cw - 4) / m.W, (m.ch - 4) / m.H] }; } }
     else { M.seq = Object.assign(SQ0, { cw, ch, cols, rows, alb: mk(), nrm: mk(), fr: [], next: 0, gw, gh, alongOf, aspect: A.aspect, paint: PD.paint }); if (!PD.seqSwim) M.mot = [3, 0, 0]; /* (7.28.0) seqSwim: the frames only change the picture (a jaw opening); the body still swims by the shader */ R.free(M.hFar); M.hFar = M.h; seqPut(M, A, M.h); PEND.push(M); } }
-  if (BK && !BK.ready && !BK.failed) M.wait = BK;
+  if (BK && !BK.ready && !BK.failed && !now) M.wait = BK;
   if (M.seq && !PD.seqSwim) M.bell = [0, 1]; /* (7.26.4) a posed jelly's pulse is in its frames */
   if (M.mot[0]) { M.swim = [0, 0, 1, 1]; if (M.cen.length < 3) M.cen = [M.cen[0], M.cen[1], 0]; M.cen = [M.cen[0], M.cen[1] * A.aspect, M.cen[2]]; M.split = [M.split[0], M.split[1], M.split[2] * (Math.abs(M.split[1]) > 0.9 ? A.aspect : 1)]; } /* (7.25.0) its own way of moving: no fish's wave at all; cen and an up-down split are given in picture heights */
   // (7.24.0, owner: a dolphin's fins vanished and came back; "have fish swim on a slant?") every swimmer is held a little
@@ -119,7 +131,7 @@ function model(sp) {
     if (!sp.v.glow) { const c = (A.glow.find((q) => q[3]) || [])[3] || [150, 200, 236]; sp.v.glow = '#' + c.map((n) => n.toString(16).padStart(2, '0')).join(''); } /* (7.17.3) a painting with light organs makes its animal one that glows in the sea */
     setPainted(sp, A.glow.map(([u, v, r, col]) => [(0.5 - u) * A.span, (v - 0.5) * A.aspect * A.span, clamp(r * A.span * (sp.len || 0.3) / 0.017, 0.4, r > 0.009 ? 1.8 : 0.9), r > 0.009 ? 2 : 0, col && r > 0.009 && col[0] > col[1] * 1.5 && col[0] > col[2] * 1.5 ? col : null /* (7.24.0, owner: "most deep sea bioluminescence is blue ... blue pinpricks, not blinding light particles") every organ is a small blue point; only a truly red one (the dragonfish's) keeps its colour; a lure is a little larger, never a blob */] /* (7.17.6) a point as large as the organ really is on this animal: a big animal's lure is a real light, a small fish's organ a pinprick */)); }
   M.id = sp.id; MODELS.set(sp.id, M);
-  if (MODELS.size > MAX) { let old = null; for (const [k, q] of MODELS) if (q !== M && (!old || q.used < old[1].used)) old = [k, q]; if (old) dropModel(old[0], old[1]); }
+  if (MODELS.size > MAX) { let old = null; for (const [k, q] of MODELS) if (q !== M && (!old || q.used < old[1].used)) old = [k, q]; if (old) { dropModel(old[0], old[1]); BAKED.delete(old[0]); /* (10.7.0) and its files' pictures and heights are let go with it: every kind ever met was kept for good */ } }
   return M;
 }
 
@@ -159,7 +171,7 @@ function render(M, x, y, w, h, Lpx, o) {
 export function draw(ctx, sp, L, o = {}) {
   if (!ready()) return false;
   try {
-    const M = model(sp), gl = R.gl, m = ctx.getTransform(), s = Math.hypot(m.a, m.b) || 1, MW = 1024, MH = 768; if (M.seq && M.seq.next < M.seq.poses.length) seqStep(); /* (7.26.0) in the rooms: one more pose each time it is drawn */
+    const M = model(sp, true), gl = R.gl, m = ctx.getTransform(), s = Math.hypot(m.a, m.b) || 1, MW = 1024, MH = 768; if (M.seq && M.seq.next < M.seq.poses.length) seqStep(); /* (7.26.0) in the rooms: one more pose each time it is drawn */
     let Lpx = L * s * M.span; const k = Math.min(1, (MW - 8) / (Lpx * 1.3), (MH - 8) / (Lpx * Math.max(M.aspect, 0.4) * 1.5)); Lpx *= k; // (a giant: drawn smaller and scaled up, never cut off)
     const w = Math.min(MW, Math.ceil(Lpx * 1.3)), h = Math.min(MH, Math.ceil(Lpx * Math.max(M.aspect, 0.4) * 1.5));
     gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, MW, MH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST); // (its corner cleared whole: a piece of the animal before was left in the next one's picture)
@@ -196,18 +208,27 @@ export function frameAdd(sp, Lpx, o) {
     const M = model(sp); let Lp = Lpx * M.span; const asp = Math.max(M.aspect, 0.4), k = Math.min(1, CW * 0.3 / (Lp * 1.3), CW * 0.25 / (Lp * asp * 1.5)); Lp *= k;
     const w = Math.ceil(Lp * 1.3) + 2, h = Math.ceil(Lp * asp * 1.5) + 2;
     if (fX + w > CW) { fX = 0; fY += fRow; fRow = 0; } if (fY + h > CH) return null;
-    const cell = { x: fX, y: CH - fY - h, w, h, k }; render(M, fX, fY, w, h, Lp, o); fX += w; if (h > fRow) fRow = h; perf._a += performance.now() - t0;
+    const cell = { x: fX, y: CH - fY - h, w, h, k }; M._f = 0; render(M, fX, fY, w, h, Lp, o); fX += w; if (h > fRow) fRow = h;
+    if (M.seq && M._f > 0.02 && BLEND) { if (fX + w > CW) { fX = 0; fY += fRow; fRow = 0; } if (fY + h <= CH) { cell.b = { x: fX, y: CH - fY - h }; cell.f = M._f; render(M, fX, fY, w, h, Lp, Object.assign({}, o, { _nx: 1 })); fX += w; if (h > fRow) fRow = h; } } /* the pose it is going to, beside it */
+    perf._a += performance.now() - t0;
     return cell;
   } catch (e) { failed = true; return null; }
 }
 // builds a kind before it is seen (called now and then for an animal still off the screen), so its first frame in view costs nothing
 export function prewarm(sp) { if (failed || !ready() || MODELS.has(sp.id) || MODELS.size > MAX - 4) return false; try { model(sp); return true; } catch (e) { return false; } } /* (10.6.0) a kind's body and picture made ahead of need: behind the loading screen, or while he is out of the water */
 export function warm(sp) { if (!fOn || failed || fBuilt >= 1 || MODELS.has(sp.id) || MODELS.size > MAX - 6) return false; try { fBuilt++; model(sp); return true; } catch (e) { failed = true; return false; } }
-export function frameBlit(ctx, cell) { const t0 = performance.now(), dw = cell.w / cell.k, dh = cell.h / cell.k; ctx.drawImage(cv, cell.x, cell.y, cell.w, cell.h, -dw / 2, -dh / 2, dw, dh); perf._b += performance.now() - t0; }
+const BLEND = !(typeof location !== 'undefined' && /[?&]noblend\b/.test(location.search)); let mixC = null;
+export function frameBlit(ctx, cell) { const t0 = performance.now(), dw = cell.w / cell.k, dh = cell.h / cell.k;
+  if (cell.b) { // two poses melted: each laid into a clear scratch by its share and added there (so where only one of them has a limb that limb fades, and where both have body the body stays solid), then the scratch onto the scene
+    if (!mixC) mixC = document.createElement('canvas'); if (mixC.width < cell.w || mixC.height < cell.h) { mixC.width = Math.max(mixC.width, cell.w); mixC.height = Math.max(mixC.height, cell.h); }
+    const x = mixC.getContext('2d'); x.globalCompositeOperation = 'copy'; x.globalAlpha = 1 - cell.f; x.clearRect(0, 0, cell.w, cell.h); x.globalCompositeOperation = 'source-over'; x.drawImage(cv, cell.x, cell.y, cell.w, cell.h, 0, 0, cell.w, cell.h);
+    x.globalCompositeOperation = 'lighter'; x.globalAlpha = cell.f; x.drawImage(cv, cell.b.x, cell.b.y, cell.w, cell.h, 0, 0, cell.w, cell.h); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    ctx.drawImage(mixC, 0, 0, cell.w, cell.h, -dw / 2, -dh / 2, dw, dh); }
+  else ctx.drawImage(cv, cell.x, cell.y, cell.w, cell.h, -dw / 2, -dh / 2, dw, dh); perf._b += performance.now() - t0; }
 
 // (7.16.0, owner) a repainted animal's still picture (journal, cards, tables): the new painting, facing left as the old
 // pictures do, turned a little toward us so it reads as a solid, lit from above
 setIconHook((sp, w, h, pad) => { if (!(PAINTED[sp.id] || SKINS[sp.id]) || !ready()) return null;
-  let M; try { M = model(sp); } catch (e) { return null; }
+  let M; try { M = model(sp, true); } catch (e) { return null; }
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), L = Math.min(w * (1 - pad * 2), h * (1 - pad * 2) / Math.max(0.2, M.aspect * 0.86)) / M.span; /* fitted to the painting itself */
   x.translate(w / 2, h / 2); return draw(x, sp, L, { face: M.lie ? -1 : -0.9, side: -1, phase: 0.6, vit: 0.6, time: 1.3, lod: 0, lie: 0.22, slant: M.planes ? 1 : 0.5, still: M.lie ? 1 : 0 } /* (7.19.0) a flatfish's still picture: seen nearly from above, lying flat */) ? c : null; });

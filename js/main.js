@@ -2065,7 +2065,7 @@ function tapFish(x, y) {
     const H = Math.hypot(wx - M.x, wy - M.y) < 30 ? overTable(wx, wy + 0.3) : null; if (H && H.kind === 'item') { showOldCard(H); return true; } }
   if (!g || g.mode !== 'play' || g.aboard || !g.fauna || !renderer.cam || g.kill) return false;
   const e = g.earl, cm = renderer.cam, kk = innerWidth / renderer.c.width, M = e.inSub ? g.sub : e, reach = e.inSub ? 34 : 24; /* (7.7.2, owner) any fish he can see near him, not only one at arm's length (was 3.5 m); (8.0.0, owner: "tapping fish does nothing") any fish on the screen that can be seen: the lamp shows them to 21 m and the reach was 9 */
-  const sx = (wx) => ((wx - cm.x) * cm.ppm + renderer.c.width / 2) * kk, sy = (wy) => ((wy - cm.y) * cm.ppm + renderer.c.height / 2) * kk, fing = 34 * (window.__fingerK || 1);
+  const zc = renderer.zoomCss || 1, sx = (wx) => (((wx - cm.x) * cm.ppm - (cm.rx || 0)) * zc + renderer.c.width / 2) * kk, sy = (wy) => (((wy - cm.y) * cm.ppm - (cm.ry || 0)) * zc + renderer.c.height / 2) * kk, fing = 34 * (window.__fingerK || 1);
   // (8.0.0) the cause of "tapping fish does nothing": the lamps' light is asked for at a place on the picture (render.js
   // litAt), and this asked with the animal's place in the sea, so below about 210 m, where daylight no longer counts, no
   // animal was ever found lit and no tap ever reached one. Asked at its place on the picture now. An animal with its own
@@ -4065,7 +4065,7 @@ function frame(now) {
   hudDt += dt;
   { const on = !!(g.mode === 'play' && !g.paused && !g.kill && !ui.anyOpen('cabin')); if (on !== touch.restOn) { touch.restOn = on; touch.rest(on); } }
   if (renderer.cam && renderer.cam.ppm) { // (5.6.1) where Earl (and the animal to observe) are on the HUD, for its tag and taps
-    const cm = renderer.cam, k = hud.c.width / renderer.c.width, sx = (wx) => ((wx - cm.x) * cm.ppm + renderer.c.width / 2) * k, sy = (wy) => ((wy - cm.y) * cm.ppm + renderer.c.height / 2) * k;
+    const cm = renderer.cam, k = hud.c.width / renderer.c.width, zc = renderer.zoomCss || 1, sx = (wx) => (((wx - cm.x) * cm.ppm - (cm.rx || 0)) * zc + renderer.c.width / 2) * k, sy = (wy) => (((wy - cm.y) * cm.ppm - (cm.ry || 0)) * zc + renderer.c.height / 2) * k; /* (10.7.0, the sweep) the world's picture is slid by the fraction of a pixel its rounding left and enlarged through a zoom (render.js updateCamera): the HUD's marks over the world follow both, or they shake against the gliding sea */
     hud.earlScreen = { x: sx(g.earl.x), y: sy(g.earl.y) };
     { const A = g.aboard ? null : g.fAnchor; hud.fAnchorScreen = A ? { x: sx(A.x), y: sy(A.y), r: (A === g.fAnchor && g.fAnchor.x === g.sub.x ? 3.2 : 0.6) * cm.ppm * k } : null; }
     const ot = g.obsTarget, oc = ot && (ot.c || null);

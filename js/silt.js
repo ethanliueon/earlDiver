@@ -15,7 +15,7 @@ const MAX = 12, smooth = (a, b, v) => { const k = Math.max(0, Math.min(1, (v - a
 export function siltAt(W, x) { const f = W.floorAt(x), slope = Math.abs(groundAt(W, x + 3) - groundAt(W, x - 3)) / 6; return smooth(1000, 2500, f) * (1 - smooth(1.8, 3.0, slope)); } /* this sea is steep everywhere (a metre or two down a metre is its level ground); silt stops where the cliffs' painted faces begin, 2.5 down a metre */
 export function siltTick(g, dt) {
   if (g.scour) for (let i = g.scour.length - 1; i >= 0; i--) { const q = g.scour[i]; q.t += dt; q.age += q.t > 1.2 ? dt : 0; if (q.age > 70) g.scour.splice(i, 1); }
-  const L = g.silt || (g.silt = []); for (let i = L.length - 1; i >= 0; i--) { const c = L[i]; c.t += dt; c.x += c.vx * dt; c.vx *= Math.exp(-dt * 0.9); if (c.t >= c.life) L.splice(i, 1); }
+  const L = g.silt || (g.silt = []); for (let i = L.length - 1; i >= 0; i--) { const c = L[i]; c.t += dt; if (c.out) c.out += dt; c.x += c.vx * dt; c.vx *= Math.exp(-dt * 0.9); if (c.t >= c.life || c.out > 1.25) L.splice(i, 1); }
   const e = g.earl, W = g.world; if (!W || g.mode !== 'play' || g.aboard || g.ashore || g.cabin || g.tunnel || g.frozen) return;
   const sub = e.inSub && g.sub && !g.sub.imploded ? g.sub : null, m = sub || e, f = groundAt(W, m.x), h = f - m.y, sp = Math.hypot(m.vx || 0, m.vy || 0);
   if (W.brine && m.x > W.brine.x0 - 2 && m.x < W.brine.x1 + 2) return; /* (10.4.1) none over or in the brine pool: its floor is salt crust, and brine holds nothing in suspension as water does */
@@ -24,7 +24,7 @@ export function siltTick(g, dt) {
   g.siltAcc = (g.siltAcc || 0) + k * dt * (sub ? 2.4 : 1.1);
   if (g.siltAcc < 1) return; g.siltAcc -= 1;
   const dir = (m.vx || 0) >= 0 ? 1 : -1, back = sub ? (Math.random() < 0.35 ? -(4.2 + Math.random() * 4) /* (10.3.3) some is thrown forward under her bow, into her lower lamp's light: a trail only ever behind her in the dark was never seen */ : 0.8 + Math.random() * 3.8) /* from under her midships back to her screw: the nearer clouds are in her lower lamp's light */ : 0.7 + Math.random() * 0.4, x = m.x - dir * back, size = (sub ? 2.6 + Math.random() * 1.6 : 0.9 + Math.random() * 0.5) * (0.7 + 0.3 * k);
-  if (L.length >= MAX) { let o = L[0]; for (const c of L) if (c.life - c.t < o.life - o.t) o = c; o.life = Math.min(o.life, o.t + 1.2); if (L.length >= MAX + 2) return; }
+  if (L.length >= MAX) { let o = L[0]; for (const c of L) if (c.life - c.t < o.life - o.t) o = c; if (!o.out) o.out = 0.001; /* (10.7.0, the sweep) the oldest is let go over a second and a quarter by a fade of its own: its life was cut short instead, so how far through its life it was leapt, and it dimmed and swelled in one frame */ if (L.length >= MAX + 2) return; }
   // (10.3.3, owner: "the silt looks pasted on and not part of the ground, if anything the ground should be deforming and
   // silt might get swept higher") the floor keeps the mark of what passed: a shallow scoured streak, a shade darker with a
   // paler lip of thrown silt, that fades over about a minute; it is lengthened while the same pass goes on
@@ -48,7 +48,7 @@ export function drawSilt(ctx, g, S, Sy, ppm, col, W, H, dim) {
   const L = g.silt; if (!L || !L.length || !Wd) return; ctx.save();
   for (const c of L) { const q = c.t / c.life, grow = 0.5 + 0.8 * (1 - Math.pow(1 - Math.min(1, c.t / 4), 2)) + 0.5 * q, rx = c.size * grow * 1.15 * ppm, ry = rx * (0.42 + 0.16 * Math.min(1, c.t / 3)) * (c.tall || 1) * 0.8, X = S(c.x), Y = Sy(c.y);
     if (X + rx * 1.6 < 0 || X - rx * 1.6 > W || Y - ry * 2 > H || Y + ry < 0) continue;
-    const al = c.a * Math.min(1, c.t / 0.9) * Math.pow(1 - q, 1.15) * 0.62; if (al <= 0.004) continue;
+    const al = c.a * Math.min(1, c.t / 0.9) * Math.pow(1 - q, 1.15) * 0.62 * (c.out ? Math.max(0, 1 - c.out / 1.25) : 1); if (al <= 0.004) continue;
     ctx.save(); ctx.beginPath(); const xa = c.x - c.size * grow * 2.2, xb = c.x + c.size * grow * 2.2; ctx.moveTo(S(xa), Sy(c.y) - ry * 3);   // only the water over the ground
     ctx.lineTo(S(xa), Sy(groundAt(Wd, xa))); for (let x = xa; x <= xb; x += 0.5) ctx.lineTo(S(x), Sy(groundAt(Wd, x)) + 1); ctx.lineTo(S(xb), Sy(c.y) - ry * 3); ctx.closePath(); ctx.clip();
     for (const [ox, oy, k, a2] of [[0, -0.35, 1, 1], [0.55 * c.flip, -0.2, 0.7, 0.7], [-0.4 * c.flip, -0.6, 0.55, 0.5]]) { const cx = X + ox * rx, cy = Y + oy * ry, r = rx * k, g2 = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);

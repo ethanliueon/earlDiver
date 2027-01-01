@@ -810,6 +810,31 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   The Old One is never a shop: its lure opens no list of wares (the 6.1.8 shop card is gone).
 
 ### Performance
+- **The rule of places (10.7.0, owner: "we need to make the game structured so that these things don't keep
+  happening"; "the more things we calculate based off of camera positions... the less resistant").** The world is
+  made of things that each have a place and a size of their own, and the view only slides over them. **Nothing may
+  ask where the view is to decide what it looks like.** The fault has five forms, and every new piece of drawing is
+  checked against them: (1) *sampled at the screen*: a loop over the screen's columns or rows that reads the world
+  (sample at places in the world instead, every so many metres); (2) *a fraction of a pixel that follows the view*: a
+  layer at its own pace takes one whole-pixel offset for the whole layer, and a small hard thing's place may change
+  by fractions only with its own motion, never with the view's; (3) *pinned to the screen*: a place worked out from
+  the view's edges or the canvas's size, or particles wrapped at the screen's edge where it can be seen; (4) *made
+  again from a different start*: a kept picture whose contents depend on where the view was when it was made (count
+  from the world, never from the picture's corner); (5) *stepped*: a thing that changes fewer than about 24 times a
+  second, appears at full strength, or is picked by its order among what is in view (ease it, fade it in and out,
+  key it by a number of its own). The sweeps that found these are docs/AUDIT_10_6.md and docs/SWEEP_10_7.md.
+- **No animal is painted on the phone** (10.7.0, owner: "baking the animals, yes, go ahead"; tools/bake_animals.cjs,
+  tools/bake_seq.cjs, assets/seq, js/a3d.js model): all 572 painted kinds have their picture, relief and heights in
+  files (469 with one picture, 103 posed), fetched the first time a kind is wanted and let go with its body when
+  another kind takes its place (28 are held). While a kind's files are on their way it is not there yet (`hold`);
+  kinds are asked for before they come into view. **Re-run the bake after changing a painter** (`node
+  tools/bake_animals.cjs [ids]`, or bake_seq.cjs for a posed one), with the game served. A page's still picture is
+  still painted when asked for. `?nobake` paints everything as before. In the profile the painting is gone.
+- **One pose melts into the next** (10.7.0, owner: animations "literally look like 6 FPS or 10 FPS"; a3d.js seqFrame,
+  frameAdd, frameBlit): a posed animal (turtles, jellies, octopus, squid, crabs: 6 to 10 poses a second, 3 to 5 at
+  rest) is drawn as the pose it is in and the one it is going to, laid over each other by how far between them its
+  clock is. `?noblend` shows the steps. Clip, steps above and melted below: docs/v9_record/v10/clip_poses_10_7_0.mp4.
+  Thin fast parts show a faint double where two poses differ most: those kinds are to get more poses.
 - **Why things shimmer, and the rule** (10.4.1, owner: "a specific issue... related to camera positions and calculations
   and rounding which pixel glitches things... try to find everywhere in the game this is an issue"): on a phone the
   world canvas is 0.85 of a point across (717 px over an 844-point screen: three or more of the phone's pixels to one

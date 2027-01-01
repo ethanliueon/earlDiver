@@ -1292,7 +1292,7 @@ export class Renderer {
         ctx.save(); ctx.lineJoin = 'round'; ctx.shadowColor = `rgba(255, 214, 150, ${(0.6 + 0.4 * pulse).toFixed(2)})`; ctx.shadowBlur = (6 + 8 * pulse) * Math.max(1, ppm / 40);
         ctx.strokeStyle = `rgba(255, 226, 170, ${(0.35 + 0.45 * pulse).toFixed(2)})`; ctx.lineWidth = Math.max(1.2, 0.45 * u); ctx.stroke(fr);
         ctx.shadowBlur = 0; ctx.strokeStyle = `rgba(255, 244, 214, ${(0.25 + 0.35 * pulse).toFixed(2)})`; ctx.lineWidth = Math.max(0.6, 0.15 * u); ctx.stroke(fr); ctx.restore(); }
-      { const u = 0.14 * ppm, sh = 1 - dimB; for (let k = 0; k < 4; k++) { const p = ((t * 0.25 + k / 4) % 1); ctx.fillStyle = `rgba(${Math.round(90 * sh)},${Math.round(90 * sh)},${Math.round(92 * sh)},${(0.25 * (1 - p)).toFixed(3)})`; ctx.beginPath(); ctx.arc((BOAT_STACK[0] + p * 8) * u, (BOAT_STACK[1] - p * 10) * u, (1 + p * 3) * u, 0, TAU); ctx.fill(); } } /* (7.6.25, owner) the stack's smoke drawn every frame, not baked with her four times a second */ drawBoatRadar(ctx, 0.14 * ppm, t, dimB); /* (7.4.0) smooth, every frame */ this.boatWays(ctx, g, t, 0.14 * ppm, Math.sqrt(dayEff)); ctx.restore(); // (3.0.0) turned with her heading
+      { const u = 0.14 * ppm, sh = 1 - dimB; for (let k = 0; k < 12; k++) { const p = ((t * 0.25 + k / 12) % 1); /* (10.7.0, owner: the boat's steam "coming in at like 3 frames per second") four puffs on a four-second loop, each born at its full strength: one popped into being every second. Twelve now, a third as strong each, and each comes in from nothing and goes out to nothing */ ctx.fillStyle = `rgba(${Math.round(90 * sh)},${Math.round(90 * sh)},${Math.round(92 * sh)},${(0.11 * Math.sin(Math.PI * Math.pow(p, 0.6))).toFixed(3)})`; ctx.beginPath(); ctx.arc((BOAT_STACK[0] + p * 8) * u, (BOAT_STACK[1] - p * 10) * u, (1 + p * 3) * u, 0, TAU); ctx.fill(); } } /* (7.6.25, owner) the stack's smoke drawn every frame, not baked with her four times a second */ drawBoatRadar(ctx, 0.14 * ppm, t, dimB); /* (7.4.0) smooth, every frame */ this.boatWays(ctx, g, t, 0.14 * ppm, Math.sqrt(dayEff)); ctx.restore(); // (3.0.0) turned with her heading
       this.boatFrame = { x: boatX, y: boatY, roll, rock: boatRock(t), sx: bsx, k: 0.14 * ppm, a: roll + boatRock(t), lit: 0.35 + 0.65 * Math.sqrt(dayEff) }; // (2.5.0: Earl on deck is drawn in this frame; the deck stations are gone)
       if (dayEff < 0.5) {
         // the cabin light stays on at night
@@ -1653,8 +1653,8 @@ export class Renderer {
     // (4.5.0) every bubble in one path and one stroke (a stroke each was what made a burst of them slow)
     ctx.beginPath();
     for (const b of g.bubbles) {
-      if (!inView(b.x, b.y)) continue;
-      const bx = S(b.x), by = Sy(b.y), br = Math.max(1, b.r * ppm);
+      if (b.t < 0 || !inView(b.x, b.y)) continue; /* (10.7.0, the sweep) a breath's bubbles are let go a few at a time, each waiting with its clock below zero: the ones still waiting were drawn all the same, so all nine stood at his mouth at once, hung there and then peeled away */
+      const bx = S(b.x), by = Sy(b.y), br = Math.max(1, b.r * ppm * Math.min(1, 0.35 + (b.t || 0) * 6.5)); /* and each swells to its size over a tenth of a second */
       ctx.moveTo(bx + br, by); ctx.arc(bx, by, br, 0, TAU);
     }
     ctx.stroke();
@@ -2803,7 +2803,7 @@ export class Renderer {
       this.skyAt = { horizon, cx: this.cam.x };
     }
     if (zc !== 1) { main.save(); main.translate(W / 2, H / 2); main.scale(1 / zc, 1 / zc); main.translate(-W / 2, -H / 2); }
-    main.drawImage(C, 0, horizon - this.skyAt.horizon, cw * 2, ch * 2);
+    main.drawImage(C, (this.cam.rx || 0) / zc /* (10.7.0, the sweep) the sky does not pass with the world: the fraction of a pixel the whole picture is slid by is given back to it, or the sun, the stars and the clouds shook half a pixel against the glide */, horizon - this.skyAt.horizon, cw * 2, ch * 2);
     if (zc !== 1) main.restore();
   }
 
@@ -3094,7 +3094,7 @@ export class Renderer {
         { const gr = fctx.createLinearGradient(-slice, 0, W + slice, 0), fl = (fx) => g.world.floorAt(clamp(Math.min(fx, AREA2.edge), SEA_X0 + 60, WORLD_W)), n = 28; let any = false;
           for (let i = 0; i <= n; i++) { const fx = cam.x + (-slice + (W + 2 * slice) * i / n - W / 2) / k, sl = Math.abs(fl(fx + 6) - fl(fx - 6)) / 12, cut = sm(0.16, 0.5, sl); if (cut > 0.01) any = true; gr.addColorStop(i / n, 'rgba(0,0,0,' + cut.toFixed(3) + ')'); }
           if (any) { fctx.save(); fctx.globalCompositeOperation = 'destination-out'; fctx.fillStyle = gr; fctx.fillRect(-slice, -10, W + 2 * slice, H + 20); fctx.restore(); } }
-        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = (typeof window !== 'undefined' && window.__farDbg ? 1 : 0.42) * wgt; ctx.drawImage(FL, 0, 0); ctx.restore(); } }
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = (typeof window !== 'undefined' && window.__farDbg ? 1 : 0.42) * wgt; ctx.drawImage(FL, (1 - par) * (cam.rx || 0), (1 - par) * (cam.ry || 0)); /* (10.7.0) the share of the picture's slide that this slower layer does not take */ ctx.restore(); } }
   }
 
   // ---------- water between the eye and everything in it ----------
@@ -4124,7 +4124,7 @@ export class Renderer {
     for (let k = 0; k < 14; k++) {
       const p = ((t * 0.25 + k / 14 + v.phase) % 1);
       const px = x + Math.sin(p * 7 + k) * ppm * (0.3 + p * 2), py = y - h - p * ppm * 14;
-      ctx.fillStyle = `rgba(14,12,12,${(0.5 * (1 - p)).toFixed(3)})`;
+      ctx.fillStyle = `rgba(14,12,12,${(0.5 * (1 - p) * Math.min(1, p * 9)).toFixed(3)})`; /* (10.7.0, the sweep) each puff comes in over its first ninth: born at full strength, three and a half popped into being every second */
       ctx.beginPath(); ctx.arc(px, py, ppm * (0.4 + p * 1.6), 0, TAU); ctx.fill();
     }
   }
@@ -4447,8 +4447,17 @@ export class Renderer {
       this.snowDust = T; }
     const surf = Sy(0), TW = W * 1.1, TH = H * 1.1;
     // the seabed's line on screen, a column every 24 px, once a frame
-    const step = 24, cols = Math.ceil(W / step) + 1, floorY = this.snowFloor || (this.snowFloor = new Float32Array(cols + 1));
-    for (let i = 0; i <= cols; i++) { const fx = clamp(cam.x + (i * step - W / 2) / ppm, 0, WORLD_W - 1), fy = g.world.floorAt(fx); floorY[i] = Sy(fy > AREA2.ice - 40 && fx > AREA2.drop2 ? fy + 1e4 : fy); } // (7.9.1) at the ice the snow goes on into the mush
+    // (10.7.0, owner: "particles that were jittering because of a single small movement") three things here were worked out
+    // from the screen and are now worked out from the world. The seabed under the snow was read at every 24th column of
+    // the screen, so flakes by a slope came and went as the view moved: its line is read at places in the world (every
+    // 0.6 m) and each flake asks the floor under itself. Each layer's place was the view's travel times its pace, a
+    // fraction of a pixel that changed with every pixel the view moved, so every speck was redrawn on new pixels at
+    // once: the view's part of it is whole pixels now, and only a flake's own slow drift moves it by fractions. And
+    // the dust's tile was drawn at 0.72 of its size and slid by fractions: both dust layers are at the tile's own
+    // size on whole pixels, drifting a pixel a second at most.
+    const step = 0.6 * ppm, wx0 = Math.floor((cam.x - W / 2 / ppm) / 0.6) * 0.6 - 0.6, cols = Math.ceil(W / step) + 3, floorY = this.snowFloor && this.snowFloor.length >= cols + 1 ? this.snowFloor : (this.snowFloor = new Float32Array(cols + 1)), sx0 = S(wx0);
+    const flY = (fx) => { const fy = g.world.floorAt(clamp(fx, 0, WORLD_W - 1)); return Sy(fy > AREA2.ice - 40 && fx > AREA2.drop2 ? fy + 1e4 : fy); };
+    for (let i = 0; i <= cols; i++) floorY[i] = flY(wx0 + i * 0.6); // (7.9.1) at the ice the snow goes on into the mush
     // how far the camera moved this frame, the fall, and the water's own slow set (each grown a frame at a time at this
     // frame's scale: 6.5.1, 6.5.6: never a place or a time multiplied by the zoom)
     { const pc = this.snowCam; this.snowCamD = pc ? [cam.x - pc[0], cam.y - pc[1]] : [0, 0]; if (Math.abs(this.snowCamD[0]) > 40 || Math.abs(this.snowCamD[1]) > 40) this.snowCamD = [0, 0]; this.snowCam = [cam.x, cam.y];
@@ -4458,9 +4467,9 @@ export class Renderer {
     const PAR = [0.6, 0.85, 0.45, 0.7]; for (let i = 0; i < 4; i++) { st[i].x += this.snowCamD[0] * ppm * PAR[i]; st[i].y += this.snowCamD[1] * ppm * PAR[i]; }
     ctx.save();
     // ---- the dust: two layers of the tile, each with its own parallax and its own slow drift, only over the water
-    { ctx.save(); ctx.beginPath(); ctx.moveTo(0, Math.max(0, surf)); ctx.lineTo(W, Math.max(0, surf)); for (let i = cols; i >= 0; i--) ctx.lineTo(Math.min(W, i * step), Math.min(H, floorY[i])); ctx.closePath(); ctx.clip();
+    { ctx.save(); ctx.beginPath(); ctx.moveTo(0, Math.max(0, surf)); ctx.lineTo(W, Math.max(0, surf)); for (let i = cols; i >= 0; i--) ctx.lineTo(sx0 + i * step, Math.min(H, floorY[i])); ctx.closePath(); ctx.clip();
       const pat = this.snowPat || (this.snowPat = ctx.createPattern(this.snowDust, 'repeat'));
-      for (let k = 0; k < 2; k++) { const o = st[2 + k], sc = k ? 1 : 0.72, ox = -o.x + this.snowCur * (k ? 0.8 : 0.5) + Math.sin(t * 0.05 + k * 2) * 6, oy = -o.y + this.snowCurY * (k ? 1 : 0.6) + this.snowFall * (k ? 0.03 : 0.015);
+      for (let k = 0; k < 2; k++) { const o = st[2 + k], sc = 1, ox = Math.round(-o.x + k * 97 + this.snowCur * (k ? 0.16 : 0.1) + Math.sin(t * 0.05 + k * 2) * 3), oy = Math.round(-o.y + k * 53 + this.snowCurY * (k ? 0.3 : 0.2) + this.snowFall * (k ? 0.012 : 0.006));
         ctx.globalAlpha = Math.min(1, dustK * (k ? 0.9 : 0.6)); ctx.save(); ctx.translate(((ox % (256 * sc)) + 256 * sc) % (256 * sc) - 256 * sc, ((oy % (256 * sc)) + 256 * sc) % (256 * sc) - 256 * sc); ctx.scale(sc, sc); ctx.fillStyle = pat; ctx.fillRect(0, 0, (W + 256 * sc) / sc + 2, (H + 256 * sc) / sc + 2); ctx.restore(); }
       ctx.restore(); }
     // ---- flakes and drifters
@@ -4470,7 +4479,7 @@ export class Renderer {
     ctx.fillStyle = '#dfe6e8'; ctx.strokeStyle = 'rgba(223,230,232,0.5)'; ctx.lineWidth = 0.6; const silt = [];
     this.snowL.forEach((L, li) => {
       const n = Math.floor(L.length * Math.min(1, dens * 1.05)); if (!n) return;
-      const ox = st[li].x, oy = st[li].y, fall = this.snowFall, cur = this.snowCur * L[0].par, curY = this.snowCurY * L[0].par;
+      const ox = Math.round(st[li].x), oy = Math.round(st[li].y), fall = this.snowFall, cur = this.snowCur * L[0].par, curY = this.snowCurY * L[0].par;
       for (let i = 0; i < n; i++) { const f = L[i];
         if (!f.hop && living > 0.55 && (i % 3) && depth < 300) continue; // (the shallow band: few plain flakes, mostly the living ones)
         // a patch of water drifts together: a slow field over the sea, its phase from where the flake sits
@@ -4479,7 +4488,7 @@ export class Renderer {
         let x = (f.u * TW - ox + cur + fall * f.dx + px + (Math.sin(t * f.w1 + f.ph) + 0.7 * Math.sin(t * f.w2 + f.ph2)) * f.sway * ppm + hx) % TW; if (x < 0) x += TW; x -= (TW - W) / 2;
         let y = (f.v * TH - oy + curY + fall * f.f + py + Math.sin(t * f.w2 * 1.3 + f.ph) * f.sway * ppm * 0.35 + hy) % TH; if (y < 0) y += TH; y -= (TH - H) / 2;
         if (y < surf || x < -4 || x > W + 4) continue;
-        const fy = floorY[clamp(Math.round(x / step), 0, cols)]; if (y > fy) continue;
+        const fy = flY(cam.x + (x - W / 2) / ppm); if (y > fy) continue;
         if (vents && fy - y < 30 * ppm) for (const v of vents) { const vx = S(v.x); if (Math.abs(x - vx) < 3 * ppm) { y -= ((t * (0.6 + f.sway) * ppm + f.ph * 90) % (26 * ppm)) * (1 - Math.abs(x - vx) / (3 * ppm)); if (y < surf) y = surf; break; } } // over a vent the water rises and carries it up
         if (wk > 0) { const ddx = x - bx, ddy = y - by, d2 = ddx * ddx + ddy * ddy; if (d2 < WR * WR) { const d = Math.sqrt(d2) || 1, q = 1 - d / WR, push = q * q * WR * 0.34 * wk; x += ddx / d * push + bvx * q * q * ppm * 0.10; y += ddy / d * push + bvy * q * q * ppm * 0.10; } } // parted round him, drawn a little along his way
         const s2 = f.s * szB * 0.92, a = f.a * (0.4 + 0.6 * dens);

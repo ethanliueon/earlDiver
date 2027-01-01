@@ -3196,3 +3196,9 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   screenshot passes (the world; every screen), the audit, and a ranked list of what to do next. Nothing from the two
   lists of findings was changed. The deep floor's lit edge is as it was before 10.6.0 (see CLAUDE.md, Performance).
 
+## 10.7.0 (1 January 2027): the rule of places; no animal painted on the phone; poses melted
+- Owner: by "not 60" he meant animations that step at 6-10 a second (the boat's steam once came in at three), and the
+  family of faults where a thing's look follows the view: "make the game structured so these things don't keep
+  happening"; bake the animals; everything in order (sweep, particles, poses, bake, seabed tiles). The rule is in
+  CLAUDE.md; the sweep is docs/SWEEP_10_7.md. The seabed as tiles is the step still to come.
+
