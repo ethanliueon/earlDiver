@@ -7078,7 +7078,7 @@ export class UI {
           found = (p.journal || []).length;
         html += `<div class="slot tag sv${n === last0 ? ' last' : ''}" data-n="${n}">${num}
           <div class="sv-head"><b class="sv-name">${(p.name || 'Diver').replace(/</g, '&lt;')}</b><span class="sv-when">${r.saved ? 'Played ' + ago(r.saved) : 'New'}</span></div>
-          <dl class="sv-stats"><div><dt>Coins</dt><dd>${moneyExact(p.cash, false)}</dd></div><div><dt>Deepest</dt><dd>${deep.toLocaleString()} m</dd></div><div><dt>Species</dt><dd>${found}</dd></div></dl>
+          <dl class="sv-stats"><div><dt>&nbsp;</dt><dd>${moneyExact(p.cash, false)}</dd></div><div><dt>Deepest</dt><dd>${deep.toLocaleString()} m</dd></div><div><dt>Species</dt><dd>${found}</dd></div></dl>
           <div class="sv-foot"><em class="sv-go">${n === last0 ? 'Continue' : 'Dive'}</em><button class="del sv-del" aria-label="Delete">Delete</button></div></div>`;
       } else if (r.state === 'damaged') {
         html += `<div class="slot tag sv damaged" data-n="${n}">${num}<div class="sv-head"><b class="sv-name">Damaged</b><span class="sv-when">Could not be read</span></div><div class="sv-foot"><button class="del sv-del" aria-label="Delete">Delete</button></div></div>`;

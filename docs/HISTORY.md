@@ -3420,3 +3420,9 @@ spirit for Ghost, Wraith and Phantom, water for Rime and Frozen), else by its ki
 suits, an eye for cameras). tier_fx.js cuts them in cornflower; tier_live.js brings each one's light up and down
 slowly on the large picture. Sheets: docs/v9_record/v10/pass_10_19.
 
+## 10.19.1 (1 January 2027): the HUD's coin and pearl after their numbers, the title's coin, a forged bin
+Owner: yes to all three. The HUD's painted coin stack is gone from the plate's picture: the sum is written where it
+was and the coin mark drawn after the figure, wherever it ends; the pearl is drawn after its count. The title's save
+lockers show the sum and the coin with no word "Coins" (seen only through the coin mark's own test: a saved locker
+was not shot). The bag's bin is a small forged pail in the kit's warm grey (tools/bake_bin.py), no longer a drawn line.
+

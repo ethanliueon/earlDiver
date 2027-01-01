@@ -160,7 +160,8 @@ def plate():
     a[Y0:Y1, X0:X1, :3] += rng.normal(0, 1.4, (Y1 - Y0, X1 - X0, 1))
     pl = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
     # (10.10.0, owner: money is coins) the small stack of coins (tools/bake_money.py) where the notes were
-    n = Image.open('assets/ui/coin/money_stack.png').convert('RGBA').resize((62, 62), Image.LANCZOS); pl.alpha_composite(n, (360, 311))
+    # (10.19.1, owner: "Coin after number", and yes for the HUD) nothing is painted here now: the sum starts where the stack was and the
+    # coin mark is drawn after it by js/hud_plate.js, wherever the figure ends
     pl.save(f'{HUD}/angler_plate2.png', optimize=True)
     # (10.10.0) the marked plate's overlay still carried a faint ghost of the old bundle of notes over the belly: cleared there
     mk = keep('angler_marked2'); ma = np.asarray(mk).copy(); ma[Y0 - 4:Y1 + 4, X0 - 4:X1 + 4, 3] = 0; Image.fromarray(ma, 'RGBA').save(f'{HUD}/angler_marked2.png', optimize=True)

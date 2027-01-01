@@ -312,7 +312,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   opens a small pop-up of the three slots, each the skill coin it holds or a bare socket, named **Slot 1, Slot 2,
   Slot 3** (his names, everywhere: the bag's own slots too) with what is in it ("Replaces Sprint", "Empty"); a free
   slot equips at a tap, a taken one asks first ("Replace Sprint?"). A worn scroll has Move (the same pop-up) and
-  Unequip as words. **Throw away is a small bin at the card's right, on every card of the bag** (10.17.0, owner:
+  Unequip as words. **Throw away is a small forged bin at the card's right, on every card of the bag** (baked in the kit's metal, tools/bake_bin.py, 10.19.1; 10.17.0, owner:
   "throwaway is just a text. It should be trash can icon... like vampires fall origins"). A Heart's Equip has no choice to make. **A card stays simple and
   a pop-up does the job of a choice.** Load and
   Fill are words under the charges, and a tap on the charges loads one. One plate is left on the card: Equip.
@@ -897,8 +897,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   economy.js money() still writes "$5,000", and js/coinmark.js watches the page and, where a "$" comes before a
   figure in any words set there, drops it and puts the coin (`<i class="cn">`) after the figure, so a new screen needs nothing; real-money prices carry
   `class="no-coin"` and keep their "$". Words drawn on a canvas leave the "$" out in their own code (the HUD's sum,
-  the tank room's tags, Margaret's slate). The HUD's belly has a small stack of coins painted where the banknotes
-  were (tools/bake_hud_parts.py), and every other picture of money is that stack (coins.js drawCash). In speech a sum
+  the tank room's tags, Margaret's slate). On the HUD the sum is written where the banknotes were and the coin mark drawn after it, and the pearl
+  after its count (10.19.1, owner: yes to both; js/hud_plate.js, hud.js); every other picture of money is the stack
+  (coins.js drawCash). In speech a sum
   is "5,000,000 coins". **The mark is two thick coins seen from above, one lying and one tipped up against it** (10.17.3, from the owner's
   picture of Vampire's Fall's coin mark; 10.15's one turned coin "just looks like an oval coin", and 10.17.1-2's coin
   standing over two lying "looks a bit like a can of something"); the tipped one rests half over the other's face, one

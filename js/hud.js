@@ -1736,8 +1736,8 @@ export class Hud {
           ptxt = String(Math.max(0, Math.floor((P.pearls || 0) - pend)).toLocaleString('en-US'));
         ctx.save();
         ctx.font = PL.sumFont || `700 ${10.5 * u}px ${HUDF}`;
-        const pcx = PL.pearlAt.x,
-          ptx = PL.countX,
+        const ptx = PL.countX,
+          pcx = ptx + ctx.measureText(ptxt).width + 7 * PL.K + pr /* (10.19.1, owner) the pearl after its count */,
           ps = piece('pearl_hud') ? 1 : 1.2;
         if (im) {
           const bump = FL.some((f) => {

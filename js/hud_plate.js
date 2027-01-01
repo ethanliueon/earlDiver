@@ -27,7 +27,7 @@ export const PLATE = {
   xp: [1041, 209, 1126, 219],
   name: [131, 104], // the name's arc: radius from the porthole's centre and the angle at its middle
   plus1: [303, 340],
-  sum: [456, 342],
+  sum: [364, 342], // (10.19.1, owner) the sum starts where the painted stack was; the coin mark is drawn after it
   plus2: [708, 340],
   pearl: [776, 340],
   count: [823, 342],
@@ -35,6 +35,8 @@ export const PLATE = {
   pearlR: 22,
   status: [1170, 196]
 };
+const COIN = typeof Image !== 'undefined' ? new Image() : { complete: false };
+if (typeof Image !== 'undefined') COIN.src = 'assets/ui/coin/money.png'; // (10.19.1) the money's mark, drawn after the HUD's sum
 let IMG = null,
   MARK = null;
 const PIECE = {};
@@ -498,7 +500,14 @@ export function drawPlate(hud, ctx, g, u, dt, opts) {
   ctx.shadowBlur = 3 * u;
   ctx.fillStyle = cash > hud.cashShown ? '#f6e7b4' : '#e8e0cc';
   ctx.fillText(moneyShort(Math.min(cash, hud.cashShown)).replace('$', ''), X(PLATE.sum[0]), Y(PLATE.sum[1]));
-  /* (10.10.0) the coins are painted beside it: no "$" */ ctx.restore();
+  /* (10.10.0) no "$"; (10.19.1, owner: "Coin after number") the coin mark stands after the figure, as everywhere */
+  {
+    const cw = ctx.measureText(moneyShort(Math.min(cash, hud.cashShown)).replace('$', '')).width,
+      cs = 58 * K;
+    ctx.shadowBlur = 0;
+    if (COIN.complete && COIN.naturalWidth) ctx.drawImage(COIN, X(PLATE.sum[0]) + cw + 7 * K, Y(PLATE.sum[1]) - cs * 0.54, cs, cs);
+  }
+  ctx.restore();
   const sumW = (() => {
     ctx.save();
     ctx.font = sumF;
@@ -518,9 +527,9 @@ export function drawPlate(hud, ctx, g, u, dt, opts) {
     bottom: Y(PLATE.h - 8),
     right: X(PLATE.w),
     rowY,
-    sumEnd: X(PLATE.sum[0]) + sumW,
+    sumEnd: X(PLATE.sum[0]) + sumW + 65 * K,
     pearlAt,
-    countX: X(PLATE.count[0]),
+    countX: X(PLATE.pearl[0] - PLATE.pearlR) /* (10.19.1) the count first, the pearl after it */,
     countY: Y(PLATE.count[1]),
     sumFont: sumF
   };
