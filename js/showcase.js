@@ -83,12 +83,14 @@ export function drawShowcase(canvas, pv, t) {
   if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
   const ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1f5a6e'); bg.addColorStop(1, '#071c26');
+  // (10.8.0, the pass of 1 January: "pictures in flat boxes with ruled light stripes") the water behind a thing shown: the
+  // sea's own muted grey-teal falling to blue-black, and two or three broad soft falls of light leaning one way, each
+  // feathered across its width and dying downward. (It was five ruled wedges of white and a column of round bubbles.)
+  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1d4552'); bg.addColorStop(0.55, '#0f2a36'); bg.addColorStop(1, '#06141c');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-  ctx.globalAlpha = 0.06; ctx.fillStyle = '#e8f8ff';
-  for (let k = 0; k < 5; k++) { const x0 = W * (0.1 + k * 0.2) + Math.sin(t * 0.3 + k) * 12; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + 26, 0); ctx.lineTo(x0 + 70, H); ctx.lineTo(x0 + 40, H); ctx.fill(); }
-  ctx.globalAlpha = 0.25; ctx.fillStyle = '#cfe8f0';
-  for (let k = 0; k < 9; k++) { const bx = W * ((k * 0.113 + 0.05) % 1), by = H - ((t * 14 + k * 37) % H); ctx.beginPath(); ctx.arc(bx + Math.sin(t + k) * 3, by, 1 + (k % 3) * 0.6, 0, Math.PI * 2); ctx.fill(); }
+  for (let k = 0; k < 3; k++) { const cx = W * (0.18 + k * 0.31) + Math.sin(t * 0.22 + k * 2.1) * 10, bw = W * (0.1 + 0.05 * ((k * 7) % 3)), lean = H * 0.16;
+    for (let f = 0; f < 7; f++) { const u = f / 6, half = bw * (1 - u * 0.86); ctx.globalAlpha = 0.012 + 0.006 * Math.sin(t * 0.4 + k + f); const gr = ctx.createLinearGradient(0, 0, 0, H * 0.92); gr.addColorStop(0, 'rgba(206,228,232,1)'); gr.addColorStop(1, 'rgba(206,228,232,0)'); ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.moveTo(cx - half, 0); ctx.lineTo(cx + half, 0); ctx.lineTo(cx + half * 1.5 + lean, H); ctx.lineTo(cx - half * 1.5 + lean, H); ctx.closePath(); ctx.fill(); } }
   ctx.globalAlpha = 1;
   if (!pv) return;
   const two = pv.next !== null && pv.next !== undefined || (pv.kind === 'earl' && pv.from && pv.from !== pv.suit);

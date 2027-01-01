@@ -530,6 +530,23 @@ html.touch body #msgs .msg .msg-t { text-wrap: balance; }
   #store .st-shelf .st-row:not(.st-slide) { grid-template-columns: 1fr 1fr 1fr 0.78fr !important; }
   #store .st-shelf .sh-rest button.sh-restock { width: 100% !important; min-width: 0 !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; box-sizing: border-box !important; white-space: nowrap !important; padding-left: 0 !important; padding-right: 0 !important; }
   #store .st-shelf .sh-rest button.sh-restock > * { display: inline-block !important; vertical-align: middle !important; }
+  /* (10.8.0, the pass of 1 January, the sub page: "a bright yellow line and boxed tag on the depth strip", "green better
+     arrows", "the Refits row cut off at the screen's foot") her rated depth is a bone line with the figure written beside
+     it, no yellow and no box; the water she can reach is a faint bone wash, not green; her picture and the ruler are a
+     little lower so the refits' row is in sight. */
+  #workshop .ru-mark { border-top: 1px solid rgba(226, 218, 203, 0.8) !important; box-shadow: none !important; left: -6px !important; right: -6px !important; }
+  #workshop .ru-mark b { background: none !important; color: #e2dacb !important; padding: 0 !important; top: 3px !important; right: 4px !important; font: 600 12px 'Alegreya SC', serif !important; text-shadow: 0 1px 2px #000 !important; }
+  #workshop .ru-reach { background: linear-gradient(90deg, rgba(226, 218, 203, 0.09), rgba(226, 218, 203, 0.02)) !important; }
+  /* a better or worse figure against his own sub: the shop card's bright and dim slivers, never green (that is Rare) or red */
+  #workshop .ys-row em.up, #workshop .gz em.up { color: #f4eee0 !important; } #workshop .ys-row em.down, #workshop .gz em.down { color: #7d776c !important; }
+  /* a sub not yet found: its sheet dimmed and the padlock in the kit's worn steel grey (it was a yellow brass) */
+  #workshop .yd-lock svg { color: #8e8a82 !important; width: 36px !important; height: 36px !important; }
+  #workshop .yd-locked .yd-sheet { filter: blur(2px) grayscale(1) brightness(0.45) !important; }
+  #workshop .ys-stamp { text-transform: none !important; }
+  #workshop .yd-pic.big { height: 262px !important; }
+  #workshop .yd-ruler { height: 286px !important; }
+  #workshop .yd-hero { margin-bottom: 8px !important; align-items: start !important; }
+  #workshop #shop-body { -webkit-mask-image: linear-gradient(#000 calc(100% - 36px), transparent) !important; mask-image: linear-gradient(#000 calc(100% - 36px), transparent) !important; }
   /* (10.2.3, owner) a camera's Space: the count, then a small roll of film */
   html body .st-film:not(#_a):not(#_b) { height: 0.82em !important; width: auto !important; vertical-align: -0.06em !important; margin: 0 0 0 6px !important; border: 0 !important; padding: 0 !important; background: none !important; display: inline-block !important; flex: none !important; }
 }
