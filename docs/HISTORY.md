@@ -3389,3 +3389,9 @@ and the the color looks abit off". Said to him: two coins tipped together is a c
 The tipped coin now rests half over the lying one; the gold is deeper and warmer, dark in the fish's hollow, its edge
 no longer olive. Still a computed picture: a painted coin of his own would be fitted if he sends one.
 
+## 10.17.6 (1 January 2027): the coin's gold pulled back from orange
+Owner: "it says orange for my phone. I would say keep it around the same color as Vampire's Fall Origins, if not
+slightly more tarnished." The face went from (0.60, 0.40, 0.155) to (0.64, 0.465, 0.17), its rust greyer, and every
+coin's edge (the mark's and the HUD stack's, which had stayed olive) to one gold. Before it: a deep antique gold,
+10.17.5.
+

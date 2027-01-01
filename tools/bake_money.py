@@ -27,7 +27,7 @@ def coin(seed):
     pits = np.clip((n3 - 0.68) * 6, 0, 1) * np.clip((n2 - 0.42) * 4, 0, 1)
     H = rim * 4.2 * (0.75 + 0.5 * n1) - fish * 2.6 + eye * 2.2 + (n2 - 0.5) * 1.2 + (n3 - 0.5) * 0.35 - pits * 1.2 - (1 - disc) * 6
     gy, gx = np.gradient(ndimage.gaussian_filter(H, 0.9)); lit = np.clip(0.92 - gx * 0.34 - gy * 0.38, 0.3, 1.6)
-    base = np.array([0.60, 0.40, 0.155]); rust = np.array([0.46, 0.235, 0.105]); dark = np.array([0.10, 0.06, 0.035]); pale = np.array([0.98, 0.83, 0.50])      # (10.15.0, owner: "a bit too dim") old worn gold, its rust in patches: bright enough to read as a coin at the size of a letter      # bright enough to read at icon size on a dark board
+    base = np.array([0.64, 0.465, 0.17]); rust = np.array([0.40, 0.27, 0.15]); dark = np.array([0.10, 0.07, 0.04]); pale = np.array([0.96, 0.86, 0.55])      # (10.15.0, owner: "a bit too dim") old worn gold, its rust in patches: bright enough to read as a coin at the size of a letter      # bright enough to read at icon size on a dark board
     rk = np.clip((n1 - 0.56) * 3.2 + (n2 - 0.5) * 1.2, 0, 1)                                                                                           # rust in a few broad uneven patches
     col = base[None, None] * (1 - rk[..., None]) + rust[None, None] * rk[..., None]
     col = col * (0.93 + 0.14 * n3[..., None]) + pale[None, None] * (rim * (0.25 + np.clip((n2 - 0.4) * 3, 0, 1) * 0.3))[..., None]                               # the rim's high places rubbed paler
@@ -49,7 +49,7 @@ def turned(cn, k=0.74, thick=30, lean=-11):
     out = np.zeros((N + 40, int(N * k) + thick + 40, 4)); h = fa.shape[0]; rows = np.arange(h)[:, None]
     for d in range(thick, 0, -1):                                                                  # the edge: the face's own outline set off to the right, a step at a time
         e = fa.copy(); mill = 0.8 + 0.2 * np.sin(rows * 0.9); shade = (0.98 - 0.5 * rows / h) * mill * (0.62 + 0.38 * (d / thick))
-        e[..., :3] = np.array([0.66, 0.47, 0.21])[None, None] * shade[..., None]; put(out, e, 20 + d, 20)
+        e[..., :3] = np.array([0.58, 0.415, 0.15])[None, None] * shade[..., None]; put(out, e, 20 + d, 20)
     put(out, fa, 20, 20)
     im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8), 'RGBA').rotate(lean, resample=Image.BICUBIC, expand=True); return np.asarray(im).astype(float) / 255
 # a small stack lying flat (each coin squashed, its edge under it), and one leaning on it face on
@@ -74,7 +74,7 @@ print('money baked')
 def lying(sd, k, thick):
     f = flat(coin(sd), k); e = f.copy(); h = f.shape[0]; out = np.zeros((h + thick + 4, N, 4))
     for d in range(thick, 0, -1):
-        ee = e.copy(); ee[..., :3] = np.array([0.56, 0.35, 0.12])[None, None] * (0.5 + 0.55 * (1 - d / thick) ** 1.5) * (0.88 + 0.12 * np.sin(np.arange(N)[None, :, None] * 0.8 + 0.6 * np.sin(np.arange(N)[None, :, None] * 0.07))); put(out, ee, 0, d)
+        ee = e.copy(); ee[..., :3] = np.array([0.58, 0.415, 0.15])[None, None] * (0.5 + 0.55 * (1 - d / thick) ** 1.5) * (0.88 + 0.12 * np.sin(np.arange(N)[None, :, None] * 0.8 + 0.6 * np.sin(np.arange(N)[None, :, None] * 0.07))); put(out, ee, 0, d)
     put(out, f, 0, 0); return out
 mk = np.zeros((420, 420, 4))
 put(mk, lying(23, 0.5, 30), 96, 196)                                                                      # the one lying
