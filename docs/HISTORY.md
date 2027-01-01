@@ -3298,3 +3298,9 @@ were shapes filled with gradients; they are modelled and baked with the Haul's r
 tools/bake_obarge.py) and laid into canvases of their old sizes, so no place moved. Before and after:
 docs/v9_record/v10/pass_10_11. Left on the sheet: the island's huts and tent, the wreck, the vent chimneys.
 
+## 10.11.1 (1 January 2027): the barge's hull reshaped; the island's huts and tent are solids
+Owner, of Ossie's barge: "the boat details are nice but its geometric and square". The cause: her hull was one box on
+another (ruled deck, upright ends, a flat slab under water). Now raked ends, sheer, a turned bilge, a seam and frames,
+a bent rubbing strake, mussel beds. The island's three huts and the Listener's tent, flat paintings until now, are
+modelled and baked on their old footprints (tools/bake_village.py). Pictures: docs/v9_record/v10/pass_10_11.
+

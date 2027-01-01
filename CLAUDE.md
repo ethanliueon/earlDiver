@@ -654,8 +654,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **The sheet of old-style assets** (10.9.0, owner: "check all assets in the game for these types of simplistic
   geometric past version style and elevate them to the level of daves haul"): docs/v9_record/v10/asset_sheet_10_11_0.png,
   every picture still painted in code, out of the water. Done from it: the buoys, the hoard (10.9.0); the small
-  things and Ossie's barge (10.11.0, below). Still to rebuild, worst first: the island's huts and tent; the wreck; the
-  vent chimneys; and, not on the sheet, the vent field's polygon boulders, the reef's coral pieces, the aquarium's
+  things and Ossie's barge (10.11.0, below); the island's huts and tent (10.11.1). Still to rebuild, worst first: the
+  wreck; the vent chimneys; and, not on the sheet, the vent field's polygon boulders, the reef's coral pieces, the aquarium's
   dressing, the bag's stage and the creator's diver.
 - **The story's small things and Ossie's barge are modelled and baked** (10.11.0; tools/bake_props.py, assets/props;
   tools/bake_obarge.py, assets/obarge; js/origins_art.js propArt, potArt, ossieBargeArt): the baulk of timber, the
@@ -668,6 +668,19 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   Lessons: laths as flat boxes turned about the wrong axis read as a stack of planks (rods along the pot); a pot seen
   square-on is a rectangle (turn it 38 degrees); a hull's raked end made of a turned box leaves a prong at the corner
   (one box with a deep bevel). Modelled from memory (Commons refused again): to be checked against photographs.
+  **A hull is never a box** (10.11.1, owner: the barge's details "are nice but its geometric and square"): her ends
+  rake in under the water from a short headlog (one turned box whose upper part is hidden inside the hull), her deck
+  lifts toward each end outside where Ossie walks (topsides laid in 0.1 m lengths that follow the sheer: 0.3 m
+  lengths showed as steps), her bilge is turned, her side shows a seam and her frames, her rubbing strake is bent in
+  two places, and mussels lie in a few thick beds below the water.
+- **The island's huts and the Listener's tent are modelled and baked** (10.11.1; tools/bake_village.py,
+  assets/isle/village.webp, tent.webp; origins_art.js villageArt, tentArt): three huts on stilts on the footprints
+  the game shades under, boards of uneven width each its own tone, corrugated roofs of sheets of different ages (a
+  rod a corrugation, ridge to eave, each sheet its own length so the eave is uneven); the net shed's net and floats,
+  June's slate-blue door, lit bone window, stovepipe and oar, the low hut's tin patches and the stones on its roof.
+  The tent is two falls of canvas on a ridge pole over crossed poles, one flap laced and one rolled back on the
+  lamp inside (amber: the owner's call), guyed to pegs. VILLAGE.ridge3 and TENT.peak are the bake's printed numbers.
+  Lessons: a tent's back must be closed or the sky shows through it; a flap swept from spheres is ribbed (a rod).
 - **The island is baked** (10.0.0, owner; tools/bake_isle.py, assets/isle; render.js isleArt, paintIsleSand,
   drawIsland): the palm is a painted trunk and separate fronds that sway about their own roots; the sand is a painted
   strip of pale coral sand hung from the real ground, damp toward the water, shaded by the hour in eight steps (pale

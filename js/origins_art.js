@@ -300,8 +300,12 @@ export function shelfArt(kind) {
 // rust running down the troughs; doors of three planks on a Z brace. Left: a net shed (a net and floats hung on its
 // wall). Middle: June's (a stovepipe, a lit window, a slate door, an oar). Right: a low hut patched with tin, its roof
 // held down with stones. 9.4 m by 4.6 m at 110 px a metre; the sand is VILLAGE.ground down, the middle house at cx.
-export const VILLAGE = { w: 9.4, h: 5.0, cx: 4.7, ground: 4.3, ridge3: [7.3, 1.98] }; /* (8.3.7) 0.7 m of post below the ground line: the huts stand on stilts driven into the sand, and the game cuts the picture off at the real sand (origins.js) */
+export const VILLAGE = { w: 9.4, h: 5.0, cx: 4.7, ground: 4.3, ridge3: [7.35, 1.64] }; /* (8.3.7) 0.7 m of post below the ground line: the huts stand on stilts driven into the sand, and the game cuts the picture off at the real sand (origins.js) */
+// (10.11.1, the sheet of old-style assets) the huts and the tent are solids now, modelled and baked
+// (tools/bake_village.py) to these pictures' own sizes and footprints; the paintings only stand in until they are in.
+const ISLE_IM = {}; const isleBaked = (nm) => { if (typeof Image === 'undefined') return null; let im = ISLE_IM[nm]; if (!im) { im = ISLE_IM[nm] = new Image(); im.src = `assets/isle/${nm}.webp`; } return im.complete && im.naturalWidth ? im : null; };
 export function villageArt() {
+  { const im = isleBaked('village'); if (im) return once('villageBaked', VILLAGE.w * ART_PPM, VILLAGE.h * ART_PPM, (x) => { x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, VILLAGE.w * ART_PPM, VILLAGE.h * ART_PPM); }); }
   const V = VILLAGE, P = ART_PPM;
   return once('village', V.w * P, V.h * P, (x) => { const r = rng(1213), gy = V.ground * P, T = tubeOf(x);
     const wall = (bx, by, bw, bh, c) => { let px = bx; while (px < bx + bw - 1) { const w = Math.min(bx + bw - px, P * (0.12 + r() * 0.1)), d = (r() - 0.5) * 26, top = by + (r() < 0.2 ? r() * 5 : 0); x.fillStyle = `rgb(${c[0] + d | 0},${c[1] + d | 0},${c[2] + d * 0.8 | 0})`; x.fillRect(px, top, w, by + bh - top); x.fillStyle = 'rgba(16,12,8,0.55)'; x.fillRect(px + w - 1.2, top, 1.4, by + bh - top); x.fillStyle = 'rgba(236,228,204,0.1)'; x.fillRect(px, top, 1, by + bh - top);
@@ -350,8 +354,9 @@ export function villageArt() {
 
 // ---- the Listener's tent: an A-frame of patched canvas on a ridge pole, guyed out to pegs, the door flap tied back on
 // the dark inside, a tide line of damp along its foot. 3.4 m by 2.7 m at 110 px a metre; its foot at the bottom, middle at cx.
-export const TENT = { w: 3.4, h: 2.7, cx: 1.6, peak: [1.52, 0.42] };
+export const TENT = { w: 3.4, h: 2.7, cx: 1.6, peak: [1.55, 0.46] };
 export function tentArt() {
+  { const im = isleBaked('tent'); if (im) return once('tentBaked', TENT.w * ART_PPM, TENT.h * ART_PPM, (x) => { x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, TENT.w * ART_PPM, TENT.h * ART_PPM); }); }
   const N = TENT, P = ART_PPM;
   return once('tent', N.w * P, N.h * P, (x) => { const r = rng(4409), gy = N.h * P - 4, px = N.peak[0] * P, py = N.peak[1] * P, xl = P * 0.2, xr = P * 2.9;
     x.strokeStyle = '#2a261c'; x.lineWidth = 1.4; for (const [gx, ex] of [[xl + 8, 2], [xr - 8, N.w * P - 3]]) { x.beginPath(); x.moveTo((px + gx) / 2, (py + gy) / 2 - 12); x.lineTo(ex, gy - 2); x.stroke(); x.fillStyle = '#4c4232'; x.save(); x.translate(ex, gy); x.rotate(ex < 20 ? -0.4 : 0.4); x.fillRect(-2, -12, 4, 13); x.restore(); } // guys and pegs
