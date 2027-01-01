@@ -9,6 +9,8 @@ import { drawBlockade } from './blockade.js';
 import { BOAT, ISLE, RADIO_X, yardX, ANGLER, HUT_X } from './world.js'; // (9.13.5) yardX: June at the yard
 import { drawEarl, DIVER_LOOK, setDiverLook } from './earl_draw.js';
 import { gunFire, drawGunShot } from './squidgun.js';
+import { BUOY } from './buoy_draw.js'; // (10.9.0) the baked buoy's numbers
+let OLDB = null; const oldBuoyPic = () => { if (!OLDB && typeof Image !== 'undefined') { OLDB = new Image(); OLDB.src = 'assets/buoy/old.webp'; } return OLDB && OLDB.complete && OLDB.naturalWidth ? OLDB : null; };
 import { ART_PPM, potArt, POT, ossieBargeArt, sub7Art, SUB7, propArt, PROP, BALL_EYE, shelfArt, SHELF, villageArt, VILLAGE, tentArt, TENT, OBARGE, oldBuoyArt, OLDBUOY, stoneArt, hoardArt, HOARD, fleetArt, FLEET } from './origins_art.js';
 import { BELL, drawLanding } from './landing.js'; /* (10.0.6, owner) the Station's landing, modelled and baked */
 import { CAGE, CAGE_PPM, FLOOD, cagePic, floodPic, chainPic } from './cage.js'; /* (10.0.6, owner) Kade's cage and its flood, modelled and baked */
@@ -540,9 +542,10 @@ export function drawOrigins(R, g, ctx, S, Sy, ppm, t, inView) {
         if (kind === 'helm') { /* (9.23.0, a mystery) a name scratched into each helmet by its owner; one of them is his */ const nm = ti === 6 ? ((g.profile && g.profile.name) || 'Earl') : ti === 0 ? 'T. Varga' : 'Ines'; ctx.font = `600 ${Math.max(5, m * 0.075) | 0}px "Alegreya SC", serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const ny = len * m + pim.height * pk * 0.52; ctx.fillStyle = 'rgba(10,10,8,0.55)'; ctx.fillText(nm, 0.6, ny + 0.8); ctx.fillStyle = 'rgba(200,196,180,0.42)'; ctx.fillText(nm, 0, ny); }
         ctx.restore(); } } }
   // the old buoy at the surface, over the cage's water; the stone on its line under it until he has it
-  { const B = PL.oldbuoy; if (inView(B.x, 2, 26)) { const im = oldBuoyArt(), k = m / ART_PPM, lean = 0.1 + Math.sin(t * 0.8) * 0.05, bob = Math.sin(t * 1.1) * 0.06; ctx.save(); ctx.translate(X(B.x), Y(bob)); ctx.rotate(lean);
-      ctx.strokeStyle = 'rgba(30,32,28,0.9)'; ctx.lineWidth = Math.max(1, m * 0.03); ctx.beginPath(); ctx.moveTo(0, (OLDBUOY.h - OLDBUOY.wl - 0.25) * m); ctx.lineTo(-Math.sin(lean) * 5.2 * m, 5.4 * m); ctx.stroke(); /* the line down */
-      ctx.drawImage(im, -OLDBUOY.cx * m, -OLDBUOY.wl * m, im.width * k, im.height * k); ctx.restore();
+  { const B = PL.oldbuoy; if (inView(B.x, 2, 26)) { /* (10.9.0) the old buoy is the baked can buoy too, her paint long gone (tools/bake_buoy.py, assets/buoy/old.webp); the flat painted one stands in until the picture is in */ const oi = oldBuoyPic(), lean = 0.1 + Math.sin(t * 0.8) * 0.05, bob = Math.sin(t * 1.1) * 0.06; ctx.save(); ctx.translate(X(B.x), Y(bob)); ctx.rotate(lean);
+      if (oi) { const q = 0.82, rgy = (BUOY.ring[1] - BUOY.wl) * q * m; ctx.strokeStyle = 'rgba(30,32,28,0.9)'; ctx.lineWidth = Math.max(1, m * 0.03); ctx.beginPath(); ctx.moveTo(0, rgy); ctx.lineTo(-Math.sin(lean) * 5.2 * m, 5.4 * m); ctx.stroke(); ctx.drawImage(oi, -BUOY.cx * q * m, -BUOY.wl * q * m, BUOY.w * q * m, BUOY.h * q * m); }
+      else { const im = oldBuoyArt(), k = m / ART_PPM; ctx.drawImage(im, -OLDBUOY.cx * m, -OLDBUOY.wl * m, im.width * k, im.height * k); }
+      ctx.restore();
       if (st.buoyTold && !st.stone && !st.robbed && !st.caged) { const sp = stoneArt(), ks = m / 300, sw = Math.sin(t * 0.9) * 0.05; ctx.save(); ctx.translate(X(B.x), Y(5.4 + bob)); ctx.rotate(sw); ctx.drawImage(sp, -0.18 * m, 0, sp.width * ks, sp.height * ks); ctx.restore(); light(B.x, 5.75, 1.6, [236, 232, 214], 0.35); } } }
   // Kade's fleet at the surface: his own boat first with him climbing out onto its hull (drawn before it, so its sail hides him until he is up), the others behind and below
   if (g.fleet) { const F = g.fleet, subIm = sub7Art(), k = m / SUB7.PPM, bx = F.y0 ? F.x : PL.oldbuoy.x; F.subs.forEach(([dx, dy, sc, face], i) => { const sxw = bx + dx * F.k, syw = (F.y0 || 0) + dy + Math.sin(t * 0.7 + i) * 0.05; /* (10.0.0) the fleet can hang anywhere (F.y0: the blockade's depth), each boat's lamps lit and seen through the water */

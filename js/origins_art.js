@@ -411,9 +411,16 @@ export function stoneArt() {
 // ---- (8.6.1) what the Old One keeps: a hanging mass of basalt in its cave, columns of different lengths with broken
 // ends, iron rings let into their tips. The things off the dead are hung from it (origins.js draws them, each on its own
 // cord, so they turn a little). 10 m by 7 m at 110 px a metre; its top is the picture's top; `tips` are where cords tie on.
-export const HOARD = { w: 10, h: 7, cx: 5, tips: [[1.0, 3.9], [2.1, 5.2], [3.2, 4.4], [4.3, 6.1], [5.3, 5.0], [6.4, 6.5], [7.4, 4.7], [8.4, 5.6], [9.2, 3.6]] };
+// (10.9.0) the hoard's columns are built and baked (tools/bake_hoard.py, assets/oldone/hoard.webp: columnar basalt from
+// the rock builder, hanging, a ring at the end of the nine long ones); `tips` are where those rings are in the bake
+// (its printed line, each x 0.07 on: the game hangs things 0.07 west of a tip). The painting below, flat faces filled
+// with gradients, only stands in until the picture is in.
+export const HOARD = { w: 10, h: 7, cx: 5, tips: [[1.16, 3.99], [2.02, 5.13], [3.48, 4.29], [4.14, 6.16], [5.25, 4.84], [6.68, 6.48], [7.34, 5.04], [8.68, 5.62], [9.22, 4.51]] };
+let HOARD_IMG = null;
 export function hoardArt() {
   const H = HOARD, P = ART_PPM;
+  if (!HOARD_IMG && typeof Image !== 'undefined') { HOARD_IMG = new Image(); HOARD_IMG.src = 'assets/oldone/hoard.webp'; }
+  if (HOARD_IMG && HOARD_IMG.complete && HOARD_IMG.naturalWidth) return once('hoardBaked', H.w * P, H.h * P, (x) => { x.drawImage(HOARD_IMG, 0, 0, H.w * P, H.h * P); });
   return once('hoard', H.w * P, H.h * P, (x) => { const r = rng(1800);
     // behind: a curtain of shorter, darker columns, so the mass has depth
     for (let i = 0; i < 16; i++) { const cx = (0.3 + i * 0.62 + (r() - 0.5) * 0.3) * P, w = P * (0.34 + r() * 0.3), L = P * (2.2 + r() * 2.4); x.fillStyle = `rgb(${10 + r() * 6 | 0},${13 + r() * 6 | 0},${15 + r() * 6 | 0})`; x.beginPath(); x.moveTo(cx - w, 0); x.lineTo(cx + w, 0); x.lineTo(cx + w * 0.8, L * 0.8); x.lineTo(cx + w * 0.2, L); x.lineTo(cx - w * 0.6, L * 0.9); x.closePath(); x.fill(); }
