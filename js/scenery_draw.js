@@ -305,12 +305,32 @@ export function drawVentChimney(ctx, h, w, seed) {
 // A rock or a ledge: faceted stone lit from above, darker beneath, layered where it is a ledge,
 // cracked, and grown over along its upper edges with whatever lives at its depth.
 // poly: the outline in local pixels; bp: pixels per metre; tile: a CanvasPattern of rock noise.
+// (10.13.0, owner: "check all assets in the game for these types of simplistic geometric past version style"; the vent
+// field's boulders were the plainest case) A rock's outline as it is drawn: the world's polygon has straight sides and
+// sharp corners (it is what he bumps into), so every side is cut into lengths of about a third of a metre that wander
+// in and out by a hand or two, and every corner is knocked off by its own amount. Never more than about a quarter of
+// a metre from the real side, so what is seen is still what is touched. Returns [x, y, nx, ny] (the outward normal).
+export function wanderPoly(poly, seed, m) {
+  const r = seeded((seed || 1) * 1.31 + 4.2), n = poly.length, pts = [];
+  let cx = 0, cy = 0; for (const [x, y] of poly) { cx += x; cy += y; } cx /= n; cy /= n;
+  for (let i = 0; i < n; i++) { const a = poly[i], b = poly[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1e-3) continue;
+    const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L; let nx = -uy, ny = ux; if ((a[0] + b[0] - 2 * cx) * nx + (a[1] + b[1] - 2 * cy) * ny < 0) { nx = -nx; ny = -ny; }
+    const ca = Math.min(0.24 * m, L * 0.3) * (0.4 + 0.6 * r()), cb = Math.min(0.24 * m, L * 0.3) * (0.4 + 0.6 * r()), run = L - ca - cb, k = Math.max(1, Math.round(run / (0.32 * m)));
+    for (let j = 0; j <= k; j++) { const d = ca + run * j / k; pts.push([a[0] + ux * d, a[1] + uy * d, nx, ny, j === 0 || j === k ? 0.3 : 1]); } }
+  const N = pts.length; let off = pts.map(() => r() - 0.5);
+  for (let q = 0; q < 2; q++) off = off.map((v, i) => (off[(i + N - 1) % N] + 2 * v + off[(i + 1) % N]) / 4);
+  return pts.map((q, i) => { const d = (off[i] * 1.05 + (r() - 0.5) * 0.06) * m * q[4]; return [q[0] + q[2] * d, q[1] + q[3] * d, q[2], q[3]]; });
+}
+// a line across a rock that wanders as a crack does: from (ax, ay) to (bx, by), a point every half metre
+function crackLine(rnd, ax, ay, bx, by, m, amp) { const L = Math.hypot(bx - ax, by - ay), k = Math.max(2, Math.ceil(L / (0.5 * m))), nx = -(by - ay) / L, ny = (bx - ax) / L, out = []; let w = 0;
+  for (let j = 0; j <= k; j++) { w = w * 0.6 + (rnd() - 0.5) * amp * m; out.push([ax + (bx - ax) * j / k + nx * w, ay + (by - ay) * j / k + ny * w]); } return out; }
 export function drawRockArt(ctx, poly, kind, depth, seed, bp, tile, base) {
   const rnd = seeded(seed + 0.77);
+  const WP = wanderPoly(poly, seed, bp);
   let cx = 0, cy = 0, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   for (const [x, y] of poly) { cx += x; cy += y; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   cx /= poly.length; cy /= poly.length;
-  const path = new Path2D(); poly.forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y))); path.closePath();
+  const path = new Path2D(); WP.forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y))); path.closePath(); /* (10.13.0) the wandered outline */
   const m = bp; // one metre
   const mix = (c, d, k) => c.map((v, i) => v + (d[i] - v) * k);
   const rgb = (c) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
@@ -320,13 +340,21 @@ export function drawRockArt(ctx, poly, kind, depth, seed, bp, tile, base) {
   ctx.save(); ctx.clip(path);
   // grain of the stone
   if (tile) { const k = (11 * bp) / 192; tile.setTransform(new DOMMatrix([k, 0, 0, k, seed * 37 % 192, seed * 53 % 192])); ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = 0.6; ctx.fillStyle = tile; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
-  // facets: broken planes, those facing up a little lighter, those facing down darker
-  for (let i = 0; i < 7; i++) {
-    const a = poly[Math.floor(rnd() * poly.length)], b = poly[Math.floor(rnd() * poly.length)];
-    const fx = cx + (rnd() - 0.5) * (x1 - x0) * 0.4, fy = cy + (rnd() - 0.5) * (y1 - y0) * 0.4;
-    const up = (a[1] + b[1]) / 2 < cy;
-    ctx.fillStyle = up ? `rgba(225,220,205,${(0.1 + rnd() * 0.12).toFixed(3)})` : `rgba(0,0,0,${(0.12 + rnd() * 0.16).toFixed(3)})`; // (6.9.3) facets stronger: they read in dim water
-    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(fx, fy); ctx.closePath(); ctx.fill();
+  // (10.13.0) its faces are what rock breaks along, never a fan of triangles from its corners: a few steep joints and
+  // a few beds at the rock's own dip cut it into blocks; the block past each is a shade lighter or darker, and each
+  // crack is a dark wandering line with a hair of light on its lower lip
+  { const W0 = x1 - x0, H0 = y1 - y0, dip = Math.tan((rnd() - 0.5) * 0.5), big = 4 * Math.max(W0, H0);
+    const nB = kind === 'ledge' ? Math.max(2, Math.min(7, Math.floor(H0 / m / 0.9))) : Math.min(3, 1 + Math.floor(H0 / m / 2.4));
+    const line = (L, al) => { ctx.strokeStyle = `rgba(0,0,0,${al})`; ctx.lineWidth = Math.max(1, m * 0.035); ctx.lineJoin = 'round'; ctx.beginPath(); L.forEach(([x, y], q) => (q ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+      ctx.strokeStyle = 'rgba(232,226,208,0.08)'; ctx.lineWidth = Math.max(1, m * 0.03); ctx.beginPath(); L.forEach(([x, y], q) => (q ? ctx.lineTo(x + m * 0.03, y + m * 0.045) : ctx.moveTo(x + m * 0.03, y + m * 0.045))); ctx.stroke(); };
+    const beds = []; for (let q = 0; q < nB; q++) beds.push(y0 + H0 * (q + 0.3 + rnd() * 0.5) / (nB + 0.15));
+    const bedY = (q, x) => (q < 0 ? y0 - m : q >= nB ? y1 + m : beds[q] + dip * (x - cx)); // a bed's height at x (before it wanders)
+    for (let q = 0; q < nB; q++) { const L = crackLine(rnd, x0 - m, bedY(q, x0 - m), x1 + m, bedY(q, x1 + m), m, 0.08); // everything under a bed is a shade darker: the top of the rock is its lit face
+      ctx.fillStyle = `rgba(0,0,0,${(0.06 + rnd() * 0.07).toFixed(3)})`; ctx.beginPath(); L.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.lineTo(x1 + m, y1 + big); ctx.lineTo(x0 - m, y1 + big); ctx.closePath(); ctx.fill(); line(L, 0.24); }
+    for (let q = -1; q < nB; q++) { // joints: each runs only from one bed to the next, and no two bands break in the same place
+      const nJ = Math.min(3, Math.floor(W0 / m / 3) + (rnd() < 0.6 ? 1 : 0));
+      for (let k = 0; k < nJ; k++) { const jx = x0 + W0 * (k + 0.2 + rnd() * 0.6) / nJ, lean = (rnd() - 0.5) * 0.5 * m, xa = jx - lean, xb = jx + lean, ya = bedY(q, xa), yb = bedY(q + 1, xb), L = crackLine(rnd, xa, ya, xb, yb, m, 0.1), dark = rnd() < 0.5, far = x1 + m;
+        ctx.fillStyle = dark ? `rgba(0,0,0,${(0.05 + rnd() * 0.09).toFixed(3)})` : `rgba(226,220,204,${(0.04 + rnd() * 0.07).toFixed(3)})`; ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xb, yb); ctx.lineTo(far, bedY(q + 1, far)); ctx.lineTo(far, bedY(q, far)); ctx.closePath(); ctx.fill(); line(L, 0.2); } }
   }
   // (6.9.3) its edge catching the light from above: a pale rim along the outline, kept to the upper half below
   { const rimG = ctx.createLinearGradient(0, y0, 0, cy); rimG.addColorStop(0, 'rgba(232,228,212,0.16)'); rimG.addColorStop(1, 'rgba(232,228,212,0)'); ctx.strokeStyle = rimG; ctx.lineWidth = Math.max(2, m * 0.22); ctx.stroke(path); }
@@ -336,16 +364,6 @@ export function drawRockArt(ctx, poly, kind, depth, seed, bp, tile, base) {
   ctx.fillStyle = tl; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
   const ao = ctx.createLinearGradient(0, cy, 0, y1); ao.addColorStop(0, 'rgba(0,0,0,0)'); ao.addColorStop(1, 'rgba(0,0,0,0.35)');
   ctx.fillStyle = ao; ctx.fillRect(x0, cy, x1 - x0, y1 - cy);
-  // strata: a ledge is layered rock, and the layers show as uneven bands
-  if (kind === 'ledge' || (y1 - y0) > m * 4) {
-    for (let y = y0 + m * rnd.range(0.4, 0.9); y < y1; y += m * rnd.range(0.5, 1.3)) {
-      const light = rnd() < 0.4;
-      ctx.strokeStyle = light ? 'rgba(220,210,190,0.1)' : 'rgba(0,0,0,0.22)'; ctx.lineWidth = Math.max(1, m * rnd.range(0.05, 0.16));
-      ctx.beginPath(); const ph = rnd() * 9;
-      for (let x = x0; x <= x1; x += m * 0.5) ctx.lineTo(x, y + Math.sin(x / m * 0.6 + ph) * m * 0.15 + (x - x0) * 0.02);
-      ctx.stroke();
-    }
-  }
   // cracks running in from the edges
   ctx.strokeStyle = 'rgba(0,0,0,0.38)'; ctx.lineWidth = Math.max(1, m * 0.04);
   for (let i = 0; i < 2 + Math.floor((x1 - x0) / m / 3); i++) {
@@ -354,8 +372,10 @@ export function drawRockArt(ctx, poly, kind, depth, seed, bp, tile, base) {
     for (let j = 0; j < 5; j++) { px += (cx - px) * 0.22 + (rnd() - 0.5) * m * 0.5; py += (cy - py) * 0.22 + (rnd() - 0.5) * m * 0.5; ctx.lineTo(px, py); }
     ctx.stroke();
   }
+  ctx.strokeStyle = 'rgba(0,0,0,0.15)'; ctx.lineWidth = Math.max(2, m * 0.3); ctx.lineJoin = 'round'; ctx.stroke(path); /* (10.13.0) no inked outline: the edge darkens inside the shape */
+  ctx.strokeStyle = 'rgba(232,232,220,0.2)'; ctx.lineWidth = Math.max(1, m * 0.09); ctx.lineCap = 'round'; /* and its upper edges catch the light, along the wandered line */
+  for (let i = 0; i < WP.length; i++) { const a = WP[i], b = WP[(i + 1) % WP.length]; if ((a[3] + b[3]) / 2 > -0.45) continue; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
   ctx.restore();
-  ctx.strokeStyle = 'rgba(0,0,0,0.42)'; ctx.lineWidth = Math.max(1, m * 0.035); ctx.stroke(path);
   // the upper edges: a rim of light, and the life that settles there
   for (let i = 0; i < poly.length; i++) {
     const [ax, ay] = poly[i], [bx, by] = poly[(i + 1) % poly.length];
@@ -363,8 +383,6 @@ export function drawRockArt(ctx, poly, kind, depth, seed, bp, tile, base) {
     let nx = -(by - ay), ny = bx - ax; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
     if ((mx - cx) * nx + (my - cy) * ny < 0) { nx = -nx; ny = -ny; }
     if (ny > -0.45) continue; // faces sideways or down
-    ctx.strokeStyle = 'rgba(230,232,220,0.22)'; ctx.lineWidth = Math.max(1, m * 0.06);
-    ctx.beginPath(); ctx.moveTo(ax - nx * m * 0.05, ay - ny * m * 0.05); ctx.lineTo(bx - nx * m * 0.05, by - ny * m * 0.05); ctx.stroke();
     const len = Math.hypot(bx - ax, by - ay);
     for (let s = rnd() * m * 0.6; s < len; s += m * rnd.range(0.3, 0.9)) {
       const t = s / len, gx = ax + (bx - ax) * t, gy = ay + (by - ay) * t, r = m * rnd.range(0.08, 0.22), pick = rnd();

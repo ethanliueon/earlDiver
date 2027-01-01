@@ -295,6 +295,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   line a skill; the description last and quietest; the buttons at the foot. Nothing is ruled between rows. **What a
   thing "does" in a word (Quiet, Warm, Gives off light) is not on any card**, buying or selling (owner: "awkward and
   these are confusing"; a skill's line says each). This replaces 10.0.15's "then what else it does".
+  **The bag's scroll card is the item card too** (10.13.0): nothing ruled under the picture, its charges where a
+  thing's figures are, its description last and quietest.
   **The scroll shelf's cards have the same rows at the same heights** (owner: "displayed the same way just
   scrollable"): time, picture at one size and clear of the time, name, kind, the words in a space of fixed height that
   scrolls and fades at its foot, price. The sub page's title plate is one block in its middle (10.0.23's rule).
@@ -576,6 +578,16 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   through are cut into lengths that follow its corners and laid with the same painted faces (by the depth of the
   run's top), baked into the rock's own picture; the lit edge is not stroked under a face; and the inside of a big
   rock is its own stone in shade (as the ground's since 8.8.0), no longer black. Where it is met is unchanged.
+- **A rock's outline wanders and it breaks along joints and beds** (10.13.0; js/scenery_draw.js wanderPoly,
+  drawRockArt; render_floor.js drawRock): every boulder and ledge in the sea is a polygon of straight sides (it is
+  what he bumps into) and was drawn as one, with a fan of triangles from its corners for faces and an inked outline.
+  Now each side is cut into lengths of about a third of a metre that wander in and out by a hand or two, each corner
+  is knocked off by its own amount (never more than about a quarter of a metre from the real side, so what is seen
+  is what is touched); its faces are a few beds at the rock's own dip, everything under a bed a shade darker, and
+  joints that run only from one bed to the next, no two bands breaking in the same place; no outline is inked (the
+  edge darkens inside the shape) and the upper edges catch the light along the wandered line. Lesson: joints and
+  beds that each cross the whole rock read as a cross drawn on it. Before and after:
+  docs/v9_record/v10/pass_10_13.
 - **The cliffs' faces are painted pieces** (8.8.0, owner; tools/bake_cliff.cjs, assets/cliff, js/cliff.js). The ground
   is one height per metre, so a cliff's own edge is a ruled line: 12 m lengths of face are laid along every steep run
   (more than 2.5 m down a metre, 5 m or more), turned to its lean, and a **lip** (the nose of a ledge: thick at the wall,
@@ -655,8 +667,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   geometric past version style and elevate them to the level of daves haul"): docs/v9_record/v10/asset_sheet_10_11_0.png,
   every picture still painted in code, out of the water. Done from it: the buoys, the hoard (10.9.0); the small
   things and Ossie's barge (10.11.0, below); the island's huts and tent (10.11.1); the wrecks and the vent chimneys
-  (10.12.0). Nothing on the sheet is left. Still old, and not on the sheet: the vent field's polygon boulders, the reef's coral pieces, the aquarium's
-  dressing, the bag's stage and the creator's diver.
+  (10.12.0). Nothing on the sheet is left; the rocks' painter was redone in 10.13.0 (below). Still old, and not on
+  the sheet: the reef's coral pieces, the aquarium's dressing, the bag's stage and the creator's diver (organic: the
+  owner's pictures are asked for).
 - **The story's small things and Ossie's barge are modelled and baked** (10.11.0; tools/bake_props.py, assets/props;
   tools/bake_obarge.py, assets/obarge; js/origins_art.js propArt, potArt, ossieBargeArt): the baulk of timber, the
   logbook, the boots, the spanner, the float, the cast clump and Margaret's lath pot (laths on three bows, a netted

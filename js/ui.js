@@ -1048,7 +1048,7 @@ export class UI {
     c.innerHTML = `<button class="gx-x" aria-label="Close">×</button><div class="icard"><img src="${f.pic}" alt=""><h4 style="color:${R ? R.col : '#efe8d2'}">${f.name}</h4>${R ? `<p class="ic-r" style="color:${R.col}">${rarKind(R.name, f.def ? f.def.kind : f.kind)}</p>` : ''}${f.line ? `<p class="ic-line">${f.line}</p>` : ''}${f.def && f.def.legend ? powerHtml(f.def.legend) : ''}${skillsHtml(f.sk)}</div>`; // (6.5.3) the card every item shares
     c.hidden = false;
   }
-  hideGains() { const el = document.getElementById('gainfx'); if (!el || el.hidden || el.classList.contains('out')) return; if (!el.querySelector('.gx-card').hidden) return; clearTimeout(this.gainT); el.classList.remove('in'); el.classList.add('out'); setTimeout(() => { if (el.classList.contains('out')) { el.hidden = true; el.classList.remove('out'); } }, 420); }
+  hideGains() { const el = document.getElementById('gainfx'); if (!el || el.hidden || el.classList.contains('out')) return; { const card = el.querySelector('.gx-card'); if (card && !card.hidden) return; } /* (10.13.0) the gains may be up with no card in them: it was read as if always there, and threw */ clearTimeout(this.gainT); el.classList.remove('in'); el.classList.add('out'); setTimeout(() => { if (el.classList.contains('out')) { el.hidden = true; el.classList.remove('out'); } }, 420); }
   // (5.5.6) a quest done: a small olive tag slides out from the clipboard with what it paid, and goes again
   questTag(text) {
     const hudEl = document.getElementById('quests-hud'); if (!hudEl) return false;

@@ -4,7 +4,7 @@ import { TAU, lerp, clamp, sampleTable, rgbStr, mixRgb, smoothstep, fbm1 } from 
 import { AREA2, ISLE, WORLD_W, AREA2_OPEN, EAST } from './world.js';
 import { X0 as SEA_X0 } from './mapx.js';
 import { drawCliffs, rockFaces, drawFaces } from './cliff.js';
-import { drawRockArt } from './scenery_draw.js';
+import { drawRockArt, wanderPoly } from './scenery_draw.js';
 import { FLOOR_COL, cliffEdgeX } from './render.js';
 
 export const floor = {
@@ -398,7 +398,7 @@ export const floor = {
       drawRockArt(x, rk.poly.map((p) => [(p.x - ox) * bp, (p.y - oy) * bp]), rk.kind, d, rk.seed, bp, tile, base);
       { const G6 = this.gradeT && this.gradeT[5]; // and the bare-rock texture the steep ground wears, multiplied as strongly as on the floor
         if (G6 && G6.im.ok) { const pat = x.createPattern(G6.im, 'repeat'), sc = 3.2 * bp / 512; pat.setTransform(new DOMMatrix([sc, 0, 0, sc, (-ox * bp) % (512 * sc), (-oy * bp) % (512 * sc)]));
-          x.save(); x.beginPath(); rk.poly.forEach((p, i) => (i ? x.lineTo((p.x - ox) * bp, (p.y - oy) * bp) : x.moveTo((p.x - ox) * bp, (p.y - oy) * bp))); x.closePath(); x.clip();
+          x.save(); x.beginPath(); wanderPoly(rk.poly.map((p) => [(p.x - ox) * bp, (p.y - oy) * bp]), rk.seed, bp).forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.closePath(); x.clip(); /* (10.13.0) the outline as drawn */
           x.globalCompositeOperation = 'multiply'; x.globalAlpha = 0.85 - 0.5 * smoothstep(20, 600, d); x.fillStyle = pat; x.fillRect(0, 0, cw, ch); x.restore(); } }
       let facesOk = true;
       if (Math.min(rk.x1 - rk.x0, rk.y1 - rk.y0) > 4.5) { this.rockDark(x, rk, ox, oy, bp, cw, ch, mixRgb(base, [34, 34, 32], 0.5)); // (7.9.3, owner) a big rock is not seen into either; (10.0.32) its inside in shade, never a void, as the ground's (8.8.0)

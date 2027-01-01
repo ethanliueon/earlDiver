@@ -3312,3 +3312,11 @@ primitives. Two lit picture-test scenes added at the list's end (vent_chimney, w
 docs/v9_record/v10/pass_10_12. Not done: the vent field's polygon boulders, the reef's coral, the aquarium's dressing,
 the bag's stage, the creator's diver; the bag's scroll card; exotic signs; the code's long lines and camera reads.
 
+## 10.13.0 (1 January 2027): the rocks' painter; the bag's scroll card; a thrown error
+Owner: "its great, continue with whats next". The vent field's polygon boulders were every rock's painter
+(scenery_draw.js drawRockArt): straight polygon sides, a fan of triangles for faces, an inked outline. Redone for
+every boulder and ledge: a wandered outline with knocked corners, beds and staggered joints, no inked line (the first
+try, joints and beds each crossing the whole rock, read as a cross drawn on it). The bag's scroll card lost its ruled
+divider and its description went last, as on the item card. Fixed: ui.js hideGains threw when the gains were up with
+no card in them (found by the screens test). 13 of the picture tests' scenes differ, all by their rocks.
+
