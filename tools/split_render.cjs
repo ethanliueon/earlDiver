@@ -11,7 +11,8 @@ const file = process.argv[2], method = process.argv[3], cuts = process.argv[4].s
 const src = fs.readFileSync(file, 'utf8');
 const ast = acorn.parse(src, { ecmaVersion: 2022, sourceType: 'module', ranges: true, locations: true });
 let M = null; walk.full(ast, (n) => { if (n.type === 'MethodDefinition' && n.key.name === method) M = n; });
-const fn = M.value, body = fn.body.body, params = fn.params.map((p) => p.name);
+const plain = !M; if (plain) M = ast.body.find((n) => n.type === 'FunctionDeclaration' && n.id.name === method); /* a function at the file's top level is cut the same way, into functions beside it */
+const fn = plain ? M : M.value, body = fn.body.body, params = fn.params.map((p) => p.name);
 const sm = escope.analyze(ast, { ecmaVersion: 2022, sourceType: 'module', range: true }); const scope = sm.acquire(fn);
 const chunkOf = (pos) => { let si = body.findIndex((s) => pos >= s.range[0] && pos < s.range[1]); if (si < 0) throw new Error('position outside the statements: ' + pos); let c = 0; for (let k = 0; k < cuts.length; k++) if (si >= cuts[k][1]) c = k; return [c, si]; };
 const stmtOf = (pos) => body[chunkOf(pos)[1]];
@@ -36,8 +37,9 @@ for (const [st, names] of after) { const [c] = chunkOf(st.range[0]); edits[c].pu
 const out = []; const sig = params.concat('F').join(', ');
 for (let k = 0; k < cuts.length; k++) { const s0 = cuts[k][1], s1 = k + 1 < cuts.length ? cuts[k + 1][1] : body.length; const a = s0 ? body[s0 - 1].range[1] : fn.body.range[0] + 1, b = body[s1 - 1].range[1]; let text = src.slice(a, b);
   for (const [p, q, t] of edits[k].sort((x, y) => y[0] - x[0] || y[1] - x[1])) text = text.slice(0, p - a) + t + text.slice(q - a);
-  const take = [...need[k]]; out.push(`  ${cuts[k][0]}(${sig}) {${take.length ? `\n    const { ${take.join(', ')} } = F;` : ''}${text}\n  }`); }
+  const take = [...need[k]]; out.push(`${plain ? 'function ' : '  '}${cuts[k][0]}(${sig}) {${take.length ? `\n  ${plain ? '' : '  '}const { ${take.join(', ')} } = F;` : ''}${text}\n${plain ? '' : '  '}}`); }
 const head = `  ${method}(${params.join(', ')}) {\n    const F = this.F = {}; /* (10.8.0) what one stage of the frame hands to the next (tools/split_render.cjs) */\n${cuts.map(([n]) => `    this.${n}(${sig}); if (F.stop) return;`).join('\n')}\n  }\n\n`;
+const headP = `function ${method}(${params.join(', ')}) {\n  const F = {}; /* (10.8.0) what one stage hands to the next (tools/split_render.cjs) */\n${cuts.map(([n]) => `  ${n}(${sig}); if (F.stop) return;`).join('\n')}\n}\n\n`;
 const lineStart = src.lastIndexOf('\n', M.range[0]) + 1;
-fs.writeFileSync(file, src.slice(0, lineStart) + head + out.join('\n\n') + src.slice(M.range[1]));
+fs.writeFileSync(file, src.slice(0, lineStart) + (plain ? headP : head) + out.join('\n\n') + src.slice(M.range[1]));
 console.log(`cut ${method} (${body.length} statements) into ${cuts.length} stages; ${shared} locals carried, ${rewritten} of them written again (now F.x), ${rets} returns`);

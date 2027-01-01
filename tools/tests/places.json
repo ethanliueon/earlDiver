@@ -20,8 +20,44 @@
   "screen": 0
  },
  "render.js": {
-  "cam": 192,
-  "screen": 8
+  "cam": 50,
+  "screen": 2
+ },
+ "render_craft.js": {
+  "cam": 2,
+  "screen": 0
+ },
+ "render_far.js": {
+  "cam": 48,
+  "screen": 0
+ },
+ "render_floor.js": {
+  "cam": 29,
+  "screen": 1
+ },
+ "render_life.js": {
+  "cam": 10,
+  "screen": 0
+ },
+ "render_light.js": {
+  "cam": 19,
+  "screen": 2
+ },
+ "render_places.js": {
+  "cam": 3,
+  "screen": 0
+ },
+ "render_skills.js": {
+  "cam": 1,
+  "screen": 0
+ },
+ "render_sky.js": {
+  "cam": 4,
+  "screen": 2
+ },
+ "render_water.js": {
+  "cam": 26,
+  "screen": 1
  },
  "slush.js": {
   "cam": 10,

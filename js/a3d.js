@@ -222,7 +222,7 @@ export function frameAdd(sp, Lpx, o) {
 // builds a kind before it is seen (called now and then for an animal still off the screen), so its first frame in view costs nothing
 export function prewarm(sp) { if (failed || !ready() || MODELS.has(sp.id) || MODELS.size > MAX - 4) return false; try { model(sp); return true; } catch (e) { return false; } } /* (10.6.0) a kind's body and picture made ahead of need: behind the loading screen, or while he is out of the water */
 export function warm(sp) { if (!fOn || failed || fBuilt >= 1 || MODELS.has(sp.id) || MODELS.size > MAX - 6) return false; try { fBuilt++; model(sp); return true; } catch (e) { failed = true; return false; } }
-const BLEND = !(typeof location !== 'undefined' && /[?&]noblend\b/.test(location.search)); let mixC = null;
+const BLEND = true; let mixC = null; /* (10.8.0) the `?noblend` trial is gone: poses always melt */
 export function frameBlit(ctx, cell) { const t0 = performance.now(), dw = cell.w / cell.k, dh = cell.h / cell.k;
   if (cell.b) { // two poses melted: each laid into a clear scratch by its share and added there (so where only one of them has a limb that limb fades, and where both have body the body stays solid), then the scratch onto the scene
     if (!mixC) mixC = document.createElement('canvas'); if (mixC.width < cell.w || mixC.height < cell.h) { mixC.width = Math.max(mixC.width, cell.w); mixC.height = Math.max(mixC.height, cell.h); }
