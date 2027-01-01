@@ -6,7 +6,8 @@
 // Gear can be sold back wherever there is a shop. The old one has no website (see main.js / render.js).
 import { tierFinish, tierOf } from './tier_fx.js'; // (9.25.0)
 import { liveNote } from './tier_live.js'; // (10.1.0)
-import { ITEMS, ITEMS_OF, kitOf, ownsItem, worn as wornItem, RARITY, isOn, sellValue, LOCKER, lockerFree } from './items.js';
+import { ITEMS, ITEMS_OF, kitOf, ownsItem, worn as wornItem, RARITY, isOn, sellValue, LOCKER, lockerFree, bagSlotOf } from './items.js';
+import { scrollSellPearls } from './shelf.js'; // (10.14.0) scrolls on a shop's Sell side, for pearls
 import { drawScroll3 } from './scrolls.js';
 import { TRAPS, SUPPLIES, supplyMax, money, moneyExact, owns, kit } from './economy.js';
 import { NETS_SUB, netsOf } from './capture.js';
@@ -190,7 +191,9 @@ export class Catalog {
   }
   list() {
     const P = this.h.getProfile();
-    if (this.mode === 'sell') return kitOf(P).items.filter((q) => !isOn(P, q) && ITEMS[q.id] && !ITEMS[q.id].free && !ITEMS[q.id].noSell && ITEMS[q.id].kind !== 'ability' /* (10.0.0, owner) scrolls sell for pearls, from the bag: a shop's cash Sell side does not list them (Dave priced Sprint at $750 and a Heart in millions) */).map((q) => { const it = ITEMS[q.id];
+    if (this.mode === 'sell') return kitOf(P).items.filter((q) => !isOn(P, q) && !bagSlotOf(kitOf(P), q.u) && ITEMS[q.id] && !ITEMS[q.id].free && !ITEMS[q.id].noSell).map((q) => { const it = ITEMS[q.id];
+      // (10.14.0, owner: "only in a shop you can sell scrolls and sold normally like items except for pearls") a scroll is on the Sell side with everything else, priced in pearls (a quarter of its shelf price, as before)
+      if (it.kind === 'ability') return { key: 'sellscroll:' + q.u, sell: true, pearls: true, it, sk: [], kind: it.kind, name: it.name, price: scrollSellPearls(it.id), rarity: it.rarity, desc: it.line || it.desc, pic: [it.kind, { ...it, sat: 1 }] };
       return { key: 'sellgear:' + q.u, sell: true, it, sk: q.sk || [], kind: it.kind, name: it.name, price: sellValue(q), rarity: it.rarity, desc: it.desc || it.line, pic: [it.kind, it] }; });
     if (this.tab === 'you') return this.forYou();
     return (TAB_CATS[this.tab] || [this.tab]).flatMap((c) => this.entries(c).slice().sort((a, b) => a.price - b.price)); /* each kind together, cheapest first */
@@ -212,7 +215,8 @@ export class Catalog {
   cellHtml(e) { // (9.9.2, owner: "place the item names inside their box, and the commons should have names too") every thing's name inside its own well, at the top, in its rarity's colour
     const col = e.rarity && RARITY[e.rarity] ? RARITY[e.rarity].col : '#d8d0c0';
     const tag = e.on ? 'On you' : e.owned ? 'Owned' : e.count || (e.price ? money(e.price, false) : 'Free');
-    return `<button class="sp-cell r-${e.rarity || 'common'}${e.key === this.sel ? ' sel' : ''}${e.owned || e.on || e.full ? ' have' : ''}" data-k="${escH(e.key)}"><span class="sp-well"><span class="sp-nm" style="color:${col}">${escH(e.name)}</span><img src="${this.pic(e, 240, 150)}" alt=""><span class="sp-pr">${escH(tag)}</span></span></button>`;
+    const PL = '<img class="st-pearl" src="assets/ui/icons/pearl.png" alt="">';
+    return `<button class="sp-cell r-${e.rarity || 'common'}${e.key === this.sel ? ' sel' : ''}${e.owned || e.on || e.full ? ' have' : ''}" data-k="${escH(e.key)}"><span class="sp-well"><span class="sp-nm" style="color:${col}">${escH(e.name)}</span><img src="${this.pic(e, 240, 150)}" alt=""><span class="sp-pr">${e.pearls ? PL + e.price.toLocaleString('en-US') : escH(tag)}</span></span></button>`;
   }
   detailHtml(e) {
     if (!e) return '';
@@ -227,7 +231,7 @@ export class Catalog {
     const figs = M && e.it ? M.map(row).join('') + crossBoosts(e.kind, e.sk || null).map(([n, v]) => `<div class="sp-st up"><span>${n}</span><b>${v}</b></div>`).join('') + extra : e.good ? `<div class="sp-st"><span>${escH(e.good)}</span></div>` : '';
     const sk = e.sk && e.sk.length ? `<div class="sp-sk">${skillsHtml(e.sk)}</div>` : ''; /* a thing's skills are rolled when it is bought: only his own things show them */
     let btn;
-    if (e.sell) btn = `<button class="sp-buy" data-buy="${escH(e.key)}">Sell ${money(e.price, false)}</button>`;
+    if (e.sell) btn = `<button class="sp-buy" data-buy="${escH(e.key)}">Sell ${e.pearls ? '<img class="st-pearl" src="assets/ui/icons/pearl.png" alt="">' + e.price.toLocaleString('en-US') : money(e.price, false)}</button>`;
     else if (e.on) btn = '<button class="sp-buy grey" disabled>You have it on</button>';
     else if (e.owned && e.kind !== 'trawl') btn = '<button class="sp-buy grey" disabled>In your locker</button>';
     else if (e.full) btn = `<button class="sp-buy grey" disabled>${escH(e.count || 'Full')}</button>`;

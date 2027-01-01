@@ -485,7 +485,7 @@ export function buy(kind) {
   } else if (kind.startsWith('sellscroll:')) { // (7.4.11, owner) a scroll is not sold on a tap: asked first. (7.6.2, owner) sold only for pearls, a quarter of its shelf price
     const q = instOf(P, kind.slice(11)); if (!q || isOn(P, q)) return false; const it = ITEMS[q.id], n = scrollSellPearls(q.id), R = RARITY[it.rarity];
     ui.confirm('Sell ' + it.name + '?', (R ? R.name + ' ' : '') + 'scroll · ' + n.toLocaleString('en-US') + ' pearls', 'Sell, ' + n.toLocaleString('en-US') + ' pearls', 'Keep', () => {
-      if (removeItem(P, q.u)) { P.pearls = (P.pearls || 0) + n; saveProfile(P); hud.toast('Sold ' + it.name); hud.pearlsWon(n); } ui.renderInventory && ui.renderInventory(); });
+      if (removeItem(P, q.u)) { P.pearls = (P.pearls || 0) + n; saveProfile(P); hud.toast('Sold ' + it.name); hud.pearlsWon(n); } ui.renderInventory && ui.renderInventory(); if (ui.catalog && !document.getElementById('catalog').hidden) ui.catalog.render(); /* (10.14.0) sold in a shop now */ });
     return false;
   } else if (kind.startsWith('loadlock:')) { hud.toast('At the surface', 'note'); return false; // (7.6.7) the padlocked Load
   } else if (kind.startsWith('loadfull-done:')) { return false;

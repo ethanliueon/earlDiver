@@ -231,7 +231,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   the scene (main.js `say`), no line to their owner.
 - **Small fixes of the pass** (10.0.0): a lesson's line waits while the sub page or the aquarium is open (main.js);
   the level-up stands in the upper third, clear of him; the depth figure rolls one figure at a time (hud.js: two
-  half-figures had overlapped mid-roll); scrolls are never in a shop's cash Sell list (catalog.js).
+  half-figures had overlapped mid-roll).
 - **The HUD and cards** (9.7.0, owner): a small card (the Old One's thing, the daily gift, a trap) never puts the
   HUD away: the profile plate stays, and the mark's eye is part of it, shown and hidden with it (never left alone over a
   card). Only rooms (bag, journal, shops, tank room, chart, settings) put it away (ui.anyOpen 'cards'). The eye is drawn only while the plate is (9.9.1). Banners
@@ -295,8 +295,18 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   line a skill; the description last and quietest; the buttons at the foot. Nothing is ruled between rows. **What a
   thing "does" in a word (Quiet, Warm, Gives off light) is not on any card**, buying or selling (owner: "awkward and
   these are confusing"; a skill's line says each). This replaces 10.0.15's "then what else it does".
-  **The bag's scroll card is the item card too** (10.13.0): nothing ruled under the picture, its charges where a
-  thing's figures are, its description last and quietest.
+  **The scroll's card** (10.14.0, owner: "a cluster of rectangular buttons and the cream white flat bar doesnt match
+  the quality of our game"; ui.js chargeBox, combineBox; css/kit2.css "THE SCROLL'S CARD"): name and kind; the scroll
+  on the left with its charges, Load and Fill on its right; the description; then **Combine as its own part**: a
+  socket for each of the three (lit for each he holds, bare for each he lacks), the next rarity's scroll with its
+  name and what it does, and a Combine button only when all three are his (owner: "no combine automatically"); the
+  three slots at the foot. **The charges' fill is living light in the scroll's own rarity** (purple, cornflower,
+  sky blue, starlight) in a channel sunk in the board, its top rising and falling as two slow swells pass along it,
+  breathing when full (owner: "cooler undulating fitting to the rarity"); one piece of light as long as what is
+  loaded, the notches only marks between charges. **No Sell in the bag**: a scroll is sold on any shop's Sell side
+  with everything else, priced in pearls (catalog.js list, `pearls`; a quarter of its shelf price as before); the
+  bag throws scrolls away as it does gear. Lesson: `--rc` is already the rarity's hex colour on a card; a new
+  variable takes its own name.
   **The scroll shelf's cards have the same rows at the same heights** (owner: "displayed the same way just
   scrollable"): time, picture at one size and clear of the time, name, kind, the words in a space of fixed height that
   scrolls and fades at its foot, price. The sub page's title plate is one block in its middle (10.0.23's rule).
@@ -880,7 +890,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   packs. **Prices** (8.11.0, owner: "the inflation with the pearls is a bit intense"): packs 200 for $0.99, 1,200 for
   $4.99, 3,000 for $9.99 (were 1,000 and 5,000); helmets exotic 250, legendary 1,000; pets 300, 500, 1,000; the scroll
   shelf rare 50, exotic 300, legendary 1,000, every scroll of a rarity the same (a pure family's no longer 1.6 times),
-  sold back for a quarter (a mythical 500); a revive 50 to 150 by what is at stake; travel 10. The coin offers (pearls
+  sold back in a shop for a quarter (a mythical 500); a revive 50 to 150 by what is at stake; travel 10. The coin offers (pearls
   for cash) stay fixed in cash on purpose: tempting early, poor value deep down. The shop's tabs: Chests, Scrolls (a shelf of three on 12-hour clocks), Pets, Coins, Pearls; and Test while the
   game is in testing (purchases.js `TEST_STORE = true`; **false for the App Store build**, see docs/RELEASE.md).
 - **Shops are places** (9.9.0, owner: "you buy from Margaret's Hut, you buy from Finn's Station, you buy from Dave's
@@ -899,7 +909,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   its description quieter at the foot, in ordinary letters) with the red Buy, and Buy / Sell beside the money. A camera's film is
   **Space**, the count and one small frame of film in the row's bone (10.2.3, owner; it was "Holds 18 exposures"). **Gear is sold only in a shop's Sell tab;
   the bag only throws away** (its Throw away button); selling or throwing away asks first only for exotic and above and
-  for chests. Scrolls still sell for pearls from the bag. The tutorial's buying lesson is at Margaret's Hut.
+  for chests. Scrolls are sold there too, for pearls (10.14.0; always asked first). The tutorial's buying lesson is at Margaret's Hut.
 - **The shop's plates are fixed to its frame** (10.0.13, owner: "less things rectangles... look part of the design and
   intentional"; css/kit2.css): the shop's name is a signboard standing on the stock frame, on two lengths of the
   frame's own bar running up behind the tabs, each lashed with the frame's own rope; Buy, Sell and the money hang from

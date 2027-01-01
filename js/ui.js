@@ -1731,7 +1731,15 @@ export class UI {
   }
   // (7.7.2, owner) a slot button is white when that slot already holds a scroll; pressing it then asks first (main.js)
   slotBtn(K, n, q, label) { const k = slotKey(K, n), taken = K.on[k] && K.on[k] !== q.u; return `<button class="slotb${taken ? ' taken' : ''}" data-lk="slot:${n}:${q.u}">${label}</button>`; }
-  chargeCol(P, q, head, cur0) { let c = this.itemCol(P, q, head, cur0); const it = ITEMS[q.id]; if (it && it.kind === 'ability') { const cut = c.lastIndexOf('</div>'); c = c.slice(0, cut) + this.chargeBox(q) + c.slice(cut); } return c; }
+  chargeCol(P, q, head, cur0) { let c = this.itemCol(P, q, head, cur0); const it = ITEMS[q.id]; if (it && it.kind === 'ability') { const cut = c.lastIndexOf('</div>'); c = c.slice(0, cut) + this.chargeBox(q) + this.combineBox(P, q) + c.slice(cut); } return c; }
+  // (10.14.0, owner: "combine maybe a seperate part below the description... a list like a checklist... also shows you a
+  // preview symbol of the next rarity and a bit about its power and description"; "no combine automatically") what three
+  // of this scroll become: a socket for each of the three (lit for each he holds, a bare socket for each he lacks), then
+  // the next rarity's scroll with its name and what it does; the Combine button is live only when all three are his
+  combineBox(P, q) { const it = ITEMS[q.id], NX = { rare: 'exotic', exotic: 'legendary', legendary: 'mythical' }[it.rarity], nId = NX && `ab_${it.fam}_${NX}`, nx = nId && ITEMS[nId]; if (!nx) return '';
+    const have = Math.min(3, kitOf(P).items.filter((x) => x.id === q.id).length), R = RARITY[NX], A = abilityOf(nId), mine = pictureOf(it.kind, { ...it, sat: 1 }, 120, 72, true);
+    const socks = [0, 1, 2].map((k) => `<i class="cmb-s${k < have ? ' on' : ''}">${k < have ? `<img src="${mine}" alt="">` : ''}</i>`).join('');
+    return `<div class="cmb-box${have >= 3 ? ' ready' : ''}"><div class="cmb-head"><span>Combine</span><b>${have} / 3</b></div><div class="cmb-row"><div class="cmb-have">${socks}</div><i class="cmb-to"></i><div class="cmb-next"><img src="${pictureOf(nx.kind, { ...nx, sat: 1 }, 120, 72, true)}" alt=""><div class="cmb-w"><b style="color:${R.col}">${nx.name}</b><small>${R.name} scroll</small><p>${(A && A.line) || nx.line || ''}</p></div></div></div><div class="lk-acts cmb-act"><button data-lk="combine:${q.id}"${have >= 3 ? '' : ' disabled'}>Combine</button></div></div>`; }
   // the pop-up: the thing on its own (if he has it on), or side by side with what he has on of that kind
   itemPop(P, g, free) {
     const K = kitOf(P), q = K.items.find((x) => x.u === this.lkSel); if (!q) { this.lkSel = null; return ''; }
@@ -1758,16 +1766,15 @@ export class UI {
       if (free && !scr) acts += `<button class="k-main" data-lk="on:${q.u}">Put it on</button>`;
       if (free && scr) for (const n of myth ? [1] : [1, 2, 3]) acts += this.slotBtn(K, n, q, myth ? 'Equip' : SLOT_NAME[n]); // (7.6.71, owner) a scroll into one of the three slots; a Heart only into the mythic slot
       // (7.4.11, owner) three of the same scroll at the same rarity, none of them on: they combine into one of the next rarity
-      if (seller && !it.noSell && it.kind === 'ability') acts += `<button class="sell" data-lk="sellscroll:${q.u}">Sell <img class="st-pearl" src="assets/ui/icons/pearl.png" alt="">${scrollSellPearls(q.id).toLocaleString('en-US')}</button>`; /* (7.6.2, owner) scrolls sell for pearls */
-      if (it.kind !== 'ability' && !it.noSell) acts += `<button class="bin" data-lk="bin:${q.u}">Throw away</button>`; /* (9.9.0, owner: "make selling only from the shop... remove with a garbage can") gear is sold in a shop's Sell tab; here it can only be thrown away */
+      void seller; /* (10.14.0, owner: "no sell button - only in a shop you can sell scrolls and sold normally like items except for pearls") a scroll is sold in a shop's Sell side, for pearls; the bag only throws away, scrolls too */
+      if (!it.noSell) acts += `<button class="bin" data-lk="bin:${q.u}">Throw away</button>`; /* (9.9.0, owner: "make selling only from the shop... remove with a garbage can") gear is sold in a shop's Sell tab; here it can only be thrown away */
     }
     // (7.6.3, owner) charges: a notch for each one loaded, then Load (one) and Load full, priced in pearls; only at the surface
     // (7.6.7, owner) inside the card, under its description, where they belong to the scroll; away from the surface the same
     // two buttons, greyed under a small padlock (tapped: "At the surface"), so the card keeps one shape everywhere
     /* (7.6.26, owner) the charges are put into each scroll's own card (both, when two are compared): see chargeBox */
     // (7.5.6, owner) a scroll always shows its Combine 3, worn or not: greyed with how many he has until there are three
-    if (it.kind === 'ability') { const NX = { rare: 'exotic', exotic: 'legendary', legendary: 'mythical' }[it.rarity], /* (7.4.15) three legendaries make the mythical */ nId = NX && `ab_${it.fam}_${NX}`, have = K0.items.filter((x) => x.id === q.id).length;
-      if (nId && ITEMS[nId]) acts += `<button data-lk="combine:${q.id}"${have >= 3 ? '' : ' disabled'}>Combine 3${have >= 3 ? '' : ` (${have}/3)`} → <span style="color:${RARITY[NX].col}">${ITEMS[nId].name}</span></button>`; }
+    /* (10.14.0, owner) Combine is its own part of the card, under the description: see combineBox */
     const cmpTab = ''; /* (10.0.16, owner) no Compare tab: the rows carry the comparison */
     return `<div class="item-pop"><div class="ip-box kc-card kit-panel r-${it.rarity}${on ? ' worn' : ''}"><button class="ip-close" aria-label="Close">×</button>${cmpTab}${body}<div class="lk-acts">${acts}</div></div></div>`;
   }

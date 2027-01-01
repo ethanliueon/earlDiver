@@ -3320,3 +3320,15 @@ try, joints and beds each crossing the whole rock, read as a cross drawn on it).
 divider and its description went last, as on the item card. Fixed: ui.js hideGains threw when the gains were up with
 no card in them (found by the screens test). 13 of the picture tests' scenes differ, all by their rocks.
 
+## 10.14.0 (1 January 2027): the scroll's card; scrolls sold in shops
+Owner, of the bag's scroll card: "this looks like a cluster of rectangular buttons and the cream white flat bar doesnt
+match the quality of our game"; then "the charges bar is good... just the bar filling thing itself needs to be cooler
+undulating fitting to the rarity"; "scroll on the left load and fill on the right, and no sell button - only in a shop
+you can sell scrolls and sold normally like items except for pearls. combine maybe a seperate part below the
+description... a list like a checklist... a preview symbol of the next rarity and a bit about its power"; "no combine
+automatically". Built so. Replaced: 10.0.0's "scrolls are never in a shop's cash Sell list" and "scrolls still sell
+for pearls from the bag" (they are on the Sell side now, priced in pearls); the flat cream notches (olive.css, still
+there under the new rules); the Combine button among the card's buttons. I put the charges beside the scroll with
+Load and Fill (his words could also be read as the charges at the card's end): to be judged by him.
+Pictures: docs/v9_record/v10/pass_10_14.
+
