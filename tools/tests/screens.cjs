@@ -9,6 +9,8 @@ module.exports = { steps: [
   ['hud', `X.stage(140, { lamp: true });`, 2200],
   ['bag', shut + `ui.toggleInventory(true);`, 1500],
   ['card_legendary', card('oarcrest'), 1400],
+  ['card_exotic', card('x_tank_9'), 1400],
+  ['card_exotic_suit', card('x_suit_5'), 1400],
   ['card_exotic', card('rebreather'), 1400],
   ['card_common', card('coarse'), 1400],
   ['card_scroll', card('ab_cast_rare'), 1400],

@@ -9,6 +9,7 @@
 // A see-through canvas laid over the picture and blended as light (screen), so nothing darkens and the picture itself
 // is untouched. Nothing here runs unless such a picture is on screen.
 import { LEG_MARKS } from './tier_fx.js';
+import { EXO_MARKS } from './exo_marks.js';
 import { HG } from './hiero.js';
 import { glint } from './scrolls.js';
 
@@ -86,7 +87,10 @@ function prep(url, img, info) {
     cx.putImageData(out, 0, 0);
     P.seam = seam;
     P.seamLit = mk(W, H);
-    for (const m of LEG_MARKS[info.id] || []) {
+  }
+  // (10.19.0) the signs' own pictures, a legendary's and an exotic's
+  {
+    for (const m of LEG_MARKS[info.id] || EXO_MARKS[info.id] || []) {
       if (!HG[m.n]) continue;
       const fs = Math.max(8, m.s * H),
         G = mk(W, H),
@@ -96,7 +100,7 @@ function prep(url, img, info) {
       g.font = `${fs}px Hiero`;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      g.fillStyle = g.strokeStyle = 'rgb(150,212,240)';
+      g.fillStyle = g.strokeStyle = info.tier === 'legendary' ? 'rgb(150,212,240)' : 'rgb(140,164,250)';
       g.lineWidth = Math.max(0.8, fs * 0.04);
       g.lineJoin = 'round';
       g.fillText(HG[m.n], 0, 0);
@@ -171,6 +175,14 @@ function paint(x, P, tier, t) {
   }
   const leg = tier === 'legendary',
     col = leg ? [196, 232, 248] : [180, 196, 240];
+  if (!leg)
+    for (const m of P.marks) {
+      // (10.19.0) an exotic's one sign: its light comes up and goes, slowly, never running as a legendary's does
+      const k = 0.5 + 0.5 * Math.sin(t * 0.9 + m.cx * 0.05);
+      x.globalAlpha = 0.16 + 0.5 * k * k;
+      x.drawImage(m.G, 0, 0);
+      x.globalAlpha = 1;
+    }
   if (leg) {
     for (const [mi, m] of P.marks.entries()) {
       // light running up each sign's strokes, over and over, each on its own beat

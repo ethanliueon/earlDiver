@@ -10,6 +10,7 @@
 // Signs are chosen for what they mean for the thing (a net: the fish, the water; a tank: breath, life; a suit:
 // protection, endurance; a camera, a lamp: the eye, the sun).
 import { HG } from './hiero.js';
+import { EXO_MARKS } from './exo_marks.js'; // (10.19.0) the exotics' one sign each
 import { glint } from './scrolls.js';
 import { HELMET_BY_ID } from './helmets.js'; // (9.27.0) a helmet's picture is asked for by its id alone
 
@@ -300,7 +301,7 @@ export function tierFinish(ctx, W, H, kind, v, back) {
   if (!tier) return;
   const id = v && typeof v === 'object' ? v.id : v,
     leg = tier === 'legendary',
-    marks = leg ? LEG_MARKS[id] || [] : [];
+    marks = leg ? LEG_MARKS[id] || [] : EXO_MARKS[id] || []; /* (10.19.0) an exotic has one sign, in cornflower */
   let seed = 7;
   for (const ch of String(id)) seed = (seed * 31 + ch.charCodeAt(0)) % 2147483647;
   const keep = LIT;

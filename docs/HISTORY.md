@@ -3411,3 +3411,12 @@ place (the same arithmetic in the same order): 40 expressions in six files, the 
 the same, the three fires "near". What is left is mostly the camera's own easing, the view's depth read for the
 water's colour, and layers at their own pace: each needs a hand, not a tool.
 
+## 10.19.0 (1 January 2027): a sign on every exotic
+Owner's go on the parked pass. js/exo_marks.js holds one hieroglyph for each of the 111 exotic pieces of gear and
+three exotic helmets (the glass bubble has none), read off gridded sheets kind by kind (tools/tests/signsheet.cjs),
+snapped a few pixels onto the thing itself, then checked close up and 17 moved by hand (off a plate's lettering, off
+a band, onto a crate's door). Signs chosen by the thing's name where it has one (night for Lightless and Sunless, a
+spirit for Ghost, Wraith and Phantom, water for Rime and Frozen), else by its kind (breath for tanks, protection for
+suits, an eye for cameras). tier_fx.js cuts them in cornflower; tier_live.js brings each one's light up and down
+slowly on the large picture. Sheets: docs/v9_record/v10/pass_10_19.
+

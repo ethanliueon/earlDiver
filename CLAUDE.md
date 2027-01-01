@@ -1708,7 +1708,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   rows and stay on the body, a light row is grouped and never reads as teeth, an arm or tentacle is thickest at its root
   where it joins. A painter with a posed sequence (jellies, octopus, crabs) needs tools/bake_seq.cjs re-run after.
 - **Exotics have the aura too** (9.27.0, owner: "yes fainter cornflower aura for exotics"; tier_fx.js tierOf): in
-  cornflower (#84a0ff), about half the legendary's strength, with no signs and no sparks: the glow climbs with the
+  cornflower (#84a0ff), about half the legendary's strength, with one sign (10.19.0) and no sparks: the glow climbs with the
   rarity.
 - **The tiers' finish moves on the one large picture** (10.1.0, owner: "yes on moving tier clip"; js/tier_live.js;
   the clip is docs/v9_record/clip_tier_effects.mp4): on the bag's item card, the shop's chosen thing and the Old One's
@@ -1717,7 +1717,12 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   running up its signs, light leaking from its own seams with a slow wave, slivers rising off its upper edge, all sky
   blue; never a ring. Small slots stay still. Worn gear only (catalog.js liveTier), never a scroll, chest or supply.
   A picture with this finish has no motes over its well (legendfx.js skips it: they floated in the empty picture).
-  Exotics have no signs cut into them yet (111 items, each placed by hand), so the clip's lit exotic signs wait.
+  **Every exotic has one sign cut into it** (10.19.0, owner's go; js/exo_marks.js EXO_MARKS: the 111 exotic pieces of
+  gear and the copper, armet and crab helmets; the glass bubble has none): placed by hand from sheets (`node
+  tools/tests/signsheet.cjs <out> grid`; `snap` moves each a few pixels onto the thing itself), on a net's grip, the
+  front fin between foot pocket and lettering, a cylinder clear of bands and plate, a crate's first door or a pouch's
+  body, a suit's belly, a camera's housing; in cornflower, and on the large picture its light comes up and goes
+  slowly (a legendary's runs). A sign never lies over a thing's lettering, plate, band or seam.
   **The motes fill the box, more with every rarity** (10.2.1, owner: "they should fill out more of the box...
   legendary items possibly basically the entire box with some form of particles"; tier_live.js drift): slivers and
   pinpricks leave the item's own edge and drift out and up through the whole well on slow clocks: a Unique a few close
