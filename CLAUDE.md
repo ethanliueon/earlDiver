@@ -890,15 +890,16 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   patches, **turned three-quarter so its thick milled edge shows** (10.15.0, owner: the dark face-on coin was "a bit too dim and head-on doesn't really look like a coin. I like Vampire's Fall Origins examples"; a coin is known by its edge), and on its face only the hatchetfish, struck in and dark (owner: "just a
   simple hatchetfish perhaps dark... should look rusty and old, no circle or line"; the first try was the chests' gold
   coin with its cartouche; baked by tools/bake_money.py into assets/ui/coin/money.png and money_stack.png) stands wherever "$" stood before a figure. **One place does it**:
-  economy.js money() still writes "$5,000", and js/coinmark.js watches the page and puts the coin (`<i class="cn">`)
-  where a "$" comes before a figure in any words set there, so a new screen needs nothing; real-money prices carry
+  economy.js money() still writes "$5,000", and js/coinmark.js watches the page and, where a "$" comes before a
+  figure in any words set there, drops it and puts the coin (`<i class="cn">`) after the figure, so a new screen needs nothing; real-money prices carry
   `class="no-coin"` and keep their "$". Words drawn on a canvas leave the "$" out in their own code (the HUD's sum,
   the tank room's tags, Margaret's slate). The HUD's belly has a small stack of coins painted where the banknotes
   were (tools/bake_hud_parts.py), and every other picture of money is that stack (coins.js drawCash). In speech a sum
   is "5,000,000 coins". **The mark is two thick coins seen from above, one lying and one tipped up against it** (10.17.3, from the owner's
   picture of Vampire's Fall's coin mark; 10.15's one turned coin "just looks like an oval coin", and 10.17.1-2's coin
   standing over two lying "looks a bit like a can of something"), and **a sum is
-  the mark and the figure, never the word Coins before them** (owner: "never say coins and then the coin symbol and
+  the figure and then the mark** (10.17.4, owner: "Coin after number", as Vampire's Fall sets it; js/coinmark.js takes
+  the "$" from before a figure and stands the coin after it), **never the word Coins beside them** (owner: "never say coins and then the coin symbol and
   then the number"): the bag's plate, the pearl store's offers and the journal's row carry no such word. Never Cash. **An item's worth is on its card**, the figure and the coin at
   the picture's lower right (what a shop pays, items.js sellValue); a shop's wells keep their price bottom right;
   locker slots stay clean.

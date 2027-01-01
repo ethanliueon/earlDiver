@@ -3378,3 +3378,8 @@ He sent Vampire's Fall's mark: two thick gold coins seen from above, one lying, 
 rebuilt so (tools/bake_money.py `lying`): two coins, each a broad oval with its thick milled edge under it. The
 standing coin of 10.17.1-10.17.2 is gone. (His picture sets the mark after the figure; ours stands before it: asked.)
 
+## 10.17.4 (1 January 2027): the coin after the number
+Owner: "Coin after number" (his picture of Vampire's Fall: "17162" and then the coin). js/coinmark.js now writes the
+figure and then the coin, everywhere a sum is words on the page. Not moved: the HUD's painted stack, which is part of
+the plate's picture and stands before its sum, as the pearl does before its count there.
+
