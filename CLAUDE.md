@@ -895,7 +895,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   `class="no-coin"` and keep their "$". Words drawn on a canvas leave the "$" out in their own code (the HUD's sum,
   the tank room's tags, Margaret's slate). The HUD's belly has a small stack of coins painted where the banknotes
   were (tools/bake_hud_parts.py), and every other picture of money is that stack (coins.js drawCash). In speech a sum
-  is "5,000,000 coins". Labels say Coins, never Cash. **An item's worth is on its card**, the figure and the coin at
+  is "5,000,000 coins". **The mark is one coin standing against two lying** (10.17.1, owner: the one turned coin
+  "just looks like an oval coin... I like the coin symbol where it's 1 coin and then 2 coins sitting"), and **a sum is
+  the mark and the figure, never the word Coins before them** (owner: "never say coins and then the coin symbol and
+  then the number"): the bag's plate, the pearl store's offers and the journal's row carry no such word. Never Cash. **An item's worth is on its card**, the figure and the coin at
   the picture's lower right (what a shop pays, items.js sellValue); a shop's wells keep their price bottom right;
   locker slots stay clean.
 - **What the chests give and the Old One takes is a fossil** (10.10.0, owner: "fossil of a hatchetfish"; it was the

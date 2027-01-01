@@ -1627,7 +1627,7 @@ export class UI {
     const helmetSlot = slot(['helmet', 'Helmet']).replace('class="eq-slot sq', 'class="eq-slot sq helmet'); // (7.38.0) a real slot now
     const nSpare = ['necklace', 'glowAdv'].filter((k) => (SP[k] || 0) > 0).length + trapKinds.length + Math.ceil(nGold / 10) + MEDS.length;
     const pop = this.lkSel ? this.itemPop(P, g, free) : '';
-    return `<div class="inv-sec wide eq inv-split${free ? '' : ' locked'}"><div class="inv-left"><div class="cash-plate"><span>Coins</span><b>${moneyExact(P.cash)}</b></div>`
+    return `<div class="inv-sec wide eq inv-split${free ? '' : ' locked'}"><div class="inv-left"><div class="cash-plate"><b>${moneyExact(P.cash)}</b></div>`
       + `<div class="eq-stage"><div class="eq-deep"></div>${(() => { const S = BAG_SCENES[P.bagScene] || BAG_SCENES.reef; return `<button class="eq-scene${S.red ? ' red' : ''}" data-scene title="Change the scene behind your diver"><span>Scene:</span> <b>${S.name}</b></button>`; })()}<div class="eq-col">${SLOTS.slice(0, 5).map(slot).join('')}</div><canvas class="eq-earl" width="360" height="520"></canvas><div class="eq-pouch">${beltSlot()}${petGear}</div><div class="eq-col">${helmetSlot}${SLOTS.slice(5, 7).map(slot).join('')}${SLOTS.slice(7).map(slot).join('')}</div>`
       /* (7.6.49, owner) a helmet slot at the top right, ready for helmets to come; the glow sticks (used up, not worn) moved to a pouch at his feet */
       /* (7.6.26, owner) Ability 2 at the foot of its column, level with Ability: the two scrolls on one row; the pet moved up */ + `</div>`
@@ -1773,7 +1773,7 @@ export class UI {
       body = `<div class="ip-cols one">${this.chargeCol(P, q, 'You have it on')}</div>`;
       const starter = it.kind === 'net' ? null : FREE_IDS[it.kind]; // (6.9.1) a net unequipped leaves the hands empty, the hand net too
       if (free && scr && !myth) { acts += '<button class="words" data-pick="1">Move</button>'; pick = this.slotPick(K, q, [1, 2, 3].filter((n) => n !== bsl), 'Move to'); } // (7.6.71, owner) a worn scroll moves to another of the three slots (a Heart stays in the mythic slot)
-      if (free && !(starter && q.id === starter)) acts += `<button data-lk="off:${scr ? slotKey(K, bsl || 1) : it.kind}">Unequip${starter ? ` <small>(${ITEMS[starter].name} back on)</small>` : ''}</button>`;
+      if (free && !(starter && q.id === starter)) acts += `<button data-lk="off:${scr ? slotKey(K, bsl || 1) : it.kind}">Unequip</button>`; /* (10.17.1, owner: "unequip old tank back on. I don't understand why you need brackets like that... Just say unequip") */
     } else {
       // (10.0.16, owner) the selected thing alone, VFO's order; each figure says in brackets what it gains or loses against what he
       // has on, so the Compare tab, its second column and its table (9.19.0) are gone
@@ -2524,7 +2524,7 @@ export class UI {
       const items = Object.entries(g.inv).filter(([, n]) => n > 0).map(([k, n]) => `${RESOURCES[k].name} ${n}`).join(', ') || 'nothing';
       this.journalCount(g);
       list.innerHTML =
-        row('Coins', moneyExact(this.h.getProfile().cash), 'safe at the boat') +
+        row('At the boat', moneyExact(this.h.getProfile().cash)) /* (10.17.1, owner: "never say coins and then the coin symbol and then the number") the coin says it */ +
         row('Deep sapphires found', `${g.sapphires}`, 'this dive') +
         row('Deepest so far', `${Math.round(e.maxDepth)} m`) +
         row('Condition', lvl) +

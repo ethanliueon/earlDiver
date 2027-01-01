@@ -3360,3 +3360,11 @@ one and then it is his. Throw away is a small bin at the right of every card in 
 words on scrolls). showGains puts its two parts back if something emptied it (the screens test did, which was also
 the cause of 10.13's hideGains error). Clip: docs/v9_record/v10/pass_10_17/clip_combine.mp4.
 
+## 10.17.1 (1 January 2027): the coin's mark is three coins; no word Coins beside it; a plain Unequip
+Owner: "never say coins and then the coin symbol and then the number. Just say the coin symbol and then a number. And
+the coin symbol looks awkward. I like the coin symbol where it's 1 coin and then 2 coins sitting... right now it just
+looks like an oval coin"; "unequip old tank back on. I don't understand why you need brackets like that in the button
+as well. It's too much. Just say unequip." The mark (assets/ui/coin/money.png) is one coin standing against two lying;
+the word Coins is off the bag's plate, the pearl store's coin offers and the journal's row; a worn thing's button
+reads Unequip alone.
+

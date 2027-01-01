@@ -69,7 +69,7 @@ export function scrollsHtml(P, tabs, pic) {
 export function bankHtml(P, tabs, cashPic) {
   const have = Math.floor(P.pearls || 0), deal = dealTaken(P);
   const pack = (k, i) => `<div class="st-card pk-card"><img class="pk-pic" src="${packPicture(i)}" alt=""><b>${fmt(k.pearls)}</b><small>Pearls</small><button class="no-coin" data-pack="${k.key}">${k.price}</button></div>`;
-  const coin = (o, i, isDeal) => `<div class="st-card co-card${isDeal ? ' deal' : ''}"><img src="${cashPic}" alt=""><b>${fmt(o.cash)}</b><small>${isDeal ? 'Daily deal' : 'Coins'}</small><button data-coins="${isDeal ? 'deal' : i}"${(isDeal && deal) || have < o.pearls ? ' disabled' : ''}>${isDeal && deal ? 'Taken today' : `${pearl}${fmt(o.pearls)}`}</button></div>`;
+  const coin = (o, i, isDeal) => `<div class="st-card co-card${isDeal ? ' deal' : ''}"><img src="${cashPic}" alt=""><b>${fmt(o.cash)}</b><small>${isDeal ? 'Daily deal' : ''}</small><button data-coins="${isDeal ? 'deal' : i}"${(isDeal && deal) || have < o.pearls ? ' disabled' : ''}>${isDeal && deal ? 'Taken today' : `${pearl}${fmt(o.pearls)}`}</button></div>`;
   return `<div class="st-plate kit-panel st-shopplate st-bank"><button class="st-x" aria-label="Close">×</button>${tabs}<div class="bk-cols"><div class="bk-packs">${PACKS.map(pack).join('')}</div><div class="bk-coins">${COIN_OFFERS.map((o, i) => coin(o, i, false)).join('')}${coin(COIN_DEAL, 0, true)}</div></div></div>`;
 }
 // (7.38.0, owner) the Helmets tab: every helmet the shop sells, for pearls (the crab's house is the story's, never here). Its

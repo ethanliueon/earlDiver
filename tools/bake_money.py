@@ -51,8 +51,6 @@ def turned(cn, k=0.74, thick=30, lean=-11):
         e[..., :3] = np.array([0.66, 0.47, 0.21])[None, None] * shade[..., None]; put(out, e, 20 + d, 20)
     put(out, fa, 20, 20)
     im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8), 'RGBA').rotate(lean, resample=Image.BICUBIC, expand=True); return np.asarray(im).astype(float) / 255
-one = turned(c)
-save(one, 'assets/ui/coin/money.png', 128)
 # a small stack lying flat (each coin squashed, its edge under it), and one leaning on it face on
 def flat(cn, k=0.36):
     im = Image.fromarray((np.clip(cn, 0, 1) * 255).astype(np.uint8), 'RGBA').resize((N, int(N * k)), Image.LANCZOS); return np.asarray(im).astype(float) / 255
@@ -65,3 +63,15 @@ lean = np.asarray(Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8), 'RG
 put(st, le, 12, 70); put(st, lean, 12, 62)
 save(st, 'assets/ui/coin/money_stack.png', 160)
 print('money baked')
+# (10.17.1, owner: the one turned coin "just looks like an oval coin... I like the coin symbol where it's 1 coin and then 2
+# coins sitting, like the Vampire... version") the money's mark: two coins lying one on the other, each with its edge
+# under it, and one standing against them, its face to the viewer and its milled edge showing. Read at a letter's size.
+mk = np.zeros((330, 400, 4))
+for i, sd in enumerate((11, 23)):
+    f = flat(coin(sd), 0.4); e = f.copy(); e[..., :3] *= 0.46; x = 118 + (10 if i else -4); y = 196 - i * 34
+    for d in range(26, 0, -2): put(mk, e, x, y + d)
+    put(mk, f, x, y)
+tn = turned(c, k=0.8, thick=24, lean=-8); tn = np.asarray(Image.fromarray((np.clip(tn, 0, 1) * 255).astype(np.uint8), 'RGBA').resize((int(tn.shape[1] * 0.86), int(tn.shape[0] * 0.86)), Image.LANCZOS)).astype(float) / 255
+put(mk, tn, 0, 20)
+save(mk, 'assets/ui/coin/money.png', 128)
+print('mark baked')
