@@ -1029,6 +1029,7 @@ export class UI {
         this.hideGains();
       });
     }
+    if (!el.querySelector('.gx-row')) el.innerHTML = '<div class="gx-row"></div><div class="gx-card" hidden></div>'; /* (10.17.0) its two parts are put back if anything emptied it (the screens test does) */
     const info = (e) => this.gainInfo(e);
     const list = entries.map(info).map((f, k) => f && { ...f, n: entries[k].n || 1 }).filter(Boolean).slice(0, 5); if (!list.length) return;
     this.gainList = list;
@@ -1753,7 +1754,7 @@ export class UI {
   combineBox(P, q) { const it = ITEMS[q.id], NX = { rare: 'exotic', exotic: 'legendary', legendary: 'mythical' }[it.rarity], nId = NX && `ab_${it.fam}_${NX}`, nx = nId && ITEMS[nId]; if (!nx) return '';
     const have = Math.min(3, kitOf(P).items.filter((x) => x.id === q.id).length), R = RARITY[NX], A = abilityOf(nId), mine = pictureOf(it.kind, { ...it, sat: 1 }, 120, 72, true);
     const socks = [0, 1, 2].map((k) => `<i class="cmb-s${k < have ? ' on' : ''}"><img src="${mine}" alt=""></i>`).join(''); /* (10.15.0) the scrolls themselves, no boxes: the ones he lacks as ghosts */
-    return `<div class="cmb-box${have >= 3 ? ' ready' : ''}"><div class="cmb-head"><span>Combine</span><b>${have} / 3</b></div><div class="cmb-row"><div class="cmb-have">${socks}</div><i class="cmb-to"></i><div class="cmb-next"><img src="${pictureOf(nx.kind, { ...nx, sat: 1 }, 120, 72, true)}" alt=""><div class="cmb-w"><b style="color:${R.col}">${nx.name}</b><small>${R.name} scroll</small><p>${(A && A.line) || nx.line || ''}</p></div></div></div><div class="lk-acts cmb-act"><button data-lk="combine:${q.id}"${have >= 3 ? '' : ' disabled'}>Combine</button></div></div>`; }
+    return `<div class="cmb-box${have >= 3 ? ' ready' : ''}"><div class="cmb-head"><span>Combine</span><b>${have} / 3</b></div><div class="cmb-row"${have >= 3 ? ` data-cmb="${q.id}"` : ''}><div class="cmb-have">${socks}</div><i class="cmb-to">${have >= 3 ? '<b>Combine</b>' : ''}</i><div class="cmb-next"><img src="${pictureOf(nx.kind, { ...nx, sat: 1 }, 120, 72, true)}" alt=""><div class="cmb-w"><b style="color:${R.col}">${nx.name}</b><small>${R.name} scroll</small><p>${(A && A.line) || nx.line || ''}</p></div></div></div></div>`; } /* (10.17.0, owner: a Combine plate "parallels" Equip under it; "not even a button... displayed... in the combine animation itself") no plate: with all three his, the row itself is what is pressed: its arrow lights and says Combine, and a press runs the three into the next one */
   // the pop-up: the thing on its own (if he has it on), or side by side with what he has on of that kind
   itemPop(P, g, free) {
     const K = kitOf(P), q = K.items.find((x) => x.u === this.lkSel); if (!q) { this.lkSel = null; return ''; }
@@ -1765,7 +1766,7 @@ export class UI {
     let body, acts = '', pick = '';
     if (it.kind === 'chest') { // (6.4.0) a chest in the locker: its card, and Open (with room in the locker for all it can give)
       { const col = this.itemCol(P, q, 'Chest'), odds = chestOddsHtml(String(it.id).replace(/^chest_/, '')), cut = col.lastIndexOf('</div>'); body = `<div class="ip-cols one">${cut > 0 ? col.slice(0, cut) + odds + col.slice(cut) : col + odds}</div>`; } acts += `<button data-lk="open:${q.u}">Open</button>`; // (7.4.1, owner) its odds in the card's empty space
-      acts += `<button class="bin" data-lk="bin:${q.u}">Throw away</button>`; /* (9.9.0, owner) the bag only throws away: things are sold in a shop */
+      acts += `<button class="bin" data-lk="bin:${q.u}" aria-label="Throw away">Throw away</button>`; /* (9.9.0, owner) the bag only throws away: things are sold in a shop */
       return `<div class="item-pop"><div class="ip-box kc-card kit-panel r-${it.rarity}"><button class="ip-close" aria-label="Close">×</button>${body}<div class="lk-acts">${acts}</div></div></div>`;
     }
     if (on) {
@@ -1781,7 +1782,7 @@ export class UI {
       if (free && scr) { if (myth) acts += `<button class="k-main" data-lk="slot:1:${q.u}">Equip</button>`; /* a Heart has one place: no choice to make, and main_trade asks first if Slot 1 is taken */ else { acts += '<button class="k-main" data-pick="1">Equip</button>'; pick = this.slotPick(K, q, [1, 2, 3], 'Equip to'); } } // (7.6.71, owner) a scroll into one of the three slots; a Heart only into the mythic slot
       // (7.4.11, owner) three of the same scroll at the same rarity, none of them on: they combine into one of the next rarity
       void seller; /* (10.14.0, owner: "no sell button - only in a shop you can sell scrolls and sold normally like items except for pearls") a scroll is sold in a shop's Sell side, for pearls; the bag only throws away, scrolls too */
-      if (!it.noSell) acts += `<button class="bin" data-lk="bin:${q.u}">Throw away</button>`; /* (9.9.0, owner: "make selling only from the shop... remove with a garbage can") gear is sold in a shop's Sell tab; here it can only be thrown away */
+      if (!it.noSell) acts += `<button class="bin" data-lk="bin:${q.u}" aria-label="Throw away">Throw away</button>`; /* (9.9.0, owner: "make selling only from the shop... remove with a garbage can") gear is sold in a shop's Sell tab; here it can only be thrown away */
     }
     // (7.6.3, owner) charges: a notch for each one loaded, then Load (one) and Load full, priced in pearls; only at the surface
     // (7.6.7, owner) inside the card, under its description, where they belong to the scroll; away from the surface the same
@@ -1827,6 +1828,7 @@ export class UI {
     }
     // a card's buttons, and clicking a tile (or a slot's item) to open its card
     const box = $('inventory').querySelector('.inv-body');
+    box.querySelectorAll('[data-cmb]').forEach((row) => row.addEventListener('click', () => { if (row.classList.contains('go')) return; row.classList.add('go'); const id = row.dataset.cmb; setTimeout(() => { this.h.onEquip('combine:' + id); this.lkSel = null; this.renderInventory(); }, 760); })); /* (10.17.0) the three run into the next, then it is his */
     box.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => { const pk = box.querySelector('.slot-pick'); if (pk) pk.hidden = false; })); /* (10.16.0) Equip or Move opens the slots' pop-up */
     box.querySelectorAll('.slot-pick').forEach((pk) => pk.addEventListener('click', (ev) => { if (ev.target === pk || ev.target.closest('.sp-x')) pk.hidden = true; }));
     box.querySelectorAll('[data-lk]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.lk, keep = /^(load|loadfull|loadlock|loadfull-done):/.test(k); /* (7.6.26, owner) loading keeps the card open */ if (/^(load|loadfull):/.test(k)) { const u = k.split(':')[1], q0 = kitOf(P).items.find((x) => x.u === u); this.freshLoad = { u, from: q0 ? (q0.load || 0) : 0, at: Date.now() }; } this.h.onEquip(k); if (!keep) this.lkSel = null; this.renderInventory(); }));

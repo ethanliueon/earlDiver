@@ -666,7 +666,7 @@ html.touch body #msgs .msg .msg-t { text-wrap: balance; }
   #inventory .ip-box.scr > .lk-acts > button.slotc.bare { background: radial-gradient(circle at 50% 42%, #04060a 0, #0a0e15 56%, #2a2d33 66%, #5a5850 72%, #3a3a37 76%, rgba(44, 47, 53, 0) 78%) !important; box-shadow: none !important; }
   #inventory .ip-box.scr > .lk-acts > button.slotc small { position: absolute !important; left: 0 !important; right: 0 !important; bottom: -3px !important; font: 600 12px/1 'Alegreya SC', serif !important; color: #d6cebe !important; text-shadow: 0 1px 2px #000, 0 0 4px #000 !important; }
   #inventory .ip-box.scr > .lk-acts > button.slotc:active { transform: translateY(1px) scale(0.97) !important; filter: brightness(1.15) !important; }
-  #inventory .ip-box.scr > .lk-acts > button:is(.bin, [data-lk^="off:"]) { min-width: 0 !important; width: auto !important; height: auto !important; padding: 6px 4px !important; border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; font: 400 14px/1 'Alegreya SC', serif !important; letter-spacing: 0.1em !important; color: #8e877a !important; }
+  #inventory .ip-box.scr > .lk-acts > button[data-lk^="off:"] { min-width: 0 !important; width: auto !important; height: auto !important; padding: 6px 4px !important; border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; font: 400 14px/1 'Alegreya SC', serif !important; letter-spacing: 0.1em !important; color: #8e877a !important; }
   #inventory .ip-box.scr > .lk-acts > button:is(.bin, [data-lk^="off:"]) small { display: none !important; }
   #inventory .ip-box.scr > .lk-acts > .slot-l ~ button:is(.bin, [data-lk^="off:"]):first-of-type, #inventory .ip-box.scr > .lk-acts > button.slotc + button:not(.slotc), #inventory .ip-box.scr > .lk-acts > button:is(.bin, [data-lk^="off:"]):first-child { margin-left: auto !important; }
   /* (10.16.0, owner: "equip and move to, I don't understand... Pop-up screen do the job") one Equip on the card; the
@@ -688,6 +688,20 @@ html.touch body #msgs .msg .msg-t { text-wrap: balance; }
   #inventory .ip-box .slot-pick button.slotc small { position: static !important; margin-top: 4px !important; font: 400 12.5px/1.15 'Alegreya SC', serif !important; letter-spacing: 0.04em !important; color: #8e877a; text-shadow: none !important; }
   #inventory .ip-box .slot-pick button.slotc:active .sc-coin { transform: translateY(1px) scale(0.97) !important; filter: brightness(1.15) !important; }
   #inventory .ip-box .slot-pick .sp-x { display: inline-block !important; margin-top: 14px !important; padding: 6px 10px !important; font: 400 14px/1 'Alegreya SC', serif !important; letter-spacing: 0.1em !important; color: #8e877a !important; cursor: pointer !important; }
+  /* (10.17.0, owner: "throwaway is just a text. It should be trash can icon... like vampires fall origins") Throw away
+     is a small bin at the card's right, on every card of the bag; its word is kept for screen readers only */
+  #inventory .item-pop .ip-box > .lk-acts > button.bin { width: 44px !important; min-width: 0 !important; height: 46px !important; padding: 0 !important; margin-left: auto !important; border: 0 !important; border-image: none !important; box-shadow: none !important; font-size: 0 !important; color: transparent !important; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44'%3E%3Cg fill='none' stroke='%23b4ac9c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 11.5h29'/%3E%3Cpath d='M15 11V7.2c0-1.1.8-1.9 1.9-1.9h6.2c1.1 0 1.9.8 1.9 1.9V11'/%3E%3Cpath d='M9 12l1.9 24.2c.1 1.6 1.4 2.8 3 2.8h12.2c1.6 0 2.9-1.2 3-2.8L31 12'/%3E%3Cpath d='M15.6 17.5l.8 15.5M20 17.5V33M24.4 17.5l-.8 15.5' stroke-width='2.1'/%3E%3C/g%3E%3C/svg%3E") center / 30px 33px no-repeat !important; opacity: 0.8 !important; }
+  #inventory .item-pop .ip-box > .lk-acts > button.bin:active { opacity: 1 !important; transform: translateY(1px) scale(0.95) !important; filter: brightness(1.3) !important; }
+  /* (10.17.0) Combine is pressed on its own row, never on a plate beside Equip */
+  #inventory .kc-card .cmb-row[data-cmb] { cursor: pointer !important; }
+  #inventory .kc-card .cmb-box.ready .cmb-to { width: auto !important; height: auto !important; min-width: 74px !important; padding-top: 24px !important; background-position: 50% 0 !important; background-size: 20px 22px !important; opacity: 1 !important; filter: brightness(1.7) !important; text-align: center !important; font-style: normal !important; animation: ldFullGlow 2.4s ease-in-out infinite !important; }
+  #inventory .kc-card .cmb-box.ready .cmb-to b { display: block !important; font: 700 14px/1 'Alegreya SC', serif !important; letter-spacing: 0.1em !important; color: #e4dbc8 !important; }
+  #inventory .kc-card .cmb-box.ready .cmb-row.go .cmb-s { animation: cmbIn 0.62s cubic-bezier(.5, 0, .7, .4) forwards !important; }
+  #inventory .kc-card .cmb-box.ready .cmb-row.go .cmb-s:nth-child(1) { --dx: 250px; }
+  #inventory .kc-card .cmb-box.ready .cmb-row.go .cmb-s:nth-child(2) { --dx: 200px; animation-delay: 0.05s !important; }
+  #inventory .kc-card .cmb-box.ready .cmb-row.go .cmb-s:nth-child(3) { --dx: 150px; animation-delay: 0.1s !important; }
+  #inventory .kc-card .cmb-box.ready .cmb-row.go .cmb-to { animation: none !important; opacity: 0 !important; transition: opacity 0.25s !important; }
+  #inventory .kc-card .cmb-box.ready .cmb-row.go .cmb-next > img { animation: cmbOut 0.76s ease-out forwards !important; }
   /* Combine, its own part of the card */
   #inventory .kc-card .cmb-box { margin-top: 14px !important; padding-top: 12px !important; border-top: 1px solid rgba(150, 146, 136, 0.16) !important; }
   #inventory .kc-card .cmb-head { display: flex !important; justify-content: space-between !important; align-items: baseline !important; font: 400 13px/1 'Alegreya SC', serif !important; letter-spacing: 0.14em !important; color: #8e877a !important; margin-bottom: 8px !important; }
@@ -704,10 +718,7 @@ html.touch body #msgs .msg .msg-t { text-wrap: balance; }
   #inventory .kc-card .cmb-w b { display: block !important; font: 700 18px/1.1 'Alegreya SC', serif !important; letter-spacing: 0.03em !important; }
   #inventory .kc-card .cmb-w small { display: block !important; font: 400 11.5px/1 'Alegreya SC', serif !important; letter-spacing: 0.14em !important; color: #8e877a !important; margin: 4px 0 !important; }
   #inventory .kc-card .cmb-w p { margin: 0 !important; font: 400 14px/1.28 'Alegreya', serif !important; color: #a9a192 !important; }
-  #inventory .kc-card .cmb-act { margin: 10px 0 0 !important; justify-content: flex-end !important; }
-  #inventory .kc-card .cmb-box:not(.ready) .cmb-act { display: none !important; }
   #inventory .kc-card .cmb-box.ready .cmb-s { animation: ldFullGlow 3.8s ease-in-out infinite !important; }
-  #inventory .kc-card .cmb-act { justify-content: flex-start !important; }
   /* (10.13.0) the bag's scroll card is the item card too: nothing ruled under the picture, its charges where a thing's
      figures are, and its description last and quietest */
   #inventory .kc-card .ip-col:has(.ld-box) .ic-line::before { content: none !important; display: none !important; }
@@ -718,3 +729,6 @@ html.touch body #msgs .msg .msg-t { text-wrap: balance; }
 }
 /* (10.14.0) the charges' living light: two swells passing along it at their own paces, and a slow breath when full */
 @keyframes ldFullGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.22); } }
+/* (10.17.0) Combine: the three scrolls run into the next one, which swells and brightens as it takes them */
+@keyframes cmbIn { to { transform: translateX(var(--dx, 200px)) scale(0.35); opacity: 0; } }
+@keyframes cmbOut { 0%, 45% { transform: scale(1); filter: brightness(1); } 80% { transform: scale(1.5); filter: brightness(2.2); } 100% { transform: scale(1.3); filter: brightness(1.5); } }

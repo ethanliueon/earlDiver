@@ -300,15 +300,18 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   ridiculous, because nothing is centered, if everything is centered"; ui.js chargeBox, combineBox, slotBtn;
   css/kit2.css "THE SCROLL'S CARD"): **set from the left**: the scroll at the left, its name and kind beside it over
   its charges; the description; then **Combine as its own part** (the three scrolls themselves, ghosts for the ones
-  he lacks, then the next rarity's scroll with its name and what it does; a Combine plate only when all three are
-  his: owner, "no combine automatically"); at the foot **one Equip** (10.16.0, owner: a row of coins under "Equip"
+  he lacks, then the next rarity's scroll with its name and what it does; **no plate** (10.17.0, owner: a Combine
+  plate "parallels" Equip under it; "not even a button... displayed... in the combine animation itself"): with all
+  three his the row's arrow lights and says Combine, the row is what is pressed, and the three run into the next
+  one, which swells as it takes them, before it is his; never by itself: owner, "no combine automatically"); at the foot **one Equip** (10.16.0, owner: a row of coins under "Equip"
   and "Move to" was not understood; "Pop-up screen do the job... if you're about to replace something, pop up"): it
   opens a small pop-up of the three slots, each the skill coin it holds or a bare socket, named **Slot 1, Slot 2,
   Slot 3** (his names, everywhere: the bag's own slots too) with what is in it ("Replaces Sprint", "Empty"); a free
   slot equips at a tap, a taken one asks first ("Replace Sprint?"). A worn scroll has Move (the same pop-up) and
-  Unequip as words; Throw away is words at the right. A Heart's Equip has no choice to make. **A card stays simple and
+  Unequip as words. **Throw away is a small bin at the card's right, on every card of the bag** (10.17.0, owner:
+  "throwaway is just a text. It should be trash can icon... like vampires fall origins"). A Heart's Equip has no choice to make. **A card stays simple and
   a pop-up does the job of a choice.** Load and
-  Fill are words under the charges, and a tap on the charges loads one. One plate is left on the card: Combine.
+  Fill are words under the charges, and a tap on the charges loads one. One plate is left on the card: Equip.
   **The charges are vials of living light** (10.15.0, owner: the coloured wave of 10.14 "works, but it's just a
   cheap fix to an old problem... glowing particle effects... liquid physics... undulating, pulsating, releasing
   particles for the legendaries... or mythics"; js/chargefx.js, one small canvas, alive only while the card is open):

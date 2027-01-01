@@ -3351,3 +3351,12 @@ for a worn scroll) that opens the three slots as a pop-up; the slots are named S
 Ability 1, 2, 3). The charges' vials are broader when fewer, and a one-charge skill has one large vial (the first try,
 a wide low bowl, read as a dish). Pictures: docs/v9_record/v10/pass_10_16.
 
+## 10.17.0 (1 January 2027): Combine pressed on its own row; Throw away a bin
+Owner: "equip is good, but like equip now parallels combine, which doesn't make sense because combine is right on top
+of it. Maybe combine should be... not even a button, but... displayed... in the combine animation itself... throwaway
+is just a text. It should be trash can icon... i mean like vampires fall origins". The Combine plate is gone: the
+row's arrow lights and says Combine when all three are his, a press on the row runs the three scrolls into the next
+one and then it is his. Throw away is a small bin at the right of every card in the bag (it was a plate on gear and
+words on scrolls). showGains puts its two parts back if something emptied it (the screens test did, which was also
+the cause of 10.13's hideGains error). Clip: docs/v9_record/v10/pass_10_17/clip_combine.mp4.
+
