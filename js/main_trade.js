@@ -453,22 +453,22 @@ export function buy(kind) {
     const [, n, u, sure] = kind.split(':');
     { // (7.7.2, owner) that slot already holds a scroll: asked first, replace (or swap, when this one is worn in another slot)
       const K = kitOf(P), q = instOf(P, u), there = K.on[slotKey(K, +n)], tq = there && there !== u && instOf(P, there);
-      if (!sure && q && tq && ITEMS[q.id] && ITEMS[tq.id]) { const a = ITEMS[q.id], b = ITEMS[tq.id], m = bagSlotOf(K, u), SN = (k) => 'Ability ' + k;
+      if (!sure && q && tq && ITEMS[q.id] && ITEMS[tq.id]) { const a = ITEMS[q.id], b = ITEMS[tq.id], m = bagSlotOf(K, u), SN = (k) => 'Slot ' + k; /* (10.16.0, owner: "slot 1, slot 2, slot 3 is good") */
         const also = m ? null : SLOT_KEYS.map((k2) => K.on[k2] && K.on[k2] !== there && instOf(P, K.on[k2])).find((o) => o && ITEMS[o.id] && ITEMS[o.id].fam === a.fam);
         if (m) ui.confirm(`Swap ${b.name} and ${a.name}?`, `${a.name} goes into ${SN(n)}, ${b.name} into ${SN(m)}.`, 'Swap', 'Cancel', () => { buy(`slot:${n}:${u}:ok`); ui.renderInventory && ui.renderInventory(); });
         else ui.confirm(`Replace ${b.name}?`, `${a.name} goes into ${SN(n)}; ${b.name} goes back to the locker.` + (also ? ` ${ITEMS[also.id].name} comes off too: one scroll of a family at a time.` : ''), 'Replace', 'Cancel', () => { buy(`slot:${n}:${u}:ok`); ui.renderInventory && ui.renderInventory(); });
         return false; } }
     const r = equipScroll(P, u, +n);
-    if (r === 'mythic') { hud.toast("Can't put it there: a mythical skill only goes in Ability 1", 'warn'); return false; }
+    if (r === 'mythic') { hud.toast("Can't put it there: a mythical skill only goes in Slot 1", 'warn'); return false; }
     if (r !== 'ok') return false; ok = true; normAbil(); saveProfile(P);
   } else if (kind.startsWith('moveslot:')) { // (7.6.36, owner) a worn scroll to the bag's other slot. (7.6.48, owner) slot 1 alone takes a Heart
     const u = kind.slice(9), K = kitOf(P), n = bagSlotOf(K, u); if (!n) return false;
     const r = equipScroll(P, u, n === 1 ? 2 : 1);
-    if (r === 'mythic') { hud.toast("Can't put it there: a mythical skill only goes in Ability 1", 'warn'); return false; }
+    if (r === 'mythic') { hud.toast("Can't put it there: a mythical skill only goes in Slot 1", 'warn'); return false; }
     if (r !== 'ok') return false; ok = true; applyKit(e, P); saveProfile(P);
   } else if (kind.startsWith('on2:')) { // (7.6.4, owner) the second scroll slot
     const r = putOn2(P, kind.slice(4));
-    if (r === 'mythic') { hud.toast("Can't put it there: a mythical skill only goes in Ability 1", 'warn'); return false; }
+    if (r === 'mythic') { hud.toast("Can't put it there: a mythical skill only goes in Slot 1", 'warn'); return false; }
     if (r === 'family') { hud.toast('Not two scrolls of one family', 'warn'); return false; }
     if (r !== 'ok') return false; ok = true;
   } else if (kind.startsWith('off:')) {

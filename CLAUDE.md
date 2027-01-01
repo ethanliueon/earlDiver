@@ -301,14 +301,21 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   css/kit2.css "THE SCROLL'S CARD"): **set from the left**: the scroll at the left, its name and kind beside it over
   its charges; the description; then **Combine as its own part** (the three scrolls themselves, ghosts for the ones
   he lacks, then the next rarity's scroll with its name and what it does; a Combine plate only when all three are
-  his: owner, "no combine automatically"); at the foot **the slots are the skill coins themselves** (what each holds,
-  or a bare socket; a tap puts the scroll there), with Unequip and Throw away as quiet words at the right. Load and
+  his: owner, "no combine automatically"); at the foot **one Equip** (10.16.0, owner: a row of coins under "Equip"
+  and "Move to" was not understood; "Pop-up screen do the job... if you're about to replace something, pop up"): it
+  opens a small pop-up of the three slots, each the skill coin it holds or a bare socket, named **Slot 1, Slot 2,
+  Slot 3** (his names, everywhere: the bag's own slots too) with what is in it ("Replaces Sprint", "Empty"); a free
+  slot equips at a tap, a taken one asks first ("Replace Sprint?"). A worn scroll has Move (the same pop-up) and
+  Unequip as words; Throw away is words at the right. A Heart's Equip has no choice to make. **A card stays simple and
+  a pop-up does the job of a choice.** Load and
   Fill are words under the charges, and a tap on the charges loads one. One plate is left on the card: Combine.
   **The charges are vials of living light** (10.15.0, owner: the coloured wave of 10.14 "works, but it's just a
   cheap fix to an old problem... glowing particle effects... liquid physics... undulating, pulsating, releasing
   particles for the legendaries... or mythics"; js/chargefx.js, one small canvas, alive only while the card is open):
   a rack of small glass vials, one a charge, full of light in the scroll's own rarity or empty, the one being
-  recharged part full; the light is a liquid whose surface is a row of springs (it swells, is set rocking now and
+  recharged part full; **the vials are sized by how many there are** (10.16.0, owner: "the dynamic sized flask"): ten
+  stand slim, five broader, and a skill with one charge has one large vial, so it never reads as a row with most
+  of it missing; the light is a liquid whose surface is a row of springs (it swells, is set rocking now and
   then, and a charge just loaded pours in and slaps); pinpricks rise in it; an Exotic's breathe, a Legendary's let
   thin slivers go from their mouths, a Mythical's more and brighter with a hair of starlight over each. Clip:
   docs/v9_record/v10/pass_10_15/clip_scroll_charges.mp4. **No Sell in the bag**: a scroll is sold on any shop's Sell

@@ -3343,3 +3343,11 @@ of glass vials of living light with a sprung liquid surface, bubbles, and sliver
 Unequip and Throw away as words; Combine's sockets unboxed. The coin rebaked: old worn gold, turned three-quarter with
 a milled edge (10.10.0's dark rusted bronze, face on, replaced; "never bright gold" gives way here on his word).
 
+## 10.16.0 (1 January 2027): one Equip and a pop-up of the slots; vials sized by their number
+Owner: "Coin is good now, but also equip and move to, I don't understand... if you're about to replace something, pop
+up, you're about to replace message... Make it simple. Pop-up screen do the job"; then "slot 1, slot 2, slot 3 is
+good. also yes go with the dynamic sized flask". 10.15's row of slot coins on the card is replaced by one Equip (Move
+for a worn scroll) that opens the three slots as a pop-up; the slots are named Slot 1, 2, 3 everywhere (they were
+Ability 1, 2, 3). The charges' vials are broader when fewer, and a one-charge skill has one large vial (the first try,
+a wide low bowl, read as a dish). Pictures: docs/v9_record/v10/pass_10_16.
+

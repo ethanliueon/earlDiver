@@ -653,7 +653,7 @@ html.touch body #msgs .msg .msg-t { text-wrap: balance; }
   #inventory .kc-card .ip-col .ld-head { display: flex !important; align-items: baseline !important; justify-content: flex-start !important; gap: 10px !important; margin: 0 0 2px !important; font: 400 13px/1 'Alegreya SC', serif !important; letter-spacing: 0.14em !important; color: #8e877a !important; }
   #inventory .kc-card .ip-col .ld-head b { font: 600 15px/1 'Alegreya SC', serif !important; letter-spacing: 0.02em !important; color: #d6cebe !important; }
   #inventory .kc-card .ip-col .ld-head .ld-next { margin: 0 0 0 auto !important; font: 400 12.5px/1 'Alegreya SC', serif !important; letter-spacing: 0.04em !important; color: #8e877a !important; }
-  #inventory .kc-card .ip-col canvas.ld-vials { position: static !important; inset: auto !important; pointer-events: auto !important; display: block !important; width: min(100%, calc(var(--mx, 5) * 44px)) !important; height: 70px !important; margin: 0 0 0 -4px !important; cursor: pointer !important; }
+  #inventory .kc-card .ip-col canvas.ld-vials { position: static !important; inset: auto !important; pointer-events: auto !important; display: block !important; width: min(100%, var(--vw, 220px)) !important; height: var(--vh, 70px) !important; margin: 0 0 0 -4px !important; cursor: pointer !important; }
   #inventory .kc-card .ip-col .ld-words { display: flex !important; gap: 22px !important; margin-top: 4px !important; min-height: 20px !important; }
   #inventory .kc-card .ip-col .ld-words a { font: 600 15.5px/1.2 'Alegreya SC', serif !important; letter-spacing: 0.04em !important; color: #d6cebe !important; cursor: pointer !important; padding: 3px 0 !important; }
   #inventory .kc-card .ip-col .ld-words a.off { font-weight: 400 !important; font-size: 13.5px !important; color: #8e877a !important; }
@@ -669,6 +669,25 @@ html.touch body #msgs .msg .msg-t { text-wrap: balance; }
   #inventory .ip-box.scr > .lk-acts > button:is(.bin, [data-lk^="off:"]) { min-width: 0 !important; width: auto !important; height: auto !important; padding: 6px 4px !important; border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; font: 400 14px/1 'Alegreya SC', serif !important; letter-spacing: 0.1em !important; color: #8e877a !important; }
   #inventory .ip-box.scr > .lk-acts > button:is(.bin, [data-lk^="off:"]) small { display: none !important; }
   #inventory .ip-box.scr > .lk-acts > .slot-l ~ button:is(.bin, [data-lk^="off:"]):first-of-type, #inventory .ip-box.scr > .lk-acts > button.slotc + button:not(.slotc), #inventory .ip-box.scr > .lk-acts > button:is(.bin, [data-lk^="off:"]):first-child { margin-left: auto !important; }
+  /* (10.16.0, owner: "equip and move to, I don't understand... Pop-up screen do the job") one Equip on the card; the
+     three slots are a small pop-up over it */
+  #inventory .ip-box.scr > .lk-acts > button.words { min-width: 0 !important; width: auto !important; height: auto !important; padding: 6px 4px !important; border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; font: 600 15px/1 'Alegreya SC', serif !important; letter-spacing: 0.08em !important; color: #d6cebe !important; }
+  #inventory .ip-box.scr > .lk-acts > button.k-main { min-width: 150px !important; }
+  #inventory .ip-box.scr > .lk-acts > button.k-main ~ button, #inventory .ip-box.scr > .lk-acts > button.words ~ button { margin-left: auto !important; }
+  #inventory .ip-box.scr > .lk-acts > button.words ~ button ~ button { margin-left: 18px !important; }
+  #inventory .ip-box .slot-pick { position: absolute !important; inset: 0 !important; z-index: 6 !important; display: flex !important; align-items: center !important; justify-content: center !important; background: rgba(4, 6, 10, 0.78) !important; }
+  #inventory .ip-box .slot-pick[hidden] { display: none !important; }
+  #inventory .ip-box .slot-pick .sp-card { position: relative !important; padding: 22px 34px 16px !important; background: #0c111a !important; text-align: center !important; }
+  #inventory .ip-box .slot-pick h4 { margin: 0 0 14px !important; font: 400 13px/1 'Alegreya SC', serif !important; letter-spacing: 0.16em !important; color: #8e877a !important; }
+  #inventory .ip-box .slot-pick .sp-row { display: flex !important; gap: 26px !important; justify-content: center !important; }
+  #inventory .ip-box .slot-pick button.slotc { width: 118px !important; min-width: 0 !important; height: auto !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0 !important; }
+  #inventory .ip-box .slot-pick .sc-coin { display: block !important; width: 72px !important; height: 72px !important; border-radius: 50% !important; }
+  #inventory .ip-box .slot-pick .sc-coin img { width: 100% !important; height: 100% !important; display: block !important; }
+  #inventory .ip-box .slot-pick button.slotc.bare .sc-coin { background: radial-gradient(circle at 50% 42%, #04060a 0, #0a0e15 56%, #2a2d33 66%, #5a5850 72%, #3a3a37 76%, rgba(44, 47, 53, 0) 78%) !important; }
+  #inventory .ip-box .slot-pick button.slotc b { margin-top: 6px !important; font: 700 17px/1.1 'Alegreya SC', serif !important; letter-spacing: 0.04em !important; color: #e4dbc8 !important; }
+  #inventory .ip-box .slot-pick button.slotc small { position: static !important; margin-top: 4px !important; font: 400 12.5px/1.15 'Alegreya SC', serif !important; letter-spacing: 0.04em !important; color: #8e877a; text-shadow: none !important; }
+  #inventory .ip-box .slot-pick button.slotc:active .sc-coin { transform: translateY(1px) scale(0.97) !important; filter: brightness(1.15) !important; }
+  #inventory .ip-box .slot-pick .sp-x { display: inline-block !important; margin-top: 14px !important; padding: 6px 10px !important; font: 400 14px/1 'Alegreya SC', serif !important; letter-spacing: 0.1em !important; color: #8e877a !important; cursor: pointer !important; }
   /* Combine, its own part of the card */
   #inventory .kc-card .cmb-box { margin-top: 14px !important; padding-top: 12px !important; border-top: 1px solid rgba(150, 146, 136, 0.16) !important; }
   #inventory .kc-card .cmb-head { display: flex !important; justify-content: space-between !important; align-items: baseline !important; font: 400 13px/1 'Alegreya SC', serif !important; letter-spacing: 0.14em !important; color: #8e877a !important; margin-bottom: 8px !important; }

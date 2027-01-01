@@ -42,7 +42,7 @@ import { Cabin } from './cabin.js';
 import { Catalog, pictureOf, drawFossils, MEASURES, measureHtml, crossBoosts, boostOf, figRow } from './catalog.js';
 import { BAG_SCENES, BAG_SCENE_IDS } from './bag_scenes.js';
 import { ITEMS, kitOf, RARITY, LEGEND, SETS, LOCKER, totals, sellValue, FREE as FREE_IDS, slotKey, bagSlotOf } from './items.js';
-const SLOT_NAME = { 1: 'Ability 1', 2: 'Ability 2', 3: 'Ability 3' }; // (7.6.71, owner) the three skill slots, as the bag names them
+const SLOT_NAME = { 1: 'Slot 1', 2: 'Slot 2', 3: 'Slot 3' }; /* (10.16.0, owner: "slot 1, slot 2, slot 3 is good") */ // (7.6.71, owner) the three skill slots, as the bag names them
 import { kit as ensureKit } from './economy.js';
 import { drawEarl, setDiverLook } from './earl_draw.js';
 import { rankOf, xpNeed } from './levels.js';
@@ -1546,7 +1546,7 @@ export class UI {
   // it, new things marked NEW. Click anything for a pop-up: what it is, and side by side with what he has on.
   equipHtml(P, g, extra = '') {
     ensureKit(P); const K = kitOf(P), free = !!this.h.canChangeGear(), onSet = new Set(Object.values(K.on));
-    const SLOTS = [['suit', 'Suit'], ['fins', 'Fins'], ['tank', 'Tank'], ['bag', 'Bag'], ['ability', 'Ability 1'], ['net', '1  Net'], ['cam', '2  Camera'], ['ability2', 'Ability 2'], ['ability3', 'Ability 3']]; // (7.6.71, owner) three skill slots: the mythic slot (left) and two on the right // (5.9.0) the Ability slot: the scroll he carries. (7.6.4, owner) and the second, its swap on the skill button
+    const SLOTS = [['suit', 'Suit'], ['fins', 'Fins'], ['tank', 'Tank'], ['bag', 'Bag'], ['ability', 'Slot 1'], ['net', '1  Net'], ['cam', '2  Camera'], ['ability2', 'Slot 2'], ['ability3', 'Slot 3']]; // (7.6.71, owner) three skill slots: the mythic slot (left) and two on the right // (5.9.0) the Ability slot: the scroll he carries. (7.6.4, owner) and the second, its swap on the skill button
     // (7.6.26, owner) a scroll's tile shows its charges: its emblem from half its colour (none) to twice it (full)
     const satOf = (q, it) => { const A = abilityOf(q.id), mx = A ? maxLoad(A) : 0; return Math.round((0.5 + 1.5 * (mx ? Math.min(1, (q.load || 0) / mx) : 0)) * 10) / 10; };
     const pic = (q) => { const it = ITEMS[q.id]; return pictureOf(it.kind, it.kind === 'ability' ? { ...it, sat: satOf(q, it) } : it, 120, 72, true); };
@@ -1733,14 +1733,18 @@ export class UI {
     const act = (k) => (top && n < mx ? `${k}:${q.u}` : `${n < mx ? 'loadlock' : 'loadfull-done'}:${q.u}`);
     const note = n >= mx ? 'Full' : !worn ? 'Recharges only when equipped' : top ? `Next ${fmtLeft(Math.ceil(left / 1000))}` : 'Recharges at the surface';
     const words = n >= mx ? '' : top ? `<a data-lk="${act('load')}">Load ${pl}${pr}</a><a data-lk="${act('loadfull')}">Fill ${pl}${pr * Math.max(1, mx - n)}</a>` : `<a class="off" data-lk="${act('load')}">Load and fill at the surface</a>`;
-    return `<div class="ld-box${n >= mx ? ' ld-full' : ''}" style="--full:${full.toFixed(2)}"><div class="ld-head"><span>Charges</span><b>${n} / ${mx}</b><small class="ld-next">${note}</small></div><canvas class="ld-vials" data-lk="${act('load')}" data-mx="${mx}" data-n="${n}" data-fresh="${fresh}" data-part="${part.toFixed(3)}" data-tier="${A.tier}" style="--mx:${mx}"></canvas><div class="ld-words">${words}</div></div>`;
+    return `<div class="ld-box${n >= mx ? ' ld-full' : ''}" style="--full:${full.toFixed(2)}"><div class="ld-head"><span>Charges</span><b>${n} / ${mx}</b><small class="ld-next">${note}</small></div><canvas class="ld-vials" data-lk="${act('load')}" data-mx="${mx}" data-n="${n}" data-fresh="${fresh}" data-part="${part.toFixed(3)}" data-tier="${A.tier}" style="--vw:${mx <= 1 ? 110 : mx <= 5 ? mx * 56 : mx * 40}px;--vh:${mx <= 1 ? 96 : 70}px"></canvas><div class="ld-words">${words}</div></div>`;
   }
   // (7.7.2, owner) a slot button is white when that slot already holds a scroll; pressing it then asks first (main.js)
-  // (10.15.0, owner: "still too many rectangles") a slot is shown as the skill coin it is: what it holds now, or a bare
-  // socket; a tap puts this scroll there (asked first when it holds another, as before)
+  // (10.16.0, owner: "equip and move to, I don't understand... Pop-up screen do the job... if you're about to replace
+  // something, pop up, you're about to replace message") the card has one Equip (or Move); it opens a small pop-up of
+  // the three slots, each the skill coin it holds or a bare socket, named Slot 1, 2, 3, with what is in it; a tap on
+  // a free one equips, a tap on a taken one asks first (main_trade.js: "Replace...?" or "Swap...?")
   slotBtn(K, n, q, label) { const k = slotKey(K, n), inU = K.on[k], taken = inU && inU !== q.u, cur = inU && K.items.find((z) => z.u === inU), A = cur && abilityOf(cur.id); let pic = '';
     if (A) { const c = document.createElement('canvas'); c.width = c.height = 112; try { drawCoin(c.getContext('2d'), 56, 56, 48, 'ab_' + A.fam, 'on', { tier: A.tier }, A.tier, true); pic = `<img src="${c.toDataURL()}" alt="">`; } catch (e) { pic = ''; } }
-    return `<button class="slotc${taken ? ' taken' : ''}${A ? '' : ' bare'}" data-lk="slot:${n}:${q.u}" aria-label="${label}">${pic}<small>${label === 'Equip' ? 'Equip' : n}</small></button>`; }
+    const R = A && RARITY[ITEMS[cur.id].rarity];
+    return `<button class="slotc${taken ? ' taken' : ''}${A ? '' : ' bare'}" data-lk="slot:${n}:${q.u}"><i class="sc-coin">${pic}</i><b>${label}</b><small${R ? ` style="color:${R.col}"` : ''}>${A ? (taken ? 'Replaces ' : '') + ITEMS[cur.id].name : 'Empty'}</small></button>`; }
+  slotPick(K, q, slots, title) { return `<div class="slot-pick" hidden><div class="sp-card kit-panel"><h4>${title}</h4><div class="sp-row">${slots.map((n) => this.slotBtn(K, n, q, SLOT_NAME[n])).join('')}</div><a class="sp-x">Cancel</a></div></div>`; }
   chargeCol(P, q, head, cur0) { let c = this.itemCol(P, q, head, cur0); const it = ITEMS[q.id]; if (it && it.kind === 'ability') { const cut = c.lastIndexOf('</div>'); c = c.slice(0, cut) + this.chargeBox(q) + this.combineBox(P, q) + c.slice(cut); } return c; }
   // (10.14.0, owner: "combine maybe a seperate part below the description... a list like a checklist... also shows you a
   // preview symbol of the next rarity and a bit about its power and description"; "no combine automatically") what three
@@ -1758,7 +1762,7 @@ export class UI {
     const it = ITEMS[q.id], scr = it.kind === 'ability', bsl = scr ? bagSlotOf(K, q.u) : 0, on = scr ? bsl > 0 : K.on[it.kind] === q.u, seller = this.h.canSellGear && this.h.canSellGear();
     const curKey = scr ? slotKey(K, 1) : it.kind, myth = it.rarity === 'mythical';
     const curQ = !on && K.on[curKey] ? K.items.find((x) => x.u === K.on[curKey]) : null, cur = curQ ? ITEMS[curQ.id] : null, M = MEASURES[it.kind];
-    let body, acts = '';
+    let body, acts = '', pick = '';
     if (it.kind === 'chest') { // (6.4.0) a chest in the locker: its card, and Open (with room in the locker for all it can give)
       { const col = this.itemCol(P, q, 'Chest'), odds = chestOddsHtml(String(it.id).replace(/^chest_/, '')), cut = col.lastIndexOf('</div>'); body = `<div class="ip-cols one">${cut > 0 ? col.slice(0, cut) + odds + col.slice(cut) : col + odds}</div>`; } acts += `<button data-lk="open:${q.u}">Open</button>`; // (7.4.1, owner) its odds in the card's empty space
       acts += `<button class="bin" data-lk="bin:${q.u}">Throw away</button>`; /* (9.9.0, owner) the bag only throws away: things are sold in a shop */
@@ -1767,14 +1771,14 @@ export class UI {
     if (on) {
       body = `<div class="ip-cols one">${this.chargeCol(P, q, 'You have it on')}</div>`;
       const starter = it.kind === 'net' ? null : FREE_IDS[it.kind]; // (6.9.1) a net unequipped leaves the hands empty, the hand net too
-      if (free && scr && !myth) { acts += '<span class="slot-l">Move to</span>'; for (const n of [1, 2, 3]) if (n !== bsl) acts += this.slotBtn(K, n, q, SLOT_NAME[n]); } // (7.6.71, owner) a worn scroll moves to another of the three slots (a Heart stays in the mythic slot)
+      if (free && scr && !myth) { acts += '<button class="words" data-pick="1">Move</button>'; pick = this.slotPick(K, q, [1, 2, 3].filter((n) => n !== bsl), 'Move to'); } // (7.6.71, owner) a worn scroll moves to another of the three slots (a Heart stays in the mythic slot)
       if (free && !(starter && q.id === starter)) acts += `<button data-lk="off:${scr ? slotKey(K, bsl || 1) : it.kind}">Unequip${starter ? ` <small>(${ITEMS[starter].name} back on)</small>` : ''}</button>`;
     } else {
       // (10.0.16, owner) the selected thing alone, VFO's order; each figure says in brackets what it gains or loses against what he
       // has on, so the Compare tab, its second column and its table (9.19.0) are gone
       void M; body = `<div class="ip-cols kc-cols">${this.chargeCol(P, q, 'Selected', scr ? null : cur)}</div>`;
       if (free && !scr) acts += `<button class="k-main" data-lk="on:${q.u}">Put it on</button>`;
-      if (free && scr) { acts += '<span class="slot-l">Equip</span>'; for (const n of myth ? [1] : [1, 2, 3]) acts += this.slotBtn(K, n, q, SLOT_NAME[n]); } // (7.6.71, owner) a scroll into one of the three slots; a Heart only into the mythic slot
+      if (free && scr) { if (myth) acts += `<button class="k-main" data-lk="slot:1:${q.u}">Equip</button>`; /* a Heart has one place: no choice to make, and main_trade asks first if Slot 1 is taken */ else { acts += '<button class="k-main" data-pick="1">Equip</button>'; pick = this.slotPick(K, q, [1, 2, 3], 'Equip to'); } } // (7.6.71, owner) a scroll into one of the three slots; a Heart only into the mythic slot
       // (7.4.11, owner) three of the same scroll at the same rarity, none of them on: they combine into one of the next rarity
       void seller; /* (10.14.0, owner: "no sell button - only in a shop you can sell scrolls and sold normally like items except for pearls") a scroll is sold in a shop's Sell side, for pearls; the bag only throws away, scrolls too */
       if (!it.noSell) acts += `<button class="bin" data-lk="bin:${q.u}">Throw away</button>`; /* (9.9.0, owner: "make selling only from the shop... remove with a garbage can") gear is sold in a shop's Sell tab; here it can only be thrown away */
@@ -1786,7 +1790,7 @@ export class UI {
     // (7.5.6, owner) a scroll always shows its Combine 3, worn or not: greyed with how many he has until there are three
     /* (10.14.0, owner) Combine is its own part of the card, under the description: see combineBox */
     const cmpTab = ''; /* (10.0.16, owner) no Compare tab: the rows carry the comparison */
-    return `<div class="item-pop"><div class="ip-box kc-card kit-panel r-${it.rarity}${on ? ' worn' : ''}${scr ? ' scr' : ''}"><button class="ip-close" aria-label="Close">×</button>${cmpTab}${body}<div class="lk-acts">${acts}</div></div></div>`;
+    return `<div class="item-pop"><div class="ip-box kc-card kit-panel r-${it.rarity}${on ? ' worn' : ''}${scr ? ' scr' : ''}"><button class="ip-close" aria-label="Close">×</button>${cmpTab}${body}<div class="lk-acts">${acts}</div>${pick}</div></div>`;
   }
   equipWire(P, g) {
     const root = $('inventory').querySelector('.eq'); if (!root) return;
@@ -1823,6 +1827,8 @@ export class UI {
     }
     // a card's buttons, and clicking a tile (or a slot's item) to open its card
     const box = $('inventory').querySelector('.inv-body');
+    box.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => { const pk = box.querySelector('.slot-pick'); if (pk) pk.hidden = false; })); /* (10.16.0) Equip or Move opens the slots' pop-up */
+    box.querySelectorAll('.slot-pick').forEach((pk) => pk.addEventListener('click', (ev) => { if (ev.target === pk || ev.target.closest('.sp-x')) pk.hidden = true; }));
     box.querySelectorAll('[data-lk]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.lk, keep = /^(load|loadfull|loadlock|loadfull-done):/.test(k); /* (7.6.26, owner) loading keeps the card open */ if (/^(load|loadfull):/.test(k)) { const u = k.split(':')[1], q0 = kitOf(P).items.find((x) => x.u === u); this.freshLoad = { u, from: q0 ? (q0.load || 0) : 0, at: Date.now() }; } this.h.onEquip(k); if (!keep) this.lkSel = null; this.renderInventory(); }));
     // (7.4.14) the pet's slot on the Gear page: the pets he owns
     // (9.12.1, owner: "make sure these icons are centered") the starter pictures sit off-centre in their own canvases (a scroll

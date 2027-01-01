@@ -13,7 +13,7 @@ function start(cv) {
   if (cv.__live) return; cv.__live = true;
   const D = cv.dataset, mx = Math.max(1, +D.mx || 5), n = +D.n || 0, part = Math.max(0, Math.min(0.92, +D.part || 0)), fresh = D.fresh === '' || D.fresh == null ? n : +D.fresh, [C1, C2, rank] = TIER[D.tier] || TIER.rare;
   const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth || 330, H = cv.clientHeight || 66; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  const x = cv.getContext('2d'), slot = Math.min(W / mx, 44), vw = Math.min(24, slot * 0.68), top = 24, vh = H - top - 6, K = 7;
+  const x = cv.getContext('2d'), slot = W / mx, vw = Math.min(52, slot * (mx <= 1 ? 0.4 : 0.6)), top = 24, vh = H - top - 6, K = mx <= 1 ? 11 : 7; /* (10.16.0, owner: "the dynamic sized flask") fewer charges, larger vials: five stand broader than ten, and a skill with one charge has one large flask */
   let seed = 7 + n * 13 + mx; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const V = Array.from({ length: mx }, (_, i) => ({ cx: slot * (i + 0.5), want: i < n ? 0.86 : i === n ? part * 0.86 : 0, lv: i < n && i >= fresh ? 0 : (i < n ? 0.86 : i === n ? part * 0.86 : 0), wait: i >= fresh ? (i - fresh) * 0.16 : 0, h: new Float32Array(K), v: new Float32Array(K), ph: rnd() * 6.3, kick: 1 + rnd() * 3, bub: [] }));
   const motes = []; let last = performance.now(), T = 0;
@@ -28,7 +28,7 @@ function start(cv) {
       for (let k = 0; k < K; k++) { const l = q.h[Math.max(0, k - 1)], r = q.h[Math.min(K - 1, k + 1)]; q.v[k] += (-46 * q.h[k] + 60 * (l + r - 2 * q.h[k])) * dt; q.v[k] *= Math.pow(0.12, dt); }
       for (let k = 0; k < K; k++) q.h[k] += q.v[k] * dt;
       const r = vw / 2, y1 = top + vh, full = q.lv / 0.86, breathe = 0.5 + 0.5 * Math.sin(T * (0.8 + rank * 0.12) + q.ph), ySurf = (k) => y1 - 2 - q.lv * (vh - 4) + q.h[k] + Math.sin(T * 1.3 + q.ph + k * 0.9) * 0.7;
-      if (q.lv > 0.02) { const gr = vw * (0.95 + 0.12 * rank), gy = y1 - vh * 0.42, ky = Math.min(1, (vh * 0.42 + 5) / gr); x.save(); x.globalCompositeOperation = 'lighter'; x.translate(q.cx, gy); x.scale(1, ky); const gl = x.createRadialGradient(0, 0, 1, 0, 0, gr); gl.addColorStop(0, rgba(C1, (0.2 + 0.06 * rank) * full * (0.7 + 0.3 * breathe))); gl.addColorStop(1, rgba(C1, 0)); x.fillStyle = gl; x.beginPath(); x.arc(0, 0, gr, 0, 6.2832); x.fill(); x.restore(); } /* its light on the board round it */
+      if (q.lv > 0.02) { const gr = Math.min(vw * (0.95 + 0.12 * rank), q.cx + 1, W - q.cx + 1), gy = y1 - vh * 0.42, ky = Math.min(1, (vh * 0.42 + 5) / gr); x.save(); x.globalCompositeOperation = 'lighter'; x.translate(q.cx, gy); x.scale(1, ky); const gl = x.createRadialGradient(0, 0, 1, 0, 0, gr); gl.addColorStop(0, rgba(C1, (0.2 + 0.06 * rank) * full * (0.7 + 0.3 * breathe))); gl.addColorStop(1, rgba(C1, 0)); x.fillStyle = gl; x.beginPath(); x.arc(0, 0, gr, 0, 6.2832); x.fill(); x.restore(); } /* its light on the board round it */
       x.save(); shape(q.cx); x.clip();
       x.fillStyle = 'rgba(6,9,14,0.86)'; x.fillRect(q.cx - r, top, vw, vh);
       if (q.lv > 0.01) { x.beginPath(); x.moveTo(q.cx - r, y1 + 2); for (let k = 0; k < K; k++) x.lineTo(q.cx - r + vw * k / (K - 1), ySurf(k)); x.lineTo(q.cx + r, y1 + 2); x.closePath();
