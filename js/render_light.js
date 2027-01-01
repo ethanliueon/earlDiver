@@ -1,5 +1,6 @@
 // (10.8.0) The renderer's light: the light map and what is drawn after the dark (a part of js/render.js, put back on
 // the Renderer there; moved here by tools/move_methods.cjs). Lamps, glows, the thing's own light, beams cut at rock.
+import { alongWorld } from './view.js';
 import { makeGLLight } from './gl_light.js';
 import { pointInPoly, clamp, sampleTable, smoothstep, rgbStr, lerp, TAU, mixRgb, hexToRgb } from './util.js';
 import { STATION_TOP } from './station_draw.js';
@@ -25,7 +26,7 @@ export const light = {
     { const W0 = this.W, H0 = this.H; let n = 0;
       for (const p of glowPts) if (p[0] > -80 && p[0] < W0 + 80 && p[1] > -80 && p[1] < H0 + 80) glowPts[n++] = p;
       glowPts.length = n;
-      if (n > 90) { const keep = [], small = []; for (const p of glowPts) (p[3] > ppm * 0.9 ? keep : small).push(p); const step = small.length / Math.max(1, 90 - keep.length); glowPts.length = 0; glowPts.push(...keep); for (let i = 0; i < small.length && glowPts.length < 90; i += Math.max(1, step)) glowPts.push(small[Math.floor(i)]); } }
+      if (n > 90) { const keep = [], small = []; for (const p of glowPts) (p[3] > ppm * 0.9 ? keep : small).push(p); small.sort((a, b) => b[2] * b[3] - a[2] * a[3]); glowPts.length = 0; glowPts.push(...keep); for (let i = 0; i < small.length && glowPts.length < 90; i++) glowPts.push(small[i]); /* (10.8.0, the sweep) past ninety the faintest go, so what is lost is what is least seen. They were thinned by their place in the list (every so-manyth), so which lights were missing changed with every animal that came or went. */ } }
     if (!(this.skip && this.skip.light)) { this.buildLightmap(g, S, Sy, ppm, F.head, F.subLamps, glowPts, horizon, surfY);
     ctx.globalCompositeOperation = 'multiply';
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; // (9.13.8) careful scaling on phones too: it is one picture stretched twice (5.3.2 found 'high' slow in Safari for big pictures)
@@ -49,8 +50,8 @@ export const light = {
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'screen';
       { // (7.9.1) only over the water and the ground's lit skin: laid over the dark inside the ground it washed it pale (the ice's mush is lit right down)
         const cm = this.cam, Wd = g.world; ctx.beginPath(); ctx.moveTo(-10, -10);
-        for (let px = -10; px <= W + 22; px += 12) { const wx = cm.x + (px - W / 2) / ppm, fy = Wd.floorAt(clamp(wx, 0, WORLD_W - 1)); ctx.lineTo(px, fy > AREA2.ice - 40 && wx > AREA2.drop2 ? H + 10 : Sy(fy) + ppm * 0.9); }
-        ctx.lineTo(W + 22, -10); ctx.closePath(); ctx.clip(); }
+        alongWorld(cm, ppm, W, 0.4, (wx, px) => { const fy = Wd.floorAt(clamp(wx, 0, WORLD_W - 1)); ctx.lineTo(px, fy > AREA2.ice - 40 && wx > AREA2.drop2 ? H + 10 : Sy(fy) + ppm * 0.9); }); /* (10.8.0) at places of the world, not columns of the screen */
+        ctx.lineTo(W + 40, -10); ctx.closePath(); ctx.clip(); }
       const wash = ctx.createRadialGradient(bx, by, 0, bx, by, Rb * 0.75); wash.addColorStop(0, `rgba(255,238,210,${((0.1 + 0.22 * pul) * fl).toFixed(3)})`); wash.addColorStop(0.6, `rgba(255,232,200,${((0.05 + 0.12 * pul) * fl).toFixed(3)})`); wash.addColorStop(1, 'rgba(255,232,200,0)');
       ctx.fillStyle = wash; ctx.fillRect(0, 0, W, H);
       // (7.6.31, owner) the old beams kept (owner: a light, not a beam of light); Pharos Heart's only for its first 10 s (g.beamK)
@@ -371,8 +372,8 @@ export const light = {
     if (horizonY > -50 && g.surfY) {
       l.fillStyle = 'rgb(255,255,255)';
       l.beginPath(); l.moveTo(-10, -10);
-      for (let sx = -16; sx <= this.W + 32; sx += 16) l.lineTo(sx * k, Sy(g.surfY(cam.x + (sx - this.W / 2) / ppm)) * k);
-      l.lineTo(LW + 10, -10); l.closePath(); l.fill();
+      alongWorld(cam, ppm, this.W, 0.5, (wx, sx) => l.lineTo(sx * k, Sy(g.surfY(wx)) * k)); /* (10.8.0) the same corners as the surface drawn in the scene (render.js) */
+      l.lineTo(LW + 40, -10); l.closePath(); l.fill();
     }
     // the entity swallows light around it
     const ent = g.entity;

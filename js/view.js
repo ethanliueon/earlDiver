@@ -20,3 +20,12 @@ export function layerView(cam, ppm, Wpx, Hpx, par = 1) {
     dx: -((cam.x * ppm + rx) * par - offX - rx), dy: -((cam.y * ppm + ry) * par - offY - ry),
     share: (1 - par) * rx, shareY: (1 - par) * ry /* for a layer drawn straight onto the scene: its part of the slide the whole picture is given */ };
 }
+
+// Walks a line of the world (the sea's surface, the floor) at places of the world's own: every `step` metres, counted
+// from the world's zero, so a polyline's corners stay where they are as the view moves. (Walked at columns of the
+// screen, each corner slid along the curve with every pixel of travel and the line crawled: form 1 of the rule.)
+//   alongWorld(cam, ppm, Wpx, step, (wx, sx) => ...)      wx: the place, sx: where it falls on the scene
+export function alongWorld(cam, ppm, Wpx, step, fn, margin = 1) {
+  const half = Wpx / ppm / 2 + margin, i0 = Math.floor((cam.x - half) / step), i1 = Math.ceil((cam.x + half) / step);
+  for (let i = i0; i <= i1; i++) { const wx = i * step; fn(wx, (wx - cam.x) * ppm + Wpx / 2); }
+}

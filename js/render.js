@@ -20,7 +20,7 @@ import { clamp, lerp, smoothstep, sampleTable, rgbStr, TAU, fbm1, hexToRgb, mixR
 import { drawSpecies, squidState } from './creatures_draw.js';
 import * as A3D from './a3d.js';
 import * as REEF from './reef.js';
-import { layerView } from './view.js'; // (10.8.0) where a layer at its own pace falls on the screen
+import { layerView, alongWorld } from './view.js'; // (10.8.0) where a layer at its own pace falls on the screen
 import { SPECIES } from './species.js';
 import { risePose, drawEarl, drawSub, drawBoat, drawBoatRadar, drawBoatLit, boatPicReady, BOAT_STACK, markOf, SUB_MARKS, boatRock, subEye, drawSubBow, subBelly } from './earl_draw.js';
 import { keeperPicture } from './keeper_art.js';
@@ -683,8 +683,8 @@ export class Renderer {
       ctx.fillStyle = wg;
       ctx.beginPath();
       ctx.moveTo(-10, H + 10);
-      for (let sx = -10; sx <= W + 20; sx += 16) ctx.lineTo(sx, Sy(surfY(cam.x + (sx - W / 2) / ppm)));
-      ctx.lineTo(W + 20, H + 10); ctx.closePath(); ctx.fill();
+      alongWorld(cam, ppm, W, 0.5, (wx, sx) => ctx.lineTo(sx, Sy(surfY(wx)))); /* (10.8.0) the surface's corners are places of the world (they were every 16 px of the screen) */
+      ctx.lineTo(W + 40, H + 10); ctx.closePath(); ctx.fill();
       // the surface layer picks up the colour of the sky: rose and gold at sunset
       const ss = this.sunset || 0;
       if (ss > 0.03 && horizon > -40 && horizon < H) {
@@ -692,8 +692,8 @@ export class Renderer {
         rg.addColorStop(0, `rgba(240,160,120,${(0.6 * ss).toFixed(3)})`); rg.addColorStop(0.3, `rgba(200,120,130,${(0.32 * ss).toFixed(3)})`); rg.addColorStop(1, 'rgba(110,80,120,0)');
         // only the water: follow the wave line so nothing spills into the sky
         ctx.save(); ctx.beginPath(); ctx.moveTo(-10, horizon + ppm * 14);
-        for (let sx = -10; sx <= W + 20; sx += 16) ctx.lineTo(sx, Sy(surfY(cam.x + (sx - W / 2) / ppm)));
-        ctx.lineTo(W + 20, horizon + ppm * 14); ctx.closePath(); ctx.clip();
+        alongWorld(cam, ppm, W, 0.5, (wx, sx) => ctx.lineTo(sx, Sy(surfY(wx))));
+        ctx.lineTo(W + 40, horizon + ppm * 14); ctx.closePath(); ctx.clip();
         ctx.fillStyle = rg; ctx.fillRect(0, horizon - ppm * 2, W, ppm * 16);
         ctx.restore();
         // a path of glitter below the low sun

@@ -30,6 +30,7 @@ export const far = {
     const sm = (a, b, x) => { const q = clamp((x - a) / (b - a), 0, 1); return q * q * (3 - 2 * q); }, dens = sm(220, 420, depth) * (1 - 0.45 * sm(2600, 4200, depth));
     const P = 0.5, fp = ppm * 0.6, cell = 7, W = this.W, H = this.H, cx = cam.x * P, cy = cam.y * P, hw = W / 2 / fp + 1.5, hh = H / 2 / fp + 1.5;
     const hash = (i, j, k) => { let h = (i * 374761393 + j * 668265263 + k * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+    const LV = layerView(cam, ppm, W, H, P * 0.6); /* (10.8.0, the sweep) these pass at three tenths of the world's pace, so they take only that share of the slide the whole picture is given (they had taken all of it, and trembled against the water) */
     const e = g.earl, m0 = e.inSub && g.sub ? g.sub : e, ex = W / 2 + (m0.x - cam.x) * ppm, ey = H / 2 + (m0.y - cam.y) * ppm, keep = (e.inSub ? 2 : 1) * ppm;
     for (let i = Math.floor((cx - hw) / cell); i <= Math.floor((cx + hw) / cell); i++) for (let j = Math.floor((cy - hh) / cell); j <= Math.floor((cy + hh) / cell); j++) {
       if (hash(i, j, 1) > 0.27 * dens) continue;
@@ -37,7 +38,7 @@ export const far = {
       if (ph > dur + n * gap) continue; // dark
       const qx = (i + 0.15 + hash(i, j, 7) * 0.7) * cell + Math.sin(t * 0.11 + i) * 0.4, qy = (j + 0.15 + hash(i, j, 8) * 0.7) * cell + Math.cos(t * 0.09 + j) * 0.3, ang = hash(i, j, 9) * 6.283, len = (0.25 + hash(i, j, 10) * 0.9) * (shoal ? 1.8 : 1), top = 0.34 + hash(i, j, 11) * 0.42;
       for (let m = 0; m < n; m++) { const q = (ph - m * gap) / dur; if (q <= 0 || q >= 1) continue; const u = n > 1 ? (m / (n - 1) - 0.5) * len * (0.8 + hash(i, j, 20 + m) * 0.4) : 0, v = shoal ? (hash(i, j, 40 + m) - 0.5) * 0.9 * (1 + 0.5 * q) : 0; // (a shoal's points lie off the line too, and drift apart as they fade)
-        const sx = W / 2 + (qx + Math.cos(ang) * u - Math.sin(ang) * v - cx) * fp, sy = H / 2 + (qy + Math.sin(ang) * u + Math.cos(ang) * v - cy) * fp; if (sx < 0 || sx > W || sy < 0 || sy > H) continue;
+        const sx = W / 2 + (qx + Math.cos(ang) * u - Math.sin(ang) * v - cx) * fp + LV.share, sy = H / 2 + (qy + Math.sin(ang) * u + Math.cos(ang) * v - cy) * fp + LV.shareY; if (sx < 0 || sx > W || sy < 0 || sy > H) continue;
         const wx = cam.x + (sx - W / 2) / ppm, wy = cam.y + (sy - H / 2) / ppm; if (wy > g.world.floorAt(clamp(wx, 0, WORLD_W - 1)) - 0.6) continue;
         const near = sm(5 * keep, 11 * keep, Math.hypot(sx - ex, sy - ey)), beam = 1 - Math.min(1, this.litAt(sx, sy) * 2.5), env = q < 0.14 ? q / 0.14 : Math.pow(1 - (q - 0.14) / 0.86, 1.7), lv = top * env * dens * near * beam;
         if (lv > 0.02) out.push([sx, sy, lv, shoal ? 0.34 : 0.42, [120, 176, 255], 1]); } }
@@ -53,7 +54,7 @@ export const far = {
         const n = c.sp.v.sch ? 1 + Math.floor(Math.random() * Math.min(5, c.sp.v.sch)) : 1, fx0 = cam.x - dir * half, fy0 = cam.y + (Math.random() - 0.5) * H / (ppm * p) * 0.7;
         for (let i = 0; i < n; i++) L.push({ sp: c.sp, len: c.len, p, dir, fx: fx0 - dir * i * c.len * 1.6 + (Math.random() - 0.5), fy: fy0 + (Math.random() - 0.5) * c.len * 2, v: Math.max(0.6, c.cruise || 0.8) * (0.7 + Math.random() * 0.4), ph: Math.random() * 10, wob: Math.random() }); } }
     for (let i = L.length - 1; i >= 0; i--) { const a = L[i]; a.fx += a.dir * a.v * dt; a.ph += dt * 3;
-      const sx = W / 2 + (a.fx - cam.x) * ppm * a.p, sy = H / 2 + (a.fy - cam.y) * ppm * a.p, Ld = fishDrawLen(a.len) * ppm * a.p;
+      const sx = W / 2 + (a.fx - cam.x) * ppm * a.p + (1 - a.p) * (cam.rx || 0), sy = H / 2 + (a.fy - cam.y) * ppm * a.p + (1 - a.p) * (cam.ry || 0), Ld /* (10.8.0, the sweep) a far animal takes its own pace's share of the picture's slide */ = fishDrawLen(a.len) * ppm * a.p;
       if ((a.dir > 0 && sx > W + Ld * 2) || (a.dir < 0 && sx < -Ld * 2) || Math.abs(sy - H / 2) > H) { L.splice(i, 1); continue; }
       if (sx < -Ld * 2 || sx > W + Ld * 2 || Ld < 3) continue;
       ctx.save(); ctx.globalAlpha = 0.42 * Math.min(1, amb * 4) * (0.7 + a.p * 0.5); ctx.translate(sx, sy); ctx.scale(a.dir > 0 ? -1 : 1, 1); this.drawCached(ctx, a.sp, Ld, a.ph, a.wob, null); ctx.restore(); }

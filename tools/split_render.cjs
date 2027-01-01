@@ -34,12 +34,13 @@ for (const v of scope.variables) { if (v.name === 'arguments' || params.includes
 let rets = 0; (function find(n, depth) { if (!n || typeof n !== 'object') return; if (/Function/.test(n.type || '')) return; /* a return inside a function of its own is that function's */ if (n.type === 'ReturnStatement' && depth === 0) { const [c] = chunkOf(n.range[0]); edits[c].push([n.range[0], n.range[1], `{ F.stop = true; return; }`]); rets++; return; }
   for (const k in n) { const q = n[k]; if (Array.isArray(q)) q.forEach((x) => find(x, depth)); else if (q && typeof q.type === 'string') find(q, depth); } })(fn.body, 0);
 for (const [st, names] of after) { const [c] = chunkOf(st.range[0]); edits[c].push([st.range[1], st.range[1], ' ' + names.map((n) => `F.${n} = ${n};`).join(' ')]); }
-const out = []; const sig = params.concat('F').join(', ');
+const hasF = params.includes('F'); /* a function that is itself a stage already has its F: its own stages share it */
+const out = []; const sig = (hasF ? params : params.concat('F')).join(', ');
 for (let k = 0; k < cuts.length; k++) { const s0 = cuts[k][1], s1 = k + 1 < cuts.length ? cuts[k + 1][1] : body.length; const a = s0 ? body[s0 - 1].range[1] : fn.body.range[0] + 1, b = body[s1 - 1].range[1]; let text = src.slice(a, b);
   for (const [p, q, t] of edits[k].sort((x, y) => y[0] - x[0] || y[1] - x[1])) text = text.slice(0, p - a) + t + text.slice(q - a);
   const take = [...need[k]]; out.push(`${plain ? 'function ' : '  '}${cuts[k][0]}(${sig}) {${take.length ? `\n  ${plain ? '' : '  '}const { ${take.join(', ')} } = F;` : ''}${text}\n${plain ? '' : '  '}}`); }
 const head = `  ${method}(${params.join(', ')}) {\n    const F = this.F = {}; /* (10.8.0) what one stage of the frame hands to the next (tools/split_render.cjs) */\n${cuts.map(([n]) => `    this.${n}(${sig}); if (F.stop) return;`).join('\n')}\n  }\n\n`;
-const headP = `function ${method}(${params.join(', ')}) {\n  const F = {}; /* (10.8.0) what one stage hands to the next (tools/split_render.cjs) */\n${cuts.map(([n]) => `  ${n}(${sig}); if (F.stop) return;`).join('\n')}\n}\n\n`;
+const headP = `function ${method}(${params.join(', ')}) {\n${hasF ? '' : '  const F = {}; /* (10.8.0) what one stage hands to the next (tools/split_render.cjs) */\n'}${cuts.map(([n]) => `  ${n}(${sig}); if (F.stop) return;`).join('\n')}\n}\n\n`;
 const lineStart = src.lastIndexOf('\n', M.range[0]) + 1;
 fs.writeFileSync(file, src.slice(0, lineStart) + (plain ? headP : head) + out.join('\n\n') + src.slice(M.range[1]));
 console.log(`cut ${method} (${body.length} statements) into ${cuts.length} stages; ${shared} locals carried, ${rewritten} of them written again (now F.x), ${rets} returns`);

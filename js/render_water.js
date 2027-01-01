@@ -1,5 +1,6 @@
 // (10.8.0) The renderer's water: marine snow, words said in the water, and the frame's stage for bubbles, foam, rain and
 // the surface's underside (a part of js/render.js, put back on the Renderer there; moved here by tools/move_methods.cjs).
+import { alongWorld } from './view.js';
 import { clamp, TAU, smoothstep } from './util.js';
 import { WORLD_W, AREA2, KEEPER, RADIO_X, BOAT, yardX } from './world.js';
 import { HUDF } from './fittings.js';
@@ -53,7 +54,7 @@ export const water = {
     // ---- (9.24.0) in a storm the sea takes the sky's grey: a wash over the upper water, thinning out by 30 m ----
     if ((g.storm || 0) > 0.05 && horizon < H) { const sa = clamp(((g.storm || 0) - 0.05) / 0.8, 0, 1), y0 = Math.max(0, horizon), y1 = Math.min(H, horizon + 30 * ppm);
       if (y1 > y0 - 2 * ppm) { const gw = ctx.createLinearGradient(0, horizon - 1.5 * ppm, 0, horizon + 30 * ppm); gw.addColorStop(0, `rgba(58,66,70,${(0.42 * sa).toFixed(3)})`); gw.addColorStop(1, 'rgba(58,66,70,0)'); ctx.fillStyle = gw;
-        ctx.beginPath(); ctx.moveTo(-10, Sy(surfY(cam.x + (-10 - W / 2) / ppm))); for (let sx = -10; sx <= W + 10; sx += 6) ctx.lineTo(sx, Sy(surfY(cam.x + (sx - W / 2) / ppm))); ctx.lineTo(W + 10, y1); ctx.lineTo(-10, y1); ctx.closePath(); ctx.fill(); } } /* following the surface, so the crests take it too */
+        ctx.beginPath(); ctx.moveTo(-40, y1); alongWorld(cam, ppm, W, 0.25, (wx, sx) => ctx.lineTo(sx, Sy(surfY(wx)))); ctx.lineTo(W + 40, y1); ctx.closePath(); ctx.fill(); /* (10.8.0) corners at places of the world */ } } /* following the surface, so the crests take it too */
     // ---- (9.24.0) rain in the story's storms: thin slanted streaks falling to the sea, a dimple where each lands, and
     // under the surface the rings it makes, seen from below. Each drop's place is fixed by its index and the time ----
     if ((g.storm || 0) > 0.45 && horizon > -40 && horizon < H + 60) {
