@@ -3251,3 +3251,22 @@ docs/v9_record/v10/fixes_10_8/vents.jpg. Not done there: the field's boulders ar
 ruled lit lip (10.0.32 gave painted faces only to steep runs five metres tall); they need the rock builder's work and
 are the next art job.
 
+## 10.9.0 (1 January 2027): lighter type, the item card after Vampire's Fall, breathing light, the buoy and the hoard
+Owner, on 10.8.1's pictures and a Vampire's Fall item card he sent: "make all scrolls displayed the same way just
+scrollable... make the purple color of the rarities a bit darker vigorous purple... for 'unique scroll' we need a
+thinner and smaller font... real light rays shift and grow and dim... im not sure what these bouys are but if they
+are ours than these dont match design quality criteria. check all assets in the game for these types of simplistic
+geometric past version style and elevate them to the level of daves haul... the 'refit' text sits a bit too high and
+the subtext a bit too low... we do not need to write in the sell parts 'quiet' and 'gives off light'"; "our game font
+of alegreya is a bit too thick, works for the depth meter but for others looks cartoonish"; "i agree with everything go
+ahead with all 7". His answers: the hardsuit's and armour's brass stays ("a compromise"); the tent's amber is fine.
+- **Type**: weight 600, which 251 rules and 59 canvas strings ask for, was served by the bold cut; it is the medium
+  cut now (css/fonts.css), so the whole game went one step lighter in one place. The HUD's canvas and the world's signs
+  were moved to 700 in their own code (33 strings) and the banner in css, so words over the water keep their weight.
+- **The item card**, the scroll shelf, the Refit plate, the purple, the Old One's card: see CLAUDE.md. The old
+  wording of 10.0.15 ("then what else it does (Warm, Quiet, Gives off light)") is replaced.
+- **Rays, the buoy, the hoard, the asset sheet**: see CLAUDE.md.
+- Kept for next time: tools/tests/screens.cjs and sidebyside.py. The blockade test, which had failed once under load
+  in 10.8.0, passes alone ("caught").
+- Not done: the rest of the asset sheet; long lines; more of the 223 camera reads; Sprint's streaks.
+

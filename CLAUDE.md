@@ -60,6 +60,11 @@ It is strictly a phone game, played sideways; there is no computer version (the 
    capitals (9.29). **Speech is in ordinary letters** (10.0.0, owner, after Vampire's Fall; assets/fonts Alegreya,
    css/fonts.css): what people say, narration, thoughts, descriptions and notes are in Alegreya's ordinary upper and
    lower case; names, item names, titles, labels and figures keep the small capitals.
+   **The type is light** (10.9.0, owner: Alegreya at its old weight "works for the depth meter but for others looks
+   cartoonish"; css/fonts.css): titles, names and the big figures are bold (700); labels, figures and buttons ask for
+   600, which is the medium cut; a rarity's kind line, a card's labels and every small heading are regular (400),
+   small and spaced. Words over the moving water (the HUD's canvas, the banner, signs in the world) ask for 700 and
+   keep their weight.
 2. **One mood, one palette.** Deep blue-black, warm grey worn steel, bone, deep water, rust. Olive, bronze and brass
    are retired (9.2.0). No bright gold, nothing cheerful; yellow and gold read the same on a phone: avoid both.
    **Colour means something, and only this**: deep red (#c8222b) is danger and the dark side of the story, used rarely,
@@ -281,6 +286,20 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   hunters') is a dull brown with a rose light, June's lamp helm a tarnished bone-grey, the seraph's ring worn pale
   steel, and the helmets' brass fittings nearly grey (tools/brass_metal.py, the twin of deep_metal.py: it moves every
   strong yellow-brown in the lines given most of the way to warm grey at the same lightness).
+- **The item card is one look, after Vampire's Fall's** (10.9.0, owner: his card is "very clear and easy to read full
+  of detail without clutter. and looks powerful and rare"; css/kit2.css "THE ITEM CARD"; main_trade.js showOldCard):
+  the bag's card, the shop's chosen thing and the Old One's card are laid out alike: the name bold in its rarity; the
+  kind under it small, light and spaced; **the picture on the bare board, in no well**; the figures as plain rows set
+  from the left (a dim light label, the figure in bone, the change in brackets); "Skills" as a small dim heading and a
+  line a skill; the description last and quietest; the buttons at the foot. Nothing is ruled between rows. **What a
+  thing "does" in a word (Quiet, Warm, Gives off light) is not on any card**, buying or selling (owner: "awkward and
+  these are confusing"; a skill's line says each). This replaces 10.0.15's "then what else it does".
+  **The scroll shelf's cards have the same rows at the same heights** (owner: "displayed the same way just
+  scrollable"): time, picture at one size and clear of the time, name, kind, the words in a space of fixed height that
+  scrolls and fades at its foot, price. The sub page's title plate is one block in its middle (10.0.23's rule).
+  `node tools/tests/pass.cjs 667 375 <out> tools/tests/screens.cjs` opens every room, card and panel in turn;
+  `python3 tools/tests/sidebyside.py <before> <after> <out>` lays two runs side by side: **a change to the type or a
+  layout is shot before and after with them.**
 - **Settings' switches are the owner's** (9.13.3; tools/bake_settings_kit.py cuts his sheet owner_kit_settings into
   assets/ui/kit/set_*.png: the switch on and off, the two check boxes, the slider's track empty and full): on, the
   knob right and its red light lit; off, the knob left; the two cross over softly.
@@ -299,7 +318,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   board tile, sunken well, plain and "press me" buttons) under the olive kit's own names, so nothing moved. **The close
   mark** is a small forged iron cross on a dark plate (tools/bake_close.py), never the rust-red tile: red is for danger.
   **Rarities** (9.8.0, owner; docs/STYLE_GUIDE.md section 5; item_data.js RARITY): Common grey, Rare green (the
-  'uncommon' key), Unique purple (the 'rare' key), then one blue getting brighter as the power rises: Exotic cornflower,
+  'uncommon' key), Unique a deep strong purple (#9163e0, 10.9.0, owner: "darker vigorous purple like my VFO legendary rarity examples"; it was a pale lilac; the 'rare' key), then one blue getting brighter as the power rises: Exotic cornflower,
   Legendary sky blue, Mythical starlight; blue living light is power, red is danger and never a rarity. Names in plain
   colour, never a glow. Legendary sparks and slivers are sky blue (scrolls.js ember, glint; glint's own default is gold, so every legendary caller passes the blue; a legendary pet glows sky blue, a mythical one starlight, 9.21.0), never gold or ash; scroll
   cloths follow the tiers (9.17.3: a legendary scroll sky blue, a mythical one and the Heart's seal starlight; chests'
@@ -400,6 +419,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   strength, a roof fades and never cuts; a far sheet's place is a straight line in the camera's.
   **A clip is recorded, not stepped** (owner: "the frame rate of the video is pretty choppy"): `VIDEO=1 node
   tools/tests/pass.cjs ...` records the run; cut it with ffmpeg to mp4.
+- **A shaft of light breathes** (10.9.0, owner: "real light rays shift and grow and dim we need to make ours like
+  that, also these look a bit too straight perhaps and thin"; render_far.js drawRays, raySprite): each band's
+  strength comes and goes on its own slow clocks, from about a quarter to full, as the swell gathers the light and lets
+  it go; a band is broader while it is bright; its pictures' streaks are fewer and broader and wander a little down
+  their fall, so two pictures crossing shift like light through moving water. Still parallel, one slant (10.0.3).
+  Lessons: laying a picture in lengths, each set aside on a wave, shows its joins as level lines across the sea (bake
+  the wander into the picture); a band's width must not be in a clock's divisor, or its streaks jump as it swells.
+  Clip: docs/v9_record/v10/clip_rays_10_9_0.mp4.
 - **The water darkens without a band** (10.0.1, owner: "a second turquoise patch below the dark patch... the dark
   patch comes abruptly... everything needs to look natural and organic"; render.js drawMurk, murkTile): the dark below
   comes on only where the floor is 30-85 m under the view (it came on at 4 m, so the far seabed's pale haze showed
@@ -609,6 +636,26 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   air). Lessons: a row of sleepers and posts on a cradle reads as a fence (one spine girder, a few chocks); the Haul's
   warp on a 13 m straight edge reads as melted (a third of it); barnacles from thresholded noise are confetti (model
   small cones in colonies). Its hardware was modelled from memory (Commons refused that day): to be checked.
+- **B-01 is modelled and baked** (10.9.0, owner: "if they are ours than these dont match design quality criteria...
+  elevate them to the level of daves haul"; tools/bake_buoy.py with the Haul's ray-caster, assets/buoy, js/buoy_draw.js
+  BUOY): a riveted steel can of two strakes with rubbing bands and domed ends, her paint the deep red gone to rust, a top
+  mark on four legs with its caged lamp, lifting eyes, a number plate the game writes her number on; under the water
+  weed, mussels and barnacles in colonies and a two-leg chain bridle to a ring. **Her mooring is a chain**, drawn link
+  by link at places of its own: steep under her, bowed by the current, lying along the seabed to its anchor (it was
+  a straight laid rope). The old buoy over the cage's water is the same can, her paint long gone
+  (assets/buoy/old.webp). BUOY must match the bake's printed numbers after a re-bake. Modelled from memory (Commons
+  refused again): to be checked against photographs.
+- **The Old One's hoard is built** (10.9.0; tools/bake_hoard.py with the rock builder, assets/oldone/hoard.webp,
+  origins_art.js hoardArt, HOARD.tips): columnar basalt, built standing, lit from below and turned over so it hangs,
+  one long column to each of the nine places a thing is strung from, an iron ring at its end, thinning away upward
+  (it was flat faces filled with gradients; a fade to black at its head showed through the depth's veil as a pale
+  block with a ruled top: fade by alpha). HOARD.tips are the bake's printed tips, each x 0.07 on.
+- **The sheet of old-style assets** (10.9.0, owner: "check all assets in the game for these types of simplistic
+  geometric past version style and elevate them to the level of daves haul"): docs/v9_record/v10/asset_sheet_10_9_0.png,
+  every picture still painted in code, out of the water. Done from it: the buoys, the hoard. Still to rebuild, worst
+  first: the lath pot, float, clump, spanner, boots and timber (flat shapes); Ossie's barge (a flat side view); the
+  island's huts and tent; the wreck; the vent chimneys; and, not on the sheet, the vent field's polygon boulders, the
+  reef's coral pieces, the aquarium's dressing, the bag's stage and the creator's diver.
 - **The island is baked** (10.0.0, owner; tools/bake_isle.py, assets/isle; render.js isleArt, paintIsleSand,
   drawIsland): the palm is a painted trunk and separate fronds that sway about their own roots; the sand is a painted
   strip of pale coral sand hung from the real ground, damp toward the water, shaded by the hour in eight steps (pale

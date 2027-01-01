@@ -282,7 +282,7 @@ export const far = {
         const br = 0.5 + 0.5 * Math.sin(t * (0.21 + 0.16 * h3) + h4 * 40) * Math.sin(t * (0.09 + 0.07 * h4) + h3 * 17), br2 = 0.5 + 0.5 * Math.sin(t * (0.37 + 0.2 * h1) + h2 * 23), live = 0.28 + 0.78 * br * br * (3 - 2 * br) * (0.75 + 0.25 * br2), A = kS * str * (0.6 + 0.4 * h3) * live * (0.55 + 0.45 * grp) * open(cam.x + (cx - cam.x) * par); /* (a roof hides what stands under it on the screen, whatever its distance) */
         if (A < 0.02) continue;
         const W = W0 * (0.82 + 0.42 * br), sl = Math.sin(t * 0.09 + h1 * 30) * W * 0.16, v = Math.floor(h4 * 3);
-        one2(SP.bloom, SX(cx), cx, W * 1.7, 7 * sc, A * 0.5);
+        one2(SP.bloom, SX(cx), cx, W * 1.7, 7 * sc, A * 0.34); /* (10.9.0) the bloom under the surface is held down: at a band's brightest it burned near white */
         one2(SP.curtain[v], SX(cx + sl), cx + sl, W * 1.45, len, A * (0.5 + 0.3 * Math.sin(t * 0.31 + h2 * 20)));
         one2(SP.curtain[(v + 1) % 3], SX(cx - sl * 1.3), cx - sl * 1.3, W * 1.2, len * 0.85, A * (0.42 - 0.3 * Math.sin(t * 0.31 + h2 * 20)));
         const n = 3 + Math.floor(3 * h1);
