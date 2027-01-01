@@ -45,13 +45,13 @@ class Piece:
         wrap = np.clip((nx * l[0] + ny * l[1] + nz * l[2]) * 0.5 + 0.5, 0, 1)                       # light wrapping round soft flesh
         h = l + np.array([0, 0, 1.0]); h /= np.linalg.norm(h); sp = np.clip(nx * h[0] + ny * h[1] + nz * h[2], 0, 1) ** 26
         wide = ndimage.gaussian_filter(np.where(m, Z, ndimage.gaussian_filter(Zf, 6 * SS)), 5 * SS); occ = np.clip((wide - Z) / (7.0 * SS), 0, 1)   # hollows: lower than what is round them
-        shade = (0.50 + 0.72 * (dif * (1 - translucent) + wrap * translucent)) * (1 - ao * 0.8 * occ)      # lit from above through water: the shade side is never black (dim pieces were lost on a phone)
+        shade = (0.64 + 0.62 * (dif * (1 - translucent) + wrap * translucent)) * (1 - ao * 0.6 * occ)      # lit from above through water: the shade side is never black (dim pieces were lost on a phone)
         col = C * shade[..., None] + (sp * (spec + self.G))[..., None] * np.array([1.0, 0.98, 0.92])
         col *= (0.93 + 0.14 * vnoise(Z.shape, 9 * SS, rng, 2))[..., None]                                 # uneven tone: nothing alive is one colour
         if speck is not None:                                                                            # polyps: small pale or dark points, in the skin
             dens, size, tone = speck; pts = rng.random(Z.shape) < dens / (SS * SS); pts = ndimage.gaussian_filter(pts.astype(float), size * SS) ; pts = np.clip(pts / (pts.max() + 1e-9) * 2.2, 0, 1) * m
             col = col * (1 - pts[..., None] * 0.75) + np.asarray(tone)[None, None] * pts[..., None] * 0.75 * (0.5 + 0.6 * shade[..., None])
-        g = col.mean(axis=2, keepdims=True); col = np.clip(g + (col - g) * 1.3, 0, 1) * 1.06                # a little more colour than paint laid flat: the sea's veil takes it back
+        g = col.mean(axis=2, keepdims=True); col = np.clip(g + (col - g) * 1.38, 0, 1) * 1.08       # (owner: "Make it bolder") a coral is 40-70 px in the game: it is lit and coloured to read at that size                # a little more colour than paint laid flat: the sea's veil takes it back
         a = ndimage.gaussian_filter(m.astype(float), 0.6)
         out = np.dstack([np.clip(col, 0, 1), a]); im = Image.fromarray((out * 255).astype(np.uint8), 'RGBA')
         return im.resize((self.W // SS, self.H // SS), Image.LANCZOS)

@@ -3434,3 +3434,11 @@ reef for a test (CORAL=1 node tools/bake_reef.cjs) and shot in the game: better 
 (thin fans and dim sponges are lost where the old bold shapes read). Nothing was put in the game; the sheets were
 shown to him with that said.
 
+## 10.20.0 (1 January 2027): the reef's corals, bolder, in the game
+Owner: "Make it bolder". The coral builder's pieces were tuned for the game's size and laid on the reef: lit from
+above with a lifted shade side, colour strengthened (then pulled back a step: neon anemone bases, a mint boulder and a
+lime brain coral were too much), fan branches twice as thick with a web of tissue between them (at 0.4 alpha it was a
+ghost; 0.66-0.92 now), fans 1.2 times and soft corals 1.6 times their old places' width. Soft corals and an extra fan
+joined four of the home reef's pieces. Before and after: docs/v9_record/v10/pass_10_20. The kelp water's pieces, the
+deep's and the aquarium's are as they were.
+

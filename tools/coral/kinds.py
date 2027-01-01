@@ -45,7 +45,7 @@ def fan(seed, base=(0.45, 0.30, 0.42), tip=(0.86, 0.84, 0.74), w=440, h=460, spr
         if dead[par[i]]: dead[i] = True
     kids = [[k for k in ks if not dead[k]] for ks in kids]
     rad = np.zeros(n)
-    for i in range(n - 1, -1, -1): rad[i] = 0.8 if not kids[i] else min(7.0, (sum(rad[k] ** 2.9 for k in kids[i])) ** (1 / 2.9))
+    for i in range(n - 1, -1, -1): rad[i] = 1.5 if not kids[i] else min(9.0, (sum(rad[k] ** 3.2 for k in kids[i])) ** (1 / 3.2))
     dep = np.zeros(n)
     for i in range(1, n): dep[i] = dep[par[i]] + 1
     bow = vnoise((h, w), 60, rng, 2) * 26                                                               # the fan is not flat: it bows toward and away from the eye
@@ -56,10 +56,16 @@ def fan(seed, base=(0.45, 0.30, 0.42), tip=(0.86, 0.84, 0.74), w=440, h=460, spr
         P.tube((a[0], a[1], za), (b[0], b[1], zb), rad[par[i]] if rad[par[i]] < rad[i] * 1.6 else rad[i] * 1.25, rad[i], c)
     # its holdfast: a low spreading foot on the rock
     for k in range(7): P.ball(cx + rng.uniform(-11, 11), by + rng.uniform(-2, 5), 0, rng.uniform(5, 9), mix(base, (0.3, 0.26, 0.24), 0.5))
-    return crop(P.finish(grain=0.25, grain_cell=1.2, ao=0.35, spec=0.05, speck=(0.05, 0.5, polyp)))
+    im = P.finish(grain=0.25, grain_cell=1.2, ao=0.3, spec=0.05, speck=(0.05, 0.5, polyp))
+    # (owner: "Make it bolder") the web between the branches: a living fan is a net with tissue and polyps across it, and at the
+    # game's size bare branches are hairlines. A thin skin of its own colour lies in the meshes, uneven, open at the rim.
+    A = np.asarray(im).astype(float) / 255; al = A[..., 3]; web = ndimage.gaussian_filter(al, 7) ; web = np.clip((web - 0.16) / 0.25, 0, 1) * (0.66 + 0.26 * vnoise(al.shape, 18, rng, 2))
+    wc = mix(base, tip, 0.45) * 0.92; out = np.zeros_like(A); out[..., 3] = al + web * (1 - al); k = (al / np.maximum(out[..., 3], 1e-6))[..., None]; out[..., :3] = A[..., :3] * k + wc[None, None] * (1 - k)
+    from PIL import Image as _I
+    return crop(_I.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8), 'RGBA'))
 
 # ---------- branching stony coral: it forks in the round, every branch thinner than its parent, turning up to the light ----------
-def staghorn(seed, base=(0.50, 0.40, 0.27), tip=(0.90, 0.84, 0.66), w=460, h=360, r0=13.0, fork=(2, 3), up=0.12, table=False, tipcol=None):
+def staghorn(seed, base=(0.58, 0.46, 0.28), tip=(0.96, 0.90, 0.68), w=460, h=360, r0=13.0, fork=(2, 3), up=0.12, table=False, tipcol=None):
     P = Piece(w, h, seed); rng = P.rng; by = h - 10
     def perp(d):
         a = unit(np.cross(d, unit(rng.normal(0, 1, 3)))); return a
@@ -94,7 +100,7 @@ def staghorn(seed, base=(0.50, 0.40, 0.27), tip=(0.90, 0.84, 0.66), w=460, h=360
     return crop(P.finish(grain=0.5, grain_cell=1.4, ao=0.6, spec=0.06))
 
 # ---------- brain coral: a dome, its whole skin one maze of ridges with a groove along each ----------
-def brain(seed, ridge=(0.66, 0.56, 0.30), valley=(0.24, 0.30, 0.18), w=420, h=270, cell=9.0):
+def brain(seed, ridge=(0.76, 0.64, 0.32), valley=(0.30, 0.31, 0.18), w=420, h=270, cell=9.0):
     P = Piece(w, h, seed); rng = P.rng; W, H = P.W, P.H; yy, xx = np.mgrid[0:H, 0:W].astype(float)
     a, b = W * 0.47, H * 1.12; cx, by = W / 2, H - 8 * SS; sink = 0.26                                   # a dome sitting in the rock: its widest part is under the ground
     out = 1 + 0.04 * (vnoise((H, W), 50 * SS, rng, 2) - 0.5) * 2                                          # the dome is lumpy, never a drawn half-circle
@@ -113,7 +119,7 @@ def brain(seed, ridge=(0.66, 0.56, 0.30), valley=(0.24, 0.30, 0.18), w=420, h=27
     return crop(P.finish(grain=0.3, grain_cell=1.0, ao=0.5, spec=0.05))
 
 # ---------- boulder coral: lobes and knobs grown into one mass, its skin finely pitted ----------
-def boulder(seed, col=(0.55, 0.46, 0.52), w=520, h=280, knob=1.0):
+def boulder(seed, col=(0.66, 0.56, 0.74), w=520, h=280, knob=1.0):
     P = Piece(w, h, seed); rng = P.rng; by = h - 8; cx = w / 2
     for k in range(rng.integers(5, 8)):                                                                   # a few big lobes of different heights, then knobs over them
         x = cx + rng.uniform(-0.26, 0.26) * w; r = rng.uniform(0.09, 0.17) * w; y = by - r * rng.uniform(0.45, 0.95); z = rng.uniform(-30, 30); c = np.asarray(col) * rng.uniform(0.88, 1.08)
@@ -123,7 +129,7 @@ def boulder(seed, col=(0.55, 0.46, 0.52), w=520, h=280, knob=1.0):
     return crop(P.finish(grain=0.7, grain_cell=1.1, ao=0.75, spec=0.03, speck=(0.10, 0.45, np.asarray(col) * 0.45), melt=5.0))
 
 # ---------- a soft tree coral: a pale, half-clear trunk full of white needles, its arms ending in crowded heads of polyps ----------
-def softtree(seed, flesh=(0.82, 0.68, 0.66), head=(0.74, 0.17, 0.22), w=420, h=440, open_=False, needle=(0.98, 0.95, 0.92)):
+def softtree(seed, flesh=(0.90, 0.74, 0.72), head=(0.86, 0.16, 0.24), w=420, h=440, open_=False, needle=(0.98, 0.95, 0.92)):
     P = Piece(w, h, seed); rng = P.rng; by = h - 10; flesh = np.asarray(flesh); head = np.asarray(head)
     def rot2(d, ang): c, s_ = np.cos(ang), np.sin(ang); return unit([d[0] * c - d[1] * s_, d[0] * s_ + d[1] * c, d[2] + rng.uniform(-0.25, 0.25)])
     def cluster(p, r):                                                                                   # a head: many small polyps packed on a knob, each a bead with a paler mouth
@@ -147,7 +153,7 @@ def softtree(seed, flesh=(0.82, 0.68, 0.66), head=(0.74, 0.17, 0.22), w=420, h=4
     return crop(P.finish(grain=0.7, grain_cell=1.6, ao=0.55, spec=0.03, translucent=0.6))
 
 # ---------- a barrel sponge: a great ribbed cup, rough as bark, open at the top ----------
-def barrel(seed, col=(0.40, 0.21, 0.19), w=300, h=340):
+def barrel(seed, col=(0.58, 0.30, 0.26), w=300, h=340):
     P = Piece(w, h, seed); rng = P.rng; W, H = P.W, P.H; yy, xx = np.mgrid[0:H, 0:W].astype(float); cx = W / 2; top, bot = H * 0.14, H - 8 * SS
     top = top + (vnoise((H, W), 22 * SS, rng, 2)[0][None, :] - 0.5) * 26 * SS                                # a ragged, uneven lip
     t = np.clip((yy - top) / (bot - top), 0, 1); half = W * (0.30 + 0.16 * np.sin(np.pi * (0.12 + 0.75 * t)) - 0.05 * t) * (1 + 0.05 * (vnoise((H, W), 40 * SS, rng, 2) - 0.5))
@@ -159,10 +165,10 @@ def barrel(seed, col=(0.40, 0.21, 0.19), w=300, h=340):
     ry = H * 0.055; e = ((xx - cx) / (W * 0.27)) ** 2 + ((yy - top - ry * 1.3) / ry) ** 2; e = e * (0.8 + 0.5 * vnoise((H, W), 16 * SS, rng, 2)); mo = (e < 1) & m; rim = (e < 1.5) & ~mo & m
     P.C[rim] = P.C[rim] * 1.12
     P.Z[mo] = W * 0.1 + (1 - e[mo]) * -30; P.C[mo] = np.asarray(col) * (0.10 + 0.25 * np.clip((yy - top) / ry, 0, 1)[mo])[..., None]
-    return crop(P.finish(grain=1.3, grain_cell=1.8, ao=0.7, spec=0.02))
+    return crop(P.finish(grain=0.9, grain_cell=1.8, ao=0.5, spec=0.02))
 
 # ---------- tube sponges: a cluster of open tubes of different heights from one foot ----------
-def tubes(seed, col=(0.58, 0.52, 0.27), w=260, h=330):
+def tubes(seed, col=(0.74, 0.72, 0.26), w=260, h=330):
     P = Piece(w, h, seed); rng = P.rng; by = h - 10
     for k in range(rng.integers(4, 7)):
         x = w / 2 + rng.uniform(-60, 60); z = rng.uniform(-30, 30); L = rng.uniform(0.35, 0.92) * (h - 40); r = rng.uniform(13, 21); lean = rng.uniform(-0.22, 0.22); c = np.asarray(col) * rng.uniform(0.85, 1.1); p = np.array([x, by, z])
@@ -185,9 +191,9 @@ def wires(seed, col=(0.13, 0.12, 0.13), w=380, h=400, n=46):
     return crop(P.finish(grain=0.15, ao=0.3, spec=0.2, speck=(0.04, 0.5, (0.5, 0.48, 0.42))))
 
 # ---------- an anemone: a short stout column and a crown of soft arms, each paler at its tip ----------
-def anemone(seed, column=(0.36, 0.25, 0.22), arm=(0.66, 0.56, 0.40), tipc=(0.90, 0.84, 0.72), w=300, h=230):
-    P = Piece(w, h, seed); rng = P.rng; by = h - 8; cx = w / 2; top = by - 26
-    for s_ in range(12): t = s_ / 11; P.ball(cx, by - t * 26, 0, 58 * (0.86 + 0.16 * np.sin(np.pi * t)) , np.asarray(column) * (0.85 + 0.2 * t), flat=0.8)
+def anemone(seed, column=(0.50, 0.21, 0.24), arm=(0.80, 0.72, 0.58), tipc=(0.98, 0.94, 0.86), w=300, h=230):
+    P = Piece(w, h, seed); rng = P.rng; by = h - 8; cx = w / 2; top = by - 46
+    for s_ in range(12): t = s_ / 11; P.ball(cx, by - t * 46, 0, 56 * (0.86 + 0.16 * np.sin(np.pi * t)) , np.asarray(column) * (0.85 + 0.2 * t), flat=0.8)
     for k in range(300):
         a = rng.uniform(0, 2 * np.pi); rr = np.sqrt(rng.random()) * 50; p = np.array([cx + np.cos(a) * rr, top - 6 + np.sin(a) * rr * 0.25, np.sin(a) * rr + 20]); d = unit([np.cos(a) * 1.3 * rr / 50 + rng.uniform(-0.3, 0.3), -1, np.sin(a) * 0.6]); L = rng.uniform(46, 96); r = rng.uniform(3.6, 5.2); sw = rng.uniform(-0.12, 0.12)
         for s_ in range(9):
@@ -196,7 +202,7 @@ def anemone(seed, column=(0.36, 0.25, 0.22), arm=(0.66, 0.56, 0.40), tipc=(0.90,
     return crop(P.finish(grain=0.15, ao=0.55, spec=0.10, translucent=0.5))
 
 # ---------- blade coral: broad flattened blades that fork like antlers, pale at their rounded ends ----------
-def blades(seed, base=(0.42, 0.33, 0.20), tip=(0.84, 0.74, 0.50), w=460, h=330):
+def blades(seed, base=(0.52, 0.40, 0.20), tip=(0.94, 0.84, 0.52), w=460, h=330):
     P = Piece(w, h, seed); rng = P.rng; by = h - 8
     def grow(p, d, r, gen):
         L = rng.uniform(34, 60)

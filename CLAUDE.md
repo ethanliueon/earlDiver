@@ -699,15 +699,20 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   geometric past version style and elevate them to the level of daves haul"): docs/v9_record/v10/asset_sheet_10_11_0.png,
   every picture still painted in code, out of the water. Done from it: the buoys, the hoard (10.9.0); the small
   things and Ossie's barge (10.11.0, below); the island's huts and tent (10.11.1); the wrecks and the vent chimneys
-  (10.12.0). Nothing on the sheet is left; the rocks' painter was redone in 10.13.0 (below). **A coral builder is made and waits for the owner's word** (1 January 2027; tools/coral, tools/bake_coral.py,
-  assets/coral, sheets in docs/v9_record/v10/pass_10_20, his 14 photographs in docs/v9_record/v10/coral_refs): 36
-  pieces of 14 kinds grown as the living thing grows (fans by reaching into open water, stony coral forking in the
-  round, a maze over a dome) and lit as solids. `CORAL=1 node tools/bake_reef.cjs` lays them on the reef; without it
-  the reef bakes as before, and nothing of it is in the game yet. Lessons: close up they beat the old paintings, but
-  **at the game's size (a coral is 40-70 px) the old bold shapes read better**: hair-thin fans vanish, dim sponges go
-  to mud; a piece is judged in a game shot, never on a sheet; balls left whole read as bubbles (melt the depth).
+  (10.12.0). Nothing on the sheet is left; the rocks' painter was redone in 10.13.0 (below). **The reef's corals are grown and baked** (10.20.0, owner: "we just dont want cheap code rendered geometric
+  things", his 14 photographs in docs/v9_record/v10/coral_refs, then "Make it bolder"; tools/coral,
+  tools/bake_coral.py, assets/coral; tools/bake_reef.cjs lays them on the reef's mounds, CORAL=0 for the old
+  paintings): 36 pieces of 14 kinds, each grown as the living thing grows (a fan reaching into the open water of its
+  own outline, with a web of tissue in its meshes; stony coral forking in the round; a maze of ridges over a dome;
+  soft corals with crowded heads of polyps) and lit as a solid. **A coral is 40-70 px in the game and is made to read
+  at that size**: lit from above with no black shade, stronger colour than paint laid flat (the sea's veil takes it
+  back with depth), fans and soft corals stood larger. Lessons: judged on a sheet the first set beat the old
+  paintings and in the game it lost to them (hair-thin fans vanished, dim sponges went to mud): **a piece is judged in
+  a game shot, never on a sheet**; balls left whole read as bubbles (melt the depth); a fan's web under about 0.6
+  alpha is a ghost. This is the one place the owner asked for more colour than "muted, never tropical": the warm
+  reef east of the boat, above 40 m. The kelp water's own life (anemones, kelps, grasses) is still the old painting.
   Still old, and not on
-  the sheet: the reef's coral pieces, the aquarium's dressing, the bag's stage and the creator's diver (organic: the
+  the sheet: the aquarium's dressing (owner: "sandy bottom basic coral is fine"), the bag's stage and the creator's diver (organic: the
   owner's pictures are asked for).
 - **The story's small things and Ossie's barge are modelled and baked** (10.11.0; tools/bake_props.py, assets/props;
   tools/bake_obarge.py, assets/obarge; js/origins_art.js propArt, potArt, ossieBargeArt): the baulk of timber, the
