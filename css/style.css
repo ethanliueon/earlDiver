@@ -1166,7 +1166,7 @@ button.disp:hover { background: rgba(203, 195, 181, 0.12) !important; }
 .tr-card button small { color: rgba(46,34,10,0.7); margin-left: 4px; }
 .tr-card button:disabled { opacity: 0.4; cursor: default; }
 /* ---------- the locker (2.8.0): every item in a frame of its rarity's colour ---------- */
-#inventory { --r-common: #babcb8; --r-uncommon: #80b070; --r-rare: #a987c6; --r-exotic: #84a0ff; --r-legendary: #96d4f0; }
+#inventory { --r-common: #babcb8; --r-uncommon: #80b070; --r-rare: #9163e0; --r-exotic: #84a0ff; --r-legendary: #96d4f0; }
 #inventory .lk-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 14px; }
 #inventory .lk-head span { font: 12px var(--mono); color: var(--paint-dim); }
 #inventory .lk-head span.full { color: #e8a040; }
@@ -2257,7 +2257,7 @@ body:has(#tankroom:not([hidden])) #beacon canvas { visibility: hidden; }
 #gains .gain b { font: 500 17px/1.2 var(--serif); color: var(--rc); text-align: center; text-shadow: 0 1px 0 rgba(0,0,0,0.8); }
 #gains .gain.r-supply b { color: #e8dfcf; }
 #gains .g-plus { font: 600 16px var(--mono); color: #eae1d1; letter-spacing: 0.04em; }
-#gains { --r-common: #babcb8; --r-uncommon: #80b070; --r-rare: #a987c6; --r-exotic: #84a0ff; --r-legendary: #96d4f0; }
+#gains { --r-common: #babcb8; --r-uncommon: #80b070; --r-rare: #9163e0; --r-exotic: #84a0ff; --r-legendary: #96d4f0; }
 #gains .g-tile { background: radial-gradient(ellipse at 50% 40%, #282f3a, #121510); }
 #gains .gain.r-supply .g-tile { --rc: #6e7672; }
 
@@ -2266,7 +2266,7 @@ body:has(#tankroom:not([hidden])) #beacon canvas { visibility: hidden; }
    in gold stencil capitals */
 #quests .qs-q { position: relative; }
 #quests .qs-q.r-rare::before, #quests .qs-q.r-exotic::before, #quests .qs-q.r-legendary::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 22px; pointer-events: none; border: 3px solid var(--rq); border-right: 0; border-radius: 5px 0 0 5px; box-shadow: -2px 0 8px -3px var(--rq); -webkit-mask: linear-gradient(90deg, #000 40%, transparent); mask: linear-gradient(90deg, #000 40%, transparent); } /* (4.8.1) a bracket round the row's left corners, fading off along the top and bottom */
-#quests .qs-q.r-rare { --rq: #a987c6; } #quests .qs-q.r-exotic { --rq: #84a0ff; } #quests .qs-q.r-legendary { --rq: #96d4f0; }
+#quests .qs-q.r-rare { --rq: #9163e0; } #quests .qs-q.r-exotic { --rq: #84a0ff; } #quests .qs-q.r-legendary { --rq: #96d4f0; }
 #quests .qs-q.r-exotic { box-shadow: inset 0 0 0 1px rgba(194,122,240,0.45), inset 0 0 0 3px rgba(12,14,10,0.9), inset 0 0 0 4px rgba(194,122,240,0.25), 0 1px 0 rgba(255,255,240,0.1), inset 0 4px 8px rgba(0,0,0,0.6) !important; }
 #quests .qs-q.r-exotic::after { content: ''; position: absolute; inset: 3px; pointer-events: none; opacity: 0.8;
   background: linear-gradient(#84a0ff, #84a0ff) 0 0 / 8px 1px no-repeat, linear-gradient(#84a0ff, #84a0ff) 0 0 / 1px 8px no-repeat,

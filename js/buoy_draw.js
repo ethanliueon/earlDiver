@@ -49,7 +49,7 @@ export function drawSailBuoy(ctx, S, Sy, ppm, t, pt, surfY, floorY, yView1, nigh
   ctx.fillStyle = pg; ctx.fillRect(-pw / 2 * m, (py - ph / 2) * m, pw * m, ph * m);
   ctx.strokeStyle = 'rgba(150,146,126,0.45)'; ctx.lineWidth = Math.max(1, 0.025 * m); ctx.beginPath(); ctx.moveTo(-pw / 2 * m, (py - ph / 2) * m); ctx.lineTo(pw / 2 * m, (py - ph / 2) * m); ctx.stroke();
   ctx.fillStyle = 'rgba(16,16,14,0.9)'; for (const sx of [-1, 1]) for (const sy of [-1, 1]) { ctx.beginPath(); ctx.arc(sx * (pw / 2 - 0.06) * m, (py + sy * (ph / 2 - 0.06)) * m, 0.025 * m, 0, TAU); ctx.fill(); }
-  if (m > 7) { ctx.font = `600 ${0.25 * m}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(218,208,180,0.85)'; ctx.fillText(pt.no, 0, (py + 0.015) * m); }
+  if (m > 7) { ctx.font = `700 ${0.25 * m}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(218,208,180,0.85)'; ctx.fillText(pt.no, 0, (py + 0.015) * m); }
   // the day-mark cage on top: four bars meeting at a ring, a lamp housing at the crown
   ctx.strokeStyle = '#4a4740'; ctx.lineWidth = Math.max(1, 0.05 * m); ctx.lineCap = 'round';
   for (const k of [-1, -0.35, 0.35, 1]) { ctx.beginPath(); ctx.moveTo(k * w * 0.7 * m, hTop * m); ctx.lineTo(k * 0.12 * m, (hTop - 0.75) * m); ctx.stroke(); }

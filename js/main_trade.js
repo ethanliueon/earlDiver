@@ -49,7 +49,9 @@ export function showOldCard(H) {
   const it = st.items[H.i]; if (!it) return;
   const def = ITEMS[it.id], sk = (it.sk || []).map(([k, l]) => `<div><b style="color:${skillCol(k, l)}">${SKILLS[k].name}${SKILLS[k].flat ? '' : ' ' + ROMAN[l]}</b> ${SKILLS[k].what}</div>`).join('');
   const have = P.gold || 0, left = leftOf(it), hh = Math.floor(left / 3600), mm = Math.floor((left % 3600) / 60);
-  ui.oldCard(`<div class="oc-top r-${def.rarity}"><img src="${pictureOf(def.kind, def, 240, 144, true)}" alt=""><div class="oc-t"><small class="rr">${RARITY[def.rarity].name}</small><b style="color:${RARITY[def.rarity].col}">${def.name}</b><span>${def.line || ''}</span>${def.good ? `<i>${def.good}</i>` : ''}<div class="oc-sk">${sk}</div></div></div>
+  /* (10.9.0, owner: after Vampire's Fall's item card) the same card as the bag's and the shop's: the name in its rarity, the kind small and light under it, the picture on the bare board, what it gives, "Skills" as a small dim heading, its line last; at the foot the time it stays, his coins and its price */
+  const KIND = { cam: 'camera', slurp: 'scoop' }, kind = `${RARITY[def.rarity].name} ${KIND[def.kind] || def.kind}`;
+  ui.oldCard(`<div class="oc-v r-${def.rarity}"><b class="oc-nm" style="color:${RARITY[def.rarity].col}">${def.name}</b><small class="oc-kind" style="color:${RARITY[def.rarity].col}">${kind}</small><img class="oc-pic" src="${pictureOf(def.kind, def, 240, 144, true)}" alt="">${def.good ? `<div class="oc-good">${def.good}</div>` : ''}${sk ? `<small class="oc-h">Skills</small><div class="oc-sk">${sk}</div>` : ''}${def.line ? `<p class="oc-line">${def.line}</p>` : ''}</div>
     <div class="oc-buy"><small><img class="hg" src="${hourglassURL()}" alt="">${hh ? hh + ' h ' : ''}${mm} min</small><em class="oc-coins"><img class="gc" src="${pictureOf('gold', 1, 40, 40, true)}" alt="">${have}</em>${it.sold ? '' : `<button data-oc="item:${H.i}" ${have < it.cost ? 'disabled' : ''}><img class="gc" src="${pictureOf('gold', 1, 40, 40, true)}" alt="">${it.cost}</button>`}</div>`);
 }
 

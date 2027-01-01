@@ -78,7 +78,7 @@ export function lockerTexture(w = 1200, h = 800, L = {}) {
   for (let i = 0; i < 8; i++) rust(30 + R() * (w - 60), h - 48, 6 + R() * 10, 10);
   // an engraved maker's plate, high on the left plate
   { const px = split + 230, py = h - 150; x.fillStyle = '#6a665f'; x.fillRect(px, py, 150, 26); x.fillStyle = 'rgba(255,250,220,0.12)'; x.fillRect(px, py, 150, 1.5); x.fillStyle = 'rgba(0,0,0,0.4)'; x.fillRect(px, py + 25, 150, 1.5);
-    x.fillStyle = 'rgba(27,26,24,0.75)'; x.font = '600 9px "IBM Plex Mono", monospace'; x.fillText('DIVE LOCKER', px + 10, py + 11); x.font = '8px "IBM Plex Mono", monospace'; x.fillText('MARGARET · E-7 · 1971', px + 10, py + 21);
+    x.fillStyle = 'rgba(27,26,24,0.75)'; x.font = '700 9px "IBM Plex Mono", monospace'; x.fillText('DIVE LOCKER', px + 10, py + 11); x.font = '8px "IBM Plex Mono", monospace'; x.fillText('MARGARET · E-7 · 1971', px + 10, py + 21);
     rivet(px + 5, py + 13, 1.8); rivet(px + 145, py + 13, 1.8); }
   // a faded decal on the right plate
   { x.save(); x.globalAlpha = 0.1; x.translate(split + 40, h - 120); x.rotate(-0.05); x.strokeStyle = '#e8e4d0'; x.lineWidth = 2; x.strokeRect(0, 0, 150, 38); x.fillStyle = '#e8e4d0'; x.font = 'bold 13px Georgia, serif'; x.fillText('BAYSIDE MARINE', 12, 17); x.font = '9px Georgia, serif'; x.fillText('SUPPLY · HARBOUR RD', 12, 30); x.restore(); }

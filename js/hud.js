@@ -223,11 +223,11 @@ export class Hud {
       ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(10,12,9,0.75)'; ctx.fillRect(cx0 - bw / 2, by, bw, bh);
       ctx.fillStyle = Hh.poisonT > 0 ? '#76803e' : Hh.bleedT > 0 ? '#9a3a28' : '#a8503a'; // (7.9.15) poison turns it sickly green
       ctx.fillRect(cx0 - bw / 2 + 1 * s, by + 1 * s, (bw - 2 * s) * f, bh - 2 * s);
-      ctx.font = `600 ${8.5 * s}px ${HUDF}`; ctx.fillStyle = '#efe8d2'; ctx.textAlign = 'center'; ctx.fillText(`${Math.ceil(Hh.hp).toLocaleString('en-US')} / ${Math.round(Hh.max).toLocaleString('en-US')}`, cx0, by + bh / 2 + 0.5 * s);
+      ctx.font = `700 ${8.5 * s}px ${HUDF}`; ctx.fillStyle = '#efe8d2'; ctx.textAlign = 'center'; ctx.fillText(`${Math.ceil(Hh.hp).toLocaleString('en-US')} / ${Math.round(Hh.max).toLocaleString('en-US')}`, cx0, by + bh / 2 + 0.5 * s);
       ctx.fillStyle = 'rgba(10,12,9,0.75)'; ctx.fillRect(cx0 - bw / 2, by + bh + 2 * s, bw, 3 * s); ctx.fillStyle = '#b8ad86'; ctx.fillRect(cx0 - bw / 2 + 0.5 * s, by + bh + 2.5 * s, (bw - s) * clamp(g.xpF || 0, 0, 1), 2 * s); // (7.9.14) experience: a thin bone line under the bar
       const up = g.lvlUpAt != null ? clamp(1 - (g.time - g.lvlUpAt) / 3, 0, 1) : 0; // a new level glows in its lettering a moment
       const tags = [`Lv ${g.lvl || 1}`]; if (Hh.bleedT > 0) tags.push('Bleeding'); if (Hh.stunT > 0) tags.push('Stunned'); if (Hh.poisonT > 0) tags.push('Poisoned');
-      ctx.textAlign = 'left'; ctx.font = `600 ${9.5 * s}px ${HUDF}`; ctx.shadowBlur = 4 * s; ctx.fillStyle = '#efe8d2'; if (up > 0) { ctx.shadowColor = `rgba(239,232,210,${0.9 * up})`; ctx.shadowBlur = 12 * s * up; } ctx.fillText(tags.join('  ·  '), cx0 + bw / 2 + 6 * s, by + bh / 2);
+      ctx.textAlign = 'left'; ctx.font = `700 ${9.5 * s}px ${HUDF}`; ctx.shadowBlur = 4 * s; ctx.fillStyle = '#efe8d2'; if (up > 0) { ctx.shadowColor = `rgba(239,232,210,${0.9 * up})`; ctx.shadowBlur = 12 * s * up; } ctx.fillText(tags.join('  ·  '), cx0 + bw / 2 + 6 * s, by + bh / 2);
       ctx.restore();
     }
     const list = e.inSub ? [] : g.bag, slots = e.inSub ? 0 : bagSlots(g);
@@ -309,7 +309,7 @@ export class Hud {
         ctx.fillRect(-cw / 2, -ch / 2, cw, ch); ctx.shadowBlur = 0;
         ctx.fillStyle = '#163a4a'; ctx.fillRect(-cw / 2 + 8 * s, -ch / 2 + 8 * s, cw - 16 * s, ch - 34 * s);
         ctx.drawImage(pc.img, -cw / 2 + 10 * s, -ch / 2 + 10 * s, cw - 20 * s, ch - 38 * s);
-        ctx.fillStyle = '#2b2620'; ctx.font = `600 ${13 * s}px ${HUDF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#2b2620'; ctx.font = `700 ${13 * s}px ${HUDF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(pc.sp.name, 0, ch / 2 - 13 * s);
         ctx.restore();
       }
@@ -732,7 +732,7 @@ e.inSub ? [
     ctx.restore();
     // what it would go for: its name above the button, in its rarity's colour
     const nm = this.capWant && this.capWant[0] ? parsePrompt(this.capWant[0]).map((p) => p.label).join(' ') : '';
-    if (nm && can) { ctx.save(); ctx.font = `600 ${16 * u}px ${HUDF}`; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillStyle = this.capWant[1] || '#ece6d2'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 5 * s; ctx.textBaseline = 'middle'; ctx.fillText(nm, cx - rho1 - r - 14 * u, cy + R * 0.3); ctx.restore(); }
+    if (nm && can) { ctx.save(); ctx.font = `700 ${16 * u}px ${HUDF}`; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillStyle = this.capWant[1] || '#ece6d2'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 5 * s; ctx.textBaseline = 'middle'; ctx.fillText(nm, cx - rho1 - r - 14 * u, cy + R * 0.3); ctx.restore(); }
     // (5.7.1) in the sub the chip on the big button's rim is her trawl net: a tap lets it out or hauls it in (N); with no
     // trawl net in the hatch, a padlock
     if (e.inSub) {
@@ -813,7 +813,7 @@ e.inSub ? [
     ctx.fillStyle = '#e8d8a8'; ctx.beginPath(); ctx.ellipse(sx, sy, 4 * s, 2 * s, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
     ctx.save();
-    ctx.font = `600 ${13 * s}px ${HUDF}`; ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(150,220,180,0.85)';
+    ctx.font = `700 ${13 * s}px ${HUDF}`; ctx.textBaseline = 'top'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(150,220,180,0.85)';
     ctx.textBaseline = 'bottom'; ctx.fillText(`bottom ${Math.max(0, Math.round(S.below))} m below`, x0 + 5 * s, y0 + h - 3 * s); ctx.textBaseline = 'top'; // (olive: in the reading face, low, clear of the sub's mark)
     ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(150,220,180,0.6)';
     ctx.fillText(`${Math.round(sub.y + S.below)} m`, x0 + w - 5 * s, y0 + 3 * s);
@@ -914,7 +914,7 @@ e.inSub ? [
       const f = new Float32Array(w * h), sm = (t) => t * t * (3 - 2 * t);
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const gx = x / cell, gy = y / cell, x0 = gx | 0, y0 = gy | 0, tx = sm(gx - x0), ty = sm(gy - y0);
         const a = gr[y0 * gw + x0], b = gr[y0 * gw + x0 + 1], c2 = gr[(y0 + 1) * gw + x0], d2 = gr[(y0 + 1) * gw + x0 + 1]; f[y * w + x] = (a + (b - a) * tx) * (1 - ty) + (c2 + (d2 - c2) * tx) * ty; } return f; };
-    const pad = Math.ceil(size * 0.5), font = `600 ${size}px ${HUDT}`;
+    const pad = Math.ceil(size * 0.5), font = `700 ${size}px ${HUDT}`;
     const m0 = document.createElement('canvas').getContext('2d'); m0.font = font; const tw = m0.measureText(text).width;
     const w = Math.ceil(tw + pad * 2), h = Math.ceil(size * 1.5 + pad), bx = w - pad, by = Math.round(size * 0.95 + pad * 0.5);
     const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -1019,7 +1019,7 @@ e.inSub ? [
       // (7.10.0, owner) his air lives on the anglerfish plate now (hud_plate.js); under the depth only the sub's hull
       /* (7.10.10, owner) no hull bar here: in the sub the plate's health bar is the hull's (hud_plate.js) */
       // (6.5.1) the cabin air low with a backup tank aboard: a word under the bars, where the eye already is
-      if (g.airCallout) { ctx.save(); ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.font = `600 ${15 * s}px ${HUDT}`; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 5 * s; ctx.fillStyle = `rgba(236,226,200,${(0.75 + 0.2 * Math.sin(g.time * 2.4)).toFixed(3)})`; ctx.fillText('Connect a backup tank', rx0, ay + 36 * s); ctx.restore(); }
+      if (g.airCallout) { ctx.save(); ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.font = `700 ${15 * s}px ${HUDT}`; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 5 * s; ctx.fillStyle = `rgba(236,226,200,${(0.75 + 0.2 * Math.sin(g.time * 2.4)).toFixed(3)})`; ctx.fillText('Connect a backup tank', rx0, ay + 36 * s); ctx.restore(); }
       // (5.9.6) the first time under, a callout on the air bar: (7.10.0) an arrow pointing back at the plate's air bar from
       // just past its time, and the words after it
       const PA = g.profile;
@@ -1080,12 +1080,12 @@ e.inSub ? [
     const room = this.arcTop ? (this.arcTop - (yy + 8 * s) - 10 * s) / 2 : 88 * s, rrT = Math.max(32 * s, Math.min(57.6 * s, room - 6 * s)) /* (7.10.8, owner) the radar 20 % smaller */, rcyT = yy + 20 * s + rrT; // (6.3.0) a little smaller, and lower // (5.6.9b) 44 to 56; (5.9.6) 66; (5.13.0) 88
     const notesAt = { x: W - 8 * (this.pxPt || 1.5) * (this.U || 1) - 2 * rrT - 14 * s, y: yy + 20 * s + (sonarOn ? 80 * s : 0) };
     if (sonarOn) this.drawSonar(ctx, g, notesAt.x, yy + 20 * s, s); // (5.15.6) on a phone the notes stand to the left of the radar, clear of the buttons
-    if (pressNote) { const rcx = W - 8 * (this.pxPt || 1.5) * (this.U || 1) - rrT; ctx.save(); ctx.font = `600 ${17 * s}px ${HUDF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 5 * s; ctx.shadowOffsetY = 1; ctx.fillStyle = pressNote[1]; ctx.fillText(pressNote[0], rcx, rcyT + rrT + 6 * s); ctx.restore(); }
+    if (pressNote) { const rcx = W - 8 * (this.pxPt || 1.5) * (this.U || 1) - rrT; ctx.save(); ctx.font = `700 ${17 * s}px ${HUDF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 5 * s; ctx.shadowOffsetY = 1; ctx.fillStyle = pressNote[1]; ctx.fillText(pressNote[0], rcx, rcyT + rrT + 6 * s); ctx.restore(); }
     yy = rcyT + rrT + 16 * s;
     // ---------- the words: under the instrument, centred on it ----------
     {
       let ny = notesAt ? notesAt.y : yy;
-      ctx.save(); ctx.font = `600 ${19 * s}px ${HUDF}`; ctx.textAlign = notesAt ? 'right' : 'center'; ctx.textBaseline = 'top';
+      ctx.save(); ctx.font = `700 ${19 * s}px ${HUDF}`; ctx.textAlign = notesAt ? 'right' : 'center'; ctx.textBaseline = 'top';
       ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 5 * s; ctx.shadowOffsetY = 1;
       for (const [t, c] of notes) { ctx.fillStyle = c; ctx.fillText(t, notesAt ? notesAt.x : ccx, ny); ny += 24 * s; }
       ctx.restore();
@@ -1313,7 +1313,7 @@ e.inSub ? [
       const left = 1 - (K.t - K.window[0]) / (K.window[1] - K.window[0]);
       const pulse = 0.75 + 0.25 * Math.sin(K.t * 22);
       ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = `600 ${30 * s}px ${MONO}`; ctx.fillStyle = `rgba(255,236,220,${pulse.toFixed(3)})`;
+      ctx.font = `700 ${30 * s}px ${MONO}`; ctx.fillStyle = `rgba(255,236,220,${pulse.toFixed(3)})`;
       ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 12 * s;
       ctx.fillText(opts.length ? opts.map(([k, n]) => (n)).join('     ') : 'Nothing left to give it', W / 2, H * 0.72); // (5.10.1) no key letters on a phone: the lamp button is lit below
       ctx.shadowBlur = 0;

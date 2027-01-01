@@ -1279,7 +1279,7 @@ html body #rates .rt-box { position: relative; width: min(320px, calc(100vw - 40
 #rates .rt-extra { margin-top: 8px; border-top: 1.5px solid rgba(230, 221, 206,0.3); }
 #rates .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: currentColor; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.3); }
 #rates .gc { width: 20px; height: 20px; margin: -4px -2px -4px -4px; }
-#rates .r-common { color: var(--r-common, #babcb8); } #rates .r-uncommon { color: var(--r-uncommon, #80b070); } #rates .r-rare { color: var(--r-rare, #a987c6); } #rates .r-exotic { color: var(--r-exotic, #84a0ff); } #rates .r-legendary { color: var(--r-legendary, #96d4f0); }
+#rates .r-common { color: var(--r-common, #babcb8); } #rates .r-uncommon { color: var(--r-uncommon, #80b070); } #rates .r-rare { color: var(--r-rare, #9163e0); } #rates .r-exotic { color: var(--r-exotic, #84a0ff); } #rates .r-legendary { color: var(--r-legendary, #96d4f0); }
 /* the gain card: larger and in the middle, on the olive plate, a word for how it came */
 html body #gains:not(.topc) .gain:not(#_a) { width: min(28vw, 240px); }
 html body #gains .g-how { font: 600 12px var(--o-text); letter-spacing: 0.14em; text-transform: none; color: var(--o-cream-dim); }
@@ -2654,7 +2654,7 @@ html body .store-panel .st-packs .pk-card button:not(#_a) { grid-column: 3; grid
 /* (9.8.0, owner; docs/STYLE_GUIDE.md section 5) the rarity colours, decided: grey, green, purple, then one blue getting
    brighter as the power rises (blue living light is power). Names in plain colour, never a glow. The code's keys stay:
    uncommon is called Rare, rare is called Unique */
-:root, #inventory, #gains, #rates, .store-panel, #gainfx, #oldcard, .cx, #netpick .gain { --r-common: #babcb8; --r-uncommon: #80b070; --r-rare: #a987c6; --r-exotic: #84a0ff; --r-legendary: #96d4f0; --r-mythical: #cee4ff; }
+:root, #inventory, #gains, #rates, .store-panel, #gainfx, #oldcard, .cx, #netpick .gain { --r-common: #babcb8; --r-uncommon: #80b070; --r-rare: #9163e0; --r-exotic: #84a0ff; --r-legendary: #96d4f0; --r-mythical: #cee4ff; }
 /* (9.8.0, owner: "for all ... text in the game even titles ... the real capitals get written bigger") nothing is set in
    all capitals: every word in its own mixed case in Alegreya SC, so its real capitals stand taller than the rest */
 

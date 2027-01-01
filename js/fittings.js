@@ -71,7 +71,7 @@ export function depthCounter(ctx, x, y, depth, { warn = false, t = 0, label = 'D
     const drum = ctx.createLinearGradient(0, wy, 0, wy + dh);
     drum.addColorStop(0, '#6d6961'); drum.addColorStop(0.22, '#b9b19a'); drum.addColorStop(0.5, '#c9c0a6'); drum.addColorStop(0.78, '#b9b19a'); drum.addColorStop(1, '#6d6961'); // (aged ivory, not paper-white)
     ctx.fillStyle = drum; ctx.fillRect(dx + 1, wy, dw - 2, dh);
-    ctx.fillStyle = '#1b1a18'; ctx.font = `600 31px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#1b1a18'; ctx.font = `700 31px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const off = roll * dh;
     ctx.fillText(String(digit), dx + dw / 2, wy + dh / 2 + 1 - off);
     ctx.fillText(String((digit + 1) % 10), dx + dw / 2, wy + dh / 2 + 1 + dh - off);
@@ -85,7 +85,7 @@ export function depthCounter(ctx, x, y, depth, { warn = false, t = 0, label = 'D
   ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(wx, wy + 4, ww, 3);
   ctx.restore();
   // engraved on a strip under the bezel
-  ctx.font = `600 9px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.font = `700 9px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillText(label, W / 2 + 0.6, H + 14.6);
   ctx.fillStyle = 'rgba(214,204,172,0.5)'; ctx.fillText(label, W / 2, H + 14);
   ctx.restore();
@@ -143,7 +143,7 @@ export function paperTag(ctx, x, y, w, h, { title = 'BAYSIDE MARINE SUPPLY', for
   // the printed form: a rule, the supplier, the form number
   const L = -w / 2 + 14, R = w / 2 - 14, ink = 'rgba(38,46,60,0.9)';
   ctx.fillStyle = ink; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
-  ctx.font = `600 9.5px ${MONO}`; ctx.fillText(title, 0, 38);
+  ctx.font = `700 9.5px ${MONO}`; ctx.fillText(title, 0, 38);
   ctx.fillStyle = 'rgba(38,46,60,0.75)'; ctx.fillRect(L, 43, R - L, 1);
   ctx.font = `500 9px ${MONO}`; ctx.textAlign = 'left'; ctx.fillText(form, L, 56);
   ctx.fillRect(L, 61, R - L, 0.8);
@@ -259,7 +259,7 @@ export function toggleSwitch(ctx, x, y, up, { top = 'DAY', bottom = 'DIM', title
   for (const [sx, sy] of [[6, 6], [W - 6, 6], [6, H - 6], [W - 6, H - 6]]) { ctx.fillStyle = '#8a8f88'; ctx.beginPath(); ctx.arc(sx, sy, 2.2, 0, TAU); ctx.fill(); ctx.strokeStyle = '#2c2a27'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(sx - 1.5, sy); ctx.lineTo(sx + 1.5, sy); ctx.stroke(); }
   // dymo tape title
   ctx.fillStyle = '#121312'; ctx.fillRect(6, 10, W - 12, 13);
-  ctx.font = `600 7.5px ${MONO}`; ctx.fillStyle = '#f2f2ea'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(title, W / 2, 17);
+  ctx.font = `700 7.5px ${MONO}`; ctx.fillStyle = '#f2f2ea'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(title, W / 2, 17);
   // the two positions, engraved
   ctx.font = `10px ${STENCIL}`; ctx.fillStyle = up ? 'rgba(240,230,200,0.95)' : 'rgba(214,206,172,0.45)'; ctx.fillText(top, W / 2, 34);
   ctx.fillStyle = !up ? 'rgba(240,230,200,0.95)' : 'rgba(214,206,172,0.45)'; ctx.fillText(bottom, W / 2, 96);
@@ -286,7 +286,7 @@ export function brassTag(ctx, x, y, text, rot = 0) { // (9.7.0) hangs straight: 
   ctx.save(); ctx.translate(x, y);
   ctx.strokeStyle = '#8e887f'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, TAU); ctx.stroke();
   ctx.rotate(rot); ctx.translate(0, 4);
-  ctx.font = `600 11px ${MONO}`; const w = Math.max(30, ctx.measureText(text).width + 14), h = 18;
+  ctx.font = `700 11px ${MONO}`; const w = Math.max(30, ctx.measureText(text).width + 14), h = 18;
   const bg = ctx.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#e6dec4'); bg.addColorStop(0.6, '#d6cdb0'); bg.addColorStop(1, '#b6ac8e'); // (olive) the cream deck paint, not brass
   ctx.fillStyle = '#2a2008'; ctx.beginPath(); ctx.roundRect(-w / 2 - 1, -1, w + 2, h + 2, 4); ctx.fill();
   ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(-w / 2, 0, w, h, 3.5); ctx.fill();
@@ -316,7 +316,7 @@ export function keyCap(ctx, x, y, key, s = 1) {
   ctx.fillStyle = 'rgba(58,56,52,0.18)'; ctx.fillRect(x + 2 * s, y + h - 4 * s, w - 4 * s, 2 * s);                // grime low on the face
   ctx.strokeStyle = 'rgba(20,18,12,0.85)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x + 0.5, y + 0.5, w - 1, h + d - 1, r); ctx.stroke();
   const word = key.length > 1 ? key.charAt(0).toUpperCase() + key.slice(1).toLowerCase() : key;
-  ctx.font = `600 ${(key.length > 1 ? 12 : 14.5) * s}px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.font = `700 ${(key.length > 1 ? 12 : 14.5) * s}px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   const m = ctx.measureText(word);
   ctx.fillStyle = '#252421'; ctx.fillText(word, x + w / 2, y + h / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
   ctx.restore();
@@ -339,9 +339,9 @@ export function drawPrompt(ctx, text, cx, y, s = 1, { col = '#ece6d2', size = 19
   ctx.save(); ctx.textBaseline = 'middle';
   const measure = (p) => {
     let w = 0;
-    if (p.hold) { ctx.font = `600 ${fs}px ${HUDF}`; w += ctx.measureText(holdWord(p.hold)).width + 8 * s; }
+    if (p.hold) { ctx.font = `700 ${fs}px ${HUDF}`; w += ctx.measureText(holdWord(p.hold)).width + 8 * s; }
     if (p.key) { const kw = p.key.length > 1 ? Math.max(26 * s * 1.9, (p.key.length * 8 + 18) * s) : 26 * s; w += kw + gapK; }
-    ctx.font = `600 ${fs}px ${HUDF}`; w += ctx.measureText(p.label).width;
+    ctx.font = `700 ${fs}px ${HUDF}`; w += ctx.measureText(p.label).width;
     return w;
   };
   const IW = icon ? fs * 1.15 + 8 * s : 0; // (4.0.6) a small mark after the name: in reach of the net (or slurp gun)
@@ -349,9 +349,9 @@ export function drawPrompt(ctx, text, cx, y, s = 1, { col = '#ece6d2', size = 19
   if (shade) promptShade(ctx, cx, y, s);
   let x = cx - total / 2;
   parts.forEach((p, i) => {
-    if (p.hold) { ctx.font = `600 ${fs}px ${HUDF}`; ctx.textAlign = 'left'; ctx.fillStyle = col; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 6 * s; ctx.fillText(holdWord(p.hold), x, y + 1 * s); ctx.shadowBlur = 0; x += ctx.measureText(holdWord(p.hold)).width + 8 * s; }
+    if (p.hold) { ctx.font = `700 ${fs}px ${HUDF}`; ctx.textAlign = 'left'; ctx.fillStyle = col; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 6 * s; ctx.fillText(holdWord(p.hold), x, y + 1 * s); ctx.shadowBlur = 0; x += ctx.measureText(holdWord(p.hold)).width + 8 * s; }
     if (p.key) { x += keyCap(ctx, x, y - 15 * s, p.key, s) + gapK; }
-    ctx.font = `600 ${fs}px ${HUDF}`; ctx.textAlign = 'left';
+    ctx.font = `700 ${fs}px ${HUDF}`; ctx.textAlign = 'left';
     ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 6 * s; ctx.shadowOffsetY = 1;
     const nm = named && named.text === p.label && !p.key ? named : null; // (4.12.0) an animal's name in its rarity's colour; a legend's in italic gold with a soft glow
     if (nm && nm.legend) { ctx.font = `500 ${fs}px "Alegreya SC", "Arial Narrow", sans-serif`; ctx.shadowColor = 'rgba(242,184,74,0.75)'; ctx.shadowBlur = 14 * s; ctx.shadowOffsetY = 0; ctx.fillStyle = nm.col || '#f2c868'; ctx.fillText(p.label, x, y + 1 * s); ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 6 * s; }
@@ -407,7 +407,7 @@ export function oliveNine(ctx, name, x, y, w, h, slice, dest) {
 export function dymo(ctx, text, xr, y, s = 1, { tape = '#1c1d1b', align = 'right' } = {}) {
   ctx.save();
   const word = String(text).toUpperCase(), fs = 12.5 * s;
-  ctx.font = `600 ${fs}px ${HUDF}`;
+  ctx.font = `700 ${fs}px ${HUDF}`;
   if ('letterSpacing' in ctx) ctx.letterSpacing = `${0.8 * s}px`;
   const tw = ctx.measureText(word).width, h = 20 * s, w = tw + 16 * s, top = y + 6 * s - h / 2; // (centred where the 12 px tape was)
   if (y < -900) { ctx.restore(); return w; }

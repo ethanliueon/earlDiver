@@ -422,7 +422,7 @@ export const places = {
     if (o.reflect) { ctx.strokeStyle = 'rgba(232,226,196,0.85)'; ctx.lineWidth = Math.max(1, 0.05 * ppm); ctx.strokeRect(-bw / 2 + 0.06 * ppm, -bh / 2 + 0.06 * ppm, bw - 0.12 * ppm, bh - 0.12 * ppm); }
     ctx.fillStyle = 'rgba(236,226,200,0.92)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `700 ${Math.max(6, bh * 0.3)}px 'Alegreya SC', sans-serif`; ctx.fillText(words[0], 0, -bh * 0.2);
-    ctx.font = `600 ${Math.max(5, bh * 0.26)}px 'Alegreya SC', sans-serif`; ctx.fillText(words[1], 0, bh * 0.22);
+    ctx.font = `700 ${Math.max(5, bh * 0.26)}px 'Alegreya SC', sans-serif`; ctx.fillText(words[1], 0, bh * 0.22);
     ctx.restore();
     if (o.lantern) { const hx = px + lean * (base - top) + 0.12 * ppm, hy = top + 0.12 * ppm, sw = Math.sin(t * 0.9) * 0.06, u = ppm / 40; // the lantern on its hook, swaying a little
       ctx.save(); ctx.translate(hx, hy); ctx.rotate(sw); ctx.strokeStyle = '#2a2420'; ctx.lineWidth = Math.max(1, 1.2 * u); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 5 * u); ctx.stroke();

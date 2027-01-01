@@ -547,6 +547,71 @@ html.touch body #msgs .msg .msg-t { text-wrap: balance; }
   #workshop .yd-ruler { height: 286px !important; }
   #workshop .yd-hero { margin-bottom: 8px !important; align-items: start !important; }
   #workshop #shop-body { -webkit-mask-image: linear-gradient(#000 calc(100% - 36px), transparent) !important; mask-image: linear-gradient(#000 calc(100% - 36px), transparent) !important; }
+  /* ---- (10.9.0, owner, after Vampire's Fall's item card: "very clear and easy to read full of detail without clutter.
+     and looks powerful and rare"; "our game font of alegreya is a bit too thick") THE ITEM CARD, one look for the bag's
+     card and the shop's chosen thing. What makes his example read: one column set from the left in small light type;
+     small dim words heading each group; the picture on the bare board, in no box; much dark room; a strong colour on
+     the name and kind only. So: the name bold in its rarity, the kind under it small, light and spaced; the picture
+     unboxed; the figures as plain rows (a dim light label, the figure in bone); "Skills" as a small dim heading, then
+     each skill on a line; the description last and quietest; the buttons at the foot. Nothing is ruled between rows. */
+  #inventory .kc-card .ip-col .nm, #catalog.shopplace .sp-detail h3 { font: 700 27px/1.1 'Alegreya SC', serif !important; letter-spacing: 0.03em !important; }
+  #inventory .kc-card .ip-col .rr, #catalog.shopplace .sp-kind { font: 400 13.5px/1 'Alegreya SC', serif !important; letter-spacing: 0.14em !important; margin-top: 7px !important; opacity: 0.92 !important; }
+  #inventory .kc-card .ip-col > img { border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; width: 100% !important; height: 132px !important; margin: 10px 0 2px !important; padding: 0 !important; }
+  #inventory .kc-card .ip-col:has(.ip-sks > *) > img { height: 108px !important; margin: 6px 0 0 !important; }
+  #catalog.shopplace .sp-pic { background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important; }
+  #inventory .kc-card .ip-col .ip-stats, #catalog.shopplace .sp-stats { display: block !important; padding: 0 2px !important; margin: 2px 0 0 !important; }
+  #inventory .kc-card .ip-col .ip-stats::before { content: '' !important; display: block !important; height: 20px !important; margin: 4px -28px 8px !important; background: url(../assets/ui/kit/divider.webp) center / 100% 100% no-repeat !important; }
+  #inventory .kc-card .ip-col:has(.ip-st) .ic-line::before { content: none !important; display: none !important; }
+  #inventory .kc-card .ip-col .ip-st, #catalog.shopplace .sp-st { display: flex !important; justify-content: flex-start !important; align-items: baseline !important; gap: 8px !important; padding: 2.5px 0 !important; background: none !important; font: 400 16.5px/1.2 'Alegreya SC', serif !important; color: #8f887a !important; letter-spacing: 0.02em !important; }
+  #inventory .kc-card .ip-col .ip-st span, #catalog.shopplace .sp-st span { font: inherit !important; color: inherit !important; }
+  #inventory .kc-card .ip-col .ip-st b, #catalog.shopplace .sp-st b { font-weight: 600 !important; color: #e2dacb !important; }
+  #inventory .kc-card .ip-col .ip-st i, #catalog.shopplace .sp-st i { font: 400 14.5px/1 'Alegreya SC', serif !important; }
+  /* what a thing "does" in a word (Quiet, Warm, Gives off light) is gone from the card, buying and selling (owner: "layout
+     looks awkward and these are confusing"): a skill's line already says each of them */
+  #catalog.shopplace .sp-st.tr, #inventory .kc-card .ip-st.tr { display: none !important; }
+  #inventory .kc-card .ip-col .ip-sks, #catalog.shopplace .sp-sk { order: 5 !important; width: 100% !important; margin: 8px 0 0 !important; padding: 0 2px !important; text-align: left !important; }
+  #inventory .kc-card .ip-col .ip-sks:has(li)::before, #catalog.shopplace .sp-sk:has(li)::before { content: 'Skills' !important; display: block !important; margin: 0 0 2px !important; font: 400 12.5px/1 'Alegreya SC', serif !important; letter-spacing: 0.14em !important; color: #6f6a60 !important; }
+  #inventory .kc-card .ic-sks, #catalog.shopplace .ic-sks { margin: 0 !important; }
+  #inventory .kc-card .ic-sks li, #catalog.shopplace .ic-sks li { border: 0 !important; padding: 2px 0 !important; font: 400 13.5px/1.2 'Alegreya SC', serif !important; color: #8f887a !important; column-gap: 9px !important; }
+  #inventory .kc-card .ic-sks li b, #catalog.shopplace .ic-sks li b { font-weight: 600 !important; }
+  #inventory .kc-card .ip-col .ic-line, #catalog.shopplace .sp-desc { order: 7 !important; margin: 10px 0 0 !important; padding: 0 2px !important; font: 400 15.5px/1.34 'Alegreya', serif !important; color: #8e877a !important; }
+  #inventory .kc-card .ip-col .lk-set { order: 6 !important; }
+  /* the bag's room is drawn at about four fifths, so its card's type is a size up to read the same as the shop's */
+  #inventory .kc-card .ip-col .nm { font-size: 30px !important; } #inventory .kc-card .ip-col .rr { font-size: 15px !important; }
+  #inventory .kc-card .ip-col .ip-st { font-size: 19px !important; padding: 3px 0 !important; } #inventory .kc-card .ip-col .ip-st i { font-size: 16.5px !important; }
+  #inventory .kc-card .ip-col .ip-sks:has(li)::before { font-size: 14px !important; } #inventory .kc-card .ic-sks li { font-size: 15.5px !important; }
+  #inventory .kc-card .ip-col .ic-line { font-size: 17.5px !important; }
+  #inventory .kc-card .ip-col:has(.ip-sks > *) > img { height: 96px !important; }
+  /* (10.9.0, owner: "make all scrolls displayed the same way just scrollable, move it down a little so it doesnt touch
+     too close to the time left") every card of the scroll shelf has the same rows at the same heights: the time, the
+     picture at one size and clear of the time, the name, the kind, then the words in a space of fixed height that
+     scrolls and fades at its foot, then the price. (A long description had squeezed its picture small and pushed its
+     name up, so no two cards lined up.) The words are in ordinary letters, as every description is. */
+  #store .st-shelf .sh-card > img:not(.st-pearl) { flex: 0 0 70px !important; height: 70px !important; min-height: 0 !important; margin-top: 17px !important; }
+  #store .st-shelf .sh-card > b { margin-top: 5px !important; font: 700 15px/1.1 'Alegreya SC', serif !important; }
+  #store .st-shelf .sh-card > small { margin-top: 3px !important; font: 400 9.5px/1 'Alegreya SC', serif !important; letter-spacing: 0.15em !important; }
+  #store .st-shelf .sh-card .sh-line { flex: 0 0 43px !important; height: 43px !important; overflow-y: auto !important; scrollbar-width: none !important; margin: 6px 2px 0 !important; padding-bottom: 8px !important; font: 400 11.5px/1.24 'Alegreya', serif !important; font-variant-numeric: lining-nums !important; color: #9a9385 !important; -webkit-mask-image: linear-gradient(#000 calc(100% - 12px), transparent) !important; mask-image: linear-gradient(#000 calc(100% - 12px), transparent) !important; }
+  #store .st-shelf .sh-card .sh-line::-webkit-scrollbar { display: none !important; }
+  #store .st-shelf .sh-card > button { margin-top: auto !important; }
+  /* (10.9.0, owner: on the sub page "the refit text sits a bit too high and the subtext a bit too low leaving an
+     unattractive large gap in the middle") a plate's title and the line under it are one block in its middle (10.0.23's
+     rule, which this plate had missed) */
+  #workshop header .nameplate { padding-top: 9px !important; padding-bottom: 13px !important; display: flex !important; flex-direction: column !important; justify-content: center !important; }
+  #workshop header .nameplate h2 { line-height: 31px !important; margin: 0 !important; }
+  #workshop header .nameplate .shop-sub { line-height: 16px !important; margin: 2px 0 0 !important; }
+  /* (10.9.0) words over the moving water keep their weight while the rest of the game's type went a step lighter: the banner's line */
+  html body #msgs .msg .msg-t { font-weight: 700 !important; }
+  /* (10.9.0) the Old One's card in the item card's look (main_trade.js showOldCard) */
+  #oldcard .oc-box:has(.oc-v) { width: 430px !important; }
+  #oldcard .oc-v { display: flex !important; flex-direction: column !important; align-items: stretch !important; text-align: left !important; padding: 6px 6px 0 !important; }
+  #oldcard .oc-v .oc-nm { text-align: center !important; font: 700 27px/1.1 'Alegreya SC', serif !important; letter-spacing: 0.03em !important; text-shadow: 0 1px 3px #000 !important; }
+  #oldcard .oc-v .oc-kind { text-align: center !important; margin-top: 7px !important; font: 400 13.5px/1 'Alegreya SC', serif !important; letter-spacing: 0.14em !important; }
+  #oldcard .oc-v .oc-pic { display: block !important; width: 100% !important; height: 128px !important; object-fit: contain !important; margin: 8px 0 4px !important; background: none !important; box-shadow: none !important; border: 0 !important; }
+  #oldcard .oc-v .oc-good { font: 400 16.5px/1.25 'Alegreya SC', serif !important; color: #e2dacb !important; }
+  #oldcard .oc-v .oc-h { display: block !important; margin: 9px 0 2px !important; font: 400 12.5px/1 'Alegreya SC', serif !important; letter-spacing: 0.14em !important; color: #6f6a60 !important; }
+  #oldcard .oc-v .oc-sk, #oldcard .oc-v .oc-sk div { margin: 0 !important; font: 400 13.5px/1.35 'Alegreya SC', serif !important; color: #8f887a !important; }
+  #oldcard .oc-v .oc-sk b { font-weight: 600 !important; margin-right: 6px !important; }
+  #oldcard .oc-v .oc-line { margin: 10px 0 2px !important; font: 400 15.5px/1.34 'Alegreya', serif !important; color: #8e877a !important; }
   /* (10.2.3, owner) a camera's Space: the count, then a small roll of film */
   html body .st-film:not(#_a):not(#_b) { height: 0.82em !important; width: auto !important; vertical-align: -0.06em !important; margin: 0 0 0 6px !important; border: 0 !important; padding: 0 !important; background: none !important; display: inline-block !important; flex: none !important; }
 }

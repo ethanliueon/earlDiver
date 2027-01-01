@@ -118,7 +118,7 @@ export function drawShipwreck(ctx, L, seed, silt) {
     const sg = ctx.createLinearGradient(0, y, 0, y + H * 0.7); sg.addColorStop(0, 'rgba(150,70,30,0.6)'); sg.addColorStop(1, 'rgba(150,70,30,0)'); ctx.fillStyle = sg; ctx.fillRect(x - u * 0.6, y, u * 1.2, H * 0.7); }
   // faded name on the bow
   ctx.save(); ctx.translate(-L * 0.4, deckY(-L * 0.4) + H * 0.2); ctx.rotate(0.06);
-  ctx.font = `600 ${(u * 2.2).toFixed(1)}px Georgia, serif`; ctx.fillStyle = 'rgba(205,190,160,0.16)'; ctx.fillText('A N N A   K', 0, 0);
+  ctx.font = `700 ${(u * 2.2).toFixed(1)}px Georgia, serif`; ctx.fillStyle = 'rgba(205,190,160,0.16)'; ctx.fillText('A N N A   K', 0, 0);
   ctx.restore();
   // the breach: torn plating, bent inwards, the frames of the hold showing through
   {

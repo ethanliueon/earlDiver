@@ -322,7 +322,7 @@ const BONE = '#d8ceb0';
 // metal of a picture take it; each picture keeps its own colours (the wave's red and blue, the scope's green). Unique a
 // faint purple, Exotic cornflower, Legendary sky blue metal (it was old gilt), Mythical starlight (it was all ember).
 export const TIER_PAL = {
-  rare: { line: '#9f86b8', metal: '#d8ceb0', tint: '#a987c6', tk: 0.14 },
+  rare: { line: '#9f86b8', metal: '#d8ceb0', tint: '#9163e0', tk: 0.14 },
   exotic: { line: '#8ea6f0', metal: '#d8ceb0', tint: '#84a0ff', tk: 0.22 },
   legendary: { line: '#86c4e2', metal: '#8fc2dc', dark: '#24465a', dot: '#d4eef8', tint: '#7cc0e4', tk: 0.8 },
   mythical: { line: '#cee4ff', metal: '#c4d8f2', dark: '#2c3c58', dot: '#ffffff', tint: '#cee4ff', tk: 0.55 },
@@ -336,7 +336,7 @@ function zap(x, x0, y0, x1, y1, seed, col, w = 1.6, seg = 6, amp = 4) { // a sma
 }
 function tierRim(x, tier) {
   setTierPal(tier);
-  if (tier === 'rare') { x.strokeStyle = 'rgba(169,135,198,0.6)'; x.lineWidth = 1.4; x.beginPath(); x.arc(0, 0, 41.5, 0, TAU); x.stroke(); }   // (9.17.2) Unique: one faint purple ring
+  if (tier === 'rare') { x.strokeStyle = 'rgba(145,99,224,0.6)'; x.lineWidth = 1.4; x.beginPath(); x.arc(0, 0, 41.5, 0, TAU); x.stroke(); }   // (9.17.2) Unique: one faint purple ring
   if (tier === 'exotic') { x.strokeStyle = 'rgba(142,166,240,0.62)'; x.lineWidth = 1.6; x.beginPath(); x.arc(0, 0, 47, 0, TAU); x.stroke(); x.lineWidth = 0.9; x.beginPath(); x.arc(0, 0, 43.5, 0, TAU); x.stroke();
     for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; x.beginPath(); x.moveTo(Math.cos(a) * 43.5, Math.sin(a) * 43.5); x.lineTo(Math.cos(a) * 47, Math.sin(a) * 47); x.stroke(); } }
   if (tier === 'legendary' || tier === 'mythical') { const P = TIER_PAL[tier], n = tier === 'mythical' ? 16 : 12;

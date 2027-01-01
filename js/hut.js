@@ -70,7 +70,7 @@ export function drawHut(R, ctx, g, S, Sy, ppm, t, hx, st) {
   // the glass that gives light is not veiled: the two windows and the lamps' lenses, in their own colour
   for (const [px, py, pr] of [HUT.win, HUT.port, ...HUT.lamps.map(([a, b]) => [a, b, 0.12])]) { ctx.save(); ctx.beginPath(); ctx.arc(lx(px), ly(py), pr * m, 0, Math.PI * 2); ctx.clip(); ctx.globalAlpha = 0.8; ctx.drawImage(IM.pod, lx(B[0]), ly(B[3]), IM.pod.naturalWidth * k, IM.pod.naturalHeight * k); ctx.restore(); }
   // how deep he has been, chalked on her crate once it is worth chalking
-  if (st && st.deepest > 200) { ctx.fillStyle = 'rgba(226,220,198,0.62)'; ctx.textAlign = 'center'; ctx.font = `600 ${Math.max(5, m * 0.15)}px "Alegreya SC",sans-serif`; ctx.fillText(Math.round(st.deepest) + ' m', lx(HUT.crate[0]), ly(HUT.crate[1] - 0.06)); ctx.textAlign = 'left'; }
+  if (st && st.deepest > 200) { ctx.fillStyle = 'rgba(226,220,198,0.62)'; ctx.textAlign = 'center'; ctx.font = `700 ${Math.max(5, m * 0.15)}px "Alegreya SC",sans-serif`; ctx.fillText(Math.round(st.deepest) + ' m', lx(HUT.crate[0]), ly(HUT.crate[1] - 0.06)); ctx.textAlign = 'left'; }
   ctx.restore();
   // shells and pebbles in the sand at its feet, each bedded at the real floor
   if (ok(IM.bits)) { const [bw, bh, bf] = HUT.bit, vb = veiled(R, IM.bits, D), pw = bw * HUT.ppm, phh = bh * HUT.ppm;
@@ -81,7 +81,7 @@ export function drawHut(R, ctx, g, S, Sy, ppm, t, hx, st) {
     ctx.strokeStyle = 'rgba(150,140,112,0.8)'; ctx.lineWidth = Math.max(1, m * 0.014); ctx.beginPath();
     for (const [ax, ay, e] of [[a0x, a0y, -0.26], [a1x, a1y, 0.26]]) { ctx.moveTo(X(ax), Y(ay)); ctx.lineTo(X(cx - sx + e), Y(cy + sy - 0.3)); } ctx.stroke(); /* each cord to its screw eye on the frame's top */
     ctx.save(); ctx.translate(X(cx - sx), Y(cy + sy)); ctx.rotate(sw * 0.6); ctx.drawImage(vs, SB[0] * m, -SB[3] * m, IM.slate.naturalWidth * k, IM.slate.naturalHeight * k);
-    ctx.fillStyle = 'rgba(214,210,192,0.86)'; ctx.textAlign = 'center'; ctx.font = `600 ${Math.max(5, m * 0.12)}px "Alegreya SC",sans-serif`; ctx.fillText('OWED', 0, -0.03 * m); ctx.font = `700 ${Math.max(6, m * 0.165)}px "Alegreya SC",sans-serif`;
+    ctx.fillStyle = 'rgba(214,210,192,0.86)'; ctx.textAlign = 'center'; ctx.font = `700 ${Math.max(5, m * 0.12)}px "Alegreya SC",sans-serif`; ctx.fillText('OWED', 0, -0.03 * m); ctx.font = `700 ${Math.max(6, m * 0.165)}px "Alegreya SC",sans-serif`;
     ctx.fillText(st && st.owed != null ? '$' + (st.owed >= 1e6 ? Math.round(st.owed / 1e6) + 'M' : st.owed.toLocaleString('en-US')) : '$1,000', 0, 0.16 * m); ctx.textAlign = 'left'; ctx.restore(); }
   // the drying line from the east lamp's stalk to the post, and what hangs on it, each swinging a little in its own time
   { const [x0, y0] = F.at(HUT.tie[0], HUT.tie[1]), x1 = qx + HUT.postTie[0], y1 = qy - HUT.postTie[1], sagM = 0.34, at = (u) => [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u + sagM * 4 * u * (1 - u)];

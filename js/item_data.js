@@ -17,7 +17,8 @@ export const RARITY = {
   // Above Unique the colour is one blue getting brighter as the power rises: blue living light is power
   common: { name: 'Common', col: '#babcb8', p: 1.0, k: 0 },
   uncommon: { name: 'Rare', col: '#80b070', p: 1.12, k: 1 },
-  rare: { name: 'Unique', col: '#a987c6', p: 1.26, k: 2 },
+  /* (10.9.0, owner: "make the purple color of the rarities a bit darker vigorous purple like my VFO legendary rarity examples") Unique is a deep strong purple (it was a pale lilac, #a987c6) */
+  rare: { name: 'Unique', col: '#9163e0', p: 1.26, k: 2 },
   exotic: { name: 'Exotic', col: '#84a0ff', p: 1.42, k: 3 },
   legendary: { name: 'Legendary', col: '#96d4f0', p: 1.6, k: 4 },
   mythical: { name: 'Mythical', col: '#cee4ff', p: 1.8, k: 5 }, // scrolls only (three legendaries combined) and the giant pets

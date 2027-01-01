@@ -53,7 +53,7 @@ function noisePattern(x) {
 const BODY3 = {
   // (9.8.0, owner) the cloth follows the new colours: Unique (the 'rare' key) plum, Exotic a deep cornflower, Legendary
   // near-black with a sky-blue band, Mythical the deep blue of the trench with a starlight band (it was oxblood)
-  rare: { mid: '#553a5e', dark: '#33223a', light: '#71537a', band: null },
+  rare: { mid: '#4c2f86', dark: '#2b1a52', light: '#6c47b4', band: null } /* (10.9.0) the Unique cloth in the deeper purple */,
   exotic: { mid: '#33406e', dark: '#1e2644', light: '#4c5a8e', band: null },
   legendary: { mid: '#24323a', dark: '#121a1f', light: '#3a4a54', band: '#7fa8bc' },
   mythical: { mid: '#1c2a4a', dark: '#0b1224', light: '#2c3e66', band: '#a8c4e8' },

@@ -156,12 +156,12 @@ export function drawPlate(hud, ctx, g, u, dt, opts) {
   // (7.37.0, owner) what ails him is shown on the health bar itself (statusFx), never as words or symbols beside it
   // ---- the name along the lower jaw, letter by letter round the porthole ----
   { const nm = String((P && P.name) || '') /* (9.8.0) in its own mixed case: the first letter stands taller */ /* (7.6.49) no stand-in name: the diver's own or none */, [rr, a0] = PLATE.name, rad = rr * K, step = 0.135; let a = (a0 * Math.PI / 180) + step * (nm.length - 1) / 2;
-    ctx.save(); ctx.font = `600 ${24 * K}px ${HUDF}`; ctx.fillStyle = 'rgba(226,218,196,0.9)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 1.5 * u;
+    ctx.save(); ctx.font = `700 ${24 * K}px ${HUDF}`; ctx.fillStyle = 'rgba(226,218,196,0.9)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 1.5 * u;
     for (const ch of nm) { ctx.save(); ctx.translate(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); ctx.rotate(a - Math.PI / 2); ctx.fillText(ch, 0, 0); ctx.restore(); a -= step; }
     ctx.restore(); }
   // ---- money and pearls on the belly (the notes are painted), each with its + ----
   const cash = (P && P.cash) || 0; if (hud.cashShown == null || cash < hud.cashShown || cash - hud.cashShown < 0.01) hud.cashShown = cash; else hud.cashShown += Math.max(0.01, (cash - hud.cashShown) * Math.min(1, dt * 3.2)); // (5.7.5) it counts up
-  const rowY = Y(PLATE.plus1[1]), QR = PLATE.row * K, sumF = `600 ${46 * K}px ${HUDF}`;
+  const rowY = Y(PLATE.plus1[1]), QR = PLATE.row * K, sumF = `700 ${46 * K}px ${HUDF}`;
   opts.plus(X(PLATE.plus1[0]), rowY, 'cashshop', QR);
   ctx.save(); ctx.font = sumF; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 3 * u; ctx.fillStyle = cash > hud.cashShown ? '#f6e7b4' : '#e8e0cc';
   ctx.fillText(moneyShort(Math.min(cash, hud.cashShown)), X(PLATE.sum[0]), Y(PLATE.sum[1])); ctx.restore();
