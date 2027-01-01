@@ -517,7 +517,7 @@ html.touch body #msgs .msg .msg-t { text-wrap: balance; }
   html body #inventory .item-pop .ip-box.kc-card:not(#_a):not(#_b):not(#_c) { max-height: 676px !important; }
   html body #inventory .kc-card .ip-col:not(#_a):not(#_b):not(#_c) { max-height: 504px !important; }
   html body #inventory .kc-card .ip-col > img:not(#_a):not(#_b):not(#_c) { height: 150px !important; }
-  html body #inventory .kc-card .ip-col:has(.ip-sks > *) > img:not(#_a):not(#_b):not(#_c) { height: 100px !important; margin: 8px 0 4px !important; }
+  html body #inventory .kc-card .ip-col:has(.ip-sks > *) > img:not(#_a):not(#_b):not(#_c) { height: 114px !important; margin: 8px 0 4px !important; }
   /* (10.8.0, the pass of 1 January: on the Sell side "the last line is sliced by the Sell button") what a thing does (Quiet,
      Warm, Gives off light) is one row of words side by side, not a row each; and where the column still runs on past
      the button its last lines fade away, so it reads as more below (it scrolls) and never as a line cut through. */

@@ -169,6 +169,7 @@ It is strictly a phone game, played sideways; there is no computer version (the 
   line up. Ignore it; it is not a bug to report or fix.
 - Tests load `?noshell`. Put the diver anywhere with `window.__earl.stage(depth, { sub, lamp })` (deepest gear, lessons
   done): never screenshot an under-geared diver. The shop's Test tab gives cash, pearls, items, skills and "Deep test".
+- **A change of structure is proved by the picture tests** (10.8.0; see Performance: `tools/tests/shotall.sh`, `shotcmp.py`), and `node tools/tests/places.cjs` must not read WORSE.
 - **Don't break anything:** after a change, `node tools/tests/phone.cjs 844 390 <out>` and `667 375` must print "reached
   the sub trip" and "errors: []" (serve the game at localhost:8765 first: `python3 -m http.server 8765`). After any
   line of the story changes, `node tools/tests/talkfit.cjs 667 375` measures every line on the real talk plate: none
@@ -265,6 +266,21 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   sit close as one block in its middle (10.0.23). The small cards (10.0.19): revive is a board, the
   chest's reveal is a scene with no card, and the trap card, a crowded 470 px, is enlarged in place (zoom 1.2), its
   two buttons one line each. A quest note's sentence is in ordinary letters.
+- **The pass's clear faults** (10.8.0; from docs/PASS_REPORT_10_6.docx, before and after in
+  docs/v9_record/v10/fixes_10_8): the bag's item card may be nearly as tall as the screen, so a description and all
+  of a thing's skills are in sight at once (the picture well is lower for a thing with skills); on a shop's Sell side
+  what a thing does (Quiet, Warm, Gives off light) is one row of words, and a column that still runs past the button
+  fades out at its foot (**a scrolling column fades at its foot; it is never cut through a line**: the sub page's too);
+  the pearl store's Restock card is as wide as its button. The sub page: the water behind a sub is the sea's muted
+  grey-teal with two or three soft falls of light (js/showcase.js; it was five ruled white wedges and round
+  bubbles), her rated depth a bone line with the figure beside it (no yellow, no boxed tag), no magnifier, "In
+  service" in mixed case, better and worse as the shop card's bright and dim slivers (never green), a sub not yet
+  found under a steel-grey padlock. **The depth and the radar go away with the plate** (hud.js roomK): whenever a
+  room or the profile panel has put the plate away they ease out too (they had stayed lit alone). B-01 is the deep red
+  gone to rust, her lamp bone; the island hut's lit window is bone; old copper (the dress helmet, Dave's and the
+  hunters') is a dull brown with a rose light, June's lamp helm a tarnished bone-grey, the seraph's ring worn pale
+  steel, and the helmets' brass fittings nearly grey (tools/brass_metal.py, the twin of deep_metal.py: it moves every
+  strong yellow-brown in the lines given most of the way to warm grey at the same lightness).
 - **Settings' switches are the owner's** (9.13.3; tools/bake_settings_kit.py cuts his sheet owner_kit_settings into
   assets/ui/kit/set_*.png: the switch on and off, the two check boxes, the slider's track empty and full): on, the
   knob right and its red light lit; off, the knob left; the two cross over softly.
@@ -810,6 +826,41 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   The Old One is never a shop: its lure opens no list of wares (the 6.1.8 shop card is gone).
 
 ### Performance
+- **The code's structure, and the tests that hold it (10.8.0, owner: "a highly intensive, structural overhaul of the
+  game with tests to make sure it doesn't break anything"; "that comes down to structure").** Three things, and every
+  change from now on goes through them.
+  **The picture tests**: `?frozen` loads tools/tests/frozen.js, which holds the clock, the dice and every timer, so
+  the game moves only when a test steps it, on one fixed sea; tools/tests/scenes.cjs is 41 named scenes (reef, shore,
+  island, hut, slope, Academy, Station, wall, canyon, Dave's, the door, the plain, vents, brine, whale fall, cave,
+  temple, tunnel, hall, trench, open water); `tools/tests/shotall.sh <port> <dir>` saves the world's canvas for each,
+  and `python3 tools/tests/shotcmp.py <dirA> <dirB> [sheet.png]` compares two builds pixel for pixel. **Before a
+  change of structure, shoot the old build (a git worktree served on another port); after it, shoot the new one: every
+  scene must read "same"** (the tunnel's and hall's fires read "near": they differ between two runs of one build). A
+  change that is meant to be seen shows as the scenes that differ, with a sheet to look at. A new scene goes at the
+  list's end (a scene's number is its dice). Limits: it compares the world's canvas only (not the HUD, not the page's
+  panels, not the canvas's own slide: a broken CSS transform does not show), and its fish are four set beside him
+  (main.js frozenFish), not the sea's own.
+  **The renderer is stages in files**: `Renderer.render` (js/render.js, 927 lines; it was 5,400) runs eleven named
+  stages in order (frameSetup, drawBackdrop, drawSeaLife, drawMarks, drawVessels, drawDiver, drawWater, drawLight,
+  drawAfterDark, drawSkills, drawScreen); what one stage makes and a later one needs is carried on `F`. The stages
+  and their helpers live in js/render_sky.js, render_far.js, render_floor.js, render_life.js, render_places.js,
+  render_water.js, render_craft.js, render_light.js, render_skills.js, render_screen.js, each an object of methods put
+  back on the Renderer at render.js's foot (so `this.drawFar(...)` is as it was). js/main.js (2,100 lines; it was
+  4,280) keeps the game's state, input and frame loop; `update` is stages too (js/main_update.js: updateBegin,
+  updatePlay with its seven play stages, updateDying, updateMood, updateLife), and skills in play, the tutorial, the
+  story's hooks and trade are js/main_skills.js, main_tutor.js, main_story.js, main_trade.js. The tools that did it
+  are kept (tools/split_render.cjs cuts a long function into stages, tools/move_methods.cjs and
+  tools/move_functions.cjs move them to a file and work out every import; they need acorn, acorn-walk and
+  eslint-scope: `NODE_MODULES=<dir>/node_modules`). **A new piece of drawing goes in the file of its stage, never back
+  into one long function.** A file that a stage file imports from render.js or main.js is named in the export list at
+  that file's foot.
+  **Places, by construction**: js/view.js is the one place a layer's spot on the screen is worked out: `layerView(cam,
+  ppm, W, H, pace)` gives a layer at its own pace one whole-pixel offset, its range in view and its share of the
+  picture's slide; `alongWorld(cam, ppm, W, step, fn)` walks a line of the world (the surface, the floor) at places of
+  the world's own. The reef's four layers, the tunnel's heaps, the far seabed, far kelp, far animals and far lights,
+  and the sea surface's three drawings go through it. `node tools/tests/places.cjs` counts, per file, direct reads of
+  the camera and walks of the screen's columns, against tools/tests/places.json: **the count may only fall** (it
+  fails if a file's count rises; `save` after lowering it). At 10.8.0: 223 reads and 9 walks (244 and 14 before).
 - **The rule of places (10.7.0, owner: "we need to make the game structured so that these things don't keep
   happening"; "the more things we calculate based off of camera positions... the less resistant").** The world is
   made of things that each have a place and a size of their own, and the view only slides over them. **Nothing may
@@ -834,7 +885,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **One pose melts into the next** (10.7.0, owner: animations "literally look like 6 FPS or 10 FPS"; a3d.js seqFrame,
   frameAdd, frameBlit): a posed animal (turtles, jellies, octopus, squid, crabs: 6 to 10 poses a second, 3 to 5 at
   rest) is drawn as the pose it is in and the one it is going to, laid over each other by how far between them its
-  clock is. `?noblend` shows the steps. Clip, steps above and melted below: docs/v9_record/v10/clip_poses_10_7_0.mp4.
+  clock is. Clip, steps above and melted below: docs/v9_record/v10/clip_poses_10_7_0.mp4.
   Thin fast parts show a faint double where two poses differ most: those kinds are to get more poses.
 - **Reading the profile** (10.7.1; docs/SWEEP_10_7.md): `PROFILE=callers node tools/tests/pass.cjs ...` charges the
   browser's own calls to the game's function that made them, but the browser draws late, so a cost often lands on the
@@ -847,14 +898,12 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   of the picture's), and the view's place is never a whole pixel, so anything hard-edged that is set down at a
   fraction of a pixel is redrawn a little differently every frame as the view drifts. **Words drawn in the world are
   always on whole pixels** (render.js patches the world canvas's fillText and strokeText: upright words only; a sign
-  painted on a hull turns with it). Two trials wait on the owner's eye on a real phone: `?camsnap` moves the whole
-  view in whole pixels (every baked picture keeps one place on the grid), `?sharp=1.5` draws the world finer (main.js
-  PHONE_Q, 0.85 to 2; it costs fill). Never snap one thing and not the rest (7.34.1: the barge alone on whole pixels
+  painted on a hull turns with it). (The trials `?camsnap`, `?sharp`, `?nosnap` and `?noblend` are gone since 10.8.0: the view is always on whole pixels and poses always melt.) Never snap one thing and not the rest (7.34.1: the barge alone on whole pixels
   jumped against the sea).
 - **The view is on whole pixels and its zoom holds still** (10.5.0, owner: "the pixel glitches remain and are very
   obvious... coral zoom in and out shift left and right as if its rendered"; render.js updateCamera, camF): the view's
   true place is eased as before and kept apart; what everything draws from is that place rounded to the world canvas's
-  pixels (`?nosnap` turns it off; not while the zoom is changing). The swimming view is 19 m above about 80 m and 22 m
+  pixels (not while the zoom is changing). The swimming view is 19 m above about 80 m and 22 m
   below, changed once and eased (it widened gradually from 40 to 120 m, rescaling every picture every frame of a
   dive). **Nothing may be sized or sampled from where it is on the screen**: the reef's foreground pieces were scaled
   by the room over them on screen and its ground line sampled every 16 screen px, so both changed as the view moved

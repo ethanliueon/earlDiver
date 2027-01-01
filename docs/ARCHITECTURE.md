@@ -45,6 +45,7 @@ achievements, then the camera.
 
 ## Drawing
 
+- **Since 10.8.0 the renderer and main.js are several files** (see CLAUDE.md, Performance, "The code's structure"): render.js holds the camera and runs eleven stages; the stages are in render_sky.js, render_far.js, render_floor.js, render_life.js, render_places.js, render_water.js, render_craft.js, render_light.js, render_skills.js and render_screen.js. main.js keeps state, input and the frame loop; main_update.js is one step of the game in stages; main_skills.js, main_tutor.js, main_story.js and main_trade.js are what their names say. js/view.js places every layer. What is said of "render.js" below is true of these files together.
 - **render.js** (`Renderer.render(g)`) draws the world in passes: sky and surface, water by depth, the far backdrop, the
   floor (baked in chunks by `drawFloorCached`, with graded seabed textures), rocks, the deep places (vents, brine pool,
   seep, the whale fall's baked picture), baked scenery (reef.js), the floor's animals and decor, the fauna, the sub and the

@@ -70,3 +70,5 @@ slide, living lights past ninety, Dauntless's cracks, Sprint's streaks, and the 
 - Bodies were being thrown away and built again all the time: 28 kinds were held and a reef shows more. Up to 64 kinds
   and about 150 MB of pictures are held now (a3d.js MAX, BUDGET).
 
+## Fixed in 10.8.0
+Far animals' and far living lights' share of the slide; living lights past ninety (the faintest go); Dauntless's cracks. The sea surface's three samplings at screen columns (the scene, the light map, the storm's wash) are at places of the world. Still open: Sprint's streaks and the low list.

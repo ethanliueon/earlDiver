@@ -12,7 +12,7 @@
   "screen": 0
  },
  "main.js": {
-  "cam": 9,
+  "cam": 7,
   "screen": 0
  },
  "mysteries.js": {
@@ -20,8 +20,8 @@
   "screen": 0
  },
  "render.js": {
-  "cam": 50,
-  "screen": 2
+  "cam": 48,
+  "screen": 0
  },
  "render_craft.js": {
   "cam": 2,
@@ -40,8 +40,8 @@
   "screen": 0
  },
  "render_light.js": {
-  "cam": 19,
-  "screen": 2
+  "cam": 18,
+  "screen": 0
  },
  "render_places.js": {
   "cam": 3,
@@ -56,8 +56,8 @@
   "screen": 2
  },
  "render_water.js": {
-  "cam": 26,
-  "screen": 1
+  "cam": 24,
+  "screen": 0
  },
  "slush.js": {
   "cam": 10,

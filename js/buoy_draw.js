@@ -31,11 +31,12 @@ export function drawSailBuoy(ctx, S, Sy, ppm, t, pt, surfY, floorY, yView1, nigh
   const w = 0.62, hTop = -1.05, hBot = 0.6; // the can: half-width, its top above the water and its foot below, in metres
   // the can, shaded across: lit on the left, dark on the right
   const g = ctx.createLinearGradient(-w * m, 0, w * m, 0);
-  g.addColorStop(0, '#5a2e1e'); g.addColorStop(0.22, '#9a5434'); g.addColorStop(0.42, '#a8603c'); g.addColorStop(0.75, '#6a3622'); g.addColorStop(1, '#2e1810');
+  /* (10.8.0, the pass of 1 January: "the only saturated orange at the surface") her paint is the deep red gone to rust, never orange; her lamp bone */
+  g.addColorStop(0, '#4e2422'); g.addColorStop(0.22, '#7c3430'); g.addColorStop(0.42, '#8a3c36'); g.addColorStop(0.75, '#5a2826'); g.addColorStop(1, '#271414');
   ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-w * m, hBot * m); ctx.lineTo(-w * 0.92 * m, hTop * m); ctx.lineTo(w * 0.92 * m, hTop * m); ctx.lineTo(w * m, hBot * m);
   ctx.ellipse(0, hBot * m, w * m, 0.16 * m, 0, 0, Math.PI); ctx.closePath(); ctx.fill();
   // the top, an oval seen from a little above
-  const tg = ctx.createLinearGradient(-w * m, 0, w * m, 0); tg.addColorStop(0, '#7a4630'); tg.addColorStop(0.4, '#9a6448'); tg.addColorStop(1, '#3a2014');
+  const tg = ctx.createLinearGradient(-w * m, 0, w * m, 0); tg.addColorStop(0, '#663230'); tg.addColorStop(0.4, '#7e4a44'); tg.addColorStop(1, '#301818');
   ctx.fillStyle = tg; ctx.beginPath(); ctx.ellipse(0, hTop * m, w * 0.92 * m, 0.15 * m, 0, 0, TAU); ctx.fill();
   // grime at the waterline: green-black, ragged
   const gg = ctx.createLinearGradient(0, -0.1 * m, 0, hBot * m); gg.addColorStop(0, 'rgba(40,52,30,0)'); gg.addColorStop(0.35, 'rgba(40,52,30,0.75)'); gg.addColorStop(1, 'rgba(24,30,20,0.9)');
@@ -55,6 +56,6 @@ export function drawSailBuoy(ctx, S, Sy, ppm, t, pt, surfY, floorY, yView1, nigh
   ctx.beginPath(); ctx.ellipse(0, (hTop - 0.38) * m, 0.4 * m, 0.07 * m, 0, 0, TAU); ctx.stroke();
   ctx.fillStyle = '#3a3832'; ctx.fillRect(-0.12 * m, (hTop - 0.98) * m, 0.24 * m, 0.25 * m);
   const lampOn = night, sw = 0.5 + 0.5 * Math.sin(t * 0.8 + pt.x);
-  ctx.fillStyle = lampOn ? `rgba(226,176,100,${0.5 + 0.35 * sw})` : 'rgba(60,58,48,0.9)'; ctx.beginPath(); ctx.arc(0, (hTop - 1.05) * m, 0.09 * m, 0, TAU); ctx.fill();
+  ctx.fillStyle = lampOn ? `rgba(226,218,203,${0.5 + 0.35 * sw})` : 'rgba(60,58,48,0.9)'; ctx.beginPath(); ctx.arc(0, (hTop - 1.05) * m, 0.09 * m, 0, TAU); ctx.fill();
   ctx.restore();
 }

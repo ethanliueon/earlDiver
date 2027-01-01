@@ -956,6 +956,8 @@ e.inSub ? [
     const UU = (this.pxPt || 1.5) * (this.U || 1), rx0 = W - 8 * UU /* (7.10.0, owner) out toward the edge: the settings coin is gone */, CW = 212 * s, cx0 = rx0 - CW, ccx = cx0 + CW / 2;
     this.colX = ccx; this.journalHot = null; this.chartHot = null;
     
+    /* (10.8.0, the pass of 1 January: "half a HUD behind rooms: the depth and radar stay lit beside pause, the pearl store... while the plate is hidden") the depth, the radar and their notes go away with the plate, eased, whenever a room or the pause panel has put it away; the level's moment keeps them, as it keeps the plate. */
+    { const pz = document.getElementById('pause'), away = !!(this.panel || (pz && !pz.hidden && !g.lvlHold)); this.roomK = clamp((this.roomK || 0) + (away ? 1 : -1) * (dt || 0.016) / 0.22, 0, 1); } ctx.save(); ctx.globalAlpha *= 1 - this.roomK;
     const notes = []; let pressNote = null; // [text, colour]
     let yy = pad;
     if (!aboard) {
@@ -991,11 +993,11 @@ e.inSub ? [
         // (down as he goes deeper, up as he rises) while the rest stand still; a new leading digit fades in at the left
         { const now = String(this.dShown), was = this.dPrev == null ? now : String(this.dPrev), cw = dwOf(ctx), n2 = Math.max(now.length, was.length); ctx.fillStyle = ink(1); ctx.textAlign = 'center';
           for (let i = 0; i < n2; i++) { const a = now[now.length - 1 - i] || '', b = was[was.length - 1 - i] || '', cx2 = xr - cw * (i + 0.5);
-            if (a === b || k >= 1) { if (a) { ctx.globalAlpha = 1; ctx.fillText(a, cx2, base); } continue; }
+            if (a === b || k >= 1) { if (a) { ctx.globalAlpha = (1) * (1 - (this.roomK || 0)); ctx.fillText(a, cx2, base); } continue; }
             // (7.34.1, owner) a real counter: the changing digit rolls a whole figure inside its own window at full strength,
             // the old one out as the new one comes in (the half-faded pair drawn over each other read as a glitch)
             const asc = this.dAsc || (this.dAsc = ctx.measureText('8').actualBoundingBoxAscent || lh * 0.82), trav = asc + 6 * s; /* the window exactly a figure tall */
-            ctx.save(); ctx.beginPath(); ctx.rect(cx2 - cw * 0.6, base - asc - 1 * s, cw * 1.2, asc + 2 * s); ctx.clip(); ctx.globalAlpha = 1;
+            ctx.save(); ctx.beginPath(); ctx.rect(cx2 - cw * 0.6, base - asc - 1 * s, cw * 1.2, asc + 2 * s); ctx.clip(); ctx.globalAlpha = (1) * (1 - (this.roomK || 0));
             // (10.0.0, owner) one figure in a place at any moment: the old one slides a little way out and fades in the first
             // part of the roll, then the new one comes the rest of the way in. Rolled as a pair, half of each showed in the
             // window mid-roll, and a still caught them as two digits on top of each other ("1502" with a 4 and a 2)
@@ -1212,6 +1214,7 @@ e.inSub ? [
 
     if (!aboard) {
     // ---------- tools and specimens, bottom centre ----------
+    ctx.restore(); /* the depth's and radar's fading with the plate ends */
     if (g.profile && g.mode === 'play' && !dying && !this.panel) this.drawGear(g, W, H, s, dt); // (5.4) touch: not under an open panel
 
     // ---------- marked: the thing's eye, under the money ----------

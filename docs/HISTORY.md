@@ -3206,3 +3206,40 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
 - Owner: "yes continue" (the remaining sweep faults, then the seabed's painter). The seabed's repaint turned out to be
   seldom and not the cost; the profile's notes are in docs/SWEEP_10_7.md.
 
+## 10.8.0 (1 January 2027): the structure, and the tests that hold it; the pass's clear faults
+Owner: "forget the things waiting on me and bigger game work for now, right now... is specifically a highly intensive,
+structural overhaul of the game with tests to make sure it doesn't break anything, including visible fixes"; "whats
+missing would be specific ones that are hard to pin down... so that comes down to structure"; "yes go ahead with
+everything... dont come back to me for anything".
+- **The picture tests** were built first (tools/tests/frozen.js, scenes.cjs, shots.cjs, shotall.sh, shotcmp.py): a held
+  clock, dice and timers, one fixed sea, 41 scenes, two builds compared pixel for pixel. Lessons: a clock that stands
+  dead still hangs every "work until so many milliseconds have gone" loop (it ticks a hair at each reading, within the
+  frame only, or two runs drift a pixel apart); the sea's own fish cannot be in a comparison (four are set beside
+  him); fires differ between runs of one build (reported as "near"). It caught a real fault on its first use: moving
+  the far seabed's placing into js/view.js, a name was declared inside a block and used after it, the error was
+  swallowed, and the far pictures silently stopped drawing at the Station. Nothing else would have shown it.
+- **render.js cut up**: `render` (1,900 lines, 211 statements) into eleven stages by tools/split_render.cjs, which
+  reads the function with a parser and carries every local that crosses a cut on `F` (27 of them; 3 that are written
+  again became `F.x` everywhere); then the stages and their helpers into ten files by tools/move_methods.cjs. Every
+  scene the same before and after. **main.js cut up** the same way: `update` into stages (its 690-line `if play`
+  block into seven), then update, skills, tutorial, story hooks and trade into five files by tools/move_functions.cjs
+  (two loose variables, how long F and C are held, became one object's fields so they could be written from another
+  file). Every scene the same; phone, beach and story-walk tests pass.
+- **js/view.js** and tools/tests/places.cjs (see CLAUDE.md). Through it now: the reef's layers, the tunnel's heaps,
+  the far seabed, far kelp, far animals and far living lights (which had taken the whole of the picture's slide, not
+  their pace's share), and the sea surface's line in the scene, in the light map and in the storm's wash (corners
+  every 16 px of the screen: now every half metre of the world). These last show as a hairline along the waterline in
+  five scenes, as meant.
+- From the sweep's open list: living lights past ninety are thinned by faintness (they were thinned by their place
+  in the list, so which were missing changed with every animal that came or went); Dauntless's cracks each live a
+  little under a second and die away (they all jumped three times a second).
+- **Gone**: the old "far living lights" of 4.28 (kept in screen pixels, never drawn on a phone); the soft-light murk
+  texture set up every frame and never drawn on a phone; the trial switches `?camsnap`, `?sharp`, `?nosnap`,
+  `?noblend`; a test that could never be false. Kept: the early asking for the nearest kinds (main.js nearKinds):
+  with the animals baked it fetches their files before they are in view, which is its use now.
+- **The pass's clear faults** (CLAUDE.md, "The pass's clear faults"). Judged and left: the item pictures were
+  measured for strong gold (hue 26-54 degrees, strength over 0.42): one bag is over 12 % and nothing else over 6 %;
+  the Abyssal Hardsuit's and the Forgotten Armour's pale cream-brass is under that line, and repainting two suits is
+  the owner's call. Not done: the longest lines were not broken; the art-heavy findings (the deep plain by the vents,
+  the reef's coral pieces, the Old One's cave, the creator's diver) wait, each needing references or the owner's eye.
+
