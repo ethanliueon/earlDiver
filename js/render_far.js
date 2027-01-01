@@ -267,22 +267,28 @@ export const far = {
     // its streaks shift as the waves above do), a few broad streaks sliding through it, and a bloom of light in the water
     // under the surface where it comes in.
     const one2 = (pic, sx, x, wM, lenM, a) => { if (a < 0.004) return; const k = ctx._rayK || 1, w = wM * ppm; ctx.globalAlpha = Math.min(1, a); ctx.setTransform(k, 0, -TAN * k, k, sx * k, surf(x) * k); ctx.drawImage(pic, -w / 2, 0, w, lenM * ppm); };
+    // (10.9.0, owner: "real light rays shift and grow and dim we need to make ours like that, also these look a bit too
+    // straight perhaps and thin") A shaft is light the swell has gathered, so it is never still and never ruled. Its
+    // strength comes and goes as the waves above gather the light and let it go (from nearly nothing to full, each band on
+    // its own slow clocks), it is broader while it is bright, and the streaks in its pictures wander a little down their
+    // fall (raySprite), so two pictures crossing over each other shift like light through moving water. (Laying a
+    // picture in lengths, each set aside on a wave, was tried first: the joins showed as level lines across the sea.)
     const DRIFT = 0.42, mid = S(cam.x);
     for (const [lay, sc, par, str] of [[0, 0.5, 0.78, 0.5], [1, 1, 1, 1], [2, 1.5, 1.16, 0.6]]) { const CELL = 9 * sc + 3, half = (cam.w / 2 + 26 * sc + 8) / par;
       const SX = (x) => mid + (x - cam.x) * par * ppm; /* (where a thing at this distance stands on the screen: a straight line in the camera's place, so it glides) */
       for (let c = Math.floor((cam.x - half) / CELL); c <= Math.ceil((cam.x + half) / CELL); c++) { const cc = c + lay * 7919, grp = 0.5 + 0.5 * Math.sin(c * 0.37 * sc + 1.3 + lay * 2.1) * Math.sin(c * 0.11 * sc + 4.1 + lay); if (hsh(cc, 1) > 0.22 + 0.5 * grp) continue; // (loose groups along the sea, plain water between)
         const h1 = hsh(cc, 3), h2 = hsh(cc, 4), h3 = hsh(cc, 5), h4 = hsh(cc, 6);
-        const W = (7 + 8 * h2) * sc, len = (20 + 14 * h1) * (0.7 + 0.3 * sc), cx = (c + 0.2 + 0.6 * hsh(cc, 7)) * CELL;
-        const live = 0.6 + 0.4 * Math.sin(t * (0.13 + 0.12 * h3) + h4 * 40) * Math.sin(t * (0.05 + 0.06 * h4) + h3 * 17), A = kS * str * (0.6 + 0.4 * h3) * live * (0.55 + 0.45 * grp) * open(cam.x + (cx - cam.x) * par); /* (a roof hides what stands under it on the screen, whatever its distance) */
+        const W0 = (7 + 8 * h2) * sc, len = (20 + 14 * h1) * (0.7 + 0.3 * sc), cx = (c + 0.2 + 0.6 * hsh(cc, 7)) * CELL;
+        const br = 0.5 + 0.5 * Math.sin(t * (0.21 + 0.16 * h3) + h4 * 40) * Math.sin(t * (0.09 + 0.07 * h4) + h3 * 17), br2 = 0.5 + 0.5 * Math.sin(t * (0.37 + 0.2 * h1) + h2 * 23), live = 0.28 + 0.78 * br * br * (3 - 2 * br) * (0.75 + 0.25 * br2), A = kS * str * (0.6 + 0.4 * h3) * live * (0.55 + 0.45 * grp) * open(cam.x + (cx - cam.x) * par); /* (a roof hides what stands under it on the screen, whatever its distance) */
         if (A < 0.02) continue;
-        const sl = Math.sin(t * 0.09 + h1 * 30) * W * 0.12, v = Math.floor(h4 * 3);
+        const W = W0 * (0.82 + 0.42 * br), sl = Math.sin(t * 0.09 + h1 * 30) * W * 0.16, v = Math.floor(h4 * 3);
         one2(SP.bloom, SX(cx), cx, W * 1.7, 7 * sc, A * 0.5);
-        one2(SP.curtain[v], SX(cx + sl), cx + sl, W * 1.25, len, A * (0.5 + 0.18 * Math.sin(t * 0.31 + h2 * 20)));
-        one2(SP.curtain[(v + 1) % 3], SX(cx - sl * 1.3), cx - sl * 1.3, W * 1.05, len * 0.85, A * (0.38 - 0.16 * Math.sin(t * 0.31 + h2 * 20)));
+        one2(SP.curtain[v], SX(cx + sl), cx + sl, W * 1.45, len, A * (0.5 + 0.3 * Math.sin(t * 0.31 + h2 * 20)));
+        one2(SP.curtain[(v + 1) % 3], SX(cx - sl * 1.3), cx - sl * 1.3, W * 1.2, len * 0.85, A * (0.42 - 0.3 * Math.sin(t * 0.31 + h2 * 20)));
         const n = 3 + Math.floor(3 * h1);
-        for (let m = 0; m < n; m++) { const q = cc * 17 + m, sp = 0.7 + 0.6 * hsh(q, 12); let u = (hsh(q, 11) + t * DRIFT * sp / W) % 1; if (u < 0) u += 1; // it slides across its band and comes round again
+        for (let m = 0; m < n; m++) { const q = cc * 17 + m, sp = 0.7 + 0.6 * hsh(q, 12); let u = (hsh(q, 11) + t * DRIFT * sp / W0) % 1; if (u < 0) u += 1; // it slides across its band and comes round again
           const win = Math.sin(Math.PI * u), x = cx + (u - 0.5) * W, tw = 0.5 + 0.5 * Math.sin(t * (0.5 + 0.5 * hsh(q, 13)) + hsh(q, 14) * 40), a = A * win * win * (0.3 + 0.7 * tw * tw) * open(cam.x + (x - cam.x) * par); /* (nothing at the band's edges, where it wraps) */
-          one2(SP.streak, SX(x), x, (3 + 4 * hsh(q, 15)) * sc, len * (0.6 + 0.4 * hsh(q, 16)), a * 0.75); } } }
+          one2(SP.streak[Math.floor(hsh(q, 18) * 3)], SX(x), x, (4.5 + 6 * hsh(q, 15)) * sc, len * (0.6 + 0.4 * hsh(q, 16)), a * 0.75); } } }
     ctx.restore(); ctx.globalAlpha = 1;
   },
 
@@ -301,9 +307,11 @@ export const far = {
     // clean gradient showed its steps as fine curved lines (owner: "fine lines, boundaries, that doesn't look organic")
     let sd = 4217; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647), gr = (v) => v + (v > 0.004 ? (rnd() - 0.5) * 0.018 : 0);
     const down = (f, k) => (0.26 + 0.74 * Math.exp(-k * f)) * Math.pow(1 - f, 1.25) * Math.min(1, f / 0.008);
-    const streak = mk(128, 256, (u, f) => { const sg = 0.16 + 0.26 * Math.pow(f, 0.8); return gr(Math.exp(-u * u / (2 * sg * sg)) * Math.pow(0.16 / sg, 0.6) * down(f, 4.5) * Math.pow(1 - u * u, 2)); });
-    const curtain = [0, 1, 2].map((v) => { const ln = []; for (let i = 0; i < 11 + v * 2; i++) ln.push([rnd() * 1.7 - 0.85, 0.018 + rnd() * rnd() * 0.13, 0.35 + 0.65 * rnd()]); // its streaks: where, how wide, how strong
-      return mk(256, 256, (u, f) => { let a = 0.2 * Math.pow(Math.min(1, f / 0.1), 1.2); for (const [x0, w0, k0] of ln) { const sg = w0 + 0.2 * Math.pow(f, 0.85), d = u - x0; a += k0 * Math.exp(-d * d / (2 * sg * sg)) * Math.pow(w0 / sg, 0.5); } return gr(a * 0.62 * Math.pow(1 - u * u, 2.5) * down(f, 3.2)); }); });
+    /* (10.9.0) a streak's middle wanders a little down its fall, more with depth: three of them, no two alike */
+    const wob = (f, p, k) => k * Math.pow(f, 1.15) * (Math.sin(p + f * 2.9) + 0.45 * Math.sin(p * 1.7 + f * 6.3));
+    const streak = [0.7, 2.9, 5.1].map((p) => mk(128, 256, (u, f) => { const sg = 0.16 + 0.26 * Math.pow(f, 0.8), d = u - wob(f, p, 0.16); return gr(Math.exp(-d * d / (2 * sg * sg)) * Math.pow(0.16 / sg, 0.6) * down(f, 4.5) * Math.pow(1 - u * u, 2)); }));
+    const curtain = [0, 1, 2].map((v) => { const ln = []; for (let i = 0; i < 8 + v * 2; i++) ln.push([rnd() * 1.6 - 0.8, 0.04 + rnd() * rnd() * 0.17, 0.35 + 0.65 * rnd(), rnd() * 6.28, 0.05 + 0.09 * rnd()]); /* (10.9.0) fewer and broader: the thin ones read as ruled lines */ // its streaks: where, how wide, how strong
+      return mk(256, 256, (u, f) => { let a = 0.2 * Math.pow(Math.min(1, f / 0.1), 1.2); for (const [x0, w0, k0, p0, a0] of ln) { const sg = w0 + 0.2 * Math.pow(f, 0.85), d = u - x0 - wob(f, p0, a0); a += k0 * Math.exp(-d * d / (2 * sg * sg)) * Math.pow(w0 / sg, 0.5); } return gr(a * 0.62 * Math.pow(1 - u * u, 2.5) * down(f, 3.2)); }); });
     const bloom = mk(128, 64, (u, f) => gr(Math.pow(1 - u * u, 3) * Math.pow(1 - f, 2.2) * Math.min(1, f / 0.05) * 0.9));
     return (this.rayS = { streak, curtain, bloom });
   },
