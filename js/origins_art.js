@@ -38,6 +38,7 @@ const beam = (x, r, px, py, w, h, top = '#3a4442', bot = '#161c1c') => {
 export const POT = { w: 0.95, h: 0.55 };
 export function potArt() {
   const P = ART_PPM, w = POT.w * P, h = POT.h * P;
+  { const im = bakedProp('pot'); if (im) return once('potBaked', w, h, (x) => { x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h); }); } /* (10.11.0) the lath pot, baked */
   return once('pot', w, h, (x) => { const r = rng(31), p = 4;
     x.fillStyle = 'rgba(10,16,16,0.3)'; x.fillRect(p, p, w - p * 2, h - p * 2);
     x.save(); x.beginPath(); x.rect(p, p, w - p * 2, h - p * 2); x.clip(); x.lineWidth = 1; for (let i = -8; i < 16; i++) { x.strokeStyle = `rgba(${96 + r() * 30 | 0},${88 + r() * 20 | 0},${62 + r() * 14 | 0},${0.5 + r() * 0.3})`; x.beginPath(); x.moveTo(i * 9, p); x.lineTo(i * 9 + h, h - p); x.moveTo(i * 9 + h, p); x.lineTo(i * 9, h - p); x.stroke(); } x.restore();
@@ -51,8 +52,12 @@ export function potArt() {
 // plating between its frames, a weed line and barnacles under the water, a tin shed with a stovepipe, an awning on poles.
 // The picture is 20 m by 6 m at 64 px a metre; the waterline is 3.3 m down, the hull's middle at 10 m.
 export const OBARGE = { PPM: 64, w: 20, h: 6, wl: 3.3, cx: 10, deck: 0.95 /* the deck above the water */, keel: 1.35 };
+let OB_IM = null;
 export function ossieBargeArt() {
   const B = OBARGE, P = B.PPM;
+  // (10.11.0, the sheet of old-style assets) a solid now, modelled and baked (tools/bake_obarge.py) to this picture's own
+  // size and waterline; the painting below only stands in until it is in
+  if (typeof Image !== 'undefined') { if (!OB_IM) { OB_IM = new Image(); OB_IM.src = 'assets/obarge/barge.webp'; } if (OB_IM.complete && OB_IM.naturalWidth) return once('obargeBaked', B.w * P, B.h * P, (x) => { x.imageSmoothingQuality = 'high'; x.drawImage(OB_IM, 0, 0, B.w * P, B.h * P); }); }
   return once('obarge', B.w * P, B.h * P, (x) => { const r = rng(1213), wl = B.wl * P, dk = wl - B.deck * P, kl = wl + B.keel * P, x0 = 1 * P, x1 = 19 * P;
     const hull = () => { x.beginPath(); x.moveTo(x0, dk); x.lineTo(x1, dk); x.lineTo(x1 - P * 0.25, wl); x.quadraticCurveTo(x1 - P * 0.6, kl - P * 0.1, x1 - P * 2.1, kl); x.lineTo(x0 + P * 2.1, kl); x.quadraticCurveTo(x0 + P * 0.6, kl - P * 0.1, x0 + P * 0.25, wl); x.closePath(); };
     // on deck, behind the bulwark: the awning on its poles, the tin shed, a winch, crates
@@ -162,8 +167,15 @@ export function sub7Art(mirrored) { /* mirrored: the caller draws it turned roun
 export const PROP = { PPM: 220, stick: [0.36, 0.8], lamp: [0.7, 0.9], recorder: [1.0, 1.3], marker: [0.8, 3.0], helm: [1.2, 1.0], timber: [2.4, 0.42], log: [0.6, 0.42], boots: [0.9, 0.56], spanner: [0.56, 0.2], float: [0.6, 0.74], clump: [0.66, 0.6], ball: [0.64, 0.6] };
 // (8.10.1) where the ball's shackle is, in metres from the foot of its picture's middle: the prisoner's chain starts there
 export const BALL_EYE = [0.21, -0.21];
+// (10.11.0, the sheet of old-style assets) the flat ones are solids now, modelled and baked (tools/bake_props.py,
+// assets/props): the timber, the logbook, the boots, the spanner, the float, the clump, and the lath pot. Each baked
+// picture is laid into a canvas of the size its painter's was, so nothing that places them moved; the painter below
+// only stands in until the picture is in.
+const BAKED_PROPS = {}; const bakedProp = (nm) => { if (typeof Image === 'undefined') return null; let im = BAKED_PROPS[nm]; if (!im) { im = BAKED_PROPS[nm] = new Image(); im.src = `assets/props/${nm}.webp`; } return im.complete && im.naturalWidth ? im : null; };
+const BAKED_KINDS = { timber: 1, log: 1, boots: 1, spanner: 1, float: 1, clump: 1 };
 export function propArt(kind) {
   const P = PROP.PPM, [w, h] = PROP[kind];
+  if (BAKED_KINDS[kind]) { const im = bakedProp(kind); if (im) return once('propBaked' + kind, w * P, h * P, (x) => { x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w * P, h * P); }); }
   return once('prop2' + kind, w * P, h * P, (x) => { const r = rng(kind.length * 97 + kind.charCodeAt(0)), T = tubeOf(x), mx = w * P / 2, fy = h * P - 3;
     // (8.9.5, owner: "attached to a weight in the cage") the prisoner's weight: a cast-iron mooring clump, wider at its foot,
     // its shoulders rounded off in the mould, the mould's seam across it, a forged eye let into its top with the first

@@ -3291,3 +3291,10 @@ preferred for its shape at icon size; a fish; an ammonite) chose "a fossil fish.
 - The fossil reads as a fish in stone down to about 28 px; at 18 px it is an uneven pale chip, which is enough to
   tell it from a coin or a pearl.
 
+## 10.11.0 (1 January 2027): the small things and Ossie's barge are solids
+Owner: "good, continue with everything else. you decide". From the sheet of old-style assets, worst first: the story's
+flat small things (timber, logbook, boots, spanner, float, clump, the lath pot) and Ossie's barge (a flat side view)
+were shapes filled with gradients; they are modelled and baked with the Haul's ray-caster (tools/bake_props.py,
+tools/bake_obarge.py) and laid into canvases of their old sizes, so no place moved. Before and after:
+docs/v9_record/v10/pass_10_11. Left on the sheet: the island's huts and tent, the wreck, the vent chimneys.
+

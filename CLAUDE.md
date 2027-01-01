@@ -652,11 +652,22 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   (it was flat faces filled with gradients; a fade to black at its head showed through the depth's veil as a pale
   block with a ruled top: fade by alpha). HOARD.tips are the bake's printed tips, each x 0.07 on.
 - **The sheet of old-style assets** (10.9.0, owner: "check all assets in the game for these types of simplistic
-  geometric past version style and elevate them to the level of daves haul"): docs/v9_record/v10/asset_sheet_10_9_0.png,
-  every picture still painted in code, out of the water. Done from it: the buoys, the hoard. Still to rebuild, worst
-  first: the lath pot, float, clump, spanner, boots and timber (flat shapes); Ossie's barge (a flat side view); the
-  island's huts and tent; the wreck; the vent chimneys; and, not on the sheet, the vent field's polygon boulders, the
-  reef's coral pieces, the aquarium's dressing, the bag's stage and the creator's diver.
+  geometric past version style and elevate them to the level of daves haul"): docs/v9_record/v10/asset_sheet_10_11_0.png,
+  every picture still painted in code, out of the water. Done from it: the buoys, the hoard (10.9.0); the small
+  things and Ossie's barge (10.11.0, below). Still to rebuild, worst first: the island's huts and tent; the wreck; the
+  vent chimneys; and, not on the sheet, the vent field's polygon boulders, the reef's coral pieces, the aquarium's
+  dressing, the bag's stage and the creator's diver.
+- **The story's small things and Ossie's barge are modelled and baked** (10.11.0; tools/bake_props.py, assets/props;
+  tools/bake_obarge.py, assets/obarge; js/origins_art.js propArt, potArt, ossieBargeArt): the baulk of timber, the
+  logbook, the boots, the spanner, the float, the cast clump and Margaret's lath pot (laths on three bows, a netted
+  eye, a bridle, seen a little from its end) are solids lit by the Haul's ray-caster; the barge is a steel work barge
+  seen from a little above as the Margaret is (oxide paint flaked to rust, a rubbing strake, tyre fenders on chain,
+  two doublers, a tin shed, posts with a drying line, a winch, crates, drums, weed and barnacles in colonies). **Each
+  baked picture is laid into a canvas of the size its painter's was** (PROP, POT, OBARGE: same metres, waterline and
+  deck height), so nothing that places them moved, and the old painter only stands in until the picture is in.
+  Lessons: laths as flat boxes turned about the wrong axis read as a stack of planks (rods along the pot); a pot seen
+  square-on is a rectangle (turn it 38 degrees); a hull's raked end made of a turned box leaves a prong at the corner
+  (one box with a deep bevel). Modelled from memory (Commons refused again): to be checked against photographs.
 - **The island is baked** (10.0.0, owner; tools/bake_isle.py, assets/isle; render.js isleArt, paintIsleSand,
   drawIsland): the palm is a painted trunk and separate fronds that sway about their own roots; the sand is a painted
   strip of pale coral sand hung from the real ground, damp toward the water, shaded by the hour in eight steps (pale
