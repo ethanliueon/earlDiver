@@ -826,7 +826,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **No animal is painted on the phone** (10.7.0, owner: "baking the animals, yes, go ahead"; tools/bake_animals.cjs,
   tools/bake_seq.cjs, assets/seq, js/a3d.js model): all 572 painted kinds have their picture, relief and heights in
   files (469 with one picture, 103 posed), fetched the first time a kind is wanted and let go with its body when
-  another kind takes its place (28 are held). While a kind's files are on their way it is not there yet (`hold`);
+  another kind takes its place (up to 64 kinds and about 150 MB of pictures are held, the least lately used going
+  first, 10.7.1: at 28 a reef's kinds were thrown away and built again all the time). While a kind's files are on their way it is not there yet (`hold`);
   kinds are asked for before they come into view. **Re-run the bake after changing a painter** (`node
   tools/bake_animals.cjs [ids]`, or bake_seq.cjs for a posed one), with the game served. A page's still picture is
   still painted when asked for. `?nobake` paints everything as before. In the profile the painting is gone.
@@ -835,6 +836,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   rest) is drawn as the pose it is in and the one it is going to, laid over each other by how far between them its
   clock is. `?noblend` shows the steps. Clip, steps above and melted below: docs/v9_record/v10/clip_poses_10_7_0.mp4.
   Thin fast parts show a faint double where two poses differ most: those kinds are to get more poses.
+- **Reading the profile** (10.7.1; docs/SWEEP_10_7.md): `PROFILE=callers node tools/tests/pass.cjs ...` charges the
+  browser's own calls to the game's function that made them, but the browser draws late, so a cost often lands on the
+  call after its cause: switch things off one at a time to find it. The test browser draws with the processor and a
+  phone with its graphics chip, so the profile ranks the code's own work well and the weight of laying pictures down
+  badly. The far kelp's bend is 24 leaned bands a layer (it was 330 two-pixel strips: render.js drawKelpBackdrop).
 - **Why things shimmer, and the rule** (10.4.1, owner: "a specific issue... related to camera positions and calculations
   and rounding which pixel glitches things... try to find everywhere in the game this is an issue"): on a phone the
   world canvas is 0.85 of a point across (717 px over an 844-point screen: three or more of the phone's pixels to one

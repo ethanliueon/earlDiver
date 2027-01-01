@@ -17,6 +17,10 @@
 // falls on an organ divides how bright it looks (render.js), and the eye adapts to the scene's light over ~2.5 s.
 const TAU = Math.PI * 2;
 const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+// (10.7.1, the sweep) a level that changes `rate` times a second, eased from each value to the next: the small organs'
+// flickers were read off a clock cut into steps (3 to 12 a second), so each light jumped between two levels. `fn(n)`
+// gives the level for step n.
+const eased = (q, fn) => { const n = Math.floor(q), f = q - n, u = f * f * (3 - 2 * f), a = fn(n); return a + (fn(n + 1) - a) * u; };
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // a slow irregular wobble in -1..1 from a seed (no allocation)
 const wob = (t, s) => Math.sin(t * 0.73 + s * 5.1) * 0.55 + Math.sin(t * 1.91 + s * 2.3) * 0.3 + Math.sin(t * 3.7 + s * 7.7) * 0.15;
@@ -121,21 +125,21 @@ export function bioLevels(P, c, t, st, lit, out) {
         else { const q = ph % 0.3; if (ph < 0.6 && q < 0.12) v = Math.max(v, 0.9 - q / 0.14); } // a double
         if (g === 2) v = Math.max(v, 0.35 + 0.15 * wob(t, s + 3)); // the head lamp, steadier
       }
-      out[i] = Math.max(v, st * (0.6 + 0.4 * hash(i + Math.floor(t * 12))));
+      out[i] = Math.max(v, st * (0.6 + 0.4 * eased(t * 12, (n) => hash(i + n))));
     }
   } else if (k === 'hatchet') {
     for (let i = 0; i < n; i++) { const w = wob(t * 0.6, s + i * 2.11); out[i] = Math.max(w < -0.2 ? 0 : 0.12 + 0.04 * w, st * 0.9); } /* (7.24.0) counter-shading: very faint */
   } else if (k === 'cheek' || k === 'loosejaw') {
     out[0] = (wob(t * 0.5, s) < -0.55 ? 0.08 : 0.42 + 0.08 * wob(t, s + 1)) + st * 0.5;
-    out[1] = k === 'loosejaw' ? 0.22 + 0.06 * wob(t, s + 2) : (hash(Math.floor(t * 6) + s) < 0.18 ? 0.55 : 0.2); // the barbel's tip twitches
+    out[1] = k === 'loosejaw' ? 0.22 + 0.06 * wob(t, s + 2) : eased(t * 6, (n) => (hash(n + s) < 0.18 ? 0.55 : 0.2)); // the barbel's tip twitches
   } else if (k === 'lure') {
-    const burst = (t + s * 3) % (6 + 4 * hash(s)) < 0.6; out[0] = (burst ? (Math.floor(t * 9) % 2 ? 0.85 : 0.25) : 0.3 + 0.2 * wob(t * 0.5, s)) * (1 - smooth(0.2, 0.5, lit || 0)); /* (7.24.0) uneven, and dark when a lamp is on it */
+    const burst = (t + s * 3) % (6 + 4 * hash(s)) < 0.6; out[0] = (burst ? 0.55 + 0.3 * Math.sin(t * 9 * Math.PI) : 0.3 + 0.2 * wob(t * 0.5, s)) * (1 - smooth(0.2, 0.5, lit || 0)); /* (7.24.0) uneven, and dark when a lamp is on it */
   } else if (k === 'tailtip') { out[0] = 0.4 + 0.1 * wob(t, s) + st * 0.5;
   } else if (k === 'firefly') {
     const per = 4 + 4 * hash(s), ph = (t + s * per) % per, on = ph < 2.2, step = Math.floor(ph / 0.22) % 3;
     for (let i = 0; i < n; i++) { const g = P.pts[i][3];
       if (g < 3) out[i] = Math.max(on ? (step === g ? 1 : 0.12) : 0.08, st);
-      else out[i] = hash(i * 13 + Math.floor((t + i) * 3)) < 0.12 ? 0.32 : 0.05; }
+      else out[i] = eased((t + i) * 3, (n) => (hash(i * 13 + n) < 0.12 ? 0.32 : 0.05)); }
   } else if (k === 'rim' || k === 'rimdim') {
     const head = (t * TAU / 0.9 + s) % TAU;
     for (let i = 0; i < n; i++) { const a = P.pts[i][3], front = Math.sin(a) > 0 ? 1 : 0.35; let v = k === 'rimdim' ? 0.18 : 0.05;
@@ -147,10 +151,10 @@ export function bioLevels(P, c, t, st, lit, out) {
     const trig = Math.max(st, lit > 0.25 ? 1 : 0); c.waveT = trig > 0.5 && !(c.waveT > 0 && t - c.waveT < 5) ? t : c.waveT;
     for (let i = 0; i < n; i++) { const q = c.waveT != null ? t - c.waveT - i * 0.22 : -1; out[i] = q > 0 && q < 1.4 ? 0.85 * (1 - q / 1.4) : 0.02; }
   } else if (k === 'krill' || k === 'startle') {
-    for (let i = 0; i < n; i++) out[i] = st > 0.02 ? st * (hash(i * 7 + Math.floor(t * 10)) < 0.5 ? 1 : 0.2) : (k === 'krill' ? 0 : 0.03);
+    for (let i = 0; i < n; i++) out[i] = st > 0.02 ? st * eased(t * 10, (n) => (hash(i * 7 + n) < 0.5 ? 1 : 0.2)) : (k === 'krill' ? 0 : 0.03);
   } else if (k === 'flash') {
     const per = 3 + 7 * hash(s), ph = (t + s * per) % per, v = ph < 0.12 || (ph > 0.3 && ph < 0.42) ? 1 : 0.02; out[0] = out[1] = Math.max(v, st);
   } else if (k === 'speckle') { for (let i = 0; i < n; i++) out[i] = 0.12 + 0.1 * wob(t * 0.7, s + i) + st * 0.6;
-  } else if (k === 'vampire') { for (let i = 0; i < n; i++) out[i] = P.pts[i][3] === 0 ? 0.3 + 0.08 * wob(t, s + i) : st * (hash(i + Math.floor(t * 8)) < 0.6 ? 1 : 0.3);
+  } else if (k === 'vampire') { for (let i = 0; i < n; i++) out[i] = P.pts[i][3] === 0 ? 0.3 + 0.08 * wob(t, s + i) : st * eased(t * 8, (n) => (hash(i + n) < 0.6 ? 1 : 0.3));
   } else { for (let i = 0; i < n; i++) out[i] = Math.max(0, 0.14 + 0.1 * wob(t * 0.5, s + i * 3)) + st * 0.5; }
 }

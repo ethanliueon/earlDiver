@@ -1654,7 +1654,7 @@ export class Renderer {
     ctx.beginPath();
     for (const b of g.bubbles) {
       if (b.t < 0 || !inView(b.x, b.y)) continue; /* (10.7.0, the sweep) a breath's bubbles are let go a few at a time, each waiting with its clock below zero: the ones still waiting were drawn all the same, so all nine stood at his mouth at once, hung there and then peeled away */
-      const bx = S(b.x), by = Sy(b.y), br = Math.max(1, b.r * ppm * Math.min(1, 0.35 + (b.t || 0) * 6.5)); /* and each swells to its size over a tenth of a second */
+      const bx = S(b.x), by = Sy(b.y), br = Math.max(b.gone ? 0.3 : 1, b.r * ppm * Math.min(1, 0.35 + (b.t || 0) * 6.5) * (1 - Math.min(1, b.gone || 0))); /* and each swells to its size over a tenth of a second */
       ctx.moveTo(bx + br, by); ctx.arc(bx, by, br, 0, TAU);
     }
     ctx.stroke();
@@ -1672,7 +1672,7 @@ export class Renderer {
       let prevY = surfY(wx0 - step), y0 = surfY(wx0);
       for (let wx = wx0; wx <= wx1; wx += step) { const y1 = surfY(wx + step);
         if (y0 <= prevY && y0 <= y1 && y0 < -waveAmp * 0.45) { // a crest
-          const key = Math.round(wx * 4), n = 11 + (key % 6);
+          const key = Math.floor(wx / 2.5), n = 11 + (((key % 6) + 6) % 6); /* (10.7.1, the sweep) a crest's foam keeps its pattern for two and a half metres of its travel: keyed by its place to a quarter metre, the cluster was shuffled fifteen to twenty-four times a second */
           for (let k = 0; k < n; k++) { const h1 = Math.sin(key * 12.9898 + k * 78.233) * 43758.5453, r1 = h1 - Math.floor(h1), h2 = Math.sin(key * 39.346 + k * 11.135) * 24634.634, r2 = h2 - Math.floor(h2);
             const fx = wx + (r1 - 0.35) * 1.1, fy = surfY(fx) + r2 * r2 * 0.18, rr = ppm * (0.02 + 0.045 * (1 - r2) * (0.4 + r1));
             ctx.fillStyle = `rgba(222,228,226,${(fa * (0.3 + 0.4 * (1 - r2))).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(S(fx), Sy(fy), rr * 1.6, rr, 0, 0, TAU); ctx.fill(); } }
@@ -1680,10 +1680,10 @@ export class Renderer {
       // streaks of foam trailing down the backs of the waves
       ctx.fillStyle = `rgba(190,200,204,${(0.22 * fa).toFixed(3)})`;
       for (let k = 0; k < 60; k++) {
-        const wx = Math.floor(cam.x / 3) * 3 + (k - 30) * 3 + Math.sin(k * 7.1) * 1.2;
+        const kw = Math.floor(cam.x / 3) + k - 30, wx = kw * 3 + Math.sin(kw * 7.1) * 1.2; /* (10.7.1, the sweep) each streak is its own place's: numbered from the view, every streak changed its length each three metres swum */
         const y = surfY(wx);
         if (y > -waveAmp * 0.2) continue;
-        const L = ppm * (0.6 + Math.abs(Math.sin(k)) * 1.2), X = S(wx), Y = Sy(y) + ppm * (0.15 + Math.abs(Math.sin(k * 3.3)) * 0.6), hh = Math.max(1, ppm * 0.045);
+        const L = ppm * (0.6 + Math.abs(Math.sin(kw)) * 1.2), X = S(wx), Y = Sy(y) + ppm * (0.15 + Math.abs(Math.sin(kw * 3.3)) * 0.6), hh = Math.max(1, ppm * 0.045);
         ctx.beginPath(); ctx.moveTo(X, Y); ctx.quadraticCurveTo(X + L * 0.5, Y - hh, X + L, Y + hh * 0.3); ctx.quadraticCurveTo(X + L * 0.5, Y + hh, X, Y); ctx.fill(); // a tapered streak, not a bar
       }
     }
@@ -1697,12 +1697,12 @@ export class Renderer {
       const ra = clamp(((g.storm || 0) - 0.45) / 0.4, 0, 1), N = 90, wind = 0.18, fall = H * 0.9;
       ctx.save(); ctx.lineCap = 'round';
       if (horizon > 0) { ctx.strokeStyle = `rgba(196,204,212,${(0.28 * ra).toFixed(3)})`; ctx.lineWidth = Math.max(0.8, ppm * 0.018); ctx.beginPath();
-        for (let k = 0; k < N; k++) { const h = Math.sin(k * 91.7) * 43758.5453, r = h - Math.floor(h), sp = 1.6 + r * 0.6, q = ((t * sp + r * 7.3) % 1), x = ((k * 97.13 + t * 40 * wind) % (W + 80)) - 40, y = -20 + q * fall, L = ppm * (0.5 + r * 0.4);
+        for (let k = 0; k < N; k++) { const h = Math.sin(k * 91.7) * 43758.5453, r = h - Math.floor(h), sp = 1.6 + r * 0.6, q = ((t * sp + r * 7.3) % 1), x = ((((k * 97.13 + t * 40 * wind - cam.x * ppm) % (W + 80)) + (W + 80)) % (W + 80)) - 40 /* (10.7.1, the sweep) the rain falls in the world: it rode with the screen */, y = -20 + q * fall, L = ppm * (0.5 + r * 0.4);
           const yb = Math.min(y, horizon + surfY(cam.x + (x - W / 2) / ppm) * ppm - 2); if (yb < y - L) continue; ctx.moveTo(x, yb - L); ctx.lineTo(x + L * wind, Math.min(y, yb)); }
         ctx.stroke(); }
       // where drops land: a dimple of short arcs on the waterline, opening and fading
       ctx.strokeStyle = `rgba(200,210,214,${(0.35 * ra).toFixed(3)})`; ctx.lineWidth = Math.max(0.7, ppm * 0.014);
-      for (let k = 0; k < 34; k++) { const h = Math.sin(k * 57.3) * 24634.634, r = h - Math.floor(h), q = (t * 1.3 + r * 5) % 1, wx = cam.x + ((k * 0.613 + r) % 1 - 0.5) * W / ppm, sy = Sy(surfY(wx)), rad = ppm * (0.05 + 0.25 * q), a = (1 - q) * ra;
+      for (let k = 0; k < 34; k++) { const h = Math.sin(k * 57.3) * 24634.634, r = h - Math.floor(h), q = (t * 1.3 + r * 5) % 1, span = W / ppm + 2, uu = ((k * 0.613 + r) % 1) * span, wx = uu + Math.ceil((cam.x - span / 2 - uu) / span) * span /* (10.7.1) a ring is at a place on the sea, not a place on the screen */, sy = Sy(surfY(wx)), rad = ppm * (0.05 + 0.25 * q), a = (1 - q) * ra;
         if (g.world.floorAt(wx) < surfY(wx) + 0.15) continue; ctx.globalAlpha = a; ctx.beginPath(); ctx.ellipse(S(wx), sy - ppm * 0.02, rad, rad * 0.25, 0, Math.PI, TAU); ctx.stroke();
         if (cam.y < 6) { ctx.globalAlpha = a * 0.6; ctx.beginPath(); ctx.ellipse(S(wx), sy + ppm * 0.08, rad * 0.9, rad * 0.22, 0, 0, Math.PI); ctx.stroke(); } } // and under it, the ring from below
       ctx.restore();
@@ -1869,7 +1869,8 @@ export class Renderer {
       for (let k = 0; k < 6; k++) { const a = Math.random() * TAU, l = ppm * (0.1 + Math.random() * 0.35); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(a) * l, hy + Math.sin(a) * l + l * 0.3); }
       ctx.stroke();
       // sparks thrown off and falling, orange going dark as the water quenches them
-      for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, l = ppm * (0.2 + Math.random() * 0.7), sx = hx + Math.cos(a) * l, sy = hy + Math.sin(a) * l + l * l / ppm * 0.6; ctx.fillStyle = `rgba(255,${150 + Math.floor(Math.random() * 90)},60,${0.4 + Math.random() * 0.5})`; ctx.fillRect(sx, sy, Math.max(1.2, ppm * 0.03), Math.max(1.2, ppm * 0.03)); }
+      /* (10.7.1, the sweep) sparks that fly: each is thrown at its own angle, travels, falls and goes out over a third of a second, then another leaves. They were ten specks at new random places every frame (static, not flight), and orange. */
+      for (let k = 0; k < 10; k++) { const life = 0.26 + 0.14 * ((k * 0.618) % 1), tt = t / life + k * 0.37, n = Math.floor(tt), p = tt - n, hA = Math.abs(Math.sin((n + k * 17.3) * 12.9898) * 43758.5453) % 1, hL = Math.abs(Math.sin((n + k * 5.1) * 78.233) * 12543.853) % 1, a = -Math.PI / 2 + (hA - 0.5) * 2.6, l = ppm * (0.25 + hL * 0.75) * p, sx = hx + Math.cos(a) * l, sy = hy + Math.sin(a) * l + p * p * ppm * 0.45, w = Math.max(1, ppm * 0.028); ctx.fillStyle = `rgba(255,${236 - Math.round(40 * p)},${206 - Math.round(70 * p)},${(0.9 * (1 - p) * Math.min(1, p * 8)).toFixed(3)})`; ctx.fillRect(sx, sy, w, w * (1 + 1.5 * p)); }
       ctx.globalCompositeOperation = 'source-over';
     }
     // the trap buoys' labels: what is in each and how long its bait has left
@@ -2142,7 +2143,7 @@ export class Renderer {
       ctx.globalCompositeOperation = 'lighter';
       // (7.6.28, owner) the shafts are god rays (godRay above): two (Revel+) or three (Carnival) wide, soft shafts from above,
       // swaying slowly, their colour soaked toward the water's own blue so they tint it instead of striping it
-      if (F.lv >= 2) { const rc = this.rayC || (this.rayC = Object.assign(document.createElement('canvas'), { width: RAY_TW, height: RAY_TH })), nS = F.lv === 2 ? 2 : 3;
+      if (F.lv >= 2) { const rc = this.revelC || (this.revelC = Object.assign(document.createElement('canvas'), { width: RAY_TW, height: RAY_TH })), nS = F.lv === 2 ? 2 : 3;
         for (let i = 0; i < nS; i++) { const Ci = PAL[(pi0 + i * 2) % PAL.length], Cw = [Math.round(Ci[0] * 0.6 + 70 * 0.4), Math.round(Ci[1] * 0.6 + 120 * 0.4), Math.round(Ci[2] * 0.6 + 140 * 0.4)];
           const x = this.W * ((i + 0.5) / nS) + Math.sin(F.t * 0.23 + i * 2.1) * this.W * 0.09, tilt = 0.16 * Math.sin(F.t * 0.17 + i * 1.7) + (i - (nS - 1) / 2) * 0.14, w = this.W * (0.55 + 0.12 * F.lv) * (0.85 + 0.15 * Math.sin(i * 3.1)), len = this.H * 1.45;
           godRay(ctx, rc, x, -this.H * 0.12, len, w, tilt, Cw, fade * (0.55 + 0.12 * F.lv) * (0.8 + 0.2 * beat), F.t + i * 7, i % 3); } }
@@ -2160,7 +2161,7 @@ export class Renderer {
     // (7.6.8, owner) Nacre: while it runs a mother-of-pearl shimmer chases round the net's rim (rose, green, blue, never one
     // colour), and a lucky catch lets a real pearl rise from the fish, turning and glinting, before it fades
     if (g.mode === 'play' && g.nacreT > 0 && g.toolTip && !g.earl.inSub) { const hx = S(g.toolTip.x), hy = Sy(g.toolTip.y), hr = Math.max(14, ppm * 0.7) * 0.62, NC = [[236, 196, 206], [196, 230, 210], [190, 206, 240], [240, 226, 196]];
-      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; for (let i = 0; i < 4; i++) { const a0 = g.time * 1.6 + i * TAU / 4, C = NC[(i + Math.floor(g.time * 0.8)) % 4]; for (let q2 = 0; q2 < 5; q2++) { const t0 = q2 / 5; ctx.strokeStyle = `rgba(${C[0]},${C[1]},${C[2]},${(0.6 * (1 - t0)).toFixed(3)})`; ctx.lineWidth = Math.max(0.7, ppm * 0.04 * (1 - t0 * 0.6)); ctx.beginPath(); ctx.arc(hx, hy, hr, a0 - t0 * 0.7 - 0.14, a0 - t0 * 0.7); ctx.stroke(); } } ctx.restore(); }
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; for (let i = 0; i < 4; i++) { const a0 = g.time * 1.6 + i * TAU / 4, nq = g.time * 0.8, nf = Math.floor(nq), nk = Math.min(1, (nq - nf) * 2.5), Ca = NC[(i + nf + 3) % 4], Cb = NC[(i + nf) % 4], C = [0, 1, 2].map((q3) => Math.round(Ca[q3] + (Cb[q3] - Ca[q3]) * nk)); /* (10.7.1, the sweep) each arc's colour runs into the next over four tenths of a second: all four changed at once */ for (let q2 = 0; q2 < 5; q2++) { const t0 = q2 / 5; ctx.strokeStyle = `rgba(${C[0]},${C[1]},${C[2]},${(0.6 * (1 - t0)).toFixed(3)})`; ctx.lineWidth = Math.max(0.7, ppm * 0.04 * (1 - t0 * 0.6)); ctx.beginPath(); ctx.arc(hx, hy, hr, a0 - t0 * 0.7 - 0.14, a0 - t0 * 0.7); ctx.stroke(); } } ctx.restore(); }
     if (g.mode === 'play' && g.pearlFx) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
       for (const p of g.pearlFx) { const k = p.t / 1.8, x = S(p.x + Math.sin(p.t * 3) * 0.12), y = Sy(p.y - 0.4 - k * 1.8), r = Math.max(4, ppm * 0.17), a = Math.min(1, p.t * 6) * (1 - Math.max(0, k - 0.7) / 0.3);
         ctx.globalAlpha = a; const pg = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r); pg.addColorStop(0, '#fffaf2'); pg.addColorStop(0.45, '#eadfd6'); pg.addColorStop(0.8, '#c4b4b6'); pg.addColorStop(1, '#8c7e84'); ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
@@ -2369,8 +2370,8 @@ export class Renderer {
     // (7.7.2, owner) the thing's red is done the same way, on every screen: the picture recoloured red (sepia, turned
     // to red and deepened), a little dimmer; black stays black, and only what is lit shows the red
     {
-      const want = this.phone && g.noAir && g.mode === 'play' ? Math.round((1 - 0.85 * clamp(g.noAir / 15, 0, 1)) * 20) / 20 : 1;
-      const red = g.mode === 'menu' ? 0 : Math.round(clamp(fx.redTint || 0, 0, 1) * 20) / 20;
+      const want = this.phone && g.noAir && g.mode === 'play' ? Math.round((1 - 0.85 * clamp(g.noAir / 15, 0, 1)) * 50) / 50 : 1; /* (10.7.1, the sweep) in fiftieths: in twentieths the grey and the red came on in visible steps */
+      const red = g.mode === 'menu' ? 0 : Math.round(clamp(fx.redTint || 0, 0, 1) * 50) / 50;
       const key = want + ':' + red;
       if (key !== this.filtKey) { this.filtKey = key; const f = [];
         if (red > 0) f.push(`sepia(${Math.min(1, 1.5 * red).toFixed(2)})`, `hue-rotate(${(-40 * Math.min(1, 1.5 * red)).toFixed(0)}deg)`, `saturate(${(1 + 2.4 * red).toFixed(2)})`, `brightness(${(1 - 0.72 * red).toFixed(2)})` /* (7.7.3) sepia lifts dark blue: brought back to about the same brightness as the water was, a touch less */);
@@ -3275,7 +3276,10 @@ export class Renderer {
       this.drawFloor(g, bS, bSy, ppm, F.x0, F.x1, { ctx: fctx, W: cw, H: ch, midD: mid, camY: cam.y, y0: F.y0, y1: F.y1 });
     }
     const k = ppm / F.ppm;
-    this.ctx.drawImage(F.c, S(F.x0), Sy(F.y0), F.c.width * k, F.c.height * k);
+    // (10.7.1) only the part of the picture that is on the screen is laid down: the whole of it (four and a half screens)
+    // was handed over every frame and cut off by the canvas's edge
+    { const dx = S(F.x0), dy = Sy(F.y0), sx = Math.max(0, Math.floor(-dx / k)), sy = Math.max(0, Math.floor(-dy / k)), sw = Math.min(F.c.width - sx, Math.ceil(this.W / k) + 2), sh = Math.min(F.c.height - sy, Math.ceil(this.H / k) + 2);
+      if (sw > 0 && sh > 0) this.ctx.drawImage(F.c, sx, sy, sw, sh, dx + sx * k, dy + sy * k, sw * k, sh * k); }
   }
 
   drawFloor(g, S, Sy, ppm, x0, x1, V = null) {
@@ -3764,25 +3768,29 @@ export class Renderer {
     const ctx = this.ctx, W = this.W, H = this.H, surfY = (H / 2) - cam.y * ppm;
     for (const L of this.kelpBack) { // (9.3.1) both layers on phones too
       const scale = ppm * L.f / L.PX;               // image pixels -> screen pixels
-      const x0 = W / 2 + (L.X0 - cam.x) * ppm * L.f; // further layers slide slower and look smaller
+      const x0 = W / 2 + (L.X0 - cam.x) * ppm * L.f + (1 - L.f) * (cam.rx || 0); // further layers slide slower and look smaller; (10.7.1, the sweep) and take only their own share of the picture's slide
       // (9.6.2, owner: "I see some parts of disconnection") the sway is drawn in horizontal strips, each slid sideways by
       // its own amount. There were 48 strips with a phase step of 0.6 between neighbours, so on a phone one strip was
       // about 25 px tall and slid up to 5 px from the next: every stalk broke into steps. Now a strip is 2 screen px and
       // the bend runs once smoothly up the whole stand (a phase of 2.2 from foot to top), so neighbours differ by a
       // fraction of a pixel and a stalk stays one line; only the strips on screen are drawn.
-      const fullH = L.c.height * scale, bands = Math.max(48, Math.ceil(fullH / 2)), sh = fullH / bands;
+      // (10.7.1, found by the profile: this was more than half of a frame's drawing on the reef) the bend is drawn in bands
+      // about 14 screen px tall, each leaned over by a shear so that its foot meets the band below and its head the
+      // band above: one unbroken curve up the stand from two dozen pictures. It was a strip every 2 px, each slid
+      // sideways by its own amount (9.6.2): about 330 pictures a frame.
+      const fullH = L.c.height * scale, bands = Math.max(12, Math.ceil(fullH / 14)), sh = fullH / bands;
       const b0 = Math.max(0, Math.floor(-surfY / sh) - 1), b1 = Math.min(bands - 1, Math.ceil((H - surfY) / sh) + 1);
+      const offAt = (q) => { const up = 1 - q / bands; return Math.sin(t * 0.45 + up * 2.2 + L.f * 5) * 9 * up * up * scale; }; /* sway grows toward the tops of the stalks */
       for (let b = b0; b <= b1; b++) {
-        // sway grows toward the tops of the stalks (top bands)
-        const up = 1 - b / bands;
-        const off = Math.sin(t * 0.45 + up * 2.2 + L.f * 5) * 9 * up * up;
-        const dy = Math.round(surfY + b * sh), dh = Math.round(surfY + (b + 1) * sh) - dy; /* strips meet on whole pixels: overlapping, the see-through parts doubled into lines */
+        const dy = Math.round(surfY + b * sh), dh = Math.round(surfY + (b + 1) * sh) - dy; /* bands meet on whole pixels: overlapping, the see-through parts doubled into lines */
         if (dh <= 0 || dy > H || dy + dh < 0) continue;
-        const sy = (dy - surfY) / scale, shh = dh / scale;
+        const o0 = offAt(b), o1 = offAt(b + 1), kq = (o1 - o0) / dh, sy = (dy - surfY) / scale, shh = dh / scale, lean = Math.max(Math.abs(o0), Math.abs(o1)) + 2;
         // copy only the part of the painting that is on screen
-        const dx = x0 + off * scale, sx0 = Math.max(0, -dx / scale), sx1 = Math.min(L.c.width, (W - dx) / scale);
+        const sx0 = Math.max(0, (-x0 - lean) / scale), sx1 = Math.min(L.c.width, (W - x0 + lean) / scale);
         if (sx1 <= sx0) continue;
-        ctx.drawImage(L.c, sx0, sy, sx1 - sx0, Math.min(shh, L.c.height - sy), dx + sx0 * scale, dy, (sx1 - sx0) * scale, dh);
+        ctx.save(); ctx.transform(1, 0, kq, 1, x0 + o0 - kq * dy, 0);
+        ctx.drawImage(L.c, sx0, sy, sx1 - sx0, Math.min(shh, L.c.height - sy), sx0 * scale, dy, (sx1 - sx0) * scale, dh);
+        ctx.restore();
       }
     }
   }
@@ -4666,7 +4674,8 @@ export class Renderer {
     };
     const e = g.earl;
     const beamCol = BEAM_CALM; // (9.7.0, owner: the lamp was white at 1,300 m and blue at 1,900 m) one colour at every depth; dread dims it instead of turning it through white to orange
-    const flick = (1 - 0.45 * fx.torchShift) * (fx.torchShift > 0.6 ? (Math.random() < 0.06 ? 0.3 : 1) : 1) * fx.lightPulse * (1 - 0.25 * (g.entDark || 0)) * ((g.entDark || 0) > 0.15 && Math.random() < 0.1 * g.entDark ? 0.45 : 1); // (5.16.0) weaker and flickering as its dark comes
+    /* (10.7.1, the sweep) the torch's dips under dread are timed: about a tenth of a second each, eased down and back, a few a second at uneven moments. They were a chance taken every frame, so a dip lasted one frame and came more often on a faster phone. */ const dipOf = (len, seed, low) => { const q = g.time / len + seed, n = Math.floor(q), p = q - n, on = (Math.abs(Math.sin(n * 12.9898 + seed) * 43758.5453) % 1) < 0.22; return on ? 1 - (1 - low) * Math.sin(Math.PI * Math.min(1, p / 0.45)) ** 2 * (p < 0.45 ? 1 : 0) : 1; };
+    const flick = (1 - 0.45 * fx.torchShift) * (fx.torchShift > 0.6 ? dipOf(0.28, 3.1, 0.3) : 1) * fx.lightPulse * (1 - 0.25 * (g.entDark || 0)) * ((g.entDark || 0) > 0.15 ? 1 - 0.55 * (1 - dipOf(0.22, 7.7, 0)) * Math.min(1, g.entDark * 1.6) : 1); // (5.16.0) weaker and flickering as its dark comes
     // (7.17.8, owner: he was all but invisible; then: "a faint perfect circle round him, no diffusion") the light on the diver lies
     // along his own body (an ellipse from his head to his fins, turned with him), strongest at his shoulders, and dies away on
     // a long soft curve to nothing: never a round patch, never an edge.
@@ -5182,7 +5191,7 @@ export class Renderer {
         if (h > (this.lite ? 0.25 : this.quality < 0.85 ? 0.3 : 0.5)) continue; // fewer specks when frames run slow, and on phones
         const h2 = Math.abs(Math.sin(i * 12.9 + j * 78.2) * 43758.5453) % 1;
         const px = i * cell + h * cell + Math.sin(t * 0.4 + h * 20) * 0.25;
-        const py = j * cell + ((h2 * cell + t * 0.04 * (0.4 + h)) % cell);
+        const pyq = (h2 * cell + t * 0.04 * (0.4 + h)) % cell, py = j * cell + pyq, wrapK = Math.min(1, pyq / (cell * 0.12), (cell - pyq) / (cell * 0.12)); /* (10.7.1, the sweep) a speck fades out before it is set back to the top of its cell and in again after */
         const dx = (px - wx), dy = (py - wy), d = Math.hypot(dx, dy);
         if (d > rm || d < 0.3) continue;
         if (g.world && !g.tunnel && py >= g.world.floorAt(px)) continue; /* (10.0.0) no specks inside the rock */
@@ -5191,7 +5200,7 @@ export class Renderer {
         const edge = (c - cosS) / (1 - cosS);
         const fall = (1 - d / rm); 
         const tw = 0.55 + 0.45 * Math.sin(t * (1.5 + h * 3) + h2 * 30);
-        const al = a * fall * fall * Math.min(1, edge * 2.5) * tw * (1 + 1.4 * Math.max(0, 1 - d / 3.5)); // (7.11.3) brightest by the lens
+        const al = a * fall * fall * Math.min(1, edge * 2.5) * tw * wrapK * (1 + 1.4 * Math.max(0, 1 - d / 3.5)); // (7.11.3) brightest by the lens
         if (al < 0.02) continue;
         ctx.fillStyle = rgbStr(d < rm * 0.35 ? col : mixRgb(col, WATER_LIT, 0.5), al);
         const sz = Math.max(0.8, ppm * (0.012 + h2 * 0.016)); // (7.11.3, owner) tiny, as in deep footage

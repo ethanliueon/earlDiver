@@ -18,7 +18,7 @@ const SHAPES = new Set(['fish', 'stone', 'frog', 'box', 'eel', 'billfish', 'mola
 const WIDTH = { disc: 0.3, tang: 0.32, damsel: 0.4, goby: 0.66, scorp: 0.6, parrot: 0.5, wrasse: 0.44, puffer: 0.85, trigger: 0.4, snapper: 0.48, grouper: 0.56, pike: 0.6, jack: 0.42, herring: 0.46, tuna: 0.7, salmon: 0.56, cod: 0.58, sculpin: 0.7, wolf: 0.6, squirrel: 0.5, blenny: 0.66, needle: 0.85 };
 const KIND_W = { eel: 0.72, billfish: 0.55, mola: 0.28, oarfish: 0.3, angler: 0.85, hatchet: 0.28, mirrorfish: 0.3, sperm: 0.8, dolphin: 0.78, orca: 0.8, turtle: 0.5, shark: 0.78, sleeper: 0.8, box: 0.7, frog: 0.8, stone: 0.7, blob: 0.85, gloweel: 0.7 };
 const widthOf = (v) => (v.s === 'fish' ? WIDTH[v.fam] ?? 0.48 : KIND_W[v.s] ?? 0.6);
-let R = null, cv = null, failed = false, tick = 0, fTick = 0; const MODELS = new Map(), MAX = 28, BIG = typeof screen !== 'undefined' && Math.max(screen.width, screen.height) > 1100, CW = BIG ? 2048 : 1024, CH = CW; /* (7.17.0) the hidden canvas: a phone's is a quarter the size (its animals are small on screen) */
+let R = null, cv = null, failed = false, tick = 0, fTick = 0; const MODELS = new Map(), MAX = 64, BUDGET = 150e6, BIG = typeof screen !== 'undefined' && Math.max(screen.width, screen.height) > 1100, CW = BIG ? 2048 : 1024, CH = CW; /* (7.17.0) the hidden canvas: a phone's is a quarter the size (its animals are small on screen) */
 function ready() {
   if (failed) return false; if (R) return true;
   try { cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); failed = true; });
@@ -131,7 +131,12 @@ function model(sp, now) {
     if (!sp.v.glow) { const c = (A.glow.find((q) => q[3]) || [])[3] || [150, 200, 236]; sp.v.glow = '#' + c.map((n) => n.toString(16).padStart(2, '0')).join(''); } /* (7.17.3) a painting with light organs makes its animal one that glows in the sea */
     setPainted(sp, A.glow.map(([u, v, r, col]) => [(0.5 - u) * A.span, (v - 0.5) * A.aspect * A.span, clamp(r * A.span * (sp.len || 0.3) / 0.017, 0.4, r > 0.009 ? 1.8 : 0.9), r > 0.009 ? 2 : 0, col && r > 0.009 && col[0] > col[1] * 1.5 && col[0] > col[2] * 1.5 ? col : null /* (7.24.0, owner: "most deep sea bioluminescence is blue ... blue pinpricks, not blinding light particles") every organ is a small blue point; only a truly red one (the dragonfish's) keeps its colour; a lure is a little larger, never a blob */] /* (7.17.6) a point as large as the organ really is on this animal: a big animal's lure is a real light, a small fish's organ a pinprick */)); }
   M.id = sp.id; MODELS.set(sp.id, M);
-  if (MODELS.size > MAX) { let old = null; for (const [k, q] of MODELS) if (q !== M && (!old || q.used < old[1].used)) old = [k, q]; if (old) { dropModel(old[0], old[1]); BAKED.delete(old[0]); /* (10.7.0) and its files' pictures and heights are let go with it: every kind ever met was kept for good */ } }
+  // (10.7.1) how many kinds are held is set by what their pictures weigh, not by a count of 28: a reef has more than 28
+  // kinds in sight of each other, so bodies were thrown away and built again all the time (an eighth of the profile was
+  // pictures being handed to the graphics chip). Up to 64 kinds and about 150 MB of pictures; the least lately used go first.
+  { const pic = (M.seq && M.seq.alb) || (BKr ? BKr.a : A.albedo), pw = (pic && (pic.naturalWidth || pic.width)) || 64, ph = (pic && (pic.naturalHeight || pic.height)) || 64; M.bytes = hold ? 0 : pw * ph * 8; }
+  for (let guard = 0; guard < 8; guard++) { let tot = 0; for (const q of MODELS.values()) tot += q.bytes || 0; if (MODELS.size <= MAX && tot <= BUDGET) break;
+    let old = null; for (const [k, q] of MODELS) if (q !== M && (!old || q.used < old[1].used)) old = [k, q]; if (!old) break; dropModel(old[0], old[1]); BAKED.delete(old[0]); /* (10.7.0) and its files' pictures and heights are let go with it: every kind ever met was kept for good */ }
   return M;
 }
 

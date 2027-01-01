@@ -49,3 +49,24 @@ So most of the painter's time does not depend on how much seabed it paints: it i
 wide margins). The cure is inside the painter (render.js drawFloor): find the whole-canvas passes and make them once
 for a stretch of the world, or bake the seabed to files by region.
 
+## Fixed in 10.7.1
+From the list above: storm foam caps and streaks; rain and its rings; B-01's rope; the far kelp's share of the slide;
+hull-welding sparks (and their orange); red water and drowning grey in fiftieths; specks in the beam fading at their
+wrap; Nacre's rim; the small organ lights (eased between levels); the torch's dips under dread (timed); Revel's shafts
+on their own canvas; bubbles past 160 shrinking away. Still open: far animals' and far living lights' share of the
+slide, living lights past ninety, Dauntless's cracks, Sprint's streaks, and the low list.
+
+## What the profile says, and what it cannot say
+- `PROFILE=callers` charges the browser's own calls to the game's function that made them. The browser puts drawing
+  off and does it later, so a cost often lands on the next call after the one that caused it: a fifth of a frame was
+  charged to the first `save` in drawFloorLife, and moved to whatever came next when that was taken out. Switching
+  things off one at a time found it: the far kelp's two layers (two pictures of 3850 x 1012 laid over the whole screen
+  at 0.94 and 1.29 of their size, in 330 strips).
+- The test browser draws with the processor, a phone with its graphics chip: laying a big picture over the screen is
+  dear here and cheap there, while work in the game's own code (painting, loops, building bodies) is dear on both.
+  So this profile ranks the code's work well and the drawing's weight badly. The far kelp is now 24 leaned bands a
+  layer instead of 330 strips, which is fewer calls on any machine; whether it was ever slow on a phone is not known.
+- The seabed's repaint, feared as the big stutter, is seldom now (10.6.0's wider margins) and was not the cost found.
+- Bodies were being thrown away and built again all the time: 28 kinds were held and a reef shows more. Up to 64 kinds
+  and about 150 MB of pictures are held now (a3d.js MAX, BUDGET).
+

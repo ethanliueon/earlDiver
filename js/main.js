@@ -3928,7 +3928,7 @@ function updateBubbles(dt) {
     const sy = g.surfY ? g.surfY(b.x) : 0;
     if (b.y < sy + 0.1 || b.t > 25) g.bubbles.splice(i, 1);
   }
-  if (g.bubbles.length > 160) g.bubbles.splice(0, g.bubbles.length - 160); // (4.5.0) fewer at once
+  if (g.bubbles.length > 160) { for (let i = 0, n = g.bubbles.length - 160; i < n; i++) g.bubbles[i].gone = (g.bubbles[i].gone || 0) + dt * 5; while (g.bubbles.length > 160 && (g.bubbles[0].gone || 0) >= 1) g.bubbles.shift(); } /* (4.5.0) fewer at once; (10.7.1, the sweep) the oldest shrink away over a fifth of a second: they were struck out in mid-water */
 }
 
 // ---------------- loop ----------------

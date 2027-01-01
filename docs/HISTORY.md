@@ -3202,3 +3202,7 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   happening"; bake the animals; everything in order (sweep, particles, poses, bake, seabed tiles). The rule is in
   CLAUDE.md; the sweep is docs/SWEEP_10_7.md. The seabed as tiles is the step still to come.
 
+## 10.7.1 (1 January 2027): the rest of the sweep's high and middle lists; bodies held by weight
+- Owner: "yes continue" (the remaining sweep faults, then the seabed's painter). The seabed's repaint turned out to be
+  seldom and not the cost; the profile's notes are in docs/SWEEP_10_7.md.
+
