@@ -3191,3 +3191,8 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   warped as the view moved); each piece of the reef's foreground takes the shade of its own depth; the tunnel's
   foreground heaps are places (they were fixed to the foot of the screen). The getting-up's third pose stands higher.
 
+## 10.6.2 (1 January 2027): the pass's report
+- docs/PASS_REPORT_10_6.docx (tools/workbook/pass_report_10_6.py; sheets in docs/v9_record/v10/pass_10_6): two
+  screenshot passes (the world; every screen), the audit, and a ranked list of what to do next. Nothing from the two
+  lists of findings was changed. The deep floor's lit edge is as it was before 10.6.0 (see CLAUDE.md, Performance).
+

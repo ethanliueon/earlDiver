@@ -5052,7 +5052,7 @@ export class Renderer {
       const sx = S(wx), fy = Wd.floorAt(wx), sy = Sy(fy);
       if (pw !== null && (sy > -30 || py > -30) && (sy < H + 30 || py < H + 30)) {
         const d = deep(fy);
-        if (d > 0 && !(fy > AREA2.ice - 40 && wx > AREA2.drop2)) { const lit = this.litAt(this.S(wx), this.Sy(fy - 0.6)) /* (10.6.0) litAt reads the screen: given metres, the lit edge never answered a lamp */, a = d * (0.05 + 0.55 * lit); /* (7.9.1) no edge at the ice: lost in the mush */
+        if (d > 0 && !(fy > AREA2.ice - 40 && wx > AREA2.drop2)) { const lit = this.litAt(wx, fy - 0.6) /* (10.6.2) litAt reads the screen and is given metres here, so this edge has never answered a lamp. 10.6.0 gave it the screen's place, and a beaded white line ran along the deep floor under every lamp (seen at Dave's Haul and the whale fall): the look the owner knows is the one without it, so it is as it was until he has seen both */, a = d * (0.05 + 0.55 * lit); /* (7.9.1) no edge at the ice: lost in the mush */
           const wall = smoothstep(1.2, 2.5, Math.abs(sy - py) / Math.max(1, sx - psx)); /* (10.0.30) not down a cliff: there the painted face is the edge and stands out past this line, so the lit edge was a pale ruled hairline drawn through every cliff face in the deep (as 8.8.0 found for the floor's own lit edge) */
           if (a * (1 - wall) > 0.008) { seg(psx, py, sx, sy, a * (1 - wall) * 0.22, Math.max(3, ppm * 0.3)); seg(psx, py, sx, sy, a * (1 - wall), Math.max(1, ppm * 0.05)); }
           if (lit > 0.04) for (let c = Math.ceil(pw * 6); c <= Math.floor(wx * 6); c++) { const h1 = hsh(c), h2 = hsh(c + 0.37), h3 = hsh(c + 0.71), gx = c / 6 + h1 * 0.16, gy = Wd.floorAt(gx) + 0.04 + h2 * h2 * 0.9;

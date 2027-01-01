@@ -190,6 +190,9 @@ It is strictly a phone game, played sideways; there is no computer version (the 
   2026 and its 122 points for the owner are docs/PASS_REPORT_9.29.docx (tools/workbook/pass_report.py; its sheets in
   docs/v9_record/pass_9_29). A level-up or a death during a batch holds every later shot: give no experience, and keep
   the thing far off unless it is the subject.
+- **The pass of 1 January 2027** is docs/PASS_REPORT_10_6.docx (tools/workbook/pass_report_10_6.py; its sheets in
+  docs/v9_record/v10/pass_10_6; the code audit beside it is docs/AUDIT_10_6.md): the world, every screen, the code,
+  and a ranked list of what to do next. Nothing in its findings was fixed without a go.
 - **A full screenshot pass** (when asked): play the whole game by screenshots at both sizes, with Earl placed through
   `window.__earl` as if he had played there (title, saves, deck, cabin, shop, bag, every depth band, sub and tank room,
   the station, Dave, the Old One, journal, quests, chart, settings, pause, the thing in every state, death and Rebirth,
@@ -859,8 +862,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   seabed's picture was painted again every 3 m sideways and 1.5 m up or down, and drawn a fraction of a pixel off its
   own size (drawFloorCached: wider margins, whole-pixel corners); its outline and beds were counted from the picture's
   edge, so they changed with every new picture; the sky was painted every other frame; the boat and barge were
-  repainted through a zoom; litAt was given metres where it reads the screen (the deep floor's lit edge never
-  answered a lamp). **Not fixed, and the biggest stutter left: each kind of animal's picture is painted in the
+  repainted through a zoom. (The deep floor's lit edge gives litAt metres where it reads the screen, so it has never
+  answered a lamp; made right in 10.6.0 it drew a beaded white line along the floor under every lamp, and was put
+  back in 10.6.2: the owner's call.) **Not fixed, and the biggest stutter left: each kind of animal's picture is painted in the
   browser the first time it is wanted** (a3d_paint.js; 364 kinds live in the first 70 m and 28 are held at once).
   The kinds nearest him are now made in the first moments of play and while he is out of the water (main.js
   nearKinds, a3d.js prewarm); the cure is the pictures baked to files (assets/seq already does it for 61 kinds).

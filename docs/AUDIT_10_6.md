@@ -13,7 +13,8 @@ profiler with the processor slowed four times (`PROFILE=1 node tools/tests/pass.
 - The seabed's outline and bed lines were counted from the picture's edge, so they changed with each new picture.
 - The sky was painted every other frame; the boat and the barge were repainted through a zoom; the canvas's size was
   read from the page every frame.
-- `litAt` reads the screen and was given metres by the deep floor's lit edge (render.js drawDeepRim).
+- (`litAt` reads the screen and is given metres by the deep floor's lit edge, render.js drawDeepRim. Made right in
+  10.6.0, the edge showed as a beaded white line under every lamp; put back in 10.6.2 for the owner to decide.)
 - The reef's tint cache held six tints a picture; four layers over several depth bands need more (24).
 
 ## Fixed in 10.6.1
