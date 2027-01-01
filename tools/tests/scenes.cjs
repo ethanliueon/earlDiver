@@ -1,0 +1,43 @@
+// (10.8.0) The scenes of the picture tests (tools/tests/shots.cjs): each a name and a piece of code run in the page
+// with X = window.__earl, g, P in scope, after X.frozenScene. `at(x, up)` puts the diver `up` metres over the floor at x;
+// `sub(x, up)` his submarine. Keep names: a scene's number is its dice, so a new scene goes at the end.
+const pre = `const W = g.world, e = g.earl; const at = (x, up, o) => { X.stage(Math.max(1, W.floorAt(x) - up), Object.assign({ lamp: true, stay: true }, o || {})); e.x = x; e.y = Math.max(0.5, W.floorAt(x) - up); e.vx = e.vy = 0; }; const sub = (x, up) => { X.stage(W.floorAt(x) - up, { sub: true, lamp: true, stay: true }); g.sub.x = x; g.sub.y = W.floorAt(x) - up; g.sub.facing = -1; e.x = g.sub.x; e.y = g.sub.y; }; const place = (id, dx, dy, o) => { const q = X.place(id); X.stage(Math.max(1, q.y + dy), Object.assign({ lamp: true, stay: true }, o || {})); e.x = q.x + dx; e.y = Math.max(0.5, q.y + dy); };`;
+const S = (name, code, steps) => ({ name, code: pre + code, steps: steps || 100 });
+module.exports = [
+  S('surface_boat', `X.stage(2, { lamp: false, stay: true }); e.x = 4893; e.y = 2.5;`),
+  S('under_boat', `X.stage(9, { lamp: false, stay: true }); e.x = 4890; e.y = 9;`),
+  S('yard', `X.stage(2, { lamp: false, stay: true }); e.x = 4868; e.y = 2.5;`),
+  S('reef_4810', `at(4810, 1.3, { lamp: false });`),
+  S('reef_4840', `at(4840, 1.2, { lamp: false });`),
+  S('reef_4880', `at(4880, 1.0, { lamp: false });`),
+  S('reef_4920', `at(4920, 1.4, { lamp: false });`),
+  S('reef_4950', `at(4950, 1.2, { lamp: false });`),
+  S('reef_mid', `at(4850, 5, { lamp: false });`),
+  S('kelp_top', `X.stage(6, { lamp: false, stay: true }); e.x = 4835; e.y = 6;`),
+  S('shore', `at(4966, 0.8, { lamp: false });`),
+  S('island', `X.stage(1, { lamp: false, stay: true }); e.x = 4983; g.ashore = { walk: 0, step: 0, hop: 0, wade: 0, saidT: 0 };`),
+  S('hut', `place('hut', 5, -1.2, { lamp: false });`),
+  S('slope_60', `at(4770, 1.5);`),
+  S('slope_130', `at(4700, 2);`),
+  S('slope_250', `at(4640, 2);`),
+  S('academy', `place('academy', 0, -3);`),
+  S('station', `place('station', 6, -2);`),
+  S('landing', `place('finn', 4, -1);`),
+  S('wall_400', `X.stage(400, { lamp: true });`),
+  S('wall_700', `X.stage(700, { lamp: true });`),
+  S('canyon_1200', `at(4352, 2.5);`),
+  S('dave', `place('dave', 6, -1.5);`),
+  S('door', `place('door', 6, -1);`),
+  S('plain_sub', `sub(3700, 5);`),
+  S('vents_sub', `sub(3835, 6);`),
+  S('brine_sub', `sub(3926, 7);`),
+  S('whale_sub', `sub(3266, 5);`),
+  S('cave', `place('cave', 8, -2);`),
+  S('temple', `place('temple', 10, -2);`),
+  S('trench_sub', `sub(2300, 6);`),
+  S('open_150', `X.stage(150, { lamp: true });`),
+  S('open_600_dark', `X.stage(600, { lamp: false });`),
+  S('open_1500', `X.stage(1500, { lamp: true });`),
+  S('cage', `place('cage', 7, 0);`),
+  S('barge', `place('barge', 5, 4, { lamp: false });`),
+];

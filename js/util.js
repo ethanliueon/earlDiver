@@ -26,6 +26,7 @@ export function makeRng(seed) {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+  rng.seed = (v) => { s = v >>> 0; }; /* (10.8.0) the picture tests set a game's dice back to a known face (main.js frozenScene) */
   rng.range = (a, b) => a + (b - a) * rng();
   rng.int = (a, b) => Math.floor(a + (b - a + 1) * rng());
   rng.pick = (arr) => arr[Math.floor(rng() * arr.length)];
