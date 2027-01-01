@@ -3442,3 +3442,12 @@ ghost; 0.66-0.92 now), fans 1.2 times and soft corals 1.6 times their old places
 joined four of the home reef's pieces. Before and after: docs/v9_record/v10/pass_10_20. The kelp water's pieces, the
 deep's and the aquarium's are as they were.
 
+## 10.20.1 (1 January 2027): no disc of light over a thing to pick up
+Owner, of a pale circle by the diver in a test picture: "does it have bioluminescence?... why is this perfect
+circle... way too bright... into the sand a bit too much". It was the interact highlight (6.5.1's "light lifts and
+settles") over a clam and two mussels: a 'screen' disc at least 30 points across, unclipped. (Two wrong guesses first:
+a glowing test animal, then a skill.) A pickup now brightens in its own shape; the same light on doors and gates is
+cut at the ground. Not done in this version, and owed: every living light and every skill's effect checked against
+a wall in the dark (the first test batch for it came out black), the kelp as baked fronds in clumps, the boulders
+bedded into the sand.
+

@@ -592,6 +592,17 @@ export const life = {
       if (!p.taken && inView(p.x, p.y)) {
         if (p.rot === undefined) p.rot = p.y > g.world.floorAt(p.x) - 0.6 ? seabedPose(g.world, p.x, 0.25, true).rot : 0; // lying on the slope
         this.drawPickup(ctx, p, S(p.x), Sy(p.y), ppm, t);
+        // (10.20.1, owner) the one in reach shows it by itself: its own picture laid over it again as light, rising and settling
+        if (
+          g.tapMarks &&
+          g.tapMarks.some((m) => m.what === 'pickup' && Math.abs((m.w[0] + m.w[2]) / 2 - p.x) < 0.02 && Math.abs((m.w[1] + m.w[3]) / 2 - p.y) < 0.02)
+        ) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.22 + 0.2 * (0.5 + 0.5 * Math.sin(g.time * 3));
+          this.drawPickup(ctx, p, S(p.x), Sy(p.y), ppm, t);
+          ctx.restore();
+        }
       }
     for (const l of g.world.lanterns) if (inView(l.x, l.y, 14)) this.drawLanternBody(ctx, l, S, Sy, ppm, t);
     // traps on their lines: a buoy at the surface, a line (a thin string for the small traps, a thick

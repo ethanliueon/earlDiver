@@ -130,6 +130,10 @@ It is strictly a phone game, played sideways; there is no computer version (the 
 - **He plans first, thinks out loud and refines, often by voice**, so he sometimes contradicts himself: the last thing
   said, or the clarified thing, is the intention. Answer first, before doing anything; turn ideas into concrete numbers
   and options, catch what breaks, push back with reasons.
+- **"Do you know what I mean?" gets a quick reply first** (owner, 1 January 2027: "Always give me a quick reply...
+  what you think and what you're gonna do, and then if you want to continue, go ahead... I don't want you to
+  immediately start working without checking in with me"): a few lines on each point, what is thought and what will
+  be done, written before any work; then the work may go on.
 - **"Thoughts?" asks for an opinion, not a go-ahead.** "What are your thoughts?" at the end of a message means thoughts on
   every single point in it, one by one, and a plan. A problem raised or a question asked gets a proposal, then wait.
   Build a design change only on a clear go ("go ahead", "do it", "yes"). Clear fixes are just done.
@@ -259,7 +263,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   see-through disc in a worn warm-grey ring with four wide shallow bites at its diagonals, its knob a slim grey ring.
   Places and sizes never moved (owner: "the structure is right"). **Tapping an animal observes it**: any
   animal on the screen that can be seen (in daylight, in a lamp's light, or by its own light when near), at any depth (8.0.0). Every tappable thing has the same press
-  (sinks, brightens, a soft ring from the fingertip, a short vibration). One red "!" everywhere (coins.js `drawBang`).
+  (sinks, brightens, a soft ring from the fingertip, a short vibration). One red "!" everywhere (coins.js `drawBang`). **A thing on the seabed that can be picked up shows it by itself** (10.20.1, owner: a pale disc over some shells was taken for living light, "perfect circle... way too bright... into the sand"): its own picture laid over it again as light, rising and settling, never a disc of light in the water; the soft light on a door, ladder or gate stops at the ground (render_light.js waterClip).
 - **The layout pass** (10.0.0, owner; css/kit2.css `@layer v10`, the last block: every new layout rule goes there,
   each `!important`, and wins over the older chains; needs Safari 15.4). Sizes: a question card 480 wide; a panel
   640 x 616 (settings, profile); a board 760 x 318 at zoom 1.32 (the store's pages, the daily gift); rooms full

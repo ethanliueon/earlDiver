@@ -456,13 +456,17 @@ export const light = {
         // (6.5.1) no shape drawn round it: the sub breathes itself (drawn with it, above); the door, the ladder, the
         // winch and the rest are part of a bigger picture, so the light on that part lifts and settles, slowly, as a
         // lamp swung near it would: soft at its edges, nothing drawn round it
-        if (m.what !== 'sub') {
+        // (10.20.1, owner: "why is this perfect circle... way too bright... into the sand a bit too much") a thing lying on the
+        // seabed to be picked up has no disc of light over it: the thing itself brightens and settles (render_life.js, `p.hot`).
+        // And any such light out in the water stops at the ground, as a lamp's does.
+        if (m.what !== 'sub' && m.what !== 'pickup') {
           const A = (m.faint && !want ? 0.5 : 1) * (0.1 + 0.1 * q),
             cx3 = (L0 + R0) / 2,
             cy3 = (T0 + B0) / 2,
             rx = (R0 - L0) / 2 + 6 / kC,
             ry = (B0 - T0) / 2 + 6 / kC;
           ctx.save();
+          if (m.w) this.waterClip(ctx, S, Sy, g);
           ctx.globalCompositeOperation = 'screen';
           ctx.translate(cx3, cy3);
           ctx.scale(1, ry / rx);
