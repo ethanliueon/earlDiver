@@ -27,12 +27,13 @@ def coin(seed):
     pits = np.clip((n3 - 0.68) * 6, 0, 1) * np.clip((n2 - 0.42) * 4, 0, 1)
     H = rim * 4.2 * (0.75 + 0.5 * n1) - fish * 2.6 + eye * 2.2 + (n2 - 0.5) * 1.2 + (n3 - 0.5) * 0.35 - pits * 1.2 - (1 - disc) * 6
     gy, gx = np.gradient(ndimage.gaussian_filter(H, 0.9)); lit = np.clip(0.92 - gx * 0.34 - gy * 0.38, 0.3, 1.6)
-    base = np.array([0.64, 0.47, 0.215]); rust = np.array([0.55, 0.31, 0.15]); dark = np.array([0.13, 0.09, 0.06]); pale = np.array([0.95, 0.84, 0.55])      # (10.15.0, owner: "a bit too dim") old worn gold, its rust in patches: bright enough to read as a coin at the size of a letter      # bright enough to read at icon size on a dark board
+    base = np.array([0.60, 0.40, 0.155]); rust = np.array([0.46, 0.235, 0.105]); dark = np.array([0.10, 0.06, 0.035]); pale = np.array([0.98, 0.83, 0.50])      # (10.15.0, owner: "a bit too dim") old worn gold, its rust in patches: bright enough to read as a coin at the size of a letter      # bright enough to read at icon size on a dark board
     rk = np.clip((n1 - 0.56) * 3.2 + (n2 - 0.5) * 1.2, 0, 1)                                                                                           # rust in a few broad uneven patches
     col = base[None, None] * (1 - rk[..., None]) + rust[None, None] * rk[..., None]
     col = col * (0.93 + 0.14 * n3[..., None]) + pale[None, None] * (rim * (0.25 + np.clip((n2 - 0.4) * 3, 0, 1) * 0.3))[..., None]                               # the rim's high places rubbed paler
     fk = np.clip(fish * 1.25 - eye * 0.9, 0, 1); col = col * (1 - fk[..., None] * 0.9) + dark[None, None] * fk[..., None] * 0.9
-    col = col * (1 - pits[..., None] * 0.6) * lit[..., None]
+    rec = np.clip(ndimage.gaussian_filter(fish, 5) * 1.6 - fish, 0, 1)                                                                                  # (10.17.5, owner: "the color looks a bit off") antique gold: dark and warm in the hollow round the fish, rubbed pale only on the rim and the high places
+    col = col * (1 - 0.34 * rec[..., None]) * (1 - pits[..., None] * 0.6) * lit[..., None]
     return np.dstack([np.clip(col, 0, 1), disc])
 def put(dst, src, x, y):
     h, w = src.shape[:2]; a = src[..., 3:4]; dst[y:y + h, x:x + w, :3] = dst[y:y + h, x:x + w, :3] * (1 - a) + src[..., :3] * a; dst[y:y + h, x:x + w, 3:4] = np.maximum(dst[y:y + h, x:x + w, 3:4], a)
@@ -73,11 +74,12 @@ print('money baked')
 def lying(sd, k, thick):
     f = flat(coin(sd), k); e = f.copy(); h = f.shape[0]; out = np.zeros((h + thick + 4, N, 4))
     for d in range(thick, 0, -1):
-        ee = e.copy(); ee[..., :3] = np.array([0.62, 0.44, 0.19])[None, None] * (0.55 + 0.4 * (1 - d / thick)) * (0.85 + 0.15 * np.sin(np.arange(N)[None, :, None] * 0.8)); put(out, ee, 0, d)
+        ee = e.copy(); ee[..., :3] = np.array([0.56, 0.35, 0.12])[None, None] * (0.5 + 0.55 * (1 - d / thick) ** 1.5) * (0.88 + 0.12 * np.sin(np.arange(N)[None, :, None] * 0.8 + 0.6 * np.sin(np.arange(N)[None, :, None] * 0.07))); put(out, ee, 0, d)
     put(out, f, 0, 0); return out
 mk = np.zeros((420, 420, 4))
-put(mk, lying(23, 0.5, 34), 120, 216)                                                                     # the one lying
-up = Image.fromarray((np.clip(lying(5, 0.56, 34), 0, 1) * 255).astype(np.uint8), 'RGBA').rotate(27, resample=Image.BICUBIC, expand=True)
-put(mk, np.asarray(up).astype(float) / 255, 20, 70)                                                       # the one tipped up against it
+put(mk, lying(23, 0.5, 30), 96, 196)                                                                      # the one lying
+# (10.17.5, owner: "the coins look too seperated") it rests on the other's face, half over it: one small pile, never two ovals side by side
+up = Image.fromarray((np.clip(lying(5, 0.6, 30), 0, 1) * 255).astype(np.uint8), 'RGBA').rotate(24, resample=Image.BICUBIC, expand=True)
+put(mk, np.asarray(up).astype(float) / 255, 40, 78)                                                       # the one tipped up against it
 save(mk, 'assets/ui/coin/money.png', 128)
 print('mark baked')

@@ -3383,3 +3383,9 @@ Owner: "Coin after number" (his picture of Vampire's Fall: "17162" and then the 
 figure and then the coin, everywhere a sum is words on the page. Not moved: the HUD's painted stack, which is part of
 the plate's picture and stands before its sum, as the pearl does before its count there.
 
+## 10.17.5 (1 January 2027): the coin's mark as one pile, in antique gold
+Owner: "maybe this would be copying vfo too much? but i think the coins look too seperated. its good, but not artistic
+and the the color looks abit off". Said to him: two coins tipped together is a convention, the coin itself is ours.
+The tipped coin now rests half over the lying one; the gold is deeper and warmer, dark in the fish's hollow, its edge
+no longer olive. Still a computed picture: a painted coin of his own would be fitted if he sends one.
+

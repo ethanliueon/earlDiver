@@ -897,7 +897,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   were (tools/bake_hud_parts.py), and every other picture of money is that stack (coins.js drawCash). In speech a sum
   is "5,000,000 coins". **The mark is two thick coins seen from above, one lying and one tipped up against it** (10.17.3, from the owner's
   picture of Vampire's Fall's coin mark; 10.15's one turned coin "just looks like an oval coin", and 10.17.1-2's coin
-  standing over two lying "looks a bit like a can of something"), and **a sum is
+  standing over two lying "looks a bit like a can of something"); the tipped one rests half over the other's face, one
+  small pile (10.17.5, owner: set corner to corner "the coins look too seperated"), in a deep antique gold, dark and
+  warm in the hollow round the fish and pale only where the rim is rubbed (an even mustard face with an olive edge
+  "looks a bit off"), and **a sum is
   the figure and then the mark** (10.17.4, owner: "Coin after number", as Vampire's Fall sets it; js/coinmark.js takes
   the "$" from before a figure and stands the coin after it), **never the word Coins beside them** (owner: "never say coins and then the coin symbol and
   then the number"): the bag's plate, the pearl store's offers and the journal's row carry no such word. Never Cash. **An item's worth is on its card**, the figure and the coin at
