@@ -3373,3 +3373,8 @@ Owner: "it looks a bit like a can of something, we need to make the upright one 
 vfo". Two thick coins stacked square read as a tin under a lid. The lying two are thin and offset; the standing one is
 narrowed (turned further) and leans well over (turning a round coin in its own plane alone had changed nothing).
 
+## 10.17.3 (1 January 2027): the coin's mark after the owner's picture
+He sent Vampire's Fall's mark: two thick gold coins seen from above, one lying, one tipped up against it. The mark is
+rebuilt so (tools/bake_money.py `lying`): two coins, each a broad oval with its thick milled edge under it. The
+standing coin of 10.17.1-10.17.2 is gone. (His picture sets the mark after the figure; ours stands before it: asked.)
+

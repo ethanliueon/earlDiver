@@ -66,15 +66,18 @@ print('money baked')
 # (10.17.1, owner: the one turned coin "just looks like an oval coin... I like the coin symbol where it's 1 coin and then 2
 # coins sitting, like the Vampire... version") the money's mark: two coins lying one on the other, each with its edge
 # under it, and one standing against them, its face to the viewer and its milled edge showing. Read at a letter's size.
-# (10.17.2, owner: "it looks a bit like a can of something, we need to make the upright one slightly more slanted") the
-# two lying coins are thin and set well off each other, so they are two coins and never a tin; the standing one leans
-# well over onto them.
-mk = np.zeros((360, 440, 4))
-for i, (sd, x, y) in enumerate(((11, 150, 236), (23, 112, 214))):
-    f = flat(coin(sd), 0.36); e = f.copy(); e[..., :3] *= 0.46
-    for d in range(12, 0, -2): put(mk, e, x, y + d)
-    put(mk, f, x, y)
-tn = turned(c, k=0.6, thick=26, lean=-34); tn = np.asarray(Image.fromarray((np.clip(tn, 0, 1) * 255).astype(np.uint8), 'RGBA').resize((int(tn.shape[1] * 0.8), int(tn.shape[0] * 0.8)), Image.LANCZOS)).astype(float) / 255
-put(mk, tn, 30, 34)
+# (10.17.3, the owner's picture of Vampire's Fall's coin mark: two thick coins seen from above, one lying, the other
+# tipped up against it) two coins and no more: one lying, a broad oval with its thick edge under it; the other leaning
+# on it, the same oval tipped up at one end. Bold and compact, so it reads at a letter's size. (Before: one coin
+# standing over two lying, 10.17.1-10.17.2, "a bit like a can of something".)
+def lying(sd, k, thick):
+    f = flat(coin(sd), k); e = f.copy(); h = f.shape[0]; out = np.zeros((h + thick + 4, N, 4))
+    for d in range(thick, 0, -1):
+        ee = e.copy(); ee[..., :3] = np.array([0.62, 0.44, 0.19])[None, None] * (0.55 + 0.4 * (1 - d / thick)) * (0.85 + 0.15 * np.sin(np.arange(N)[None, :, None] * 0.8)); put(out, ee, 0, d)
+    put(out, f, 0, 0); return out
+mk = np.zeros((420, 420, 4))
+put(mk, lying(23, 0.5, 34), 120, 216)                                                                     # the one lying
+up = Image.fromarray((np.clip(lying(5, 0.56, 34), 0, 1) * 255).astype(np.uint8), 'RGBA').rotate(27, resample=Image.BICUBIC, expand=True)
+put(mk, np.asarray(up).astype(float) / 255, 20, 70)                                                       # the one tipped up against it
 save(mk, 'assets/ui/coin/money.png', 128)
 print('mark baked')
