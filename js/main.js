@@ -62,6 +62,7 @@ import { LEGENDARY } from './specimens.js';
 import { readSlot, setSlot, getSlot, lastSlot, flushSave, SLOTS, SUB_AIR } from './economy.js';
 import { rollChestAll } from './chests.js';
 import { setDiverLook, risePose } from './earl_draw.js'; // (6.7.0)
+import { preload as reefPreload } from './reef.js'; // (10.5.3)
 import { isTestStore } from './purchases.js';
 import { CODES, normCode } from './codes.js';
 import { achClaim, achReadyCount, ACH } from './achievements.js'; // (6.5.9)
@@ -1100,7 +1101,7 @@ function resumeDive(P) {
   g.aboard = null; g.helm = false;
   Object.assign(s, { x: r.sub.x, y: r.sub.y, facing: r.sub.facing, o2: Math.min(s.o2Max || r.sub.o2, r.sub.o2), docked: r.sub.docked, lightsOn: r.sub.lightsOn });
   e.inSub = r.e.inSub; e.x = r.e.inSub ? s.x : r.e.x; e.y = r.e.inSub ? s.y : r.e.y; e.o2 = Math.min(e.o2Max || r.e.o2, r.e.o2); e.facing = r.e.facing; e.vx = e.vy = 0;
-  if (r.ashore && !e.inSub && g.world.floorAt(e.x) < 0.95) { g.ashore = { walk: 0, step: 0, hop: 0, wade: 0, saidT: 0 }; placeAshore(); } /* (10.5.2) he was on the island: he is on the island (he had been dropped in the nearest water, having no ground to stand on without it) */
+  if (r.ashore && !g.beach && !e.inSub && g.world.floorAt(e.x) < 0.95) { g.ashore = g.ashore || { walk: 0, step: 0, hop: 0, wade: 0, saidT: 0 }; placeAshore(); } /* (10.5.3) never over the opening's own beach: it had put him on his feet before he could get up */ /* (10.5.2) he was on the island: he is on the island (he had been dropped in the nearest water, having no ground to stand on without it) */
   renderer.cam.x = e.x; renderer.cam.y = e.y;
   /* (7.10.5) no line: the game simply carries on */
   return true;
@@ -4134,6 +4135,7 @@ requestAnimationFrame(frame);
   B(0.78, 'Preparing textures');
   await frames(1);
   try { prepareMonster(); } catch (e) { /* drawn on first sight instead */ }
+  try { await Promise.race([reefPreload(['reef']), new Promise((r) => setTimeout(r, 8000))]); reefPreload(['cold', 'slope', 'deep', 'vent', 'abyss']); } catch (e) { /* drawn when they arrive instead */ } /* (10.5.3, owner) the home reef's pictures are in before the game is shown */
   B(0.92, 'Rendering the first frames');
   await frames(14);
   B(1, 'Ready');

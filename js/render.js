@@ -509,9 +509,16 @@ export class Renderer {
     if (Math.abs(this.viewW - wantV) < 0.01) this.viewW = wantV;
     // (7.4.0, owner) home on the autopilot: the view eases in and back out once, over a second and a half
     const hf = g.homeFx, hk = hf && hf.t < 1.5 ? Math.sin(Math.PI * hf.t / 1.5) : 0;
-    const ppm = this.W / (this.viewW * (1 - 0.08 * hk));
+    // (10.5.3, owner: "for zooms and unzooms it still jitters") while the view was changing its width every picture on screen
+    // was rescaled every frame, each landing differently on the pixels. The world is now drawn at one width for the
+    // whole of a zoom (the wider of where it starts and where it is going), and the zoom itself is the finished picture
+    // enlarged on the phone's compositor; when the view has arrived it is drawn at its own width again. So the scale
+    // things are drawn at changes only at a zoom's two ends, never through it.
+    const effV = this.viewW * (1 - 0.08 * hk), baseV = targetView * (g.camPan ? Math.max(1, g.camPan.wide || 1) : 1), settled = this.viewW === wantV && hk === 0;
+    this.drawV = settled ? wantV : Math.max(this.drawV || 0, baseV, effV); this.zoomCss = this.drawV / effV;
+    const ppm = this.W / this.drawV;
     const cam = this.cam;
-    cam.w = this.viewW; cam.h = this.H / ppm; cam.ppm = ppm;
+    cam.w = effV; cam.h = effV * this.H / this.W; cam.ppm = ppm; /* (10.5.3) what is seen (the enlarged picture's middle), which is what the view's aim is worked out from; more than that is drawn only while a zoom is under way */
     g.viewBox = [cam.x - cam.w / 2, cam.x + cam.w / 2, cam.y - cam.h / 2, cam.y + cam.h / 2]; // what is on screen, in metres (the monster only reacts to a lamp it can be seen in)
     // (7.6.25, owner) the look-ahead follows his speed smoothed over about half a second, with a small dead zone: taken raw,
     // the speed's frame-to-frame wobble (the swell, a nudge off the hull) shook the whole view, so the boat and the sub
@@ -556,14 +563,14 @@ export class Renderer {
     // rounded, so a baked picture always falls on the same pixels and nothing still shimmers as the view drifts.
     // Everything moves together (7.34.1: one thing snapped alone jumped against the rest). `?nosnap` turns it off.
     { const F = this.camF || (this.camF = { x: 0, y: 0 }); F.x = cam.x; F.y = cam.y; if (this.camSnap === undefined) this.camSnap = !/[?&]nosnap\b/.test(location.search);
-      let rx = 0, ry = 0; if (this.camSnap && Math.abs(this.viewW - (this.viewPrev ?? this.viewW)) < 1e-4) { cam.x = Math.round(cam.x * ppm) / ppm; cam.y = Math.round(cam.y * ppm) / ppm; rx = (F.x - cam.x) * ppm; ry = (F.y - cam.y) * ppm; } this.viewPrev = this.viewW;
+      let rx = 0, ry = 0; if (this.camSnap) { cam.x = Math.round(cam.x * ppm) / ppm; cam.y = Math.round(cam.y * ppm) / ppm; rx = (F.x - cam.x) * ppm; ry = (F.y - cam.y) * ppm; } cam.rx = rx; cam.ry = ry; /* what the rounding left, for the layers that pass at their own pace (reef.js) */
       // (10.5.2, owner: "still micro jittery... moving not in FPS 60... calculated by pixels") drawn on whole pixels, the world
       // moved a whole pixel of its canvas at a time, and one of those is three or more of the phone's: a slow drift went
       // in visible steps. The part of a pixel that the rounding left over is now given back by sliding the finished
       // picture itself that far (the canvas element, on the phone's compositor, in the phone's own pixels), and the
       // canvas is shown a hair larger so its edge never comes into view. Baked pictures keep their one place on the
       // grid and the view glides.
-      const cv = this.c, kx = cv.clientWidth / Math.max(1, cv.width), ky = cv.clientHeight / Math.max(1, cv.height), tf = this.camSnap ? `translate3d(${(-rx * kx).toFixed(2)}px,${(-ry * ky).toFixed(2)}px,0) scale(${(1 + 3 / cv.width).toFixed(5)},${(1 + 3 / cv.height).toFixed(5)})` : ''; if (tf !== this.tfWas) { cv.style.transform = tf; this.tfWas = tf; } }
+      const cv = this.c, kx = cv.clientWidth / Math.max(1, cv.width), ky = cv.clientHeight / Math.max(1, cv.height), zc = this.zoomCss || 1, tf = this.camSnap ? `translate3d(${(-rx * kx * zc).toFixed(2)}px,${(-ry * ky * zc).toFixed(2)}px,0) scale(${(zc * (1 + 3 / cv.width)).toFixed(5)},${(zc * (1 + 3 / cv.height)).toFixed(5)})` : zc !== 1 ? `scale(${zc.toFixed(5)})` : ''; if (tf !== this.tfWas) { cv.style.transform = tf; this.tfWas = tf; } }
   }
 
   render(g) {
@@ -2775,6 +2782,9 @@ export class Renderer {
   // (shifted to the horizon in between), and laid in as one image.
   drawSkyCached(g, horizon, dayEff, day) {
     const W = this.W, H = this.H, main = this.ctx;
+    // (10.5.3) the sky is laid out on the screen, not in the world: while a zoom is being shown by enlarging the picture it
+    // is laid out for the part that is seen and drawn that much smaller, so it does not change when the zoom arrives
+    const zc = this.zoomCss || 1; if (zc !== 1) horizon = H / 2 + (horizon - H / 2) * zc;
     const C = this.skyC || (this.skyC = document.createElement('canvas'));
     const sh = Math.max(4, Math.min(H, Math.ceil(horizon + 4 * this.cam.ppm))); // the sky and a little below the surface (the beach)
     const cw = Math.ceil(W / 2), ch = Math.ceil(sh / 2);
@@ -2789,7 +2799,9 @@ export class Renderer {
       try { this.drawSky(g, horizon, dayEff, day); } finally { this.ctx = main; }
       this.skyAt = { horizon, cx: this.cam.x };
     }
+    if (zc !== 1) { main.save(); main.translate(W / 2, H / 2); main.scale(1 / zc, 1 / zc); main.translate(-W / 2, -H / 2); }
     main.drawImage(C, 0, horizon - this.skyAt.horizon, cw * 2, ch * 2);
+    if (zc !== 1) main.restore();
   }
 
   drawSky(g, horizon, dayEff, day) {

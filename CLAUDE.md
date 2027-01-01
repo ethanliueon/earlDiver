@@ -834,7 +834,16 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   (it had been held a tenth up from the screen's foot and took its line from the floor behind each screen column).
   **The surface's bright line is sampled in the world** (every quarter metre; it was every 12 px of the screen and
   crawled) and thins away over the last half metre of depth at a shore (it stopped dead at 15 cm: a darker block of
-  sea with an upright edge by the beach). The agreed next steps: the seabed's scenery baked into long parallax
+  sea with an upright edge by the beach). **A zoom is the finished picture enlarged** (10.5.3, owner: "for zooms and
+  unzooms it still jitters"; render.js drawV, zoomCss): through a zoom the world is drawn at one width (the wider of
+  its two ends) and the compositor enlarges it; it is drawn at its own width again when the view arrives. `cam.w` and
+  `cam.h` are what is seen. What is laid out on the screen and not in the world (the sky) is laid out for the part
+  seen (drawSkyCached). **A layer that passes at its own pace** (the reef's foreground) takes one whole-pixel offset
+  for the whole layer, is painted on its own canvas, and is laid on the scene moved by the fraction its pace leaves
+  (`cam.rx`, `cam.ry`): pieces rounded one by one jittered a pixel against each other. **What matters is loaded before
+  it is seen** (owner: "if something takes time to load and it's important or needs to look good, give it time. a full
+  black screen is better than a half one or visible loading"): the home reef's pictures behind the loading screen
+  (reef.js preload), the other waters' straight after. The agreed next steps: the seabed's scenery baked into long parallax
   strips drawn one pixel to one, then the frame rate measured.
 - Phones always run lite mode (no rim light, no film grain); Battery saver caps at 30 fps. **The light is drawn on the
   graphics chip** (9.14.0, owner: "making the lighting, on the GPU"; docs/PLAN_GPU_LIGHT.md; js/gl_light.js): a small

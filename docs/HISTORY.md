@@ -3174,3 +3174,9 @@ Sheet: docs/v9_record/v10/shop_stats_10_0_15.png.
   water. The stepping was the whole-pixel view itself (10.5.0), as warned then; the leftover fraction now slides the
   canvas. Resume keeps `ashore`.
 
+## 10.5.3 (1 January 2027): zooms, the coral's jitter and pop-in, the crawl-up back
+- Owner on 10.5.2: zooms still jitter; coral still micro-jitters and pops in on entering the water; all coral a "perfect
+  distance" from the seabed (he wants 2.5D: going behind things, parts beyond the real floor: proposed, not built); he
+  no longer crawls up (10.5.2's resume fix had replaced the opening's lying state: fixed); a darker chunk at the
+  screen's foot at the start (not found: asked).
+
