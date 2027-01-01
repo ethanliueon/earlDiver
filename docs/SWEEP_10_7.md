@@ -39,3 +39,13 @@ Low:
 Read and found clean: temple flames, the door's net, blood, squid ink, Finn's hose and sparks, the prison's and cage's
 chains, palm fronds, near kelp, glow sticks, the sub's propeller, light shafts, seabed dapples, the radar's sweep,
 item-card effects, cast signs, the thing's body and lights. Not fully read: hunters.js, tankroom.js, the chest's opening.
+
+## The seabed's picture: tried, not kept
+The plan's last step was the seabed painted ahead, a strip a frame, into a second canvas. Measured with the processor
+slowed four times, one whole picture takes about 95 ms on the reef and 40-120 ms in the deep. Six strips through a clip
+cost about 92 ms each on the reef (no saving at all); six strips each painting only its own stretch cost 37-77 ms each.
+So most of the painter's time does not depend on how much seabed it paints: it is passes over the whole canvas
+(textures, washes). Spreading it over frames made six slow frames out of one. Left as it was in 10.6.0 (one picture,
+wide margins). The cure is inside the painter (render.js drawFloor): find the whole-canvas passes and make them once
+for a stretch of the world, or bake the seabed to files by region.
+
