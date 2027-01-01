@@ -3243,3 +3243,11 @@ everything... dont come back to me for anything".
   the owner's call. Not done: the longest lines were not broken; the art-heavy findings (the deep plain by the vents,
   the reef's coral pieces, the Old One's cave, the creator's diver) wait, each needing references or the owner's eye.
 
+## 10.8.1 (1 January 2027): the vent field is dark again
+The pass's worst-looking place was the deep plain by the vents: "the whole frame washed rust-orange". The cause was
+its light, not its paint: each of six vents was an orange light nine metres across in the light map under a brown haze
+twenty across. A mouth is now a small dull ember of the deep red and the haze a faint warm grey. Before and after:
+docs/v9_record/v10/fixes_10_8/vents.jpg. Not done there: the field's boulders are still large flat polygons with a
+ruled lit lip (10.0.32 gave painted faces only to steep runs five metres tall); they need the rock builder's work and
+are the next art job.
+

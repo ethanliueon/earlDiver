@@ -471,6 +471,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   silt.js drawSilt): the cloud pictures, their lean, their skirt and the faint pass after the dark are gone. A cloud is a
   few soft gradients in the water's own lit grey, hugging the floor, cut off along the real ground, drawn before the
   dark is laid: outside a lamp's light there is nothing, inside it the beam goes milky. The scoured streak stays.
+- **A vent's mouth is a small dull ember** (10.8.1, the pass of 1 January: the vent field was "washed rust-orange";
+  render_light.js): a few metres of the deep red at each mouth and a faint warm-grey haze so a chimney can just be
+  made out. Six orange lights nine metres across under brown hazes twenty across had washed the whole field orange;
+  the deep there is dark again, seen by the lamps. Its big polygon boulders are as they were (see docs/HISTORY.md).
 - **The brine pool can be entered by sub** (10.4.0, owner: "the brine pool should be enterable with the sub... expanded
   or deepened, this is barely 2 sub widths"; world.js BRINE, main.js, render.js): about 55 m across and 18 m deep (it
   was 33 and 8). She still floats on it; the stick held down for three seconds breaks her through (player.js

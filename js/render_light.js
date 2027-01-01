@@ -611,7 +611,7 @@ export const light = {
     for (const v of g.world.vents) {
       const x = S(v.x), y = Sy(v.y - v.h);
       if (x < -500 || x > this.W + 500 || y < -500 || y > this.H + 500) continue;
-      radial(x, y, 9 * ppm, [255, 120, 60], 0.22 + 0.06 * Math.sin(g.time * 3 + v.phase));
+      radial(x, y, 3.2 * ppm, [150, 34, 28], 0.2 + 0.05 * Math.sin(g.time * 3 + v.phase)); /* (10.8.0, the pass of 1 January: "the whole frame washed rust-orange") a vent's mouth is a small dull ember of the deep red, a few metres of it; six of them, each an orange light nine metres across under a brown haze twenty across, had washed the whole field orange */
     }
     this.storyBeams = (this.extraLights || []).filter((L) => L.ang != null);
     for (const L of this.extraLights || []) { if (L.ang != null) cone(L.x, L.y, L.ang, L.r, L.spread || 0.3, L.col, L.a, 0, L.hold || 0, 40); /* (8.7.0, owner: "clearly different wedges of light... I like the light a lot better from the flashlight or the sub") a story beam is the same beam as his lamp's: one gradient fanned in many thin layers, in the light map */ else radial(L.x, L.y, L.r, L.col, L.a); } this.extraLights = [];
@@ -728,7 +728,7 @@ export const light = {
       haze(CAVE.x + 14, CAVE.y, 50, [34, 48, 54], 0.4);
       // (7.0.0) the deep places show themselves faintly, each in its own light: the vents' mouths a dull warm heat, the
       // brine pool a cool sheen on its surface, the whale fall the pale glow of the mats on its bones
-      for (const v of g.world.vents) haze(v.x, v.y - v.h * 0.8, 10 + v.h, [120, 70, 40], 0.22);
+      for (const v of g.world.vents) haze(v.x, v.y - v.h * 0.8, 6 + v.h, [56, 50, 50], 0.16); /* (10.8.0) a faint warm grey, so a chimney can just be made out: never a brown wash */
       { const B = g.world.brine; if (B) haze((B.x0 + B.x1) / 2, B.y, (B.x1 - B.x0) * 0.7 + 10, [60, 96, 104], 0.28); }
       // (7.36.0, owner) no haze at the whale fall: pale weathered bone, seen only where a light falls on it
       if (g.abilLight > 0 && ((g.lightFade ?? 1) * (g.abilOutK ?? 1)) > 0.01) { const e0 = g.earl, L = g.abilLight; haze(e0.inSub ? g.sub.x : e0.x, e0.inSub ? g.sub.y : e0.y, L >= 2 ? 80 : L >= 1.5 ? 45 : 28, L >= 2 ? [120, 100, 70] : [70, 60, 50], (L >= 2 ? 0.16 : L >= 1.5 ? 0.52 : 0.42) * ((g.lightFade ?? 1) * (g.abilOutK ?? 1))); /* (6.0.12) the Lighthouse: only a faint warm haze, so its light falls on the scene instead of greying it */ /* (6.0.2) its reach by tier */ } } // (5.16.0) the Flare's light in the water itself
