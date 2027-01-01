@@ -1,6 +1,7 @@
 // Hatchetfish (Earl is the default diver) — game loop, state, interactions and UI glue.
 import { MYST, groundAt } from './mysteries.js'; // (9.23.0)
 import { coinMarks } from './coinmark.js'; // (10.10.0) the coin that stands where "$" stood
+import { chargeLive } from './chargefx.js';
 import { finColours, FIN_SHAPE } from './gear_art.js';
 import { updateFloorLife } from './floorlife.js';
 import { squidEncounters, updateSquids } from './squids.js'; // (7.11.0, owner)
@@ -295,6 +296,7 @@ function newGame(mode) {
 }
 
 coinMarks();
+chargeLive(); /* (10.15.0) a scroll's charges: vials of living light (js/chargefx.js) */
 let g = newGame('menu');
 // the title screen's music starts with the first key or click (browsers keep pages silent until then)
 // (6.5.6) iOS only lets sound start from a touch's end or a click, not from its start (pointerdown), so the first

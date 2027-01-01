@@ -23,14 +23,14 @@ def coin(seed):
     src = Image.open('assets/loading/hatchetfish.png').convert('RGBA'); fw = 150; fh = round(src.height * fw / src.width)
     al = np.zeros((N, N)); ox, oy = (N - fw) // 2 + 2, (N - fh) // 2; al[oy:oy + fh, ox:ox + fw] = np.asarray(src.resize((fw, fh), Image.LANCZOS)).astype(float)[..., 3] / 255
     fish = ndimage.gaussian_filter(al, 1.2); ex, ey = ox + fw * 0.823, oy + fh * 0.262; eye = np.exp(-((xx - ex) ** 2 + (yy - ey) ** 2) / (2 * 3.4 ** 2))
-    rim = np.clip((rr - (R - 15)) / 6, 0, 1) * disc                                                                                                   # the rim, worn down in places
+    rim = np.clip((rr - (R - 19)) / 6, 0, 1) * disc                                                                                                   # the rim, worn down in places
     pits = np.clip((n3 - 0.68) * 6, 0, 1) * np.clip((n2 - 0.42) * 4, 0, 1)
-    H = rim * 2.4 * (0.6 + 0.8 * n1) - fish * 2.6 + eye * 2.2 + (n2 - 0.5) * 1.5 + (n3 - 0.5) * 0.8 - pits * 1.6 - (1 - disc) * 6
-    gy, gx = np.gradient(ndimage.gaussian_filter(H, 0.9)); lit = np.clip(0.8 - gx * 0.3 - gy * 0.34, 0.25, 1.45)
-    base = np.array([0.43, 0.32, 0.205]); rust = np.array([0.50, 0.265, 0.15]); dark = np.array([0.085, 0.07, 0.06]); pale = np.array([0.66, 0.55, 0.38])      # bright enough to read at icon size on a dark board
-    rk = np.clip((n1 - 0.45) * 3.2 + (n2 - 0.5) * 1.4, 0, 1)                                                                                           # rust in a few broad uneven patches
+    H = rim * 4.2 * (0.75 + 0.5 * n1) - fish * 2.6 + eye * 2.2 + (n2 - 0.5) * 1.2 + (n3 - 0.5) * 0.35 - pits * 1.2 - (1 - disc) * 6
+    gy, gx = np.gradient(ndimage.gaussian_filter(H, 0.9)); lit = np.clip(0.92 - gx * 0.34 - gy * 0.38, 0.3, 1.6)
+    base = np.array([0.64, 0.47, 0.215]); rust = np.array([0.55, 0.31, 0.15]); dark = np.array([0.13, 0.09, 0.06]); pale = np.array([0.95, 0.84, 0.55])      # (10.15.0, owner: "a bit too dim") old worn gold, its rust in patches: bright enough to read as a coin at the size of a letter      # bright enough to read at icon size on a dark board
+    rk = np.clip((n1 - 0.56) * 3.2 + (n2 - 0.5) * 1.2, 0, 1)                                                                                           # rust in a few broad uneven patches
     col = base[None, None] * (1 - rk[..., None]) + rust[None, None] * rk[..., None]
-    col = col * (0.85 + 0.3 * n3[..., None]) + pale[None, None] * (rim * np.clip((n2 - 0.5) * 3, 0, 1) * 0.35)[..., None]                               # the rim's high places rubbed paler
+    col = col * (0.93 + 0.14 * n3[..., None]) + pale[None, None] * (rim * (0.25 + np.clip((n2 - 0.4) * 3, 0, 1) * 0.3))[..., None]                               # the rim's high places rubbed paler
     fk = np.clip(fish * 1.25 - eye * 0.9, 0, 1); col = col * (1 - fk[..., None] * 0.9) + dark[None, None] * fk[..., None] * 0.9
     col = col * (1 - pits[..., None] * 0.6) * lit[..., None]
     return np.dstack([np.clip(col, 0, 1), disc])
@@ -40,8 +40,18 @@ def save(a, path, size):
     im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8), 'RGBA'); bb = im.getbbox(); im = im.crop(bb); s = max(im.size); sq = Image.new('RGBA', (s, s), (0, 0, 0, 0)); sq.alpha_composite(im, ((s - im.width) // 2, (s - im.height) // 2)); sq.resize((size, size), Image.LANCZOS).save(path, optimize=True)
 os.makedirs('assets/ui/coin', exist_ok=True)
 c = coin(5)
-# one coin: face on, with a little of its edge showing below and a soft shadow
-one = np.zeros((300, 300, 4)); edge = c.copy(); edge[..., :3] *= 0.42; put(one, edge, 22, 28); put(one, c, 22, 20)
+# (10.15.0, owner: "head-on doesn't really look like a coin. I like Vampire's Fall Origins examples of a coin") one coin,
+# turned three-quarter: its face narrowed as a disc is when turned, and its thick edge showing down one side, milled,
+# lit at its top and dark at its foot; leaning a little. A coin is known by its edge.
+def turned(cn, k=0.74, thick=30, lean=-11):
+    face = Image.fromarray((np.clip(cn, 0, 1) * 255).astype(np.uint8), 'RGBA').resize((int(N * k), N), Image.LANCZOS); fa = np.asarray(face).astype(float) / 255
+    out = np.zeros((N + 40, int(N * k) + thick + 40, 4)); h = fa.shape[0]; rows = np.arange(h)[:, None]
+    for d in range(thick, 0, -1):                                                                  # the edge: the face's own outline set off to the right, a step at a time
+        e = fa.copy(); mill = 0.8 + 0.2 * np.sin(rows * 0.9); shade = (0.98 - 0.5 * rows / h) * mill * (0.62 + 0.38 * (d / thick))
+        e[..., :3] = np.array([0.66, 0.47, 0.21])[None, None] * shade[..., None]; put(out, e, 20 + d, 20)
+    put(out, fa, 20, 20)
+    im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8), 'RGBA').rotate(lean, resample=Image.BICUBIC, expand=True); return np.asarray(im).astype(float) / 255
+one = turned(c)
 save(one, 'assets/ui/coin/money.png', 128)
 # a small stack lying flat (each coin squashed, its edge under it), and one leaning on it face on
 def flat(cn, k=0.36):

@@ -67,7 +67,7 @@ It is strictly a phone game, played sideways; there is no computer version (the 
    keep their weight.
 2. **One mood, one palette.** Deep blue-black, warm grey worn steel, bone, deep water, rust. Olive, bronze and brass
    are retired (9.2.0). No bright gold, nothing cheerful; yellow and gold read the same on a phone: avoid both.
-   (The money's coin, 10.10.0, is a dark rusted bronze, never bright gold.)
+   (The money's coin is old worn gold with rust, 10.15.0, the owner's call: the one gold thing in the game.)
    **Colour means something, and only this**: deep red (#c8222b) is danger and the dark side of the story, used rarely,
    and it may be a button's colour as in Vampire's Fall (10.0.0, owner: "red means danger and nothing else" was "kind
    of wrong"); never orange; words in talks and quests are bone white or this red and no other colour; blue living
@@ -295,18 +295,26 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   line a skill; the description last and quietest; the buttons at the foot. Nothing is ruled between rows. **What a
   thing "does" in a word (Quiet, Warm, Gives off light) is not on any card**, buying or selling (owner: "awkward and
   these are confusing"; a skill's line says each). This replaces 10.0.15's "then what else it does".
-  **The scroll's card** (10.14.0, owner: "a cluster of rectangular buttons and the cream white flat bar doesnt match
-  the quality of our game"; ui.js chargeBox, combineBox; css/kit2.css "THE SCROLL'S CARD"): name and kind; the scroll
-  on the left with its charges, Load and Fill on its right; the description; then **Combine as its own part**: a
-  socket for each of the three (lit for each he holds, bare for each he lacks), the next rarity's scroll with its
-  name and what it does, and a Combine button only when all three are his (owner: "no combine automatically"); the
-  three slots at the foot. **The charges' fill is living light in the scroll's own rarity** (purple, cornflower,
-  sky blue, starlight) in a channel sunk in the board, its top rising and falling as two slow swells pass along it,
-  breathing when full (owner: "cooler undulating fitting to the rarity"); one piece of light as long as what is
-  loaded, the notches only marks between charges. **No Sell in the bag**: a scroll is sold on any shop's Sell side
-  with everything else, priced in pearls (catalog.js list, `pearls`; a quarter of its shelf price as before); the
-  bag throws scrolls away as it does gear. Lesson: `--rc` is already the rarity's hex colour on a card; a new
-  variable takes its own name.
+  **The scroll's card** (10.14.0-10.15.0, owner: "a cluster of rectangular buttons and the cream white flat bar
+  doesnt match the quality of our game"; then "still too many rectangles... everything being centered is just kind of
+  ridiculous, because nothing is centered, if everything is centered"; ui.js chargeBox, combineBox, slotBtn;
+  css/kit2.css "THE SCROLL'S CARD"): **set from the left**: the scroll at the left, its name and kind beside it over
+  its charges; the description; then **Combine as its own part** (the three scrolls themselves, ghosts for the ones
+  he lacks, then the next rarity's scroll with its name and what it does; a Combine plate only when all three are
+  his: owner, "no combine automatically"); at the foot **the slots are the skill coins themselves** (what each holds,
+  or a bare socket; a tap puts the scroll there), with Unequip and Throw away as quiet words at the right. Load and
+  Fill are words under the charges, and a tap on the charges loads one. One plate is left on the card: Combine.
+  **The charges are vials of living light** (10.15.0, owner: the coloured wave of 10.14 "works, but it's just a
+  cheap fix to an old problem... glowing particle effects... liquid physics... undulating, pulsating, releasing
+  particles for the legendaries... or mythics"; js/chargefx.js, one small canvas, alive only while the card is open):
+  a rack of small glass vials, one a charge, full of light in the scroll's own rarity or empty, the one being
+  recharged part full; the light is a liquid whose surface is a row of springs (it swells, is set rocking now and
+  then, and a charge just loaded pours in and slaps); pinpricks rise in it; an Exotic's breathe, a Legendary's let
+  thin slivers go from their mouths, a Mythical's more and brighter with a hair of starlight over each. Clip:
+  docs/v9_record/v10/pass_10_15/clip_scroll_charges.mp4. **No Sell in the bag**: a scroll is sold on any shop's Sell
+  side, priced in pearls (catalog.js list, `pearls`); the bag throws scrolls away as it does gear. Lessons: `--rc` is
+  already the rarity's hex colour on a card; an old rule pins every canvas in the bag to the screen (a new canvas
+  there sets its own `position`); a glow drawn as a gradient in a rectangle shows the rectangle (draw it as a disc).
   **The scroll shelf's cards have the same rows at the same heights** (owner: "displayed the same way just
   scrollable"): time, picture at one size and clear of the time, name, kind, the words in a space of fixed height that
   scrolls and fades at its foot, price. The sub page's title plate is one block in its middle (10.0.23's rule).
@@ -868,8 +876,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 
 ### Money, pearls and shops
 - **Money is coins, and its mark is the coin** (10.10.0, owner: "we need a money symbol like the vfo gold coin we can
-  make our money gold coins too instead of $"; "banknotes get wet underwater"): an old hand-struck coin, not quite round, its metal
-  gone dark with rust in uneven patches, and on its face only the hatchetfish, struck in and dark (owner: "just a
+  make our money gold coins too instead of $"; "banknotes get wet underwater"): an old hand-struck coin, not quite round, of old worn gold with rust in
+  patches, **turned three-quarter so its thick milled edge shows** (10.15.0, owner: the dark face-on coin was "a bit too dim and head-on doesn't really look like a coin. I like Vampire's Fall Origins examples"; a coin is known by its edge), and on its face only the hatchetfish, struck in and dark (owner: "just a
   simple hatchetfish perhaps dark... should look rusty and old, no circle or line"; the first try was the chests' gold
   coin with its cartouche; baked by tools/bake_money.py into assets/ui/coin/money.png and money_stack.png) stands wherever "$" stood before a figure. **One place does it**:
   economy.js money() still writes "$5,000", and js/coinmark.js watches the page and puts the coin (`<i class="cn">`)

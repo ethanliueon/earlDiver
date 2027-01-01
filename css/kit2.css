@@ -637,34 +637,50 @@ html.touch body #msgs .msg .msg-t { text-wrap: balance; }
   /* the charges: a channel sunk in the board, and in it living light in the scroll's own rarity, its top rising and falling
      as a slow swell runs along it (owner: "cooler undulating fitting to the rarity"); one piece of light as long as what
      is loaded, the notches only the marks between charges */
-  #inventory .kc-card .ip-col.r-rare { --ldc: 145, 99, 224; --ldc2: 196, 166, 255; }
-  #inventory .kc-card .ip-col.r-exotic { --ldc: 132, 160, 255; --ldc2: 198, 212, 255; }
-  #inventory .kc-card .ip-col.r-legendary { --ldc: 110, 190, 236; --ldc2: 200, 236, 255; }
-  #inventory .kc-card .ip-col.r-mythical { --ldc: 176, 210, 250; --ldc2: 240, 248, 255; }
-  #inventory .kc-card .ip-col .ld-notches { position: relative !important; height: 22px !important; gap: 0 !important; padding: 0 !important; border-radius: 3px !important; background: linear-gradient(180deg, #05070b, #0b0f16 60%, #10151d) !important; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9), inset 0 -1px 0 rgba(150, 146, 136, 0.18), 0 1px 0 rgba(170, 164, 152, 0.22), 0 0 0 1px rgba(64, 62, 58, 0.9) !important; overflow: hidden !important; }
-  #inventory .kc-card .ip-col .ld-notches i, #inventory .kc-card .ip-col .ld-notches i.on, #inventory .kc-card .ip-col .ld-notches i.on.fresh { position: relative !important; z-index: 2 !important; height: 100% !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; filter: none !important; animation: none !important; border-right: 1px solid rgba(0, 0, 0, 0.55) !important; }
-  #inventory .kc-card .ip-col .ld-notches i:last-child { border-right: 0 !important; }
-  #inventory .kc-card .ip-col .ld-notches i::before, #inventory .kc-card .ip-col .ld-notches i::after { content: none !important; display: none !important; }
-  #inventory .kc-card .ip-col .ld-notches::before, #inventory .kc-card .ip-col .ld-notches::after { content: '' !important; position: absolute !important; left: 0 !important; bottom: 0 !important; top: 0 !important; width: calc(var(--full, 0) * 100%) !important; transition: width 0.7s cubic-bezier(.3, .7, .3, 1) !important; pointer-events: none !important; }
-  #inventory .kc-card .ip-col .ld-notches::before { z-index: 0 !important; background: linear-gradient(180deg, rgba(var(--ldc2, 242, 232, 200), 0.95) 0, rgba(var(--ldc, 200, 180, 132), 0.95) 34%, rgba(var(--ldc, 200, 180, 132), 0.5) 100%) !important;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 22' preserveAspectRatio='none'%3E%3Cpath d='M0 7 C15 2 25 2 40 6 S65 11 80 6 S105 2 120 7 V22 H0Z'/%3E%3C/svg%3E") 0 0 / 120px 100% repeat-x !important; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 22' preserveAspectRatio='none'%3E%3Cpath d='M0 7 C15 2 25 2 40 6 S65 11 80 6 S105 2 120 7 V22 H0Z'/%3E%3C/svg%3E") 0 0 / 120px 100% repeat-x !important; animation: ldSwell 7s linear infinite !important; }
-  #inventory .kc-card .ip-col .ld-notches::after { z-index: 1 !important; background: linear-gradient(180deg, rgba(var(--ldc2, 255, 250, 235), 0.55) 0, rgba(var(--ldc2, 255, 250, 235), 0) 55%) !important; mix-blend-mode: screen !important;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 86 22' preserveAspectRatio='none'%3E%3Cpath d='M0 9 C12 5 20 12 34 9 S58 4 86 9 V22 H0Z'/%3E%3C/svg%3E") 0 0 / 86px 100% repeat-x !important; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 86 22' preserveAspectRatio='none'%3E%3Cpath d='M0 9 C12 5 20 12 34 9 S58 4 86 9 V22 H0Z'/%3E%3C/svg%3E") 0 0 / 86px 100% repeat-x !important; animation: ldSwell2 11s linear infinite !important; }
-  #inventory .kc-card .ip-col .ld-box.ld-full .ld-notches { animation: ldFullGlow 4.6s ease-in-out infinite !important; }
   /* a scroll on a shop's Sell side is priced in pearls: the pearl at the figure's own size */
   #catalog.shopplace .sp-pr .st-pearl, #catalog.shopplace .sp-buy .st-pearl { width: 0.86em !important; height: 0.86em !important; margin: 0 0.28em 0 0.3em !important; vertical-align: -0.06em !important; display: inline-block !important; }
+  /* (10.15.0, owner: "still too many rectangles... everything's centered, and everything being centered is just kind of
+     ridiculous, because nothing is centered, if everything is centered") the scroll's card is set from the left: its
+     name and kind stand beside the scroll over its charges; the charges are vials (js/chargefx.js); Load and Fill are
+     words; the slots are the skill coins themselves; Unequip and Throw away are quiet words at the right. One plate is
+     left on the card, Combine, and only when it can be pressed. */
+  #inventory .kc-card .ip-col:has(.ld-box) { grid-template-columns: 170px 1fr !important; column-gap: 24px !important; align-items: start !important; }
+  #inventory .kc-card .ip-col:has(.ld-box) > img { grid-row: 1 / span 3 !important; height: 150px !important; margin: 0 !important; align-self: center !important; }
+  #inventory .kc-card .ip-col:has(.ld-box) > .nm { grid-column: 2 !important; grid-row: 1 !important; text-align: left !important; margin: 2px 0 0 !important; }
+  #inventory .kc-card .ip-col:has(.ld-box) > .rr { grid-column: 2 !important; grid-row: 2 !important; text-align: left !important; margin: 6px 0 12px !important; }
+  #inventory .kc-card .ip-col:has(.ld-box) > .ld-box { grid-column: 2 !important; grid-row: 3 !important; align-self: start !important; }
+  #inventory .kc-card .ip-col:has(.ld-box) > .ic-line { margin-top: 12px !important; }
+  #inventory .kc-card .ip-col .ld-head { display: flex !important; align-items: baseline !important; justify-content: flex-start !important; gap: 10px !important; margin: 0 0 2px !important; font: 400 13px/1 'Alegreya SC', serif !important; letter-spacing: 0.14em !important; color: #8e877a !important; }
+  #inventory .kc-card .ip-col .ld-head b { font: 600 15px/1 'Alegreya SC', serif !important; letter-spacing: 0.02em !important; color: #d6cebe !important; }
+  #inventory .kc-card .ip-col .ld-head .ld-next { margin: 0 0 0 auto !important; font: 400 12.5px/1 'Alegreya SC', serif !important; letter-spacing: 0.04em !important; color: #8e877a !important; }
+  #inventory .kc-card .ip-col canvas.ld-vials { position: static !important; inset: auto !important; pointer-events: auto !important; display: block !important; width: min(100%, calc(var(--mx, 5) * 44px)) !important; height: 70px !important; margin: 0 0 0 -4px !important; cursor: pointer !important; }
+  #inventory .kc-card .ip-col .ld-words { display: flex !important; gap: 22px !important; margin-top: 4px !important; min-height: 20px !important; }
+  #inventory .kc-card .ip-col .ld-words a { font: 600 15.5px/1.2 'Alegreya SC', serif !important; letter-spacing: 0.04em !important; color: #d6cebe !important; cursor: pointer !important; padding: 3px 0 !important; }
+  #inventory .kc-card .ip-col .ld-words a.off { font-weight: 400 !important; font-size: 13.5px !important; color: #8e877a !important; }
+  #inventory .kc-card .ip-col .ld-words .st-pearl { display: inline-block !important; width: 0.82em !important; height: 0.82em !important; margin: 0 0.25em 0 0.35em !important; vertical-align: -0.05em !important; }
+  #inventory .ip-box.scr > .lk-acts { display: flex !important; justify-content: flex-start !important; align-items: center !important; gap: 12px !important; margin-top: 14px !important; padding: 12px 0 0 !important; border-top: 1px solid rgba(150, 146, 136, 0.16) !important; }
+  #inventory .ip-box.scr > .lk-acts:empty { display: none !important; }
+  #inventory .ip-box.scr > .lk-acts .slot-l { font: 400 13px/1 'Alegreya SC', serif !important; letter-spacing: 0.14em !important; color: #8e877a !important; margin-right: 4px !important; }
+  #inventory .ip-box.scr > .lk-acts > button.slotc { position: relative !important; width: 60px !important; min-width: 0 !important; height: 60px !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; border-radius: 50% !important; }
+  #inventory .ip-box.scr > .lk-acts > button.slotc img { width: 100% !important; height: 100% !important; display: block !important; }
+  #inventory .ip-box.scr > .lk-acts > button.slotc.bare { background: radial-gradient(circle at 50% 42%, #04060a 0, #0a0e15 56%, #2a2d33 66%, #5a5850 72%, #3a3a37 76%, rgba(44, 47, 53, 0) 78%) !important; box-shadow: none !important; }
+  #inventory .ip-box.scr > .lk-acts > button.slotc small { position: absolute !important; left: 0 !important; right: 0 !important; bottom: -3px !important; font: 600 12px/1 'Alegreya SC', serif !important; color: #d6cebe !important; text-shadow: 0 1px 2px #000, 0 0 4px #000 !important; }
+  #inventory .ip-box.scr > .lk-acts > button.slotc:active { transform: translateY(1px) scale(0.97) !important; filter: brightness(1.15) !important; }
+  #inventory .ip-box.scr > .lk-acts > button:is(.bin, [data-lk^="off:"]) { min-width: 0 !important; width: auto !important; height: auto !important; padding: 6px 4px !important; border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; font: 400 14px/1 'Alegreya SC', serif !important; letter-spacing: 0.1em !important; color: #8e877a !important; }
+  #inventory .ip-box.scr > .lk-acts > button:is(.bin, [data-lk^="off:"]) small { display: none !important; }
+  #inventory .ip-box.scr > .lk-acts > .slot-l ~ button:is(.bin, [data-lk^="off:"]):first-of-type, #inventory .ip-box.scr > .lk-acts > button.slotc + button:not(.slotc), #inventory .ip-box.scr > .lk-acts > button:is(.bin, [data-lk^="off:"]):first-child { margin-left: auto !important; }
   /* Combine, its own part of the card */
   #inventory .kc-card .cmb-box { margin-top: 14px !important; padding-top: 12px !important; border-top: 1px solid rgba(150, 146, 136, 0.16) !important; }
   #inventory .kc-card .cmb-head { display: flex !important; justify-content: space-between !important; align-items: baseline !important; font: 400 13px/1 'Alegreya SC', serif !important; letter-spacing: 0.14em !important; color: #8e877a !important; margin-bottom: 8px !important; }
   #inventory .kc-card .cmb-head b { font: 600 15px/1 'Alegreya SC', serif !important; letter-spacing: 0.02em !important; color: #d6cebe !important; }
   #inventory .kc-card .cmb-row { display: flex !important; align-items: center !important; gap: 14px !important; }
   #inventory .kc-card .cmb-have { display: flex !important; gap: 6px !important; flex: none !important; }
-  #inventory .kc-card .cmb-s { display: block !important; width: 50px !important; height: 50px !important; border: solid transparent !important; border-width: 8px !important; border-image: url(../assets/ui/kit/slot.webp) 24 fill / 8px stretch !important; box-sizing: border-box !important; }
-  #inventory .kc-card .cmb-s img { width: 100% !important; height: 100% !important; object-fit: contain !important; display: block !important; transform: scale(1.5) !important; }
-  #inventory .kc-card .cmb-s:not(.on) { opacity: 0.5 !important; }
+  #inventory .kc-card .cmb-s { display: block !important; width: 46px !important; height: 46px !important; }
+  #inventory .kc-card .cmb-s img { -webkit-mask: radial-gradient(closest-side, #000 58%, transparent 96%) !important; mask: radial-gradient(closest-side, #000 58%, transparent 96%) !important; width: 100% !important; height: 100% !important; object-fit: contain !important; display: block !important; transform: scale(1.45) !important; }
+  #inventory .kc-card .cmb-s:not(.on) img { opacity: 0.2 !important; filter: grayscale(1) brightness(1.5) !important; }
   #inventory .kc-card .cmb-to { flex: none !important; width: 18px !important; height: 22px !important; background: url(../assets/ui/talk/arrow.webp) center / contain no-repeat !important; transform: none !important; opacity: 0.7 !important; }
   #inventory .kc-card .cmb-next { display: flex !important; align-items: center !important; gap: 10px !important; min-width: 0 !important; flex: 1 !important; }
-  #inventory .kc-card .cmb-next > img { width: 84px !important; height: 56px !important; object-fit: contain !important; flex: none !important; }
+  #inventory .kc-card .cmb-next > img { width: 84px !important; height: 56px !important; object-fit: contain !important; flex: none !important; -webkit-mask: radial-gradient(closest-side, #000 62%, transparent 100%) !important; mask: radial-gradient(closest-side, #000 62%, transparent 100%) !important; }
   #inventory .kc-card .cmb-w { min-width: 0 !important; text-align: left !important; }
   #inventory .kc-card .cmb-w b { display: block !important; font: 700 18px/1.1 'Alegreya SC', serif !important; letter-spacing: 0.03em !important; }
   #inventory .kc-card .cmb-w small { display: block !important; font: 400 11.5px/1 'Alegreya SC', serif !important; letter-spacing: 0.14em !important; color: #8e877a !important; margin: 4px 0 !important; }
@@ -672,6 +688,7 @@ html.touch body #msgs .msg .msg-t { text-wrap: balance; }
   #inventory .kc-card .cmb-act { margin: 10px 0 0 !important; justify-content: flex-end !important; }
   #inventory .kc-card .cmb-box:not(.ready) .cmb-act { display: none !important; }
   #inventory .kc-card .cmb-box.ready .cmb-s { animation: ldFullGlow 3.8s ease-in-out infinite !important; }
+  #inventory .kc-card .cmb-act { justify-content: flex-start !important; }
   /* (10.13.0) the bag's scroll card is the item card too: nothing ruled under the picture, its charges where a thing's
      figures are, and its description last and quietest */
   #inventory .kc-card .ip-col:has(.ld-box) .ic-line::before { content: none !important; display: none !important; }
@@ -681,6 +698,4 @@ html.touch body #msgs .msg .msg-t { text-wrap: balance; }
   html body .st-film:not(#_a):not(#_b) { height: 0.82em !important; width: auto !important; vertical-align: -0.06em !important; margin: 0 0 0 6px !important; border: 0 !important; padding: 0 !important; background: none !important; display: inline-block !important; flex: none !important; }
 }
 /* (10.14.0) the charges' living light: two swells passing along it at their own paces, and a slow breath when full */
-@keyframes ldSwell { from { -webkit-mask-position: 0 0; mask-position: 0 0; } to { -webkit-mask-position: 120px 0; mask-position: 120px 0; } }
-@keyframes ldSwell2 { from { -webkit-mask-position: 86px 0; mask-position: 86px 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
 @keyframes ldFullGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.22); } }

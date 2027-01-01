@@ -7,9 +7,9 @@ import { autoKit } from './kitframe.js'; // (9.19.0) the kit's frame on every sc
 import './item_data.js'; // (6.5.1)
 import { drawHourglass, blessedURL } from './coin_art.js';
 import { drawTierEmblemMask } from './scrolls.js'; // (7.5.7) Apex's emblem on a Blessed animal's status
-import { drawCash } from './coins.js';
+import { drawCash, drawCoin } from './coins.js';
 import { setUnits, imperial } from './units.js';
-import { fmtLeft, abilityOf, maxLoad, chargePrice, nextCharge } from './abilities.js';
+import { fmtLeft, abilityOf, maxLoad, chargePrice, nextCharge, chargeWait } from './abilities.js';
 import { SPECIES_BY_ID, SPECIES } from './species.js';
 const SPECIES_COUNT = SPECIES.length;
 // (4.14.2) a few words about each sub, for its own page
@@ -1726,11 +1726,21 @@ export class UI {
   chargeBox(q) {
     const A = abilityOf(q.id); if (!A) return ''; const mx = maxLoad(A), n = q.load || 0, pr = chargePrice(A), top = this.h.atSurface && this.h.atSurface(), pl = '<img class="st-pearl" src="assets/ui/icons/pearl.png" alt="">';
     const fresh = this.freshLoad && this.freshLoad.u === q.u && Date.now() - this.freshLoad.at < 1500 ? this.freshLoad.from : n, full = n / mx;
-    const btn = (k, label) => top && n < mx ? `<button data-lk="${k}:${q.u}">${label}</button>` : `<button class="ld-off" data-lk="${n < mx ? 'loadlock' : 'loadfull-done'}:${q.u}">${n < mx ? '<i class="ld-pad"></i>' : ''}${label}</button>`;
-    return `<div class="ld-box${n >= mx ? ' ld-full' : ''}" style="--full:${full.toFixed(2)}"><div class="ld-head"><span>Charges</span>${n < mx ? (this.h.getProfile && bagSlotOf(kitOf(this.h.getProfile()), q.u) ? (top ? `<small class="ld-next">Next ${fmtLeft(Math.ceil(nextCharge(q) / 1000))}</small>` : '<small class="ld-next">Recharges at the surface</small>') /* (7.35.0, owner) never in a dive */ : '<small class="ld-next">Recharges only when equipped</small>') : ''}<b>${n} / ${mx}</b></div><div class="ld-notches" style="grid-template-columns:repeat(${mx}, 1fr)">${Array.from({ length: mx }, (_, i) => `<i class="${i < n ? 'on' : ''}${i < n && i >= fresh ? ' fresh' : ''}" style="--i:${i - fresh}"></i>`).join('')}</div><div class="ld-btns lk-acts">${btn('load', `Load ${pl}${pr}`)}${btn('loadfull', `Fill ${pl}${pr * Math.max(1, mx - n)}`)}</div></div>`;
+    // (10.15.0, owner: the bar "works, but it's just a cheap fix... glowing particle effects... liquid physics") the charges
+    // are a rack of glass vials of living light, drawn and moved by js/chargefx.js from this canvas's figures; a tap on
+    // the rack loads one. Load and Fill are words under it, not plates (owner: "still too many rectangles").
+    const worn = this.h.getProfile && bagSlotOf(kitOf(this.h.getProfile()), q.u), left = n < mx ? nextCharge(q) : 0, part = worn && top && n < mx ? 1 - left / chargeWait(A, n) : 0;
+    const act = (k) => (top && n < mx ? `${k}:${q.u}` : `${n < mx ? 'loadlock' : 'loadfull-done'}:${q.u}`);
+    const note = n >= mx ? 'Full' : !worn ? 'Recharges only when equipped' : top ? `Next ${fmtLeft(Math.ceil(left / 1000))}` : 'Recharges at the surface';
+    const words = n >= mx ? '' : top ? `<a data-lk="${act('load')}">Load ${pl}${pr}</a><a data-lk="${act('loadfull')}">Fill ${pl}${pr * Math.max(1, mx - n)}</a>` : `<a class="off" data-lk="${act('load')}">Load and fill at the surface</a>`;
+    return `<div class="ld-box${n >= mx ? ' ld-full' : ''}" style="--full:${full.toFixed(2)}"><div class="ld-head"><span>Charges</span><b>${n} / ${mx}</b><small class="ld-next">${note}</small></div><canvas class="ld-vials" data-lk="${act('load')}" data-mx="${mx}" data-n="${n}" data-fresh="${fresh}" data-part="${part.toFixed(3)}" data-tier="${A.tier}" style="--mx:${mx}"></canvas><div class="ld-words">${words}</div></div>`;
   }
   // (7.7.2, owner) a slot button is white when that slot already holds a scroll; pressing it then asks first (main.js)
-  slotBtn(K, n, q, label) { const k = slotKey(K, n), taken = K.on[k] && K.on[k] !== q.u; return `<button class="slotb${taken ? ' taken' : ''}" data-lk="slot:${n}:${q.u}">${label}</button>`; }
+  // (10.15.0, owner: "still too many rectangles") a slot is shown as the skill coin it is: what it holds now, or a bare
+  // socket; a tap puts this scroll there (asked first when it holds another, as before)
+  slotBtn(K, n, q, label) { const k = slotKey(K, n), inU = K.on[k], taken = inU && inU !== q.u, cur = inU && K.items.find((z) => z.u === inU), A = cur && abilityOf(cur.id); let pic = '';
+    if (A) { const c = document.createElement('canvas'); c.width = c.height = 112; try { drawCoin(c.getContext('2d'), 56, 56, 48, 'ab_' + A.fam, 'on', { tier: A.tier }, A.tier, true); pic = `<img src="${c.toDataURL()}" alt="">`; } catch (e) { pic = ''; } }
+    return `<button class="slotc${taken ? ' taken' : ''}${A ? '' : ' bare'}" data-lk="slot:${n}:${q.u}" aria-label="${label}">${pic}<small>${label === 'Equip' ? 'Equip' : n}</small></button>`; }
   chargeCol(P, q, head, cur0) { let c = this.itemCol(P, q, head, cur0); const it = ITEMS[q.id]; if (it && it.kind === 'ability') { const cut = c.lastIndexOf('</div>'); c = c.slice(0, cut) + this.chargeBox(q) + this.combineBox(P, q) + c.slice(cut); } return c; }
   // (10.14.0, owner: "combine maybe a seperate part below the description... a list like a checklist... also shows you a
   // preview symbol of the next rarity and a bit about its power and description"; "no combine automatically") what three
@@ -1738,7 +1748,7 @@ export class UI {
   // the next rarity's scroll with its name and what it does; the Combine button is live only when all three are his
   combineBox(P, q) { const it = ITEMS[q.id], NX = { rare: 'exotic', exotic: 'legendary', legendary: 'mythical' }[it.rarity], nId = NX && `ab_${it.fam}_${NX}`, nx = nId && ITEMS[nId]; if (!nx) return '';
     const have = Math.min(3, kitOf(P).items.filter((x) => x.id === q.id).length), R = RARITY[NX], A = abilityOf(nId), mine = pictureOf(it.kind, { ...it, sat: 1 }, 120, 72, true);
-    const socks = [0, 1, 2].map((k) => `<i class="cmb-s${k < have ? ' on' : ''}">${k < have ? `<img src="${mine}" alt="">` : ''}</i>`).join('');
+    const socks = [0, 1, 2].map((k) => `<i class="cmb-s${k < have ? ' on' : ''}"><img src="${mine}" alt=""></i>`).join(''); /* (10.15.0) the scrolls themselves, no boxes: the ones he lacks as ghosts */
     return `<div class="cmb-box${have >= 3 ? ' ready' : ''}"><div class="cmb-head"><span>Combine</span><b>${have} / 3</b></div><div class="cmb-row"><div class="cmb-have">${socks}</div><i class="cmb-to"></i><div class="cmb-next"><img src="${pictureOf(nx.kind, { ...nx, sat: 1 }, 120, 72, true)}" alt=""><div class="cmb-w"><b style="color:${R.col}">${nx.name}</b><small>${R.name} scroll</small><p>${(A && A.line) || nx.line || ''}</p></div></div></div><div class="lk-acts cmb-act"><button data-lk="combine:${q.id}"${have >= 3 ? '' : ' disabled'}>Combine</button></div></div>`; }
   // the pop-up: the thing on its own (if he has it on), or side by side with what he has on of that kind
   itemPop(P, g, free) {
@@ -1757,14 +1767,14 @@ export class UI {
     if (on) {
       body = `<div class="ip-cols one">${this.chargeCol(P, q, 'You have it on')}</div>`;
       const starter = it.kind === 'net' ? null : FREE_IDS[it.kind]; // (6.9.1) a net unequipped leaves the hands empty, the hand net too
-      if (free && scr && !myth) for (const n of [1, 2, 3]) if (n !== bsl) acts += this.slotBtn(K, n, q, SLOT_NAME[n]); // (7.6.71, owner) a worn scroll moves to another of the three slots (a Heart stays in the mythic slot)
+      if (free && scr && !myth) { acts += '<span class="slot-l">Move to</span>'; for (const n of [1, 2, 3]) if (n !== bsl) acts += this.slotBtn(K, n, q, SLOT_NAME[n]); } // (7.6.71, owner) a worn scroll moves to another of the three slots (a Heart stays in the mythic slot)
       if (free && !(starter && q.id === starter)) acts += `<button data-lk="off:${scr ? slotKey(K, bsl || 1) : it.kind}">Unequip${starter ? ` <small>(${ITEMS[starter].name} back on)</small>` : ''}</button>`;
     } else {
       // (10.0.16, owner) the selected thing alone, VFO's order; each figure says in brackets what it gains or loses against what he
       // has on, so the Compare tab, its second column and its table (9.19.0) are gone
       void M; body = `<div class="ip-cols kc-cols">${this.chargeCol(P, q, 'Selected', scr ? null : cur)}</div>`;
       if (free && !scr) acts += `<button class="k-main" data-lk="on:${q.u}">Put it on</button>`;
-      if (free && scr) for (const n of myth ? [1] : [1, 2, 3]) acts += this.slotBtn(K, n, q, myth ? 'Equip' : SLOT_NAME[n]); // (7.6.71, owner) a scroll into one of the three slots; a Heart only into the mythic slot
+      if (free && scr) { acts += '<span class="slot-l">Equip</span>'; for (const n of myth ? [1] : [1, 2, 3]) acts += this.slotBtn(K, n, q, SLOT_NAME[n]); } // (7.6.71, owner) a scroll into one of the three slots; a Heart only into the mythic slot
       // (7.4.11, owner) three of the same scroll at the same rarity, none of them on: they combine into one of the next rarity
       void seller; /* (10.14.0, owner: "no sell button - only in a shop you can sell scrolls and sold normally like items except for pearls") a scroll is sold in a shop's Sell side, for pearls; the bag only throws away, scrolls too */
       if (!it.noSell) acts += `<button class="bin" data-lk="bin:${q.u}">Throw away</button>`; /* (9.9.0, owner: "make selling only from the shop... remove with a garbage can") gear is sold in a shop's Sell tab; here it can only be thrown away */
@@ -1776,7 +1786,7 @@ export class UI {
     // (7.5.6, owner) a scroll always shows its Combine 3, worn or not: greyed with how many he has until there are three
     /* (10.14.0, owner) Combine is its own part of the card, under the description: see combineBox */
     const cmpTab = ''; /* (10.0.16, owner) no Compare tab: the rows carry the comparison */
-    return `<div class="item-pop"><div class="ip-box kc-card kit-panel r-${it.rarity}${on ? ' worn' : ''}"><button class="ip-close" aria-label="Close">×</button>${cmpTab}${body}<div class="lk-acts">${acts}</div></div></div>`;
+    return `<div class="item-pop"><div class="ip-box kc-card kit-panel r-${it.rarity}${on ? ' worn' : ''}${scr ? ' scr' : ''}"><button class="ip-close" aria-label="Close">×</button>${cmpTab}${body}<div class="lk-acts">${acts}</div></div></div>`;
   }
   equipWire(P, g) {
     const root = $('inventory').querySelector('.eq'); if (!root) return;

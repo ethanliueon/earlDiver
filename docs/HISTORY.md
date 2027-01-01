@@ -3332,3 +3332,14 @@ there under the new rules); the Combine button among the card's buttons. I put t
 Load and Fill (his words could also be read as the charges at the card's end): to be judged by him.
 Pictures: docs/v9_record/v10/pass_10_14.
 
+## 10.15.0 (1 January 2027): the scroll's card again; the coin
+Owner, of 10.14's card: "Still too many rectangles... the coin in the corner... a bit too dim and head-on doesn't
+really look like a coin. I like Vampire's Fall Origins examples of a coin... everything's centered... The loading bar's
+display kind of looks like the loading screen's display. It works, but it's just a cheap fix to an old problem... design
+some sort of glowing particle effects. Maybe the bar itself needs to change shape... liquid physics... undulating,
+pulsating, releasing particles for the legendaries... or mythics". Done: the card set from the left; the charges a rack
+of glass vials of living light with a sprung liquid surface, bubbles, and slivers given off up the rarities
+(js/chargefx.js; 10.14's waved bar and its CSS are gone); Load and Fill as words; the slots as the skill coins;
+Unequip and Throw away as words; Combine's sockets unboxed. The coin rebaked: old worn gold, turned three-quarter with
+a milled edge (10.10.0's dark rusted bronze, face on, replaced; "never bright gold" gives way here on his word).
+
