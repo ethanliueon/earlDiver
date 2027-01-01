@@ -699,7 +699,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   geometric past version style and elevate them to the level of daves haul"): docs/v9_record/v10/asset_sheet_10_11_0.png,
   every picture still painted in code, out of the water. Done from it: the buoys, the hoard (10.9.0); the small
   things and Ossie's barge (10.11.0, below); the island's huts and tent (10.11.1); the wrecks and the vent chimneys
-  (10.12.0). Nothing on the sheet is left; the rocks' painter was redone in 10.13.0 (below). Still old, and not on
+  (10.12.0). Nothing on the sheet is left; the rocks' painter was redone in 10.13.0 (below). **A coral builder is made and waits for the owner's word** (1 January 2027; tools/coral, tools/bake_coral.py,
+  assets/coral, sheets in docs/v9_record/v10/pass_10_20, his 14 photographs in docs/v9_record/v10/coral_refs): 36
+  pieces of 14 kinds grown as the living thing grows (fans by reaching into open water, stony coral forking in the
+  round, a maze over a dome) and lit as solids. `CORAL=1 node tools/bake_reef.cjs` lays them on the reef; without it
+  the reef bakes as before, and nothing of it is in the game yet. Lessons: close up they beat the old paintings, but
+  **at the game's size (a coral is 40-70 px) the old bold shapes read better**: hair-thin fans vanish, dim sponges go
+  to mud; a piece is judged in a game shot, never on a sheet; balls left whole read as bubbles (melt the depth).
+  Still old, and not on
   the sheet: the reef's coral pieces, the aquarium's dressing, the bag's stage and the creator's diver (organic: the
   owner's pictures are asked for).
 - **The story's small things and Ossie's barge are modelled and baked** (10.11.0; tools/bake_props.py, assets/props;

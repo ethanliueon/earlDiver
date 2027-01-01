@@ -3426,3 +3426,11 @@ was and the coin mark drawn after the figure, wherever it ends; the pearl is dra
 lockers show the sum and the coin with no word "Coins" (seen only through the coin mark's own test: a saved locker
 was not shot). The bag's bin is a small forged pail in the kit's warm grey (tools/bake_bin.py), no longer a drawn line.
 
+## 1 January 2027 (no version): a coral builder, not yet in the game
+Owner: "i feel you can do a great job, we dont need photorealism, but we just dont want cheap code rendered geometric
+things", then 14 photographs of coral (kept in docs/v9_record/v10/coral_refs) and "as for the aquarium... sandy bottom
+basic coral is fine". tools/coral grows 14 kinds and tools/bake_coral.py bakes 36 pieces into assets/coral. Laid on the
+reef for a test (CORAL=1 node tools/bake_reef.cjs) and shot in the game: better close up, weaker at the game's size
+(thin fans and dim sponges are lost where the old bold shapes read). Nothing was put in the game; the sheets were
+shown to him with that said.
+
