@@ -16,6 +16,7 @@ import { drawMysteryLiving } from './mysteries.js';
 import { TRAVEL, drawTravelGlow } from './travel.js';
 import { drawMonsterLights, drawMonsterRim, MONSTER_LEN, drawMonster } from './monster_draw.js';
 import { ambientAt, BEAM_CALM, LIGHT_TINT, WATER_LIT, FEATHER, TORCH, hsl, BIO_BRIGHT, HUSH } from './render.js';
+import { viewBottom, viewLeft, viewRight, viewTop } from './view.js';
 
 export const light = {
   drawLight(g, F) {
@@ -849,8 +850,8 @@ export const light = {
     l.setTransform(1, 0, 0, 1, 0, 0);
     l.globalCompositeOperation = 'source-over';
     // ambient: vertical gradient sampled by depth
-    const dTop = cam.y - cam.h / 2,
-      dBot = cam.y + cam.h / 2;
+    const dTop = viewTop(cam),
+      dBot = viewBottom(cam);
     const gr = l.createLinearGradient(0, 0, 0, LH);
     const dim = 1 - fx.darken;
     const storm = g.storm || 0;
@@ -1571,8 +1572,8 @@ export const light = {
     if (g.dayEff > 0.3 && cam.y < 40) {
       const a = 0.12 * g.dayEff;
       // one dapple per 4 m of seafloor, keyed to its world cell so it never jumps as the camera moves
-      const k0 = Math.floor((cam.x - cam.w / 2) / 4) - 2,
-        k1 = Math.ceil((cam.x + cam.w / 2) / 4) + 2;
+      const k0 = Math.floor(viewLeft(cam) / 4) - 2,
+        k1 = Math.ceil(viewRight(cam) / 4) + 2;
       for (let k = k0; k <= k1; k++) {
         const wx = k * 4 + Math.sin(g.time * 0.7 + k * 1.3) * 1.5;
         const fy = g.world.floorAt(wx);

@@ -6,6 +6,7 @@ import { X0 as SEA_X0 } from './mapx.js';
 import { drawCliffs, rockFaces, drawFaces } from './cliff.js';
 import { drawRockArt, wanderPoly } from './scenery_draw.js';
 import { FLOOR_COL, cliffEdgeX } from './render.js';
+import { viewBottom, viewLeft, viewRight, viewTop } from './view.js';
 
 export const floor = {
   // (7.9.25, owner) a repeating texture pinned to the world, never stretched: the tile is scaled once into a canvas of a
@@ -138,8 +139,8 @@ export const floor = {
       // rounded up and it was then drawn into the unrounded size: squeezed by a fraction of a pixel, differently each time)
       const mx = cam.w * 0.5,
         my = cam.h * 0.6;
-      F.x0 = Math.floor((cam.x - cam.w / 2 - mx) * ppm) / ppm;
-      F.y0 = Math.floor((cam.y - cam.h / 2 - my) * ppm) / ppm;
+      F.x0 = Math.floor((viewLeft(cam) - mx) * ppm) / ppm;
+      F.y0 = Math.floor((viewTop(cam) - my) * ppm) / ppm;
       F.ppm = ppm;
       F.t = g.time;
       const cw = Math.ceil((cam.w + 2 * mx) * ppm),
@@ -529,8 +530,8 @@ export const floor = {
     }
     // strata: faint layered bands that show on steep walls
     ctx.lineWidth = Math.max(1, ppm * 0.08);
-    const ys0 = Math.floor((V ? V.y0 : this.cam.y - this.cam.h / 2) / 2.2) * 2.2,
-      ys1 = (V ? V.y1 : this.cam.y + this.cam.h / 2) + 2;
+    const ys0 = Math.floor((V ? V.y0 : viewTop(this.cam)) / 2.2) * 2.2,
+      ys1 = (V ? V.y1 : viewBottom(this.cam)) + 2;
     for (let yy = ys0; yy < ys1; yy += 2.2) {
       const k = Math.abs(Math.sin(yy * 7.13));
       ctx.strokeStyle = k > 0.5 ? 'rgba(0,0,0,0.16)' : 'rgba(255,245,225,0.05)';
@@ -1159,7 +1160,7 @@ export const floor = {
       cam = this.cam,
       Wd = g.world,
       t = g.time;
-    if (cam.y + cam.h / 2 < 150) return;
+    if (viewBottom(cam) < 150) return;
     const deep = (y) => clamp((y - 180) / 320, 0, 1),
       hsh = (n) => {
         const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -1224,10 +1225,10 @@ export const floor = {
       psx = sx;
     }
     // the rocks' edges
-    const x0 = cam.x - cam.w / 2 - 4,
-      x1 = cam.x + cam.w / 2 + 4,
-      y0 = cam.y - cam.h / 2 - 4,
-      y1 = cam.y + cam.h / 2 + 4;
+    const x0 = viewLeft(cam) - 4,
+      x1 = viewRight(cam) + 4,
+      y0 = viewTop(cam) - 4,
+      y1 = viewBottom(cam) + 4;
     for (const rk of Wd.rocks) {
       if (rk.kind === 'oldone' || rk.hidden || rk.x1 < x0 || rk.x0 > x1 || rk.y1 < y0 || rk.y0 > y1) continue;
       const d = deep((rk.y0 + rk.y1) / 2);

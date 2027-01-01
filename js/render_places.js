@@ -14,6 +14,7 @@ import { drawSpecies } from './creatures_draw.js';
 import { veiled } from './temple.js';
 import { keeperPicture } from './keeper_art.js';
 import { FLOOR_COL, drawWhaleFall, OLD_ROCK } from './render.js';
+import { viewTop } from './view.js';
 
 const WRECK_IM = {};
 function wreckPics() {
@@ -477,7 +478,7 @@ export const places = {
       for (let k = 0; k < 46; k++) {
         const q = (t * 0.05 * (0.7 + ((k * 0.137) % 0.6)) + k * 0.6180339) % 1;
         const x = CANYON.x1 - q * (CANYON.x1 - CANYON.x0),
-          y = this.cam.y - this.cam.h / 2 + ((k * 0.381966 + q * 0.12) % 1) * this.cam.h + Math.sin(t * 0.7 + k) * 0.25;
+          y = viewTop(this.cam) + ((k * 0.381966 + q * 0.12) % 1) * this.cam.h + Math.sin(t * 0.7 + k) * 0.25;
         if (y < CANYON.top || y > W.floorAt(x) - 1) continue;
         const lit = this.litAt ? this.litAt(x, y) : 1;
         if (lit < 0.08) continue;

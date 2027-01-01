@@ -1022,7 +1022,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   the world's own. The reef's four layers, the tunnel's heaps, the far seabed, far kelp, far animals and far lights,
   and the sea surface's three drawings go through it. `node tools/tests/places.cjs` counts, per file, direct reads of
   the camera and walks of the screen's columns, against tools/tests/places.json: **the count may only fall** (it
-  fails if a file's count rises; `save` after lowering it). At 10.8.0: 223 reads and 9 walks (244 and 14 before).
+  fails if a file's count rises; `save` after lowering it). At 10.18.1: 183 reads and 9 walks (223 at 10.8.0, 244 before): a place on the screen is `viewX` / `viewY` and the
+  view's edges `viewLeft`, `viewRight`, `viewTop`, `viewBottom` (js/view.js; tools/view_codemod.cjs moved 40 by the syntax tree).
 - **The rule of places (10.7.0, owner: "we need to make the game structured so that these things don't keep
   happening"; "the more things we calculate based off of camera positions... the less resistant").** The world is
   made of things that each have a place and a size of their own, and the view only slides over them. **Nothing may

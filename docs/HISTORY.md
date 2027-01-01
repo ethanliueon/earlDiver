@@ -3404,3 +3404,10 @@ a dropped empty statement, and "a && (b && c)" written flat). Proved by the pict
 tunnel's two fires "near" as between any two runs), the phone tests at both sizes, the beach, every screen, the
 places count (223 and 9, unchanged) and ESLint's undefined names (none new).
 
+## 10.18.1 (1 January 2027): camera reads behind js/view.js
+tools/view_codemod.cjs found, by the syntax tree, every "(x - cam.x) * k + W / 2" and every "cam.x - cam.w / 2" and
+their like in the stage files and put js/view.js's viewX, viewY, viewLeft, viewRight, viewTop and viewBottom in their
+place (the same arithmetic in the same order): 40 expressions in six files, the count 223 to 183. Picture tests: 40
+the same, the three fires "near". What is left is mostly the camera's own easing, the view's depth read for the
+water's colour, and layers at their own pace: each needs a hand, not a tool.
+

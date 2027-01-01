@@ -51,3 +51,12 @@ export function alongWorld(cam, ppm, Wpx, step, fn, margin = 1) {
     fn(wx, (wx - cam.x) * ppm + Wpx / 2);
   }
 }
+
+// (10.18.1) The plain readings of the camera, each the arithmetic it replaced, in the same order (tools/view_codemod.cjs):
+// where a place of the world falls on the scene, and the view's four edges in the world.
+export const viewX = (cam, k, W, x) => (x - cam.x) * k + W / 2;
+export const viewY = (cam, k, H, y) => (y - cam.y) * k + H / 2;
+export const viewLeft = (cam) => cam.x - cam.w / 2;
+export const viewRight = (cam) => cam.x + cam.w / 2;
+export const viewTop = (cam) => cam.y - cam.h / 2;
+export const viewBottom = (cam) => cam.y + cam.h / 2;

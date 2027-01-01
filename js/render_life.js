@@ -33,6 +33,7 @@ import {
   seabedPose,
   EARL_H
 } from './render.js';
+import { viewBottom } from './view.js';
 
 export const life = {
   drawSeaLife(g, F) {
@@ -52,7 +53,7 @@ export const life = {
       ctx.restore();
       if (r && glowOf(s)) emitOrgans(orgPts, s, S(s.x), Sy(s.y) - L * 0.3, L, 0, t); // (7.9.18) its organs as pinpricks
     }
-    if (this.slush && cam.y + cam.h / 2 > AREA2.ice - 12 && x1 > AREA2.drop2 && x0 < AREA2.cliff - 470)
+    if (this.slush && viewBottom(cam) > AREA2.ice - 12 && x1 > AREA2.drop2 && x0 < AREA2.cliff - 470)
       // (7.9.1, owner) the mush becomes the ice: no floor line
       this.slush.drawBody(ctx, S, Sy, ppm, this.W, this.H, t, cam.y, (x) => g.world.floorAt(x));
     // ---- fauna ----
@@ -61,7 +62,7 @@ export const life = {
     // Small fish are batched per species: one path for all their backs, one for all their bellies,
     // one for the silver flashes - a whole school costs three draw calls.
     const baseM = ctx.getTransform();
-    this.rimSun = this.lite || cam.y + cam.h / 2 <= 0 ? 0 : clamp(1 - Math.max(0, cam.y) / 260, 0.25, 1) * (0.55 + 0.45 * (g.dayEff || 0));
+    this.rimSun = this.lite || viewBottom(cam) <= 0 ? 0 : clamp(1 - Math.max(0, cam.y) / 260, 0.25, 1) * (0.55 + 0.45 * (g.dayEff || 0));
     const rbox = [1e9, 1e9, -1e9, -1e9]; // animals drawn live (not from baked frames) get the rim the old way
     const batches = new Map(),
       flatB = new Map();

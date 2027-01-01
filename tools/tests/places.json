@@ -20,7 +20,7 @@
   "screen": 0
  },
  "render.js": {
-  "cam": 48,
+  "cam": 33,
   "screen": 0
  },
  "render_craft.js": {
@@ -28,23 +28,23 @@
   "screen": 0
  },
  "render_far.js": {
-  "cam": 48,
+  "cam": 39,
   "screen": 0
  },
  "render_floor.js": {
-  "cam": 29,
+  "cam": 20,
   "screen": 1
  },
  "render_life.js": {
-  "cam": 10,
+  "cam": 8,
   "screen": 0
  },
  "render_light.js": {
-  "cam": 18,
+  "cam": 14,
   "screen": 0
  },
  "render_places.js": {
-  "cam": 3,
+  "cam": 2,
   "screen": 0
  },
  "render_skills.js": {

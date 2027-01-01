@@ -76,7 +76,8 @@ import { places } from './render_places.js'; // (10.8.0) a part of the frame in 
 import { water } from './render_water.js'; // (10.8.0) a part of the frame in a file of its own
 import { craft } from './render_craft.js'; // (10.8.0) a part of the frame in a file of its own
 import { skills } from './render_skills.js'; // (10.8.0) a part of the frame in a file of its own
-import { screen } from './render_screen.js'; // (10.8.0) a part of the frame in a file of its own
+import { screen } from './render_screen.js';
+import { viewBottom, viewLeft, viewRight, viewTop, viewX, viewY } from './view.js'; // (10.8.0) a part of the frame in a file of its own
 // (9.19.0) the cast net's baked frames (tools/bake_castnet.py): a row of throw frames then purse frames, behind and in front
 const NET_NT = 14,
   NET_NP = 14,
@@ -1490,8 +1491,8 @@ export class Renderer {
         ppm = cam.ppm,
         W = this.W,
         H = this.H;
-      const cx = (frame.x - cam.x) * ppm + W / 2,
-        cy = (frame.y - cam.y) * ppm + H / 2;
+      const cx = viewX(cam, ppm, W, frame.x),
+        cy = viewY(cam, ppm, H, frame.y);
       const cwM = clamp(fishDrawLen(frame.len) * 1.9 + 0.45, 1.1, 8),
         cw = cwM * ppm,
         ch = (cw * 2) / 3,
@@ -1654,7 +1655,7 @@ export class Renderer {
     cam.ppm =
       ppm; /* (10.5.3) what is seen (the enlarged picture's middle), which is what the view's aim is worked out from; more than that is drawn only while a zoom is under way */
     // what is on screen, in metres (the monster only reacts to a lamp it can be seen in)
-    g.viewBox = [cam.x - cam.w / 2, cam.x + cam.w / 2, cam.y - cam.h / 2, cam.y + cam.h / 2];
+    g.viewBox = [viewLeft(cam), viewRight(cam), viewTop(cam), viewBottom(cam)];
     // (7.6.25, owner) the look-ahead follows his speed smoothed over about half a second, with a small dead zone: taken raw,
     // the speed's frame-to-frame wobble (the swell, a nudge off the hull) shook the whole view, so the boat and the sub
     // seemed to jiggle and the marine snow to jump
@@ -1885,12 +1886,12 @@ export class Renderer {
         };
       }
     }
-    const x0 = cam.x - cam.w / 2 - 2,
-      x1 = cam.x + cam.w / 2 + 2;
+    const x0 = viewLeft(cam) - 2,
+      x1 = viewRight(cam) + 2;
     F.x0 = x0;
     F.x1 = x1;
-    const y0 = cam.y - cam.h / 2 - 2,
-      y1 = cam.y + cam.h / 2 + 2;
+    const y0 = viewTop(cam) - 2,
+      y1 = viewBottom(cam) + 2;
     F.y0 = y0;
     F.y1 = y1;
     const inView = (x, y, r = 3) => x > x0 - r && x < x1 + r && y > y0 - r && y < y1 + r;
@@ -1971,8 +1972,8 @@ export class Renderer {
     const topY = Math.max(0, horizon - waveAmp * ppm * 1.5);
     if (topY < H) {
       const wg = ctx.createLinearGradient(0, topY, 0, H);
-      const dTop = Math.max(0, cam.y - cam.h / 2),
-        dBot = cam.y + cam.h / 2;
+      const dTop = Math.max(0, viewTop(cam)),
+        dBot = viewBottom(cam);
       for (let i = 0; i <= 4; i++) {
         const d = lerp(dTop, dBot, i / 4);
         wg.addColorStop(i / 4, rgbStr(sampleTable(WATER_ALBEDO, d)));
@@ -2067,7 +2068,7 @@ export class Renderer {
     for (const v of g.world.vents) if (inView(v.x, v.y, 30)) this.drawVent(ctx, v, S, Sy, ppm, t);
     // (7.9.0, owner) the ice V slush of the second sea's deepest water (slush.js): before the floor, which hides what is
     // behind it, and before the light map, which shows only what a light falls on
-    if (AREA2_OPEN && g.mode === 'play' && g.earl && !g.earl.inSub && cam.y + cam.h / 2 > 34900 && S(AREA2.edge) < this.W) {
+    if (AREA2_OPEN && g.mode === 'play' && g.earl && !g.earl.inSub && viewBottom(cam) > 34900 && S(AREA2.edge) < this.W) {
       const S2 = this.slush || (this.slush = new Slush()),
         now = performance.now() / 1000,
         dts = Math.min(0.05, Math.max(0, now - (this.slushT || now)));
@@ -2228,8 +2229,8 @@ export class Renderer {
     f.rect(bx, by, bw, bh);
     f.clip();
     f.globalCompositeOperation = 'source-atop';
-    const dTop = cam.y - cam.h / 2,
-      dBot = cam.y + cam.h / 2;
+    const dTop = viewTop(cam),
+      dBot = viewBottom(cam);
     if (dBot > 0) {
       const vg = f.createLinearGradient(0, 0, 0, H);
       for (let i = 0; i <= 4; i++) {

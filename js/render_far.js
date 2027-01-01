@@ -7,6 +7,7 @@ import { X0 as SEA_X0 } from './mapx.js';
 import { layerView } from './view.js';
 import { UPRIGHT } from './fauna.js';
 import { WATER_ALBEDO, FAR_IMG, ambientAt, fishDrawLen } from './render.js';
+import { viewBottom, viewLeft, viewRight, viewX, viewY } from './view.js';
 
 export const far = {
   // an animation frame with the water's tint laid over it (made on first use, kept with the frame)
@@ -73,8 +74,8 @@ export const far = {
     ); /* (10.8.0, the sweep) these pass at three tenths of the world's pace, so they take only that share of the slide the whole picture is given (they had taken all of it, and trembled against the water) */
     const e = g.earl,
       m0 = e.inSub && g.sub ? g.sub : e,
-      ex = W / 2 + (m0.x - cam.x) * ppm,
-      ey = H / 2 + (m0.y - cam.y) * ppm,
+      ex = viewX(cam, ppm, W, m0.x),
+      ey = viewY(cam, ppm, H, m0.y),
       keep = (e.inSub ? 2 : 1) * ppm;
     for (let i = Math.floor((cx - hw) / cell); i <= Math.floor((cx + hw) / cell); i++)
       for (let j = Math.floor((cy - hh) / cell); j <= Math.floor((cy + hh) / cell); j++) {
@@ -196,7 +197,7 @@ export const far = {
       // (7.9.4, owner) past the edge of the second sea the far seabed fades out sideways as it falls away, so no line is left
       {
         const kE = ppm * par,
-          sxE = W / 2 + (AREA2.edge - cam.x) * kE,
+          sxE = viewX(cam, kE, W, AREA2.edge),
           fw = 60 * kE;
         if (AREA2_OPEN && sxE < W + 10) {
           const col = sampleTable(WATER_ALBEDO, cam.y + 200),
@@ -213,7 +214,7 @@ export const far = {
         f0 = Math.floor((cam.x + (-10 - W / 2) / k) / stepW) * stepW,
         f1 = cam.x + (W + 20 - W / 2) / k + stepW;
       for (let fx = f0; fx <= f1; fx += stepW) {
-        const sx = W / 2 + (fx - cam.x) * k;
+        const sx = viewX(cam, k, W, fx);
         const past = Math.max(0, fx - AREA2.edge),
           d =
             g.world.floorAt(clamp(Math.min(fx, AREA2.edge), SEA_X0 + 60, WORLD_W)) -
@@ -625,7 +626,7 @@ export const far = {
     const tops = [];
     if (g && g.world && g.world.kelp && cam.y < 70)
       for (const k of g.world.kelp) {
-        if (k.harvested || k.base - k.h > 4 || k.x < cam.x - cam.w / 2 - 40 || k.x > cam.x + cam.w / 2 + 40) continue;
+        if (k.harvested || k.base - k.h > 4 || k.x < viewLeft(cam) - 40 || k.x > viewRight(cam) + 40) continue;
         tops.push(k.x + Math.sin(t * 0.55 + k.phase + k.h * 0.12) * k.h * 0.07 + k.lean * k.h);
       }
     const bx = BOAT.x,
@@ -854,8 +855,8 @@ export const far = {
           [yardX(), 6.6]
         ]) {
           if (Math.abs(hx - cam.x) > cam.w / 2 + 14) continue;
-          const sx = W / 2 + (hx - cam.x) * ppm,
-            y0 = Math.max(topY, H / 2 + (0.3 - cam.y) * ppm),
+          const sx = viewX(cam, ppm, W, hx),
+            y0 = Math.max(topY, viewY(cam, ppm, H, 0.3)),
             L = 16 * ppm,
             lean = Math.tan(0.16) * L,
             w0 = hw * ppm,
@@ -902,7 +903,7 @@ export const far = {
             ? smoothstep(
                 30,
                 85,
-                fl - (cam.y + cam.h / 2)
+                fl - viewBottom(cam)
               ) /* (10.0.1, owner: "a second turquoise patch below the dark patch... the dark patch also seems to come a bit abruptly") only over water whose floor is far out of sight: it came on with the floor 4 m below the view, so the far seabed's pale haze showed under the dark as a lighter band */
             : 0,
         dt = clamp(t - (this.belowT ?? t), 0, 0.1);
