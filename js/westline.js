@@ -21,7 +21,10 @@ export function westStage(P, main, MAIN) {
   if (P.westAll) return 4;
   if (main >= MAIN.length) return 4;
   let s = 1;
-  WEST_OPENS.forEach((id, i) => { const k = MAIN.findIndex((m) => m.id === id); if (k >= 0 && main >= k) s = Math.max(s, i + 2); });
+  WEST_OPENS.forEach((id, i) => {
+    const k = MAIN.findIndex((m) => m.id === id);
+    if (k >= 0 && main >= k) s = Math.max(s, i + 2);
+  });
   return s;
 }
 export const westLimit = (stage) => (stage >= 4 ? null : WEST_X[stage - 1]);

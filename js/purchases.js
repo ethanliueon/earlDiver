@@ -18,7 +18,7 @@ export const PRODUCTS = {
   // (they were 1,000 for $0.99 and 5,000 for $2.99, which is why every price in pearls had grown into the thousands)
   pearls200: { id: 'pearls_200', fallback: '$0.99', pearls: 200 },
   pearls1200: { id: 'pearls_1200', fallback: '$4.99', pearls: 1200 },
-  pearls3000: { id: 'pearls_3000', fallback: '$9.99', pearls: 3000 },
+  pearls3000: { id: 'pearls_3000', fallback: '$9.99', pearls: 3000 }
 };
 
 const native = () => (typeof window !== 'undefined' && window.__nativeStore) || null;
@@ -27,15 +27,20 @@ const native = () => (typeof window !== 'undefined' && window.__nativeStore) || 
 const TEST = {
   ready: async () => true,
   price: async (id) => (Object.values(PRODUCTS).find((p) => p.id === id) || {}).fallback || '',
-  buy: async () => { await new Promise((r) => setTimeout(r, 400)); return { ok: true, test: true }; },
+  buy: async () => {
+    await new Promise((r) => setTimeout(r, 400));
+    return { ok: true, test: true };
+  },
   adReady: async () => true,
   showAd: async () => {
-    const el = document.createElement('div'); el.className = 'ad-test';
+    const el = document.createElement('div');
+    el.className = 'ad-test';
     el.innerHTML = '<div class="ad-box"><b>Advertisement</b><span>Test ad: no store connected</span><i class="ad-bar"></i></div>';
     document.body.appendChild(el);
     await new Promise((r) => setTimeout(r, 3000));
-    el.remove(); return { rewarded: true, test: true };
-  },
+    el.remove();
+    return { rewarded: true, test: true };
+  }
 };
 
 const api = () => native() || TEST;
@@ -45,7 +50,35 @@ const api = () => native() || TEST;
 // App Store build (then only ?dev shows it)
 export const TEST_STORE = true;
 export const isTestStore = () => TEST_STORE || (typeof location !== 'undefined' && /[?&]dev\b/.test(location.search));
-export async function priceOf(key) { const P = PRODUCTS[key]; if (!P) return ''; try { return (await api().price(P.id)) || P.fallback; } catch (e) { return P.fallback; } }
-export async function buy(key) { const P = PRODUCTS[key]; if (!P) return { ok: false, why: 'unknown' }; try { return await api().buy(P.id); } catch (e) { return { ok: false, why: String(e && e.message || e) }; } }
-export async function adReady(placement) { try { return !!(await api().adReady(placement)); } catch (e) { return false; } }
-export async function showAd(placement) { try { return await api().showAd(placement); } catch (e) { return { rewarded: false }; } }
+export async function priceOf(key) {
+  const P = PRODUCTS[key];
+  if (!P) return '';
+  try {
+    return (await api().price(P.id)) || P.fallback;
+  } catch (e) {
+    return P.fallback;
+  }
+}
+export async function buy(key) {
+  const P = PRODUCTS[key];
+  if (!P) return { ok: false, why: 'unknown' };
+  try {
+    return await api().buy(P.id);
+  } catch (e) {
+    return { ok: false, why: String((e && e.message) || e) };
+  }
+}
+export async function adReady(placement) {
+  try {
+    return !!(await api().adReady(placement));
+  } catch (e) {
+    return false;
+  }
+}
+export async function showAd(placement) {
+  try {
+    return await api().showAd(placement);
+  } catch (e) {
+    return { rewarded: false };
+  }
+}

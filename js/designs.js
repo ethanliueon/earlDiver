@@ -25,35 +25,86 @@ export const FINISHES = [
   ['khaki and oxide red', '#7a7450', '#4a462e', '#9a3a26'],
   ['plum and silver', '#4a3446', '#2a1c28', '#b8bcc0'],
   ['forest and tan', '#2e4a32', '#1a2c1c', '#c0a070'],
-  ['steel blue and yellow', '#3a5470', '#22344a', '#d8b42a'],
+  ['steel blue and yellow', '#3a5470', '#22344a', '#d8b42a']
 ];
 const MARKS = ['stripe', 'band', 'twin', 'none'];
 // a set's pieces all wear the same finish
 const SET_FINISH = {
-  harbour: ['navy and safety orange', '#26364a', '#151e2a', '#c8642a'], kelp: ['forest and tan', '#2e4a32', '#1a2c1c', '#c0a070'],
-  reef: ['teal enamel and cream', '#2e5a58', '#1a3634', '#e0d6b8'], night: ['charcoal and copper', '#2c2c2a', '#161614', '#b06a3a'],
-  bathysphere: ['brass and black', '#8a6a2a', '#3a2a10', '#1c1c1a'], challenger: ['oak and brass', '#6a4a2a', '#3a2614', '#c8a050'],
-  sealab: ['safety orange and black', '#b8642a', '#5a2c10', '#1e1e1c'], trieste: ['naval grey and white', '#5a6670', '#2e363c', '#e8e8e0'],
+  harbour: ['navy and safety orange', '#26364a', '#151e2a', '#c8642a'],
+  kelp: ['forest and tan', '#2e4a32', '#1a2c1c', '#c0a070'],
+  reef: ['teal enamel and cream', '#2e5a58', '#1a3634', '#e0d6b8'],
+  night: ['charcoal and copper', '#2c2c2a', '#161614', '#b06a3a'],
+  bathysphere: ['brass and black', '#8a6a2a', '#3a2a10', '#1c1c1a'],
+  challenger: ['oak and brass', '#6a4a2a', '#3a2614', '#c8a050'],
+  sealab: ['safety orange and black', '#b8642a', '#5a2c10', '#1e1e1c'],
+  trieste: ['naval grey and white', '#5a6670', '#2e363c', '#e8e8e0']
 };
 
-const hashOf = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
-const hex = (h) => { const x = h.replace('#', ''); return [parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16)]; };
-const mix = (a, b, k) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
-const light = (c, k = 0.35) => mix(c, '#ffffff', k), dark = (c, k = 0.45) => mix(c, '#000000', k);
-const rgba = (c, a) => { const [r, g, b] = hex(c); return `rgba(${r},${g},${b},${a})`; };
+const hashOf = (s) => {
+  let h = 7;
+  for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h;
+};
+const hex = (h) => {
+  const x = h.replace('#', '');
+  return [parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16)];
+};
+const mix = (a, b, k) => {
+  const A = hex(a),
+    B = hex(b);
+  return (
+    '#' +
+    A.map((v, i) =>
+      Math.round(v + (B[i] - v) * k)
+        .toString(16)
+        .padStart(2, '0')
+    ).join('')
+  );
+};
+const light = (c, k = 0.35) => mix(c, '#ffffff', k),
+  dark = (c, k = 0.45) => mix(c, '#000000', k);
+const rgba = (c, a) => {
+  const [r, g, b] = hex(c);
+  return `rgba(${r},${g},${b},${a})`;
+};
 
 // ---------- materials for the Exotics ----------
 const HOOP = { brass: '#a8873e', bronze: '#8a5a2a', iron: '#3a3a36', cane: '#b89a5a', copper: '#a0603a', steel: '#7a8288', galv: '#9aa0a0' };
-const HANDLE = { ash: ['#c8a878', '#9a7a4e', '#5a4428'], teak: ['#8a5a36', '#6a4226', '#3a2414'], bamboo: ['#d0b878', '#a88e50', '#6a5630'],
-  pipe: ['#6a6a62', '#4a4a44', '#262624'], brass: ['#d8b868', '#a8873e', '#5a4418'], navy: ['#4a5a6a', '#2a3a4a', '#141e28'] };
-const MESH = { hemp: ['rgba(185,160,110,0.85)', 'rgba(160,135,90,0.14)', 2.2], cotton: ['rgba(222,212,184,0.8)', 'rgba(200,190,160,0.12)', 1.5],
-  nylon: ['rgba(120,140,120,0.85)', 'rgba(90,110,90,0.14)', 2], wire: ['rgba(150,155,150,0.9)', 'rgba(120,125,120,0.1)', 2.4], green: ['rgba(70,100,70,0.9)', 'rgba(50,80,50,0.2)', 2.8] };
-const net = (hoop, handle, mesh, shape, more = {}) => ({ net: { hoop: HOOP[hoop], h: HANDLE[handle], grip: HANDLE[handle][2], mesh: MESH[mesh][0], tint: MESH[mesh][1], step: MESH[mesh][2], shape, ...more } });
+const HANDLE = {
+  ash: ['#c8a878', '#9a7a4e', '#5a4428'],
+  teak: ['#8a5a36', '#6a4226', '#3a2414'],
+  bamboo: ['#d0b878', '#a88e50', '#6a5630'],
+  pipe: ['#6a6a62', '#4a4a44', '#262624'],
+  brass: ['#d8b868', '#a8873e', '#5a4418'],
+  navy: ['#4a5a6a', '#2a3a4a', '#141e28']
+};
+const MESH = {
+  hemp: ['rgba(185,160,110,0.85)', 'rgba(160,135,90,0.14)', 2.2],
+  cotton: ['rgba(222,212,184,0.8)', 'rgba(200,190,160,0.12)', 1.5],
+  nylon: ['rgba(120,140,120,0.85)', 'rgba(90,110,90,0.14)', 2],
+  wire: ['rgba(150,155,150,0.9)', 'rgba(120,125,120,0.1)', 2.4],
+  green: ['rgba(70,100,70,0.9)', 'rgba(50,80,50,0.2)', 2.8]
+};
+const net = (hoop, handle, mesh, shape, more = {}) => ({
+  net: { hoop: HOOP[hoop], h: HANDLE[handle], grip: HANDLE[handle][2], mesh: MESH[mesh][0], tint: MESH[mesh][1], step: MESH[mesh][2], shape, ...more }
+});
 const fin = (c, label, fx = 'vintage') => ({ fin: { c, fx, label } });
 const tank = (body, band, n = 1, more = {}) => ({ tank: { fx: 'paint', body, band, n, ...more } });
-const P = { navyGrey: ['#8a9096', '#5a6066', '#2a2e32'], orange: ['#e0904a', '#b8642a', '#5a2c10'], galv: ['#c8ccc8', '#8a908c', '#3e4240'], yellow: ['#e8c860', '#c8a030', '#5a4410'],
-  olive: ['#7a8a5a', '#4a5a36', '#1e2614'], green: ['#4a5a4a', '#2a362a', '#101610'], white: ['#e8e8e0', '#b8b8b0', '#5a5a54'], blueGrey: ['#8aa0b0', '#5a7080', '#22303a'],
-  red: ['#b85a4a', '#8a3a2a', '#3a1610'], black: ['#4a4a46', '#2a2a28', '#0e0e0c'], grey: ['#6a7076', '#40464a', '#16181a'], copper: ['#d89a6a', '#a8643a', '#4a2410'], brass: ['#e0c070', '#a08040', '#3a2c10'] };
+const P = {
+  navyGrey: ['#8a9096', '#5a6066', '#2a2e32'],
+  orange: ['#e0904a', '#b8642a', '#5a2c10'],
+  galv: ['#c8ccc8', '#8a908c', '#3e4240'],
+  yellow: ['#e8c860', '#c8a030', '#5a4410'],
+  olive: ['#7a8a5a', '#4a5a36', '#1e2614'],
+  green: ['#4a5a4a', '#2a362a', '#101610'],
+  white: ['#e8e8e0', '#b8b8b0', '#5a5a54'],
+  blueGrey: ['#8aa0b0', '#5a7080', '#22303a'],
+  red: ['#b85a4a', '#8a3a2a', '#3a1610'],
+  black: ['#4a4a46', '#2a2a28', '#0e0e0c'],
+  grey: ['#6a7076', '#40464a', '#16181a'],
+  copper: ['#d89a6a', '#a8643a', '#4a2410'],
+  brass: ['#e0c070', '#a08040', '#3a2c10']
+};
 const bag = (fx, body, accent, more = {}) => ({ bag: { fx, body, accent, ...more } });
 const side = (base, body, body2, accent, more = {}) => ({ side: { base, body, body2, accent, ...more } });
 
@@ -132,17 +183,17 @@ export const EXOTIC_DESIGNS = {
   'Galathea expedition wetsuit': { suit: ['#28302c', '#4a5a52', '#323c36', '#a8b0a8', '#121614'] },
   'Bathythermal suit': { suit: ['#1e3a3a', '#3a6a68', '#264848', '#c8a050', '#0e1a1a'] },
   'Iron Lung hardsuit': { suit: ['#3a3a36', '#6a6a62', '#4a4a44', '#a07a3a', '#1a1a18'] },
-  'Spearfisher\'s blades, 1933': fin(['#1a1a16', '#4a4a3a', 'rgba(170,160,120,0.6)'], 'Corlieu'),
-  'Kalymnos sponge diver\'s blades': fin(['#2a3a3a', '#5a7a7a', 'rgba(210,225,220,0.6)'], 'K'),
-  'Frogman\'s chest pack': tank(P.green, '#1c1c1a', 1, { label: 'O2' }),
-  'Salvage diver\'s bailout': tank(P.yellow, '#a83a2a', 1, { label: 'BAIL' }),
-  'Pearl lugger\'s net bag': bag('sack', '#8a7a52', '#5a4428'),
-  'Bathysphere observer\'s woollens, 1934': { suit: ['#5a5446', '#8a8270', '#6a6252', '#a8873e', '#2a2620'] },
-  'Frogman\'s drysuit, 1944': { suit: ['#1e221e', '#3a4038', '#2a2e28', '#6a6a5a', '#0e100e'] },
-  'Clearance diver\'s suit': { suit: ['#14181c', '#2e3a44', '#1e262e', '#c8642a', '#0a0c0e'] },
-  'Shark researcher\'s mesh': { suit: ['#4a4e4e', '#8a9090', '#6a7070', '#c8a030', '#2a2c2c'] },
-  'Pearl lugger\'s canvas suit': { suit: ['#8a7a5a', '#b8a882', '#6a5c42', '#5a4428', '#3a3020'] },
-  'Deep Quest pilot\'s suit': { suit: ['#2a3a5a', '#4a6a9a', '#34486a', '#e8e8e0', '#141c2a'] },
+  "Spearfisher's blades, 1933": fin(['#1a1a16', '#4a4a3a', 'rgba(170,160,120,0.6)'], 'Corlieu'),
+  "Kalymnos sponge diver's blades": fin(['#2a3a3a', '#5a7a7a', 'rgba(210,225,220,0.6)'], 'K'),
+  "Frogman's chest pack": tank(P.green, '#1c1c1a', 1, { label: 'O2' }),
+  "Salvage diver's bailout": tank(P.yellow, '#a83a2a', 1, { label: 'BAIL' }),
+  "Pearl lugger's net bag": bag('sack', '#8a7a52', '#5a4428'),
+  "Bathysphere observer's woollens, 1934": { suit: ['#5a5446', '#8a8270', '#6a6252', '#a8873e', '#2a2620'] },
+  "Frogman's drysuit, 1944": { suit: ['#1e221e', '#3a4038', '#2a2e28', '#6a6a5a', '#0e100e'] },
+  "Clearance diver's suit": { suit: ['#14181c', '#2e3a44', '#1e262e', '#c8642a', '#0a0c0e'] },
+  "Shark researcher's mesh": { suit: ['#4a4e4e', '#8a9090', '#6a7070', '#c8a030', '#2a2c2c'] },
+  "Pearl lugger's canvas suit": { suit: ['#8a7a5a', '#b8a882', '#6a5c42', '#5a4428', '#3a3020'] },
+  "Deep Quest pilot's suit": { suit: ['#2a3a5a', '#4a6a9a', '#34486a', '#e8e8e0', '#141c2a'] },
   // side tools: the drawing's base, then body, its dark, an accent
   'Siboga coral slurp': side(0, '#a8873e', '#5a4418', '#2a2016'),
   'Dana larva sipper': side(0, '#d8d6cc', '#8a8a82', '#3a6a8a'),
@@ -160,19 +211,44 @@ export const EXOTIC_DESIGNS = {
   'Sealab strobe rig': side(1, '#c8642a', '#5a2c10', '#1c1c1a'),
   'Galathea plate camera': side(1, '#6a4a2a', '#2a1a0c', '#c8a050'),
   'Abyssal strobe camera, 1954': side(2, '#1c1c1a', '#0c0c0b', '#b8913e'),
-  'Lander optic': side(2, '#d8b42a', '#5a4410', '#1c1c1a'),
+  'Lander optic': side(2, '#d8b42a', '#5a4410', '#1c1c1a')
 };
 
 // ---------- a finish worn by a Rare (or a set piece) ----------
 function fromFinish(def, F, mark) {
-  const [, body, dk, acc] = F, base = typeof def.look === 'number' ? def.look : 0;
+  const [, body, dk, acc] = F,
+    base = typeof def.look === 'number' ? def.look : 0;
   switch (def.kind) {
-    case 'net': return { look: { base, hoop: body, h: [light(body, 0.3), body, dk], grip: dk, collar: acc, mesh: rgba(mix(dk, '#9aa8a0', 0.25), 0.85), tint: rgba(body, 0.16) } }; // a mesh dyed to match
-    case 'fins': return { finLook: { c: [dk, body, rgba(light(acc, 0.1), 0.75)], fx: 'stripe', stripe: mark === 'none' ? null : acc, twin: mark === 'twin' } };
-    case 'tank': return { tankLook: { fx: 'paint', body: [light(body, 0.3), body, dark(body)], band: acc, n: def.arch === 'twin' || def.arch === 'side' ? 2 : 1, twin: mark === 'twin' } };
-    case 'bag': return { bagLook: { fx: 'finish', body, accent: acc, mark } };
-    case 'suit': return { pal: [dk, light(body, 0.15), body, acc, dark(dk, 0.4)] };
-    default: return { look: { base, body, body2: dk, accent: acc, mark } };
+    case 'net':
+      return {
+        look: {
+          base,
+          hoop: body,
+          h: [light(body, 0.3), body, dk],
+          grip: dk,
+          collar: acc,
+          mesh: rgba(mix(dk, '#9aa8a0', 0.25), 0.85),
+          tint: rgba(body, 0.16)
+        }
+      }; // a mesh dyed to match
+    case 'fins':
+      return { finLook: { c: [dk, body, rgba(light(acc, 0.1), 0.75)], fx: 'stripe', stripe: mark === 'none' ? null : acc, twin: mark === 'twin' } };
+    case 'tank':
+      return {
+        tankLook: {
+          fx: 'paint',
+          body: [light(body, 0.3), body, dark(body)],
+          band: acc,
+          n: def.arch === 'twin' || def.arch === 'side' ? 2 : 1,
+          twin: mark === 'twin'
+        }
+      };
+    case 'bag':
+      return { bagLook: { fx: 'finish', body, accent: acc, mark } };
+    case 'suit':
+      return { pal: [dk, light(body, 0.15), body, acc, dark(dk, 0.4)] };
+    default:
+      return { look: { base, body, body2: dk, accent: acc, mark } };
   }
 }
 // ---------- what an item looks like, over its standard look ----------
@@ -180,7 +256,8 @@ export function designFor(def) {
   if (def.rarity === 'legendary') return null;
   if (def.set && SET_FINISH[def.set]) return fromFinish(def, SET_FINISH[def.set], 'stripe');
   if (def.rarity === 'exotic') {
-    const D = EXOTIC_DESIGNS[def.name]; if (!D) return null;
+    const D = EXOTIC_DESIGNS[def.name];
+    if (!D) return null;
     const base = typeof def.look === 'number' ? def.look : 0;
     if (D.net) return { look: { base, ...D.net } };
     if (D.fin) return { finLook: D.fin };
@@ -190,6 +267,9 @@ export function designFor(def) {
     if (D.side) return { look: { ...D.side } };
     return null;
   }
-  if (def.rarity === 'rare') { const h = hashOf(def.id); return fromFinish(def, FINISHES[h % FINISHES.length], MARKS[(h >> 5) % MARKS.length]); }
+  if (def.rarity === 'rare') {
+    const h = hashOf(def.id);
+    return fromFinish(def, FINISHES[h % FINISHES.length], MARKS[(h >> 5) % MARKS.length]);
+  }
   return null;
 }

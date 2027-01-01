@@ -8,7 +8,9 @@ import { gear, owns } from './economy.js';
 
 const GRIP_TIMEOUT = 4;
 // the fitted arm (or null)
-export function armDef(g) { return owns(g.profile, 'arm') ? gear(g.profile, 'arm') : null; }
+export function armDef(g) {
+  return owns(g.profile, 'arm') ? gear(g.profile, 'arm') : null;
+}
 
 // where the claw's shoulder is (world): under the sphere, toward the bow
 export function armBase(g) {
@@ -16,22 +18,31 @@ export function armBase(g) {
   return { x: sub.x + sub.facing * 1.26, y: sub.y + 1.53 };
 }
 export function findArmTarget(g) {
-  const b = armBase(g), sub = g.sub, D = armDef(g);
+  const b = armBase(g),
+    sub = g.sub,
+    D = armDef(g);
   if (!D) return null;
   // (4.18.5) of what is in reach, the one most worth the reach: its worth over how far the claw has to go, so a
   // swarm of krill at the glass does not stand between the claw and the dragonfish just behind it
-  let best = null, bs = -1;
+  let best = null,
+    bs = -1;
   const test = (sp, x, y, len, ref) => {
     if (!canTakeLive(sp) || len > D.maxLen) return;
     if ((x - b.x) * sub.facing < -1) return;
     const d = dist(b.x, b.y, x, y) - len * 0.4;
     if (d >= D.reach) return;
     const score = (liveValue(sp, len) + 0.5) / (1 + Math.max(0, d) * 0.6);
-    if (score > bs) { bs = score; best = { sp, x, y, len, ...ref }; }
+    if (score > bs) {
+      bs = score;
+      best = { sp, x, y, len, ...ref };
+    }
   };
   for (const c of g.fauna.list) if (!c.dead && !c.pet && !c.companion && !(c.att && c.att.s !== 'idle')) test(c.sp, c.x, c.y, c.len, { c });
   for (const s of g.world.statics) if (Math.abs(s.x - b.x) < D.reach + 3) test(s.sp, s.x, s.y - s.sp.len * s.scale * 0.3, s.sp.len * s.scale, { s });
-  if (best) { best.value = liveValue(best.sp, best.len) * deepPremium(best.y); best.name = best.sp.name; }
+  if (best) {
+    best.value = liveValue(best.sp, best.len) * deepPremium(best.y);
+    best.name = best.sp.name;
+  }
   return best;
 }
 
@@ -40,8 +51,17 @@ export function startArm(g) {
   const tgt = findArmTarget(g);
   if (!tgt) return 'Nothing in reach of the arm';
   const D = armDef(g);
-  g.armGame = { phase: 'reach', t: 0, tgt, marker: 0, dir: 1, speed: D.sweep * (0.9 + Math.random() * 0.3), D,
-    green: [0.5 - D.green, 0.5 + D.green], amber: [0.5 - D.amber, 0.5 + D.amber] };
+  g.armGame = {
+    phase: 'reach',
+    t: 0,
+    tgt,
+    marker: 0,
+    dir: 1,
+    speed: D.sweep * (0.9 + Math.random() * 0.3),
+    D,
+    green: [0.5 - D.green, 0.5 + D.green],
+    amber: [0.5 - D.amber, 0.5 + D.amber]
+  };
   return null;
 }
 // returns an event when something happens
@@ -51,21 +71,47 @@ export function updateArm(g, dt, pressSpace) {
   A.t += dt;
   const c = A.tgt.c;
   // the animal is held in the lights while the claw comes for it: it barely moves
-  if (c && A.phase !== 'retract') { c.vx *= Math.exp(-dt * 4); c.vy *= Math.exp(-dt * 4); A.tgt.x = c.x; A.tgt.y = c.y; }
-  if (A.phase === 'reach') { if (A.t >= A.D.out) { A.phase = 'grip'; A.t = 0; } }
-  else if (A.phase === 'grip') {
+  if (c && A.phase !== 'retract') {
+    c.vx *= Math.exp(-dt * 4);
+    c.vy *= Math.exp(-dt * 4);
+    A.tgt.x = c.x;
+    A.tgt.y = c.y;
+  }
+  if (A.phase === 'reach') {
+    if (A.t >= A.D.out) {
+      A.phase = 'grip';
+      A.t = 0;
+    }
+  } else if (A.phase === 'grip') {
     A.marker += A.dir * A.speed * dt;
-    if (A.marker > 1) { A.marker = 2 - A.marker; A.dir = -1; }
-    if (A.marker < 0) { A.marker = -A.marker; A.dir = 1; }
+    if (A.marker > 1) {
+      A.marker = 2 - A.marker;
+      A.dir = -1;
+    }
+    if (A.marker < 0) {
+      A.marker = -A.marker;
+      A.dir = 1;
+    }
     if (pressSpace || A.t > GRIP_TIMEOUT) {
       const m = A.marker;
-      const res = pressSpace && m >= A.green[0] && m <= A.green[1] ? 'clean' : pressSpace && m >= A.amber[0] && m <= A.amber[1] ? 'crushed' : 'slipped';
+      const res =
+        pressSpace && m >= A.green[0] && m <= A.green[1] ? 'clean' : pressSpace && m >= A.amber[0] && m <= A.amber[1] ? 'crushed' : 'slipped';
       A.result = res;
-      if (res === 'slipped') { if (c) c.fleeT = 2.5; A.phase = 'retract'; A.t = 0; A.empty = true; return { type: 'armMiss', name: A.tgt.name }; }
+      if (res === 'slipped') {
+        if (c) c.fleeT = 2.5;
+        A.phase = 'retract';
+        A.t = 0;
+        A.empty = true;
+        return { type: 'armMiss', name: A.tgt.name };
+      }
       // it has it: off the bottom or out of the water column, into the claw
       if (c) c.dead = true;
-      if (A.tgt.s) { g.world.statics.splice(g.world.statics.indexOf(A.tgt.s), 1); g.world.staticsVer = (g.world.staticsVer || 0) + 1; }
-      A.phase = 'retract'; A.t = 0;
+      if (A.tgt.s) {
+        g.world.statics.splice(g.world.statics.indexOf(A.tgt.s), 1);
+        g.world.staticsVer = (g.world.staticsVer || 0) + 1;
+      }
+      A.phase = 'retract';
+      A.t = 0;
     }
   } else if (A.phase === 'retract' && A.t >= A.D.back) {
     g.armGame = null;

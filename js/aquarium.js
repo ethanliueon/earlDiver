@@ -40,13 +40,27 @@ export function displayRefusal(P, spec) {
   const A = aquariumOf(P);
   if (A.display[displayKey(spec)]) return 'already in the gallery';
   if (spec.cond <= 0.05) return 'dead: it can only be sold';
-  if (placesUsed(P) + placesTaken(P, spec) > gallerySlots(P)) { const n = placesTaken(P, spec); return `it needs ${n} place${n > 1 ? 's' : ''}: not enough room`; }
+  if (placesUsed(P) + placesTaken(P, spec) > gallerySlots(P)) {
+    const n = placesTaken(P, spec);
+    return `it needs ${n} place${n > 1 ? 's' : ''}: not enough room`;
+  }
   return null;
 }
 export function display(P, spec) {
-  const A = aquariumOf(P), zone = zoneOf(spec);
-  A.display[displayKey(spec)] = { id: spec.id, wing: zone, since: Date.now(),
-    len: spec.len || SPECIES_BY_ID[spec.id].len, cond: spec.cond ?? 1, from: spec.from || 0, name: '', happyT: 0, famT: 0, famous: !!spec.famous };
+  const A = aquariumOf(P),
+    zone = zoneOf(spec);
+  A.display[displayKey(spec)] = {
+    id: spec.id,
+    wing: zone,
+    since: Date.now(),
+    len: spec.len || SPECIES_BY_ID[spec.id].len,
+    cond: spec.cond ?? 1,
+    from: spec.from || 0,
+    name: '',
+    happyT: 0,
+    famT: 0,
+    famous: !!spec.famous
+  };
 }
 
 // ---------------- life in the gallery (v2) ----------------
@@ -54,20 +68,30 @@ export function display(P, spec) {
 // 15 minutes after that it earns the Famous tag (x2, stacking: x2.4). Happy lapses if it sickens;
 // Famous never does. Feeding helps a stressed one recover faster; a dying one (below 0.3) only fades, and
 // dies within minutes. Petting is for the two of you.
-export const HAPPY_AFTER = 300, FAMOUS_AFTER = 900;
+export const HAPPY_AFTER = 300,
+  FAMOUS_AFTER = 900;
 export const isHappy = (d) => (d.happyT || 0) >= HAPPY_AFTER;
-export function lifeMult(d) { return (isHappy(d) ? 1.2 : 1) * (d.famous ? 2 : 1); }
+export function lifeMult(d) {
+  return (isHappy(d) ? 1.2 : 1) * (d.famous ? 2 : 1);
+}
 export function tickGallery(P, dt) {
   const A = aquariumOf(P);
   for (const d of Object.values(A.display)) {
     if (d.cond === undefined) d.cond = 1;
-    if (d.cond <= 0.05) continue;                                       // dead: X eyes, until it is taken out
-    if (d.cond < 0.3) d.cond = Math.max(0, d.cond - dt * 0.0007);     // dying: a few minutes more, then it is gone
+    if (d.cond <= 0.05) continue; // dead: X eyes, until it is taken out
+    if (d.cond < 0.3)
+      d.cond = Math.max(0, d.cond - dt * 0.0007); // dying: a few minutes more, then it is gone
     else d.cond = Math.min(1, d.cond + dt * (d.fedT > 0 ? 0.004 : 0.0015)); // stressed: clean water and meals bring it back
     if (d.fedT > 0) d.fedT -= dt;
     if (d.cond >= 0.7) {
       d.happyT = (d.happyT || 0) + dt;
-      if (isHappy(d)) { d.famT = (d.famT || 0) + dt; if (d.famT >= FAMOUS_AFTER && !d.famous) { d.famous = true; d.justFamous = true; } }
+      if (isHappy(d)) {
+        d.famT = (d.famT || 0) + dt;
+        if (d.famT >= FAMOUS_AFTER && !d.famous) {
+          d.famous = true;
+          d.justFamous = true;
+        }
+      }
     } else d.happyT = 0;
   }
 }
@@ -91,7 +115,9 @@ export function earnsOf(d) {
 // what a deep diver earns
 export const AQUA_CAP = 1500;
 export const dailyIncomeUncapped = (P) => Object.values(aquariumOf(P).display).reduce((a, d) => a + earnsOf(d), 0);
-export function dailyIncome(P) { return Math.round(Math.min(AQUA_CAP, dailyIncomeUncapped(P)) * 100) / 100; }
+export function dailyIncome(P) {
+  return Math.round(Math.min(AQUA_CAP, dailyIncomeUncapped(P)) * 100) / 100;
+}
 export function visitors(P) {
   const list = Object.values(aquariumOf(P).display).filter((d) => d.cond > 0.05);
   return list.length ? Math.round(6 + list.length * 4 + list.filter((d) => d.famous).length * 15) : 0;

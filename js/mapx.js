@@ -11,7 +11,8 @@ const NEW = [X0, X0 + 60, X0 + 760, X0 + 1060, X0 + 1530, X0 + 1790, 4330];
 export function mapX(x) {
   if (x >= 4330) return x;
   if (x <= 0) return X0 + x;
-  let k = 1; while (k < OLD.length - 1 && OLD[k] < x) k++;
+  let k = 1;
+  while (k < OLD.length - 1 && OLD[k] < x) k++;
   const t = (x - OLD[k - 1]) / (OLD[k] - OLD[k - 1]);
   return NEW[k - 1] + t * (NEW[k] - NEW[k - 1]);
 }

@@ -8,14 +8,65 @@ import { MORE_SPECIES } from '../data/species_more.js';
 // c = [back, belly], p = pattern, pc = pattern colour, f = fin colour,
 // hab = habitat behaviour, sch = typical school size, glow = bioluminescence colour
 const V = {
-  1: { s: 'fish', h: 0.46, t: 'round', d: 'spiny', c: ['#d9581a', '#ee8a40'], p: 'bands', pc: '#f1ede2', n: 3, edge: '#161210', f: '#d9581a', hab: 'reef', sch: 3 },
+  1: {
+    s: 'fish',
+    h: 0.46,
+    t: 'round',
+    d: 'spiny',
+    c: ['#d9581a', '#ee8a40'],
+    p: 'bands',
+    pc: '#f1ede2',
+    n: 3,
+    edge: '#161210',
+    f: '#d9581a',
+    hab: 'reef',
+    sch: 3
+  },
   2: { s: 'fish', h: 0.55, t: 'trunc', c: ['#1c4ea6', '#2f6cc4'], p: 'palette', pc: '#0e1420', f: '#1c3f8a', tailc: '#e2bb2a', hab: 'reef', sch: 4 },
   3: { s: 'fish', h: 0.85, t: 'trunc', snout: 0.5, c: ['#f0c624', '#f4d64a'], f: '#e8be20', hab: 'reef', sch: 6 },
-  4: { s: 'fish', h: 1.0, t: 'trunc', d: 'filament', snout: 0.6, c: ['#ece6d2', '#f2ecd8'], p: 'bands', pc: '#121212', n: 2, f: '#e6c43a', hab: 'reef', sch: 2 },
+  4: {
+    s: 'fish',
+    h: 1.0,
+    t: 'trunc',
+    d: 'filament',
+    snout: 0.6,
+    c: ['#ece6d2', '#f2ecd8'],
+    p: 'bands',
+    pc: '#121212',
+    n: 2,
+    f: '#e6c43a',
+    hab: 'reef',
+    sch: 2
+  },
   5: { s: 'fish', h: 0.8, t: 'round', d: 'trail', c: ['#3a74b8', '#d7c03a'], p: 'none', f: '#e3c330', hab: 'reef' },
   6: { s: 'fish', h: 0.75, t: 'round', c: ['#1d3d98', '#26489f'], p: 'stripes', pc: '#e6c43e', n: 9, f: '#e6c43e', hab: 'reef' },
-  7: { s: 'fish', h: 0.85, t: 'trunc', snout: 1.0, c: ['#ece8dc', '#f3efe5'], p: 'bands', pc: '#c8742a', n: 4, f: '#d7822e', eyespot: 1, hab: 'reef', sch: 2 },
-  8: { s: 'fish', h: 0.8, t: 'trunc', d: 'filament', snout: 0.4, c: ['#f2efe6', '#f4f2ea'], p: 'chev', pc: '#6b6a64', f: '#e8c22a', hab: 'reef', sch: 2 },
+  7: {
+    s: 'fish',
+    h: 0.85,
+    t: 'trunc',
+    snout: 1.0,
+    c: ['#ece8dc', '#f3efe5'],
+    p: 'bands',
+    pc: '#c8742a',
+    n: 4,
+    f: '#d7822e',
+    eyespot: 1,
+    hab: 'reef',
+    sch: 2
+  },
+  8: {
+    s: 'fish',
+    h: 0.8,
+    t: 'trunc',
+    d: 'filament',
+    snout: 0.4,
+    c: ['#f2efe6', '#f4f2ea'],
+    p: 'chev',
+    pc: '#6b6a64',
+    f: '#e8c22a',
+    hab: 'reef',
+    sch: 2
+  },
   9: { s: 'fish', h: 0.35, t: 'round', c: ['#1f5aa8', '#e2752a'], p: 'swirl', pc: '#e2752a', f: '#2565b0', hab: 'floor-swim' },
   10: { s: 'fish', h: 0.4, t: 'round', d: 'lion', c: ['#b8402c', '#e6cfc0'], p: 'bands', pc: '#f2e6dc', n: 12, f: '#b8402c', hab: 'reef' },
   11: { s: 'stone', h: 0.55, c: ['#6b5a48', '#8a7660'], hab: 'floor' },
@@ -48,11 +99,34 @@ const V = {
   38: { s: 'fish', h: 0.28, t: 'fork', bigscale: 1, c: ['#5a6e7a', '#e6eaec'], f: '#5a6a74', hab: 'pelagic', sch: 2 },
   39: { s: 'fish', h: 0.3, t: 'lunate', finlets: 1, c: ['#14243e', '#c8d2d8'], f: '#1a2a40', hab: 'pelagic', sch: 5 },
   40: { s: 'fish', h: 0.28, t: 'lunate', finlets: 1, longfin: 1, c: ['#1c2c48', '#d0d8de'], f: '#e2b82a', hab: 'pelagic', sch: 6 },
-  41: { s: 'fish', h: 0.3, t: 'lunate', finlets: 1, c: ['#1e2c4a', '#cad2d8'], p: 'bellystripes', pc: '#3a4658', f: '#1e2c4a', hab: 'pelagic', sch: 12 },
+  41: {
+    s: 'fish',
+    h: 0.3,
+    t: 'lunate',
+    finlets: 1,
+    c: ['#1e2c4a', '#cad2d8'],
+    p: 'bellystripes',
+    pc: '#3a4658',
+    f: '#1e2c4a',
+    hab: 'pelagic',
+    sch: 12
+  },
   42: { s: 'billfish', h: 0.2, bill: 0.45, c: ['#2a2e3a', '#a4aab2'], f: '#22262e', hab: 'pelagic' },
   43: { s: 'billfish', h: 0.18, bill: 0.25, sail: 1, c: ['#1e3050', '#c8ced4'], f: '#1a3a7a', hab: 'pelagic' },
   44: { s: 'billfish', h: 0.22, bill: 0.25, c: ['#16305a', '#c8d0d6'], p: 'bars', pc: '#5a8ad0', f: '#16305a', hab: 'pelagic' },
-  45: { s: 'fish', h: 0.3, t: 'fork', blunt: 1, d: 'long', c: ['#2f8a6a', '#d8c24a'], p: 'spots', pc: '#2a5a6a', f: '#3a7a8a', hab: 'pelagic', sch: 3 },
+  45: {
+    s: 'fish',
+    h: 0.3,
+    t: 'fork',
+    blunt: 1,
+    d: 'long',
+    c: ['#2f8a6a', '#d8c24a'],
+    p: 'spots',
+    pc: '#2a5a6a',
+    f: '#3a7a8a',
+    hab: 'pelagic',
+    sch: 3
+  },
   46: { s: 'mola', h: 1.1, c: ['#6e7884', '#a8b0b6'], hab: 'pelagic' },
   47: { s: 'fish', h: 0.2, t: 'fork', wings: 1, c: ['#2a4a7a', '#d8dee4'], f: '#4a6a90', hab: 'surface', sch: 6 },
   48: { s: 'fish', h: 0.25, t: 'fork', c: ['#3a5a6e', '#dfe6ea'], f: '#6a7a84', hab: 'pelagic', sch: 30 },
@@ -77,7 +151,19 @@ const V = {
   67: { s: 'angler', h: 0.5, flatten: 1, c: ['#5a4a3a', '#7a6a58'], p: 'mottle', pc: '#3a2e24', hab: 'floor' },
   68: { s: 'fish', h: 0.25, t: 'trunc', jaw: 1, c: ['#5a5a4a', '#a8a490'], p: 'mottle', pc: '#2e2e24', f: '#4a4a3a', hab: 'demersal' },
   69: { s: 'fish', h: 0.38, t: 'trunc', d: 'spiny', bigeye: 1, eyec: '#e8c82a', c: ['#c8502a', '#e8905a'], f: '#c04a28', hab: 'demersal' },
-  70: { s: 'fish', h: 0.2, t: 'round', d: 'long', jaw: 1, c: ['#5a6068', '#8a9098'], p: 'bands', pc: '#2a3036', n: 10, f: '#4a5058', hab: 'floor-swim' },
+  70: {
+    s: 'fish',
+    h: 0.2,
+    t: 'round',
+    d: 'long',
+    jaw: 1,
+    c: ['#5a6068', '#8a9098'],
+    p: 'bands',
+    pc: '#2a3036',
+    n: 10,
+    f: '#4a5058',
+    hab: 'floor-swim'
+  },
   71: { s: 'fish', h: 0.38, t: 'trunc', c: ['#c43a3a', '#d65a50'], p: 'sheephead', pc: '#16161a', f: '#18181c', hab: 'demersal' },
   72: { s: 'fish', h: 0.5, t: 'round', c: ['#e8641a', '#f0802a'], f: '#e06018', hab: 'reef' },
   73: { s: 'fish', h: 0.22, t: 'fork', c: ['#1e2226', '#4a4e54'], f: '#1e2226', hab: 'demersal' },
@@ -195,7 +281,7 @@ const V = {
   185: { s: 'dolphin', c: ['#5d666e', '#d8dcde'], hab: 'pelagic', sch: 5 },
   186: { s: 'dolphin', common: 1, c: ['#2e343c', '#e6e2da'], pc: '#c8a868', hab: 'pelagic', sch: 8 },
   187: { s: 'orca', c: ['#0d0f12', '#eceae4'], hab: 'pelagic', sch: 4 },
-  188: { s: 'sleeper', c: ['#45413a', '#7a7264'], hab: 'demersal' },
+  188: { s: 'sleeper', c: ['#45413a', '#7a7264'], hab: 'demersal' }
 };
 
 // Convert the reference "max size" text into a typical display length in metres.
@@ -215,30 +301,71 @@ function parseSize(txt, vis) {
 // the real size). Every other animal keeps a realistic size.
 export const GIANT_FORMS = {
   // (6.2.0) the legends larger, each by its build (long ones near the 4 m limit, round ones smaller: their bulk grows fast)
-  100: 2.6,  // humpback anglerfish (in life about 18 cm)
-  101: 2.2,  // common fangtooth (about 16 cm)
-  104: 2.0,  // barreleye (about 15 cm)
-  105: 3.8,  // pelican gulper eel (about 75 cm)
-  107: 2.0,  // blobfish (about 30 cm)
-  108: 2.8,  // coelacanth (up to about 2 m in life)
-  54: 3.9,   // the oarfish: under 4 m, so it can be caught (6.2.0)
+  100: 2.6, // humpback anglerfish (in life about 18 cm)
+  101: 2.2, // common fangtooth (about 16 cm)
+  104: 2.0, // barreleye (about 15 cm)
+  105: 3.8, // pelican gulper eel (about 75 cm)
+  107: 2.0, // blobfish (about 30 cm)
+  108: 2.8, // coelacanth (up to about 2 m in life)
+  54: 3.9 // the oarfish: under 4 m, so it can be caught (6.2.0)
 };
 
 // (3.0.42) the Legendaries go by a title ("the Fangtooth"); their species is still shown in their details
-export const TITLES = { 100: 'the Anglerfish', 101: 'the Fangtooth', 104: 'the Barreleye', 105: 'the Gulper Eel', 107: 'the Blobfish', 108: 'the Coelacanth', 54: 'the Oarfish' };
+export const TITLES = {
+  100: 'the Anglerfish',
+  101: 'the Fangtooth',
+  104: 'the Barreleye',
+  105: 'the Gulper Eel',
+  107: 'the Blobfish',
+  108: 'the Coelacanth',
+  54: 'the Oarfish'
+};
 // (3.0.42) Legendary versions of eight deep animals: the ordinary kind stays; this one is a giant of it, met rarely,
 // with its own id (2000 + the ordinary one's), its title, and the species shown in its details
-export const LEGEND_OF = { 102: ['the Viperfish', 2.6], 103: ['the Dragonfish', 3.0], 106: ['the Swallower', 2.4], 150: ['the Vampire Squid', 2.2], 146: ['the Dumbo', 2.2], 162: ['the Isopod', 1.8], 110: ['the Tripod', 2.6], 109: ['the Grenadier', 3.2] }; // (6.2.0) larger
+export const LEGEND_OF = {
+  102: ['the Viperfish', 2.6],
+  103: ['the Dragonfish', 3.0],
+  106: ['the Swallower', 2.4],
+  150: ['the Vampire Squid', 2.2],
+  146: ['the Dumbo', 2.2],
+  162: ['the Isopod', 1.8],
+  110: ['the Tripod', 2.6],
+  109: ['the Grenadier', 3.2]
+}; // (6.2.0) larger
 // (3.0.37) undocumented as well: the abyssal sleeper shark, the deep's own monster
 const UNDOC_ALSO = new Set([188]);
 // the reference list and the species added since (data/species_more.js, which carry their own look)
 export const SPECIES = SPECIES_DATA.concat(MORE_SPECIES).map((d) => {
-  const v = Object.assign({ s: 'fish', h: 0.3, t: 'fork', c: ['#555', '#999'], f: null, hab: 'pelagic', sch: 1 }, V[d.id] || d.v || {}, LOOKS[d.id] || {}); // (5.10.0) the fish pass's looks last
+  const v = Object.assign(
+    { s: 'fish', h: 0.3, t: 'fork', c: ['#555', '#999'], f: null, hab: 'pelagic', sch: 1 },
+    V[d.id] || d.v || {},
+    LOOKS[d.id] || {}
+  ); // (5.10.0) the fish pass's looks last
   v.f = v.f || v.c[0];
   const len = GIANT_FORMS[d.id] || parseSize(d.size, v);
-  return { ...d, ...(TITLES[d.id] ? { name: TITLES[d.id], species: d.name } : {}), v, len, giant: !!GIANT_FORMS[d.id], undoc: !!(d.x && d.x.undoc) || UNDOC_ALSO.has(d.id) };
+  return {
+    ...d,
+    ...(TITLES[d.id] ? { name: TITLES[d.id], species: d.name } : {}),
+    v,
+    len,
+    giant: !!GIANT_FORMS[d.id],
+    undoc: !!(d.x && d.x.undoc) || UNDOC_ALSO.has(d.id)
+  };
 });
-for (const [id, [title, len]] of Object.entries(LEGEND_OF)) { const o = SPECIES.find((s) => s.id === +id); if (o) SPECIES.push({ ...o, id: 2000 + +id, name: title, species: o.name, len, giant: true, legendOf: o.id, v: LOOKS[2000 + +id] ? { ...o.v, ...LOOKS[2000 + +id] } : o.v }); } // (5.10.0) a legend has its own look, never the common one's
+for (const [id, [title, len]] of Object.entries(LEGEND_OF)) {
+  const o = SPECIES.find((s) => s.id === +id);
+  if (o)
+    SPECIES.push({
+      ...o,
+      id: 2000 + +id,
+      name: title,
+      species: o.name,
+      len,
+      giant: true,
+      legendOf: o.id,
+      v: LOOKS[2000 + +id] ? { ...o.v, ...LOOKS[2000 + +id] } : o.v
+    });
+} // (5.10.0) a legend has its own look, never the common one's
 // (7.3.0, after FishBase and SeaLifeBase) the giant scavenging amphipod keeps near the bottom (most are caught in traps
 // set 15 m above the sea floor); the abyssal cusk-eel is a fish of the open water (bathypelagic)
 const HAB_FIX = { 496: 'floor-swim', 332: 'pelagic' };
@@ -249,7 +376,8 @@ for (const s of SPECIES) if (HAB_FIX[s.id]) s.v = { ...s.v, hab: HAB_FIX[s.id] }
 // oysters and mussels, the bobbit worm, the sea lily and the xenophyophore. Scallops (they swim), stars, urchins,
 // cucumbers, snails, slugs, the fireworm and the sea mouse (they creep) stay. SPECIES holds only what can be collected;
 // ALL_SPECIES and SPECIES_BY_ID hold everything, so the world can still stand decoration on the floor.
-const DECOR_SHAPES = new Set(['clam', 'oyster', 'mussel']), DECOR_IDS = new Set([181, 483, 495]);
+const DECOR_SHAPES = new Set(['clam', 'oyster', 'mussel']),
+  DECOR_IDS = new Set([181, 483, 495]);
 export const isDecor = (s) => !!s && (s.v.hab === 'plant' || s.v.hab === 'surface-plant' || DECOR_SHAPES.has(s.v.s) || DECOR_IDS.has(s.id));
 export const ALL_SPECIES = SPECIES.slice();
 for (const s of ALL_SPECIES) if (isDecor(s)) s.decor = true;

@@ -15,24 +15,41 @@ function clickable(el) {
 }
 
 export function installFatFinger() {
-  document.addEventListener('click', (ev) => {
-    if (!ev.isTrusted) return;
-    const t = ev.target;
-    if (!(t instanceof Element) || t === document.body || t === document.documentElement || clickable(t)) return;
-    const k = window.__fingerK || 1, reach = REACH * k, x = ev.clientX, y = ev.clientY;
-    let best = null, bestD = Infinity;
-    for (const c of document.querySelectorAll('button, a, [role=button]')) {
-      if (c.disabled || !c.offsetParent) continue;
-      const r = c.getBoundingClientRect();
-      if (!r.width || (r.width / k >= SMALL && r.height / k >= SMALL)) continue;
-      const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom), d = Math.hypot(dx, dy);
-      if (d <= reach && d < bestD) {
-        const top = document.elementFromPoint(Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1), Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1));
-        if (top && (top === c || c.contains(top))) { best = c; bestD = d; } // not one hidden under something else
+  document.addEventListener(
+    'click',
+    (ev) => {
+      if (!ev.isTrusted) return;
+      const t = ev.target;
+      if (!(t instanceof Element) || t === document.body || t === document.documentElement || clickable(t)) return;
+      const k = window.__fingerK || 1,
+        reach = REACH * k,
+        x = ev.clientX,
+        y = ev.clientY;
+      let best = null,
+        bestD = Infinity;
+      for (const c of document.querySelectorAll('button, a, [role=button]')) {
+        if (c.disabled || !c.offsetParent) continue;
+        const r = c.getBoundingClientRect();
+        if (!r.width || (r.width / k >= SMALL && r.height / k >= SMALL)) continue;
+        const dx = Math.max(r.left - x, 0, x - r.right),
+          dy = Math.max(r.top - y, 0, y - r.bottom),
+          d = Math.hypot(dx, dy);
+        if (d <= reach && d < bestD) {
+          const top = document.elementFromPoint(
+            Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1),
+            Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1)
+          );
+          if (top && (top === c || c.contains(top))) {
+            best = c;
+            bestD = d;
+          } // not one hidden under something else
+        }
       }
-    }
-    if (!best) return;
-    ev.preventDefault(); ev.stopPropagation();
-    best.click();
-  }, true);
+      if (!best) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      best.click();
+    },
+    true
+  );
 }

@@ -163,6 +163,10 @@ It is strictly a phone game, played sideways; there is no computer version (the 
   `https://rawcdn.githack.com/ethanliueon/earlDiver/<commit>/index.html`.
 - Add a short note to the "Current state" section below (what changed and the rule it sets), and keep it current: when a
   rule is replaced, change it in place rather than adding a contradicting one (the old wording goes to docs/HISTORY.md).
+- **The code has one formatter** (10.18.0, owner: "long lines broken up"; tools/format.cjs, then tools/wrap_comments.cjs:
+  prettier at 150 columns, and a file is written only if its syntax tree is unchanged; a long trailing `//` comment is
+  stood above its line). Run both after a large edit (`NODE_MODULES=<dir>/node_modules node tools/format.cjs js`); a
+  one-statement-a-line style is the code's own now, never many statements on one line.
 - Comments say what a thing does and why, tagged with the version: `// (5.9.7) ...`. Mid-line comments are `/* */` only
   (a `//` mid-line once hid the line after it). Owner decisions are marked `owner` in the tag.
 - Never commit keys (the Freesound key is an environment secret). Pictures that do not change are baked (tools/) and the

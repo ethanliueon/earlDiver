@@ -3,8 +3,16 @@
 // hand, 'b' the bag, ' ' the net...), sent on window as 'actdown' / 'actup' events with that name in
 // `key`. A button held is an actdown and, on release, an actup; a quick one counts as a tap where that matters.
 export class ActEvent extends Event {
-  constructor(type, key) { super(type, { cancelable: true }); this.key = key; }
+  constructor(type, key) {
+    super(type, { cancelable: true });
+    this.key = key;
+  }
 }
-export function act(key, down) { window.dispatchEvent(new ActEvent(down ? 'actdown' : 'actup', key)); }
+export function act(key, down) {
+  window.dispatchEvent(new ActEvent(down ? 'actdown' : 'actup', key));
+}
 // a press and release in one (a tap on a thing in the world)
-export function tap(key) { act(key, true); setTimeout(() => act(key, false), 60); }
+export function tap(key) {
+  act(key, true);
+  setTimeout(() => act(key, false), 60);
+}

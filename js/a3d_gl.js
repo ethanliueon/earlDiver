@@ -7,16 +7,37 @@
 // ---- small matrix helpers (column-major, as WebGL wants) ----
 export const M4 = {
   ident: () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
-  mul: (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; },
-  persp: (fovy, asp, n, f) => { const t = 1 / Math.tan(fovy / 2); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; },
+  mul: (a, b) => {
+    const o = new Array(16);
+    for (let c = 0; c < 4; c++)
+      for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+    return o;
+  },
+  persp: (fovy, asp, n, f) => {
+    const t = 1 / Math.tan(fovy / 2);
+    return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0];
+  },
   trans: (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1],
   scale: (s) => [s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1],
-  rotY: (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; },
-  rotZ: (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; },
-  rotX: (a) => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]; },
+  rotY: (a) => {
+    const c = Math.cos(a),
+      s = Math.sin(a);
+    return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1];
+  },
+  rotZ: (a) => {
+    const c = Math.cos(a),
+      s = Math.sin(a);
+    return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  },
+  rotX: (a) => {
+    const c = Math.cos(a),
+      s = Math.sin(a);
+    return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1];
+  }
 };
 // position, heading (yaw about the vertical, 0 = facing +x), pitch (nose up), roll, size
-export const pose = (x, y, z, yaw, pitch, roll, s) => M4.mul(M4.trans(x, y, z), M4.mul(M4.rotY(yaw), M4.mul(M4.rotZ(pitch), M4.mul(M4.rotX(roll || 0), M4.scale(s)))));
+export const pose = (x, y, z, yaw, pitch, roll, s) =>
+  M4.mul(M4.trans(x, y, z), M4.mul(M4.rotY(yaw), M4.mul(M4.rotZ(pitch), M4.mul(M4.rotX(roll || 0), M4.scale(s)))));
 
 const VS = `
 attribute vec3 aPos; attribute vec3 aNrm; attribute vec2 aUV; attribute vec2 aAux; // aAux: x = place along the body 0 nose .. 1 tail (for the swim wave), y = flutter weight (a fin's free edge)
@@ -190,98 +211,361 @@ void main() {
   else gl_FragColor = vec4(col, a * uAlpha);
 }`;
 
-export function makeGL(canvas, clear = false) { // clear: a see-through picture (an animal to lay over another canvas)
+export function makeGL(canvas, clear = false) {
+  // clear: a see-through picture (an animal to lay over another canvas)
   const gl = canvas.getContext('webgl', { antialias: true, alpha: clear, premultipliedAlpha: true, powerPreference: 'high-performance' });
   if (!gl) return null;
-  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
-  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+  const sh = (t, s) => {
+    const o = gl.createShader(t);
+    gl.shaderSource(o, s);
+    gl.compileShader(o);
+    if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o));
+    return o;
+  };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
   gl.useProgram(pr);
-  const U = {}, n = gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const inf = gl.getActiveUniform(pr, i); U[inf.name] = gl.getUniformLocation(pr, inf.name); }
-  const A = { aPos: gl.getAttribLocation(pr, 'aPos'), aNrm: gl.getAttribLocation(pr, 'aNrm'), aUV: gl.getAttribLocation(pr, 'aUV'), aAux: gl.getAttribLocation(pr, 'aAux') };
-  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+  const U = {},
+    n = gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) {
+    const inf = gl.getActiveUniform(pr, i);
+    U[inf.name] = gl.getUniformLocation(pr, inf.name);
+  }
+  const A = {
+    aPos: gl.getAttribLocation(pr, 'aPos'),
+    aNrm: gl.getAttribLocation(pr, 'aNrm'),
+    aUV: gl.getAttribLocation(pr, 'aUV'),
+    aAux: gl.getAttribLocation(pr, 'aAux')
+  };
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
   const R = { gl, U, A, pr, draws: 0 };
   // a mesh on the card: interleaved pos(3) nrm(3) uv(2) aux(2)
-  R.mesh = (m, dynamic) => { const vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, m.v, dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.i, gl.STATIC_DRAW); return { vb, ib, n: m.i.length }; };
-  R.update = (h, m) => { gl.bindBuffer(gl.ARRAY_BUFFER, h.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.v); };
-  R.set = (o) => { for (const k in o) { const v = o[k], l = U[k]; if (l == null) continue; if (typeof v === 'number') gl.uniform1f(l, v); else if (v.length === 2) gl.uniform2fv(l, v); /* (7.22.2) two-number settings were dropped before: the fins' ripple never ran */ else if (v.length === 3) gl.uniform3fv(l, v); else if (v.length === 4) gl.uniform4fv(l, v); else if (v.length === 16) gl.uniformMatrix4fv(l, false, v); } };
-  R.draw = (h) => { gl.bindBuffer(gl.ARRAY_BUFFER, h.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, h.ib); const S = 40;
-    gl.enableVertexAttribArray(A.aPos); gl.vertexAttribPointer(A.aPos, 3, gl.FLOAT, false, S, 0); gl.enableVertexAttribArray(A.aNrm); gl.vertexAttribPointer(A.aNrm, 3, gl.FLOAT, false, S, 12);
-    gl.enableVertexAttribArray(A.aUV); gl.vertexAttribPointer(A.aUV, 2, gl.FLOAT, false, S, 24); gl.enableVertexAttribArray(A.aAux); gl.vertexAttribPointer(A.aAux, 2, gl.FLOAT, false, S, 32);
-    gl.drawElements(gl.TRIANGLES, h.n, gl.UNSIGNED_SHORT, 0); R.draws++; };
-  R.tex = (src, unit) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, unit === 0 ? 1 : 0); /* (7.18.2) the picture (unit 0) is taken premultiplied, so a part see-through part keeps its true colour when the picture is seen small; the relief (unit 1) is not a colour and stays as it is */ gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 0);
-    gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); { const ax = gl.getExtension('EXT_texture_filter_anisotropic'); if (ax) gl.texParameterf(gl.TEXTURE_2D, ax.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(ax.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); } /* (7.17.0) the pictures are stretched to squares: without this the long way blurs the short way */ gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
-  R.free = (h) => { if (h.vb) gl.deleteBuffer(h.vb); if (h.ib) gl.deleteBuffer(h.ib); };
+  R.mesh = (m, dynamic) => {
+    const vb = gl.createBuffer(),
+      ib = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+    gl.bufferData(gl.ARRAY_BUFFER, m.v, dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.i, gl.STATIC_DRAW);
+    return { vb, ib, n: m.i.length };
+  };
+  R.update = (h, m) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, h.vb);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.v);
+  };
+  R.set = (o) => {
+    for (const k in o) {
+      const v = o[k],
+        l = U[k];
+      if (l == null) continue;
+      if (typeof v === 'number') gl.uniform1f(l, v);
+      else if (v.length === 2) gl.uniform2fv(l, v); /* (7.22.2) two-number settings were dropped before: the fins' ripple never ran */
+      else if (v.length === 3) gl.uniform3fv(l, v);
+      else if (v.length === 4) gl.uniform4fv(l, v);
+      else if (v.length === 16) gl.uniformMatrix4fv(l, false, v);
+    }
+  };
+  R.draw = (h) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, h.vb);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, h.ib);
+    const S = 40;
+    gl.enableVertexAttribArray(A.aPos);
+    gl.vertexAttribPointer(A.aPos, 3, gl.FLOAT, false, S, 0);
+    gl.enableVertexAttribArray(A.aNrm);
+    gl.vertexAttribPointer(A.aNrm, 3, gl.FLOAT, false, S, 12);
+    gl.enableVertexAttribArray(A.aUV);
+    gl.vertexAttribPointer(A.aUV, 2, gl.FLOAT, false, S, 24);
+    gl.enableVertexAttribArray(A.aAux);
+    gl.vertexAttribPointer(A.aAux, 2, gl.FLOAT, false, S, 32);
+    gl.drawElements(gl.TRIANGLES, h.n, gl.UNSIGNED_SHORT, 0);
+    R.draws++;
+  };
+  R.tex = (src, unit) => {
+    const t = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, unit === 0 ? 1 : 0);
+    /* (7.18.2) the picture (unit 0) is taken premultiplied, so a part see-through part keeps its true colour when the picture is seen small; the relief (unit 1) is not a colour and stays as it is */ gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGBA,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      src
+    );
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 0);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    {
+      const ax = gl.getExtension('EXT_texture_filter_anisotropic');
+      if (ax) gl.texParameterf(gl.TEXTURE_2D, ax.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(ax.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    }
+    /* (7.17.0) the pictures are stretched to squares: without this the long way blurs the short way */ gl.texParameteri(
+      gl.TEXTURE_2D,
+      gl.TEXTURE_MAG_FILTER,
+      gl.LINEAR
+    );
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  };
+  R.free = (h) => {
+    if (h.vb) gl.deleteBuffer(h.vb);
+    if (h.ib) gl.deleteBuffer(h.ib);
+  };
   R.freeTex = (t) => gl.deleteTexture(t);
-  R.bindTex = (t, unit, name) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(U[name], unit); };
+  R.bindTex = (t, unit, name) => {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.uniform1i(U[name], unit);
+  };
   return R;
 }
 
 // ---- mesh builders. A vertex: x y z, nx ny nz, u v, along flutter ----
-function finish(P, UV, AUX, idx, flip) { // normals from the faces round each vertex
-  const n = P.length / 3, Nn = new Float32Array(n * 3);
-  for (let k = 0; k < idx.length; k += 3) { const a = idx[k] * 3, b = idx[k + 1] * 3, c = idx[k + 2] * 3;
-    const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
-    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-    for (const q of [a, b, c]) { Nn[q] += nx; Nn[q + 1] += ny; Nn[q + 2] += nz; } }
+function finish(P, UV, AUX, idx, flip) {
+  // normals from the faces round each vertex
+  const n = P.length / 3,
+    Nn = new Float32Array(n * 3);
+  for (let k = 0; k < idx.length; k += 3) {
+    const a = idx[k] * 3,
+      b = idx[k + 1] * 3,
+      c = idx[k + 2] * 3;
+    const ux = P[b] - P[a],
+      uy = P[b + 1] - P[a + 1],
+      uz = P[b + 2] - P[a + 2],
+      vx = P[c] - P[a],
+      vy = P[c + 1] - P[a + 1],
+      vz = P[c + 2] - P[a + 2];
+    const nx = uy * vz - uz * vy,
+      ny = uz * vx - ux * vz,
+      nz = ux * vy - uy * vx;
+    for (const q of [a, b, c]) {
+      Nn[q] += nx;
+      Nn[q + 1] += ny;
+      Nn[q + 2] += nz;
+    }
+  }
   const v = new Float32Array(n * 10);
-  for (let i = 0; i < n; i++) { let x = Nn[i * 3], y = Nn[i * 3 + 1], z = Nn[i * 3 + 2]; const l = (Math.hypot(x, y, z) || 1) * (flip ? -1 : 1);
-    v.set([P[i * 3], P[i * 3 + 1], P[i * 3 + 2], x / l, y / l, z / l, UV[i * 2], UV[i * 2 + 1], AUX[i * 2], AUX[i * 2 + 1]], i * 10); }
+  for (let i = 0; i < n; i++) {
+    let x = Nn[i * 3],
+      y = Nn[i * 3 + 1],
+      z = Nn[i * 3 + 2];
+    const l = (Math.hypot(x, y, z) || 1) * (flip ? -1 : 1);
+    v.set([P[i * 3], P[i * 3 + 1], P[i * 3 + 2], x / l, y / l, z / l, UV[i * 2], UV[i * 2 + 1], AUX[i * 2], AUX[i * 2 + 1]], i * 10);
+  }
   return { v, i: new Uint16Array(idx) };
 }
 // a body lofted along x from its side outline: top(u) above the line, bot(u) below it (negative), wid(u) its half width;
 // x0 the nose's place, len its length; the ring starts along the back (v 0), the belly at v 0.5
 export function loft({ N = 40, M = 20, top, bot, wid, x0 = 0.5, len = 1, alongFn, flat = 0 }) {
-  const P = [], UV = [], AUX = [], idx = [];
-  for (let i = 0; i <= N; i++) { const u = i / N, t = top(u), b = bot(u), w = wid(u), cy = (t + b) / 2, ry = (t - b) / 2;
-    for (let j = 0; j <= M; j++) { const a = j / M * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+  const P = [],
+    UV = [],
+    AUX = [],
+    idx = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N,
+      t = top(u),
+      b = bot(u),
+      w = wid(u),
+      cy = (t + b) / 2,
+      ry = (t - b) / 2;
+    for (let j = 0; j <= M; j++) {
+      const a = (j / M) * Math.PI * 2,
+        ca = Math.cos(a),
+        sa = Math.sin(a);
       // a little flatter underneath than above, as real bodies are
-      const yy = cy + ry * ca * (ca < 0 ? 1 - flat * 0.25 : 1), zz = w * sa * (1 + flat * 0.18 * Math.max(0, -ca));
-      P.push(x0 - u * len, yy, zz); UV.push(u, j / M); AUX.push(alongFn ? alongFn(u) : u, 0); } }
-  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+      const yy = cy + ry * ca * (ca < 0 ? 1 - flat * 0.25 : 1),
+        zz = w * sa * (1 + flat * 0.18 * Math.max(0, -ca));
+      P.push(x0 - u * len, yy, zz);
+      UV.push(u, j / M);
+      AUX.push(alongFn ? alongFn(u) : u, 0);
+    }
+  }
+  for (let i = 0; i < N; i++)
+    for (let j = 0; j < M; j++) {
+      const a = i * (M + 1) + j,
+        b = a + M + 1;
+      idx.push(a, b, a + 1, a + 1, b, b + 1);
+    }
   return finish(P, UV, AUX, idx, false);
 }
 // a fin: a thin sheet between its leading and trailing edges (each a curve k 0..1 from root to tip), n steps out, 3 across
 export function sheet(lead, trail, n = 10, alongOf = (x) => 0.5 - x, flutter = 0) {
-  const P = [], UV = [], AUX = [], idx = [], m = 3;
-  for (let i = 0; i <= n; i++) { const k = i / n, A = lead(k), B = trail(k);
-    for (let j = 0; j <= m; j++) { const q = j / m, x = A[0] + (B[0] - A[0]) * q, y = A[1] + (B[1] - A[1]) * q, z = A[2] + (B[2] - A[2]) * q;
-      P.push(x, y, z); UV.push(q, k); AUX.push(Math.max(0, Math.min(1.25, alongOf(x))), flutter * k); } }
-  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = a + m + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  const P = [],
+    UV = [],
+    AUX = [],
+    idx = [],
+    m = 3;
+  for (let i = 0; i <= n; i++) {
+    const k = i / n,
+      A = lead(k),
+      B = trail(k);
+    for (let j = 0; j <= m; j++) {
+      const q = j / m,
+        x = A[0] + (B[0] - A[0]) * q,
+        y = A[1] + (B[1] - A[1]) * q,
+        z = A[2] + (B[2] - A[2]) * q;
+      P.push(x, y, z);
+      UV.push(q, k);
+      AUX.push(Math.max(0, Math.min(1.25, alongOf(x))), flutter * k);
+    }
+  }
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < m; j++) {
+      const a = i * (m + 1) + j,
+        b = a + m + 1;
+      idx.push(a, b, a + 1, a + 1, b, b + 1);
+    }
   return finish(P, UV, AUX, idx, false);
 }
 // a limb along a moving line (an arm, a tentacle): rings carried along it without twisting; rebuilt every frame
 export function tube(pts, rad, M = 7, out) {
-  const n = pts.length, V = out || new Float32Array(n * (M + 1) * 10); let nx = 0, ny = 1, nz = 0, o = 0;
-  for (let i = 0; i < n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)]; let tx = b[0] - a[0], ty = b[1] - a[1], tz = b[2] - a[2]; const tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
-    const dn = nx * tx + ny * ty + nz * tz; nx -= dn * tx; ny -= dn * ty; nz -= dn * tz; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
-    const bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx, r = rad(i / (n - 1));
-    for (let j = 0; j <= M; j++) { const ang = j / M * Math.PI * 2, c = Math.cos(ang), s = Math.sin(ang), ox = nx * c + bx * s, oy = ny * c + by * s, oz = nz * c + bz * s;
-      V[o++] = pts[i][0] + ox * r; V[o++] = pts[i][1] + oy * r; V[o++] = pts[i][2] + oz * r; V[o++] = ox; V[o++] = oy; V[o++] = oz; V[o++] = i / (n - 1); V[o++] = j / M; V[o++] = 0; V[o++] = 0; } }
+  const n = pts.length,
+    V = out || new Float32Array(n * (M + 1) * 10);
+  let nx = 0,
+    ny = 1,
+    nz = 0,
+    o = 0;
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)],
+      b = pts[Math.min(n - 1, i + 1)];
+    let tx = b[0] - a[0],
+      ty = b[1] - a[1],
+      tz = b[2] - a[2];
+    const tl = Math.hypot(tx, ty, tz) || 1;
+    tx /= tl;
+    ty /= tl;
+    tz /= tl;
+    const dn = nx * tx + ny * ty + nz * tz;
+    nx -= dn * tx;
+    ny -= dn * ty;
+    nz -= dn * tz;
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    nx /= nl;
+    ny /= nl;
+    nz /= nl;
+    const bx = ty * nz - tz * ny,
+      by = tz * nx - tx * nz,
+      bz = tx * ny - ty * nx,
+      r = rad(i / (n - 1));
+    for (let j = 0; j <= M; j++) {
+      const ang = (j / M) * Math.PI * 2,
+        c = Math.cos(ang),
+        s = Math.sin(ang),
+        ox = nx * c + bx * s,
+        oy = ny * c + by * s,
+        oz = nz * c + bz * s;
+      V[o++] = pts[i][0] + ox * r;
+      V[o++] = pts[i][1] + oy * r;
+      V[o++] = pts[i][2] + oz * r;
+      V[o++] = ox;
+      V[o++] = oy;
+      V[o++] = oz;
+      V[o++] = i / (n - 1);
+      V[o++] = j / M;
+      V[o++] = 0;
+      V[o++] = 0;
+    }
+  }
   return V;
 }
 // a painted animal as a thin solid: a grid over its picture, each point pushed out by the picture's own depth, the far
 // side its mirror; cells with nothing painted in them are left out
 export function shell(depthAt, alphaAt, { gw = 44, gh = 34, w = 1, h = 0.75, alongOf = (ux) => ux }) {
-  const P = [], UV = [], AUX = [], idx = [], NN = [];
+  const P = [],
+    UV = [],
+    AUX = [],
+    idx = [],
+    NN = [];
   // (7.19.0, owner) how loose each point is: 0 on the solid body, rising with its distance from it over the thin parts
   // (fins, rods, crests, oars, barbels), so those trail and ripple instead of turning as one flat sheet with the body
-  const LW = new Float32Array((gw + 1) * (gh + 1)), GX = new Float32Array(LW.length), GY = new Float32Array(LW.length); { const n = gw + 1, big = 1e6, D = new Float32Array(n * (gh + 1)); let zm = 0;
+  const LW = new Float32Array((gw + 1) * (gh + 1)),
+    GX = new Float32Array(LW.length),
+    GY = new Float32Array(LW.length);
+  {
+    const n = gw + 1,
+      big = 1e6,
+      D = new Float32Array(n * (gh + 1));
+    let zm = 0;
     for (let j = 0; j <= gh; j++) for (let i = 0; i <= gw; i++) zm = Math.max(zm, Math.abs(depthAt(i / gw, j / gh)));
-    for (let j = 0; j <= gh; j++) for (let i = 0; i <= gw; i++) D[j * n + i] = Math.abs(depthAt(i / gw, j / gh)) > Math.max(0.006, zm * 0.3) ? 0 : big;
-    const dx = w / gw, dy = h / gh, dd = Math.hypot(dx, dy);
-    for (let pass = 0; pass < 2; pass++) { for (let j = 0; j <= gh; j++) for (let i = 0; i <= gw; i++) { const k = j * n + i; let d = D[k]; if (i > 0) d = Math.min(d, D[k - 1] + dx); if (j > 0) d = Math.min(d, D[k - n] + dy); if (i > 0 && j > 0) d = Math.min(d, D[k - n - 1] + dd); if (i < gw && j > 0) d = Math.min(d, D[k - n + 1] + dd); D[k] = d; }
-      for (let j = gh; j >= 0; j--) for (let i = gw; i >= 0; i--) { const k = j * n + i; let d = D[k]; if (i < gw) d = Math.min(d, D[k + 1] + dx); if (j < gh) d = Math.min(d, D[k + n] + dy); if (i < gw && j < gh) d = Math.min(d, D[k + n + 1] + dd); if (i > 0 && j < gh) d = Math.min(d, D[k + n - 1] + dd); D[k] = d; } }
+    for (let j = 0; j <= gh; j++)
+      for (let i = 0; i <= gw; i++) D[j * n + i] = Math.abs(depthAt(i / gw, j / gh)) > Math.max(0.006, zm * 0.3) ? 0 : big;
+    const dx = w / gw,
+      dy = h / gh,
+      dd = Math.hypot(dx, dy);
+    for (let pass = 0; pass < 2; pass++) {
+      for (let j = 0; j <= gh; j++)
+        for (let i = 0; i <= gw; i++) {
+          const k = j * n + i;
+          let d = D[k];
+          if (i > 0) d = Math.min(d, D[k - 1] + dx);
+          if (j > 0) d = Math.min(d, D[k - n] + dy);
+          if (i > 0 && j > 0) d = Math.min(d, D[k - n - 1] + dd);
+          if (i < gw && j > 0) d = Math.min(d, D[k - n + 1] + dd);
+          D[k] = d;
+        }
+      for (let j = gh; j >= 0; j--)
+        for (let i = gw; i >= 0; i--) {
+          const k = j * n + i;
+          let d = D[k];
+          if (i < gw) d = Math.min(d, D[k + 1] + dx);
+          if (j < gh) d = Math.min(d, D[k + n] + dy);
+          if (i < gw && j < gh) d = Math.min(d, D[k + n + 1] + dd);
+          if (i > 0 && j < gh) d = Math.min(d, D[k + n - 1] + dd);
+          D[k] = d;
+        }
+    }
     for (let k = 0; k < D.length; k++) LW[k] = Math.min(1, Math.max(0, D[k] - 0.003) / 0.09);
     // (fish-motion) which way is out from the body at each point of a thin part (the slope of that distance): a fin's rays run this way
-    for (let j = 0; j <= gh; j++) for (let i = 0; i <= gw; i++) { const k = j * n + i; if (D[k] <= 0) continue; const gx = -(D[j * n + Math.min(gw, i + 1)] - D[j * n + Math.max(0, i - 1)]) / dx, gy = -(D[Math.min(gh, j + 1) * n + i] - D[Math.max(0, j - 1) * n + i]) / dy, l = Math.hypot(gx, gy); if (l > 1e-6) { GX[k] = gx / l; GY[k] = gy / l; } } }
-  for (const side of [1, -1]) { const base = P.length / 3;
-    for (let j = 0; j <= gh; j++) for (let i = 0; i <= gw; i++) { const ux = i / gw, uy = j / gh, z = depthAt(ux, uy) * side;
-      P.push((0.5 - ux) * w, (0.5 - uy) * h, z); UV.push(ux, uy); AUX.push(alongOf(ux), LW[j * (gw + 1) + i]); NN.push(GX[j * (gw + 1) + i], GY[j * (gw + 1) + i], side); }
-    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { { let any = false; for (let q = 0; q < 16 && !any; q++) any = alphaAt((i + (q % 4) / 3) / gw, (j + Math.floor(q / 4) / 3) / gh) > 0.02; if (!any) continue; } /* (7.16.0) sixteen looks a cell: a thin line (a barbel, a fin ray) crossing it is never dropped */
-      const a = base + j * (gw + 1) + i, b = a + gw + 1; if (side > 0) idx.push(a, b, a + 1, a + 1, b, b + 1); else idx.push(a, a + 1, b, a + 1, b + 1, b); } }
+    for (let j = 0; j <= gh; j++)
+      for (let i = 0; i <= gw; i++) {
+        const k = j * n + i;
+        if (D[k] <= 0) continue;
+        const gx = -(D[j * n + Math.min(gw, i + 1)] - D[j * n + Math.max(0, i - 1)]) / dx,
+          gy = -(D[Math.min(gh, j + 1) * n + i] - D[Math.max(0, j - 1) * n + i]) / dy,
+          l = Math.hypot(gx, gy);
+        if (l > 1e-6) {
+          GX[k] = gx / l;
+          GY[k] = gy / l;
+        }
+      }
+  }
+  for (const side of [1, -1]) {
+    const base = P.length / 3;
+    for (let j = 0; j <= gh; j++)
+      for (let i = 0; i <= gw; i++) {
+        const ux = i / gw,
+          uy = j / gh,
+          z = depthAt(ux, uy) * side;
+        P.push((0.5 - ux) * w, (0.5 - uy) * h, z);
+        UV.push(ux, uy);
+        AUX.push(alongOf(ux), LW[j * (gw + 1) + i]);
+        NN.push(GX[j * (gw + 1) + i], GY[j * (gw + 1) + i], side);
+      }
+    for (let j = 0; j < gh; j++)
+      for (let i = 0; i < gw; i++) {
+        {
+          let any = false;
+          for (let q = 0; q < 16 && !any; q++) any = alphaAt((i + (q % 4) / 3) / gw, (j + Math.floor(q / 4) / 3) / gh) > 0.02;
+          if (!any) continue;
+        } /* (7.16.0) sixteen looks a cell: a thin line (a barbel, a fin ray) crossing it is never dropped */
+        const a = base + j * (gw + 1) + i,
+          b = a + gw + 1;
+        if (side > 0) idx.push(a, b, a + 1, a + 1, b, b + 1);
+        else idx.push(a, a + 1, b, a + 1, b + 1, b);
+      }
+  }
   const m = finish(P, UV, AUX, idx, false);
   // the shader takes the surface relief from the picture's normal map; here the normal only says which side it is
-  for (let i = 0; i < NN.length / 3; i++) { m.v[i * 10 + 3] = NN[i * 3]; m.v[i * 10 + 4] = NN[i * 3 + 1]; m.v[i * 10 + 5] = NN[i * 3 + 2]; } /* (fish-motion) x, y: the way out from the body (read only with uShell) */
+  for (let i = 0; i < NN.length / 3; i++) {
+    m.v[i * 10 + 3] = NN[i * 3];
+    m.v[i * 10 + 4] = NN[i * 3 + 1];
+    m.v[i * 10 + 5] = NN[i * 3 + 2];
+  } /* (fish-motion) x, y: the way out from the body (read only with uShell) */
   return m;
 }

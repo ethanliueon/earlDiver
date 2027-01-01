@@ -3395,3 +3395,12 @@ slightly more tarnished." The face went from (0.60, 0.40, 0.155) to (0.64, 0.465
 coin's edge (the mark's and the HUD stack's, which had stayed olive) to one gold. Before it: a deep antique gold,
 10.17.5.
 
+## 10.18.0 (1 January 2027): the code's long lines
+Owner: "before starting all this do code clean up". Every module in js/ and data/ was put through one formatter
+(tools/format.cjs: prettier, 150 columns) and long trailing comments stood above their lines (tools/wrap_comments.cjs).
+56,000 lines became 186,000; lines over 200 characters fell from 7,355 to 289 (what is left is long strings and block
+comments). Each file was written only if its syntax tree came out the same (two harmless differences are allowed for:
+a dropped empty statement, and "a && (b && c)" written flat). Proved by the picture tests (41 scenes the same, the
+tunnel's two fires "near" as between any two runs), the phone tests at both sizes, the beach, every screen, the
+places count (223 and 9, unchanged) and ESLint's undefined names (none new).
+
