@@ -921,9 +921,7 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   of nothing over 1.0, 1.3, 1.6 and 2.0 s, all together, the stone first and the light in its grooves after; they
   stand, that light breathing slowly; at the cast's end they go out and the skill fires. Nothing else moves. **A
   Legendary's signs leave their imprint for 2 s and a Mythical's for 4 s**: their own shapes, soft, in the tier's
-  light, fixed on the screen while the world goes on behind, falling away fast at first; **and rays with them**
-  (10.26.2, owner: "lines also like rays to be burned into the screen after a mythic or legendary charge"): 9 thin
-  spears standing out from a Legendary's row and 16 longer ones from a Mythical's, fading with the signs. The carving (cutOf: chipped,
+  light, fixed on the screen while the world goes on behind, falling away fast at first. The carving (cutOf: chipped,
   pitted, lit from within) and the rows below are as they were. `VIDEO=1 node tools/tests/pass.cjs 844 390 <out>
   tools/tests/castclip.cjs` records three casts: **a cast effect is judged in a clip.** (10.21's rim of light and
   10.22-10.25's chisel, chips, strain and flying pieces are gone: docs/HISTORY.md. What was learnt from them: each
@@ -941,6 +939,12 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   diver"); every sign of a row is drawn to one height (cutOf sizes the font by the sign's own ink), the clear space
   between two signs is one share of that height, and the tiers step 10, 12.5, 17.5 and 26 % of the screen's height.
   The font holds 120 signs (tools/bake_hiero.py).
+- **A skill's light never steps** (10.26.3, owner: a light "dims then snaps to bright"; main_skills.js abilOutK,
+  abilRise): when a Heart's bright light ended with the Heart's own dimmer glow still under it (Pharos 3.2 over 1.6),
+  the light fell to nothing over 1.5 s and the dimmer one came on at full strength in one frame. Now the brighter
+  comes down nearly to nothing, the dimmer takes its place there and comes up over about a second. Found by measuring
+  the mean brightness of every frame of a recorded clip: **a jump in the light is looked for that way**, and a light
+  ending in play is tested by letting it end, never by removing it.
 - **Three slots, three buttons**: bag slot n is kit key `ability` / `ability2` / `ability3`; slot 1 alone takes a Heart
   (mythical). Each slot keeps its own timers (`P.abilReadyAt`, `…2`, `…3`) and running state (`g.abil`, `…2`, `…3`); a
   button's action runs through `withSlot(g, P, K, n, fn)`, which swaps that slot's state onto slot 1's places, so every rule
@@ -969,14 +973,13 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   (10.26.0, owner: the rings were "all the same and boring... not perfect rings? maybe rushes marine particles away?
   maybe does a shimmering ray effect?"; render_screen.js, render_water.js fronts): the light's front is painted
   drawn out one way and pressed in the other, more so as it travels, turning slowly, each family and each second
-  wave with its own lean; the marine snow is carried out on the front and drifts back as it dies. **The bend is
-  what is seen at the top** (10.26.2, owner: on the lesser skills "it distorts the water around you and like looks
-  cool. the mythic ones... i dont see that"): a Legendary's and a Mythical's water bends 1.6 and 2.1 times as far,
-  their front's light is held to about the Exotic's and the Heart's flash to a third. **A Heart throws spears of
-  light, a Legendary a few** (owner: the first rays were "just rectangles they should be like lines like an ancient
-  power and rotating like spears"): 10 to 16 thin hard lines (5 to 7), each drawn to a sharp head and a fine tail,
-  each its own length, flung out and the whole sheaf turning slowly round him as it dies over 1.7 s; how many, how
-  long and which way it turns is the family's own. Lessons: a front laid in wedges shows their seams as spokes; a finished picture turned and stretched
+  wave with its own lean; the marine snow is carried out on the front and drifts back as it dies. **The top tiers open as the Unique does, larger** (10.26.2-10.26.3, owner: on the lesser skills "it distorts
+  the water around you and like looks cool"; of 10.26.2's spears, "the rods you made look unnatural. id say just do
+  the same effect as unique plus some light and some dazzle but just bigger, the unique's water distortional
+  effects and gradual light burst i love"): a Legendary's and a Mythical's water bends 1.6 and 2.1 times as far, the
+  same soft light goes out with the front a little stronger (no flash over the whole screen), and their dazzle is
+  small glints riding just behind the front, each a pair of fine crossed slivers on its own beat, 18 and 34 of them.
+  **No rays, rods or spears, in the burst or in the imprint.** Lessons: a front laid in wedges shows their seams as spokes; a finished picture turned and stretched
   shows its cut edges inside the screen (stretch it as it is painted); a glow that ends at strength is a ruled disc. Hearts throw the thing 200 m when it is on the radar; the Warden Heart works anywhere,
   washes the mark off and sends the thing 1,500 m away; Bloodmoon (test only) brings it to 750 m. Echo's reach is half the
   radar's tiers: 100 / 250 / 375 / 500 m. Durations, figures and each family's look are in docs/PLAN_SKILLS.md and

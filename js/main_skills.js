@@ -1017,17 +1017,31 @@ export function tickAbility(dt) {
       /* (7.7.2, owner) the beams fade away slowly, over five seconds, never cut */ g.beamK = k3;
       g.pulseK = k3;
     }
-    if (L0 >= (g.abilLightHold || 0)) {
+    // (10.26.3, owner: a cast's light "dims then snaps to bright") it did not fade "to the new one": when a Heart's bright
+    // light ended with its own dimmer glow still under it (Pharos 3.2 over the Heart's 1.6), the light went all the way
+    // down to nothing over a second and a half and then the dimmer one came on at full strength in one frame. Now the
+    // brighter light comes down nearly to nothing, the dimmer one takes its place there at the same low strength, and
+    // comes up to its own over about a second: down and up, and never in a step. (Handing over part of the way down was
+    // tried: the two lights reach different distances, so at any strength worth seeing the change showed as a drop.)
+    const hold = g.abilLightHold || 0;
+    if (L0 > hold || (L0 === hold && !g.abilRise)) {
       g.abilLightHold = L0;
       g.abilOutK = 1;
       g.abilLight = L0;
+      g.abilRise = false;
+    } else if (L0 === hold) {
+      g.abilOutK = Math.min(1, (g.abilOutK ?? 1) + dt / 1.2);
+      g.abilLight = L0;
+      if (g.abilOutK >= 1) g.abilRise = false;
     } else {
-      g.abilOutK = Math.max(0, (g.abilOutK ?? 1) - dt / 1.5);
-      g.abilLight = g.abilLightHold;
-      if (g.abilOutK <= 0) {
+      const floor = L0 > 0 ? 0.1 : 0;
+      g.abilOutK = Math.max(floor, (g.abilOutK ?? 1) - dt / 1.5);
+      g.abilLight = hold;
+      if (g.abilOutK <= floor) {
         g.abilLightHold = L0;
         g.abilLight = L0;
-        g.abilOutK = 1;
+        g.abilOutK = L0 > 0 ? floor : 1;
+        g.abilRise = L0 > 0;
       }
     }
   }

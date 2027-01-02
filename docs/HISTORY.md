@@ -3575,3 +3575,15 @@ no step over 0.7 of 255). It was the clip's own doing: tools/tests/castclip.cjs 
 cast, which reset the eye's adjustment. The test places him once now, and a cast begun while the last one's dark
 is still lifting keeps the darker of the two. The coin he meant was read from his crop as the raised fish.
 
+## 10.26.3 (2 January 2027): the light's step found and mended; the top bursts as the Unique's, larger; no rods
+Owner: "the unique one dims then snaps to bright for some reason that was the problem i noticed earlier. no, i
+still like the unique one a lot more than legendary and mythics, the rods you made look untural. id say just do
+the same effect as unique plus some light and some dazzle but just bigger".
+The step was real and was not the cast: 10.26.2 had put it down to the test. A Heart's skill light (Pharos, 3.2)
+ending over the Heart's own glow (1.6, while mythT runs) faded to nothing and then came on at 1.6 in one frame
+(7.6.29's "fades to the new one" had never crossed over). Measured after: 54 falling evenly to 11, then rising
+evenly to 42. Handing over part of the way down was tried and showed as a drop (the two lights reach 110 m and
+45 m). Removed: the spears of 10.26.2 from the burst and from the imprint (the imprint's lines were his own asking
+one message before; they are the same shapes as the rods he rejected, and are out with them), the Heart's
+whole-screen flash. Added: glints behind the front on Legendary and Mythical.
+

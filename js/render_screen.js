@@ -649,7 +649,7 @@ export const screen = {
         /* (10.26.2, owner: on the lesser skills "it distorts the water around you and like looks cool. the mythic ones... i dont see
            that") the top tiers' light is held down and their bend raised, so the water bending is what is seen: it was buried
            under the Heart's flash and its bright front */
-        PEAK = { rare: 0.32, exotic: 0.42, legendary: 0.44, mythical: 0.5 };
+        PEAK = { rare: 0.32, exotic: 0.42, legendary: 0.5, mythical: 0.6 };
       const lc = this.burstL || (this.burstL = document.createElement('canvas'));
       if (lc.width !== hw || lc.height !== hh) {
         lc.width = hw;
@@ -758,11 +758,7 @@ export const screen = {
           );
         // then the light on each front, uneven round the way, and a little light left in the water behind it, fading inward
         ctx.globalCompositeOperation = 'lighter';
-        if (B.tier === 'mythical' && tt < 0.5) {
-          const f = 1 - tt / 0.5;
-          ctx.fillStyle = `rgba(${C[0]},${C[1]},${C[2]},${(0.09 * f * f).toFixed(3)})`;
-          ctx.fillRect(0, 0, this.W, this.H);
-        } // (the Heart's flash: the brightest light in the game, gone in half a second)
+        /* (10.26.3) the Heart's flash over the whole screen is gone: its light goes out gradually with its front, as a Unique's does */
         for (const V of waves) {
           const { R, lw } = V;
           const pk = PEAK[B.tier] * V.fade * 0.75,
@@ -790,7 +786,7 @@ export const screen = {
               let hs = 0;
               for (const c0 of B.fam || 'x') hs = (hs * 31 + c0.charCodeAt(0)) % 997;
               const top2 = B.tier === 'mythical' || B.tier === 'legendary',
-                e = (top2 ? 0.2 : 0.09) * (0.3 + 0.9 * V.k),
+                e = (top2 ? 0.12 : 0.09) * (0.3 + 0.9 * V.k),
                 ph = hs * 0.37 + V.wk * 2.3 + tt * 0.35 * (hs % 2 ? 1 : -1);
               lx2.setTransform(HR, 0, 0, HR, 0, 0);
               lx2.globalCompositeOperation = 'source-over';
@@ -836,44 +832,44 @@ export const screen = {
             ctx.fill();
           }
         }
-        // (10.26.0, owner: "maybe does a shimmering ray effect?"; 10.26.2: "these rays are just rectangles they should be like
-        // lines like an ancient power and rotating like spears and powerful") a Heart throws spears of light, and a Legendary
-        // a few: thin hard lines, each drawn out to a sharp head and a fine tail, no soft body; each its own length; flung
-        // out from him, and the whole sheaf turning slowly round him as it dies. How many, how long and which way they turn
-        // is the skill's own (from its family), so no two open alike.
-        if ((B.tier === 'mythical' || B.tier === 'legendary') && tt < 1.7) {
+        // (10.26.3, owner: "i still like the unique one a lot more than legendary and mythics, the rods you made look unnatural.
+        // id say just do the same effect as unique plus some light and some dazzle but just bigger") The top tiers open as the
+        // Unique does, larger: the water bending and the soft light going out. No rays, no spears. Their dazzle is small
+        // glints riding just behind the front as it goes, each a pair of fine crossed slivers that comes up, turns a
+        // little and goes out on its own beat; a Mythical has more of them.
+        if ((B.tier === 'mythical' || B.tier === 'legendary') && waves.length) {
           let hs = 0;
           for (const c0 of B.fam || 'x') hs = (hs * 31 + c0.charCodeAt(0)) % 997;
-          const myth = B.tier === 'mythical',
-            nr = myth ? 10 + (hs % 7) : 5 + (hs % 3),
-            turn = (hs % 2 ? 1 : -1) * (0.55 + (hs % 5) * 0.06),
-            f = Math.pow(1 - tt / 1.7, 1.2),
-            fly = 1 - Math.pow(1 - Math.min(1, tt / 0.5), 2.4);
-          ctx.fillStyle = `rgba(${C[0]},${C[1]},${C[2]},${((myth ? 0.62 : 0.45) * f).toFixed(3)})`;
-          for (let q = 0; q < nr; q++) {
+          const V = waves[0],
+            n = B.tier === 'mythical' ? 34 : 18;
+          for (let q = 0; q < n; q++) {
             const u = Math.sin(q * 12.9898 + hs) * 43758.5453,
               r1 = u - Math.floor(u),
               u2 = Math.sin(q * 78.233 + hs * 1.3) * 24634.6345,
               r2 = u2 - Math.floor(u2),
-              ang = (q / nr) * TAU + (r1 - 0.5) * 0.45 + turn * tt,
-              len = diag * (myth ? 0.14 + 0.26 * r2 : 0.1 + 0.16 * r2),
-              r0 = ppm * 1.2 + diag * (0.05 + 0.2 * r1) * fly,
-              hw = Math.max(0.9, ppm * (0.035 + 0.03 * r2)),
-              ca = Math.cos(ang),
-              sa = Math.sin(ang),
-              x0 = cx + ca * r0,
-              y0 = cy + sa * r0,
-              xm = cx + ca * (r0 + len * 0.78),
-              ym = cy + sa * (r0 + len * 0.78),
-              x1 = cx + ca * (r0 + len),
-              y1 = cy + sa * (r0 + len);
-            ctx.beginPath();
-            ctx.moveTo(x0, y0); /* the fine tail */
-            ctx.lineTo(xm - sa * hw, ym + ca * hw); /* the head's shoulders, broadest near its point */
-            ctx.lineTo(x1, y1); /* the point */
-            ctx.lineTo(xm + sa * hw, ym - ca * hw);
-            ctx.closePath();
-            ctx.fill();
+              tw = Math.pow(Math.max(0, Math.sin(tt * (5 + r2 * 6) + q * 2.7)), 3),
+              al = 0.8 * V.fade * tw;
+            if (al < 0.03) continue;
+            const ang = r1 * TAU,
+              rr = V.R * (0.45 + 0.5 * r2),
+              gx = cx + Math.cos(ang) * rr,
+              gy = cy + Math.sin(ang) * rr,
+              gl = ppm * (0.1 + 0.16 * r1) * (0.5 + 0.5 * tw),
+              gw = Math.max(0.6, gl * 0.09),
+              ga = r2 * 1.5 + tt * 0.6;
+            ctx.fillStyle = `rgba(${C[0]},${C[1]},${C[2]},${al.toFixed(3)})`;
+            for (const a2 of [ga, ga + Math.PI / 2]) {
+              const ca = Math.cos(a2),
+                sa = Math.sin(a2),
+                k2 = a2 === ga ? 1 : 0.6;
+              ctx.beginPath();
+              ctx.moveTo(gx + ca * gl * k2, gy + sa * gl * k2);
+              ctx.lineTo(gx - sa * gw, gy + ca * gw);
+              ctx.lineTo(gx - ca * gl * k2, gy - sa * gl * k2);
+              ctx.lineTo(gx + sa * gw, gy - ca * gw);
+              ctx.closePath();
+              ctx.fill();
+            }
           }
         }
         ctx.globalCompositeOperation = 'source-over';
