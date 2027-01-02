@@ -58,6 +58,7 @@ export const light = {
         ctx.drawImage(lc, 0, 0, lc.width, 1, -m, -m, W + 2 * m, m);
         ctx.drawImage(lc, 0, lc.height - 1, lc.width, 1, -m, H, W + 2 * m, m);
       }
+      this.groundShade(g, ctx, S, Sy, ppm);
     } // (7.9.1) the scene sways a few pixels with the water: the light's edge carried out past the screen's, so no unlit strip shows at an edge
     ctx.imageSmoothingQuality = 'low'; // (only the light needs the careful scaling; everything else uses the fast kind)
     if (this.selfDraw && this.selfC) {
@@ -70,7 +71,25 @@ export const light = {
       ctx.restore();
     } /* (7.24.0) the diver's own figure, faintly, over the dark */
     ctx.globalCompositeOperation = 'lighter';
+    // (10.20.2, owner: "all light... should not go through walls") a glow hanging in the water stops at the ground
+    ctx.save();
+    this.waterClip(ctx, S, Sy, g);
+    ctx.globalCompositeOperation = 'lighter';
     this.drawGlows(g, S, Sy, ppm, F.head, F.subLamps, glowPts, horizon, dayEff);
+    {
+      /* what the glows left set is handed on as before: only the clip is taken back */
+      const op = ctx.globalCompositeOperation,
+        ga = ctx.globalAlpha,
+        fs = ctx.fillStyle,
+        ss = ctx.strokeStyle,
+        lw = ctx.lineWidth;
+      ctx.restore();
+      ctx.globalCompositeOperation = op;
+      ctx.globalAlpha = ga;
+      ctx.fillStyle = fs;
+      ctx.strokeStyle = ss;
+      ctx.lineWidth = lw;
+    }
     // (8.11.0) the travel points found, as living light on the water; (8.11.1) laid on after the dark, as every living light
     // is: under the night's dark it had sunk to a few dull specks
     {
@@ -710,6 +729,48 @@ export const light = {
   // for the same beam). Not in the tunnel (its rock is a picture, lit by its own baked light).
   // (10.0.0, owner) clip to the water: everything above the ground line across the screen (rock outcrops standing on it
   // are not cut, only the ground itself). Not in the temple's rooms, which are cut inside the rock.
+  // (10.20.2, owner: "it might extend a bit into the sand, but that's about it... otherwise it just doesn't look natural")
+  // A flare, a glow stick, a skill's burst: every light that is not a beam lit the ground's inside as far as it reached,
+  // so a cliff in section glowed all through. After the light is laid, the ground deeper than a skin of about a metre is
+  // taken back to dark, in five steps each a little further in (one step is a ruled line inside the rock). Only where
+  // the water is dark: by day the ground's inside is lit by the day itself and is left alone. The lamp's beam already
+  // stops 0.8 m into the stone (beamVis).
+  groundShade(g, ctx, S, Sy, ppm) {
+    const W = g && g.world;
+    if (!W || !W.floorAt || g.mode !== 'play' || g.tunnel || g.hall) return;
+    const cam = this.cam,
+      k = clamp(1 - ambientAt(Math.max(0, (viewTop(cam) + viewBottom(cam)) / 2), g.dayEff) * 3, 0, 1);
+    if (k <= 0.02) return;
+    const st = 0.5,
+      x0 = Math.floor((viewLeft(cam) - 4) / st) * st,
+      x1 = viewRight(cam) + 4,
+      pts = [];
+    for (let x = x0; x <= x1; x += st) {
+      const f = W.floorAt(x),
+        sl = (W.floorAt(x + st) - W.floorAt(x - st)) / (2 * st),
+        n = Math.hypot(sl, 1);
+      pts.push([x, f, -sl / n, 1 / n]); /* the place on the ground's line, and the way into the ground from it */
+    }
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = `rgba(2,3,5,${(0.32 * k).toFixed(3)})`;
+    for (const d of [0.7, 1.1, 1.6, 2.2, 3.0]) {
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const q = pts[i],
+          px = S(q[0] + q[2] * d),
+          py = Sy(q[1] + q[3] * d);
+        if (i) ctx.lineTo(px, py);
+        else ctx.moveTo(px, py);
+      }
+      ctx.lineTo(this.W + 60, this.H + 60);
+      ctx.lineTo(-60, this.H + 60);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  },
+
   waterClip(ctx, S, Sy, g) {
     const W = g && g.world;
     if (!W || !W.floorAt || g.mode !== 'play' || g.tunnel || g.hall) return;

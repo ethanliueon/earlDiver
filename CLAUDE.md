@@ -433,6 +433,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   it stop at rock (41 rays walked through the ground and the boulders, 0.8 m into the stone so a face is lit, nothing
   behind it); every skill's effect is cut along the real ground; the pressure bubble's rim stops at rock, flattening
   along a wall and pinching in a corner. Not in the temple's rooms, which are cut inside the rock.
+  **Every other light stops there too** (10.20.2, owner: "all light... should not go through walls... it might extend
+  a bit into the sand, but that's about it"; render_light.js groundShade, render_screen.js): after the light is laid,
+  the ground deeper than a skin of about a metre is taken back to dark in five steps (only where the water is dark:
+  by day the ground is left alone), so a flare, a glow stick or a skill's light no longer lights a cliff all
+  through; glows hanging in the water and the burst that opens every skill (its bent water and its pale disc) are
+  cut at the ground. `node tools/tests/pass.cjs 844 390 <out> tools/tests/walls.cjs` casts all 21 skill families
+  against a cliff in the dark and shoots each: **a new light or skill effect is run through it.** Not done: the
+  inside of a big boulder is still lit through by such lights.
 - **The surface is muted and falls into the dark** (10.0.0, owner: "muted, never tropical, murky in places,
   mysterious"; render.js WATER_ALBEDO, drawRays, raySprite, drawMurk, murkTile): grey-teal water, soft uneven shafts
   from prepared sprites that start under the waterline and die downward (never ruled wedges, no bright head), a murk

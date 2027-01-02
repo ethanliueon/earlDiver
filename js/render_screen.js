@@ -696,6 +696,9 @@ export const screen = {
       };
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
+      // (10.20.2, owner: "check all skill effects... do not go past walls... just cut them off") the burst that opens every
+      // skill, its bent water and its light, stops at the ground: its pale disc had lain over the rock beside him
+      this.waterClip(ctx, S, Sy, g);
       for (const B of g.bursts) {
         const cx = S(B.x),
           cy = Sy(B.y),

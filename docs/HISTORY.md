@@ -3451,3 +3451,12 @@ cut at the ground. Not done in this version, and owed: every living light and ev
 a wall in the dark (the first test batch for it came out black), the kelp as baked fronds in clumps, the boulders
 bedded into the sand.
 
+## 10.20.2 (2 January 2027): lights and skills stop at walls
+Owner: "check all skill effects and animations do not go past walls... and light as well. Like it might extend a bit
+into the sand, but that's about it." tools/tests/walls.cjs puts the diver against a cliff at about 850 m and casts
+every skill family at its highest tier. Found: effects drawn in the water were already cut (10.0.0), but (1) every
+light that is not a beam lit the rock's inside as far as it reached, (2) the burst that opens every skill laid its
+pale disc over the rock, (3) glows hanging in the water were not cut. Fixed: groundShade takes the ground beyond a
+metre's skin back to dark after the light is laid (in dark water only), the burst and the glows are clipped to the
+water. By day the sun's shafts no longer lie over the ground's section either. Left: boulders' insides.
+
