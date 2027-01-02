@@ -973,13 +973,25 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   (10.26.0, owner: the rings were "all the same and boring... not perfect rings? maybe rushes marine particles away?
   maybe does a shimmering ray effect?"; render_screen.js, render_water.js fronts): the light's front is painted
   drawn out one way and pressed in the other, more so as it travels, turning slowly, each family and each second
-  wave with its own lean; the marine snow is carried out on the front and drifts back as it dies. **The top tiers open as the Unique does, larger** (10.26.2-10.26.3, owner: on the lesser skills "it distorts
-  the water around you and like looks cool"; of 10.26.2's spears, "the rods you made look unnatural. id say just do
-  the same effect as unique plus some light and some dazzle but just bigger, the unique's water distortional
-  effects and gradual light burst i love"): a Legendary's and a Mythical's water bends 1.6 and 2.1 times as far, the
-  same soft light goes out with the front a little stronger (no flash over the whole screen), and their dazzle is
-  small glints riding just behind the front, each a pair of fine crossed slivers on its own beat, 18 and 34 of them.
-  **No rays, rods or spears, in the burst or in the imprint.** Lessons: a front laid in wedges shows their seams as spokes; a finished picture turned and stretched
+  wave with its own lean; the marine snow is carried out on the front and drifts back as it dies. **The top tiers' release is slow, one wave, and its power is in what it does to the eye** (10.27.0, owner:
+  the releases were "a bit too quick and flashy"; a Mythical's "3 light ray bubbles that expand" were "cluttered
+  and unnecessary"; "the effect feeling powerfulness should come from afterburns and overbrights like the screen can
+  lose saturation"; main.js BURST, render_screen.js): a Legendary's wave takes 2.8 s to cross and a Mythical's 3.6 s
+  (2.0 and 2.6 before), one wave each with no second and no glow left inside it, its water bending 1.6 and 2.1
+  times as far as a lesser skill's, its light coming up over the first third. **Overbright**: as the light comes up
+  the whole picture lifts for a moment, laid over itself as light, held low (never blinding). **Afterburn**: then
+  the colour drains out of the scene and it goes a little cold, coming back as the wave dies. **Its rays are a
+  baked field of light** (owner's five pictures of light bursting through water; tools/bake_rays.py, assets/fx/rays_a
+  and rays_b): hundreds of fine streaks of uneven length out of a soft heart, deep blue at their ends, two pictures
+  laid over each other turning slowly opposite ways so the streaks cross and shimmer. **Rays are never drawn as
+  shapes**: wedges read as "rectangles", spears as "rods... unnatural", glints and embers as "little dots". **A Heart
+  leaves him in a deep blue aura for three seconds** (render_skills.js; its embers, flung out and rising, are gone):
+  a deep blue light that hugs his shape with a few hair-thin arcs crawling on it, each somewhere new fourteen times a
+  second, never a drawn bolt. **A light skill's beams and pulse are its opening only** (owner: Pharos's three
+  turning beams were "quite annoying... other mythics and light skills should take note"; main_skills.js k3): gone
+  by four and a half seconds, the steady light staying. Lesson: two ray pictures laid over each other double their
+  hearts: a full-strength heart burnt out to white.
+  Lessons: a front laid in wedges shows their seams as spokes; a finished picture turned and stretched
   shows its cut edges inside the screen (stretch it as it is painted); a glow that ends at strength is a ruled disc. Hearts throw the thing 200 m when it is on the radar; the Warden Heart works anywhere,
   washes the mark off and sends the thing 1,500 m away; Bloodmoon (test only) brings it to 750 m. Echo's reach is half the
   radar's tiers: 100 / 250 / 375 / 500 m. Durations, figures and each family's look are in docs/PLAN_SKILLS.md and

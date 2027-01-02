@@ -142,26 +142,55 @@ export const skills = {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalCompositeOperation = 'lighter';
       const hadal = g.abil && g.abil.def && g.abil.def.press; // (7.4.24) Hadal Heart: no embers, its field is enough
+      // (10.27.0, owner: "the mythic skills little dots should all disappear, we should replace them with maybe a glowing deep
+      // blue electric aura around the diver") A Heart's embers, flung out and rising, are gone. For three seconds after it
+      // fires he stands in a deep blue light that hugs him, and a few hair-thin arcs crawl over it: each a short broken
+      // thread that is somewhere new fourteen times a second, never a drawn bolt. Blue living light is power.
       if (g.mythFx && !hadal) {
-        const k0 = g.mythFx.t / 1.6;
-        for (let i = 0; i < 30; i++) {
-          const a = i * 2.39996,
-            r = sz * (0.3 + k0 * (2.4 + (i % 5) * 0.4)),
-            px = mx + Math.cos(a) * r,
-            py = my + Math.sin(a) * r * 0.8 - k0 * sz * 0.6;
-          ember(ctx, px, py, er * (5 - 2 * k0), er * 1.2, a, (1 - k0) * 0.85);
+        const T = g.mythFx.t,
+          k = Math.min(1, T / 0.35) * Math.pow(Math.max(0, 1 - T / 3.2), 1.3);
+        if (k > 0.01) {
+          const ag = ctx.createRadialGradient(mx, my, 0, mx, my, sz * 1.25);
+          ag.addColorStop(0, `rgba(70,120,255,${(0.42 * k).toFixed(3)})`);
+          ag.addColorStop(0.45, `rgba(40,84,240,${(0.26 * k).toFixed(3)})`);
+          ag.addColorStop(1, 'rgba(20,50,200,0)');
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.scale(e.inSub ? 1.5 : 0.78, 1); /* it follows his shape: taller than wide for a diver, long for a sub */
+          ctx.translate(-mx, -my);
+          ctx.fillStyle = ag;
+          ctx.beginPath();
+          ctx.arc(mx, my, sz * 1.25, 0, TAU);
+          ctx.fill();
+          ctx.restore();
+          const tick = Math.floor(t * 14),
+            h = (n) => {
+              const v = Math.sin(n * 127.1 + tick * 311.7) * 43758.5453;
+              return v - Math.floor(v);
+            };
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          for (let i = 0; i < 6; i++) {
+            if (h(i) < 0.35) continue; /* not all at once: they come and go */
+            const a0 = h(i + 10) * TAU,
+              span = 0.5 + h(i + 20) * 0.9,
+              r0 = sz * (0.42 + h(i + 30) * 0.42),
+              n = 7;
+            ctx.beginPath();
+            for (let q = 0; q <= n; q++) {
+              const a = a0 + (span * q) / n,
+                r = r0 * (1 + (h(i * 13 + q) - 0.5) * 0.3),
+                px = mx + Math.cos(a) * r * (e.inSub ? 1.5 : 0.78),
+                py = my + Math.sin(a) * r;
+              if (q) ctx.lineTo(px, py);
+              else ctx.moveTo(px, py);
+            }
+            ctx.strokeStyle = `rgba(170,205,255,${(0.75 * k * (0.5 + 0.5 * h(i + 40))).toFixed(3)})`;
+            ctx.lineWidth = Math.max(0.7, ppm * 0.022);
+            ctx.stroke();
+          }
         }
-      } // flung out from him
-      if (g.mythT > 0 && !hadal) {
-        const fade = Math.min(1, g.mythT / 1.5);
-        for (let i = 0; i < 16; i++) {
-          const ph = (t * (0.35 + (i % 4) * 0.07) + i * 0.083) % 1,
-            u = (((i * 0.618) % 1) - 0.5) * 1.6,
-            px = mx + u * sz + Math.sin(t * 1.3 + i) * sz * 0.15,
-            py = my + sz * 0.3 - ph * sz * 1.8;
-          ember(ctx, px, py, er * 4, er * 1.1, -Math.PI / 2 + Math.sin(t * 2 + i) * 0.3, Math.sin(Math.PI * ph) * 0.7 * fade);
-        }
-      } // rising off him
+      }
       if (g.songFx) {
         const T = g.songFx.t,
           rr = Math.hypot(ctx.canvas.width, ctx.canvas.height) * Math.min(1.1, 0.08 + T / 2.6),

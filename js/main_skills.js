@@ -903,7 +903,7 @@ export function tickAbility(dt) {
   }
   if (g.mythFx) {
     g.mythFx.t += dt;
-    if (g.mythFx.t > 1.6) g.mythFx = null;
+    if (g.mythFx.t > 3.4) g.mythFx = null; /* (10.27.0) the aura's three seconds */
   }
   depthPearls(); // (7.6.2, owner)
   // (7.6.6, owner) the second batch's running parts
@@ -1013,7 +1013,10 @@ export function tickAbility(dt) {
     // both ease away (a second and a half) and its steady light stays to the end; the Lighthouse keeps both throughout
     {
       const since = g.time - (g.lhAt ?? g.time),
-        k3 = (g.abilLightHold || L0) >= 3 ? 1 - smoothstep(9, 14, since) : 1;
+        /* (10.27.0, owner: the turning beams "should fade out or disappear after use its quite annoying as is... other mythics and
+           light skills should take note") every light skill's beams and pulse are its opening only: gone by four and a half
+           seconds, its steady light staying (they ran ten seconds on Pharos and for good on the Lighthouse) */
+        k3 = 1 - smoothstep(2, 4.5, since);
       /* (7.7.2, owner) the beams fade away slowly, over five seconds, never cut */ g.beamK = k3;
       g.pulseK = k3;
     }

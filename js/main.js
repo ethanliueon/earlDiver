@@ -4213,8 +4213,10 @@ const ORIG = {
 const BURST = {
   rare: { reach: 5, dur: 1.0, mag: 0.08 },
   exotic: { reach: 11, dur: 1.4, mag: 0.11, second: true },
-  legendary: { reach: 0, dur: 2.0, mag: 0.14, second: true },
-  mythical: { reach: 0, dur: 2.6, mag: 0.19, second: true, pull: 0.3 }
+  /* (10.27.0, owner: the top releases were "a bit too quick and flashy", and a Mythical's "3 light ray bubbles that expand...
+     cluttered and unnecessary") one wave each, and slow: 2.8 s and 3.6 s to cross (they were 2.0 and 2.6, with a second wave) */
+  legendary: { reach: 0, dur: 2.8, mag: 0.14 },
+  mythical: { reach: 0, dur: 3.6, mag: 0.19, pull: 0.5 }
 };
 // (7.6.8, owner) Siphon: the way tapped, its full length (stopped short of rock or the seabed); he greys and fades,
 // the squid of the tier fades in, jets mantle first with ink spilling behind and the water ahead lit, then fades back

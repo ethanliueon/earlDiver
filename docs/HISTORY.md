@@ -3587,3 +3587,15 @@ evenly to 42. Handing over part of the way down was tried and showed as a drop (
 one message before; they are the same shapes as the rods he rejected, and are out with them), the Heart's
 whole-screen flash. Added: glints behind the front on Legendary and Mythical.
 
+## 10.27.0 (2 January 2027): the top releases slow and single; baked rays; the blue aura; overbright and afterburn
+Owner, with five pictures of light bursting through water and dust: the mythical and legendary releases "a bit too
+quick and lfashy... not in the charge but in the release"; "the mythic skills little dots should all disappear, we
+should replace them with maybe a glowing deep blue electric aura around the diver or something and use rays and
+lines"; the triple light ray "should fade out or disappear after use its quite annoying"; "the effect feeling
+powerfulness should come from afterburns and overbrights like the screen can lose saturation". Asked which three
+bursts he meant: "the 3 light ray bubbles that expand for the mythics making it look cluttered and unnecessary".
+Done as CLAUDE.md says. Decided for him: the aura on Mythical only; the wave's times (2.8 and 3.6 s); the beams'
+three seconds for every light skill, the Lighthouse included (it kept them for good). Removed: the Heart's embers
+(7.4.x), 10.26.3's glints, the second wave and inner glow on the top tiers. A first bake's heart burnt to white
+with two pictures laid over each other and was halved.
+

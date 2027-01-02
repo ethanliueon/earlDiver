@@ -742,7 +742,10 @@ export const screen = {
             if (k <= 0 || k >= 1) return null;
             const R = Math.max(ppm * 0.3, reach * (1 - Math.pow(1 - k, 2.1))),
               w = Math.max(ppm * 0.9, reach * (B.reach ? 0.5 : 0.17)) * (0.6 + 0.4 * wk);
-            return { k, wk, R, w, lw: Math.max(ppm * 0.6, w * 0.95), fade: Math.pow(1 - k, 1.05) * wk };
+            /* (10.27.0, owner: "too quick and flashy") a top tier's light is not at its brightest as it starts: it comes up over the
+               wave's first third */
+            const rise = B.tier === 'mythical' || B.tier === 'legendary' ? Math.min(1, k / 0.3) : 1;
+            return { k, wk, R, w, lw: Math.max(ppm * 0.6, w * 0.95), fade: Math.pow(1 - k, 1.05) * wk * rise * rise * (3 - 2 * rise) };
           })
           .filter(Boolean); // (7.6.15, owner) wide, soft and long
         // the bends first, every wave (so a later one never wipes an earlier one's light): the band magnified most at its
@@ -818,7 +821,8 @@ export const screen = {
               ctx.drawImage(lc, 0, 0, hw, hh, 0, 0, this.c.width, this.c.height);
             }
           }
-          if (B.tier === 'legendary' || B.tier === 'mythical') {
+          if (B.tier === 'exotic') {
+            /* (10.27.0) the glow left inside the wave was one more "bubble" on the top tiers: theirs is the rays' own heart now */
             const ig = ctx.createRadialGradient(cx, cy, R * 0.35, cx, cy, Math.max(R * 0.35 + 1, R - lw * 0.5));
             ig.addColorStop(0, `rgba(${C[0]},${C[1]},${C[2]},0)`);
             ig.addColorStop(0.78, `rgba(${C[0]},${C[1]},${C[2]},${(0.14 * pk).toFixed(3)})`);
@@ -832,49 +836,64 @@ export const screen = {
             ctx.fill();
           }
         }
-        // (10.26.3, owner: "i still like the unique one a lot more than legendary and mythics, the rods you made look unnatural.
-        // id say just do the same effect as unique plus some light and some dazzle but just bigger") The top tiers open as the
-        // Unique does, larger: the water bending and the soft light going out. No rays, no spears. Their dazzle is small
-        // glints riding just behind the front as it goes, each a pair of fine crossed slivers that comes up, turns a
-        // little and goes out on its own beat; a Mythical has more of them.
+        // (10.27.0, owner's five pictures of light bursting through water; "use rays and lines") The top tiers' rays are a
+        // baked field of light (tools/bake_rays.py, assets/fx/rays_a and rays_b): hundreds of fine streaks out of a bright
+        // heart, deep blue at their ends. Two of them are laid over each other turning slowly opposite ways, so the streaks
+        // cross and shimmer; they come up over the wave's first third, swell a little as it travels and die with it.
+        // (The wedges, spears and glints tried before were shapes: "the rods you made look unnatural".)
         if ((B.tier === 'mythical' || B.tier === 'legendary') && waves.length) {
-          let hs = 0;
-          for (const c0 of B.fam || 'x') hs = (hs * 31 + c0.charCodeAt(0)) % 997;
-          const V = waves[0],
-            n = B.tier === 'mythical' ? 34 : 18;
-          for (let q = 0; q < n; q++) {
-            const u = Math.sin(q * 12.9898 + hs) * 43758.5453,
-              r1 = u - Math.floor(u),
-              u2 = Math.sin(q * 78.233 + hs * 1.3) * 24634.6345,
-              r2 = u2 - Math.floor(u2),
-              tw = Math.pow(Math.max(0, Math.sin(tt * (5 + r2 * 6) + q * 2.7)), 3),
-              al = 0.8 * V.fade * tw;
-            if (al < 0.03) continue;
-            const ang = r1 * TAU,
-              rr = V.R * (0.45 + 0.5 * r2),
-              gx = cx + Math.cos(ang) * rr,
-              gy = cy + Math.sin(ang) * rr,
-              gl = ppm * (0.1 + 0.16 * r1) * (0.5 + 0.5 * tw),
-              gw = Math.max(0.6, gl * 0.09),
-              ga = r2 * 1.5 + tt * 0.6;
-            ctx.fillStyle = `rgba(${C[0]},${C[1]},${C[2]},${al.toFixed(3)})`;
-            for (const a2 of [ga, ga + Math.PI / 2]) {
-              const ca = Math.cos(a2),
-                sa = Math.sin(a2),
-                k2 = a2 === ga ? 1 : 0.6;
-              ctx.beginPath();
-              ctx.moveTo(gx + ca * gl * k2, gy + sa * gl * k2);
-              ctx.lineTo(gx - sa * gw, gy + ca * gw);
-              ctx.lineTo(gx - ca * gl * k2, gy - sa * gl * k2);
-              ctx.lineTo(gx + sa * gw, gy - ca * gw);
-              ctx.closePath();
-              ctx.fill();
+          const RP = this.rayPics || (this.rayPics = ['a', 'b'].map((n) => Object.assign(new Image(), { src: `assets/fx/rays_${n}.webp` }))),
+            V = waves[0],
+            myth = B.tier === 'mythical',
+            up = Math.min(1, V.k / 0.3),
+            al = (myth ? 0.66 : 0.5) * up * up * (3 - 2 * up) * Math.pow(1 - V.k, 1.2),
+            size = diag * (myth ? 1.15 : 0.85) * (0.55 + 0.6 * V.k);
+          if (al > 0.01 && RP[0].complete && RP[0].naturalWidth && RP[1].complete && RP[1].naturalWidth)
+            for (let q = 0; q < 2; q++) {
+              ctx.save();
+              ctx.translate(cx, cy);
+              ctx.rotate((q ? -1 : 1) * (0.3 + tt * 0.11) + q * 1.3);
+              ctx.globalAlpha = al * (q ? 0.8 : 1);
+              ctx.drawImage(RP[q], -size / 2, -size / 2, size, size);
+              ctx.restore();
             }
-          }
+          ctx.globalAlpha = 1;
         }
         ctx.globalCompositeOperation = 'source-over';
       }
       ctx.restore();
+      // (10.27.0, owner: "for the legendary and mythics the effect feeling powerfulness should come from afterburns and
+      // overbrights like the screen can lose saturation or something") What a great light does to the eye. Overbright: as
+      // the light comes up the whole picture lifts for a moment (laid over itself as light: what is there gets brighter,
+      // nothing is painted white). Afterburn: then the colour drains out of the scene and it goes a little cold, and comes
+      // back slowly as the wave dies. A Mythical's is stronger and, its wave being longer, lasts longer.
+      for (const B of g.bursts) {
+        if (B.tier !== 'mythical' && B.tier !== 'legendary') continue;
+        const tt = B.t - (B.pull || 0);
+        if (tt <= 0) continue;
+        const myth = B.tier === 'mythical',
+          k = tt / B.dur,
+          ob = Math.sin(Math.min(1, tt / 1.1) * Math.PI) * (myth ? 0.17 : 0.11) /* held low: never blinding */,
+          s0 = Math.min(1, Math.max(0, (tt - 0.35) / 0.6)),
+          ab = s0 * s0 * (3 - 2 * s0) * Math.pow(Math.max(0, 1 - k), 1.4) * (myth ? 0.8 : 0.5);
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        if (ob > 0.01) {
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = ob;
+          ctx.drawImage(this.c, 0, 0);
+          ctx.globalAlpha = 1;
+        }
+        if (ab > 0.01) {
+          ctx.globalCompositeOperation = 'saturation';
+          ctx.fillStyle = `rgba(128,128,128,${ab.toFixed(3)})`;
+          ctx.fillRect(0, 0, this.c.width, this.c.height);
+          ctx.globalCompositeOperation = 'multiply';
+          ctx.fillStyle = `rgba(${Math.round(255 - 70 * ab)},${Math.round(255 - 38 * ab)},255,1)`;
+          ctx.fillRect(0, 0, this.c.width, this.c.height);
+        }
+        ctx.restore();
+      }
     }
     if (fx.ghost > 0.01) {
       // double vision
