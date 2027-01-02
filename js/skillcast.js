@@ -16,7 +16,7 @@ import { HG } from './hiero.js';
 // fires or is allowed to fire at the end of the full cast") A cast by tier: how long it takes, how far the screen dims,
 // how long the signs take to come up, and how long their imprint stays after.
 export const CAST = {
-  rare: { dur: 2.0, dim: 0.3, fade: 1.0, burn: 0 },
+  rare: { dur: 2.0, dim: 0.15, fade: 1.0, burn: 0 },
   exotic: { dur: 2.6, dim: 0.45, fade: 1.3, burn: 0 },
   legendary: { dur: 3.2, dim: 0.55, fade: 1.6, burn: 2 },
   mythical: { dur: 4.0, dim: 0.7, fade: 2.0, burn: 4 }

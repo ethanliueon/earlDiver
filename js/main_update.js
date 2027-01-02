@@ -1520,7 +1520,7 @@ export function playMove(dt, F) {
       audio.ready && (near > 0.2 ? audio.implosion() : audio.thud && audio.thud(0.7));
       g.subTank = [];
       hud.toast(`The submersible imploded at ${Math.round(g.implodeDepth)} m`, 'warn');
-      say("The sub is lost. It waits in the Margaret's cradle", 'earl');
+      say('The sub has imploded', 'earl'); /* (10.29.1, owner: the old line was "too confusing just say 'the sub has imploded'") */
     }
   }
   // out of air: not instant death - about 15 s of air hunger, blacking out, before it is over.

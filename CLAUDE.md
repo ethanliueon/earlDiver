@@ -236,7 +236,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   in the gap between plate and depth, whose middle is well right of the screen's; a row under the plate, 10.0.24,
   was "a bit awkward" and in the sub's way). The lesson's line keeps the gap. The left menu
   column starts folded and sits only just clear of the Dynamic Island (7.34.1). Lines about a thing are said beside it in
-  the scene (main.js `say`), no line to their owner.
+  the scene (main.js `say`), no line to their owner. **A said line takes a place in the world when it is said and
+  keeps it** (10.29.1, owner: "the sub is lost..." "micro pixel shifts into position... ensure all text and assets
+  never do this"; render_water.js drawSay): placed each frame from where its speaker was on the screen, it crept a
+  pixel at a time as the view eased after him; it goes with him only if he gets more than three metres from it.
+  When his sub implodes with him outside it the line is "The sub has imploded".
 - **Small fixes of the pass** (10.0.0): a lesson's line waits while the sub page or the aquarium is open (main.js);
   the level-up stands in the upper third, clear of him; the depth figure rolls one figure at a time (hud.js: two
   half-figures had overlapped mid-roll).
@@ -935,7 +939,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   happens... the first rarity should take like 2 seconds, for mythics up to 4 seconds, and after heirlyphs
   dissapear no animation plays except a imprint burned into the scren... for another 2-4 seconds for legendary
   and mythics"; "skill fires... at the end of the full cast"; skillcast.js CAST, drawCast): by tier, Unique to
-  Mythical, the cast takes 2.0, 2.6, 3.2 and 4.0 s, the screen dims 30, 45, 55 and 70 %, and the signs come up out
+  Mythical, the cast takes 2.0, 2.6, 3.2 and 4.0 s, the screen dims 15, 45, 55 and 70 % (a Unique's was 30: "a bit
+  too much, make it about half", 10.29.1), and the signs come up out
   of nothing over 1.0, 1.3, 1.6 and 2.0 s, all together, the stone first and the light in its grooves after; they
   stand, that light breathing slowly; at the cast's end they go out and the skill fires. Nothing else moves. **A
   Legendary's signs leave their imprint for 2 s and a Mythical's for 4 s**: their own shapes, soft, in the tier's

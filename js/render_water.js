@@ -655,8 +655,24 @@ export const water = {
                       : g.earl,
           a = clamp(m.t / 0.3, 0, 1) * clamp((4 - m.t) / 0.7, 0, 1);
         if (a < 0.01 || !o) continue;
-        const hx = S(o.x),
-          hy = Sy(o.y) - ppm * (m.at === 'sub' ? 2.2 : 0.8) - row * 22,
+        // (10.29.1, owner: "the sub is lost..." "micro pixel shifts into position and focus briefly... ensure all text and
+        // assets never do this") A line was placed from where its speaker is on the screen every frame, and he is never
+        // still there: the view eases after him, so the words crept a pixel at a time. A line now takes a place in the
+        // world when it is said and keeps it; only if its speaker gets more than three metres away does it go with him.
+        if (m.ax == null) {
+          m.ax = o.x;
+          m.ay = o.y;
+        } else {
+          const ddx = o.x - m.ax,
+            ddy = o.y - m.ay,
+            dd = Math.hypot(ddx, ddy);
+          if (dd > 3) {
+            m.ax += (ddx / dd) * (dd - 3);
+            m.ay += (ddy / dd) * (dd - 3);
+          }
+        }
+        const hx = S(m.ax),
+          hy = Sy(m.ay) - ppm * (m.at === 'sub' ? 2.2 : 0.8) - row * 22,
           fs = 15;
         row++;
         ctx.save();
@@ -670,7 +686,7 @@ export const water = {
         ctx.globalAlpha = a;
         {
           const lift = m.at === 'sub' ? ppm * 2.6 : m.at === 'pet' ? Math.max(18, ppm * ((o.len || 1) * 0.35 + 0.5)) : Math.max(26, ppm * 1.15);
-          ty = Math.max(fs + 70, Sy(o.y) - lift - (row - 1) * (fs + 6));
+          ty = Math.max(fs + 70, Sy(m.ay) - lift - (row - 1) * (fs + 6));
           tx = Math.min(
             W - w - (ty < 150 ? 150 : 12) /* (8.3.2) clear of the depth and the radar: a line of Finn's ran under them */,
             Math.max(12, hx - w / 2)
@@ -712,7 +728,7 @@ export const water = {
         const bw = Math.max(...lines.map((l) => ctx.measureText(l).width)),
           bh = lines.length * lh;
         let tx = S(Wd.x) + Math.max(14, ppm * 0.5),
-          ty = Sy(me.y) - Math.max(34, ppm * 1.8) - bh;
+          ty = Sy(Wd.ay ?? (Wd.ay = me.y)) - Math.max(34, ppm * 1.8) - bh; /* (10.29.1) its height is taken once, as a said line's is */
         tx = Math.min(this.W - bw - 160, Math.max(12, tx));
         ty = Math.max(tx < 300 ? 130 : 96, ty); /* never under the plate (top left) or the depth and radar (top right) */
         ctx.globalAlpha = a;

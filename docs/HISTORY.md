@@ -3623,3 +3623,10 @@ joined to this one; both are real and nobody is lying) and outlined the Voice's 
 minutes of air, rated 4,970 m; alone in their best suit from 4,983 m; kill or spare; the radar signature gone
 either way): recorded in docs/BACKLOG.md, not built.
 
+## 10.29.1 (2 January 2027): said lines hold their place; "The sub has imploded"; a Unique's cast dims half as much
+Owner: the line "the sub is lost..." "micro pixel shifts into position and focus briefly, please again, ensure all
+text and assets never do this. also the text is too confusing just say 'the sub has imploded'"; "the unique
+hieroglyphs dim the screen currently a bit too much, make it about half". The old line was "The sub is lost. It
+waits in the Margaret's cradle". The marker line's block ("Turn around.") takes its height once too. Not swept: other
+words that follow a mover.
+
