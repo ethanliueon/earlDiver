@@ -3531,3 +3531,10 @@ families" is now "no two skills cast the same row". Tidewarden, whose signs beca
 ladies; Snatch the resting lion (its vulture went to Tidewarden's second place). The arrival and the release were
 rebuilt (CLAUDE.md). The wind-up is still 1.5 s and the release 0.4 s.
 
+## 10.25.0 (2 January 2027): the cast slower, straining, its pieces flung off the screen
+Owner, on 10.24's clip: "animations a bit too fast probably, it should look lik eits struggling, maybe jitters or
+wiggles a bit and the pieces should fling out of the screen especially for mythics". The wind-up went from 1.5 s to
+1.8 s (decided for him: the figure offered earlier as the most a cast should take, since it delays every skill in
+play); the strain fills its second half; the release throws the pieces outward (10.24 ran them into the diver) and
+takes up to 0.9 s.
+

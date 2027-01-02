@@ -955,6 +955,15 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   trailing light; nothing is left 0.4 s after. This replaces 10.22's light climbing its strokes and its slivers.
   Lessons: light spread from the middle by a round clip shows the clip's edge as a disc; a stroked ring going out
   reads as a circle drawn on the screen (throw slivers off the outline instead).
+- **A cast struggles, then its pieces are flung off** (10.25.0, owner: "animations a bit too fast probably, it should
+  look like its struggling, maybe jitters or wiggles a bit and the pieces should fling out of the screen especially
+  for mythics"; skillcast.js CAST_T, BREAK_T, drawCast): **the wind-up is 1.8 s** (it was 1.5), the chisel's round
+  slower, and the whole second half is the strain: it comes in heaves, a few a second, each sign on its own beat,
+  jittering, twisting a few degrees, swelling, its cracks flaring on each heave, and late on its pieces jolting apart
+  and being pulled back. When the skill fires the pieces are thrown outward from the row's middle, turning and
+  trailing: a Mythical's right off the screen, growing as they come; a Legendary's about four tenths of the screen's
+  width and a lesser one's a quarter, fading. Gone within 0.9 s of firing. This replaces 10.24's pieces running into
+  the diver and "nothing is left 0.4 s after".
 - **Three slots, three buttons**: bag slot n is kit key `ability` / `ability2` / `ability3`; slot 1 alone takes a Heart
   (mythical). Each slot keeps its own timers (`P.abilReadyAt`, `…2`, `…3`) and running state (`g.abil`, `…2`, `…3`); a
   button's action runs through `withSlot(g, P, K, n, fn)`, which swaps that slot's state onto slot 1's places, so every rule

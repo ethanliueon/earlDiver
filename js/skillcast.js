@@ -9,8 +9,11 @@
 // Rebirth shows two (ankh, life; scarab, coming into being) in the dark before the eyes open.
 import { HG } from './hiero.js';
 
-export const CAST_T = 1.5;
-const BREAK_T = 0.4; // (10.22.0, owner) the release: nothing of the signs is left 0.4 s after the skill fires
+// (10.25.0, owner: the cast's animations were "a bit too fast probably") 1.8 s: it was 1.5
+export const CAST_T = 1.8;
+// (10.25.0, owner: "the pieces should fling out of the screen especially for mythics") the release: the pieces are gone off
+// the screen or faded within 0.9 s of the skill firing (it was 0.4 s, run into the diver)
+const BREAK_T = 0.9;
 // each family's signs, its own first, then the ones that go with it
 export const SIGNS = {
   sprint: ['legs', 'road', 'sail', 'water', 'legswater'],
@@ -524,7 +527,6 @@ function shardsOf(P, n) {
   if (SHARDS.size > 40) SHARDS.delete(SHARDS.keys().next().value);
   return S;
 }
-const easeIn = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * x);
 // drawn on the HUD's canvas under everything else on it. cast: { t0, signs, tier } while heating; brk: the same after
 // the skill fired (its signs breaking); now: g.time
 // (10.22.0, owner: "brightness is not the issue - it's always animation"; 10.24.0, owner: the arrival "was just a fill
@@ -545,7 +547,7 @@ export function drawCast(ctx, W, H, cast, brk, now) {
     heat = cast ? t / CAST_T : 1,
     sec = brk ? now - brk.at : 0,
     out = brk ? sec / BREAK_T : 0;
-  if (sec > 0.8) return;
+  if (sec > BREAK_T + 0.1) return;
   const dk = 0.44 * ease(Math.min(1, heat / 0.28)) * (1 - ease(sec / 0.7));
   if (dk > 0.005) {
     ctx.fillStyle = `rgba(3,6,11,${dk.toFixed(3)})`;
@@ -585,9 +587,11 @@ export function drawCast(ctx, W, H, cast, brk, now) {
     }
   }
   const col0 = (i) => slot(i) - (n - 1) / 2,
-    gather = ease((heat - 0.8) / 0.2),
-    ROUND = 0.34 /* the chisel's one round of a sign, seconds */,
-    stagger = top ? 0.16 : 0.1;
+    /* (10.25.0, owner: "it should look like its struggling, maybe jitters or wiggles a bit") the whole second half of the cast is the
+       strain: it comes in heaves, a few a second, each sign on its own beat */
+    gather = ease((heat - 0.5) / 0.5),
+    ROUND = 0.46 /* the chisel's one round of a sign, seconds */,
+    stagger = top ? 0.2 : 0.11;
   ctx.save();
   // a Mythical's strike shakes the picture for a moment as each sign lands
   if (myth && !brk) {
@@ -603,9 +607,12 @@ export function drawCast(ctx, W, H, cast, brk, now) {
     if (lt <= 0) continue;
     const P = pics[i],
       ride = Math.sin(t * 1.7 + i * 1.3) * sz * 0.018,
-      shake = gather * Math.sin(t * 73 + i * 2.1) * sz * 0.012,
+      heave = Math.pow(Math.max(0, Math.sin(t * 7.3 + i * 1.7)), 2) /* one heave of the strain, 0 to 1 */,
+      strain = gather * (0.3 + 0.7 * heave),
+      shake = strain * (Math.sin(t * 61 + i * 2.1) * 0.6 + Math.sin(t * 23 + i) * 0.4) * sz * 0.03,
       x = tx + xs[slot(i)] + shake,
-      cy = cy0 + ride,
+      cy = cy0 + ride + strain * Math.sin(t * 53 + i * 4.1) * sz * 0.02,
+      wig = strain * Math.sin(t * 19 + i * 2.3) * 0.07 /* it twists against what holds it */,
       wave = 0.5 + 0.5 * Math.sin(t * 3.4 - col0(i) * 1.1) /* the light passing along the row */,
       round = Math.min(1, lt / ROUND) /* how far round its outline the chisel has gone */,
       st = lt - ROUND /* seconds since the round closed */,
@@ -669,13 +676,22 @@ export function drawCast(ctx, W, H, cast, brk, now) {
     const land = ease(st / 0.16),
       k0 = myth ? 1 + 0.32 * (1 - ease(st / 0.14)) : 1 + 0.06 * (1 - land),
       spread = ease((st - 0.1) / 0.55) /* how far out from its middle the light has come */,
-      crackK = gather * gather;
+      crackK = gather,
+      apart = Math.max(0, (gather - 0.55) / 0.45) * heave; /* late in the strain its pieces jolt apart on each heave and are pulled back */
     if (!brk) {
       ctx.save();
       ctx.translate(x, cy);
-      ctx.scale(k0, k0);
+      ctx.rotate(wig);
+      ctx.scale(k0 * (1 + 0.05 * strain), k0 * (1 + 0.05 * strain));
       ctx.globalAlpha = land;
-      ctx.drawImage(P.cut, -P.w / 2, -P.h / 2);
+      if (apart > 0.02) {
+        const SJ = shardsOf(P, myth ? 12 : top ? 9 : 6);
+        for (const pc of SJ.pieces) {
+          const d = Math.hypot(pc.mx, pc.my) || 1,
+            o = sz * 0.07 * apart * (0.5 + pc.lag);
+          ctx.drawImage(pc.c, pc.mx + pc.ox + (pc.mx / d) * o, pc.my + pc.oy + (pc.my / d) * o);
+        }
+      } else ctx.drawImage(P.cut, -P.w / 2, -P.h / 2);
       if (st < 0.4) {
         /* the stone's face: the sign's own body, grey, sliding down off it and gone */
         const f = st / 0.4;
@@ -703,7 +719,7 @@ export function drawCast(ctx, W, H, cast, brk, now) {
         ctx.drawImage(P.edge, -P.w / 2, -P.h / 2);
       }
       if (crackK > 0.02) {
-        ctx.globalAlpha = Math.min(1, crackK * (0.55 + 0.45 * Math.sin(t * 40 + i)));
+        ctx.globalAlpha = Math.min(1, crackK * (0.25 + 0.75 * heave) * (0.7 + 0.3 * Math.sin(t * 40 + i)));
         ctx.drawImage(shardsOf(P, myth ? 12 : top ? 9 : 6).crack, -P.w / 2, -P.h / 2);
       }
       ctx.restore();
@@ -723,57 +739,46 @@ export function drawCast(ctx, W, H, cast, brk, now) {
       }
       continue;
     }
-    // ---- the release: it comes apart along its cracks; the pieces hang, turn, and run into the diver
-    const SH = shardsOf(P, myth ? 12 : top ? 9 : 6);
+    // ---- the release: it gives. Its pieces are flung outward from the row's middle, turning, the Mythical's right off the
+    // screen and growing as they come; the lesser tiers' thrown a shorter way and fading
+    const SH = shardsOf(P, myth ? 12 : top ? 9 : 6),
+      reach = myth ? Math.hypot(W, H) * 0.75 : top ? W * 0.42 : W * 0.26,
+      grow = myth ? 0.9 : top ? 0.35 : 0.15;
     for (const pc of SH.pieces) {
-      const o = Math.min(1, out / (0.82 + 0.18 * pc.lag)),
-        part = ease(o / 0.3) /* drawing apart */,
-        run = easeIn((o - 0.22 - pc.lag * 0.12) / 0.62) /* the rush in */,
-        d = Math.hypot(pc.mx, pc.my) || 1,
-        ax = x + pc.mx + (pc.mx / d) * sz * 0.22 * part,
-        ay = cy + pc.my + (pc.my / d) * sz * 0.22 * part - sz * 0.05 * part;
-      if (run >= 1) continue;
+      const o = Math.min(1, out * (1.15 - 0.3 * pc.lag)),
+        fly = 1 - Math.pow(1 - o, 2.2) /* fast off the mark, slowing in the water */,
+        bx = x + pc.mx,
+        by = cy + pc.my,
+        dx = bx - tx + (pc.lag - 0.5) * sz * 0.5,
+        dy = by - ty + (pc.spin / 3) * sz * 0.7 - sz * 0.08,
+        d = Math.hypot(dx, dy) || 1,
+        fade = myth ? 1 - ease((o - 0.7) / 0.3) : 1 - ease((o - 0.25) / 0.6);
+      if (fade <= 0.01) continue;
       for (let tr = 2; tr >= 0; tr--) {
         /* drawn three times along its way, the earlier ones fainter: its trail */
-        const rr = Math.max(0, run - tr * 0.09 * (run > 0 ? 1 : 0)),
-          px = ax + (tx - ax) * rr,
-          py = ay + (ty - ay) * rr,
-          sc = 1 - 0.75 * rr;
-        if (tr && run <= 0) continue;
+        const f = Math.max(0, fly - tr * 0.045),
+          px = bx + (dx / d) * reach * f,
+          py = by + (dy / d) * reach * f + sz * 0.9 * f * f,
+          sc = 1 + grow * f;
         ctx.save();
         ctx.translate(px, py);
-        ctx.rotate(pc.spin * (part * 0.25 + rr * 1.6));
+        ctx.rotate(pc.spin * f * 2.6);
         ctx.scale(sc, sc);
-        ctx.globalAlpha = (tr ? 0.28 / tr : 1) * (1 - run * run);
+        ctx.globalAlpha = (tr ? 0.3 / tr : 1) * fade;
         if (tr) ctx.globalCompositeOperation = 'lighter';
         ctx.drawImage(pc.c, pc.ox, pc.oy);
-        if (!tr && run > 0) {
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = Math.min(1, run * 1.4) * (1 - run * run);
-          ctx.drawImage(pc.c, pc.ox, pc.oy);
-        }
         ctx.restore();
       }
     }
-    if (out < 0.35) {
-      /* the cracks flare as it parts */
+    if (out < 0.22) {
+      /* the cracks flare where it stood as it parts */
       ctx.save();
       ctx.translate(x, cy);
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 1 - out / 0.35;
+      ctx.globalAlpha = 1 - out / 0.22;
       ctx.drawImage(SH.crack, -P.w / 2, -P.h / 2);
+      ctx.drawImage(P.edge, -P.w / 2, -P.h / 2);
       ctx.restore();
-    }
-  }
-  // where the pieces arrive: a short flare of slivers at the diver, as the skill's own burst goes off
-  if (brk && out > 0.55) {
-    const q = (out - 0.55) / 0.45,
-      m = myth ? 14 : top ? 10 : 6;
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = `rgba(${r},${g2},${b},${(0.8 * (1 - q)).toFixed(3)})`;
-    for (let j = 0; j < m; j++) {
-      const ang = (j / m) * Math.PI * 2 + j * 0.37;
-      sliver(ctx, tx + Math.cos(ang) * sz * 0.5 * q, ty + Math.sin(ang) * sz * 0.5 * q, ang, sz * 0.22 * (1 - q * 0.5), Math.max(0.8, sz * 0.012));
     }
   }
   ctx.restore();
