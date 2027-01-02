@@ -395,7 +395,10 @@ export function drawCast(ctx, W, H, cast, brk, now) {
     t = now - C.t0,
     sec = brk ? now - brk.at : 0;
   if (sec > K.burn + 0.6) return;
-  const dk = K.dim * ease(Math.min(1, t / 0.5)) * (1 - ease(sec / 0.55));
+  /* the dark: up over the cast's first half second, off over about the same after it fires. (10.26.2) Were a cast to begin
+     while the last one's dark was still lifting, the darker of the two is kept, so it never jumps */
+  let dk = K.dim * ease(Math.min(1, t / 0.5)) * (1 - ease(sec / 0.55));
+  if (cast && brk) dk = Math.max(dk, (CAST[brk.tier] || CAST.rare).dim * (1 - ease((now - brk.at) / 0.55)));
   if (dk > 0.005) {
     ctx.fillStyle = `rgba(3,6,11,${dk.toFixed(3)})`;
     ctx.fillRect(0, 0, W, H);
@@ -458,6 +461,46 @@ export function drawCast(ctx, W, H, cast, brk, now) {
         ctx.globalAlpha = a;
         ctx.drawImage(P.burn, -P.w / 2, -P.h / 2);
         ctx.restore();
+      }
+    }
+  }
+  // (10.26.2, owner: "i want lines also like rays to be burned into the screen after a mythic or legendary charge too") with
+  // the signs' imprint, the rays': thin spears standing out from the row, each its own length, fixed on the screen and
+  // fading with it; a Mythical's more and longer
+  if (brk && K.burn > 0) {
+    const q = Math.min(1, sec / K.burn),
+      a = 0.34 * ease(sec / OUT_T) * Math.pow(1 - q, 1.8);
+    if (a > 0.004) {
+      const myth = C.tier === 'mythical',
+        nr = myth ? 16 : 9,
+        rx = rowW * fit * 0.5 + sz * 0.45,
+        ry = sz * 0.8;
+      let hs = 7;
+      for (const k of C.signs) for (const c0 of k) hs = (hs * 31 + c0.charCodeAt(0)) % 9973;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${a.toFixed(3)})`;
+      for (let i = 0; i < nr; i++) {
+        const u = Math.sin(i * 12.9898 + hs) * 43758.5453,
+          r1 = u - Math.floor(u),
+          u2 = Math.sin(i * 78.233 + hs * 1.7) * 24634.6345,
+          r2 = u2 - Math.floor(u2),
+          ang = (i / nr) * Math.PI * 2 + (r1 - 0.5) * 0.3,
+          ca = Math.cos(ang),
+          sa = Math.sin(ang),
+          r0 = 1 / Math.hypot(ca / rx, sa / ry) /* where this way leaves the row's own oval */,
+          len = H * (myth ? 0.16 + 0.3 * r2 : 0.1 + 0.18 * r2),
+          hw = Math.max(0.8, H * 0.0035 * (0.7 + r1)),
+          x0 = tx + ca * r0,
+          y0 = cy + sa * r0,
+          xm = tx + ca * (r0 + len * 0.8),
+          ym = cy + sa * (r0 + len * 0.8);
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(xm - sa * hw, ym + ca * hw);
+        ctx.lineTo(tx + ca * (r0 + len), cy + sa * (r0 + len));
+        ctx.lineTo(xm + sa * hw, ym - ca * hw);
+        ctx.closePath();
+        ctx.fill();
       }
     }
   }

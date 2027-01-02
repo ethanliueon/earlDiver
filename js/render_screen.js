@@ -646,7 +646,10 @@ export const screen = {
         hw = Math.ceil(this.c.width * HR),
         hh = Math.ceil(this.c.height * HR);
       const diag = Math.hypot(this.W, this.H),
-        PEAK = { rare: 0.32, exotic: 0.42, legendary: 0.58, mythical: 0.9 };
+        /* (10.26.2, owner: on the lesser skills "it distorts the water around you and like looks cool. the mythic ones... i dont see
+           that") the top tiers' light is held down and their bend raised, so the water bending is what is seen: it was buried
+           under the Heart's flash and its bright front */
+        PEAK = { rare: 0.32, exotic: 0.42, legendary: 0.44, mythical: 0.5 };
       const lc = this.burstL || (this.burstL = document.createElement('canvas'));
       if (lc.width !== hw || lc.height !== hh) {
         lc.width = hw;
@@ -745,12 +748,19 @@ export const screen = {
         // the bends first, every wave (so a later one never wipes an earlier one's light): the band magnified most at its
         // middle and less toward its edges, in nested steps, so it has no seam
         // (7.6.15) bent most just past the front and on beyond it, fading far out: the water stretched
-        for (const V of waves) lens(cx, cy, Math.max(0, V.R - V.w * 0.7), V.R + V.w * 1.6, ppm * B.mag * 2.2 * V.fade);
+        for (const V of waves)
+          lens(
+            cx,
+            cy,
+            Math.max(0, V.R - V.w * 0.7),
+            V.R + V.w * 1.6,
+            ppm * B.mag * 2.2 * V.fade * (B.tier === 'mythical' ? 2.1 : B.tier === 'legendary' ? 1.6 : 1)
+          );
         // then the light on each front, uneven round the way, and a little light left in the water behind it, fading inward
         ctx.globalCompositeOperation = 'lighter';
         if (B.tier === 'mythical' && tt < 0.5) {
           const f = 1 - tt / 0.5;
-          ctx.fillStyle = `rgba(${C[0]},${C[1]},${C[2]},${(0.3 * f * f).toFixed(3)})`;
+          ctx.fillStyle = `rgba(${C[0]},${C[1]},${C[2]},${(0.09 * f * f).toFixed(3)})`;
           ctx.fillRect(0, 0, this.W, this.H);
         } // (the Heart's flash: the brightest light in the game, gone in half a second)
         for (const V of waves) {
@@ -826,39 +836,42 @@ export const screen = {
             ctx.fill();
           }
         }
-        // (10.26.0, owner: "maybe does a shimmering ray effect?") a Heart throws rays: thin uneven shafts out of him, each
-        // its own length and beat, shimmering as light through moving water, gone in a second and a half. How many, how
-        // long and how they lean is the Heart's own (from its family), so no two Hearts open alike.
-        if (B.tier === 'mythical' && tt < 1.5) {
+        // (10.26.0, owner: "maybe does a shimmering ray effect?"; 10.26.2: "these rays are just rectangles they should be like
+        // lines like an ancient power and rotating like spears and powerful") a Heart throws spears of light, and a Legendary
+        // a few: thin hard lines, each drawn out to a sharp head and a fine tail, no soft body; each its own length; flung
+        // out from him, and the whole sheaf turning slowly round him as it dies. How many, how long and which way they turn
+        // is the skill's own (from its family), so no two open alike.
+        if ((B.tier === 'mythical' || B.tier === 'legendary') && tt < 1.7) {
           let hs = 0;
           for (const c0 of B.fam || 'x') hs = (hs * 31 + c0.charCodeAt(0)) % 997;
-          const nr = 11 + (hs % 9),
-            lean = ((hs % 7) - 3) * 0.05,
-            f = Math.pow(1 - tt / 1.5, 1.4),
-            grow = 1 - Math.pow(1 - Math.min(1, tt / 0.45), 2);
+          const myth = B.tier === 'mythical',
+            nr = myth ? 10 + (hs % 7) : 5 + (hs % 3),
+            turn = (hs % 2 ? 1 : -1) * (0.55 + (hs % 5) * 0.06),
+            f = Math.pow(1 - tt / 1.7, 1.2),
+            fly = 1 - Math.pow(1 - Math.min(1, tt / 0.5), 2.4);
+          ctx.fillStyle = `rgba(${C[0]},${C[1]},${C[2]},${((myth ? 0.62 : 0.45) * f).toFixed(3)})`;
           for (let q = 0; q < nr; q++) {
             const u = Math.sin(q * 12.9898 + hs) * 43758.5453,
               r1 = u - Math.floor(u),
               u2 = Math.sin(q * 78.233 + hs * 1.3) * 24634.6345,
               r2 = u2 - Math.floor(u2),
-              ang = (q / nr) * TAU + (r1 - 0.5) * 0.5 + lean * tt,
-              len = diag * (0.18 + 0.42 * r2) * grow,
-              wid = ppm * (0.1 + 0.22 * r1),
-              sh = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(tt * (9 + r2 * 9) + q * 2.1), 2),
-              al = 0.2 * f * sh,
+              ang = (q / nr) * TAU + (r1 - 0.5) * 0.45 + turn * tt,
+              len = diag * (myth ? 0.14 + 0.26 * r2 : 0.1 + 0.16 * r2),
+              r0 = ppm * 1.2 + diag * (0.05 + 0.2 * r1) * fly,
+              hw = Math.max(0.9, ppm * (0.035 + 0.03 * r2)),
               ca = Math.cos(ang),
               sa = Math.sin(ang),
-              r0 = ppm * 0.9;
-            if (al < 0.01) continue;
-            const rg = ctx.createLinearGradient(cx + ca * r0, cy + sa * r0, cx + ca * (r0 + len), cy + sa * (r0 + len));
-            rg.addColorStop(0, `rgba(${C[0]},${C[1]},${C[2]},${al.toFixed(3)})`);
-            rg.addColorStop(1, `rgba(${C[0]},${C[1]},${C[2]},0)`);
-            ctx.fillStyle = rg;
+              x0 = cx + ca * r0,
+              y0 = cy + sa * r0,
+              xm = cx + ca * (r0 + len * 0.78),
+              ym = cy + sa * (r0 + len * 0.78),
+              x1 = cx + ca * (r0 + len),
+              y1 = cy + sa * (r0 + len);
             ctx.beginPath();
-            ctx.moveTo(cx + ca * r0 - sa * wid * 0.3, cy + sa * r0 + ca * wid * 0.3);
-            ctx.lineTo(cx + ca * (r0 + len) - sa * wid, cy + sa * (r0 + len) + ca * wid);
-            ctx.lineTo(cx + ca * (r0 + len) + sa * wid, cy + sa * (r0 + len) - ca * wid);
-            ctx.lineTo(cx + ca * r0 + sa * wid * 0.3, cy + sa * r0 - ca * wid * 0.3);
+            ctx.moveTo(x0, y0); /* the fine tail */
+            ctx.lineTo(xm - sa * hw, ym + ca * hw); /* the head's shoulders, broadest near its point */
+            ctx.lineTo(x1, y1); /* the point */
+            ctx.lineTo(xm + sa * hw, ym - ca * hw);
             ctx.closePath();
             ctx.fill();
           }

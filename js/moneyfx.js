@@ -5,7 +5,8 @@
 // counter, each landing with a soft clink; whenever either falls a few drop away from the counter with one dull sound.
 // So every sale, claim, chest, level and purchase has it with nothing to call. Where the coins go: the plate's belly at
 // the top left while it is up; in a room that has put the plate away, that room's own money box.
-// Kept calm: at most 14 on the screen, all landed within about a second, nothing waits for them and nothing is boxed.
+// Kept calm: at most 14 on the screen; they hang where they began for about a second and are at the counter within
+// about two; nothing waits for them and nothing is boxed.
 const COIN = 'assets/ui/coin/money.png',
   PEARL = 'assets/ui/icons/pearl.png',
   BOXES = ['#catalog .sp-money', '.cash-plate', '#shop-cash', '.dv-cash', '.pet-have'];
@@ -80,8 +81,10 @@ function throwSome(kind, n, hud, away) {
     el.alt = '';
     el.style.cssText = `position:absolute;left:0;top:0;width:${sz}px;height:${sz}px;will-change:transform,opacity;opacity:0`;
     L.appendChild(el);
+    /* (10.26.1, owner: "start where they were tapped... they should float around that area a bit more eg for 1 second before
+       gradually falling to the corner") each has its own place to hang, a little way out from where it began */
     const a = Math.random() * Math.PI * 2,
-      d = H * (0.08 + Math.random() * 0.12);
+      d = H * (0.05 + Math.random() * 0.11);
     parts.push(
       away
         ? {
@@ -101,14 +104,16 @@ function throwSome(kind, n, hud, away) {
         : {
             el,
             kind,
-            x0: ox + (Math.random() - 0.5) * sz,
-            y0: oy + (Math.random() - 0.5) * sz,
-            cx: ox + Math.cos(a) * d,
-            cy: oy + Math.sin(a) * d - H * 0.06,
+            x0: ox,
+            y0: oy,
+            hx: ox + Math.cos(a) * d,
+            hy: oy + Math.sin(a) * d * 0.8,
             x1: tx,
             y1: ty,
-            t0: t + i * 0.045,
-            dur: 0.6 + Math.random() * 0.3,
+            t0: t + i * 0.03,
+            hang: 0.9 + Math.random() * 0.35 + i * 0.05 /* about a second in the water there, each leaving in its turn */,
+            dur: 0.85 + Math.random() * 0.25,
+            ph: Math.random() * 6.28,
             sz
           }
     );
@@ -149,8 +154,9 @@ export function moneyFx(profile, audio, hud, quiet) {
   const t = now();
   for (let i = parts.length - 1; i >= 0; i--) {
     const p = parts[i],
-      q = (t - p.t0) / p.dur;
-    if (q < 0) continue;
+      el2 = t - p.t0,
+      q = p.away ? el2 / p.dur : (el2 - p.hang) / p.dur;
+    if (el2 < 0) continue;
     if (q >= 1) {
       p.el.remove();
       parts.splice(i, 1);
@@ -160,13 +166,28 @@ export function moneyFx(profile, audio, hud, quiet) {
       }
       continue;
     }
-    /* out from the finger a little way, then in to the counter, gathering pace */
-    const e = p.away ? q : q * q * (3 - 2 * q) * (0.35 + 0.65 * q),
-      u = 1 - e,
-      x = u * u * p.x0 + 2 * u * e * p.cx + e * e * p.x1,
-      y = u * u * p.y0 + 2 * u * e * p.cy + e * e * p.y1,
-      sc = p.away ? 0.8 - 0.3 * q : 1 - 0.35 * e;
-    p.el.style.opacity = p.away ? String(1 - q) : String(Math.min(1, q * 8));
+    let x, y, sc, op;
+    if (p.away) {
+      const u = 1 - q;
+      x = u * u * p.x0 + 2 * u * q * p.cx + q * q * p.x1;
+      y = u * u * p.y0 + 2 * u * q * p.cy + q * q * p.y1;
+      sc = 0.8 - 0.3 * q;
+      op = 1 - q;
+    } else {
+      /* out to its own place and hanging there, rocking a little as a thing let go in water does; then, gradually, to the counter */
+      const o = Math.min(1, el2 / 0.4),
+        out = 1 - (1 - o) * (1 - o),
+        bx = Math.sin(el2 * 2.3 + p.ph) * p.sz * 0.22,
+        by = Math.cos(el2 * 1.7 + p.ph * 1.3) * p.sz * 0.28,
+        hx = p.x0 + (p.hx - p.x0) * out + bx,
+        hy = p.y0 + (p.hy - p.y0) * out + by,
+        e = q <= 0 ? 0 : q * q * (3 - 2 * q);
+      x = hx + (p.x1 - hx) * e;
+      y = hy + (p.y1 - hy) * e;
+      sc = 1 - 0.35 * e;
+      op = Math.min(1, el2 * 8);
+    }
+    p.el.style.opacity = String(op);
     p.el.style.transform = `translate(${(x - p.sz / 2).toFixed(1)}px,${(y - p.sz / 2).toFixed(1)}px) scale(${sc.toFixed(3)})`;
   }
 }

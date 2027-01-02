@@ -18,7 +18,8 @@ def noise(cell, seed, oct=3):
 # (10.26.0, owner: "the hatchetfish outline makes it look hollow": at a letter's size the dark struck-in fish was a hole in
 # the face) FACE says what is on the coin: 'plain' nothing but worn metal inside its rim; 'stud' a small raised boss;
 # 'raised' the hatchetfish standing proud of the face in the coin's own gold (never dark); 'fish' the old struck-in one.
-FACE = os.environ.get('FACE', 'plain'); OUTP = os.environ.get('OUT', 'assets/ui/coin')
+# (10.26.2, owner: "i like this coin design best": the fish standing proud in the coin's own gold)
+FACE = os.environ.get('FACE', 'raised'); OUTP = os.environ.get('OUT', 'assets/ui/coin')
 def coin(seed):
     rg = np.random.default_rng(seed); th = np.arctan2(yy - 128, xx - 128); rr = np.hypot(xx - 128, yy - 128)
     R = 112 + 2.6 * np.sin(th * 3 + rg.uniform(0, 6)) + 1.6 * np.sin(th * 7 + rg.uniform(0, 6)) + 1.1 * np.sin(th * 13 + rg.uniform(0, 6))      # hand-struck: not quite round
@@ -39,12 +40,15 @@ def coin(seed):
     base = np.array([0.64, 0.465, 0.17]); rust = np.array([0.40, 0.27, 0.15]); dark = np.array([0.10, 0.07, 0.04]); pale = np.array([0.96, 0.86, 0.55])      # (10.15.0, owner: "a bit too dim") old worn gold, its rust in patches: bright enough to read as a coin at the size of a letter      # bright enough to read at icon size on a dark board
     rk = np.clip((n1 - 0.56) * 3.2 + (n2 - 0.5) * 1.2, 0, 1)                                                                                           # rust in a few broad uneven patches
     col = base[None, None] * (1 - rk[..., None]) + rust[None, None] * rk[..., None]
-    col = col * (0.93 + 0.14 * n3[..., None]) + pale[None, None] * (rim * (0.25 + np.clip((n2 - 0.4) * 3, 0, 1) * 0.3))[..., None]                               # the rim's high places rubbed paler
+    col = col * (0.93 + 0.14 * n3[..., None]) + pale[None, None] * (rim * (0.08 + np.clip((n2 - 0.4) * 3, 0, 1) * 0.12))[..., None]                               # the rim's high places rubbed paler
     fk = np.clip(fish * 1.25 - eye * 0.9, 0, 1) * (1 if FACE == 'fish' else 0); col = col * (1 - fk[..., None] * 0.9) + dark[None, None] * fk[..., None] * 0.9
     if FACE == 'raised': col = col + pale[None, None] * (ndimage.gaussian_filter(al, 1.6) * 0.16)[..., None]
     if FACE == 'stud': col = col + pale[None, None] * (stud * 0.14)[..., None]
     rec = np.clip(ndimage.gaussian_filter(fish, 5) * 1.6 - fish, 0, 1) * (1 if FACE == 'fish' else 0)                                                                                  # (10.17.5, owner: "the color looks a bit off") antique gold: dark and warm in the hollow round the fish, rubbed pale only on the rim and the high places
-    col = col * (1 - 0.34 * rec[..., None]) * (1 - pits[..., None] * 0.6) * lit[..., None]
+    # (10.26.2, owner: "the edges need to be less bright and the middle should be a bit brighter") the face is read from its middle:
+    # the rim is held down and the middle lifted, so the coin is not an outline
+    mid = np.exp(-(rr / 78.0) ** 2)
+    col = col * (1 - 0.34 * rec[..., None]) * (1 - pits[..., None] * 0.6) * lit[..., None] * (1 - 0.3 * rim[..., None]) * (0.96 + 0.2 * mid[..., None])
     return np.dstack([np.clip(col, 0, 1), disc])
 def put(dst, src, x, y):
     h, w = src.shape[:2]; a = src[..., 3:4]; dst[y:y + h, x:x + w, :3] = dst[y:y + h, x:x + w, :3] * (1 - a) + src[..., :3] * a; dst[y:y + h, x:x + w, 3:4] = np.maximum(dst[y:y + h, x:x + w, 3:4], a)
@@ -60,7 +64,7 @@ def turned(cn, k=0.74, thick=30, lean=-11):
     out = np.zeros((N + 40, int(N * k) + thick + 40, 4)); h = fa.shape[0]; rows = np.arange(h)[:, None]
     for d in range(thick, 0, -1):                                                                  # the edge: the face's own outline set off to the right, a step at a time
         e = fa.copy(); mill = 0.8 + 0.2 * np.sin(rows * 0.9); shade = (0.98 - 0.5 * rows / h) * mill * (0.62 + 0.38 * (d / thick))
-        e[..., :3] = np.array([0.58, 0.415, 0.15])[None, None] * shade[..., None]; put(out, e, 20 + d, 20)
+        e[..., :3] = np.array([0.47, 0.335, 0.125])[None, None] * shade[..., None]; put(out, e, 20 + d, 20)
     put(out, fa, 20, 20)
     im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8), 'RGBA').rotate(lean, resample=Image.BICUBIC, expand=True); return np.asarray(im).astype(float) / 255
 # a small stack lying flat (each coin squashed, its edge under it), and one leaning on it face on
@@ -85,12 +89,18 @@ print('money baked')
 def lying(sd, k, thick):
     f = flat(coin(sd), k); e = f.copy(); h = f.shape[0]; out = np.zeros((h + thick + 4, N, 4))
     for d in range(thick, 0, -1):
-        ee = e.copy(); ee[..., :3] = np.array([0.58, 0.415, 0.15])[None, None] * (0.5 + 0.55 * (1 - d / thick) ** 1.5) * (0.88 + 0.12 * np.sin(np.arange(N)[None, :, None] * 0.8 + 0.6 * np.sin(np.arange(N)[None, :, None] * 0.07))); put(out, ee, 0, d)
+        ee = e.copy(); ee[..., :3] = np.array([0.47, 0.335, 0.125])[None, None] * (0.5 + 0.55 * (1 - d / thick) ** 1.5) * (0.88 + 0.12 * np.sin(np.arange(N)[None, :, None] * 0.8 + 0.6 * np.sin(np.arange(N)[None, :, None] * 0.07))); put(out, ee, 0, d)
     put(out, f, 0, 0); return out
 mk = np.zeros((420, 420, 4))
 put(mk, lying(23, 0.5, 30), 96, 196)                                                                      # the one lying
 # (10.17.5, owner: "the coins look too seperated") it rests on the other's face, half over it: one small pile, never two ovals side by side
 up = Image.fromarray((np.clip(lying(5, 0.6, 30), 0, 1) * 255).astype(np.uint8), 'RGBA').rotate(24, resample=Image.BICUBIC, expand=True)
-put(mk, np.asarray(up).astype(float) / 255, 40, 78)                                                       # the one tipped up against it
+# (10.26.2, owner: "it should kind of fuzz into the second coin eg not being this clear") the tipped coin throws a soft shade on
+# the one under it and its own outline is feathered there, so the two are one small pile and not two cut-outs
+upa = np.asarray(up).astype(float) / 255
+sh = np.zeros((420, 420)); h_, w_ = upa.shape[:2]; sh[78 + 8:78 + 8 + h_, 40 + 5:40 + 5 + w_] = upa[..., 3][:420 - 86, :420 - 45] if (h_ > 420 - 86 or w_ > 420 - 45) else upa[..., 3]
+sh = ndimage.gaussian_filter(sh, 11); mk[..., :3] *= (1 - 0.5 * sh)[..., None]
+upa[..., 3] = np.clip(ndimage.gaussian_filter(upa[..., 3], 2.6) * 1.08 - 0.04, 0, 1) * (upa[..., 3] > 0.02)
+put(mk, upa, 40, 78)                                                                                      # the one tipped up against it
 save(mk, OUTP + '/money.png', 128)
 print('mark baked')

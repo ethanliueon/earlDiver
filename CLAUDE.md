@@ -921,7 +921,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   of nothing over 1.0, 1.3, 1.6 and 2.0 s, all together, the stone first and the light in its grooves after; they
   stand, that light breathing slowly; at the cast's end they go out and the skill fires. Nothing else moves. **A
   Legendary's signs leave their imprint for 2 s and a Mythical's for 4 s**: their own shapes, soft, in the tier's
-  light, fixed on the screen while the world goes on behind, falling away fast at first. The carving (cutOf: chipped,
+  light, fixed on the screen while the world goes on behind, falling away fast at first; **and rays with them**
+  (10.26.2, owner: "lines also like rays to be burned into the screen after a mythic or legendary charge"): 9 thin
+  spears standing out from a Legendary's row and 16 longer ones from a Mythical's, fading with the signs. The carving (cutOf: chipped,
   pitted, lit from within) and the rows below are as they were. `VIDEO=1 node tools/tests/pass.cjs 844 390 <out>
   tools/tests/castclip.cjs` records three casts: **a cast effect is judged in a clip.** (10.21's rim of light and
   10.22-10.25's chisel, chips, strain and flying pieces are gone: docs/HISTORY.md. What was learnt from them: each
@@ -967,9 +969,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   (10.26.0, owner: the rings were "all the same and boring... not perfect rings? maybe rushes marine particles away?
   maybe does a shimmering ray effect?"; render_screen.js, render_water.js fronts): the light's front is painted
   drawn out one way and pressed in the other, more so as it travels, turning slowly, each family and each second
-  wave with its own lean; the marine snow is carried out on the front and drifts back as it dies; a Mythical
-  throws 11 to 19 thin uneven rays that shimmer for a second and a half, their number, lengths and lean the
-  Heart's own. Lessons: a front laid in wedges shows their seams as spokes; a finished picture turned and stretched
+  wave with its own lean; the marine snow is carried out on the front and drifts back as it dies. **The bend is
+  what is seen at the top** (10.26.2, owner: on the lesser skills "it distorts the water around you and like looks
+  cool. the mythic ones... i dont see that"): a Legendary's and a Mythical's water bends 1.6 and 2.1 times as far,
+  their front's light is held to about the Exotic's and the Heart's flash to a third. **A Heart throws spears of
+  light, a Legendary a few** (owner: the first rays were "just rectangles they should be like lines like an ancient
+  power and rotating like spears"): 10 to 16 thin hard lines (5 to 7), each drawn to a sharp head and a fine tail,
+  each its own length, flung out and the whole sheaf turning slowly round him as it dies over 1.7 s; how many, how
+  long and which way it turns is the family's own. Lessons: a front laid in wedges shows their seams as spokes; a finished picture turned and stretched
   shows its cut edges inside the screen (stretch it as it is painted); a glow that ends at strength is a ruled disc. Hearts throw the thing 200 m when it is on the radar; the Warden Heart works anywhere,
   washes the mark off and sends the thing 1,500 m away; Bloodmoon (test only) brings it to 750 m. Echo's reach is half the
   radar's tiers: 100 / 250 / 375 / 500 m. Durations, figures and each family's look are in docs/PLAN_SKILLS.md and
@@ -985,9 +992,12 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 ### Money, pearls and shops
 - **Money is coins, and its mark is the coin** (10.10.0, owner: "we need a money symbol like the vfo gold coin we can
   make our money gold coins too instead of $"; "banknotes get wet underwater"): an old hand-struck coin, not quite round, of old worn gold with rust in
-  patches, **its face plain** (10.26.0, owner: "the hatchetfish outline makes it look hollow": at a letter's size the dark
-  struck-in fish was a hole in the coin; tools/bake_money.py FACE, 'plain' the default, 'stud', 'raised' and the old
-  'fish' kept for comparison, docs/v9_record/v10/pass_10_26/coin_variants.png), **turned three-quarter so its thick milled edge shows** (10.15.0, owner: the dark face-on coin was "a bit too dim and head-on doesn't really look like a coin. I like Vampire's Fall Origins examples"; a coin is known by its edge), and on its face only the hatchetfish, struck in and dark (owner: "just a
+  patches, **the hatchetfish standing proud of its face in the coin's own gold, never dark** (10.26.0-10.26.2, owner: "the
+  hatchetfish outline makes it look hollow": at a letter's size the dark struck-in fish was a hole in the coin; of
+  the variants, the raised fish: "i like this coin design best, but the edges need to be less bright and the middle
+  should be a bit brighter and it should kind of fuzz into the second coin"; tools/bake_money.py FACE, 'raised' the
+  default, 'plain', 'stud' and the old 'fish' kept for comparison): the rim is held down and the face lifted toward
+  its middle, and the tipped coin throws a soft shade on the one under it, its outline feathered there, **turned three-quarter so its thick milled edge shows** (10.15.0, owner: the dark face-on coin was "a bit too dim and head-on doesn't really look like a coin. I like Vampire's Fall Origins examples"; a coin is known by its edge), and on its face only the hatchetfish, struck in and dark (owner: "just a
   simple hatchetfish perhaps dark... should look rusty and old, no circle or line"; the first try was the chests' gold
   coin with its cartouche; baked by tools/bake_money.py into assets/ui/coin/money.png and money_stack.png) stands wherever "$" stood before a figure. **One place does it**:
   economy.js money() still writes "$5,000", and js/coinmark.js watches the page and, where a "$" comes before a
@@ -1013,7 +1023,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   js/moneyfx.js, called once a frame from main.js; audio.js coinClink, pearlTick, coinSpent, pearlSpent): **one place
   does it**, watching the profile's cash and pearls, so every sale, claim, chest, level and purchase has it with
   nothing to call. A gain throws 3 to 14 of the money's own coins (1 to 12 pearls) from where the finger last was to
-  the counter, all landed within about a second, each with a soft clink of old heavy coins (a pearl: one glassy
+  the counter (the screen's middle if there was no tap); **they hang where they began for about a second, rocking,
+  then go gradually to the counter** (10.26.1, owner), each with a soft clink of old heavy coins (a pearl: one glassy
   tick), over the old coins' run played quietly; a spending drops a few away from the counter with two dull clinks.
   They land on the plate's belly, or in a room on that room's own money box. Nothing waits for them.
   `audio.sale()` does nothing now (its callers are left). `tools/tests/moneyclip.cjs` records it.

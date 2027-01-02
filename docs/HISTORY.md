@@ -3554,3 +3554,24 @@ pieces (10.24), the strain and the flung pieces (10.25), the 1.5 s then 1.8 s wi
 Kept from those rounds: the god rows, the tier's mark second, the row through the screen's middle, one height a row.
 Not done: the burst's bend of the world is still a circle (only its light is uneven); the picture tests in full.
 
+## 10.26.1 (2 January 2027): coins and pearls hang where they were tapped before they go
+Owner: first "they should start from the dead center of the screen", then "i guess it would make sense for them to
+start where they were tapped if so, but they should float around that area a bit more eg for 1 second before
+gradually falling to the corner". Each spreads a little way from the tap, hangs about a second rocking, then eases
+to the counter (they had gone straight there within a second). Waiting on his go, from the same message: less flash
+and more bend on the top bursts, spear-like turning rays, ray lines in the imprint, the dim snap he saw on the
+third cast of the clip, and the coin (raised fish, darker rim, brighter middle, a soft join between the two).
+
+## 10.26.2 (2 January 2027): the bend seen at the top, spears for rays, rays in the imprint, the coin he chose
+Owner: "i like the basic heiroglyph collapse animation a lot, it distorts the water around you... the mythic ones
+idk if its hard to see but i dont see that. i want lines also like rays to be burned into the screen after a
+mythic or legendary charge too... these rays are just rectangles they should be like lines like an ancient power
+and rotating like spears and powerful. i like this coin design best, but the edges need to be less bright and the
+middle hsould be a bit brighter and it should kind of fuzz into the second coin"; and of the clip, "some of them
+snapped to screen to a certain blackness or dimness instead of gradual and snapped back... the unique one". Then
+"the otehr 5 items go ahead as well".
+The snap: a unique skill cast alone, twice over, dims and lifts evenly (mean brightness of every frame measured,
+no step over 0.7 of 255). It was the clip's own doing: tools/tests/castclip.cjs placed the diver again before each
+cast, which reset the eye's adjustment. The test places him once now, and a cast begun while the last one's dark
+is still lifting keeps the darker of the two. The coin he meant was read from his crop as the raised fish.
+
