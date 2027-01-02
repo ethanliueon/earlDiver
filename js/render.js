@@ -2115,7 +2115,7 @@ export class Renderer {
         visible((rk.x0 + rk.x1) / 2, (rk.y0 + rk.y1) / 2, Math.max(rk.x1 - rk.x0, rk.y1 - rk.y0) * 0.6)
       ) {
         if ((rk.x0 + rk.x1) / 2 < SEA_X0 + 16 && this.cliffIm && this.cliffIm.ok) this.drawCliffRock(ctx, rk, S, Sy, ppm);
-        else this.drawRock(ctx, rk, S, Sy, ppm);
+        else this.drawRock(ctx, rk, S, Sy, ppm, g.world);
       } // (7.9.21, owner) a rock at the headland's foot is the headland's own stone
     this.drawDeepPlaces(g, ctx, S, Sy, ppm, t, inView);
     this.drawStoryPlaces(g, ctx, S, Sy, ppm, t, inView); // (7.37.0) the main quest's things in the world

@@ -642,6 +642,13 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   edge darkens inside the shape) and the upper edges catch the light along the wandered line. Lesson: joints and
   beds that each cross the whole rock read as a cross drawn on it. Before and after:
   docs/v9_record/v10/pass_10_13.
+- **A rock on the seabed stands in it** (10.21.1, owner: "it just doesn't belong... It's just a rock pasted on";
+  render_floor.js drawRock): below an uneven line a little over the floor's the rock's picture is let go, so the real
+  sand lies against its foot, higher here and lower there; just over that line the stone is in the shade of its own
+  foot; in the shallows (above 60 m) its upper faces carry a few patches of growth, dull pink crust and olive turf,
+  never sprinkled. Its shape and where he bumps into it are unchanged; a ledge out of a wall is left alone. Lesson:
+  sand painted onto the rock was a pale flat patch over most of it (the rocks are half buried): let the rock go and
+  show the real floor.
 - **The cliffs' faces are painted pieces** (8.8.0, owner; tools/bake_cliff.cjs, assets/cliff, js/cliff.js). The ground
   is one height per metre, so a cliff's own edge is a ruled line: 12 m lengths of face are laid along every steep run
   (more than 2.5 m down a metre, 5 m or more), turned to its lean, and a **lip** (the nose of a ledge: thick at the wall,

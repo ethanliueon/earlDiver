@@ -3469,3 +3469,9 @@ in uneven groups streaming one way); the near stand, the back stand and the far 
 ten stalks are taken out in clumps. The old blade sprites (bladeSprite, bladeMip) are left in the file, unused.
 Before and after: docs/v9_record/v10/pass_10_21.
 
+## 10.21.1 (2 January 2027): rocks bedded in the sand
+Owner, of a pale cracked boulder on the reef: "it just doesn't belong... It's just a rock pasted on". A rock's whole
+polygon was drawn over the floor, buried part and all. Now its picture is let go below an uneven line just over the
+floor, with a little shade over that line and growth in patches in the shallows. A first try painted sand onto the
+rock and covered most of it.
+

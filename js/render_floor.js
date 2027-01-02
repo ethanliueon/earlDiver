@@ -1009,7 +1009,7 @@ export const floor = {
     ctx.restore();
   },
 
-  drawRock(ctx, rk, S, Sy, ppm) {
+  drawRock(ctx, rk, S, Sy, ppm, world) {
     let C = rk._spr;
     if (!C || ppm > C.bp * 1.3) {
       const bp = Math.min(Math.max(ppm, 24) * 1.2, 72, 3600 / Math.max(1, rk.x1 - rk.x0 + 3));
@@ -1076,6 +1076,77 @@ export const floor = {
             );
         }
       } /* (10.0.32) its tall steep sides wear the cliffs' painted faces (js/cliff.js rockFaces) */
+      // (10.21.1, owner: "it just doesn't belong... It's just a rock pasted on") a rock that stands on the seabed is bedded in
+      // it. Where its foot meets the floor the rock is let go along an uneven line, so the ground's own sand lies against
+      // it, higher here and lower there; just over that line the stone is in the shade of its own foot; and in the shallows its upper
+      // faces carry growth in a few uneven patches (dull pink crust, olive turf), never sprinkled. All of it inside the
+      // rock's own outline. The rock's shape, and where he bumps into it, are as they were.
+      if (world && world.floorAt && rk.kind !== 'ship') {
+        let sd = ((rk.seed || 1) * 9301 + 49297) % 233280;
+        const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
+        const ph = [rnd() * 6, rnd() * 6, rnd() * 6],
+          lift = (wx) => 0.22 + 0.2 * Math.sin(wx * 1.7 + ph[0]) + 0.14 * Math.sin(wx * 4.1 + ph[1]) + 0.08 * Math.sin(wx * 9.3 + ph[2]),
+          X = (wx) => (wx - ox) * bp,
+          Y = (wy) => (wy - oy) * bp;
+        const onFloor = world.floorAt((rk.x0 + rk.x1) / 2) - rk.y1 < 1.2; /* a ledge out of a wall, or a rock hung in a cave's roof, is left alone */
+        if (onFloor) {
+          x.save();
+          x.globalCompositeOperation = 'source-atop';
+          // the shade of its own foot, then the drift over it
+          for (const [up, al, col] of [
+            [0.55, 0.1, '8,12,12'],
+            [0.28, 0.14, '8,12,12']
+          ]) {
+            x.fillStyle = `rgba(${col},${al})`;
+            x.beginPath();
+            x.moveTo(0, ch);
+            for (let wx = rk.x0 - mg; wx <= rk.x1 + mg; wx += 0.2) x.lineTo(X(wx), Y(world.floorAt(wx) - lift(wx) - up));
+            x.lineTo(cw, ch);
+            x.closePath();
+            x.fill();
+          }
+          // the seabed itself covers its foot: below an uneven line a little over the floor's the rock is let go, in three
+          // steps, so the real sand shows there and the rock stands in it (sand painted onto the rock was a pale flat patch)
+          x.globalCompositeOperation = 'destination-out';
+          for (const [k, al] of [
+            [1, 0.45],
+            [0.55, 0.6],
+            [0.15, 1]
+          ]) {
+            x.fillStyle = `rgba(0,0,0,${al})`;
+            x.beginPath();
+            x.moveTo(0, ch);
+            for (let wx = rk.x0 - mg; wx <= rk.x1 + mg; wx += 0.2) x.lineTo(X(wx), Y(world.floorAt(wx) - Math.max(0.02, lift(wx)) * k));
+            x.lineTo(cw, ch);
+            x.closePath();
+            x.fill();
+          }
+          x.globalCompositeOperation = 'source-atop';
+          if (d < 60) {
+            const n = 3 + Math.floor(rnd() * 3),
+              kG = clamp(1 - d / 60, 0, 1);
+            for (let i = 0; i < n; i++) {
+              const wx = rk.x0 + (0.12 + 0.76 * rnd()) * (rk.x1 - rk.x0),
+                wy = rk.y0 + rnd() * 0.45 * (rk.y1 - rk.y0),
+                r = (0.35 + rnd() * 0.7) * bp,
+                pink = rnd() < 0.45,
+                col = pink ? '150,104,112' : '74,96,58';
+              for (let j = 0; j < 7; j++) {
+                const bx = X(wx) + (rnd() - 0.5) * r * 1.6,
+                  by2 = Y(wy) + (rnd() - 0.5) * r * 0.9,
+                  br = r * (0.25 + rnd() * 0.45),
+                  gr = x.createRadialGradient(bx, by2, 0, bx, by2, br);
+                gr.addColorStop(0, `rgba(${col},${(0.42 * kG).toFixed(3)})`);
+                gr.addColorStop(0.7, `rgba(${col},${(0.26 * kG).toFixed(3)})`);
+                gr.addColorStop(1, `rgba(${col},0)`);
+                x.fillStyle = gr;
+                x.fillRect(bx - br, by2 - br, br * 2, br * 2);
+              }
+            }
+          }
+          x.restore();
+        }
+      }
       C = rk._spr = { c, bp, ox, oy, cw, ch };
       if (!facesOk || !(this.gradeT && this.gradeT[5] && this.gradeT[5].im.ok)) C.bp = 0.01; /* (7.10.11) baked before its texture came: made again */
       const keep = this.rockSprites || (this.rockSprites = []);
