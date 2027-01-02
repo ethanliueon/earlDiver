@@ -873,6 +873,13 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   an older one out again; buying goes on from the
   best he owns. A sub page's Buy or Use stands in its top bar. East, the coconut island (wading ashore; "Area available in a future update" past the palm);
   west, the cliff. A sub left deep can implode empty (lost, back in its cradle once he surfaces).
+- **An implosion falls inward** (10.29.0, owner: "the implosion looks like an explosion which is not good";
+  render_craft.js, render_screen.js, main_update.js): it was a white glow swelling out, a ring racing ahead, plating
+  flung away and a white screen. Now for a third of a second a dark hollow closes to a point where the hull was and
+  the water round it is bent inward; one small hard point of light as her air is crushed, gone in a fifth of a
+  second; one soft ripple going out with no ring drawn; then a dark cloud of oil and silt that swells a little and
+  rises, her plating drawn in to her middle and then only turning and sinking. `VIDEO=1 node tools/tests/pass.cjs
+  844 390 <out> tools/tests/implode.cjs` records it from beside her.
 - **The Margaret stays at her mooring** (8.11.0, owner: dying wakes him aboard, so a death far out costs the way back,
   "a good risk"): no helm, no sailing (the wheel is the wheelhouse's furniture). **Travel** (js/travel.js) replaces
   sailing: three points, the boat, Station 7 and the trench, each found by reaching it (any depth, within 70 m) and shown
@@ -933,7 +940,10 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   stand, that light breathing slowly; at the cast's end they go out and the skill fires. Nothing else moves. **A
   Legendary's signs leave their imprint for 2 s and a Mythical's for 4 s**: their own shapes, soft, in the tier's
   light, fixed on the screen while the world goes on behind, falling away fast at first. The carving (cutOf: chipped,
-  pitted, lit from within) and the rows below are as they were. `VIDEO=1 node tools/tests/pass.cjs 844 390 <out>
+  pitted, lit from within) and the rows below are as they were. **A Mythical's signs are seen double** (10.29.0, owner: "double vision hard to focus... not on the
+  world but on the hieroglyphs like shifting into focus until finally, boom"): two images of each sign, each at half
+  strength, that swim apart and together as eyes do that cannot settle; the gap narrows as the cast runs and closes
+  in its last moments, so they are one and sharp just as it fires; the world behind is untouched. `VIDEO=1 node tools/tests/pass.cjs 844 390 <out>
   tools/tests/castclip.cjs` records three casts: **a cast effect is judged in a clip.** (10.21's rim of light and
   10.22-10.25's chisel, chips, strain and flying pieces are gone: docs/HISTORY.md. What was learnt from them: each
   round added more and it read busier, not better.)

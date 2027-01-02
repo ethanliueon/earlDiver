@@ -640,7 +640,7 @@ export const screen = {
     // inside the band), and the front catches light, unevenly round its way, brightest just ahead of the bend and fading
     // behind. Rare reaches a few metres; exotic and up send a second, weaker wave after it; legendary crosses the screen;
     // a Heart first pulls the water in toward him and darkens it, then bursts out with the brightest light in the game
-    if (g.mode === 'play' && g.bursts && g.bursts.length) {
+    if ((g.mode === 'play' && g.bursts && g.bursts.length) || (g.implodeT != null && g.implodeT < 1.5 && g.sub && g.bursts)) {
       // (7.6.26) heat: the lens is worked at half resolution (a quarter of the pixels); its band is soft, so it reads the same
       const HR = 0.5,
         hw = Math.ceil(this.c.width * HR),
@@ -702,6 +702,20 @@ export const screen = {
       // (10.20.2, owner: "check all skill effects... do not go past walls... just cut them off") the burst that opens every
       // skill, its bent water and its light, stops at the ground: its pale disc had lain over the rock beside him
       this.waterClip(ctx, S, Sy, g);
+      if (g.implodeT != null && g.implodeT < 1.5 && g.sub) {
+        /* (10.29.0) an implosion bends the water inward: hard as the hollow closes, then one soft ripple going out as it
+           rebounds, with no ring drawn */
+        const ti = g.implodeT,
+          ix = S(g.sub.x),
+          iy = Sy(g.sub.y) - 0.8 * ppm;
+        if (ti < 0.32) lens(ix, iy, 0, ppm * 13, -ppm * 1.5 * Math.sin((ti / 0.32) * Math.PI * 0.5));
+        else if (ti < 0.5) lens(ix, iy, 0, ppm * 13, -ppm * 1.5 * (1 - (ti - 0.32) / 0.18));
+        if (ti > 0.36) {
+          const k = (ti - 0.36) / 1.14,
+            R = ppm * 16 * Math.sqrt(k);
+          lens(ix, iy, Math.max(0, R - ppm * 3), R + ppm * 1.5, ppm * 0.5 * (1 - k));
+        }
+      }
       for (const B of g.bursts) {
         const cx = S(B.x),
           cy = Sy(B.y),

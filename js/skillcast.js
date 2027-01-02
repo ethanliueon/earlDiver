@@ -443,11 +443,25 @@ export function drawCast(ctx, W, H, cast, brk, now) {
     if (gone < 1) {
       ctx.save();
       ctx.translate(Math.round(x), Math.round(cy));
-      ctx.globalAlpha = up * (1 - gone);
-      ctx.drawImage(P.cut, -P.w / 2, -P.h / 2);
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = Math.min(1, 0.62 * lightUp * breathe * (1 - gone) + (brk ? 0.5 * Math.sin(gone * Math.PI) : 0));
-      ctx.drawImage(P.glow, -P.w / 2, -P.h / 2);
+      // (10.29.0, owner: "the mythic skills in the charge up should also have this double vision hard to focus... not on the
+      // world but on the hieroglyphs like shifting into focus until finally, boom") A Mythical's signs are seen double: two
+      // images of each that swim apart and together, slowly, as eyes do that cannot settle on a thing; the gap wanders,
+      // narrows as the cast runs and closes in its last moments, so they are one and sharp just as it fires. Each image
+      // is at half strength while they are apart. The world behind is untouched.
+      const dbl = C.tier === 'mythical' && !brk ? Math.pow(Math.max(0, 1 - t / (K.dur * 0.94)), 0.75) : 0,
+        off = dbl * P.h * (0.075 + 0.04 * Math.sin(t * 1.7 + i * 1.3) + 0.022 * Math.sin(t * 4.1 + i)),
+        oy = dbl * P.h * 0.02 * Math.sin(t * 1.1 + i * 2.1),
+        share = off > 0.6 ? 0.5 + 0.5 * (1 - Math.min(1, off / (P.h * 0.03))) : 1;
+      for (const sgn of off > 0.6 ? [-1, 1] : [0]) {
+        const dx = -P.w / 2 + sgn * off,
+          dy = -P.h / 2 + sgn * oy;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = up * (1 - gone) * share;
+        ctx.drawImage(P.cut, dx, dy);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.min(1, 0.62 * lightUp * breathe * (1 - gone) + (brk ? 0.5 * Math.sin(gone * Math.PI) : 0)) * share;
+        ctx.drawImage(P.glow, dx, dy);
+      }
       ctx.restore();
     }
     if (brk && K.burn > 0) {

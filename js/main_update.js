@@ -1485,16 +1485,19 @@ export function playMove(dt, F) {
     g.sub.failing = null;
     ap.cancel && ap.cancel();
     g.homeRun = false;
-    g.fx.flash = Math.max(g.fx.flash || 0, near);
+    g.fx.flash = Math.max(g.fx.flash || 0, 0.12 * near); /* (10.29.0) no white screen: that is a blast */
     g.fx.shake = Math.max(g.fx.shake || 0, 3.2 * near);
     for (let i = 0; i < 26; i++) {
-      const a = Math.random() * Math.PI * 2,
-        sp = 3 + Math.random() * 9;
+      /* (10.29.0, owner: it looked like an explosion) her plating is not flung away: each piece starts where the hull was
+         and is drawn in toward her middle, then only turns and sinks */
+      const ox = (Math.random() - 0.5) * 7,
+        oy = (Math.random() - 0.5) * 3,
+        sp = 1.6 + Math.random() * 2.2;
       g.debris.push({
-        x: g.sub.x + (Math.random() - 0.5) * 6,
-        y: g.sub.y + (Math.random() - 0.5) * 3,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp,
+        x: g.sub.x + ox,
+        y: g.sub.y + oy,
+        vx: -ox * sp,
+        vy: -oy * sp,
         rot: Math.random() * 6,
         vr: (Math.random() - 0.5) * 6,
         size: 0.2 + Math.random() * 1.1
@@ -1502,9 +1505,9 @@ export function playMove(dt, F) {
     }
     for (let i = 0; i < 120; i++)
       g.bubbles.push({
-        x: g.sub.x + (Math.random() - 0.5) * 8,
-        y: g.sub.y + (Math.random() - 0.5) * 4,
-        r: 0.05 + Math.random() * 0.25,
+        x: g.sub.x + (Math.random() - 0.5) * 3.5,
+        y: g.sub.y + (Math.random() - 0.5) * 1.8,
+        r: 0.04 + Math.random() * 0.16,
         w: Math.random() * 6,
         t: -Math.random() * 0.5
       });

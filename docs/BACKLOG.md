@@ -60,3 +60,16 @@ ocean and sends him to photograph it; it says it wants to go home and answers no
 and they decide to kill it, sending him down with a collapse bomb (it voids a piece of the water); before he can it
 says the lines above, and he may kill it or leave it; "either way nothing really happens?"
 
+### The owner's second outline (same day), which replaces the first where they differ
+Lore: "the second sea is an alien world, a more intelligent alien world that is dimensionally connected to this one,
+which is yours. both are real, no one is lying both think they are telling the truth, but intelligent aliens think
+they are saving humanity". The quest, just before the end of Part 1, "a quick thing" that "would introduce some doubt
+in the player" and changes nothing of Part 1's ending: the Voice is an anomaly too deep to reach, so Kade's crew
+give him one of their subs: "53 minutes of oxygen, rated to 4970m, and is much bigger a crew goes down with you too...
+your sub doesnt have an arm, the thing cant get you... you cant leave the sub and cant catch fish its basically a
+locked driven cutscene, and you also cant venture too far off course". At 4,983 m the crew send him on alone in
+"their best suit, rated for 5300m": net locked, no skills or scrolls, only the lamp, no venturing off course. He
+comes back up, they ask how it went ("good", or a lie), the screen fades, he is at the surface with Kade's crew:
+"the radar signature is gone and good - which happens either way". Killed, it is gone; spared, "it will no longer be
+as bright and try to be a tiny ball and reduces its light, and says thank you".
+

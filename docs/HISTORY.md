@@ -3613,3 +3613,13 @@ photograph, a collapse bomb, a choice). The words were taken out; it ships silen
 softer (streaks finer than a pixel near the heart broke into dots at the Voice's size). The thresher shark's long
 tail was checked against the real animal and left.
 
+## 10.29.0 (2 January 2027): an implosion falls inward; a Mythical's signs seen double
+Owner, of a test clip where the sub failed: "the implosion looks like an explosion which is not good so improve the
+implosion look"; "the mythic skills in the charge up should also have this double vision hard to focus on the
+character type of look, not on the world but on the hieroglyphs like shifting into focus until finally, boom".
+Done as CLAUDE.md says. Not touched: the torn plating's own painter (flat shards from 4.8.3), which now lies in one
+clump and shows its age. In the same message he set the lore (the Second Sea is an alien world dimensionally
+joined to this one; both are real and nobody is lying) and outlined the Voice's quest (Kade's crew's big sub, 53
+minutes of air, rated 4,970 m; alone in their best suit from 4,983 m; kill or spare; the radar signature gone
+either way): recorded in docs/BACKLOG.md, not built.
+

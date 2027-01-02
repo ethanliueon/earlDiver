@@ -293,7 +293,7 @@ export const craft = {
     let subLamps = null;
     F.subLamps = subLamps;
     // imploding: for a fraction of a second the hull folds in on itself, then it is gone
-    const crumple = sub.imploded && g.implodeT != null && g.implodeT < 0.22 ? g.implodeT / 0.22 : -1;
+    const crumple = sub.imploded && g.implodeT != null && g.implodeT < 0.32 ? g.implodeT / 0.32 : -1;
     if ((!sub.imploded || crumple >= 0) && !(g.kill && g.kill.swallowed && g.kill.inSub) && inView(sub.x, sub.y, 10)) {
       if (crane && sub.docked) {
         ctx.strokeStyle = 'rgba(30,30,28,0.9)';
@@ -532,29 +532,64 @@ export const craft = {
       ctx.arc(S(b.x), Sy(b.y), r, 0, TAU);
       ctx.fill();
     }
-    // ---- implosion: the gas in the hull crushed to a point, then the cloud it throws out ----
-    if (g.implodeT != null && g.implodeT < 2.5 && inView(sub.x, sub.y, 20)) {
+    // ---- implosion ----
+    // (10.29.0, owner: "the implosion looks like an explosion which is not good") It was a white glow swelling out with a
+    // ring racing ahead of it and plating flung away: a blast. A hull that fails at depth goes the other way. The water
+    // falls in on it: for a third of a second a dark hollow closes to a point where the hull was (the water round it is
+    // bent inward, render_screen.js), there is one small hard point of light as the air in her is crushed, and then only
+    // what is left: a dark cloud of oil and silt that swells a little and rises slowly, and her plating sinking out of it.
+    if (g.implodeT != null && g.implodeT < 4.5 && inView(sub.x, sub.y, 20)) {
       const t0 = g.implodeT,
         cx = S(sub.x),
-        cy = Sy(sub.y) - 0.8 * ppm;
-      const R = t0 < 0.22 ? 5 * (1 - t0 / 0.22) + 0.3 : 0.3 + 7 * Math.sqrt((t0 - 0.22) / 2.3);
-      const a = t0 < 0.22 ? 0.25 + t0 * 2 : 0.7 * (1 - (t0 - 0.22) / 2.3);
-      const ig = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * ppm);
-      ig.addColorStop(0, `rgba(235,245,240,${(a * 0.9).toFixed(3)})`);
-      ig.addColorStop(0.6, `rgba(160,190,185,${(a * 0.35).toFixed(3)})`);
-      ig.addColorStop(1, 'rgba(120,150,150,0)');
-      ctx.fillStyle = ig;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R * ppm, 0, TAU);
-      ctx.fill();
-      if (t0 > 0.22) {
-        // the shock front
-        ctx.strokeStyle = `rgba(220,235,230,${(0.5 * (1 - (t0 - 0.22) / 0.8)).toFixed(3)})`;
-        ctx.lineWidth = Math.max(1, ppm * 0.12);
-        if (t0 < 1.02) {
+        cy = Sy(sub.y) - 0.8 * ppm,
+        IN = 0.32;
+      if (t0 < IN + 0.12) {
+        const k = Math.min(1, t0 / IN),
+          R = (5.2 * (1 - k * k) + 0.35) * ppm,
+          a = (0.35 + 0.6 * k) * (t0 < IN ? 1 : 1 - (t0 - IN) / 0.12),
+          vg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+        vg.addColorStop(0, `rgba(1,3,8,${a.toFixed(3)})`);
+        vg.addColorStop(0.55, `rgba(2,6,14,${(a * 0.7).toFixed(3)})`);
+        vg.addColorStop(1, 'rgba(4,10,20,0)');
+        ctx.fillStyle = vg;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, R * 1.25, R * 0.8, 0, 0, TAU);
+        ctx.fill();
+      }
+      if (t0 > IN - 0.04 && t0 < IN + 0.2) {
+        /* the crushed air: a hard point with a short glare, gone in a fifth of a second */
+        const k = 1 - Math.abs((t0 - IN - 0.03) / 0.17),
+          R = ppm * (0.5 + 1.6 * k),
+          pg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+        pg.addColorStop(0, `rgba(240,246,255,${Math.max(0, k).toFixed(3)})`);
+        pg.addColorStop(0.25, `rgba(190,214,255,${(Math.max(0, k) * 0.5).toFixed(3)})`);
+        pg.addColorStop(1, 'rgba(120,160,240,0)');
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+      if (t0 > IN) {
+        /* oil and silt: a few soft dark clots, each at its own place and pace, rising */
+        const u = (t0 - IN) / (4.5 - IN),
+          al = Math.min(1, (t0 - IN) / 0.25) * Math.pow(1 - u, 1.3);
+        for (let i = 0; i < 7; i++) {
+          const a = i * 2.39996,
+            sp = 0.5 + ((i * 0.37) % 1) * 1.1,
+            gx = cx + Math.cos(a) * ppm * (0.5 + sp * 1.5 * Math.sqrt(u)) * 1.3,
+            gy = cy + Math.sin(a) * ppm * (0.3 + sp * Math.sqrt(u)) * 0.7 - ppm * u * (1.2 + sp),
+            R = ppm * (1.0 + sp * 0.6 + 2.2 * Math.sqrt(u)),
+            cg = ctx.createRadialGradient(gx, gy, 0, gx, gy, R);
+          cg.addColorStop(0, `rgba(20,22,24,${(0.42 * al).toFixed(3)})`);
+          cg.addColorStop(0.5, `rgba(30,32,33,${(0.24 * al).toFixed(3)})`);
+          cg.addColorStop(1, 'rgba(34,36,36,0)');
+          ctx.fillStyle = cg;
           ctx.beginPath();
-          ctx.arc(cx, cy, (t0 - 0.22) * 30 * ppm, 0, TAU);
-          ctx.stroke();
+          ctx.arc(gx, gy, R, 0, TAU);
+          ctx.fill();
         }
       }
     }
