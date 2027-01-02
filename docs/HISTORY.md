@@ -3475,3 +3475,10 @@ polygon was drawn over the floor, buried part and all. Now its picture is let go
 floor, with a little shade over that line and growth in patches in the shallows. A first try painted sand onto the
 rock and covered most of it.
 
+## 10.21.2 (2 January 2027): a rim of rarity light on the cast's signs; the kelp slimmer, lighter, rooted
+Owner, of a wall-test shot: "I see the light kind of making a hole in the wall... Is that a hieroglyph?... make the
+hieroglyphs also on the edges glow the rarity's color... pulsate and look very powerful". It was Flare's sun sign (a
+disc with a dot), cut dark, over Flare's own bright water. Every sign now has a pulsing rim in its rarity's colour.
+And of the kelp: "a bit too thick and dark, and the bottom of the kelp stock doesn't fade into the sand": fewer and
+slimmer blades, lighter colours, the near stand no longer shaded, the foot faded and sunk 0.3 m.
+

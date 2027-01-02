@@ -41,6 +41,8 @@ export const SIGNS = {
 const COUNT = { rare: 5, exotic: 4, legendary: 3, mythical: 2 };
 const SIZE = { rare: 0.085, exotic: 0.11, legendary: 0.15, mythical: 0.2 }; // of the screen's height
 export const TIER_COL = { rare: [214, 198, 168], exotic: [178, 198, 216], legendary: [146, 198, 240], mythical: [228, 240, 255] };
+// the rim's colours are the rarities' own (item_data.js RARITY): Unique purple, Exotic cornflower, Legendary sky blue, Mythical starlight
+const EDGE_COL = { rare: [150, 104, 232], exotic: [118, 150, 255], legendary: [96, 190, 255], mythical: [196, 226, 255] };
 export function castSigns(A) {
   const list = SIGNS[A.fam] || SIGNS.flare,
     n = Math.max(1, (COUNT[A.tier] || 4) - (A.pure ? 1 : 0));
@@ -73,8 +75,8 @@ function sliver(ctx, x, y, a, len, w) {
 // the middle of each stroke and gone at its walls, and a faint spill outside. The cast lays the cut and breathes the
 // light over it. (The stroked text with a white core it replaces was the marker.)
 const CUT = new Map();
-function cutOf(ch, sz, col) {
-  const key = ch + sz + col.join();
+function cutOf(ch, sz, col, tier = 'rare') {
+  const key = ch + sz + col.join() + tier;
   let C = CUT.get(key);
   if (C) return C;
   const pad = Math.ceil(sz * 0.5),
@@ -249,7 +251,29 @@ function cutOf(ch, sz, col) {
     q.globalAlpha = 0.5;
     q.drawImage(sp, 0, 0);
   }
-  C = { cut, glow, w, h };
+  // (10.21.2, owner: the Flare's sun sign read as "a hole"; "on the edges glow the rarity's color... Make it pulsate and look
+  // very powerful") a rim of light round every sign in its skill's rarity colour: a tight line of it just outside the cut
+  // and a wide soft body of it round that. Against a bright water (Flare's own light) the carving alone went dark.
+  const edge = mk();
+  {
+    const [er, eg, eb] = EDGE_COL[tier] || EDGE_COL.rare,
+      css = `rgb(${er},${eg},${eb})`,
+      e = edge.getContext('2d'),
+      tight = blurB(sz * 0.07, css),
+      wide = blurB(sz * 0.34, css);
+    const tx = tight.getContext('2d');
+    tx.globalCompositeOperation = 'destination-out';
+    tx.drawImage(B, 0, 0);
+    e.globalAlpha = 0.85;
+    e.drawImage(wide, 0, 0);
+    e.drawImage(wide, 0, 0);
+    e.globalAlpha = 1;
+    for (let n = 0; n < 4; n++) e.drawImage(tight, 0, 0);
+    /* and the sign's own floor takes the colour, so the carving is lit in it */
+    e.globalAlpha = 0.5;
+    e.drawImage(tint(B, css), 0, 0);
+  }
+  C = { cut, glow, edge, w, h };
   CUT.set(key, C);
   if (CUT.size > 60) CUT.delete(CUT.keys().next().value);
   return C;
@@ -293,7 +317,7 @@ export function drawCast(ctx, W, H, cast, brk, now) {
       a *= 1 - ease(out);
       k *= 1 + 0.32 * ease(out);
     }
-    const P = cutOf(ch, sz, col),
+    const P = cutOf(ch, sz, col, C.tier),
       top = C.tier === 'mythical' || C.tier === 'legendary';
     ctx.save();
     ctx.translate(x, cy);
@@ -303,6 +327,22 @@ export function drawCast(ctx, W, H, cast, brk, now) {
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = Math.min(1, a * beat * ease(lt / 0.9) * (top ? 1 : 0.8));
     ctx.drawImage(P.glow, -P.w / 2, -P.h / 2);
+    {
+      /* the rim beats faster than the light inside, each sign a little after its neighbour, and swells as the skill is about to go */
+      const pulse = 0.5 + 0.5 * Math.sin(Math.max(0, lt) * 10.5 - i * 0.9),
+        rise = ease(lt / 0.5) * (0.75 + 0.25 * ease(t / 1.4));
+      /* laid as paint first, then as light: light alone adds nothing over water that is already bright (Flare's own) */
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = Math.min(1, a * rise * (0.55 + 0.45 * pulse));
+      ctx.drawImage(P.edge, -P.w / 2, -P.h / 2);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.min(1, a * rise * (0.5 + 0.5 * pulse));
+      ctx.drawImage(P.edge, -P.w / 2, -P.h / 2);
+      if (top) {
+        ctx.globalAlpha = Math.min(1, a * rise * 0.55 * pulse);
+        ctx.drawImage(P.edge, -P.w / 2, -P.h / 2);
+      }
+    }
     ctx.restore();
     // breaking: thin slivers thrown out of the sign, fading
     if (brk && out < 1) {

@@ -511,7 +511,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   cool"; tools/coral/kinds.py kelp, tools/bake_kelp.py, assets/kelp; render_life.js drawKelp, kelpPics; render_far.js
   bakeKelpBackdrop): a frond is two or three stipes twined up from one holdfast, a bladder at every blade's foot,
   blades of different lengths in uneven groups that all stream one way and droop, bare lengths between, crowded at
-  the growing tip; five heights, three of each, dull olive-brown (a first bake was bright gold). Every stalk of the
+  the growing tip; five heights, three of each, dull olive-brown (a first bake was bright gold). Blades are slim and few
+  and the near stand is not in shade (10.21.2, owner: "a bit too thick and dark"); a frond's foot thins away over
+  its last half metre and it is stood 0.3 m into the seabed (owner: "doesn't fade into the sand"). Every stalk of the
   world stands one, taken by its height and number, bent with the swell in sheared lengths of 1.5 m; every third is in
   front of him, the rest behind, and the far forest is painted from the same fronds. The stand is in clumps with open
   water between (world.js: stalks taken out along a wave of their own places; the dice are not thrown again). This
@@ -892,7 +894,13 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **The cast's hieroglyphs are carved and lit from within** (10.0.0, owner: they "look like white marker";
   skillcast.js cutOf): each sign is cut once into a cached picture (a body filled from the font's line art, chipped
   edges, a dark floor, a shadowed upper wall and a pale lower lip) with a soft glow of its own shape breathing inside
-  it; the row sits in the middle of the screen. The tiers' colours and counts are as below.
+  it; the row sits in the middle of the screen. The tiers' colours and counts are as below. **Every sign has a rim of light
+  in its skill's rarity colour** (10.21.2, owner: Flare's sun sign in Flare's own light read as "a hole in the
+  wall"; "on the edges glow the rarity's color... Make it pulsate and look very powerful"; skillcast.js EDGE_COL,
+  cutOf `edge`): a tight line just outside the cut, a wide soft body round it and the colour on the sign's own floor,
+  Unique purple, Exotic cornflower, Legendary sky blue, Mythical starlight; it beats faster than the light inside,
+  each sign a little after its neighbour, and is laid as paint and then as light (light alone adds nothing over
+  water that is already bright). The light inside keeps the stone-to-light colours below.
 - **Three slots, three buttons**: bag slot n is kit key `ability` / `ability2` / `ability3`; slot 1 alone takes a Heart
   (mythical). Each slot keeps its own timers (`P.abilReadyAt`, `…2`, `…3`) and running state (`g.abil`, `…2`, `…3`); a
   button's action runs through `withSlot(g, P, K, n, fn)`, which swaps that slot's state onto slot 1's places, so every rule

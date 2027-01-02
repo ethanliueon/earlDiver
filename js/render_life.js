@@ -68,7 +68,10 @@ function kelpPics(layer) {
           };
           KELP.raw[ci][v] = im;
           KELP.back[ci][v] = mk('rgba(58,96,104,0.46)', 0.82);
-          KELP.near[ci][v] = mk('rgba(8,18,14,0.2)', 1);
+          KELP.near[ci][v] = mk(
+            'rgba(40,70,70,0.1)',
+            0.93
+          ); /* (10.21.2, owner: "too thick and dark") the near stand no longer in shade, and a little see-through */
           KELP.n++;
         };
         im.src = `assets/kelp/k${h}_${v}.webp`;
@@ -1320,7 +1323,7 @@ export const life = {
           sy0 = P.height - (b / sc) * KELP_PPM,
           dh = (b - a) * ppm;
         ctx.save();
-        ctx.translate(S(k.x + sa), Sy(k.base - a));
+        ctx.translate(S(k.x + sa), Sy(k.base + 0.3 - a)); /* (10.21.2) stood 0.3 m into the seabed, where its foot thins away */
         ctx.transform(1, 0, -(sb - sa) / (b - a), 1, 0, 0); /* the length leans from its foot's sway to its head's */
         ctx.scale(flip, 1);
         ctx.drawImage(P, 0, Math.max(0, sy0), P.width, sy1 - Math.max(0, sy0), (-P.width / 2) * dpx, -dh - 0.6, P.width * dpx, dh + 0.6);
