@@ -2,6 +2,7 @@
 // Light model: the scene is drawn in "true" colour, then multiplied by a lightmap
 // (ambient that fades with depth and loses red, plus lamps and bioluminescence),
 // then additive glows are layered on top.
+import { voiceLight } from './voice.js';
 import { makeGLLight } from './gl_light.js'; // (9.14.0)
 import { drawTemple, veiled, drawStones, drawDoor, drawDoorLiving } from './temple.js'; // (9.13.4)
 import { drawMysteries, drawMysteryLiving } from './mysteries.js'; // (9.23.0) the sixteen mysteries
@@ -2144,6 +2145,7 @@ export class Renderer {
         this.extraLights = this.extraLights.map((L) => ({ ...L, a: (L.a || 0) * k }));
       }
     } // (8.2.0) the story's own lamps (a hut's window, a diver's lamp), set as its places were drawn
+    voiceLight(this, g, S, Sy, ppm, t); /* (10.28.0) the Voice of the Abyss lights its water and rock (js/voice.js) */
     this.farLights(g, ppm, t, orgPts); // (8.0.0) living light far off in the dark
     if (AREA2_OPEN && x1 > SIGN.x - 6 && x0 < KEEPER.x + 6) this.drawEdgeKeeper(g, ctx, S, Sy, ppm, t); // (7.8.0)
     if (!AREA2_OPEN && x1 > RADIO_X - 3 && x0 < RADIO_X + 3) {

@@ -846,14 +846,16 @@ export const screen = {
             V = waves[0],
             myth = B.tier === 'mythical',
             up = Math.min(1, V.k / 0.3),
-            al = (myth ? 0.66 : 0.5) * up * up * (3 - 2 * up) * Math.pow(1 - V.k, 1.2),
-            size = diag * (myth ? 1.15 : 0.85) * (0.55 + 0.6 * V.k);
+            /* (10.28.0, owner: a Mythical's rays "seem to appear twice or seem a bit more powerful than legendary... id say just make
+               it bigger") the same light at both tiers, a Mythical's only larger; the second picture is faint, so it is one burst */
+            al = 0.5 * up * up * (3 - 2 * up) * Math.pow(1 - V.k, 1.2),
+            size = diag * (myth ? 1.3 : 0.85) * (0.55 + 0.6 * V.k);
           if (al > 0.01 && RP[0].complete && RP[0].naturalWidth && RP[1].complete && RP[1].naturalWidth)
             for (let q = 0; q < 2; q++) {
               ctx.save();
               ctx.translate(cx, cy);
               ctx.rotate((q ? -1 : 1) * (0.3 + tt * 0.11) + q * 1.3);
-              ctx.globalAlpha = al * (q ? 0.8 : 1);
+              ctx.globalAlpha = al * (q ? 0.42 : 1);
               ctx.drawImage(RP[q], -size / 2, -size / 2, size, size);
               ctx.restore();
             }
@@ -884,12 +886,34 @@ export const screen = {
           ctx.drawImage(this.c, 0, 0);
           ctx.globalAlpha = 1;
         }
-        if (ab > 0.01) {
+        if (ab > 0.01 && !myth) {
+          /* a Legendary: the colour drains and the scene cools */
           ctx.globalCompositeOperation = 'saturation';
           ctx.fillStyle = `rgba(128,128,128,${ab.toFixed(3)})`;
           ctx.fillRect(0, 0, this.c.width, this.c.height);
           ctx.globalCompositeOperation = 'multiply';
           ctx.fillStyle = `rgba(${Math.round(255 - 70 * ab)},${Math.round(255 - 38 * ab)},255,1)`;
+          ctx.fillRect(0, 0, this.c.width, this.c.height);
+        } else if (ab > 0.01) {
+          /* (10.28.0, owner: "make the water supersaturated and blue especially around the diver like overblue") a Mythical does
+             the other thing: the colour floods. The scene's colours are driven up, most round him, and the water takes a
+             deep blue that thins toward the screen's edges; it settles as the wave dies */
+          const bx = S(B.x),
+            by = Sy(B.y),
+            rad = Math.hypot(this.c.width, this.c.height) * 0.7,
+            sg = ctx.createRadialGradient(bx, by, 0, bx, by, rad);
+          sg.addColorStop(0, `rgba(0,60,255,${Math.min(1, ab * 1.1).toFixed(3)})`);
+          sg.addColorStop(0.5, `rgba(0,60,255,${(ab * 0.55).toFixed(3)})`);
+          sg.addColorStop(1, 'rgba(0,60,255,0)'); /* none at the screen's edges: driven up there, a faint warm cast in the dark went magenta */
+          ctx.globalCompositeOperation = 'saturation';
+          ctx.fillStyle = sg;
+          ctx.fillRect(0, 0, this.c.width, this.c.height);
+          const bg = ctx.createRadialGradient(bx, by, 0, bx, by, rad);
+          bg.addColorStop(0, `rgba(30,84,255,${(ab * 0.55).toFixed(3)})`);
+          bg.addColorStop(0.45, `rgba(24,70,235,${(ab * 0.32).toFixed(3)})`);
+          bg.addColorStop(1, 'rgba(20,60,220,0)');
+          ctx.globalCompositeOperation = 'soft-light';
+          ctx.fillStyle = bg;
           ctx.fillRect(0, 0, this.c.width, this.c.height);
         }
         ctx.restore();

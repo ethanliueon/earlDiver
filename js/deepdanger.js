@@ -22,6 +22,7 @@ export function isLit(g, abilityState) {
   const e = g.earl,
     M = e.inSub ? g.sub : e;
   if (e.inSub ? g.sub.lightsOn : e.lampOn) return true;
+  if (g.voiceNear) return true; /* (10.28.0) in the Voice's light (js/voice.js) */
   for (const k of ['abil', 'abil2', 'abil3']) {
     const s = g[k];
     if (s && s.activeT > 0 && s.def && s.def.light) return true;

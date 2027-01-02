@@ -13,6 +13,7 @@ import { drawDoorLiving } from './temple.js';
 import { HG } from './hiero.js';
 import { drawTunnelLiving, drawFacadeLiving } from './tunnel.js';
 import { drawMysteryLiving } from './mysteries.js';
+import { drawVoice } from './voice.js';
 import { TRAVEL, drawTravelGlow } from './travel.js';
 import { drawMonsterLights, drawMonsterRim, MONSTER_LEN, drawMonster } from './monster_draw.js';
 import { ambientAt, BEAM_CALM, LIGHT_TINT, WATER_LIT, FEATHER, TORCH, hsl, BIO_BRIGHT, HUSH } from './render.js';
@@ -105,6 +106,7 @@ export const light = {
     if (g.tunnel) drawTunnelLiving(ctx, g, S, Sy, ppm, t); // (9.15.3) the tunnel's fires and their water lines
     if (g.sunken) drawFacadeLiving(ctx, g, S, Sy, ppm, t, g.sunken); // (9.15.4) the guardian's light in the temple's carving
     drawMysteryLiving(ctx, g, S, Sy, ppm, this); // (9.23.0) the burning lamp's lens; the trench's light, seen once
+    drawVoice(ctx, g, S, Sy, ppm, t, this.W, this.H); /* (10.28.0) the Voice of the Abyss, and its words in the water */
     if (this.ice && g.mode === 'play' && F.head && !g.earl.inSub) {
       const e3 = g.earl,
         on = !!(e3.lampOn || g.abilLight > 0),
@@ -1247,27 +1249,57 @@ export const light = {
       const fxp = e.inSub ? S(g.sub.x) : S(e.x),
         fyp = e.inSub ? Sy(g.sub.y) : Sy(e.y),
         R = (L >= 3 ? 110 : lh ? 80 : L >= 1.5 ? 45 : 28) * ppm; // (7.4.15) Pharos 110 m
-      const gg = l.createRadialGradient(fxp * k, fyp * k, 0, fxp * k, fyp * k, R * k);
-      if (lh) {
-        gg.addColorStop(0, rgbStr(col, a0));
-        gg.addColorStop(0.35, rgbStr(col, a0 * 0.97));
-        gg.addColorStop(0.7, rgbStr(col, a0 * 0.75));
-        gg.addColorStop(1, rgbStr(col, 0));
-      } else if (L >= 1.5) {
-        gg.addColorStop(0, rgbStr(col, a0));
-        gg.addColorStop(0.3, rgbStr(col, a0 * 0.95));
-        gg.addColorStop(0.72, rgbStr(col, a0 * 0.6));
-        gg.addColorStop(1, rgbStr(col, 0));
-      } else {
-        gg.addColorStop(0, rgbStr(col, a0));
-        gg.addColorStop(0.22, rgbStr(col, a0 * 0.9));
-        gg.addColorStop(0.6, rgbStr(col, a0 * 0.45));
-        gg.addColorStop(1, rgbStr(col, 0));
-      } // the plain Flare falls away well before the screen's edge
+      // (10.28.0, owner: "light skills have this issue where it makes the world look unnatural fake and safe. how can we change
+      // that? without making it useless"; agreed: the water stays dark and what is in it shows) A skill's light was one
+      // even disc to 110 m: it lifted black water to flat grey, left no shadow anywhere and showed that nothing was hiding.
+      // Now it is three things. A pool of light round him, as a strong lamp makes in deep water; beyond it only a faint
+      // wash out to the skill's reach, enough to tell rock from water; and the light that falls on whatever is out there:
+      // every animal within reach stands in a small pool of its own, brighter the nearer it is. He still sees all that is
+      // in range; the dark is still there between the shapes.
+      /* the view is about 22 m across: a pool wider than a few metres is the whole screen again */
+      const near = Math.min(R, (L >= 3 ? 7.5 : lh ? 6.5 : L >= 1.5 ? 5.5 : 4.5) * ppm),
+        nk = near / R,
+        far = L >= 3 ? 0.17 : lh ? 0.14 : L >= 1.5 ? 0.11 : 0.08,
+        gg = l.createRadialGradient(fxp * k, fyp * k, 0, fxp * k, fyp * k, R * k);
+      gg.addColorStop(0, rgbStr(col, a0));
+      gg.addColorStop(nk * 0.45, rgbStr(col, a0 * 0.8));
+      gg.addColorStop(Math.min(0.9, nk), rgbStr(col, a0 * 0.34));
+      gg.addColorStop(Math.min(0.94, nk * 1.7), rgbStr(col, a0 * far));
+      gg.addColorStop(0.8, rgbStr(col, a0 * far * 0.8));
+      gg.addColorStop(1, rgbStr(col, 0));
       l.fillStyle = gg;
       l.beginPath();
       l.arc(fxp * k, fyp * k, R * k, 0, TAU);
       l.fill();
+      {
+        const m0 = e.inSub ? g.sub : e,
+          Rm = R / ppm;
+        for (const c of (g.fauna && g.fauna.list) || []) {
+          const d = Math.hypot(c.x - m0.x, c.y - m0.y);
+          if (d > Rm || d * ppm < near * 0.8) continue;
+          /* the light lies along its body, a hand wider than the animal: a round pool lit a disc of water round it (a blob) */
+          const sx = S(c.x),
+            sy = Sy(c.y),
+            bl = Math.max(0.14 + (c.len || 0.3) * 0.7, (c.len || 0.3) * 1.15),
+            rl = (bl * 0.62 + 0.12) * ppm,
+            rh = (bl * 0.26 + 0.12) * ppm;
+          if (sx < -rl || sx > this.W + rl || sy < -rl || sy > this.H + rl) continue;
+          const al = a0 * 0.7 * (1 - Math.pow(d / Rm, 2)),
+            sg = l.createRadialGradient(0, 0, 0, 0, 0, rl * k);
+          sg.addColorStop(0, rgbStr(col, al));
+          sg.addColorStop(0.6, rgbStr(col, al * 0.7));
+          sg.addColorStop(1, rgbStr(col, 0));
+          l.save();
+          l.translate(sx * k, sy * k);
+          l.rotate(Math.abs(c.vx || 0) + Math.abs(c.vy || 0) > 0.02 ? Math.atan2(c.vy || 0, Math.abs(c.vx || 0)) * (c.vx < 0 ? -1 : 1) : 0);
+          l.scale(1, rh / rl);
+          l.fillStyle = sg;
+          l.beginPath();
+          l.arc(0, 0, rl * k, 0, TAU);
+          l.fill();
+          l.restore();
+        }
+      }
       visR.push(fxp, fyp, R);
       lamps.push({ x: fxp, y: fyp, r: R, a: a0 });
       if (lh) {
@@ -1275,13 +1307,15 @@ export const light = {
         const pul = Math.pow(0.5 + 0.5 * Math.sin(g.time * 1.6), 2),
           op = l.globalCompositeOperation;
         l.globalCompositeOperation = 'lighter';
-        const pg = l.createRadialGradient(fxp * k, fyp * k, 0, fxp * k, fyp * k, R * 0.8 * k);
-        pg.addColorStop(0, rgbStr(col, 0.5 * a0 * pul));
-        pg.addColorStop(0.6, rgbStr(col, 0.3 * a0 * pul));
+        /* (10.28.0) the pulse is the pool's, and only while the skill is opening (g.pulseK) */
+        const pk = g.pulseK ?? 1,
+          pg = l.createRadialGradient(fxp * k, fyp * k, 0, fxp * k, fyp * k, near * 1.4 * k);
+        pg.addColorStop(0, rgbStr(col, 0.5 * a0 * pul * pk));
+        pg.addColorStop(0.6, rgbStr(col, 0.3 * a0 * pul * pk));
         pg.addColorStop(1, rgbStr(col, 0));
         l.fillStyle = pg;
         l.beginPath();
-        l.arc(fxp * k, fyp * k, R * 0.8 * k, 0, TAU);
+        l.arc(fxp * k, fyp * k, near * 1.4 * k, 0, TAU);
         l.fill();
         l.globalCompositeOperation = op;
       }
@@ -1930,9 +1964,11 @@ export const light = {
         haze(
           e0.inSub ? g.sub.x : e0.x,
           e0.inSub ? g.sub.y : e0.y,
-          L >= 2 ? 80 : L >= 1.5 ? 45 : 28,
-          L >= 2 ? [120, 100, 70] : [70, 60, 50],
-          (L >= 2 ? 0.16 : L >= 1.5 ? 0.52 : 0.42) * ((g.lightFade ?? 1) * (g.abilOutK ?? 1))
+          /* (10.28.0) the light in the water itself is only what glares back near him, as in real footage of a strong lamp in
+             deep water: it reached 28 to 80 m and was the grey wash over the whole screen */
+          L >= 2 ? 7 : L >= 1.5 ? 6 : 5,
+          L >= 2 ? [120, 110, 90] : [70, 64, 56],
+          (L >= 2 ? 0.14 : L >= 1.5 ? 0.3 : 0.26) * ((g.lightFade ?? 1) * (g.abilOutK ?? 1))
         ); /* (6.0.12) the Lighthouse: only a faint warm haze, so its light falls on the scene instead of greying it */ /* (6.0.2) its reach by tier */
       }
     } // (5.16.0) the Flare's light in the water itself

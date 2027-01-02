@@ -48,3 +48,15 @@ Things the owner has decided in conversation and asked to be kept for later. Not
 - How (the "made in advance" rule): simulate the net once as cloth (a verlet mesh with weighted rim nodes) and bake
   the throw, the bloom, the sink and the purse as posed frame sequences (as assets/seq), drawn in front of and behind
   the caught animals by depth; the only live parts are where it lands and what it holds.
+
+## The Voice from the Abyss: its talk and its story (owner, 2 January 2027; to be agreed)
+It is in the game as a silent light over the trench's pit (js/voice.js, 10.28.0). The owner's outline, in his words:
+"a text boxed interactive thing, coming towards it it might be named the voice from the abyss and you can interact
+with it then talk with it"; it is lost and does not know where it is ("where am I?", "I am lost, I want to go home");
+"You have been lied to, there is no second world. There are people just like you past the reef, who are trying to
+save you but I have been sent here to die."; asked why: "I thought I could help you humans, but my knowledge is no
+match for your ignorance." As story, perhaps at the end: somebody finds an anomaly on the radar at the bottom of the
+ocean and sends him to photograph it; it says it wants to go home and answers nothing more; the pictures are shown
+and they decide to kill it, sending him down with a collapse bomb (it voids a piece of the water); before he can it
+says the lines above, and he may kill it or leave it; "either way nothing really happens?"
+

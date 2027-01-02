@@ -47,6 +47,7 @@ import { gunFire, gunStep } from './squidgun.js';
 import { photoXp, catchXp, MAX_LEVEL, xpNeed } from './levels.js';
 import { STATION_COLLAR } from './station_draw.js';
 import { dangerTick, isLit } from './deepdanger.js';
+import { voiceTick } from './voice.js';
 import { tickHealth, maxHealth, injuryLevel } from './health.js';
 import { updateEarl, diverDrainMult, subDrainMult, subLeak } from './player.js';
 import { LANTERN_RADIUS, dreadFromDistance } from './entity.js';
@@ -1200,6 +1201,7 @@ export function playBody(dt, F) {
   // (7.9.13, owner) health: bleeding, the stun, recovery after 30 s unhurt, full on deck (health.js); how badly hurt (0-4)
   // is read from it for the effects written against the old injury points (slower, hungrier for air, the blood trail)
   touchHazards(); // (7.9.15)
+  voiceTick(g); /* (10.28.0) the Voice of the Abyss: is he in its light */
   {
     const sw = suitOf(profile); /* (9.13.2, owner) the deep's dangers: cold, the small things in the dark, the voices (js/deepdanger.js) */
     dangerTick(g, dt, {

@@ -852,6 +852,17 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   ledge standing on it: the canyon's rocks are their own shapes and things set by the floor alone sat inside them).
   `window.__mystDebug` (tests) draws a cross at each anchor. The photograph's Margaret is her own portrait softened in
   sepia: a young Margaret is asked of the owner.
+- **The Voice of the Abyss** (10.28.0, owner: of the baked rays, "maybe this should be an entity in the game, its
+  pulsating rays and lighting up the water around it at the bottom of the abyssal trench... it calls you and tells you
+  about the other world and now its trapped here. it waits for the day when it can go home. you ask it when will
+  that happen and it says when this world is finally destroyed"; "found any time, just a cutscene or optional
+  conversation"; js/voice.js): a heart of light over the pit in the trench's floor (about
+  5,066 m), the two ray pictures turning slowly against each other and swelling, lighting its water and rock through
+  the light map. Nothing points at it, and in its light the deep's dark things keep off (deepdanger.js isLit).
+  **It says nothing yet** (owner, of a first try with its words written in the water: "no, dont give it
+  environmental dialogue, make it a text boxed interactive thing"): its talk on the talk plate, its name ("the Voice
+  from the Abyss"), its lines and its part in the story are being agreed (docs/BACKLOG.md). `node
+  tools/tests/pass.cjs 844 390 <out> tools/tests/voice.cjs` shows it (the test keeps the thing away: it lives there).
 - **The whale fall** (7.36.0): the owner's skeleton kept, painted in detail and baked (assets/whalefall.webp,
   tools/bake_whalefall.cjs): weathered bone, worms, mats, small life for scale, enriched ooze round it; lying on the plain;
   spine sloping from the shoulders, ribs and spines tapering and leaning back, the tail on the ooze; no glow.
@@ -945,6 +956,16 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   comes down nearly to nothing, the dimmer takes its place there and comes up over about a second. Found by measuring
   the mean brightness of every frame of a recorded clip: **a jump in the light is looked for that way**, and a light
   ending in play is tested by letting it end, never by removing it.
+- **A skill's light leaves the water dark** (10.28.0, owner: "light skills have this issue where it makes the world
+  look unnatural fake and safe. how can we change that? without making it useless"; render_light.js): a Flare, the
+  Lighthouse or a Heart was one even disc of light to 28-110 m, and the view is 22 m across, so the whole screen went
+  flat grey with no shadow and nothing could be hiding. Now it is a pool a few metres round him (4.5 to 7.5 m by
+  tier), a faint wash beyond it out to the skill's reach, and **the light that falls on what is out there**: every
+  animal within reach is lit along its own body, brighter the nearer it is, so he still sees all that is in range
+  and the dark is still between the shapes. The glare in the water itself is 5-7 m (it was 28-80). Lessons: a "pool"
+  of 20 m is the whole screen; a round pool of light on an animal lights a disc of water round it (lay it along the
+  body). Night-vision green was weighed and left out (a gadget's overlay, against the palette); Echo may take a dull
+  green outline one day, being sonar.
 - **Three slots, three buttons**: bag slot n is kit key `ability` / `ability2` / `ability3`; slot 1 alone takes a Heart
   (mythical). Each slot keeps its own timers (`P.abilReadyAt`, `…2`, `…3`) and running state (`g.abil`, `…2`, `…3`); a
   button's action runs through `withSlot(g, P, K, n, fn)`, which swaps that slot's state onto slot 1's places, so every rule
@@ -980,14 +1001,17 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   (2.0 and 2.6 before), one wave each with no second and no glow left inside it, its water bending 1.6 and 2.1
   times as far as a lesser skill's, its light coming up over the first third. **Overbright**: as the light comes up
   the whole picture lifts for a moment, laid over itself as light, held low (never blinding). **Afterburn**: then
-  the colour drains out of the scene and it goes a little cold, coming back as the wave dies. **Its rays are a
+  a Legendary's colour drains out of the scene and it goes a little cold, and **a Mythical's floods**: the scene's
+  colours driven up and the water deep blue, most round him, none at the screen's edges (10.28.0, owner: "make the
+  water supersaturated and blue especially around the diver"), each coming back as the wave dies. **Its rays are a
   baked field of light** (owner's five pictures of light bursting through water; tools/bake_rays.py, assets/fx/rays_a
   and rays_b): hundreds of fine streaks of uneven length out of a soft heart, deep blue at their ends, two pictures
-  laid over each other turning slowly opposite ways so the streaks cross and shimmer. **Rays are never drawn as
+  laid over each other turning slowly opposite ways so the streaks cross and shimmer; the same strength at both
+  tiers, a Mythical's only larger, the second picture faint so it is one burst (10.28.0). **Rays are never drawn as
   shapes**: wedges read as "rectangles", spears as "rods... unnatural", glints and embers as "little dots". **A Heart
   leaves him in a deep blue aura for three seconds** (render_skills.js; its embers, flung out and rising, are gone):
-  a deep blue light that hugs his shape with a few hair-thin arcs crawling on it, each somewhere new fourteen times a
-  second, never a drawn bolt. **A light skill's beams and pulse are its opening only** (owner: Pharos's three
+  a deep blue light in the water that hugs his shape, and nothing on it (10.27's hair-thin arcs were "literally
+  electricity... not good"). **A light skill's beams and pulse are its opening only** (owner: Pharos's three
   turning beams were "quite annoying... other mythics and light skills should take note"; main_skills.js k3): gone
   by four and a half seconds, the steady light staying. Lesson: two ray pictures laid over each other double their
   hearts: a full-strength heart burnt out to white.

@@ -3599,3 +3599,17 @@ three seconds for every light skill, the Lighthouse included (it kept them for g
 (7.4.x), 10.26.3's glints, the second wave and inner glow on the top tiers. A first bake's heart burnt to white
 with two pictures laid over each other and was halved.
 
+## 10.28.0 (2 January 2027): the Voice of the Abyss; light skills leave the water dark; a Mythical floods blue
+Owner: the ray picture "should be an entity in the game... called the voice of the abyss" (its story in his words in
+CLAUDE.md); "light skills have this issue where it makes the world look unnatural fake and safe... i was thinking
+night vision eg things in the dark show their outline as green"; the aura "is literally electricity right now which is
+not good, id say just make the water supersaturated and blue"; a Mythical's rays "seem to appear twice... just make it
+bigger". Agreed in talk: pale light on what is there in place of green outlines (green kept in mind for Echo); a
+Legendary drains colour and a Mythical floods; the Voice is optional and found any time, not a step of the story.
+Decided for him: its place over the pit (inside the pit a sub does not fit), that the dark's dangers keep off in
+its light. A first try wrote six lines in the water beside it; the owner, mid-build: "no, dont give it environmental
+dialogue, make it a text boxed interactive thing", with new lines and a story for it (an anomaly on the radar, a
+photograph, a collapse bomb, a choice). The words were taken out; it ships silent until that is agreed. The ray bake is fewer, broader streaks and
+softer (streaks finer than a pixel near the heart broke into dots at the Voice's size). The thresher shark's long
+tail was checked against the real animal and left.
+
