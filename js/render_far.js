@@ -1,6 +1,7 @@
 // (10.8.0) The renderer's distance and the water's own light: the far seabed's haze and pictures, far living lights, far
 // animals, the far kelp, the shafts of light, the murk (a part of js/render.js, put back on the Renderer there; moved
 // here by tools/move_methods.cjs). Each layer here takes its place from js/view.js.
+import { kelpRaw } from './render_life.js';
 import { rgbStr, sampleTable, clamp, fbm1, smoothstep } from './util.js';
 import { AREA2, AREA2_OPEN, WORLD_W, EAST, BOAT, yardX } from './world.js';
 import { X0 as SEA_X0 } from './mapx.js';
@@ -362,6 +363,10 @@ export const far = {
   },
 
   bakeKelpBackdrop(world) {
+    if (!kelpRaw()) {
+      this.kelpBack = null; /* the fronds' pictures are not in yet: asked again next frame */
+      return;
+    }
     const PX = 22,
       X0 = EAST + 760,
       X1 = EAST + 935,
@@ -402,68 +407,39 @@ export const far = {
         ctx.ellipse(x, d, 8 + rnd() * 30, 5 + rnd() * 14, 0, Math.PI, 0);
         ctx.fill();
       }
-      // stalks: sparse at the two ends of the forest, dense in the middle
-      for (let x = rnd() * 30; x < c.width; x += 26 + rnd() * 44) {
+      // (10.21.0, owner: "too many parallel kelp... just a row") the far forest is the same baked fronds as the near one
+      // (render_life.js kelpRaw), stood in clumps with open water between, each its own height and lean, washed toward
+      // the water's colour by its distance. (It was a stalk every metre or two with a blade left and a blade right.)
+      const KR = kelpRaw(),
+        KH = [4, 8, 14, 22, 32];
+      for (let x = rnd() * 30; x < c.width; x += 14 + rnd() * 30) {
         const edge = Math.min(x, c.width - x) / (c.width * 0.22);
         if (edge < 1 && rnd() > edge * 0.85 + 0.1) continue;
         const wx = X0 + x / PX,
-          base = Math.max(5, world.floorAt(wx) - 4 - k * 5) * 0.9 * PX;
-        // (9.12.9, owner: "kelp slightly too thick, too transparent, too similar") each plant its own height, curve and
-        // shade; the stalk a little thinner; every node keeps its blade (owner: bare stalks read as rectangles)
-        const h = base * (0.48 + rnd() * 0.45); /* the tallest stop a little under the surface */
-        const lean = (rnd() - 0.5) * 0.32,
-          bend = 8 + rnd() * 14,
-          ph = rnd() * 6;
-        const shade = 0.82 + rnd() * 0.34,
-          warm = rnd();
-        const pc = (r, g2, b, a = 1) => col(r * shade + warm * 12, g2 * shade, b * shade * (1 - warm * 0.3), a);
-        const pts = [];
-        for (let i = 0; i <= 24; i++) {
-          const u = i / 24;
-          pts.push([x + Math.sin(u * 3 + ph) * bend * u + lean * h * u, base - h * u]);
-        }
-        const sg = ctx.createLinearGradient(0, base - h, 0, base);
-        sg.addColorStop(0, pc(120, 104, 44));
-        sg.addColorStop(1, pc(52, 42, 20));
-        ctx.strokeStyle = sg;
-        ctx.lineWidth = 2.2 + rnd() * 1.4;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
-        ctx.stroke();
-        // blades: leaf shapes with a midrib, lighter toward the top where the light is
-        for (let i = 2; i <= 24; i++) {
-          const [px, py] = pts[i],
-            u = i / 24,
-            side = i % 2 ? 1 : -1;
-          const a = -Math.PI / 2 + side * (0.6 + rnd() * 0.4);
-          const L = PX * (0.8 + rnd() * 0.8),
-            wd = PX * (0.17 + rnd() * 0.08);
-          ctx.save();
-          ctx.translate(px, py);
-          ctx.rotate(a);
-          const bg = ctx.createLinearGradient(0, -wd, 0, wd);
-          bg.addColorStop(0, pc(140 + 40 * u, 118 + 30 * u, 48, 0.95));
-          bg.addColorStop(1, pc(84, 70, 28, 0.95));
-          ctx.fillStyle = bg;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.bezierCurveTo(L * 0.3, -wd * 1.2, L * 0.75, -wd * 0.8, L, (rnd() - 0.5) * wd);
-          ctx.bezierCurveTo(L * 0.75, wd * 0.8, L * 0.3, wd * 1.1, 0, 0);
-          ctx.fill();
-          ctx.strokeStyle = pc(70, 58, 24, 0.6);
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(2, 0);
-          ctx.lineTo(L * 0.85, 0);
-          ctx.stroke();
-          ctx.fillStyle = pc(150, 128, 56);
-          ctx.beginPath();
-          ctx.arc(1, 0, wd * 0.4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
+          clump = Math.sin(wx * 0.27 + seed) + 0.6 * Math.sin(wx * 0.09 + seed * 2);
+        const r1 = rnd(),
+          r2 = rnd(),
+          r3 = rnd(),
+          r4 = rnd(); /* thrown for every place, kept or not, so a clump's shape changes nothing else */
+        if (clump < -0.25) continue;
+        const base = Math.max(5, world.floorAt(wx) - 4 - k * 5) * 0.9 * PX,
+          hM = (base * (0.45 + r1 * 0.5)) / PX;
+        let ci = 0;
+        for (let q = 1; q < KH.length; q++) if (Math.abs(Math.log(hM / KH[q])) < Math.abs(Math.log(hM / KH[ci]))) ci = q;
+        const im = KR[ci][Math.floor(r2 * 3)],
+          sc = (hM * PX) / im.height;
+        ctx.save();
+        ctx.translate(x, base + 4);
+        ctx.transform(1, 0, (r3 - 0.5) * 0.22, 1, 0, 0);
+        ctx.scale(r4 < 0.5 ? -sc : sc, sc);
+        ctx.drawImage(im, -im.width / 2, -im.height);
+        ctx.restore();
       }
+      // the distance: every frond washed toward the water's colour, the further layer more
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.fillStyle = `rgba(34,110,150,${(0.9 * (1 - tint)).toFixed(3)})`;
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.globalCompositeOperation = 'source-over';
       // feather the edges into the water: the forest thins out at both ends and fades into the
       // depths at the bottom, so it never ends in a straight line
       ctx.globalCompositeOperation = 'destination-out';
@@ -496,6 +472,7 @@ export const far = {
       this.bakeKelpBackdrop(g.world);
       this.kelpBackWorld = g.world;
     }
+    if (!this.kelpBack) return;
     const ctx = this.ctx,
       W = this.W,
       H = this.H,

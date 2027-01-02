@@ -505,7 +505,17 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **The world's distance** (9.4.0, owner: the far seabed was "blocky and cartoon-like... a flat color"): the far seabed
   is haze (render.js drawFar: much fainter, no edge, thickening in over ~15 m), and the painted far kelp forest shows on
   phones too (it never had: the game is phone-only); the back kelp stand sits a little into the water, the near blades are
-  lit olive-gold from behind near the surface (owner's kelp references). Kelp shapes unchanged (owner). **The far kelp's
+  lit olive-gold from behind near the surface (owner's kelp references). Kelp shapes unchanged (owner). **The kelp is
+  baked fronds, in clumps** (10.21.0, owner: "too many parallel kelp forests... just a row... it doesn't look natural";
+  "make them like a PNG... already defined"; "some are foreground, some are background... some cover you. That's
+  cool"; tools/coral/kinds.py kelp, tools/bake_kelp.py, assets/kelp; render_life.js drawKelp, kelpPics; render_far.js
+  bakeKelpBackdrop): a frond is two or three stipes twined up from one holdfast, a bladder at every blade's foot,
+  blades of different lengths in uneven groups that all stream one way and droop, bare lengths between, crowded at
+  the growing tip; five heights, three of each, dull olive-brown (a first bake was bright gold). Every stalk of the
+  world stands one, taken by its height and number, bent with the swell in sheared lengths of 1.5 m; every third is in
+  front of him, the rest behind, and the far forest is painted from the same fronds. The stand is in clumps with open
+  water between (world.js: stalks taken out along a wave of their own places; the dice are not thrown again). This
+  replaces "kelp shapes unchanged": until now a stalk was a line with a blade left and a blade right every 2.4 m. **The far kelp's
   sway** (9.6.2, owner: "some parts of disconnection") is drawn in strips 2 screen px tall that meet on whole pixels,
   one smooth bend up the stand, so a stalk never breaks into steps (it was 48 strips each slid its own way).
 - **Weather by story** (9.4.0; 9.7.0, owner: "dying won't overcast. It's mainly for the quest parts... used rarely";

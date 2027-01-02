@@ -36,7 +36,7 @@
   "screen": 1
  },
  "render_life.js": {
-  "cam": 8,
+  "cam": 6,
   "screen": 0
  },
  "render_light.js": {

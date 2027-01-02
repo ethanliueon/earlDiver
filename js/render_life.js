@@ -33,7 +33,56 @@ import {
   seabedPose,
   EARL_H
 } from './render.js';
-import { viewBottom } from './view.js';
+import { viewBottom, viewTop } from './view.js';
+
+// (10.21.0) the kelp's baked fronds: loaded once, each kept twice, as the back stand sees it (a little into the water) and
+// as the near stand does (a little in shade)
+const KELP_H = [4, 8, 14, 22, 32],
+  KELP_PPM = 40;
+let KELP = null;
+function kelpPics(layer) {
+  if (!KELP) {
+    KELP = { n: 0, back: [], near: [], raw: [] };
+    KELP_H.forEach((h, ci) => {
+      KELP.back[ci] = [];
+      KELP.raw[ci] = [];
+      KELP.near[ci] = [];
+      for (let v = 0; v < 3; v++) {
+        const im = new Image();
+        im.onload = () => {
+          const mk = (col, al) => {
+            const c = document.createElement('canvas');
+            c.width = im.width;
+            c.height = im.height;
+            const x = c.getContext('2d');
+            x.drawImage(im, 0, 0);
+            x.globalCompositeOperation = 'source-atop';
+            x.fillStyle = col;
+            x.fillRect(0, 0, c.width, c.height);
+            if (al < 1) {
+              x.globalCompositeOperation = 'destination-in';
+              x.fillStyle = `rgba(0,0,0,${al})`;
+              x.fillRect(0, 0, c.width, c.height);
+            }
+            return c;
+          };
+          KELP.raw[ci][v] = im;
+          KELP.back[ci][v] = mk('rgba(58,96,104,0.46)', 0.82);
+          KELP.near[ci][v] = mk('rgba(8,18,14,0.2)', 1);
+          KELP.n++;
+        };
+        im.src = `assets/kelp/k${h}_${v}.webp`;
+      }
+    });
+  }
+  return KELP.n ? (layer === 0 ? KELP.back : KELP.near) : null;
+}
+
+// every frond as baked, once all fifteen are in (the far forest is painted from them: render_far.js)
+export function kelpRaw() {
+  kelpPics(0);
+  return KELP && KELP.n >= 15 ? KELP.raw : null;
+}
 
 export const life = {
   drawSeaLife(g, F) {
@@ -1227,131 +1276,56 @@ export const life = {
     return c;
   },
 
+  // (10.21.0, owner: "make them like a PNG... already defined... so we don't have to deal with these procedural generation
+  // code"; "some are foreground, some are background... some cover you. That's cool") Every stalk of the forest is a baked
+  // picture of a giant kelp frond (tools/bake_kelp.py, assets/kelp: five heights, three of each), taken by the stalk's own
+  // height and number, stood on its holdfast and bent with the swell in lengths of a metre and a half, each sheared so the
+  // frond is one smooth curve. Every third stalk is in front of the diver and a little in shade, the rest behind him and a
+  // little into the water, as before. (Until 10.21.0 a stalk was a line with one blade left, one right, every 2.4 m.)
   drawKelp(g, S, Sy, ppm, layer, x0, x1) {
-    // Batched: every stalk of this layer goes into one path, every blade into another,
-    // every bladder into a third - three draw calls for the whole forest.
     const ctx = this.ctx,
-      t = g.time;
-    const surf = g.surfY || (() => 0);
-    const stalks = new Path2D(),
-      bulbs = new Path2D(),
-      blades = [];
-    const len = 1.5 * ppm,
-      wid = 0.26 * ppm,
-      br = wid * 0.32;
-    let any = false;
+      t = g.time,
+      cam = this.cam,
+      K = kelpPics(layer);
+    if (!K) return;
+    const top = viewTop(cam) - 1,
+      bot = viewBottom(cam) + 1,
+      BH = 1.5;
     for (let i = 0; i < g.world.kelp.length; i++) {
       const k = g.world.kelp[i];
-      if ((i % 3 === 0 ? 1 : 0) !== layer) continue;
+      if ((i % 3 === 0 ? 1 : 0) !== layer || k.harvested) continue;
       if (k.x < x0 - 8 || k.x > x1 + 8) continue;
       const topY = k.base - k.h;
-      if (k.base < this.cam.y - this.cam.h || topY > this.cam.y + this.cam.h) continue;
-      any = true;
-      const segs = Math.max(4, Math.floor(k.h / 2.4)); // (4.12.5: a blade every ~2.4 m, each a little longer: a fifth fewer draws in the forest)
-      for (let s2 = 0; s2 <= segs; s2++) {
-        const u = s2 / segs,
-          hh = u * k.h;
-        let y = k.base - hh;
-        const sway =
+      if (k.base < top || topY > bot) continue;
+      let ci = 0;
+      for (let c = 1; c < KELP_H.length; c++) if (Math.abs(Math.log(k.h / KELP_H[c])) < Math.abs(Math.log(k.h / KELP_H[ci]))) ci = c;
+      const P = K[ci][i % 3];
+      if (!P) continue;
+      const hm = P.height / KELP_PPM /* the picture's own height in metres */,
+        sc = k.h / hm,
+        dpx = (ppm * sc) / KELP_PPM /* the scene's pixels for one of the picture's */,
+        flip = k.phase > 3.14 ? -1 : 1,
+        sway = (hh) =>
           Math.sin(t * 0.55 + k.phase + hh * 0.12) * hh * 0.07 +
-          Math.sin(t * 1.3 + hh * 0.3) * 0.15 * u +
+          Math.sin(t * 1.3 + hh * 0.3) * 0.15 * (hh / k.h) +
           k.lean * hh +
-          g.waveBoost * Math.sin(t * 2 + hh * 0.2) * u * 2;
-        if (y < 0.4) y = 0.4 + surf(k.x + sway) * 0.4;
-        const px = S(k.x + sway),
-          py = Sy(y);
-        if (s2 === 0) stalks.moveTo(px, py);
-        else stalks.lineTo(px, py);
-        if (s2 === 0) continue;
-        // a giant-kelp blade: a gas bladder on the stipe, and from it a long, narrow, wavy blade
-        // that angles up and then droops away with the current, its edges rippling
-        const side = s2 % 2 ? 1 : -1,
-          hsh = Math.abs(Math.sin(s2 * 12.9898 + k.phase * 78.233));
-        const a = -Math.PI / 2 + side * (0.5 + hsh * 0.35 + Math.sin(t * 0.8 + s2 + k.phase) * 0.18);
-        const ca = Math.cos(a),
-          sa = Math.sin(a);
-        const bl = len * (0.9 + hsh * 0.8),
-          bw = wid * (0.55 + hsh * 0.35);
-        const bx = px + ca * br * 1.4,
-          by = py + sa * br * 1.4;
-        bulbs.moveTo(bx + br, by);
-        bulbs.ellipse(bx, by, br, br * 0.8, a, 0, TAU);
-        // the blade: a stored picture (one of three droops), turned, stretched and flipped into place
-        // (3.0.10) each blade keeps its own droop picture and side: picking them by time made blades snap between pictures; the sway of the angle
-        // above carries the motion
-        const droopK = side * (0.05 + Math.floor(hsh * 3) * 0.2);
-        blades.push([bx, by, a, bl, bw, droopK, y]);
-      }
-      if (k.species === 119) {
-        const u = 1,
-          hh = k.h;
-        const sway =
-          Math.sin(t * 0.55 + k.phase + hh * 0.12) * hh * 0.07 +
-          Math.sin(t * 1.3 + hh * 0.3) * 0.15 * u +
-          k.lean * hh +
-          g.waveBoost * Math.sin(t * 2 + hh * 0.2) * u * 2;
-        const y = Math.max(0.4, k.base - hh);
-        const px = S(k.x + sway),
-          py = Sy(y);
-        bulbs.moveTo(px + ppm * 0.18, py);
-        bulbs.arc(px, py, ppm * 0.18, 0, TAU);
+          g.waveBoost * Math.sin(t * 2 + hh * 0.2) * (hh / k.h) * 2;
+      const h0 = Math.max(0, Math.floor((k.base - bot) / BH) * BH),
+        h1 = Math.min(k.h, k.base - top);
+      for (let a = h0; a < h1; a += BH) {
+        const b = Math.min(k.h, a + BH),
+          sa = sway(a),
+          sb = sway(b),
+          sy1 = P.height - (a / sc) * KELP_PPM,
+          sy0 = P.height - (b / sc) * KELP_PPM,
+          dh = (b - a) * ppm;
+        ctx.save();
+        ctx.translate(S(k.x + sa), Sy(k.base - a));
+        ctx.transform(1, 0, -(sb - sa) / (b - a), 1, 0, 0); /* the length leans from its foot's sway to its head's */
+        ctx.scale(flip, 1);
+        ctx.drawImage(P, 0, Math.max(0, sy0), P.width, sy1 - Math.max(0, sy0), (-P.width / 2) * dpx, -dh - 0.6, P.width * dpx, dh + 0.6);
+        ctx.restore();
       }
     }
-    if (!any) return;
-    const dark = layer === 1 ? 0.86 : 1; // (7.2.6) lighter, as the blades
-    ctx.strokeStyle =
-      layer === 0 ? 'rgba(70,86,82,0.6)' /* (9.3.1) the back stand's stalks hazed toward the water */ : rgbStr([96 * dark, 80 * dark, 38 * dark]);
-    ctx.lineWidth = Math.max(1, ppm * 0.07);
-    ctx.stroke(stalks);
-    // blades: thin and a little see-through, golden-brown, a darker midrib down each (stored pictures)
-    const M = ctx.getTransform();
-    const warm = []; // (7.2.6) the blades near the surface, for the sun through them
-    for (const [bx, by, a2, bl, bw, dk, wy] of blades) {
-      const flip = dk < 0 ? -1 : 1,
-        v = Math.min(2, Math.floor(Math.abs(dk) / 0.2));
-      const spr = this.bladeSprite(layer, v);
-      const ca = Math.cos(a2),
-        sa = Math.sin(a2),
-        sx = bl / 128,
-        sy = (bw / 9) * flip;
-      // M x translate(bx,by) x rotate(a2) x scale(sx, sy)
-      const a_ = ca * sx,
-        b_ = sa * sx,
-        c_ = -sa * sy,
-        d_ = ca * sy;
-      ctx.setTransform(
-        M.a * a_ + M.c * b_,
-        M.b * a_ + M.d * b_,
-        M.a * c_ + M.c * d_,
-        M.b * c_ + M.d * d_,
-        M.a * bx + M.c * by + M.e,
-        M.b * bx + M.d * by + M.f
-      );
-      const spm = this.bladeMip(spr, bl * Math.hypot(M.a, M.b));
-      if (layer === 0) ctx.globalAlpha = 0.78;
-      /* (9.3.1) the back stand a little into the water, so the near kelp stands out from it */ ctx.drawImage(spm, 0, -32, 128, 64);
-      ctx.globalAlpha = 1;
-      if (wy < 18) warm.push([ctx.getTransform(), spm, 1 - wy / 18]); // (9.3.1) the sun shows through the near blades a little deeper
-    }
-    // (7.2.6) near the surface the sun shows through them: the same blade laid over itself, added faintly (warm)
-    if (warm.length && (g.day ? g.day.light : 1) > 0.2) {
-      const op = ctx.globalCompositeOperation,
-        ga = ctx.globalAlpha;
-      ctx.globalCompositeOperation = 'lighter';
-      const sun = (g.day ? g.day.light : 1) * (layer === 1 ? 0.34 : 0.12); // (9.3.1, owner's references) near blades lit from behind, olive-gold
-      for (const [T, spr, k] of warm) {
-        ctx.setTransform(T);
-        ctx.globalAlpha = sun * k * k;
-        ctx.drawImage(spr, 0, -32, 128, 64);
-      }
-      ctx.globalCompositeOperation = op;
-      ctx.globalAlpha = ga;
-    }
-    ctx.setTransform(M);
-    ctx.fillStyle = `rgba(${(156 * dark) | 0},${(134 * dark) | 0},${(62 * dark) | 0},${layer === 0 ? 0.6 : 0.85})`;
-    ctx.fill(bulbs);
-    ctx.strokeStyle = `rgba(${(50 * dark) | 0},${(40 * dark) | 0},${(14 * dark) | 0},0.6)`;
-    ctx.lineWidth = Math.max(0.6, ppm * 0.02);
-    ctx.stroke(bulbs); // (7.0.13) the floats' edges
   }
 };

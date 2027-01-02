@@ -3460,3 +3460,12 @@ pale disc over the rock, (3) glows hanging in the water were not cut. Fixed: gro
 metre's skin back to dark after the light is laid (in dark water only), the burst and the glows are clipped to the
 water. By day the sun's shafts no longer lie over the ground's section either. Left: boulders' insides.
 
+## 10.21.0 (2 January 2027): the kelp forest as baked fronds in clumps
+Owner: "there's too many parallel kelp forests... there's just a row... It doesn't look natural... maybe make them
+like a PNG... already defined where placements are"; the depth (behind him, in front of him, far off) to stay. The
+cause: every stalk was one line with a blade to the left and one to the right every 2.4 m at one angle, and the
+stalks stood every metre or two. tools/bake_kelp.py bakes fifteen fronds (giant kelp: twined stipes, bladders, blades
+in uneven groups streaming one way); the near stand, the back stand and the far forest all use them; about four in
+ten stalks are taken out in clumps. The old blade sprites (bladeSprite, bladeMip) are left in the file, unused.
+Before and after: docs/v9_record/v10/pass_10_21.
+

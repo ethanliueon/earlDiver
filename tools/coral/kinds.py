@@ -213,3 +213,39 @@ def blades(seed, base=(0.52, 0.40, 0.20), tip=(0.94, 0.84, 0.52), w=460, h=330):
             a = sgn * rng.uniform(0.3, 0.62); c, s2 = np.cos(a), np.sin(a); grow(p, unit([d[0] * c - d[1] * s2, d[0] * s2 + d[1] * c, d[2] + rng.uniform(-0.3, 0.3)]), r * rng.uniform(0.74, 0.88), gen + 1)
     for k in range(rng.integers(4, 7)): grow(np.array([w / 2 + rng.uniform(-70, 70), by, rng.uniform(-40, 40)]), unit([rng.uniform(-0.6, 0.6), -1, 0]), rng.uniform(15, 21), 0)
     return crop(P.finish(grain=0.6, grain_cell=1.3, ao=0.7, spec=0.04, speck=(0.06, 0.4, np.asarray(base) * 0.7)))
+
+# ---------- a giant kelp frond (10.21.0, owner: "too many parallel kelp... it's just kind of horizontal. It doesn't look natural";
+# "make them like a PNG"): two or three stipes twined up from one holdfast, a gas bladder at every blade's foot, and blades
+# of different lengths that all stream one way with the current and droop, crowded toward the top where the frond is young.
+# Never a ladder: no two blades leave at the same angle, they come in uneven groups, and a stretch of stipe is bare. ----------
+def kelp(seed, hm, ppm=40, cur=1):
+    H = int(hm * ppm) + 30; Wd = 330; P = Piece(Wd, H, seed); rng = P.rng; by = H - 6; cx = Wd / 2
+    stipe = np.array([0.30, 0.26, 0.14]); b0 = np.array([0.31, 0.29, 0.16]); b1 = np.array([0.47, 0.44, 0.25]); bulb = np.array([0.46, 0.42, 0.23])   # dull olive-brown, never yellow (a first bake was bright gold)
+    def blade(p, side, L, wmax, z, young=False):
+        a = side * np.radians(rng.uniform(18, 62)) if not young else side * np.radians(rng.uniform(4, 28)); droop = rng.uniform(0.9, 1.9) * (0.5 if young else 1); wav = rng.uniform(0, 6.28); n = max(8, int(L / 4)); tone = rng.uniform(0.82, 1.12)
+        q = np.array([p[0], p[1], z]); P.ball(q[0] + np.sin(a) * 3, q[1] - np.cos(a) * 3, z + 1, rng.uniform(2.6, 3.6), bulb * tone, gloss=0.08)      # the bladder
+        for i in range(n):
+            s_ = i / (n - 1); ang = a + side * droop * s_ ** 1.5 + 0.22 * np.sin(wav + s_ * 7)                   # it leaves upward and falls away down the current, rippling
+            d = np.array([np.sin(ang), -np.cos(ang), 0.0]); nq = q + d * (L / n); r = wmax * 0.5 * (np.sin(np.pi * (0.06 + 0.94 * s_)) ** 0.75) * (1 + 0.12 * np.sin(wav * 2 + s_ * 19)) + 0.7
+            P.tube(q, nq, r, r, mix(b0, b1, 0.25 + 0.75 * s_) * tone, flat=0.22); q = nq
+    nst = 1 if hm <= 5 else int(rng.integers(2, 4)); z0 = 0
+    for si in range(nst):
+        ph = rng.uniform(0, 6.28); A = rng.uniform(7, 15); lam = rng.uniform(150, 260); top = by - (H - 40) * (1.0 if si == 0 else rng.uniform(0.62, 0.95)); x0 = cx + rng.uniform(-7, 7)
+        def at(y): t = (by - y); return x0 + A * np.sin(t / lam * 6.28 + ph) * min(1, t / 60) + cur * 0.02 * t
+        y = by; pts = []
+        while y > top: pts.append((at(y), y)); y -= 5
+        for (xa, ya), (xb, yb) in zip(pts[:-1], pts[1:]): P.tube((xa, ya, z0), (xb, yb, z0), 2.3, 2.3, stipe * rng.uniform(0.9, 1.08))
+        # blades: in uneven groups, with bare lengths between; few low down, crowded at the top
+        y = by - rng.uniform(25, 60)
+        while y > top + 10:
+            u = (by - y) / max(1, by - top); grp = int(rng.integers(1, 4)) if rng.random() < 0.35 + 0.5 * u else 0
+            for k in range(grp):
+                yy_ = y - k * rng.uniform(3, 9); side = cur if rng.random() < 0.78 else -cur; L = rng.uniform(46, 112) * (0.75 if side != cur else 1) * (0.8 + 0.3 * u)
+                blade((at(yy_), yy_), side, L, rng.uniform(7, 12), z0 + rng.uniform(-6, 6))
+            y -= rng.uniform(12, 30) * (1.6 - 0.8 * u)
+        for k in range(int(rng.integers(4, 7))): blade((at(top + 4 + k * 3), top + 4 + k * 3), cur if rng.random() < 0.6 else -cur, rng.uniform(36, 74), rng.uniform(6, 9), z0 + rng.uniform(-4, 4), young=True)   # the growing tip
+        z0 -= 9
+    for k in range(16):                                                                                  # the holdfast: a tangle of rootlike haptera gripping the rock
+        a = rng.uniform(-1.4, 1.4); L = rng.uniform(8, 22); P.tube((cx + rng.uniform(-5, 5), by - rng.uniform(2, 12), 0), (cx + np.sin(a) * L, by + 2 + rng.uniform(0, 4), rng.uniform(-6, 6)), 2.6, 1.3, stipe * rng.uniform(0.8, 1.0))
+    im = P.finish(grain=0.55, grain_cell=2.2, ao=0.35, spec=0.05, translucent=0.55)
+    a = np.asarray(im)[..., 3]; ys = np.where(a.max(axis=1) > 12)[0]; return im.crop((0, max(0, ys.min() - 2), im.width, im.height))

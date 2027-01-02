@@ -620,6 +620,13 @@ export function generateWorld(seed) {
     if (h < 2) continue;
     W.kelp.push({ x, base: d, h, phase: rng() * 6.28, sp: 1, harvested: false, lean: rng.range(-0.15, 0.15), species: rng() < 0.85 ? 118 : 119 });
   }
+  // (10.21.0, owner: "too many parallel kelp... just a row... it doesn't look natural") the stand is in clumps with open
+  // water between them: stalks are taken out along a slow uneven wave of their own places (the dice are not thrown
+  // again, so nothing else in the sea moves). A stalk taken out is as one harvested: every part of the game skips it.
+  for (const k of W.kelp) {
+    const c = Math.sin(k.x * 0.31 + 1.7) + 0.6 * Math.sin(k.x * 0.113 + 0.4) + 0.45 * Math.sin(k.x * 1.9 + 2.2);
+    if (c < -0.2) k.harvested = k.thin = true;
+  }
   W.inKelp = (x, y) => {
     if (x < EAST + 788 || x > EAST + 907) return false;
     // count stalks near the point that are tall enough to reach this depth
