@@ -7,4 +7,4 @@ import kinds as K
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'kelp'); os.makedirs(OUT, exist_ok=True)
 for hm in (4, 8, 14, 22, 32):
     for v in range(3):
-        im = K.kelp(100 + hm * 7 + v * 31, hm, cur=1); im.save(os.path.join(OUT, f'k{hm}_{v}.webp'), quality=90, method=6); print(hm, v, im.size)
+        im = K.kelp(100 + hm * 7 + v * 31 + (v * 2 + hm) % 6, hm, cur=1); im.save(os.path.join(OUT, f'k{hm}_{v}.webp'), quality=90, method=6); print(hm, v, im.size)

@@ -3482,3 +3482,11 @@ disc with a dot), cut dark, over Flare's own bright water. Every sign now has a 
 And of the kelp: "a bit too thick and dark, and the bottom of the kelp stock doesn't fade into the sand": fewer and
 slimmer blades, lighter colours, the near stand no longer shaded, the foot faded and sunk 0.3 m.
 
+## 10.21.3 (2 January 2027): the signs' rim pale, the wall dim and not black, the kelp's curl varied
+Owner: the legendary signs' "hyper blue, no, I don't like that" (the pale ones "are what I would like to see"); "the
+wall is just entirely black... It looks unnatural"; the kelp "all the same curviness". The rim's colours are brought
+most of the way to starlight; groundShade is 0.09 a step from 1.2 to 6.5 m (it was 0.32 from 0.7 to 3 m, and the
+glows no longer painted over the rock hid how dark that was); each baked frond has its own curl. Proposed and
+waiting for his go: a slow current that carries the marine snow and leans the kelp, tiny living specks that flick
+against it, and plankton with a blue sparkle at the surface at night.
+

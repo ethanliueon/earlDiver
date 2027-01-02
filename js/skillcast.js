@@ -42,7 +42,9 @@ const COUNT = { rare: 5, exotic: 4, legendary: 3, mythical: 2 };
 const SIZE = { rare: 0.085, exotic: 0.11, legendary: 0.15, mythical: 0.2 }; // of the screen's height
 export const TIER_COL = { rare: [214, 198, 168], exotic: [178, 198, 216], legendary: [146, 198, 240], mythical: [228, 240, 255] };
 // the rim's colours are the rarities' own (item_data.js RARITY): Unique purple, Exotic cornflower, Legendary sky blue, Mythical starlight
-const EDGE_COL = { rare: [150, 104, 232], exotic: [118, 150, 255], legendary: [96, 190, 255], mythical: [196, 226, 255] };
+// (10.21.3, owner: the legendary's solid blue was "hyper blue, no, I don't like that"; the pale soft ones "are what I would like to
+// see") each is its rarity's colour brought most of the way to starlight: a tint in a soft pale glow, never a fill
+const EDGE_COL = { rare: [196, 178, 240], exotic: [176, 196, 250], legendary: [168, 214, 250], mythical: [204, 228, 255] };
 export function castSigns(A) {
   const list = SIGNS[A.fam] || SIGNS.flare,
     n = Math.max(1, (COUNT[A.tier] || 4) - (A.pure ? 1 : 0));
@@ -264,14 +266,13 @@ function cutOf(ch, sz, col, tier = 'rare') {
     const tx = tight.getContext('2d');
     tx.globalCompositeOperation = 'destination-out';
     tx.drawImage(B, 0, 0);
-    e.globalAlpha = 0.85;
-    e.drawImage(wide, 0, 0);
+    e.globalAlpha = 0.8;
     e.drawImage(wide, 0, 0);
     e.globalAlpha = 1;
-    for (let n = 0; n < 4; n++) e.drawImage(tight, 0, 0);
+    for (let n = 0; n < 3; n++) e.drawImage(tight, 0, 0);
     /* and the sign's own floor takes the colour, so the carving is lit in it */
-    e.globalAlpha = 0.5;
-    e.drawImage(tint(B, css), 0, 0);
+    e.globalAlpha = 0.55;
+    e.drawImage(tint(B, css), 0, 0); /* pale, so over bright water the sign is a lit shape and never a dark hole */
   }
   C = { cut, glow, edge, w, h };
   CUT.set(key, C);
@@ -333,13 +334,13 @@ export function drawCast(ctx, W, H, cast, brk, now) {
         rise = ease(lt / 0.5) * (0.75 + 0.25 * ease(t / 1.4));
       /* laid as paint first, then as light: light alone adds nothing over water that is already bright (Flare's own) */
       ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = Math.min(1, a * rise * (0.55 + 0.45 * pulse));
+      ctx.globalAlpha = Math.min(1, a * rise * (0.6 + 0.4 * pulse));
       ctx.drawImage(P.edge, -P.w / 2, -P.h / 2);
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = Math.min(1, a * rise * (0.5 + 0.5 * pulse));
       ctx.drawImage(P.edge, -P.w / 2, -P.h / 2);
       if (top) {
-        ctx.globalAlpha = Math.min(1, a * rise * 0.55 * pulse);
+        ctx.globalAlpha = Math.min(1, a * rise * 0.25 * pulse);
         ctx.drawImage(P.edge, -P.w / 2, -P.h / 2);
       }
     }

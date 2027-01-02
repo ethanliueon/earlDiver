@@ -228,9 +228,10 @@ def kelp(seed, hm, ppm=40, cur=1):
             s_ = i / (n - 1); ang = a + side * droop * s_ ** 1.5 + 0.22 * np.sin(wav + s_ * 7)                   # it leaves upward and falls away down the current, rippling
             d = np.array([np.sin(ang), -np.cos(ang), 0.0]); nq = q + d * (L / n); r = wmax * 0.5 * (np.sin(np.pi * (0.06 + 0.94 * s_)) ** 0.75) * (1 + 0.12 * np.sin(wav * 2 + s_ * 19)) + 0.7
             P.tube(q, nq, r, r, mix(b0, b1, 0.25 + 0.75 * s_) * tone, flat=0.22); q = nq
-    nst = 1 if hm <= 5 else int(rng.integers(2, 4)); z0 = 0
+    nst = 1 if hm <= 5 else int(rng.integers(2, 4)); z0 = 0; curl = [1.5, 5.0, 12.0, 3.0, 18.0, 8.0][seed % 6]
     for si in range(nst):
-        ph = rng.uniform(0, 6.28); A = rng.uniform(7, 15); lam = rng.uniform(150, 260); top = by - (H - 40) * (1.0 if si == 0 else rng.uniform(0.62, 0.95)); x0 = cx + rng.uniform(-7, 7)
+        # (owner: "they're all the same curviness") a frond's own curl, from nearly straight to strongly bowed
+        ph = rng.uniform(0, 6.28); A = curl * rng.uniform(0.6, 1.3); lam = rng.uniform(170, 460); top = by - (H - 40) * (1.0 if si == 0 else rng.uniform(0.62, 0.95)); x0 = cx + rng.uniform(-7, 7)
         def at(y): t = (by - y); return x0 + A * np.sin(t / lam * 6.28 + ph) * min(1, t / 60) + cur * 0.02 * t
         y = by; pts = []
         while y > top: pts.append((at(y), y)); y -= 5

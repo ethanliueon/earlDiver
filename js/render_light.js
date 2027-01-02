@@ -753,8 +753,10 @@ export const light = {
     }
     ctx.save();
     ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = `rgba(2,3,5,${(0.32 * k).toFixed(3)})`;
-    for (const d of [0.7, 1.1, 1.6, 2.2, 3.0]) {
+    /* (10.21.3, owner: "the wall is just entirely black... It looks unnatural") it falls off over about five metres and stops at
+       a dim rock, never black: at 0.32 a step from 0.7 m the face was a lit edge on a black slab */
+    ctx.fillStyle = `rgba(2,3,5,${(0.09 * k).toFixed(3)})`;
+    for (const d of [1.2, 2.2, 3.4, 4.8, 6.5]) {
       ctx.beginPath();
       for (let i = 0; i < pts.length; i++) {
         const q = pts[i],
