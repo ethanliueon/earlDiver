@@ -1,7 +1,8 @@
 // (10.8.0) The renderer's water: marine snow, words said in the water, and the frame's stage for bubbles, foam, rain and
 // the surface's underside (a part of js/render.js, put back on the Renderer there; moved here by tools/move_methods.cjs).
-import { alongWorld } from './view.js';
+import { alongWorld, viewLeft, viewRight, viewTop, viewBottom } from './view.js';
 import { clamp, TAU, smoothstep } from './util.js';
+import { currentAt } from './current.js';
 import { WORLD_W, AREA2, KEEPER, RADIO_X, BOAT, yardX } from './world.js';
 import { HUDF } from './fittings.js';
 import * as REEF from './reef.js';
@@ -39,6 +40,7 @@ export const water = {
     if (!g.tunnel) REEF.drawNear(ctx, g, cam, S, Sy, ppm, this.W, this.H, (d) => this.veilFor(d)); /* (9.15.3) not inside the tunnel's rock */
     else drawTunnelNear(ctx, g, cam, ppm, this.W, this.H); /* (9.17.1) its own dark foreground */ /* (7.30.0) tall dark shapes close to the screen */
     this.drawSnow(g, S, Sy, ppm, x0, x1, y0, y1);
+    this.drawPlankton(g, S, Sy, ppm, dayEff);
     // ---- foam on the crests of storm waves ----
     // (9.24.0) caps of foam broken over each crest's front, small uneven bubbles thinning away from it (a ruled white
     // line along the crests was the "lines where bubbles belong" look); the streaks down the backs kept. Each cap's bubbles
@@ -813,6 +815,130 @@ export const water = {
   // By depth: none above 120 m; 120-300 m sparse and mostly living; 300-1,000 m the densest; 1,000-3,000 m thinner, finer,
   // slower; below 3,000 m sparse fine dust, and near the floor a pale silt; over the vents it rises.
   // Drawn before the light, so only lamps, glow sticks and flares show it; it stops at the seabed.
+  // (10.22.0, owner: "marine snow sized specks that move erratically or drift against current... some planktons only show
+  // when you are lighting it up and you can't make out its details"; "especially at night in the open water... zooplankton,
+  // phytoplankton"; "keep it subtle") The small living things of the water, too small to catch or to see the shape of.
+  // They are placed in the world (a tile of water 7 m square holds the same specks wherever the view is) and each works
+  // its own way against the current in short darts and rests. Drawn here, before the dark, so in the deep they are seen
+  // only where a lamp lights them; one in five can wink blue, and those winks are drawn after the dark (drawPlanktonLight).
+  // Where: everywhere below about 150 m, and near the surface only at night. At night near the surface a swimmer's fins
+  // leave a few blue sparks in the water behind them, which stay where they were struck and go out.
+  drawPlankton(g, S, Sy, ppm, dayEff) {
+    const W0 = g && g.world;
+    this.plankWinks = this.plankWinks || [];
+    this.plankWinks.length = 0;
+    if (!W0 || !W0.floorAt || g.mode !== 'play' || g.tunnel || g.hall) return;
+    const ctx = this.ctx,
+      cam = this.cam,
+      t = g.time,
+      depth = Math.max(0, (viewTop(cam) + viewBottom(cam)) / 2),
+      ss = (a, b2, x) => {
+        const q = clamp((x - a) / (b2 - a), 0, 1);
+        return q * q * (3 - 2 * q);
+      },
+      night = clamp(1 - (dayEff == null ? 1 : dayEff) * 1.8, 0, 1) * (1 - ss(60, 150, depth)),
+      K = Math.max(0.9 * ss(150, 400, depth), 0.8 * night);
+    // the fins' sparks: struck at night in the upper water, left behind
+    const e = g.earl,
+      FS = this.finSparks || (this.finSparks = []);
+    if (e && !e.inSub && !g.aboard && night > 0.3 && e.y > 0.6) {
+      const sp = Math.hypot(e.vx || 0, e.vy || 0);
+      if (sp > 0.9 && FS.length < 40 && Math.random() < Math.min(0.9, sp * 0.22)) {
+        const a = Math.atan2(e.vy || 0, e.vx || 0);
+        FS.push({
+          x: e.x - Math.cos(a) * 0.75 + (Math.random() - 0.5) * 0.5,
+          y: e.y - Math.sin(a) * 0.75 + (Math.random() - 0.5) * 0.5,
+          t0: t,
+          life: 0.5 + Math.random() * 0.7
+        });
+      }
+    }
+    for (let i = FS.length - 1; i >= 0; i--) {
+      const f = FS[i],
+        q = (t - f.t0) / f.life;
+      if (q >= 1 || q < 0) FS.splice(i, 1);
+      else this.plankWinks.push([S(f.x), Sy(f.y + q * 0.08), 0.75 * night * (1 - q) * (1 - q)]);
+    }
+    if (K <= 0.02) return;
+    if (!this.plankL) {
+      let sd = 90211;
+      const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      this.plankL = Array.from({ length: 24 }, () => ({
+        u: r(),
+        v: r(),
+        hop: 1.4 + r() * 4.2,
+        ph: r() * 40,
+        ha: r() * 6.28,
+        dart: 0.12 + r() * 0.3,
+        up: 0.7 + r() * 1.1 /* how hard it works against the current */,
+        a: 0.3 + r() * 0.35,
+        blue: r() < 0.2,
+        wk: 6 + r() * 9
+      }));
+    }
+    // how far the water has gone since the start (the specks' own way is taken from it, the other way)
+    {
+      const pt = this.plankT == null ? t : this.plankT,
+        dt = clamp(t - pt, 0, 0.1),
+        cu = currentAt(t);
+      this.plankT = t;
+      this.plankX = (this.plankX || 0) + dt * cu.x;
+      this.plankY = (this.plankY || 0) + dt * cu.y;
+    }
+    const T = 7,
+      n = Math.floor(this.plankL.length * K),
+      tx0 = Math.floor((viewLeft(cam) - 1) / T),
+      tx1 = Math.floor((viewRight(cam) + 1) / T),
+      ty0 = Math.floor((viewTop(cam) - 1) / T),
+      ty1 = Math.floor((viewBottom(cam) + 1) / T),
+      fr = (v) => v - Math.floor(v),
+      z = Math.max(1, ppm / 30);
+    ctx.save();
+    for (let ty = ty0; ty <= ty1; ty++)
+      for (let tx = tx0; tx <= tx1; tx++) {
+        const th = fr(Math.sin(tx * 127.1 + ty * 311.7) * 43758.5453); /* every tile's own shuffle of the same specks */
+        for (let i = 0; i < n; i++) {
+          const f = this.plankL[i],
+            uu = fr(f.u + th * (i + 1) * 0.37 - (this.plankX * f.up) / T),
+            vv = fr(f.v + th * (i + 3) * 0.53 - (this.plankY * f.up) / T),
+            edge = Math.sin(uu * Math.PI) * Math.sin(vv * Math.PI) /* gone at a tile's edge, where it wraps */,
+            q = ((t + f.ph) % f.hop) / f.hop,
+            k2 = q < 0.06 ? q / 0.06 : Math.max(0, 1 - (q - 0.06) / 0.4),
+            a2 = f.ha + Math.floor((t + f.ph) / f.hop) * 2.4 + th * 6,
+            d = k2 * k2 * (3 - 2 * k2) * f.dart,
+            wx = (tx + uu) * T + Math.cos(a2) * d + Math.sin(t * 0.9 + f.ph) * 0.03,
+            wy = (ty + vv) * T + Math.sin(a2) * d;
+          if (wy < 0.5 || wy > W0.floorAt(clamp(wx, 0, WORLD_W - 1)) - 0.15) continue;
+          const al = f.a * Math.min(1, edge * 2.2) * Math.min(1, K * 1.4);
+          if (al < 0.03) continue;
+          const sx = S(wx),
+            sy = Sy(wy);
+          ctx.fillStyle = `rgba(210,222,212,${al.toFixed(3)})`;
+          ctx.fillRect(sx, sy, z, z);
+          if (f.blue) {
+            const w = ((t + f.ph * 1.7 + th * 9) % f.wk) / 0.35;
+            if (w < 1) this.plankWinks.push([sx, sy, 0.8 * Math.sin(w * Math.PI) * Math.min(1, edge * 2.2)]);
+          }
+        }
+      }
+    ctx.restore();
+  },
+
+  // the blue winks and the fins' sparks: living light, so laid on after the dark, each a pinprick
+  drawPlanktonLight(ctx, ppm) {
+    const L = this.plankWinks;
+    if (!L || !L.length) return;
+    const z = Math.max(1.2, ppm / 26);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const [x, y, a] of L) {
+      if (a <= 0.02) continue;
+      ctx.fillStyle = `rgba(120,190,255,${Math.min(1, a).toFixed(3)})`;
+      ctx.fillRect(x - z / 2, y - z / 2, z, z);
+    }
+    ctx.restore();
+  },
+
   drawSnow(g, S, Sy, ppm, x0, x1, y0, y1) {
     const ctx = this.ctx,
       t = g.time,
@@ -902,8 +1028,9 @@ export const water = {
         dt = clamp(t - pt, 0, 0.1);
       this.snowT = t;
       this.snowFall = (this.snowFall || 0) + dt * ppm * slow;
-      this.snowCur = (this.snowCur || 0) + dt * ppm * 0.1 * (Math.sin(t * 0.031) + 0.6 * Math.sin(t * 0.0113 + 1.7));
-      this.snowCurY = (this.snowCurY || 0) + dt * ppm * 0.04 * Math.sin(t * 0.019 + 0.6);
+      const cu = currentAt(t); /* (10.22.0) the sea's one current (js/current.js): the snow goes with it */
+      this.snowCur = (this.snowCur || 0) + dt * ppm * cu.x;
+      this.snowCurY = (this.snowCurY || 0) + dt * ppm * cu.y;
     }
     const st = this.snowOff && this.snowOff.length === 4 ? this.snowOff : (this.snowOff = [0, 1, 2, 3].map(() => ({ x: 0, y: 0 })));
     const PAR = [0.6, 0.85, 0.45, 0.7];

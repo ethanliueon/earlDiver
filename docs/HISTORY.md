@@ -3490,3 +3490,19 @@ glows no longer painted over the rock hid how dark that was); each baked frond h
 waiting for his go: a slow current that carries the marine snow and leans the kelp, tiny living specks that flick
 against it, and plankton with a blue sparkle at the surface at night.
 
+## 10.22.0 (2 January 2027): the cast in four beats; the current, the small living things, the fins' sparks
+Owner, on the cast: the signs "shouldnt look bright... its like the sun and you cant make out their details.
+brightnes sis not the issue - its always animation - undulating better explosion /release animation, better start
+animation... more ancient look symbols, symbols clear and centererd on screen, screen dimming"; they "should
+disappear and explode/release its enegrgy by the time a skill is activated fully". Three tries had treated it as
+brightness (10.21.2 a strong rim, 10.21.3 a pale one). Now: arrive, hold, gather, release (skillcast.js drawCast);
+the rim only in the gather and the release; no colour laid over a sign; pits and chips cut from the carving; the row
+just over the diver; gone 0.4 s after the skill fires (BREAK_T 0.4; it had faded over 0.55 s and the dark over
+1.6 s). The wind-up stays 1.5 s (decided for him: a longer one delays every skill in play).
+On currents and plankton he agreed to the proposal, "keep it subtle", and added: "some organisms not even blue, eg
+in the deep sea some planktons only show with you are lighting it up and you cant make out its details, mostly
+marine snow sized specks that move erraticly or drift against current". js/current.js is the one current (the
+snow's old drift, now also leaning the kelp); drawPlankton the specks; fin sparks at night near the surface. The
+current moves nobody (decided for him: a push changes how swimming feels).
+Not done: the picture tests were not re-run in full (every scene below 150 m now has specks in it).
+

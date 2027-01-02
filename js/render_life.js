@@ -1,6 +1,7 @@
 // (10.8.0) The renderer's living things: animals and their kept pictures, rooted scenery, the depth's veil, the near kelp,
 // and the frame's stage that draws them (a part of js/render.js, put back on the Renderer there; moved here by
 // tools/move_methods.cjs).
+import { currentAt } from './current.js';
 import { drawSpecies, squidState } from './creatures_draw.js';
 import * as A3D from './a3d.js';
 import { rgbStr, mixRgb, sampleTable, smoothstep, TAU, clamp, hexToRgb } from './util.js';
@@ -1289,7 +1290,8 @@ export const life = {
     const ctx = this.ctx,
       t = g.time,
       cam = this.cam,
-      K = kelpPics(layer);
+      K = kelpPics(layer),
+      curX = currentAt(t).x;
     if (!K) return;
     const top = viewTop(cam) - 1,
       bot = viewBottom(cam) + 1,
@@ -1312,6 +1314,7 @@ export const life = {
           Math.sin(t * 0.55 + k.phase + hh * 0.12) * hh * 0.07 +
           Math.sin(t * 1.3 + hh * 0.3) * 0.15 * (hh / k.h) +
           k.lean * hh +
+          curX * Math.min(3.2, k.h * 0.13) * Math.pow(hh / k.h, 1.5) /* (10.22.0) it leans with the sea's current */ +
           g.waveBoost * Math.sin(t * 2 + hh * 0.2) * (hh / k.h) * 2;
       const h0 = Math.max(0, Math.floor((k.base - bot) / BH) * BH),
         h1 = Math.min(k.h, k.base - top);

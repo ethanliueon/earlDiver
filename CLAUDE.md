@@ -570,6 +570,16 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   (`g.brineK`), and the brine eats her hull, 1 % every 4 s; she leaves by rising out. Its floor is a crust of salt,
   pale and broken, with crystals in uneven clumps, and at its middle lies a strongbox the brine has kept, taken once
   (`profile.brineBox`). A diver in it still dies in 3 s. The flat bright line there is its surface, not a rock shelf.
+- **The sea has one slow current, seen only by what it carries** (10.22.0, owner: "currents that take the marine
+  snow a certain direction... keep it subtle"; js/current.js currentAt): a direction and pace that turn over minutes.
+  Nothing draws it and it pushes nobody: the snow goes with it and the kelp leans with it. **The small living
+  things** (render_water.js drawPlankton; owner: "marine snow sized specks that move erratically or drift against
+  current... some only show when you are lighting it up"): specks the size of snow, placed in the world in 7 m
+  tiles, each working against the current in darts and rests; drawn before the dark, so in the deep they show only
+  in a lamp's light; one in five winks blue now and then (drawn after the dark). Everywhere below about 150 m, and
+  near the surface only at night, where a swimmer's fins also leave a few blue sparks that stay where they were
+  struck and go out. Never catchable, never a shape. `tools/tests/plankclip.cjs` records both (clip:
+  docs/v9_record/v10/pass_10_22/clip_current_plankton_10_22_0.mp4).
 - **Marine snow** (render.js drawSnow): dust, tiny flakes and rare living drifters, each moving its own way, by depth
   (none above 120 m, densest 300-1,000 m); parted by the diver and the sub (7.17.9).
 
@@ -905,6 +915,18 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   like to see"); it beats faster than the light inside,
   each sign a little after its neighbour, and is laid as paint and then as light (light alone adds nothing over
   water that is already bright). The light inside keeps the stone-to-light colours below.
+- **The cast is four beats, and the carving stays readable** (10.22.0, owner: "brightness is not the issue - it's
+  always animation"; the signs were "like the sun and you cant make out their details", and "should disappear and
+  explode/release its energy by the time a skill is activated"; skillcast.js drawCast): *arrive*, the water dims
+  (0.44) and each sign is cut in from the middle outward, dark stone first, its light climbing its strokes; *hold*,
+  the light passes along the row as a slow wave, each sign riding a hand up and down out of step; *gather*, over
+  the last fifth the light tightens, a thin pale rim comes up and the signs tremble; *release*, as the skill fires
+  each sign breaks into slivers that run down into the diver, and nothing is left 0.4 s after (it was 1.6 s). The
+  row is centred across the screen and stands just over the diver. The signs are weathered (pits and chips cut out
+  of the carving, the same every time). The light lives in the grooves: no colour is laid over a sign, and the rim
+  of 10.21.2-3 shows only in the gather and the release. The wind-up is still 1.5 s. `VIDEO=1 node
+  tools/tests/pass.cjs 844 390 <out> tools/tests/castclip.cjs` records it: **a cast effect is judged in a clip.**
+  Clip: docs/v9_record/v10/pass_10_22/clip_cast_10_22_0.mp4.
 - **Three slots, three buttons**: bag slot n is kit key `ability` / `ability2` / `ability3`; slot 1 alone takes a Heart
   (mythical). Each slot keeps its own timers (`P.abilReadyAt`, `…2`, `…3`) and running state (`g.abil`, `…2`, `…3`); a
   button's action runs through `withSlot(g, P, K, n, fn)`, which swaps that slot's state onto slot 1's places, so every rule

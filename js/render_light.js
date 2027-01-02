@@ -90,6 +90,7 @@ export const light = {
       ctx.strokeStyle = ss;
       ctx.lineWidth = lw;
     }
+    this.drawPlanktonLight(ctx, ppm); /* (10.22.0) the small living things' winks, after the dark as all living light */
     // (8.11.0) the travel points found, as living light on the water; (8.11.1) laid on after the dark, as every living light
     // is: under the night's dark it had sunk to a few dull specks
     {

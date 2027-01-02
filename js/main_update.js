@@ -265,7 +265,7 @@ export function playInput(dt, F) {
       }
     }
   } // (9.13.1) the cast's end: the skill itself
-  if (g.castBreak && g.time - g.castBreak.at > 1.6) g.castBreak = null;
+  if (g.castBreak && g.time - g.castBreak.at > 0.85) g.castBreak = null;
   for (const n of [2, 3])
     if (pressed.has('ability' + n)) {
       pressed.delete('ability' + n);
