@@ -144,7 +144,8 @@ import {
   withSlot,
   slotNow
 } from './abilities.js';
-import { CAST_T, castSigns } from './skillcast.js'; // (9.13.1)
+import { castSigns } from './skillcast.js';
+import { moneyFx } from './moneyfx.js'; // (9.13.1)
 import { dangerTick, isLit } from './deepdanger.js'; // (9.13.2)
 import { startLegendFx } from './legendfx.js';
 import { SKILLS, RARITY, skillCol } from './item_data.js';
@@ -4489,6 +4490,7 @@ function frame(now) {
   const realDt = (now - last) / 1000;
   const dt = Math.min(0.05, realDt);
   last = now;
+  moneyFx(profile, audio, hud, g.mode !== 'play'); /* (10.26.0) coins and pearls seen to move, and heard (js/moneyfx.js) */
   if (realDt < 0.25) adaptQuality(realDt);
   renderer.resize();
   hud.resize();

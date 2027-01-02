@@ -3538,3 +3538,19 @@ wiggles a bit and the pieces should fling out of the screen especially for mythi
 play); the strain fills its second half; the release throws the pieces outward (10.24 ran them into the diver) and
 takes up to 0.9 s.
 
+## 10.26.0 (2 January 2027): a plain coin; the cast made plain; the burst uneven with rays; money seen and heard
+Owner: "the coins look kind of awkward the haatchetfish outline makes it look hollow maybe either we copy vfo design
+type or we just use green money clipart symbol type thing"; the mythical's "expanding rings of light... are all the
+same and boring. id say the ripples distort the world around you? or not perfect rings? maybe rushes marine
+particles away? maybe does a shimmering ray effect?"; and the cast "too cluttered": dim 30-70 %, signs fading in
+over 1-2 s, 2 s for the first rarity to 4 s for mythics, nothing after but an imprint for 2-4 s on legendaries and
+mythics. Then: coins and pearls flying to the counter with sound, and "skill fires or is allowed to fire at the end
+of the full cast". "agreed go ahead with everyhting".
+Done: the coin's face plain (decided for him among plain, stud and raised fish; green notes were argued against:
+"banknotes get wet underwater", nothing clip-art); the cast rebuilt to his figures (the steps between 2 and 4 s
+and 30 and 70 % decided for him); the burst's front stretched and turning, the snow carried out, rays on Hearts;
+js/moneyfx.js. Removed with the old cast: the rim of light (10.21.2-3), the four beats (10.22), the chisel and
+pieces (10.24), the strain and the flung pieces (10.25), the 1.5 s then 1.8 s wind-up.
+Kept from those rounds: the god rows, the tier's mark second, the row through the screen's middle, one height a row.
+Not done: the burst's bend of the world is still a circle (only its light is uneven); the picture tests in full.
+

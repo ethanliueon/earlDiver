@@ -9,7 +9,7 @@
 //   updateMood    dread and the atmosphere
 //   updateLife    animals, bubbles and the rest of the sea
 import { nearLure, overTable, oldStock } from './oldone.js';
-import { CAST_T } from './skillcast.js';
+import { castTime, castLinger } from './skillcast.js';
 import { withSlot } from './abilities.js';
 import { kitOf, ITEMS } from './items.js';
 import { toggleStay, updatePet } from './pets.js';
@@ -253,7 +253,7 @@ export function playInput(dt, F) {
   if (g.casting) {
     const c = g.casting;
     if (g.kill || g.prisoner || g.wake) g.casting = null;
-    else if (g.time - c.t0 >= CAST_T) {
+    else if (g.time - c.t0 >= castTime(c.tier)) {
       g.casting = null;
       g.castBreak = { ...c, at: g.time };
       g.castFire = true;
@@ -265,7 +265,7 @@ export function playInput(dt, F) {
       }
     }
   } // (9.13.1) the cast's end: the skill itself
-  if (g.castBreak && g.time - g.castBreak.at > 1.1) g.castBreak = null;
+  if (g.castBreak && g.time - g.castBreak.at > castLinger(g.castBreak.tier)) g.castBreak = null;
   for (const n of [2, 3])
     if (pressed.has('ability' + n)) {
       pressed.delete('ability' + n);

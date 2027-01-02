@@ -184,8 +184,91 @@ export class Audio {
     this.hoverAt = now;
     this.sfx('ui_rollover', 0.35);
   }
-  sale() {
-    this.sfx('ui_sale_coins', 0.7);
+  // (10.26.0, owner: "gaining or spending money should also have a sound") js/moneyfx.js makes money's sounds now, from
+  // the sums themselves, so every gain and every spending has one: the calls to sale() all over the game are left as
+  // they are and do nothing
+  sale() {}
+  // money coming in: the old coins' run, quiet, under the clinks of the coins as they land
+  coinsGained() {
+    this.sfx('ui_sale_coins', 0.32);
+  }
+  // one old heavy coin landing on others: three partials that are not in tune, struck and gone, a little different each time
+  coinClink() {
+    if (!this.ready) return;
+    const ac = this.ac,
+      t0 = ac.currentTime,
+      k = 0.92 + Math.random() * 0.16;
+    for (const [f, v, d] of [
+      [1850, 0.05, 0.16],
+      [2930, 0.035, 0.11],
+      [4370, 0.02, 0.07]
+    ]) {
+      const o = ac.createOscillator(),
+        g = ac.createGain();
+      o.type = 'sine';
+      o.frequency.value = f * k;
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(v, t0 + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+      o.connect(g).connect(this.master);
+      o.start(t0);
+      o.stop(t0 + d + 0.02);
+    }
+  }
+  // a pearl landing: softer and rounder, one glassy note falling a little
+  pearlTick() {
+    if (!this.ready) return;
+    const ac = this.ac,
+      t0 = ac.currentTime,
+      o = ac.createOscillator(),
+      g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(1500 * (0.95 + Math.random() * 0.1), t0);
+    o.frequency.exponentialRampToValueAtTime(1180, t0 + 0.12);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(0.05, t0 + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+    o.connect(g).connect(this.master);
+    o.start(t0);
+    o.stop(t0 + 0.2);
+  }
+  // money going out: two dull low clinks, coins put down on wood
+  coinSpent() {
+    if (!this.ready) return;
+    const ac = this.ac;
+    for (const [at, f] of [
+      [0, 720],
+      [0.09, 610]
+    ]) {
+      const t0 = ac.currentTime + at,
+        o = ac.createOscillator(),
+        g = ac.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, t0);
+      o.frequency.exponentialRampToValueAtTime(f * 0.7, t0 + 0.1);
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(0.07, t0 + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+      o.connect(g).connect(this.master);
+      o.start(t0);
+      o.stop(t0 + 0.18);
+    }
+  }
+  pearlSpent() {
+    if (!this.ready) return;
+    const ac = this.ac,
+      t0 = ac.currentTime,
+      o = ac.createOscillator(),
+      g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(980, t0);
+    o.frequency.exponentialRampToValueAtTime(640, t0 + 0.16);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(0.05, t0 + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
+    o.connect(g).connect(this.master);
+    o.start(t0);
+    o.stop(t0 + 0.24);
   }
   chamberPlop() {
     this.sfx('chamber_plop', 0.8, 0.95 + Math.random() * 0.1) || this.bubbles(5, 0.05);

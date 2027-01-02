@@ -119,7 +119,7 @@ export function useAbility() {
     hud.toast(why, 'note');
     return;
   }
-  // (9.13.1, owner) every skill heats up (1.8 s since 10.25.0; it was 1.5), the world running, then fires (js/skillcast.js); the aimed ones
+  // (9.13.1, owner) every skill heats up (2 to 4 s by tier since 10.26.0, skillcast.js CAST), the world running, then fires (js/skillcast.js); the aimed ones
   // (Dash, Siphon, Cast) keep their aim as their wind-up. Pressed again while heating, nothing
   if (!g.castFire && !A.dash && !A.siphon && !A.cast) {
     if (!g.casting) {

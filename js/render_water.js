@@ -1083,6 +1083,23 @@ export const water = {
     const vents = depth > 2600 ? g.world.vents : null,
       deepSilt = ss(2800, 3400, depth),
       szB = clamp(ppm / 24, 0.8, 1.1) * fine;
+    // where each skill's wave has got to, on the screen (the same reckoning as render_screen.js's burst)
+    const fronts = [];
+    if (g.bursts)
+      for (const B of g.bursts) {
+        const tt = B.t - (B.pull || 0);
+        if (tt <= 0 || tt >= B.dur) continue;
+        const k = tt / B.dur,
+          reach = B.reach ? B.reach * ppm : Math.hypot(W, H) * (B.tier === 'mythical' ? 1.2 : 0.85),
+          top2 = B.tier === 'mythical' || B.tier === 'legendary';
+        fronts.push({
+          x: S(B.x),
+          y: Sy(B.y),
+          R: Math.max(ppm * 0.3, reach * (1 - Math.pow(1 - k, 2.1))),
+          w: ppm * 3,
+          amt: ppm * (top2 ? 2.2 : 1.1) * (1 - k)
+        });
+      }
     ctx.fillStyle = '#dfe6e8';
     ctx.strokeStyle = 'rgba(223,230,232,0.5)';
     ctx.lineWidth = 0.6;
@@ -1130,6 +1147,19 @@ export const water = {
               break;
             }
           } // over a vent the water rises and carries it up
+        for (const F of fronts) {
+          /* (10.26.0, owner: "maybe rushes marine particles away?") a skill's wave carries the snow out with it: most on its front,
+             and what it has passed stays thrown a little and drifts back as the wave dies */
+          const ddx = x - F.x,
+            ddy = y - F.y,
+            d = Math.sqrt(ddx * ddx + ddy * ddy) || 1,
+            on = Math.max(0, 1 - Math.abs(d - F.R) / F.w),
+            push = F.amt * (on * on + (d < F.R ? 0.45 * (d / F.R) : 0));
+          if (push > 0.2) {
+            x += (ddx / d) * push;
+            y += (ddy / d) * push;
+          }
+        }
         if (wk > 0) {
           const ddx = x - bx,
             ddy = y - by,

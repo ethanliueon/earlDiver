@@ -911,27 +911,21 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 - **The cast's hieroglyphs are carved and lit from within** (10.0.0, owner: they "look like white marker";
   skillcast.js cutOf): each sign is cut once into a cached picture (a body filled from the font's line art, chipped
   edges, a dark floor, a shadowed upper wall and a pale lower lip) with a soft glow of its own shape breathing inside
-  it; the row sits in the middle of the screen. The tiers' colours and counts are as below. **Every sign has a rim of light
-  in its skill's rarity colour** (10.21.2, owner: Flare's sun sign in Flare's own light read as "a hole in the
-  wall"; "on the edges glow the rarity's color... Make it pulsate and look very powerful"; skillcast.js EDGE_COL,
-  cutOf `edge`): a tight line just outside the cut, a wide soft body round it and the colour on the sign's own floor.
-  **The rim is pale: each rarity's colour brought most of the way to starlight, a tint in a soft glow** (10.21.3,
-  owner: a legendary's solid sky blue was "hyper blue, no, I don't like that"; the pale soft ones "are what I would
-  like to see"); it beats faster than the light inside,
-  each sign a little after its neighbour, and is laid as paint and then as light (light alone adds nothing over
-  water that is already bright). The light inside keeps the stone-to-light colours below.
-- **The cast is four beats, and the carving stays readable** (10.22.0, owner: "brightness is not the issue - it's
-  always animation"; the signs were "like the sun and you cant make out their details", and "should disappear and
-  explode/release its energy by the time a skill is activated"; skillcast.js drawCast): *arrive*, the water dims
-  (0.44) and each sign is cut in from the middle outward, dark stone first, its light climbing its strokes; *hold*,
-  the light passes along the row as a slow wave, each sign riding a hand up and down out of step; *gather*, over
-  the last fifth the light tightens, a thin pale rim comes up and the signs tremble; *release*, as the skill fires
-  each sign breaks into slivers that run down into the diver, and nothing is left 0.4 s after (it was 1.6 s). The
-  row is centred across the screen and stands just over the diver. The signs are weathered (pits and chips cut out
-  of the carving, the same every time). The light lives in the grooves: no colour is laid over a sign, and the rim
-  of 10.21.2-3 shows only in the gather and the release. The wind-up is still 1.5 s. `VIDEO=1 node
-  tools/tests/pass.cjs 844 390 <out> tools/tests/castclip.cjs` records it: **a cast effect is judged in a clip.**
-  Clip: docs/v9_record/v10/pass_10_22/clip_cast_10_22_0.mp4.
+  it; the row sits in the middle of the screen. The tiers' colours and counts are as below.
+- **A cast is plain, and long at the top** (10.26.0, owner: the cast was "too cluttered... for all skills when its
+  activating: screen dims 30-70%, heiroglyphs fade into screen over the course of 1-2 seconds, then that thing
+  happens... the first rarity should take like 2 seconds, for mythics up to 4 seconds, and after heirlyphs
+  dissapear no animation plays except a imprint burned into the scren... for another 2-4 seconds for legendary
+  and mythics"; "skill fires... at the end of the full cast"; skillcast.js CAST, drawCast): by tier, Unique to
+  Mythical, the cast takes 2.0, 2.6, 3.2 and 4.0 s, the screen dims 30, 45, 55 and 70 %, and the signs come up out
+  of nothing over 1.0, 1.3, 1.6 and 2.0 s, all together, the stone first and the light in its grooves after; they
+  stand, that light breathing slowly; at the cast's end they go out and the skill fires. Nothing else moves. **A
+  Legendary's signs leave their imprint for 2 s and a Mythical's for 4 s**: their own shapes, soft, in the tier's
+  light, fixed on the screen while the world goes on behind, falling away fast at first. The carving (cutOf: chipped,
+  pitted, lit from within) and the rows below are as they were. `VIDEO=1 node tools/tests/pass.cjs 844 390 <out>
+  tools/tests/castclip.cjs` records three casts: **a cast effect is judged in a clip.** (10.21's rim of light and
+  10.22-10.25's chisel, chips, strain and flying pieces are gone: docs/HISTORY.md. What was learnt from them: each
+  round added more and it read busier, not better.)
 - **The cast's rows, and the row through the screen's very middle** (10.23.0-10.24.0, owner: two or three abstract
   signs were not known as hieroglyphs; then "all rarities should have at least one consonant looking one like the
   squiggly or the rectangle and all mythics have their second character as [the kneeling god, arms raised]... and
@@ -945,25 +939,6 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   diver"); every sign of a row is drawn to one height (cutOf sizes the font by the sign's own ink), the clear space
   between two signs is one share of that height, and the tiers step 10, 12.5, 17.5 and 26 % of the screen's height.
   The font holds 120 signs (tools/bake_hiero.py).
-- **A sign is chiselled in and breaks into pieces of itself** (10.24.0, owner: the arrival "was just a fill from
-  bottom to up it should be better than that", the collapse "just lines"; skillcast.js drawCast, shardsOf): *arrive*,
-  a point of light goes once round the sign's outline, the outline appearing behind it and chips of stone flying
-  from the point; the round closed, the stone's face slides down off it and the carving is there, dark, and its
-  grooves come up; a Mythical sign strikes in large with a shudder and a crown of slivers thrown off its outline.
-  *Gather*, cracks of light open across each sign. *Release*, it comes apart along those cracks into pieces of the
-  lit carving (cut once per sign and kept: 6, 9 or 12 by tier), which draw apart, turn, and rush into the diver
-  trailing light; nothing is left 0.4 s after. This replaces 10.22's light climbing its strokes and its slivers.
-  Lessons: light spread from the middle by a round clip shows the clip's edge as a disc; a stroked ring going out
-  reads as a circle drawn on the screen (throw slivers off the outline instead).
-- **A cast struggles, then its pieces are flung off** (10.25.0, owner: "animations a bit too fast probably, it should
-  look like its struggling, maybe jitters or wiggles a bit and the pieces should fling out of the screen especially
-  for mythics"; skillcast.js CAST_T, BREAK_T, drawCast): **the wind-up is 1.8 s** (it was 1.5), the chisel's round
-  slower, and the whole second half is the strain: it comes in heaves, a few a second, each sign on its own beat,
-  jittering, twisting a few degrees, swelling, its cracks flaring on each heave, and late on its pieces jolting apart
-  and being pulled back. When the skill fires the pieces are thrown outward from the row's middle, turning and
-  trailing: a Mythical's right off the screen, growing as they come; a Legendary's about four tenths of the screen's
-  width and a lesser one's a quarter, fading. Gone within 0.9 s of firing. This replaces 10.24's pieces running into
-  the diver and "nothing is left 0.4 s after".
 - **Three slots, three buttons**: bag slot n is kit key `ability` / `ability2` / `ability3`; slot 1 alone takes a Heart
   (mythical). Each slot keeps its own timers (`P.abilReadyAt`, `…2`, `…3`) and running state (`g.abil`, `…2`, `…3`); a
   button's action runs through `withSlot(g, P, K, n, fn)`, which swaps that slot's state onto slot 1's places, so every rule
@@ -972,9 +947,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   legendary and mythical; Tidewarden and Warden Heart 1). A charge starts no cooldown: the button shows only the 15 s wait
   every skill has. Charges grow back only out of the dive (surface, aboard, game closed), each taking the cooldown times
   one more than it holds. With none left, the cooldown runs and gives one use back; it can be skipped for pearls.
-- **Every skill heats up for 1.5 s first** (9.13.1, owner; js/skillcast.js): the world runs, the button shakes, the
-  screen darkens softly and the family's hieroglyphs come up in a row across the upper middle, pulsing, then break into
-  thin slivers as the skill's burst goes off. Unique 5 signs, Exotic 4, Legendary 3, Mythical 2 (larger each tier), a
+- **Every skill heats up first** (9.13.1, owner; js/skillcast.js; 2 to 4 s by tier since 10.26.0, it was 1.5 s): the
+  world runs, the button trembles, the screen dims and the family's hieroglyphs come up in a row through the screen's
+  middle, then go out as the skill's burst goes off. Unique 5 signs, Exotic 4, Legendary 3, Mythical 2 (larger each tier), a
   pure family one fewer; the family's own sign in the middle of a row centred as a whole. Their colour climbs from stone
   to light, never the rarity colours: Unique bone, Exotic pale steel blue, Legendary sky blue, Mythical starlight. The
   aimed skills (Dash, Siphon, Cast) keep their aim as their wind-up. The emblems on scrolls and buttons are unchanged.
@@ -988,7 +963,14 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   learnt: a dense regular mesh made a machine's moire (fewer meshes, each knot a little off true); pursed, a net hangs as
   a sack (narrow at the line, full in the middle), never a cone.
 - **Every skill opens with a burst** of bent water (a Heart's pulls in first and ripples the radar); its light holds and
-  fades over 1.5 s; nothing abrupt. Hearts throw the thing 200 m when it is on the radar; the Warden Heart works anywhere,
+  fades over 1.5 s; nothing abrupt. **The front is never a circle, the snow goes with it, and a Heart throws rays**
+  (10.26.0, owner: the rings were "all the same and boring... not perfect rings? maybe rushes marine particles away?
+  maybe does a shimmering ray effect?"; render_screen.js, render_water.js fronts): the light's front is painted
+  drawn out one way and pressed in the other, more so as it travels, turning slowly, each family and each second
+  wave with its own lean; the marine snow is carried out on the front and drifts back as it dies; a Mythical
+  throws 11 to 19 thin uneven rays that shimmer for a second and a half, their number, lengths and lean the
+  Heart's own. Lessons: a front laid in wedges shows their seams as spokes; a finished picture turned and stretched
+  shows its cut edges inside the screen (stretch it as it is painted); a glow that ends at strength is a ruled disc. Hearts throw the thing 200 m when it is on the radar; the Warden Heart works anywhere,
   washes the mark off and sends the thing 1,500 m away; Bloodmoon (test only) brings it to 750 m. Echo's reach is half the
   radar's tiers: 100 / 250 / 375 / 500 m. Durations, figures and each family's look are in docs/PLAN_SKILLS.md and
   docs/HISTORY.md (7.6.5-7.6.33, 7.12-7.13.3).
@@ -1003,7 +985,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
 ### Money, pearls and shops
 - **Money is coins, and its mark is the coin** (10.10.0, owner: "we need a money symbol like the vfo gold coin we can
   make our money gold coins too instead of $"; "banknotes get wet underwater"): an old hand-struck coin, not quite round, of old worn gold with rust in
-  patches, **turned three-quarter so its thick milled edge shows** (10.15.0, owner: the dark face-on coin was "a bit too dim and head-on doesn't really look like a coin. I like Vampire's Fall Origins examples"; a coin is known by its edge), and on its face only the hatchetfish, struck in and dark (owner: "just a
+  patches, **its face plain** (10.26.0, owner: "the hatchetfish outline makes it look hollow": at a letter's size the dark
+  struck-in fish was a hole in the coin; tools/bake_money.py FACE, 'plain' the default, 'stud', 'raised' and the old
+  'fish' kept for comparison, docs/v9_record/v10/pass_10_26/coin_variants.png), **turned three-quarter so its thick milled edge shows** (10.15.0, owner: the dark face-on coin was "a bit too dim and head-on doesn't really look like a coin. I like Vampire's Fall Origins examples"; a coin is known by its edge), and on its face only the hatchetfish, struck in and dark (owner: "just a
   simple hatchetfish perhaps dark... should look rusty and old, no circle or line"; the first try was the chests' gold
   coin with its cartouche; baked by tools/bake_money.py into assets/ui/coin/money.png and money_stack.png) stands wherever "$" stood before a figure. **One place does it**:
   economy.js money() still writes "$5,000", and js/coinmark.js watches the page and, where a "$" comes before a
@@ -1024,6 +1008,15 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   then the number"): the bag's plate, the pearl store's offers and the journal's row carry no such word. Never Cash. **An item's worth is on its card**, the figure and the coin at
   the picture's lower right (what a shop pays, items.js sellValue); a shop's wells keep their price bottom right;
   locker slots stay clean.
+- **Money and pearls are seen to move, and heard** (10.26.0, owner: "gaining or spending money should also have a
+  sound, gaining money would animate a bunch of coins on screen going to the top left corner... same with pearls";
+  js/moneyfx.js, called once a frame from main.js; audio.js coinClink, pearlTick, coinSpent, pearlSpent): **one place
+  does it**, watching the profile's cash and pearls, so every sale, claim, chest, level and purchase has it with
+  nothing to call. A gain throws 3 to 14 of the money's own coins (1 to 12 pearls) from where the finger last was to
+  the counter, all landed within about a second, each with a soft clink of old heavy coins (a pearl: one glassy
+  tick), over the old coins' run played quietly; a spending drops a few away from the counter with two dull clinks.
+  They land on the plate's belly, or in a room on that room's own money box. Nothing waits for them.
+  `audio.sale()` does nothing now (its callers are left). `tools/tests/moneyclip.cjs` records it.
 - **What the chests give and the Old One takes is a fossil** (10.10.0, owner: "fossil of a hatchetfish"; it was the
   old coin): a chip of pale bedded limestone with the loading screen's hatchetfish in it as a fossil (outline, skull
   and eye socket, spine, ribs, tail rays), baked (tools/bake_fossil.py, assets/ui/fossil/fossil.png); an uneven slab,

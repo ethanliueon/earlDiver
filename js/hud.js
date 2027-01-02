@@ -1253,9 +1253,9 @@ export class Hud {
         });
       if (a.abil && g.casting && (a.slotN || 1) === g.casting.slot) {
         const ct = g.time - g.casting.t0,
-          k = Math.min(1, ct / 0.3) * (0.6 + 0.4 * Math.min(1, ct / 1.5));
-        x += Math.sin(ct * 57) * r * 0.045 * k;
-        y += Math.cos(ct * 43) * r * 0.03 * k;
+          k = Math.min(1, ct / 0.3) * 0.45; /* (10.26.0) a cast is calm now and may take four seconds: the button only trembles */
+        x += Math.sin(ct * 57) * r * 0.03 * k;
+        y += Math.cos(ct * 43) * r * 0.02 * k;
       } // (9.13.1, owner) heating, the skill's button shakes, harder toward the end
       if (a.empty) {
         // (7.6.71, owner) an empty skill slot: a bare socket sunk into the panel (dark, its lip lit from above), nothing on it

@@ -24,7 +24,7 @@ const { chromium } = require('playwright');
         const d = fams[f][t]; if (!d) return;
         { const row = t + ':' + SC.castSigns(d).join(' '); if (seenA[row]) dup.push(row + ' (' + seenA[row] + ', ' + f + ')'); seenA[row] = f; }
         const big = document.createElement('canvas'); big.width = W; big.height = H;
-        SC.drawCast(big.getContext('2d'), W, H, { t0: 0, signs: SC.castSigns(d), tier: t }, null, 1.15);
+        SC.drawCast(big.getContext('2d'), W, H, { t0: 0, signs: SC.castSigns(d), tier: t }, null, 1.9);
         const sh = 150, sw = sh * (cw / ch);
         x.drawImage(big, W / 2 - sw / 2, H / 2 - sh / 2, sw, sh, 80 + k * cw, r * ch, cw, ch);
         x.strokeStyle = 'rgba(255,255,255,0.12)'; x.beginPath(); x.moveTo(80 + k * cw + cw / 2, r * ch); x.lineTo(80 + k * cw + cw / 2, r * ch + 6); x.stroke();

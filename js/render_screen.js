@@ -771,14 +771,31 @@ export const screen = {
               bw = x1 - x0,
               bh = y1 - y0;
             if (bw > 0 && bh > 0) {
+              /* (10.26.0, owner: the rings of light were "all the same and boring... not perfect rings?") the front is never a
+                 circle: it is drawn out one way and pressed in the other, more so the further it has gone, and that way turns
+                 slowly; every family, and a second wave, has its own lean. The stretch is in how the front is painted into its
+                 own picture, so where it runs off the screen it is cut at the screen's edge and nowhere else. (Laid in wedges
+                 each at its own reach it showed their seams as spokes; a finished picture stretched and turned showed its own
+                 cut edges inside the screen.) */
+              let hs = 0;
+              for (const c0 of B.fam || 'x') hs = (hs * 31 + c0.charCodeAt(0)) % 997;
+              const top2 = B.tier === 'mythical' || B.tier === 'legendary',
+                e = (top2 ? 0.2 : 0.09) * (0.3 + 0.9 * V.k),
+                ph = hs * 0.37 + V.wk * 2.3 + tt * 0.35 * (hs % 2 ? 1 : -1);
               lx2.setTransform(HR, 0, 0, HR, 0, 0);
               lx2.globalCompositeOperation = 'source-over';
-              lx2.clearRect(x0, y0, bw, bh);
+              lx2.clearRect(0, 0, this.c.width, this.c.height);
+              lx2.translate(cx, cy);
+              lx2.rotate(ph);
+              lx2.scale(1 + e, 1 - e * 0.8);
+              lx2.rotate(-ph);
+              lx2.translate(-cx, -cy);
               lx2.fillStyle = lg;
               lx2.beginPath();
               lx2.arc(cx, cy, r1, 0, TAU);
               lx2.arc(cx, cy, Math.max(0, R - lw), 0, TAU, true);
               lx2.fill('evenodd');
+              lx2.setTransform(HR, 0, 0, HR, 0, 0);
               if (lx2.createConicGradient) {
                 const cg = lx2.createConicGradient(((B.x * 3.1) % TAU) + tt * 0.5, cx, cy),
                   s2 = (B.y * 1.7) % TAU;
@@ -789,19 +806,60 @@ export const screen = {
                 }
                 lx2.globalCompositeOperation = 'destination-in';
                 lx2.fillStyle = cg;
-                lx2.fillRect(x0, y0, bw, bh);
+                lx2.fillRect(0, 0, this.c.width, this.c.height);
                 lx2.globalCompositeOperation = 'source-over';
               }
-              ctx.drawImage(lc, x0 * HR, y0 * HR, bw * HR, bh * HR, x0, y0, bw, bh);
+              ctx.drawImage(lc, 0, 0, hw, hh, 0, 0, this.c.width, this.c.height);
             }
           }
           if (B.tier === 'legendary' || B.tier === 'mythical') {
             const ig = ctx.createRadialGradient(cx, cy, R * 0.35, cx, cy, Math.max(R * 0.35 + 1, R - lw * 0.5));
             ig.addColorStop(0, `rgba(${C[0]},${C[1]},${C[2]},0)`);
-            ig.addColorStop(1, `rgba(${C[0]},${C[1]},${C[2]},${(0.14 * pk).toFixed(3)})`);
+            ig.addColorStop(0.78, `rgba(${C[0]},${C[1]},${C[2]},${(0.14 * pk).toFixed(3)})`);
+            ig.addColorStop(
+              1,
+              `rgba(${C[0]},${C[1]},${C[2]},0)`
+            ); /* (10.26.0) it dies at its own edge: ending at strength, it was a ruled disc inside the wave */
             ctx.fillStyle = ig;
             ctx.beginPath();
             ctx.arc(cx, cy, Math.max(1, R - lw * 0.5), 0, TAU);
+            ctx.fill();
+          }
+        }
+        // (10.26.0, owner: "maybe does a shimmering ray effect?") a Heart throws rays: thin uneven shafts out of him, each
+        // its own length and beat, shimmering as light through moving water, gone in a second and a half. How many, how
+        // long and how they lean is the Heart's own (from its family), so no two Hearts open alike.
+        if (B.tier === 'mythical' && tt < 1.5) {
+          let hs = 0;
+          for (const c0 of B.fam || 'x') hs = (hs * 31 + c0.charCodeAt(0)) % 997;
+          const nr = 11 + (hs % 9),
+            lean = ((hs % 7) - 3) * 0.05,
+            f = Math.pow(1 - tt / 1.5, 1.4),
+            grow = 1 - Math.pow(1 - Math.min(1, tt / 0.45), 2);
+          for (let q = 0; q < nr; q++) {
+            const u = Math.sin(q * 12.9898 + hs) * 43758.5453,
+              r1 = u - Math.floor(u),
+              u2 = Math.sin(q * 78.233 + hs * 1.3) * 24634.6345,
+              r2 = u2 - Math.floor(u2),
+              ang = (q / nr) * TAU + (r1 - 0.5) * 0.5 + lean * tt,
+              len = diag * (0.18 + 0.42 * r2) * grow,
+              wid = ppm * (0.1 + 0.22 * r1),
+              sh = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(tt * (9 + r2 * 9) + q * 2.1), 2),
+              al = 0.2 * f * sh,
+              ca = Math.cos(ang),
+              sa = Math.sin(ang),
+              r0 = ppm * 0.9;
+            if (al < 0.01) continue;
+            const rg = ctx.createLinearGradient(cx + ca * r0, cy + sa * r0, cx + ca * (r0 + len), cy + sa * (r0 + len));
+            rg.addColorStop(0, `rgba(${C[0]},${C[1]},${C[2]},${al.toFixed(3)})`);
+            rg.addColorStop(1, `rgba(${C[0]},${C[1]},${C[2]},0)`);
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.moveTo(cx + ca * r0 - sa * wid * 0.3, cy + sa * r0 + ca * wid * 0.3);
+            ctx.lineTo(cx + ca * (r0 + len) - sa * wid, cy + sa * (r0 + len) + ca * wid);
+            ctx.lineTo(cx + ca * (r0 + len) + sa * wid, cy + sa * (r0 + len) - ca * wid);
+            ctx.lineTo(cx + ca * r0 + sa * wid * 0.3, cy + sa * r0 - ca * wid * 0.3);
+            ctx.closePath();
             ctx.fill();
           }
         }
