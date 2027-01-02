@@ -13,7 +13,17 @@ SIGNS = {  # name used in the code: Gardiner code (meaning)
   'crocodile': 'I003', 'scarab': 'L001', 'star': 'N014', 'night': 'N002', 'boat': 'P001', 'heart': 'F034', 'cartouche': 'V010',
   'nn': 'D035', 'sedge': 'M023', 'village': 'O049', 'road': 'N031', 'akh': 'G025', 'ka': 'D028', 'ba': 'G053', 'column': 'O029',
   'sky': 'N001', 'nfr': 'F035', 'sickle': 'U001', 'duck': 'G039', 'face': 'D002', 'throwstick': 'T014', 'rope': 'V001',
-  'pot': 'W024', 'side': 'Aa015', 'hare': 'E034', 'legswater': 'N040', 'mast': 'P006', 'brazier': 'Q007' }
+  'pot': 'W024', 'side': 'Aa015', 'hare': 'E034', 'legswater': 'N040', 'mast': 'P006', 'brazier': 'Q007',
+  # (10.23.0, owner: "more god like symbols for mythics, then legendaries... no duplicates") the gods and their animals
+  'montu': 'C017', 'khnum': 'C004', 'seth': 'C007', 'ra': 'C002', 'thoth': 'C003', 'sekhmet': 'C023', 'hathor': 'C009',
+  'heh': 'C011', 'khonsu': 'C022', 'maat': 'C010', 'amun': 'C012', 'ptah': 'C019', 'horus': 'G005', 'heron': 'G031',
+  'nekhbet': 'G014', 'ptahshrine': 'C020', 'anubis': 'C006', 'frog': 'I007', 'sunuraeus': 'N006', 'bee': 'L002',
+  'bes': 'C021', 'wadjet': 'I013', 'pyramid': 'O024', 'wepwawet': 'E017', 'bull': 'E001', 'sethbeast': 'E020',
+  'rahorakhty': 'G009', 'ibis': 'G026', 'lion': 'E022', 'twoladies': 'G016', 'uraeus': 'I012', 'falconflail': 'G006',
+  'sekhem': 'S042', 'hippo': 'E025', 'horusstd': 'G007', 'heronperch': 'G032', 'lionrest': 'E023', 'collar': 'S012',
+  'jackal': 'E015', 'horizon': 'N027', 'sistrum': 'Y008', 'barque': 'P003', 'was': 'S040', 'wsr': 'F012',
+  'sunshine': 'N008', 'tyet': 'V039', 'moon': 'N012', 'plumes': 'S009', 'obelisk': 'O025', 'croc2': 'I005',
+  'fish2': 'K005', 'lionfore': 'F004', 'netjer': 'R008', 'lotus': 'M009', 'basin': 'W003' }
 cps = {k: ord(unicodedata.lookup('EGYPTIAN HIEROGLYPH ' + v)) for k, v in SIGNS.items()}
 opt = subset.Options(); opt.flavor = 'woff2'; opt.layout_features = ['*']
 f = subset.load_font('tools/fonts_src/noto-egyptian-hieroglyphs.woff2', opt)

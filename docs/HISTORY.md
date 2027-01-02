@@ -3506,3 +3506,16 @@ snow's old drift, now also leaning the kelp); drawPlankton the specks; fin spark
 current moves nobody (decided for him: a push changes how swimming feels).
 Not done: the picture tests were not re-run in full (every scene below 150 m now has specks in it).
 
+## 10.23.0 (2 January 2027): god signs, the row through the screen's middle, pinprick sparks, boulders, the kelp water's life
+Owner, on 10.22's clips: the blue dots "are too big and... too concentrated in one area... few and far between...
+more like pinpricks"; the signs "should be centered straight in the middle of your screen", spaced by their size,
+the legendary and mythical sizes "kind of like the same"; and the mythical signs not known as hieroglyphs: "is there
+a different way to write this? Maybe about a god". Asked through the diver or either side of him: "Through him...
+since certain skills can be used in the sub". Then "more god like symbols for mythics, then legendaries etc. no
+duplicates. go ahead with everything" and the two left-overs (boulders lit through; the kelp water's old paintings).
+Done: GODS per family (decided for him which god goes with which family; the sheet is
+docs/v9_record/v10/pass_10_23/cast_signs_sheet.jpg); the row at the screen's centre, one height a row, spacing a
+share of the height; fin sparks one pixel and about one a second; big rocks dimmed inward; eight kinds of the kelp
+water's life grown and laid into the cold zone's pieces (and wherever else those animals stand).
+10.22's row "just over the diver" is replaced. Not done: mussels and sea squirts; the picture tests in full.
+

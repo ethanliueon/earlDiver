@@ -841,23 +841,28 @@ export const water = {
     // the fins' sparks: struck at night in the upper water, left behind
     const e = g.earl,
       FS = this.finSparks || (this.finSparks = []);
+    /* (10.23.0, owner: they were "too big... too concentrated in one area... few and far between... pinpricks") one at a
+       time, about one a second at a hard swim, each struck somewhere in the water his fins have just been through */
     if (e && !e.inSub && !g.aboard && night > 0.3 && e.y > 0.6) {
       const sp = Math.hypot(e.vx || 0, e.vy || 0);
-      if (sp > 0.9 && FS.length < 40 && Math.random() < Math.min(0.9, sp * 0.22)) {
-        const a = Math.atan2(e.vy || 0, e.vx || 0);
+      if (sp > 0.9 && FS.length < 8 && t >= (this.finNext || 0)) {
+        const a = Math.atan2(e.vy || 0, e.vx || 0),
+          back = 0.8 + Math.random() * 1.6,
+          side = (Math.random() - 0.5) * 1.3;
         FS.push({
-          x: e.x - Math.cos(a) * 0.75 + (Math.random() - 0.5) * 0.5,
-          y: e.y - Math.sin(a) * 0.75 + (Math.random() - 0.5) * 0.5,
+          x: e.x - Math.cos(a) * back - Math.sin(a) * side,
+          y: e.y - Math.sin(a) * back + Math.cos(a) * side,
           t0: t,
-          life: 0.5 + Math.random() * 0.7
+          life: 0.7 + Math.random() * 1.1
         });
+        this.finNext = t + (0.5 + Math.random() * 1.3) / Math.min(1.6, sp / 1.4);
       }
     }
     for (let i = FS.length - 1; i >= 0; i--) {
       const f = FS[i],
         q = (t - f.t0) / f.life;
       if (q >= 1 || q < 0) FS.splice(i, 1);
-      else this.plankWinks.push([S(f.x), Sy(f.y + q * 0.08), 0.75 * night * (1 - q) * (1 - q)]);
+      else this.plankWinks.push([S(f.x), Sy(f.y + q * 0.08), 0.9 * night * Math.sin(Math.min(1, q * 6) * 1.57) * (1 - q)]);
     }
     if (K <= 0.02) return;
     if (!this.plankL) {
@@ -925,16 +930,16 @@ export const water = {
   },
 
   // the blue winks and the fins' sparks: living light, so laid on after the dark, each a pinprick
-  drawPlanktonLight(ctx, ppm) {
+  drawPlanktonLight(ctx) {
     const L = this.plankWinks;
     if (!L || !L.length) return;
-    const z = Math.max(1.2, ppm / 26);
+    /* (10.23.0, owner: "more like pinpricks") one pixel of the picture each, on whole pixels: never a disc */
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     for (const [x, y, a] of L) {
       if (a <= 0.02) continue;
       ctx.fillStyle = `rgba(120,190,255,${Math.min(1, a).toFixed(3)})`;
-      ctx.fillRect(x - z / 2, y - z / 2, z, z);
+      ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
     }
     ctx.restore();
   },

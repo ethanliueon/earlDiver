@@ -440,8 +440,8 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   is dark: by day the ground is left alone), so a flare, a glow stick or a skill's light no longer lights a cliff all
   through; glows hanging in the water and the burst that opens every skill (its bent water and its pale disc) are
   cut at the ground. `node tools/tests/pass.cjs 844 390 <out> tools/tests/walls.cjs` casts all 21 skill families
-  against a cliff in the dark and shoots each: **a new light or skill effect is run through it.** Not done: the
-  inside of a big boulder is still lit through by such lights.
+  against a cliff in the dark and shoots each: **a new light or skill effect is run through it.** A big boulder is
+  dimmed the same way (10.23.0): its own outline drawn in toward its middle a step at each depth.
 - **The surface is muted and falls into the dark** (10.0.0, owner: "muted, never tropical, murky in places,
   mysterious"; render.js WATER_ALBEDO, drawRays, raySprite, drawMurk, murkTile): grey-teal water, soft uneven shafts
   from prepared sprites that start under the waterline and die downward (never ruled wedges, no bright head), a murk
@@ -577,8 +577,9 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   current... some only show when you are lighting it up"): specks the size of snow, placed in the world in 7 m
   tiles, each working against the current in darts and rests; drawn before the dark, so in the deep they show only
   in a lamp's light; one in five winks blue now and then (drawn after the dark). Everywhere below about 150 m, and
-  near the surface only at night, where a swimmer's fins also leave a few blue sparks that stay where they were
-  struck and go out. Never catchable, never a shape. `tools/tests/plankclip.cjs` records both (clip:
+  near the surface only at night, where a swimmer's fins also leave a blue spark now and then, about one a second
+  at a hard swim, each one pixel, struck somewhere in the water the fins have been through (10.23.0, owner: they were
+  "too big... too concentrated in one area... few and far between... pinpricks"); every wink is one pixel. Never catchable, never a shape. `tools/tests/plankclip.cjs` records both (clip:
   docs/v9_record/v10/pass_10_22/clip_current_plankton_10_22_0.mp4).
 - **Marine snow** (render.js drawSnow): dust, tiny flakes and rare living drifters, each moving its own way, by depth
   (none above 120 m, densest 300-1,000 m); parted by the diver and the sub (7.17.9).
@@ -753,7 +754,11 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   paintings and in the game it lost to them (hair-thin fans vanished, dim sponges went to mud): **a piece is judged in
   a game shot, never on a sheet**; balls left whole read as bubbles (melt the depth); a fan's web under about 0.6
   alpha is a ghost. This is the one place the owner asked for more colour than "muted, never tropical": the warm
-  reef east of the boat, above 40 m. The kelp water's own life (anemones, kelps, grasses) is still the old painting.
+  reef east of the boat, above 40 m. **The kelp water's own life is grown with the same builder** (10.23.0;
+  tools/coral/kinds.py oarweed, sugarkelp, eelgrass, lettuce, plumose, tubeanem, featherboa and a green anemone; their
+  iNaturalist references are named there): dull olive-brown weeds and muted greens, never gold or neon. Mussels and
+  sea squirts, a few pixels each, are still the old painting. Lessons: a strap's frill stepped too coarsely is a row
+  of beads (a pea pod); a wide strap with a round section is a balloon (flatten it and let it twist).
   Still old, and not on
   the sheet: the aquarium's dressing (owner: "sandy bottom basic coral is fine"), the bag's stage and the creator's diver (organic: the
   owner's pictures are asked for).
@@ -927,6 +932,18 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   of 10.21.2-3 shows only in the gather and the release. The wind-up is still 1.5 s. `VIDEO=1 node
   tools/tests/pass.cjs 844 390 <out> tools/tests/castclip.cjs` records it: **a cast effect is judged in a clip.**
   Clip: docs/v9_record/v10/pass_10_22/clip_cast_10_22_0.mp4.
+- **The cast's signs are gods at the top, and the row runs through the screen's very middle** (10.23.0, owner: two
+  or three abstract signs were not known as hieroglyphs, people "think of the people... the legs, the arms"; "more
+  god like symbols for mythics, then legendaries etc. no duplicates"; skillcast.js GODS, castSigns): each family has
+  a god, that god's animal or emblem, and a third sacred sign. A Mythical cast is the god and its animal (a pure
+  family: the god alone); a Legendary one the god between the other two; an Exotic one the animal among the family's
+  plain signs; a Unique one the plain signs only. No god or animal serves two families and no row shows a sign twice
+  (`node tools/tests/castsheet.cjs <out.png>` draws every family at every tier and prints any used twice). **The row
+  is centred on the screen both ways, the diver or his sub behind it** (owner: skills are cast from the sub too, so
+  never round the diver; this replaces 10.22's "just over the diver"); every sign of a row is drawn to one height
+  whatever the font's proportions (cutOf sizes the font by the sign's own ink), the clear space between two signs is
+  one share of that height, and the tiers step 10, 12.5, 17.5 and 26 % of the screen's height. The font holds 120
+  signs now (tools/bake_hiero.py).
 - **Three slots, three buttons**: bag slot n is kit key `ability` / `ability2` / `ability3`; slot 1 alone takes a Heart
   (mythical). Each slot keeps its own timers (`P.abilReadyAt`, `…2`, `…3`) and running state (`g.abil`, `…2`, `…3`); a
   button's action runs through `withSlot(g, P, K, n, fn)`, which swaps that slot's state onto slot 1's places, so every rule

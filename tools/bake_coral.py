@@ -20,6 +20,15 @@ KINDS = {
     'wires': [lambda: K.wires(2), lambda: K.wires(9, n=30, h=460, w=320)],
     'anemone': [lambda: K.anemone(4), lambda: K.anemone(10, column=(0.42, 0.24, 0.40), arm=(0.74, 0.60, 0.70), tipc=(0.98, 0.84, 0.94))],
     'blades': [lambda: K.blades(6), lambda: K.blades(13, base=(0.56, 0.46, 0.14), tip=(0.96, 0.82, 0.30)), lambda: K.blades(20)],
+    # (10.23.0) the kelp water's own life
+    'oarweed': [lambda: K.oarweed(3), lambda: K.oarweed(11), lambda: K.oarweed(19, cur=-1)],
+    'sugarkelp': [lambda: K.sugarkelp(4), lambda: K.sugarkelp(12), lambda: K.sugarkelp(23, cur=-1)],
+    'eelgrass': [lambda: K.eelgrass(5), lambda: K.eelgrass(9), lambda: K.eelgrass(14), lambda: K.eelgrass(22)],
+    'lettuce': [lambda: K.lettuce(2), lambda: K.lettuce(8)],
+    'plumose': [lambda: K.plumose(6), lambda: K.plumose(13, col=(0.64, 0.50, 0.42)), lambda: K.plumose(21)],
+    'greenanem': [lambda: K.anemone(7, column=(0.20, 0.34, 0.24), arm=(0.30, 0.66, 0.48), tipc=(0.74, 0.90, 0.76)), lambda: K.anemone(15, column=(0.24, 0.32, 0.22), arm=(0.36, 0.62, 0.40), tipc=(0.80, 0.90, 0.70))],
+    'tubeanem': [lambda: K.tubeanem(3), lambda: K.tubeanem(10, arm=(0.86, 0.80, 0.70), inner=(0.50, 0.30, 0.22))],
+    'featherboa': [lambda: K.featherboa(5), lambda: K.featherboa(12), lambda: K.featherboa(20, cur=-1)],
 }
 if __name__ == '__main__':
     idx = {}; only = sys.argv[1:]

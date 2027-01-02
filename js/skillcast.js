@@ -38,17 +38,58 @@ export const SIGNS = {
   siphon: ['pot', 'water', 'mouth', 'legswater', 'pool'],
   tidewarden: ['wedjat', 'sa', 'shen', 'ankh', 'water']
 };
+// (10.23.0, owner: the two or three signs of a mythical or legendary cast were not "immediately" known as hieroglyphs:
+// people think of "the people... the legs, the arms"; "more god like symbols for mythics, then legendaries etc. no
+// duplicates") Each family has a god, that god's animal or emblem, and a third sacred sign. A mythical cast is the
+// god and its animal (a pure family: the god alone); a legendary one the god between the other two; an exotic one
+// the animal among the family's plain signs; a unique one the plain signs only. No god or animal serves two families,
+// and no row shows a sign twice. Gardiner codes are in tools/bake_hiero.py.
+export const GODS = {
+  sprint: ['montu', 'wepwawet', 'was'],
+  vigor: ['khnum', 'bull', 'ankh'],
+  dash: ['seth', 'sethbeast', 'wsr'],
+  flare: ['ra', 'rahorakhty', 'sunshine'],
+  echo: ['thoth', 'ibis', 'owl'],
+  ironhull: ['pyramid', 'barque', 'djed'],
+  dauntless: ['sekhmet', 'lion', 'djed'],
+  breath: ['maat', 'ba', 'plumes'],
+  mend: ['hathor', 'scarab', 'tyet'],
+  gust: ['amun', 'falconflail', 'sail'],
+  temper: ['ptah', 'sekhem', 'obelisk'],
+  plunge: ['crocodile', 'hippo', 'croc2'],
+  lookout: ['horus', 'horusstd', 'eye'],
+  cast: ['heron', 'heronperch', 'fish2'],
+  snatch: ['nekhbet', 'lionrest', 'lionfore'],
+  ironskin: ['ptahshrine', 'collar', 'netjer'],
+  calm: ['anubis', 'jackal', 'lotus'],
+  tidecall: ['frog', 'fish', 'basin'],
+  nacre: ['sunuraeus', 'horizon', 'star'],
+  bloodmoon: ['khonsu', 'uraeus', 'moon'],
+  shoal: ['bee', 'duck', 'reed'],
+  revel: ['bes', 'sistrum', 'nfr'],
+  siphon: ['wadjet', 'serpent', 'pot'],
+  tidewarden: ['heh', 'twoladies', 'wedjat']
+};
 const COUNT = { rare: 5, exotic: 4, legendary: 3, mythical: 2 };
-const SIZE = { rare: 0.085, exotic: 0.11, legendary: 0.15, mythical: 0.2 }; // of the screen's height
+// of the screen's height: what a sign's own drawn height is made to be (10.23.0: every sign of a row stands the same
+// height, whatever the font's own proportions; the step up to mythical is wider)
+const SIZE = { rare: 0.1, exotic: 0.125, legendary: 0.175, mythical: 0.26 };
 export const TIER_COL = { rare: [214, 198, 168], exotic: [178, 198, 216], legendary: [146, 198, 240], mythical: [228, 240, 255] };
 // the rim's colours are the rarities' own (item_data.js RARITY): Unique purple, Exotic cornflower, Legendary sky blue, Mythical starlight
 // (10.21.3, owner: the legendary's solid blue was "hyper blue, no, I don't like that"; the pale soft ones "are what I would like to
 // see") each is its rarity's colour brought most of the way to starlight: a tint in a soft pale glow, never a fill
 const EDGE_COL = { rare: [196, 178, 240], exotic: [176, 196, 250], legendary: [168, 214, 250], mythical: [204, 228, 255] };
 export function castSigns(A) {
-  const list = SIGNS[A.fam] || SIGNS.flare,
-    n = Math.max(1, (COUNT[A.tier] || 4) - (A.pure ? 1 : 0));
-  return list.slice(0, n);
+  const plain = SIGNS[A.fam] || SIGNS.flare,
+    god = GODS[A.fam] || GODS.flare,
+    n = Math.max(1, (COUNT[A.tier] || 4) - (A.pure ? 1 : 0)),
+    list = A.tier === 'mythical' || A.tier === 'legendary' ? [...god, ...plain] : A.tier === 'exotic' ? [god[1], ...plain] : plain,
+    out = [];
+  for (const k of list) {
+    if (out.length >= n) break;
+    if (HG[k] && !out.some((o) => HG[o] === HG[k])) out.push(k);
+  }
+  return out;
 }
 // the row's order: the family's sign in the middle, the others out to either side
 const rowOrder = (n) => {
@@ -81,9 +122,24 @@ function cutOf(ch, sz, col, tier = 'rare') {
   const key = ch + sz + col.join() + tier;
   let C = CUT.get(key);
   if (C) return C;
+  // (10.23.0, owner: "the legendary mythic hieroglyph size is kind of like the same") sz is the height the sign is drawn
+  // to, not the font's size: the font is sized so this sign's own ink stands sz tall (or, a long low sign, 1.6 sz wide),
+  // and it is set down by the middle of its ink, so a row stands on one axis
+  const probe = document.createElement('canvas').getContext('2d');
+  probe.font = '400 100px Hiero';
+  probe.textAlign = 'center';
+  probe.textBaseline = 'alphabetic';
+  const mt = probe.measureText(ch),
+    ih0 = Math.max(10, (mt.actualBoundingBoxAscent || 70) + (mt.actualBoundingBoxDescent || 0)),
+    iw0 = Math.max(10, (mt.actualBoundingBoxLeft || 35) + (mt.actualBoundingBoxRight || 35)),
+    fs = Math.max(6, Math.round(100 * Math.min(sz / ih0, (sz * 1.6) / iw0))),
+    inkW = (iw0 * fs) / 100,
+    inkH = (ih0 * fs) / 100,
+    dx = (((mt.actualBoundingBoxLeft || 35) - (mt.actualBoundingBoxRight || 35)) / 2) * (fs / 100),
+    dy = (((mt.actualBoundingBoxAscent || 70) - (mt.actualBoundingBoxDescent || 0)) / 2) * (fs / 100);
   const pad = Math.ceil(sz * 0.5),
-    w = Math.ceil(sz * 1.5) + pad * 2,
-    h = Math.ceil(sz * 1.3) + pad * 2,
+    w = Math.ceil(Math.max(inkW, sz)) + pad * 2,
+    h = Math.ceil(sz) + pad * 2,
     cx = w / 2,
     cy = h / 2;
   const mk = () => {
@@ -104,11 +160,11 @@ function cutOf(ch, sz, col, tier = 'rare') {
   // the sign's shape, its edges bitten: small uneven chips taken out along it (placed by the sign's own code, so a sign always wears the same)
   const M = mk(),
     m = M.getContext('2d');
-  m.font = `400 ${sz}px Hiero`;
+  m.font = `400 ${fs}px Hiero`;
   m.textAlign = 'center';
-  m.textBaseline = 'middle';
+  m.textBaseline = 'alphabetic';
   m.fillStyle = '#fff';
-  m.fillText(ch, cx, cy);
+  m.fillText(ch, cx + dx, cy + dy);
   // the sign's whole body: the font draws most signs as outlines, and a cut sign is a sunk shape, so everything the
   // outline shuts in is filled (what a flood from the picture's border cannot reach)
   const B = mk();
@@ -289,7 +345,7 @@ function cutOf(ch, sz, col, tier = 'rare') {
         const big = q < 5,
           px = cx + (r2() - 0.5) * sz * 1.1,
           py = cy + (r2() - 0.5) * sz * 1.1,
-          rr = sz * (big ? 0.03 + r2() * 0.035 : 0.006 + r2() * 0.012);
+          rr = sz * (big ? 0.014 + r2() * 0.016 : 0.005 + r2() * 0.009); /* (10.23.0) small: at a mythical's size the big chips were holes */
         x.globalAlpha = big ? 0.55 + r2() * 0.35 : 0.5 + r2() * 0.5;
         x.beginPath();
         x.ellipse(px, py, rr, rr * (0.5 + r2() * 0.5), r2() * 3.14, 0, Math.PI * 2);
@@ -299,7 +355,7 @@ function cutOf(ch, sz, col, tier = 'rare') {
     }
     rnd();
   }
-  C = { cut, glow, edge, w, h };
+  C = { cut, glow, edge, w, h, inkW, inkH };
   CUT.set(key, C);
   if (CUT.size > 60) CUT.delete(CUT.keys().next().value);
   return C;
@@ -334,24 +390,41 @@ export function drawCast(ctx, W, H, cast, brk, now) {
     sz = Math.round(H * (SIZE[C.tier] || 0.1)),
     n = C.signs.length,
     ord = rowOrder(n);
-  const gap = Math.min(sz * 1.5, (W * 0.72) / Math.max(1, n - 1)),
-    cy0 = H * 0.5 - Math.max(H * 0.15, sz * 0.95) /* centred across the screen and stood just over the diver, who is at its middle */,
+  // (10.23.0, owner: "centered straight in the middle of your screen... There shouldn't appear to be too big of a gap in
+  // between them, so if their gap is bigger, then their size should be bigger") the row runs through the screen's very
+  // middle, the diver or his sub behind it; the clear space between two signs is one share of their height whatever
+  // their widths, and the row as a whole is centred
+  const cy0 = H * 0.5,
     tx = W / 2,
-    ty = H * 0.5;
-  // the row's places, centred as a whole (never lopsided), the family's sign in the middle place (or next to it)
-  const order = [...ord].sort((p, q) => p - q),
-    col0 = (i) => order.indexOf(ord[i]) - (n - 1) / 2,
+    ty = H * 0.5,
+    order = [...ord].sort((p, q) => p - q),
+    slot = (i) => order.indexOf(ord[i]),
+    pics = C.signs.map((k) => cutOf(HG[k] || '', sz, col, C.tier)),
+    space = sz * 0.42,
+    bySlot = [];
+  for (let i = 0; i < n; i++) bySlot[slot(i)] = pics[i].inkW;
+  let rowW = space * (n - 1);
+  for (const q of bySlot) rowW += q;
+  const fit = Math.min(1, (W * 0.8) / rowW),
+    xs = [];
+  {
+    let x = -rowW / 2;
+    for (let k = 0; k < n; k++) {
+      xs[k] = (x + bySlot[k] / 2) * fit;
+      x += bySlot[k] + space;
+    }
+  }
+  const col0 = (i) => slot(i) - (n - 1) / 2,
     gather = ease((heat - 0.8) / 0.2);
   ctx.save();
   for (let i = 0; i < n; i++) {
-    const ch = HG[C.signs[i]] || '',
-      lt = t - 0.05 - Math.abs(ord[i]) * 0.12, // the middle one first, then outward
+    const lt = t - 0.05 - Math.abs(ord[i]) * 0.12, // the middle one first, then outward
       a0 = ease(lt / 0.3);
     if (a0 <= 0) continue;
-    const P = cutOf(ch, sz, col, C.tier),
+    const P = pics[i],
       ride = Math.sin(t * 1.7 + i * 1.3) * sz * 0.018,
       shake = gather * Math.sin(t * 73 + i * 2.1) * sz * 0.012,
-      x = tx + col0(i) * gap + shake,
+      x = tx + xs[slot(i)] + shake,
       cy = cy0 + ride + (1 - a0) * sz * 0.08 /* it settles a little as it is cut */,
       wave = 0.5 + 0.5 * Math.sin(t * 3.4 - col0(i) * 1.1) /* the light passing along the row */,
       climb = ease((lt - 0.12) / 0.5); /* how far up its strokes the light has come */

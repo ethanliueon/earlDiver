@@ -771,6 +771,38 @@ export const light = {
       ctx.closePath();
       ctx.fill();
     }
+    /* (10.23.0, owner's go: "large boulders are still lit through by skill lights") a big rock the same way: its own
+       outline drawn in toward its middle, a step at each depth, so its faces are lit and its heart is dim stone */
+    const vx0 = viewLeft(cam) - 2,
+      vx1 = viewRight(cam) + 2,
+      vy0 = viewTop(cam) - 2,
+      vy1 = viewBottom(cam) + 2;
+    for (const rk of W.rocks || []) {
+      if (rk.x1 < vx0 || rk.x0 > vx1 || rk.y1 < vy0 || rk.y0 > vy1) continue;
+      const half = Math.min(rk.x1 - rk.x0, rk.y1 - rk.y0) / 2;
+      if (half < 1.8) continue;
+      let mx = 0,
+        my = 0;
+      for (const q of rk.poly) {
+        mx += q.x;
+        my += q.y;
+      }
+      mx /= rk.poly.length;
+      my /= rk.poly.length;
+      for (const d of [1.2, 2.2, 3.4, 4.8, 6.5]) {
+        const f = 1 - d / half;
+        if (f <= 0.08) break;
+        ctx.beginPath();
+        rk.poly.forEach((q, i) => {
+          const px = S(mx + (q.x - mx) * f),
+            py = Sy(my + (q.y - my) * f);
+          if (i) ctx.lineTo(px, py);
+          else ctx.moveTo(px, py);
+        });
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
     ctx.restore();
   },
 

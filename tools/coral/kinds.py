@@ -253,3 +253,128 @@ def kelp(seed, hm, ppm=40, cur=1):
     ramp = np.clip((A.shape[0] - np.arange(A.shape[0])) / 22.0, 0, 1) ** 1.3; A[..., 3] = (A[..., 3] * ramp[:, None]).astype(np.uint8)
     from PIL import Image as _I2
     im = _I2.fromarray(A, 'RGBA'); a = A[..., 3]; ys = np.where(a.max(axis=1) > 12)[0]; return im.crop((0, max(0, ys.min() - 2), im.width, im.height))
+
+
+# ================= the kelp water's own life (10.23.0, owner's go: "the kelp water's anemones and grasses are still the old
+# paintings next to the new kelp") =================
+# References (iNaturalist, research grade, looked at in the scratchpad, never in the game): Laminaria digitata (a stiff
+# stipe, one blade torn into straps that fall away together), Saccharina latissima (one long strap, a flat midband and
+# a frilled margin each side), Zostera marina (a tuft of narrow ribbons of one width, bowed over at the top by the
+# water), Ulva lactuca (thin ruffled sheets in a low clump, lit through), Metridium senile (a smooth column, a collar,
+# and a crown of lobes furred with hundreds of fine tentacles), Anthopleura xanthogrammica (a low broad column, rings
+# of stubby green tentacles round a flat disc), Cerianthus membranaceus (a felted tube, long fine outer tentacles
+# arched right over and a short tuft inside), Egregia menziesii (a strap fringed down both edges with small blades and
+# bladders, lying along the current).
+def _ribbon(P, p, ang, L, wmax, c0, c1, z=0.0, droop=0.0, wav=0.0, wamp=0.18, flat=0.22, n=None, taper=0.75, ripple=0.1, rng=None, lean=0.0):
+    """a flat strap from p: it leaves at ang (0 is straight up), turns by droop along its length, ripples, and is widest
+    a little past its middle. Returns its end."""
+    n = n or max(8, int(L / 4)); q = np.array([p[0], p[1], z], float); side = 1 if ang >= 0 else -1
+    for i in range(n):
+        s_ = i / (n - 1); a = ang + side * droop * s_ ** 1.6 + wamp * np.sin(wav + s_ * 6.5) + lean * s_ ** 2
+        d = np.array([np.sin(a), -np.cos(a), 0.0]); nq = q + d * (L / n)
+        r = wmax * 0.5 * (np.sin(np.pi * (0.08 + 0.9 * s_)) ** taper) * (1 + ripple * np.sin(wav * 2 + s_ * 21)) + 0.6
+        P.tube(q, nq, r, r, mix(c0, c1, s_), flat=flat); q = nq
+    return q
+
+def _holdfast(P, cx, by, col, rng, n=12, spread=16):
+    for k in range(n):
+        a = rng.uniform(-1.4, 1.4); L = rng.uniform(spread * 0.5, spread * 1.2)
+        P.tube((cx + rng.uniform(-3, 3), by - rng.uniform(2, 9), 0), (cx + np.sin(a) * L, by + 2 + rng.uniform(0, 3), rng.uniform(-5, 5)), 2.4, 1.1, np.asarray(col) * rng.uniform(0.75, 0.95))
+
+def oarweed(seed, cur=1, w=380, h=330):
+    P = Piece(w, h, seed); rng = P.rng; by = h - 8; cx = w / 2 - cur * 30
+    st = np.array([0.27, 0.23, 0.14]); b0 = np.array([0.30, 0.27, 0.16]); b1 = np.array([0.47, 0.42, 0.24])
+    Hs = rng.uniform(70, 120); lean = cur * rng.uniform(0.05, 0.22); p = np.array([cx, by, 0.0])
+    for i in range(14):                                                                                  # the stipe: stiff, a little bowed, thinning upward
+        t = i / 13; q = np.array([cx + np.sin(lean * 2.2 * t) * Hs * 0.5, by - Hs * (i + 1) / 14, 0.0]); P.tube(p, q, 4.6 - 1.6 * t, 4.4 - 1.6 * t, st * (0.9 + 0.2 * t)); p = q
+    ns = int(rng.integers(7, 12)); tone = rng.uniform(0.9, 1.1)
+    for k in range(ns):                                                                                  # one blade torn into straps: they leave as a hand and fall away down the current together
+        u = (k + rng.uniform(-0.3, 0.3)) / (ns - 1); a = np.radians(-58 + 116 * u) + cur * 0.25
+        L = rng.uniform(95, 170) * (0.75 + 0.5 * np.sin(np.pi * u)); z = rng.uniform(-10, 10)
+        _ribbon(P, (p[0] + (u - 0.5) * 12, p[1] + 2), a, L, rng.uniform(9, 15), b0 * tone, b1 * tone * rng.uniform(0.9, 1.08), z=z, droop=rng.uniform(0.7, 1.5) * (1 if np.sign(a) == cur or abs(a) < 0.2 else 0.5), wav=rng.uniform(0, 6.28), lean=cur * rng.uniform(0.5, 1.0), rng=rng)
+    _holdfast(P, cx, by, st, rng)
+    return crop(P.finish(grain=0.5, grain_cell=2.4, ao=0.4, spec=0.07, translucent=0.45))
+
+def sugarkelp(seed, cur=1, w=300, h=420):
+    P = Piece(w, h, seed); rng = P.rng; by = h - 8; cx = w / 2 - cur * 40
+    st = np.array([0.27, 0.23, 0.14]); b0 = np.array([0.31, 0.27, 0.15]); b1 = np.array([0.47, 0.41, 0.23]); mid = np.array([0.40, 0.35, 0.19])
+    p = np.array([cx, by, 0.0]); q = np.array([cx + cur * 4, by - rng.uniform(24, 40), 0.0]); P.tube(p, q, 3.4, 2.8, st)
+    L = rng.uniform(250, 340); n = 170; a0 = cur * rng.uniform(0.05, 0.25); wav = rng.uniform(0, 6.28); bend = cur * rng.uniform(0.5, 1.1); wmax = rng.uniform(30, 40); p = q.copy()
+    f1 = rng.uniform(15, 21); f2 = rng.uniform(15, 21)
+    for i in range(n):                                                                                   # one long flat strap; its margins frill in and out, each on its own beat, and the midband lies smooth between
+        s_ = i / (n - 1); a = a0 + bend * s_ ** 1.7 + 0.16 * np.sin(wav + s_ * 5.2); d = np.array([np.sin(a), -np.cos(a), 0.0]); nq = p + d * (L / n); nrm = np.array([d[1], -d[0], 0.0])
+        wd = wmax * 0.5 * (np.sin(np.pi * (0.05 + 0.93 * s_)) ** 0.5)
+        for sgn, fq in ((-1, f1), (1, f2)):
+            fr = np.sin(wav * (2 + sgn) + s_ * fq * 2.1) * 0.6 + 0.4 * np.sin(wav + s_ * fq * 5.3); off = nrm * sgn * wd * (0.56 + 0.14 * fr)
+            P.tube(p + off + [0, 0, 2.5 * fr], nq + off + [0, 0, 2.5 * fr], wd * 0.5 + 0.8, wd * 0.5 + 0.8, mix(b0, b1, 0.35 + 0.35 * s_ + 0.3 * fr), flat=0.1)
+        P.tube(p + [0, 0, 1.5], nq + [0, 0, 1.5], wd * 0.5 + 0.8, wd * 0.5 + 0.8, mid * (0.96 + 0.08 * np.sin(s_ * 9)), flat=0.07); p = nq
+    _holdfast(P, cx, by, st, rng, n=9, spread=12)
+    return crop(P.finish(grain=0.6, grain_cell=3.0, ao=0.35, spec=0.1, translucent=0.5))
+
+def eelgrass(seed, cur=1, w=300, h=260):
+    P = Piece(w, h, seed); rng = P.rng; by = h - 6; cx = w / 2 - cur * 20
+    g0 = np.array([0.19, 0.30, 0.15]); g1 = np.array([0.38, 0.50, 0.25])
+    for sh in range(int(rng.integers(3, 6))):                                                            # a few shoots, each a sheaf of ribbons of one width
+        sx = cx + rng.uniform(-46, 46); nb = int(rng.integers(3, 6)); tone = rng.uniform(0.85, 1.12)
+        for k in range(nb):
+            L = rng.uniform(110, 215); a = np.radians(rng.uniform(-13, 13)) + cur * 0.05
+            _ribbon(P, (sx + rng.uniform(-3, 3), by), a if abs(a) > 0.01 else 0.02, L, rng.uniform(4.2, 5.6), g0 * tone, g1 * tone * rng.uniform(0.9, 1.1), z=rng.uniform(-12, 12), droop=0.0, wav=rng.uniform(0, 6.28), wamp=0.07, flat=0.2, taper=0.16, ripple=0.03, lean=cur * rng.uniform(0.35, 1.25), n=int(L / 3.5))
+    return crop(P.finish(grain=0.35, grain_cell=2.0, ao=0.3, spec=0.1, translucent=0.55))
+
+def lettuce(seed, w=260, h=170):
+    P = Piece(w, h, seed); rng = P.rng; by = h - 6; cx = w / 2
+    g0 = np.array([0.17, 0.33, 0.13]); g1 = np.array([0.40, 0.58, 0.25])
+    for k in range(int(rng.integers(22, 30))):                                                           # thin sheets in a low clump: each a flat frond that twists, so it shows now its face and now its edge
+        a = np.radians(rng.uniform(-70, 70)); L = rng.uniform(40, 96) * (1 - 0.3 * abs(a)); tone = rng.uniform(0.8, 1.15); n = int(L / 2.2); wav = rng.uniform(0, 6.28); wmax = rng.uniform(13, 24)
+        q = np.array([cx + rng.uniform(-46, 46), by - rng.uniform(0, 5), rng.uniform(-24, 24)]); dr = rng.uniform(0.2, 1.0) * np.sign(a if a else 1); tw = rng.uniform(5, 11)
+        for i in range(n):
+            s_ = i / (n - 1); ang = a + dr * s_ ** 1.5 + 0.45 * np.sin(wav + s_ * 8); d = np.array([np.sin(ang), -np.cos(ang), 0.0]); nq = q + d * (L / n)
+            face = 0.25 + 0.75 * abs(np.sin(wav * 1.7 + s_ * tw)); r = wmax * 0.5 * face * (np.sin(np.pi * (0.1 + 0.88 * s_)) ** 0.5) * (1 + 0.22 * np.sin(wav * 3 + s_ * 31)) + 0.7
+            P.tube(q, nq, r, r, mix(g0, g1, 0.2 + 0.5 * s_ + 0.3 * face) * tone, flat=0.09); q = nq
+    return crop(P.finish(grain=0.3, grain_cell=3.0, ao=0.6, spec=0.14, translucent=0.8))
+
+def plumose(seed, col=(0.86, 0.83, 0.76), w=230, h=320):
+    P = Piece(w, h, seed); rng = P.rng; by = h - 8; cx = w / 2; col = np.asarray(col, float)
+    Hc = rng.uniform(120, 170); lean = rng.uniform(-0.12, 0.12); r0 = rng.uniform(24, 30)
+    def axis(t): return np.array([cx + np.sin(lean * 3 * t) * Hc * 0.35, by - Hc * t, 0.0])
+    for i in range(26):                                                                                  # the column: smooth, waisted, spreading at its foot
+        t = i / 25; r = r0 * (1.2 - 0.3 * np.sin(np.pi * min(1, t * 1.1)) ** 0.8 + (0.3 if t > 0.86 else 0) * (t - 0.86) / 0.14); c = axis(t); P.ball(c[0], c[1], 0, r, col * (0.80 + 0.16 * t), gloss=0.12, flat=0.85)
+    top = axis(1.0); P.tube(top + [0, 6, 0], top + [0, 0, 0], r0 * 1.02, r0 * 1.12, col * 0.9, gloss=0.1)  # the collar under the crown
+    nl = int(rng.integers(9, 13))
+    for k in range(nl):                                                                                  # the crown: broader than the column, a mass of lobes, each furred with fine tentacles
+        a = 2 * np.pi * k / nl + rng.uniform(-0.3, 0.3); rr = r0 * rng.uniform(0.7, 1.75); lc = top + np.array([np.cos(a) * rr * 1.2, -r0 * rng.uniform(0.5, 1.5) + np.sin(a) * rr * 0.15, np.sin(a) * rr]); lr = r0 * rng.uniform(0.7, 1.0)
+        P.ball(lc[0], lc[1], lc[2], lr * 0.72, col * 0.9, flat=0.9)
+        for j in range(230):
+            d = unit(rng.normal(0, 1, 3) + [0, -0.45, 0.35]); p0 = lc + d * lr * 0.62; L = rng.uniform(7, 15); P.tube(p0, p0 + d * L, 1.25, 0.7, mix(col, (1, 1, 1), rng.uniform(0.25, 0.7)))
+    return crop(P.finish(grain=0.2, grain_cell=1.6, ao=0.6, spec=0.1, translucent=0.5))
+
+def tubeanem(seed, arm=(0.82, 0.78, 0.86), inner=(0.56, 0.36, 0.52), w=360, h=300):
+    P = Piece(w, h, seed); rng = P.rng; by = h - 8; cx = w / 2; arm = np.asarray(arm, float); tubec = np.array([0.40, 0.36, 0.30])
+    Ht = rng.uniform(70, 110)
+    for i in range(16):                                                                                  # the tube: felted, lumpy, a little bent
+        t = i / 15; P.ball(cx + np.sin(t * 2.2 + seed) * 4, by - Ht * t, 0, 15 * (1.12 - 0.14 * t) + rng.uniform(-1.2, 1.2), tubec * rng.uniform(0.85, 1.08), flat=0.9)
+    top = np.array([cx + np.sin(2.2 + seed) * 4, by - Ht, 0.0])
+    for k in range(70):                                                                                  # the outer tentacles: long, fine, arched right over and hanging
+        a = rng.uniform(0, 2 * np.pi); p = top + np.array([np.cos(a) * 10, -2, np.sin(a) * 10]); d = unit([np.cos(a) * 0.8, -1.0, np.sin(a) * 0.8]); L = rng.uniform(95, 150); r = 1.9; band = rng.uniform(0, 6.28)
+        for s_ in range(16):
+            d = unit(d + np.array([0.02 * np.cos(a), 0.135, 0.0])); q = p + d * L / 16; P.tube(p, q, r, r * 0.93, arm * (0.86 + 0.14 * np.sin(band + s_ * 1.7))); p = q; r *= 0.93
+    for k in range(60):                                                                                  # the inner tuft, short and darker
+        a = rng.uniform(0, 2 * np.pi); d = unit([np.cos(a) * 0.5, -1.0, np.sin(a) * 0.5 + 0.2]); p = top + d * 4; P.tube(p, p + d * rng.uniform(16, 28), 1.6, 0.8, np.asarray(inner) * rng.uniform(0.85, 1.15))
+    return crop(P.finish(grain=0.45, grain_cell=1.8, ao=0.55, spec=0.08, translucent=0.4))
+
+def featherboa(seed, cur=1, w=420, h=360):
+    P = Piece(w, h, seed); rng = P.rng; by = h - 8; cx = w / 2 - cur * 120
+    st = np.array([0.25, 0.21, 0.13]); b0 = np.array([0.28, 0.26, 0.16]); b1 = np.array([0.44, 0.41, 0.25]); bulb = np.array([0.44, 0.41, 0.26])
+    for f in range(int(rng.integers(2, 4))):                                                             # two or three straps from one holdfast, each fringed down both edges
+        L = rng.uniform(250, 380); n = int(L / 5); a = cur * rng.uniform(0.05, 0.4); bend = cur * rng.uniform(0.6, 1.25); wav = rng.uniform(0, 6.28); p = np.array([cx + rng.uniform(-5, 5), by, f * -7.0])
+        for i in range(n):
+            s_ = i / (n - 1); ang = a + bend * s_ ** 1.4 + 0.14 * np.sin(wav + s_ * 6); d = np.array([np.sin(ang), -np.cos(ang), 0.0]); q = p + d * 5; P.tube(p, q, 3.6 - 1.4 * s_, 3.6 - 1.4 * s_, st * (0.95 + 0.2 * s_), flat=0.5)
+            if i > 5:
+                for sgn in (-1, 1):
+                    if rng.random() < 0.72:
+                        la = ang + sgn * np.radians(rng.uniform(48, 96)); ll = rng.uniform(9, 24) * (1 - 0.35 * s_)
+                        if rng.random() < 0.16: e = p + np.array([np.sin(la), -np.cos(la), 0.0]) * 5; P.ball(e[0], e[1], p[2] + 2, rng.uniform(2.6, 3.6), bulb, gloss=0.1)
+                        else: _ribbon(P, (p[0], p[1]), la if abs(la) > 0.02 else 0.03, ll, rng.uniform(3.4, 5.4), b0, b1 * rng.uniform(0.9, 1.1), z=p[2] + rng.uniform(-3, 3), droop=rng.uniform(0, 0.6), wav=rng.uniform(0, 6.28), n=5)
+            p = q
+    _holdfast(P, cx, by, st, rng)
+    return crop(P.finish(grain=0.55, grain_cell=2.0, ao=0.45, spec=0.06, translucent=0.4))
