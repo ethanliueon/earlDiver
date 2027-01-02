@@ -3519,3 +3519,15 @@ share of the height; fin sparks one pixel and about one a second; big rocks dimm
 water's life grown and laid into the cold zone's pieces (and wherever else those animals stand).
 10.22's row "just over the diver" is replaced. Not done: mussels and sea squirts; the picture tests in full.
 
+## 10.24.0 (2 January 2027): the tier's mark second in the row; signs chiselled in and broken into pieces
+Owner, on 10.23's sheet: "all rarities should have at least one constonant looking one like the squiggly or the
+rectangle and all mythics have their second character as this [the kneeling god, arms raised] or something and
+legendaries have the second as the eye. also the collapse animation looks lack luster its just lines and also the
+appear animations especially for the mythic was just a fill from bottom to up". Asked how a two-sign mythical
+carries a consonant: "no duplicates means no repeats exactly, for 3 character legends and 2 character mythics that
+should be fine, using non constonants if you have to". So: Mythical god + kneeling god; Legendary god + eye +
+consonant (CONS, decided for him which consonant goes with which family); 10.23's "no god or animal serves two
+families" is now "no two skills cast the same row". Tidewarden, whose signs became the tiers' marks, takes the two
+ladies; Snatch the resting lion (its vulture went to Tidewarden's second place). The arrival and the release were
+rebuilt (CLAUDE.md). The wind-up is still 1.5 s and the release 0.4 s.
+

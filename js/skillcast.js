@@ -59,7 +59,7 @@ export const GODS = {
   plunge: ['crocodile', 'hippo', 'croc2'],
   lookout: ['horus', 'horusstd', 'eye'],
   cast: ['heron', 'heronperch', 'fish2'],
-  snatch: ['nekhbet', 'lionrest', 'lionfore'],
+  snatch: ['lionrest', 'lionfore', 'hand'],
   ironskin: ['ptahshrine', 'collar', 'netjer'],
   calm: ['anubis', 'jackal', 'lotus'],
   tidecall: ['frog', 'fish', 'basin'],
@@ -68,7 +68,7 @@ export const GODS = {
   shoal: ['bee', 'duck', 'reed'],
   revel: ['bes', 'sistrum', 'nfr'],
   siphon: ['wadjet', 'serpent', 'pot'],
-  tidewarden: ['heh', 'twoladies', 'wedjat']
+  tidewarden: ['twoladies', 'nekhbet', 'sa']
 };
 const COUNT = { rare: 5, exotic: 4, legendary: 3, mythical: 2 };
 // of the screen's height: what a sign's own drawn height is made to be (10.23.0: every sign of a row stands the same
@@ -79,11 +79,45 @@ export const TIER_COL = { rare: [214, 198, 168], exotic: [178, 198, 216], legend
 // (10.21.3, owner: the legendary's solid blue was "hyper blue, no, I don't like that"; the pale soft ones "are what I would like to
 // see") each is its rarity's colour brought most of the way to starlight: a tint in a soft pale glow, never a fill
 const EDGE_COL = { rare: [196, 178, 240], exotic: [176, 196, 250], legendary: [168, 214, 250], mythical: [204, 228, 255] };
+// (10.24.0, owner: "all rarities should have at least one consonant looking one like the squiggly or the rectangle and
+// all mythics have their second character as this [the kneeling god, arms raised]... and legendaries have the second as
+// the eye"; "no duplicates means no repeats exactly": no two skills cast the same row; a sign may serve many) The tier's
+// own mark stands second: a Mythical row is the family's god and the kneeling god; a Legendary row the family's god,
+// the eye, and the family's consonant (a pure family: god and eye). Exotic and Unique rows are the family's plain
+// signs, which carry consonants already, an Exotic with the family's animal in its middle.
+const MARK = { mythical: 'heh', legendary: 'wedjat' };
+const CONS = {
+  sprint: 'foot',
+  vigor: 'arm',
+  dash: 'viper',
+  flare: 'reed',
+  echo: 'mouth',
+  ironhull: 'house',
+  dauntless: 'seat',
+  breath: 'flax',
+  mend: 'cloth',
+  gust: 'chick',
+  temper: 'bread',
+  plunge: 'water',
+  lookout: 'placenta',
+  cast: 'basket',
+  snatch: 'hand',
+  ironskin: 'house',
+  calm: 'pool',
+  tidecall: 'mouth',
+  nacre: 'pool',
+  bloodmoon: 'cobra',
+  shoal: 'reed',
+  revel: 'flax',
+  siphon: 'water',
+  tidewarden: 'water'
+};
 export function castSigns(A) {
   const plain = SIGNS[A.fam] || SIGNS.flare,
     god = GODS[A.fam] || GODS.flare,
     n = Math.max(1, (COUNT[A.tier] || 4) - (A.pure ? 1 : 0)),
-    list = A.tier === 'mythical' || A.tier === 'legendary' ? [...god, ...plain] : A.tier === 'exotic' ? [god[1], ...plain] : plain,
+    top = MARK[A.tier],
+    list = top ? [god[0], top, CONS[A.fam] || 'water', ...plain] : A.tier === 'exotic' ? [god[1], ...plain] : plain,
     out = [];
   for (const k of list) {
     if (out.length >= n) break;
@@ -355,21 +389,154 @@ function cutOf(ch, sz, col, tier = 'rare') {
     }
     rnd();
   }
-  C = { cut, glow, edge, w, h, inkW, inkH };
+  // (10.24.0) how far the sign reaches from its middle along each of 72 directions: where the chisel's point is as it
+  // goes round, and the sign's body kept for breaking
+  const rad = new Float32Array(72);
+  {
+    const px = B.getContext('2d').getImageData(0, 0, w, h).data,
+      R = Math.hypot(w, h) / 2;
+    for (let k = 0; k < 72; k++) {
+      const a = (k / 72) * Math.PI * 2,
+        ca = Math.cos(a),
+        sa = Math.sin(a);
+      let far = sz * 0.2;
+      for (let d = 2; d < R; d += 1.5) {
+        const xx = Math.round(cx + ca * d),
+          yy = Math.round(cy + sa * d);
+        if (xx < 0 || yy < 0 || xx >= w || yy >= h) break;
+        if (px[(yy * w + xx) * 4 + 3] > 60) far = d;
+      }
+      rad[k] = far;
+    }
+  }
+  C = { cut, glow, edge, w, h, inkW, inkH, body: B, rad, key };
   CUT.set(key, C);
   if (CUT.size > 60) CUT.delete(CUT.keys().next().value);
   return C;
 }
+// (10.24.0, owner: the release "looks lack luster its just lines") A sign breaks into pieces of itself. Made once per
+// sign: a few seeds scattered in its body cut it into cells; each cell is a small picture of the lit carving, with its
+// middle; and the cracks between cells are a picture of their own, so they can light before it falls apart.
+const SHARDS = new Map();
+function shardsOf(P, n) {
+  let S = SHARDS.get(P.key);
+  if (S) return S;
+  const { w, h } = P,
+    lit = document.createElement('canvas');
+  lit.width = w;
+  lit.height = h;
+  const lx = lit.getContext('2d');
+  lx.drawImage(P.cut, 0, 0);
+  lx.globalCompositeOperation = 'lighter';
+  lx.globalAlpha = 0.75;
+  lx.drawImage(P.glow, 0, 0);
+  lx.globalAlpha = 1;
+  lx.globalCompositeOperation = 'destination-in';
+  lx.drawImage(P.body, 0, 0);
+  const src = lx.getImageData(0, 0, w, h),
+    sp = src.data,
+    bp = P.body.getContext('2d').getImageData(0, 0, w, h).data;
+  let sd = 11;
+  for (const c0 of P.key) sd = (sd * 31 + c0.charCodeAt(0)) % 2147483647;
+  const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  // seeds inside the body
+  const seeds = [];
+  for (let tries = 0; seeds.length < n && tries < 4000; tries++) {
+    const x = Math.floor(rnd() * w),
+      y = Math.floor(rnd() * h);
+    if (bp[(y * w + x) * 4 + 3] > 120) seeds.push([x, y]);
+  }
+  if (!seeds.length) seeds.push([w / 2, h / 2]);
+  const own = new Int16Array(w * h).fill(-1),
+    box = seeds.map(() => [w, h, 0, 0, 0, 0, 0]);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (bp[i * 4 + 3] < 30) continue;
+      let best = 0,
+        bd = 1e9;
+      for (let k = 0; k < seeds.length; k++) {
+        const d = (seeds[k][0] - x) ** 2 + (seeds[k][1] - y) ** 2;
+        if (d < bd) {
+          bd = d;
+          best = k;
+        }
+      }
+      own[i] = best;
+      const b = box[best];
+      if (x < b[0]) b[0] = x;
+      if (y < b[1]) b[1] = y;
+      if (x > b[2]) b[2] = x;
+      if (y > b[3]) b[3] = y;
+      b[4] += x;
+      b[5] += y;
+      b[6]++;
+    }
+  const crack = document.createElement('canvas');
+  crack.width = w;
+  crack.height = h;
+  const cx2 = crack.getContext('2d'),
+    cd = cx2.createImageData(w, h);
+  for (let y = 1; y < h - 1; y++)
+    for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x,
+        o = own[i];
+      if (o < 0) continue;
+      if ((own[i + 1] >= 0 && own[i + 1] !== o) || (own[i + w] >= 0 && own[i + w] !== o)) {
+        cd.data[i * 4] = cd.data[i * 4 + 1] = cd.data[i * 4 + 2] = 255;
+        cd.data[i * 4 + 3] = 255;
+      }
+    }
+  cx2.putImageData(cd, 0, 0);
+  const pieces = [];
+  box.forEach((b, k) => {
+    if (!b[6]) return;
+    const pw = b[2] - b[0] + 1,
+      ph = b[3] - b[1] + 1,
+      c = document.createElement('canvas');
+    c.width = pw;
+    c.height = ph;
+    const x = c.getContext('2d'),
+      id = x.createImageData(pw, ph);
+    for (let yy = 0; yy < ph; yy++)
+      for (let xx = 0; xx < pw; xx++) {
+        const i = (b[1] + yy) * w + b[0] + xx;
+        if (own[i] !== k) continue;
+        const o = (yy * pw + xx) * 4;
+        id.data[o] = sp[i * 4];
+        id.data[o + 1] = sp[i * 4 + 1];
+        id.data[o + 2] = sp[i * 4 + 2];
+        id.data[o + 3] = sp[i * 4 + 3];
+      }
+    x.putImageData(id, 0, 0);
+    pieces.push({
+      c,
+      mx: b[4] / b[6] - w / 2,
+      my: b[5] / b[6] - h / 2,
+      ox: b[0] - b[4] / b[6],
+      oy: b[1] - b[5] / b[6],
+      spin: (rnd() - 0.5) * 3,
+      lag: rnd()
+    });
+  });
+  S = { pieces, crack };
+  SHARDS.set(P.key, S);
+  if (SHARDS.size > 40) SHARDS.delete(SHARDS.keys().next().value);
+  return S;
+}
+const easeIn = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * x);
 // drawn on the HUD's canvas under everything else on it. cast: { t0, signs, tier } while heating; brk: the same after
 // the skill fired (its signs breaking); now: g.time
-// (10.22.0, owner: "brightness is not the issue - it's always animation - undulating, better explosion / release
-// animation, better start animation... more ancient look symbols, symbols clear and centered on screen, screen dimming";
-// "it should disappear and explode / release its energy by the time a skill is activated fully") The cast in four beats:
-//   arrive  the water dims; each sign is cut in from the middle outward, dark stone first, then its light climbs its strokes
+// (10.22.0, owner: "brightness is not the issue - it's always animation"; 10.24.0, owner: the arrival "was just a fill
+// from bottom to up it should be better than that", the collapse "just lines") The cast in four beats:
+//   arrive  the water dims. Each sign is chiselled: a point of light goes once round its outline, the outline appearing
+//           behind it, chips of stone flying from the point; when the round closes the stone's face drops away and the
+//           carving is there, dark, and its grooves light from its middle outward. A Mythical sign strikes in large, with
+//           a shudder and a ring of pressed water.
 //   hold    the light goes along the row as a slow wave, every sign a little out of step, each riding a hand up and down
-//   gather  over the last fifth the light tightens, a thin pale rim comes up and the signs tremble
-//   release as the skill fires each sign bursts once and breaks into slivers that run down into the diver, feeding the
-//           skill's own burst: nothing of it is left 0.4 s after, and the dark lifts with it
+//   gather  over the last fifth the signs tremble, a thin pale rim comes up and cracks of light open across each
+//   release as the skill fires each sign comes apart along its cracks into pieces of itself, which hang a moment, turn,
+//           and rush into the diver trailing light: nothing is left 0.4 s after, and the dark lifts with it
 // The carving stays readable throughout: the light lives in the grooves and is never laid over the whole sign.
 export function drawCast(ctx, W, H, cast, brk, now) {
   const C = cast || brk;
@@ -389,7 +556,10 @@ export function drawCast(ctx, W, H, cast, brk, now) {
     [r, g2, b] = col,
     sz = Math.round(H * (SIZE[C.tier] || 0.1)),
     n = C.signs.length,
-    ord = rowOrder(n);
+    top = C.tier === 'mythical' || C.tier === 'legendary',
+    myth = C.tier === 'mythical',
+    /* a Legendary or Mythical row reads left to right as it is written (god, the tier's mark, the consonant); the others keep the family's sign in the middle */
+    ord = top ? C.signs.map((_, i) => i) : rowOrder(n);
   // (10.23.0, owner: "centered straight in the middle of your screen... There shouldn't appear to be too big of a gap in
   // between them, so if their gap is bigger, then their size should be bigger") the row runs through the screen's very
   // middle, the diver or his sub behind it; the clear space between two signs is one share of their height whatever
@@ -415,64 +585,195 @@ export function drawCast(ctx, W, H, cast, brk, now) {
     }
   }
   const col0 = (i) => slot(i) - (n - 1) / 2,
-    gather = ease((heat - 0.8) / 0.2);
+    gather = ease((heat - 0.8) / 0.2),
+    ROUND = 0.34 /* the chisel's one round of a sign, seconds */,
+    stagger = top ? 0.16 : 0.1;
   ctx.save();
+  // a Mythical's strike shakes the picture for a moment as each sign lands
+  if (myth && !brk) {
+    let sh = 0;
+    for (let i = 0; i < n; i++) {
+      const q = t - 0.05 - (top ? i : Math.abs(ord[i])) * stagger - ROUND;
+      if (q > 0 && q < 0.22) sh = Math.max(sh, 1 - q / 0.22);
+    }
+    if (sh > 0) ctx.translate(Math.sin(t * 91) * sz * 0.02 * sh, Math.cos(t * 77) * sz * 0.026 * sh);
+  }
   for (let i = 0; i < n; i++) {
-    const lt = t - 0.05 - Math.abs(ord[i]) * 0.12, // the middle one first, then outward
-      a0 = ease(lt / 0.3);
-    if (a0 <= 0) continue;
+    const lt = t - 0.05 - (top ? i : Math.abs(ord[i])) * stagger;
+    if (lt <= 0) continue;
     const P = pics[i],
       ride = Math.sin(t * 1.7 + i * 1.3) * sz * 0.018,
       shake = gather * Math.sin(t * 73 + i * 2.1) * sz * 0.012,
       x = tx + xs[slot(i)] + shake,
-      cy = cy0 + ride + (1 - a0) * sz * 0.08 /* it settles a little as it is cut */,
+      cy = cy0 + ride,
       wave = 0.5 + 0.5 * Math.sin(t * 3.4 - col0(i) * 1.1) /* the light passing along the row */,
-      climb = ease((lt - 0.12) / 0.5); /* how far up its strokes the light has come */
-    if (!brk || out < 0.45) {
-      const a = a0 * (brk ? 1 - ease(out / 0.45) : 1),
-        k = brk ? 1 + 0.1 * ease(out / 0.45) : 1;
+      round = Math.min(1, lt / ROUND) /* how far round its outline the chisel has gone */,
+      st = lt - ROUND /* seconds since the round closed */,
+      a0 = 1.2 + i * 1.9 /* where on the outline the chisel starts */,
+      seed = (q) => {
+        const v = Math.sin(i * 91.7 + q * 37.3) * 43758.5453;
+        return v - Math.floor(v);
+      };
+    // ---- the chiselling: the outline behind a point of light, and the chips it throws
+    if (st < 0.3 && !brk) {
       ctx.save();
       ctx.translate(x, cy);
-      ctx.scale(k, k);
-      ctx.globalAlpha = a;
-      ctx.drawImage(P.cut, -P.w / 2, -P.h / 2);
+      const fade = 1 - ease(st / 0.3);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, Math.hypot(P.w, P.h), a0, a0 + round * Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
       ctx.globalCompositeOperation = 'lighter';
-      if (climb > 0.01) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(-P.w / 2, P.h / 2 - P.h * climb, P.w, P.h * climb);
-        ctx.clip();
-        ctx.globalAlpha = Math.min(1, a * (0.34 + 0.3 * wave + 0.36 * gather + (brk ? 0.6 : 0)));
-        ctx.drawImage(P.glow, -P.w / 2, -P.h / 2);
-        ctx.restore();
+      ctx.globalAlpha = 0.85 * fade;
+      ctx.drawImage(P.edge, -P.w / 2, -P.h / 2);
+      ctx.restore();
+      if (round < 1) {
+        const ang = a0 + round * Math.PI * 2,
+          k = ((Math.round((ang / (Math.PI * 2)) * 72) % 72) + 72) % 72,
+          rr = P.rad[k],
+          hx = Math.cos(ang) * rr,
+          hy = Math.sin(ang) * rr;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = `rgba(${r},${g2},${b},0.95)`;
+        for (let q = 0; q < 4; q++) sliver(ctx, hx, hy, ang + q * 1.57 + t * 9, sz * (q % 2 ? 0.05 : 0.09), Math.max(0.8, sz * 0.012));
       }
-      const rim = gather * (0.3 + 0.2 * wave) + (brk ? 0.5 * (1 - out / 0.45) : 0);
-      if (rim > 0.01) {
-        ctx.globalAlpha = Math.min(1, a * rim);
-        ctx.drawImage(P.edge, -P.w / 2, -P.h / 2);
+      // chips: thrown from where the point was, outward, then falling
+      ctx.globalCompositeOperation = 'source-over';
+      const nc = top ? 16 : 9;
+      for (let q = 0; q < nc; q++) {
+        const born = (q + seed(q)) / nc,
+          age = lt / ROUND - born;
+        if (age <= 0 || age > 1.5) continue;
+        const ang = a0 + born * Math.PI * 2,
+          k = ((Math.round((ang / (Math.PI * 2)) * 72) % 72) + 72) % 72,
+          rr = P.rad[k],
+          sp = sz * (0.5 + seed(q + 40) * 0.7),
+          ts = age * ROUND,
+          px = Math.cos(ang) * (rr + sp * ts * 1.6),
+          py = Math.sin(ang) * (rr + sp * ts * 1.6) + sz * 2.4 * ts * ts,
+          cs = Math.max(1, sz * (0.012 + seed(q + 9) * 0.02));
+        ctx.globalAlpha = Math.max(0, 1 - age / 1.5) * 0.9;
+        ctx.fillStyle = q % 3 ? 'rgb(64,72,84)' : `rgb(${r},${g2},${b})`;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(age * 7 + q);
+        ctx.fillRect(-cs, -cs * 0.6, cs * 2, cs * 1.2);
+        ctx.restore();
       }
       ctx.restore();
     }
-    // the release: slivers leave the sign's own body, swing out a little and run into the diver, thinning as they go
-    if (brk) {
-      const m = C.tier === 'mythical' ? 18 : C.tier === 'legendary' ? 14 : 10;
-      for (let j = 0; j < m; j++) {
-        const h1 = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453,
-          u = h1 - Math.floor(h1),
-          h2 = Math.sin(i * 39.346 + j * 11.135) * 24634.6345,
-          v = h2 - Math.floor(h2),
-          p = ease((out - u * 0.22) / 0.78);
-        if (p <= 0 || p >= 1) continue;
-        const sx = x + (u - 0.5) * sz * 0.8,
-          sy = cy + (v - 0.5) * sz * 0.95,
-          bow = (v - 0.5) * sz * 1.5 * Math.sin(p * Math.PI),
-          q = p * p,
-          px = sx + (tx - sx) * q + bow,
-          py = sy + (ty - sy) * q - Math.sin(p * Math.PI) * sz * 0.25,
-          ang = Math.atan2(ty - sy + (1 - 2 * p) * sz * 0.2, tx - sx + bow * 0.5);
-        ctx.fillStyle = `rgba(${r},${g2},${b},${(0.85 * (1 - q)).toFixed(3)})`;
-        sliver(ctx, px, py, ang, sz * (0.1 + 0.16 * p) * (1 - q * 0.5), Math.max(0.8, sz * 0.011));
+    if (st <= 0) continue;
+    // ---- the carving: the face of the stone drops away, then the grooves light from the middle outward
+    const land = ease(st / 0.16),
+      k0 = myth ? 1 + 0.32 * (1 - ease(st / 0.14)) : 1 + 0.06 * (1 - land),
+      spread = ease((st - 0.1) / 0.55) /* how far out from its middle the light has come */,
+      crackK = gather * gather;
+    if (!brk) {
+      ctx.save();
+      ctx.translate(x, cy);
+      ctx.scale(k0, k0);
+      ctx.globalAlpha = land;
+      ctx.drawImage(P.cut, -P.w / 2, -P.h / 2);
+      if (st < 0.4) {
+        /* the stone's face: the sign's own body, grey, sliding down off it and gone */
+        const f = st / 0.4;
+        ctx.globalAlpha = (1 - f) * 0.7;
+        ctx.save();
+        ctx.translate(0, sz * 0.5 * f * f);
+        ctx.filter = 'brightness(0.32)';
+        ctx.drawImage(P.body, -P.w / 2, -P.h / 2);
+        ctx.filter = 'none';
+        ctx.restore();
       }
+      ctx.globalCompositeOperation = 'lighter';
+      if (spread > 0.01) {
+        /* the grooves light: a hard disc spreading from the middle showed its own edge, so the light simply comes up, with one quick
+           brighter beat as it takes */
+        ctx.globalAlpha = Math.min(
+          1,
+          (0.34 + 0.3 * wave + 0.36 * gather) * spread + 0.5 * Math.sin(Math.min(1, spread * 1.6) * Math.PI) * (1 - spread)
+        );
+        ctx.drawImage(P.glow, -P.w / 2, -P.h / 2);
+      }
+      const rim = gather * (0.3 + 0.2 * wave);
+      if (rim > 0.01) {
+        ctx.globalAlpha = Math.min(1, rim);
+        ctx.drawImage(P.edge, -P.w / 2, -P.h / 2);
+      }
+      if (crackK > 0.02) {
+        ctx.globalAlpha = Math.min(1, crackK * (0.55 + 0.45 * Math.sin(t * 40 + i)));
+        ctx.drawImage(shardsOf(P, myth ? 12 : top ? 9 : 6).crack, -P.w / 2, -P.h / 2);
+      }
+      ctx.restore();
+      // a Mythical's landing throws the water off it: a crown of slivers going out from its outline, gone in a quarter second
+      // (a stroked ring read as a circle drawn on the screen)
+      if (myth && st < 0.28) {
+        const q = st / 0.28;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = `rgba(${r},${g2},${b},${(0.7 * (1 - q)).toFixed(3)})`;
+        for (let k = 0; k < 72; k += 4) {
+          const ang = (k / 72) * Math.PI * 2 + seed(k) * 0.2,
+            d = P.rad[k] * 1.05 + sz * (0.1 + 0.75 * ease(q)) * (0.7 + seed(k + 3) * 0.6);
+          sliver(ctx, x + Math.cos(ang) * d, cy + Math.sin(ang) * d, ang, sz * 0.13 * (1 - q * 0.6), Math.max(0.8, sz * 0.012));
+        }
+        ctx.restore();
+      }
+      continue;
+    }
+    // ---- the release: it comes apart along its cracks; the pieces hang, turn, and run into the diver
+    const SH = shardsOf(P, myth ? 12 : top ? 9 : 6);
+    for (const pc of SH.pieces) {
+      const o = Math.min(1, out / (0.82 + 0.18 * pc.lag)),
+        part = ease(o / 0.3) /* drawing apart */,
+        run = easeIn((o - 0.22 - pc.lag * 0.12) / 0.62) /* the rush in */,
+        d = Math.hypot(pc.mx, pc.my) || 1,
+        ax = x + pc.mx + (pc.mx / d) * sz * 0.22 * part,
+        ay = cy + pc.my + (pc.my / d) * sz * 0.22 * part - sz * 0.05 * part;
+      if (run >= 1) continue;
+      for (let tr = 2; tr >= 0; tr--) {
+        /* drawn three times along its way, the earlier ones fainter: its trail */
+        const rr = Math.max(0, run - tr * 0.09 * (run > 0 ? 1 : 0)),
+          px = ax + (tx - ax) * rr,
+          py = ay + (ty - ay) * rr,
+          sc = 1 - 0.75 * rr;
+        if (tr && run <= 0) continue;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(pc.spin * (part * 0.25 + rr * 1.6));
+        ctx.scale(sc, sc);
+        ctx.globalAlpha = (tr ? 0.28 / tr : 1) * (1 - run * run);
+        if (tr) ctx.globalCompositeOperation = 'lighter';
+        ctx.drawImage(pc.c, pc.ox, pc.oy);
+        if (!tr && run > 0) {
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = Math.min(1, run * 1.4) * (1 - run * run);
+          ctx.drawImage(pc.c, pc.ox, pc.oy);
+        }
+        ctx.restore();
+      }
+    }
+    if (out < 0.35) {
+      /* the cracks flare as it parts */
+      ctx.save();
+      ctx.translate(x, cy);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 1 - out / 0.35;
+      ctx.drawImage(SH.crack, -P.w / 2, -P.h / 2);
+      ctx.restore();
+    }
+  }
+  // where the pieces arrive: a short flare of slivers at the diver, as the skill's own burst goes off
+  if (brk && out > 0.55) {
+    const q = (out - 0.55) / 0.45,
+      m = myth ? 14 : top ? 10 : 6;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = `rgba(${r},${g2},${b},${(0.8 * (1 - q)).toFixed(3)})`;
+    for (let j = 0; j < m; j++) {
+      const ang = (j / m) * Math.PI * 2 + j * 0.37;
+      sliver(ctx, tx + Math.cos(ang) * sz * 0.5 * q, ty + Math.sin(ang) * sz * 0.5 * q, ang, sz * 0.22 * (1 - q * 0.5), Math.max(0.8, sz * 0.012));
     }
   }
   ctx.restore();

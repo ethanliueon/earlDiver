@@ -932,18 +932,29 @@ What is true now. The version in brackets is where to read more in docs/HISTORY.
   of 10.21.2-3 shows only in the gather and the release. The wind-up is still 1.5 s. `VIDEO=1 node
   tools/tests/pass.cjs 844 390 <out> tools/tests/castclip.cjs` records it: **a cast effect is judged in a clip.**
   Clip: docs/v9_record/v10/pass_10_22/clip_cast_10_22_0.mp4.
-- **The cast's signs are gods at the top, and the row runs through the screen's very middle** (10.23.0, owner: two
-  or three abstract signs were not known as hieroglyphs, people "think of the people... the legs, the arms"; "more
-  god like symbols for mythics, then legendaries etc. no duplicates"; skillcast.js GODS, castSigns): each family has
-  a god, that god's animal or emblem, and a third sacred sign. A Mythical cast is the god and its animal (a pure
-  family: the god alone); a Legendary one the god between the other two; an Exotic one the animal among the family's
-  plain signs; a Unique one the plain signs only. No god or animal serves two families and no row shows a sign twice
-  (`node tools/tests/castsheet.cjs <out.png>` draws every family at every tier and prints any used twice). **The row
-  is centred on the screen both ways, the diver or his sub behind it** (owner: skills are cast from the sub too, so
-  never round the diver; this replaces 10.22's "just over the diver"); every sign of a row is drawn to one height
-  whatever the font's proportions (cutOf sizes the font by the sign's own ink), the clear space between two signs is
-  one share of that height, and the tiers step 10, 12.5, 17.5 and 26 % of the screen's height. The font holds 120
-  signs now (tools/bake_hiero.py).
+- **The cast's rows, and the row through the screen's very middle** (10.23.0-10.24.0, owner: two or three abstract
+  signs were not known as hieroglyphs; then "all rarities should have at least one consonant looking one like the
+  squiggly or the rectangle and all mythics have their second character as [the kneeling god, arms raised]... and
+  legendaries have the second as the eye"; "no duplicates means no repeats exactly"; skillcast.js GODS, MARK, CONS,
+  castSigns): each family has its own god. **A Mythical row is the family's god and the kneeling god; a Legendary
+  row the family's god, the eye, and the family's consonant** (a pure family: god and eye), read left to right as
+  written; an Exotic row the family's animal among its plain signs; a Unique row the plain signs, which carry
+  consonants. **No two skills cast the same row; a sign may serve many** (`node tools/tests/castsheet.cjs <out.png>`
+  draws every family at every tier and prints any row cast twice). **The row is centred on the screen both ways, the
+  diver or his sub behind it** (owner: skills are cast from the sub too; this replaces 10.22's "just over the
+  diver"); every sign of a row is drawn to one height (cutOf sizes the font by the sign's own ink), the clear space
+  between two signs is one share of that height, and the tiers step 10, 12.5, 17.5 and 26 % of the screen's height.
+  The font holds 120 signs (tools/bake_hiero.py).
+- **A sign is chiselled in and breaks into pieces of itself** (10.24.0, owner: the arrival "was just a fill from
+  bottom to up it should be better than that", the collapse "just lines"; skillcast.js drawCast, shardsOf): *arrive*,
+  a point of light goes once round the sign's outline, the outline appearing behind it and chips of stone flying
+  from the point; the round closed, the stone's face slides down off it and the carving is there, dark, and its
+  grooves come up; a Mythical sign strikes in large with a shudder and a crown of slivers thrown off its outline.
+  *Gather*, cracks of light open across each sign. *Release*, it comes apart along those cracks into pieces of the
+  lit carving (cut once per sign and kept: 6, 9 or 12 by tier), which draw apart, turn, and rush into the diver
+  trailing light; nothing is left 0.4 s after. This replaces 10.22's light climbing its strokes and its slivers.
+  Lessons: light spread from the middle by a round clip shows the clip's edge as a disc; a stroked ring going out
+  reads as a circle drawn on the screen (throw slivers off the outline instead).
 - **Three slots, three buttons**: bag slot n is kit key `ability` / `ability2` / `ability3`; slot 1 alone takes a Heart
   (mythical). Each slot keeps its own timers (`P.abilReadyAt`, `…2`, `…3`) and running state (`g.abil`, `…2`, `…3`); a
   button's action runs through `withSlot(g, P, K, n, fn)`, which swaps that slot's state onto slot 1's places, so every rule

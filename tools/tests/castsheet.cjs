@@ -1,5 +1,5 @@
 // (10.23.0) Every family's cast row at each tier it has, drawn by the game's own drawCast at its hold, on one sheet:
-// the check that no god or animal serves two families and that every row is centred and evenly spaced.
+// the check that no two skills cast the same row (owner: "no duplicates means no repeats exactly") and that every row is centred and evenly spaced.
 //   node tools/tests/castsheet.cjs <out.png>        (the game served at localhost:PORT, default 8765)
 const { chromium } = require('playwright');
 (async () => {
@@ -20,10 +20,9 @@ const { chromium } = require('playwright');
     const seenA = {}, dup = [];
     names.forEach((f, r) => {
       x.fillStyle = '#9ab'; x.font = '13px sans-serif'; x.fillText(f, 4, r * ch + ch / 2);
-      const g = SC.GODS[f] || [];
-      for (const k of g.slice(0, 2)) { if (seenA[k]) dup.push(k + ': ' + seenA[k] + ', ' + f); seenA[k] = f; }
       tiers.forEach((t, k) => {
         const d = fams[f][t]; if (!d) return;
+        { const row = t + ':' + SC.castSigns(d).join(' '); if (seenA[row]) dup.push(row + ' (' + seenA[row] + ', ' + f + ')'); seenA[row] = f; }
         const big = document.createElement('canvas'); big.width = W; big.height = H;
         SC.drawCast(big.getContext('2d'), W, H, { t0: 0, signs: SC.castSigns(d), tier: t }, null, 1.15);
         const sh = 150, sw = sh * (cw / ch);
@@ -34,6 +33,6 @@ const { chromium } = require('playwright');
     return { url: c.toDataURL('image/png'), dup, n: names.length };
   });
   require('fs').writeFileSync(out, Buffer.from(res.url.split(',')[1], 'base64'));
-  console.log('families:', res.n, 'gods or animals used twice:', JSON.stringify(res.dup));
+  console.log('families:', res.n, 'rows cast by two skills:', JSON.stringify(res.dup));
   await b.close();
 })();
